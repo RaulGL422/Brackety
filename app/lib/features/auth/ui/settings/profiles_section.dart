@@ -51,7 +51,6 @@ class ProfilesSection extends ConsumerWidget {
       devEnvironment: ref.watch(devEnvironmentProvider),
     );
     return SettingsSection(
-      title: l10n.settingsProfiles,
       children: [
         for (final profile in account.profiles)
           _ProfileTile(
