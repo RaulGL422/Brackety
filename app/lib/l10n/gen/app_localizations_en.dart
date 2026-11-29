@@ -1246,6 +1246,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endExtraTime => 'Ended in extra time';
 
   @override
+  String get endReferee => 'Referee\'s decision';
+
+  @override
   String actionRefused(String detail) {
     return 'Could not record it. $detail';
   }
@@ -1350,6 +1353,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get refusalExtraTimePending =>
       'Tied after every tiebreaker: extra time first.';
+
+  @override
+  String get refusalReasonNeeded => 'Choose which action it was.';
+
+  @override
+  String get refusalLocked => 'This action cannot be scored again yet.';
+
+  @override
+  String get refusalMissingRequired => 'Score the actions it requires first.';
+
+  @override
+  String get refusalNoRefereeDecision =>
+      'The referee only decides a tie at the end of the time.';
+
+  @override
+  String get refusalRefereePending =>
+      'Tied after every tiebreaker: the referee decides first.';
 
   @override
   String get settingsMatchRules => 'Matches';
@@ -3189,6 +3209,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tlExtraTime => 'Extra time won';
+
+  @override
+  String get tlRefereeDecision => 'Referee\'s decision';
+
+  @override
+  String get tlPositionReset => 'Position reset';
 
   @override
   String get matOneAtATime =>

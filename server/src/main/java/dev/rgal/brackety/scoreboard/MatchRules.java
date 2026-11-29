@@ -12,4 +12,9 @@ record MatchRules(Duration length, int pointsLimit, ScoringRules scoring) {
     boolean hasLimit() {
         return pointsLimit > 0;
     }
+
+    /** A length of 0: no clock, the time never ends the match (Trofeo de Navidad, the duel). */
+    boolean timed() {
+        return !length.isZero();
+    }
 }

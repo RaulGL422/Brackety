@@ -27,6 +27,7 @@ class LocalMatch {
             at: e.at,
             delta: e.delta ?? Duration.zero,
             value: e.points,
+            reason: e.reason,
           ),
     ];
     final timeline = [...server.timeline];
@@ -59,6 +60,7 @@ class LocalMatch {
           at: at,
           delta: op.delta ?? Duration.zero,
           value: op.points,
+          reason: op.reason,
           target: op.action == MatchAction.undo
               ? before.lastUndoable!.id
               : null,

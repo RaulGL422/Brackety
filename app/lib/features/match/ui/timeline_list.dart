@@ -95,6 +95,8 @@ String actionLabel(
   MatchAction.reopen => l10n.tlReopen,
   MatchAction.submission => l10n.tlSubmission,
   MatchAction.extraTime => l10n.tlExtraTime,
+  MatchAction.refereeDecision => l10n.tlRefereeDecision,
+  MatchAction.positionReset => l10n.tlPositionReset,
 };
 
 String? sideLabel(AppLocalizations l10n, Side? side) => switch (side) {
@@ -111,5 +113,6 @@ String endLabel(AppLocalizations l10n, EndReason? reason) => switch (reason) {
   EndReason.warnings => l10n.endWarnings,
   EndReason.submission => l10n.endSubmission,
   EndReason.extraTime => l10n.endExtraTime,
+  EndReason.referee => l10n.endReferee,
   EndReason.time || null => l10n.endTime,
 };

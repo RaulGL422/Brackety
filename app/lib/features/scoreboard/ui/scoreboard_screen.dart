@@ -265,6 +265,11 @@ class ScoreboardScreen extends ConsumerWidget {
         MatchRefusal.invalidValue => l10n.refusalInvalidValue,
         MatchRefusal.noExtraTime => l10n.refusalNoExtraTime,
         MatchRefusal.extraTimePending => l10n.refusalExtraTimePending,
+        MatchRefusal.reasonNeeded => l10n.refusalReasonNeeded,
+        MatchRefusal.locked => l10n.refusalLocked,
+        MatchRefusal.missingRequired => l10n.refusalMissingRequired,
+        MatchRefusal.noRefereeDecision => l10n.refusalNoRefereeDecision,
+        MatchRefusal.refereePending => l10n.refusalRefereePending,
       };
 
   void _showTimeline(BuildContext context, MatchView view) {

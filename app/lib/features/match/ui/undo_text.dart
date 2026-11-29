@@ -18,6 +18,11 @@ String undoTarget(AppLocalizations l10n, TimelineEntry entry) {
       corner,
     ),
     MatchAction.extraTime => l10n.whatFinish(l10n.tlExtraTime, corner),
+    MatchAction.refereeDecision => l10n.whatFinish(
+      l10n.tlRefereeDecision,
+      corner,
+    ),
+    MatchAction.positionReset => l10n.tlPositionReset,
     _ => l10n.whatPoint(entry.points, corner),
   };
 }

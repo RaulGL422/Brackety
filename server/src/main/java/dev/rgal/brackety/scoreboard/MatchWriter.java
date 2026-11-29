@@ -136,7 +136,12 @@ class MatchWriter {
             boolean checkOtherMats,
             boolean checkRest) {
         var refused = state.refuse(
-                action.type(), action.side(), action.deltaMs() == null ? 0 : action.deltaMs(), action.points(), now);
+                action.type(),
+                action.side(),
+                action.deltaMs() == null ? 0 : action.deltaMs(),
+                action.points(),
+                action.reason(),
+                now);
         if (refused.isPresent()) {
             return Optional.of(new Refusal(Cause.RULES, refused.get()));
         }

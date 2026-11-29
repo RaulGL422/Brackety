@@ -59,13 +59,17 @@ class ScoreboardService {
             MatchEventType.ONE_HAND_WARNING,
             MatchEventType.DISQUALIFICATION,
             MatchEventType.SUBMISSION,
-            MatchEventType.EXTRA_TIME);
+            MatchEventType.EXTRA_TIME,
+            MatchEventType.REFEREE_DECISION);
     private static final Set<MatchEventType> NEED_REASON = EnumSet.of(
             MatchEventType.WARNING,
             MatchEventType.ONE_HAND_WARNING,
             MatchEventType.DISQUALIFICATION,
             MatchEventType.CANCEL,
             MatchEventType.REOPEN);
+
+    private static final Set<MatchEventType> MAY_NAME =
+            EnumSet.of(MatchEventType.SUBMISSION, MatchEventType.POINT, MatchEventType.POINT_REMOVED);
 
     /** {@code conflictCode}: null when the action is applied (now or before), else the code of the 409. */
     record Recorded(MatchView view, String conflictCode) {}
@@ -228,8 +232,9 @@ class ScoreboardService {
         return new MatchWriter.Action(
                 type,
                 side,
-                // A finish says which one (a submission, a total victory…) when the sport has several.
-                NEED_REASON.contains(type) || (type == MatchEventType.SUBMISSION && !reason.isEmpty()) ? reason : null,
+                // A finish says which one (a submission, a total victory…) and a point which action, when the sport
+                // has several.
+                NEED_REASON.contains(type) || (MAY_NAME.contains(type) && !reason.isEmpty()) ? reason : null,
                 adjust ? request.deltaMs() : null,
                 request.opId(),
                 accountId,

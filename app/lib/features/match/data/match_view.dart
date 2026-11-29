@@ -16,6 +16,9 @@ enum EndReason {
   warnings,
   submission,
   extraTime,
+
+  /// Tied after every tiebreaker, the referee named the winner.
+  referee,
 }
 
 Side? sideFromJson(Object? value) => switch (value) {
@@ -34,6 +37,7 @@ EndReason? endReasonFromJson(Object? value) => switch (value) {
   'WARNINGS' => EndReason.warnings,
   'SUBMISSION' => EndReason.submission,
   'EXTRA_TIME' => EndReason.extraTime,
+  'REFEREE' => EndReason.referee,
   _ => null,
 };
 
@@ -45,6 +49,7 @@ String? endReasonToJson(EndReason? reason) => switch (reason) {
   EndReason.warnings => 'WARNINGS',
   EndReason.submission => 'SUBMISSION',
   EndReason.extraTime => 'EXTRA_TIME',
+  EndReason.referee => 'REFEREE',
   null => null,
 };
 
@@ -70,7 +75,14 @@ enum MatchAction {
   submission,
 
   /// The side that won the extra time of a match tied after every tiebreaker (grappling).
-  extraTime;
+  extraTime,
+
+  /// The side the referee names the winner of a match tied after every tiebreaker.
+  refereeDecision,
+
+  /// The referee sends the fighters back to the start: the actions locked until a reset are
+  /// free again.
+  positionReset;
 
   /// What an UNDO can take back: the referee's scoring actions, not the clock's start and
   /// stop nor the outcome.
@@ -82,7 +94,9 @@ enum MatchAction {
     oneHandWarning ||
     disqualification ||
     submission ||
-    extraTime => true,
+    extraTime ||
+    refereeDecision ||
+    positionReset => true,
     start || stop || finish || cancel || reopen || undo => false,
   };
 
@@ -91,6 +105,8 @@ enum MatchAction {
     pointRemoved => 'POINT_REMOVED',
     clockAdjust => 'CLOCK_ADJUST',
     extraTime => 'EXTRA_TIME',
+    refereeDecision => 'REFEREE_DECISION',
+    positionReset => 'POSITION_RESET',
     _ => name.toUpperCase(),
   };
 

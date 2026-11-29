@@ -4,43 +4,11 @@ import 'scoring.dart';
 
 export 'scoring.dart';
 
-/// Why an action cannot happen now: the server's `MatchState.refuse`, then what the offline
-/// queue checks on top (`notForAge`, `inReview`, `matBusy`), which the server would turn into
-/// a review.
-enum MatchRefusal {
-  finished,
-  over,
-  notStarted,
-  running,
-  notRunning,
-  nothingToUndo,
-  notOver,
-  notFinished,
-  noPoints,
-  clockRunning,
-  clockLimit,
-
-  /// The action does not exist in this sport (a submission in tambo).
-  notInThisSport,
-
-  /// No action of the sport is worth that many points.
-  invalidValue,
-
-  /// The extra time is only for a tie that no tiebreaker settles.
-  noExtraTime,
-
-  /// Tied after every tiebreaker: the extra time comes before finishing.
-  extraTimePending,
-  notForAge,
-  inReview,
-  matBusy,
-
-  /// A fighter has not had the least rest since their last match.
-  resting,
-}
+part 'match_refusals.dart';
 
 /// [target]: for an UNDO, the entry it undoes. [delta]: for a CLOCK_ADJUST, the time added.
-/// [value]: for a POINT or POINT_REMOVED, how many points.
+/// [value]: for a POINT or POINT_REMOVED, how many points. [reason]: for a POINT or
+/// POINT_REMOVED, which action (its label); null when its value has only one.
 class MatchEntry {
   const MatchEntry({
     required this.id,
@@ -50,6 +18,7 @@ class MatchEntry {
     this.target,
     this.delta = Duration.zero,
     this.value = 1,
+    this.reason,
   });
 
   final String id;
@@ -59,6 +28,7 @@ class MatchEntry {
   final String? target;
   final Duration delta;
   final int value;
+  final String? reason;
 }
 
 /// State of a match rebuilt from its entries in order: the same rules as the server's
@@ -97,12 +67,17 @@ class MatchState {
   var _disqualifiedByWarnings = false;
   Side? _submittedBy;
   Side? _extraTimeWinner;
+  Side? _refereeWinner;
   var _started = false;
   var _finished = false;
   MatchEntry? _lastUndoable;
 
   // How many points have been scored, to know who scored last.
   var _scored = 0;
+
+  // How many had been scored at the last position reset: the actions locked until one are
+  // free from there.
+  var _resetOrder = 0;
 
   void _apply(MatchEntry e) {
     switch (e.action) {
@@ -113,9 +88,15 @@ class MatchState {
         _elapsed = elapsedAt(e.at);
         _runningSince = null;
       case MatchAction.point:
-        _tallies[e.side]!.score(e.value, ++_scored);
+        _tallies[e.side]!.score(
+          e.value,
+          ++_scored,
+          scoring.action(e.value, e.reason)?.label,
+        );
       case MatchAction.pointRemoved:
-        _tallies[e.side]!.takeBack(e.value);
+        _tallies[e.side]!.takeBack(e.value, e.reason);
+      case MatchAction.positionReset:
+        _resetOrder = _scored;
       case MatchAction.clockAdjust:
         // Only on a stopped clock; one that ran out of time stays stopped after the adjustment.
         _elapsed = _adjusted(elapsedAt(e.at), e.delta);
@@ -140,6 +121,8 @@ class MatchState {
         _submittedBy = e.side;
       case MatchAction.extraTime:
         _extraTimeWinner = e.side;
+      case MatchAction.refereeDecision:
+        _refereeWinner = e.side;
       case MatchAction.finish:
         _finished = true;
       case MatchAction.cancel:
@@ -164,8 +147,10 @@ class MatchState {
     _disqualifiedByWarnings = false;
     _submittedBy = null;
     _extraTimeWinner = null;
+    _refereeWinner = null;
     _started = false;
     _scored = 0;
+    _resetOrder = 0;
     _lastUndoable = null;
   }
 
@@ -184,17 +169,23 @@ class MatchState {
     return result == elapsedAt(now) || result == length;
   }
 
+  /// A [length] of 0: no clock, the time never ends the match (the duel of the Trofeo de
+  /// Navidad).
+  bool get timed => length > Duration.zero;
+
   Duration elapsedAt(DateTime now) {
     final since = _runningSince;
     final total = since == null ? _elapsed : _elapsed + now.difference(since);
-    return total > length ? length : total;
+    return timed && total > length ? length : total;
   }
 
-  Duration remainingAt(DateTime now) => length - elapsedAt(now);
+  /// Without a clock, always 0: the time never ends such a match.
+  Duration remainingAt(DateTime now) =>
+      timed ? length - elapsedAt(now) : Duration.zero;
 
   /// True while the clock runs; it stops by itself when the time is over.
   bool isRunning(DateTime now) =>
-      _runningSince != null && remainingAt(now) > Duration.zero;
+      _runningSince != null && (!timed || remainingAt(now) > Duration.zero);
 
   void _givePointsToRival(MatchEntry warning, int points) {
     _tallies[_rival(warning.side!)]!.points += points;
@@ -212,6 +203,7 @@ class MatchState {
     }
     if (_submittedBy != null) return EndReason.submission;
     if (_extraTimeWinner != null) return EndReason.extraTime;
+    if (_refereeWinner != null) return EndReason.referee;
     if (hasLimit && _tallies.values.any((t) => t.points >= pointsLimit)) {
       return EndReason.points;
     }
@@ -221,7 +213,7 @@ class MatchState {
             gap) {
       return EndReason.superiority;
     }
-    return remainingAt(now) == Duration.zero ? EndReason.time : null;
+    return timed && remainingAt(now) == Duration.zero ? EndReason.time : null;
   }
 
   /// Who won, once the match is over; null while it goes on, on a draw (tambo) or while a
@@ -231,6 +223,7 @@ class MatchState {
     EndReason.disqualification || EndReason.warnings => _rival(_disqualified!),
     EndReason.submission => _submittedBy,
     EndReason.extraTime => _extraTimeWinner,
+    EndReason.referee => _refereeWinner,
     EndReason.points || EndReason.superiority || EndReason.time => _onPoints(),
   };
 
@@ -250,10 +243,19 @@ class MatchState {
 
   /// The time ended on a tie that no tiebreaker settles: only the extra time decides
   /// (grappling, art. 32).
-  bool needsExtraTime(DateTime now) =>
-      scoring.hasExtraTime &&
-      endReason(now) == EndReason.time &&
-      winner(now) == null;
+  bool needsExtraTime(DateTime now) => scoring.hasExtraTime && _tiedAtTime(now);
+
+  /// The time ended on a tie that no tiebreaker settles: the referee names the winner.
+  bool needsRefereeDecision(DateTime now) =>
+      scoring.hasRefereeDecision && _tiedAtTime(now);
+
+  bool _tiedAtTime(DateTime now) =>
+      endReason(now) == EndReason.time && winner(now) == null;
+
+  /// Why [side] cannot score [action] now, by its repeat and what it requires; null if it
+  /// can.
+  ActionLock? lockOf(Side side, ScoringAction action) =>
+      _tallies[side]!.lockOf(action, _resetOrder);
 
   /// What a disqualification gives the rival when there is no points limit, at least.
   static const disqualificationPoints = 15;
@@ -284,86 +286,29 @@ class MatchState {
       _autoPointWarnings.contains(warningId);
 
   /// Why [action] cannot happen at [now], or null if it can. Checks only the match itself.
-  /// [side]: for a point removed; [delta]: for a clock adjustment; [value]: for points.
+  /// [side]: for points and their corrections; [delta]: for a clock adjustment; [value] and
+  /// [reason] (which action, by label): for points.
   MatchRefusal? refuse(
     MatchAction action,
     DateTime now, {
     Side? side,
     Duration delta = Duration.zero,
     int value = 1,
+    String? reason,
   }) {
     if (_finished) {
       return action == MatchAction.reopen ? null : MatchRefusal.finished;
     }
-    final notInThisSport = switch (action) {
-      MatchAction.oneHandWarning => !scoring.oneHandWarnings,
-      MatchAction.submission => scoring.finishes.isEmpty,
-      MatchAction.extraTime => !scoring.hasExtraTime,
-      _ => false,
-    };
-    if (notInThisSport) return MatchRefusal.notInThisSport;
-    if ((action == MatchAction.point || action == MatchAction.pointRemoved) &&
-        !scoring.hasValue(value)) {
-      return MatchRefusal.invalidValue;
+    final refusal =
+        _refuseBySport(action, value, reason) ??
+        _refuseByState(action, now, side, delta, value);
+    if (refusal != null || action != MatchAction.point || side == null) {
+      return refusal;
     }
-    final end = endReason(now);
-    final over = end != null;
-    // The time ended the match, but the last action's point may still come (tambo, F1-3).
-    final overButTime = end != null && end != EndReason.time;
-    return switch (action) {
-      MatchAction.start =>
-        over
-            ? MatchRefusal.over
-            : isRunning(now)
-            ? MatchRefusal.running
-            : null,
-      MatchAction.stop => isRunning(now) ? null : MatchRefusal.notRunning,
-      MatchAction.point =>
-        (scoring.pointsAfterTime ? overButTime : over)
-            ? MatchRefusal.over
-            : !_started
-            ? MatchRefusal.notStarted
-            : null,
-      MatchAction.warning ||
-      MatchAction.oneHandWarning ||
-      MatchAction.disqualification ||
-      MatchAction.submission =>
-        over
-            ? MatchRefusal.over
-            : !_started
-            ? MatchRefusal.notStarted
-            : null,
-      // A correction: also once the time or the points ended the match, which it may reopen.
-      MatchAction.pointRemoved =>
-        !_started
-            ? MatchRefusal.notStarted
-            : _disqualified != null ||
-                  _submittedBy != null ||
-                  _extraTimeWinner != null
-            ? MatchRefusal.over
-            : side != null && _tallies[side]!.points < value
-            ? MatchRefusal.noPoints
-            : null,
-      MatchAction.clockAdjust =>
-        isRunning(now)
-            ? MatchRefusal.clockRunning
-            : overButTime
-            ? MatchRefusal.over
-            : _cannotAdjust(now, delta)
-            ? MatchRefusal.clockLimit
-            : null,
-      MatchAction.extraTime =>
-        needsExtraTime(now) ? null : MatchRefusal.noExtraTime,
-      MatchAction.undo =>
-        _lastUndoable == null ? MatchRefusal.nothingToUndo : null,
-      MatchAction.finish =>
-        !over
-            ? MatchRefusal.notOver
-            : needsExtraTime(now)
-            ? MatchRefusal.extraTimePending
-            : null,
-      MatchAction.cancel => _started ? null : MatchRefusal.notStarted,
-      MatchAction.reopen => MatchRefusal.notFinished,
+    return switch (lockOf(side, scoring.action(value, reason)!)) {
+      null => null,
+      ActionLock.locked => MatchRefusal.locked,
+      ActionLock.requires => MatchRefusal.missingRequired,
     };
   }
 }

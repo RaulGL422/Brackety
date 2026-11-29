@@ -15,7 +15,7 @@ void main() {
   DateTime at(Object? seconds) => t0.add(duration(seconds));
   Side? side(Object? value) => sideFromJson(value);
 
-  for (final sport in ['tambo', 'grappling', 'custom']) {
+  for (final sport in ['tambo', 'grappling', 'custom', 'pruebas']) {
     final doc = jsonDecode(
       File('../spec/scoring/$sport.json').readAsStringSync(),
     ) as Map<String, dynamic>;
@@ -44,6 +44,7 @@ void main() {
                     ? duration(e['delta'])
                     : Duration.zero,
                 value: e['value'] as int? ?? 1,
+                reason: e['reason'] as String?,
               ),
           ],
         );
@@ -112,6 +113,13 @@ void main() {
             reason: 'needs extra time',
           );
         }
+        if (expect_.containsKey('needsReferee')) {
+          expect(
+            match.needsRefereeDecision(now),
+            expect_['needsReferee'],
+            reason: 'needs the referee',
+          );
+        }
         if (expect_.containsKey('disqualified')) {
           expect(
             sideToJson(match.disqualified),
@@ -146,6 +154,7 @@ void main() {
                 ? duration(refusal['delta'])
                 : Duration.zero,
             value: refusal['value'] as int? ?? 1,
+            reason: refusal['reason'] as String?,
           );
           expect(actual?.name, refusal['expect'], reason: 'refuse $refusal');
         }

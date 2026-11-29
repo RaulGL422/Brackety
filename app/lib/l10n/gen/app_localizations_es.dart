@@ -1256,6 +1256,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get endExtraTime => 'Fin en la prórroga';
 
   @override
+  String get endReferee => 'Decisión del árbitro';
+
+  @override
   String actionRefused(String detail) {
     return 'No se ha podido registrar. $detail';
   }
@@ -1359,6 +1362,24 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get refusalExtraTimePending =>
       'Empate tras todos los desempates: primero la prórroga.';
+
+  @override
+  String get refusalReasonNeeded => 'Elige qué acción ha sido.';
+
+  @override
+  String get refusalLocked => 'Esta acción aún no se puede repetir.';
+
+  @override
+  String get refusalMissingRequired =>
+      'Antes hay que puntuar las acciones que pide.';
+
+  @override
+  String get refusalNoRefereeDecision =>
+      'El árbitro solo decide un empate al acabar el tiempo.';
+
+  @override
+  String get refusalRefereePending =>
+      'Empate tras todos los desempates: primero decide el árbitro.';
 
   @override
   String get settingsMatchRules => 'Combates';
@@ -3209,6 +3230,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tlExtraTime => 'Prórroga ganada';
+
+  @override
+  String get tlRefereeDecision => 'Decisión del árbitro';
+
+  @override
+  String get tlPositionReset => 'Posición reiniciada';
 
   @override
   String get matOneAtATime =>

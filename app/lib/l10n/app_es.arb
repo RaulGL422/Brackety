@@ -579,6 +579,7 @@
   "endWarnings": "Fin por amonestaciones",
   "endSubmission": "Fin por sumisión",
   "endExtraTime": "Fin en la prórroga",
+  "endReferee": "Decisión del árbitro",
   "actionRefused": "No se ha podido registrar. {detail}",
   "@actionRefused": {
     "placeholders": {
@@ -622,6 +623,11 @@
   "refusalInvalidValue": "Ninguna acción de este deporte vale eso.",
   "refusalNoExtraTime": "La prórroga es solo para un empate al final que no resuelve ningún desempate.",
   "refusalExtraTimePending": "Empate tras todos los desempates: primero la prórroga.",
+  "refusalReasonNeeded": "Elige qué acción ha sido.",
+  "refusalLocked": "Esta acción aún no se puede repetir.",
+  "refusalMissingRequired": "Antes hay que puntuar las acciones que pide.",
+  "refusalNoRefereeDecision": "El árbitro solo decide un empate al acabar el tiempo.",
+  "refusalRefereePending": "Empate tras todos los desempates: primero decide el árbitro.",
   "settingsMatchRules": "Combates",
   "settingsMatchLength": "Individual: duración del combate (min:s)",
   "settingsTeamMatchLength": "Equipos: duración del combate (min:s)",
@@ -1695,6 +1701,8 @@
   "tlReopen": "Combate reabierto",
   "tlSubmission": "Sumisión",
   "tlExtraTime": "Prórroga ganada",
+  "tlRefereeDecision": "Decisión del árbitro",
+  "tlPositionReset": "Posición reiniciada",
   "matOneAtATime": "Hay un combate en curso: el siguiente se podrá empezar cuando acabe.",
   "matQueued": "Pendientes",
   "keepMatch": "Seguir con el combate",

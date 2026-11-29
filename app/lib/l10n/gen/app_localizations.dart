@@ -2048,6 +2048,12 @@ abstract class AppLocalizations {
   /// **'Fin en la prórroga'**
   String get endExtraTime;
 
+  /// No description provided for @endReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'Decisión del árbitro'**
+  String get endReferee;
+
   /// No description provided for @actionRefused.
   ///
   /// In es, this message translates to:
@@ -2221,6 +2227,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Empate tras todos los desempates: primero la prórroga.'**
   String get refusalExtraTimePending;
+
+  /// No description provided for @refusalReasonNeeded.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige qué acción ha sido.'**
+  String get refusalReasonNeeded;
+
+  /// No description provided for @refusalLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta acción aún no se puede repetir.'**
+  String get refusalLocked;
+
+  /// No description provided for @refusalMissingRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes hay que puntuar las acciones que pide.'**
+  String get refusalMissingRequired;
+
+  /// No description provided for @refusalNoRefereeDecision.
+  ///
+  /// In es, this message translates to:
+  /// **'El árbitro solo decide un empate al acabar el tiempo.'**
+  String get refusalNoRefereeDecision;
+
+  /// No description provided for @refusalRefereePending.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate tras todos los desempates: primero decide el árbitro.'**
+  String get refusalRefereePending;
 
   /// No description provided for @settingsMatchRules.
   ///
@@ -5177,6 +5213,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Prórroga ganada'**
   String get tlExtraTime;
+
+  /// No description provided for @tlRefereeDecision.
+  ///
+  /// In es, this message translates to:
+  /// **'Decisión del árbitro'**
+  String get tlRefereeDecision;
+
+  /// No description provided for @tlPositionReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Posición reiniciada'**
+  String get tlPositionReset;
 
   /// No description provided for @matOneAtATime.
   ///
