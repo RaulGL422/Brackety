@@ -4,7 +4,6 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 
 ## 1. Preguntas para Raul
 ### Producto
-- [ ] Competición del 2026-12-20: modalidades y su puntuación, categorías, tapices y servidor (`producto/competicion-2026-12-20.md`).
 - [ ] GR-2 (cuando Raul pueda; el arreglo no la espera): probar en debug con el iPhone (Safari) el QR abierto desde la cámara y desde una web lectora; volver a entrar con usuario y contraseña. Debug ya preparado (2026-11-22): `ACCESS_TTL=1m`, cuenta `club1`/`club1`, evento «Open de Grappling». Al acabar, quitar `ACCESS_TTL` de `deploy/.env.debug` en la Pi (copia en `.env.debug.bak-gr2`) y `./deploy.sh debug`.
 - [ ] Puntuación de la F2 (armas) y escalas de la F3 (`reglamentos/yoseikan-2027.md`, sección de abajo).
 - [ ] Correos: elegir de la lista propuesta (`modulos/notificaciones.md`, «Propuesta a Raul») y si vale enviar resultados por correo; llevan datos de menores (`06-legal-rgpd.md`).
@@ -56,7 +55,6 @@ Todo está fusionado; falta comprobarlo en debug o en la Pi.
 
 ## 3. Raul fuera del código (cuentas y servicios)
 - [ ] Cloudflare: túnel y hostnames `brackety`, `brackety-api` y `brackety-admin` (con Access); rate limiting de `/api/v1/auth/*`; comprobar desde datos móviles (`09-despliegue.md`, paso 8).
-- [ ] **Urgente, antes de desplegar la puerta legal**: `privacidad@rgal.dev` (Email Routing) y `PRIVACY_CONTACT_EMAIL` en `deploy/.env` y `deploy/.env.debug` de la Pi. Sin él no se puede empezar ni crear una fase (`LEGAL_GATE`).
 - [ ] Resend: API key y remitente verificado en `rgal.dev`.
 - [ ] Android: canal para descargar el APK; entonces la actualización obligatoria enlaza a él (`01-arquitectura.md`).
 - [ ] Google Cloud: OAuth client IDs (web y Android, SHA-1 de debug y release) en `GOOGLE_CLIENT_ID`.

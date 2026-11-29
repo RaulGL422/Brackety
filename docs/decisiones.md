@@ -26,3 +26,6 @@ Anteriores:
 - 2026-11-26 · Ajustes partidos en «Mi cuenta» (lo de la cuenta) y «Ajustes de la app» (idioma, apariencia, versión); licencias pasan a la app · petición de Raul: estaba todo en una página larga sin orden.
 - 2026-11-26 · Preferencias por dispositivo (tamaño del texto, más contraste, finalizados, campana, vibración, pantalla encendida), no por cuenta · como el tema: cada móvil se usa distinto (el del árbitro sin campana, el de casa con letra grande).
 - 2026-11-29 · Ajustes por páginas: índice de filas con resumen y una página por fila; en ventana ancha, índice a la izquierda y la página a la derecha · lienzo de Raul del 2026-11-26.
+- 2026-11-29 · Trofeo de Navidad: pruebas ordenadas por categoría con los mismos grupos; el tapiz pasa de prueba al acabar sus grupos; va en la Pi · reglamento de la entidad y respuestas de Raul.
+- 2026-11-29 · Cada punto guarda qué acción fue (obligatorio si varias valen lo mismo); bloqueos por acción y luchador (una vez, hasta otra acción o «Reiniciar posición») y requisitos previos · petición de Raul: el porqué de cada punto y casos como el +3 del grappling; los bloqueos necesitan saber la técnica.
+- 2026-11-29 · Desempate «elige el árbitro» como acción registrada, y pruebas sin reloj (duración 0) · reglamento del Trofeo de Navidad (empates y el duelo).
