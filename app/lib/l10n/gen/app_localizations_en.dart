@@ -4078,6 +4078,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Two categories share ages: each age goes to one only.';
 
   @override
+  String get errorGroupNotOver =>
+      'The referee breaks a tie once every match of the group is over.';
+
+  @override
+  String get errorNotTheTie => 'Order exactly those tied for first or second.';
+
+  @override
+  String get errorTestsInUse => 'A category with groups keeps its tests.';
+
+  @override
+  String get errorTestInUse => 'A test some category fights cannot be removed.';
+
+  @override
+  String get errorTestNameRepeated => 'Two tests have the same name.';
+
+  @override
+  String get errorTestRulesLocked =>
+      'A test with matches already started only changes its name.';
+
+  @override
+  String get errorUnknownTest =>
+      'A category’s tests must be the event’s, each once.';
+
+  @override
   String get errorCategoryInUse =>
       'That category already has groups or teams: it cannot be removed.';
 

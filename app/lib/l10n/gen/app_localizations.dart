@@ -6600,6 +6600,48 @@ abstract class AppLocalizations {
   /// **'Dos categorías comparten edades: cada edad va a una sola.'**
   String get errorCategoryAgesOverlap;
 
+  /// No description provided for @errorGroupNotOver.
+  ///
+  /// In es, this message translates to:
+  /// **'El árbitro desempata cuando el grupo ha acabado todos sus combates.'**
+  String get errorGroupNotOver;
+
+  /// No description provided for @errorNotTheTie.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordena exactamente a los empatados al primer o segundo puesto.'**
+  String get errorNotTheTie;
+
+  /// No description provided for @errorTestsInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Una categoría con grupos mantiene sus pruebas.'**
+  String get errorTestsInUse;
+
+  /// No description provided for @errorTestInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede quitar una prueba que usa alguna categoría.'**
+  String get errorTestInUse;
+
+  /// No description provided for @errorTestNameRepeated.
+  ///
+  /// In es, this message translates to:
+  /// **'Dos pruebas tienen el mismo nombre.'**
+  String get errorTestNameRepeated;
+
+  /// No description provided for @errorTestRulesLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Una prueba con combates ya empezados solo puede cambiar de nombre.'**
+  String get errorTestRulesLocked;
+
+  /// No description provided for @errorUnknownTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Las pruebas de una categoría deben ser del evento, cada una una vez.'**
+  String get errorUnknownTest;
+
   /// No description provided for @errorCategoryInUse.
   ///
   /// In es, this message translates to:

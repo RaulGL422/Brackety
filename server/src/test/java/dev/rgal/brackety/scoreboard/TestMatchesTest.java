@@ -213,6 +213,97 @@ class TestMatchesTest extends EventApiTest {
                         jsonPath("$.matches[?(@.waitReason == 'LATER_TEST')]").isEmpty());
     }
 
+    // Over both tests: the first wins everything, the second and third win the same with the same points and no
+    // warnings (each beats the other once), the last wins nothing.
+    @Test
+    void aTieForSecondWaitsForTheRefereeAndTheirChoiceIsKept() throws Exception {
+        playGroup();
+        var standings = "/api/v1/events/" + eventId + "/groups/" + group() + "/standings";
+
+        call(get(standings), "ayudante1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.complete").value(true))
+                .andExpect(jsonPath("$.awaitsReferee").value(true))
+                .andExpect(
+                        jsonPath("$.rows[0].competitorId").value(fighters.get(0).toString()))
+                .andExpect(jsonPath("$.rows[0].wins").value(6))
+                .andExpect(jsonPath("$.rows[0].place").value(1))
+                .andExpect(jsonPath("$.rows[1].place").value(2))
+                .andExpect(jsonPath("$.rows[1].tied").value(true))
+                .andExpect(jsonPath("$.rows[2].place").value(2))
+                .andExpect(jsonPath("$.rows[3].place").value(3));
+        var tiebreak = "/api/v1/events/" + eventId + "/groups/" + group() + "/tiebreak";
+        var order = "{\"order\":[\"%s\",\"%s\"]}".formatted(fighters.get(2), fighters.get(1));
+        call(put(tiebreak).content(order), "ayudante1").andExpect(status().isForbidden());
+        call(put(tiebreak).content("{\"order\":[\"%s\"]}".formatted(fighters.get(2))), "arbitro1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("NOT_THE_TIE"));
+
+        call(put(tiebreak).content(order), "arbitro1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.awaitsReferee").value(false))
+                .andExpect(
+                        jsonPath("$.rows[1].competitorId").value(fighters.get(2).toString()))
+                .andExpect(jsonPath("$.rows[1].place").value(2))
+                .andExpect(
+                        jsonPath("$.rows[2].competitorId").value(fighters.get(1).toString()))
+                .andExpect(jsonPath("$.rows[2].place").value(3));
+        assertThat(jdbc.sql("select count(*) from group_tiebreak where decided_by = ?")
+                        .param(accountId("arbitro1"))
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(2);
+    }
+
+    @Test
+    void fewerWarningsBreakTheTieBeforeTheReferee() throws Exception {
+        playGroup();
+        var warned = jdbc.sql("select id from fight_match where event_id = ? and red_participant_id = ? limit 1")
+                .params(eventId, fighters.get(1))
+                .query(UUID.class)
+                .single();
+        jdbc.sql("insert into match_event (id, match_id, position, type, side, reason, at, clock_ms)"
+                        + " values (?, ?, 1, 'WARNING', 'RED', 'Agarre', now(), 0)")
+                .params(UUID.randomUUID(), warned)
+                .update();
+
+        call(get("/api/v1/events/" + eventId + "/groups/" + group() + "/standings"), "club1")
+                .andExpect(jsonPath("$.awaitsReferee").value(false))
+                .andExpect(
+                        jsonPath("$.rows[1].competitorId").value(fighters.get(2).toString()))
+                .andExpect(jsonPath("$.rows[1].place").value(2))
+                .andExpect(jsonPath("$.rows[2].warnings").value(1))
+                .andExpect(jsonPath("$.rows[2].place").value(3));
+    }
+
+    // The strongest wins; between the second and third fighters, the duel goes to one and standing to the other.
+    private void playGroup() {
+        var rows = jdbc.sql("select id, red_participant_id, blue_participant_id, order_index from fight_match"
+                        + " where event_id = ?")
+                .param(eventId)
+                .query((rs, i) -> new Object[] {
+                    rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getObject(3, UUID.class), rs.getInt(4)
+                })
+                .list();
+        for (var row : rows) {
+            var red = fighters.indexOf((UUID) row[1]);
+            var blue = fighters.indexOf((UUID) row[2]);
+            var duel = (int) row[3] < 6;
+            boolean redWins = (red == 1 && blue == 2) || (red == 2 && blue == 1) ? (red == 1) == duel : red < blue;
+            jdbc.sql("update fight_match set status = 'FINISHED', started_at = now(), finished_at = now(),"
+                            + " winner_side = ?, end_reason = 'POINTS', red_score = ?, blue_score = ? where id = ?")
+                    .params(redWins ? "RED" : "BLUE", redWins ? 1 : 0, redWins ? 0 : 1, row[0])
+                    .update();
+        }
+    }
+
+    private UUID group() {
+        return jdbc.sql("select id from fight_group where event_id = ?")
+                .param(eventId)
+                .query(UUID.class)
+                .single();
+    }
+
     // Played an hour ago, so nobody is still resting.
     private void finish(int fromOrder, int toOrder) {
         jdbc.sql("update fight_match set status = 'FINISHED', started_at = ?, finished_at = ?, winner_side = 'RED',"

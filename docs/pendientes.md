@@ -9,6 +9,7 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 - [ ] Correos: elegir de la lista propuesta (`modulos/notificaciones.md`, «Propuesta a Raul») y si vale enviar resultados por correo; llevan datos de menores (`06-legal-rgpd.md`).
 - [ ] F1-4: revisar la lista de motivos de advertencia del tambo (reglamento, cap. 3.1). Se cambia en `Discipline` o por evento.
 - [ ] F2-4: dividir una categoría por sexo o peso, cuando una modalidad lo pida (en la F2 solo edad).
+- [ ] Trofeo de Navidad: en un grupo de 5, ¿el 4.º y el 5.º también son terceros? (supuesto: sí, del tercero abajo todos terceros). ¿Medallas por prueba o solo del conjunto?
 - [ ] Grupo con sobrante: promedio por combate, puntos brutos o caso a caso; será opción del evento.
 - [ ] Equipos en torneos: plantilla, suplentes y entrenadores. Categorías reales por equipos y si hay ranking de equipos (`modulos/prototipo-f1-equipos.md`).
 - [ ] Plantillas de deporte (`producto/plantillas-deporte.md`): ¿dueño la cuenta o el club? ¿galería pública o primero por enlace? ¿moderación previa o denuncias? ¿autor visible?

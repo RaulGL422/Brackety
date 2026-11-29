@@ -36,6 +36,7 @@ GET /api/v1/events/{eventId}/export/standings.csv | club
 GET /api/v1/events/{eventId}/export/timeline.csv | club
 GET /api/v1/events/{eventId}/exports/audit | club
 GET /api/v1/events/{eventId}/exports/sheets | club
+GET /api/v1/events/{eventId}/groups/{groupId}/standings | temporary referee grouper club
 GET /api/v1/events/{eventId}/invitations | club
 GET /api/v1/events/{eventId}/league | club
 GET /api/v1/events/{eventId}/league/candidates | club
@@ -129,6 +130,7 @@ PUT /api/v1/events/{eventId}/categories | club | {"categories":[{"id":"{category
 PUT /api/v1/events/{eventId}/control/groups/{groupId}/mat | club | {"matId":"{mat2Id}"}
 PUT /api/v1/events/{eventId}/control/groups/{groupId}/order | club | {"matchIds":["{matchId}"]}
 PUT /api/v1/events/{eventId}/control/matches/{matchId}/mat | club | {"matId":"{mat2Id}"}
+PUT /api/v1/events/{eventId}/groups/{groupId}/tiebreak | referee club | {"order":["{participantId}"]}
 PUT /api/v1/events/{eventId}/league | club | {"name":"Liga","podium":{"firsts":2,"seconds":2,"thirds":3},"categoryPodiums":[]}
 PUT /api/v1/events/{eventId}/measures | club | {"weight":"OPTIONAL","height":null}
 PUT /api/v1/events/{eventId}/organizations | club | {"organizations":[]}

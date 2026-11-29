@@ -4123,6 +4123,33 @@ class AppLocalizationsEs extends AppLocalizations {
       'Dos categorías comparten edades: cada edad va a una sola.';
 
   @override
+  String get errorGroupNotOver =>
+      'El árbitro desempata cuando el grupo ha acabado todos sus combates.';
+
+  @override
+  String get errorNotTheTie =>
+      'Ordena exactamente a los empatados al primer o segundo puesto.';
+
+  @override
+  String get errorTestsInUse =>
+      'Una categoría con grupos mantiene sus pruebas.';
+
+  @override
+  String get errorTestInUse =>
+      'No se puede quitar una prueba que usa alguna categoría.';
+
+  @override
+  String get errorTestNameRepeated => 'Dos pruebas tienen el mismo nombre.';
+
+  @override
+  String get errorTestRulesLocked =>
+      'Una prueba con combates ya empezados solo puede cambiar de nombre.';
+
+  @override
+  String get errorUnknownTest =>
+      'Las pruebas de una categoría deben ser del evento, cada una una vez.';
+
+  @override
   String get errorCategoryInUse =>
       'Esa categoría ya tiene grupos o equipos: no se puede quitar.';
 

@@ -14,7 +14,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 - Acceso por QR para ayudantes y árbitros sin cuenta (`modulos/ayudantes-permisos.md`): fusionado (#162), release v0.8.1.
 - Tras el grappling del 2026-11-21: superioridad en Ajustes (#165). Arreglos GR-1 a GR-12 para el 20-12 (`producto/feedback-grappling.md`): GR-3 (#169), GR-11 (#170), GR-10 (#171) y GR-2 (#172, #173) hechos; GR-5 (#174, #175), GR-4 (grupos por tapiz), GR-1 (marcador del árbitro), GR-8 sesiones (#179), matriz de permisos (#180), día completo de torneo (#181), concurrencia (#182, #183), ataques (#184, #187), migración, liga de dos fases y equipos (#190): GR-8 completo; repaso de diseño de GR-2, GR-4 y GR-5 (#193); resto pendiente. GR-1, GR-7 y GR-12, pantalla a pantalla con Raul.
 - Exportaciones a medida (`producto/exportaciones.md`): paso 1 (#186, #188) y servidor y pantalla (#191), permiso de datos personales y «Para publicar» (#195) y auditoría de descargas (#196) en pruebas.
-- Trofeo de Navidad del 20-12 (`producto/competicion-2026-12-20.md`), rama `feat/pruebas` (#220): pasos 1 (porqué del punto, bloqueos, decisión del árbitro, sin reloj), 2 (pruebas por categoría) y 3 (el tapiz pasa de prueba) hechos.
+- Trofeo de Navidad del 20-12 (`producto/competicion-2026-12-20.md`), rama `feat/pruebas` (#220): pasos 1 (porqué del punto, bloqueos, decisión del árbitro, sin reloj), 2 (pruebas por categoría) 3 (el tapiz pasa de prueba) y 4 (clasificación del grupo) hechos.
 - Esperando a Raul: puntuación de la F2 y las preguntas de `pendientes.md`.
 
 ## Módulos
