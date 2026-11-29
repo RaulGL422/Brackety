@@ -29,6 +29,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get teamPickWildcards => 'Elegir comodines';
 
   @override
+  String get matLaterTest =>
+      'Después: primero se acaba la prueba anterior en este tapiz';
+
+  @override
   String matReservedElsewhere(int mat) {
     return 'Alguien de este combate lo espera ahora el tapiz $mat';
   }

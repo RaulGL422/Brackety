@@ -32,8 +32,9 @@ Competición aparte de la liga, en Vejer (10:00-13:30), de 5 a 13 años. Reglame
 
 ## Pasos (rama `feat/pruebas`, una PR en borrador)
 1. Reglas: porqué, bloqueos, requisitos, reinicio, decisión del árbitro y sin reloj, en Java y Dart con `spec/scoring/pruebas.json`. Hecho.
-2. Pruebas por categoría: cada combate lleva su prueba; el marcador usa sus reglas.
-3. Tapiz: pasa a la prueba siguiente al acabar sus grupos.
+2. Pruebas por categoría: cada combate lleva su prueba; el marcador usa sus reglas. Hecho: `PUT /events/{id}/tests` (solo el club; una prueba con combates empezados solo cambia de nombre; la que usa una categoría no se borra), `testIds` en cada categoría (fija en cuanto tiene grupos), `fight_match.modality_id`; un grupo juega cada pareja una vez por prueba, en el orden de la categoría. El paquete del pabellón las lleva (versión 5 solo si hay pruebas). Una fase siguiente de liga no copia las pruebas.
+3. Tapiz: pasa a la prueba siguiente al acabar sus grupos. Hecho: el tapiz solo propone combates de la primera prueba que le queda pendiente (contando todos sus grupos); los de una prueba posterior salen con el aviso «primero se acaba la prueba anterior», pero se pueden abrir a mano (un combate atascado no para el tapiz). La previsión del tablero sigue el mismo orden.
 4. Clasificación del grupo sumando las pruebas.
 5. Marcador: elegir el porqué, botones bloqueados, reiniciar y decisión del árbitro (pantalla con Raul).
 6. Escenario `trofeo-navidad` en debug y día completo en `TournamentDayTest`.
+7. Pantalla para crear las pruebas y elegirlas por categoría (sin ella, el evento real de la Pi no se puede montar): con Raul.

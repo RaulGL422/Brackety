@@ -15,6 +15,8 @@ import java.util.function.ToLongFunction;
  * Picks the match a referee should run next on a mat (docs/modulos/prototipo-f1.md):
  *
  * <ol>
+ *   <li>only the mat's earliest test still pending: a mat plays its tests in order, the next one once every match of
+ *       the current one is played (Trofeo de Navidad); without tests, all are of the same;
  *   <li>never one with a fighter who is fighting right now on any mat (a wildcard can be elsewhere), nor one with a
  *       fighter who has not had the least rest since their last match; a team is busy or resting when any of its
  *       members is;
@@ -28,8 +30,16 @@ import java.util.function.ToLongFunction;
  */
 final class MatchRecommender {
 
-    /** {@code red} and {@code blue}: a participant's or a team's id. */
-    record Candidate(UUID matchId, UUID groupId, int groupNumber, int order, UUID red, UUID blue) {}
+    /**
+     * {@code red} and {@code blue}: a participant's or a team's id. {@code stage}: the place of its test in its
+     * category's (0 without tests).
+     */
+    record Candidate(UUID matchId, UUID groupId, int groupNumber, int order, UUID red, UUID blue, int stage) {
+
+        Candidate(UUID matchId, UUID groupId, int groupNumber, int order, UUID red, UUID blue) {
+            this(matchId, groupId, groupNumber, order, red, blue, 0);
+        }
+    }
 
     /**
      * @param slot one match plus the changeover: rest sums closer than this are equal
@@ -166,8 +176,10 @@ final class MatchRecommender {
     private MatchRecommender() {}
 
     static Optional<Candidate> recommend(List<Candidate> pending, Context ctx) {
-        var options =
-                pending.stream().filter(c -> ctx.isFree(c) && ctx.isReady(c)).toList();
+        var stage = firstStage(pending);
+        var options = pending.stream()
+                .filter(c -> c.stage() == stage && ctx.isFree(c) && ctx.isReady(c))
+                .toList();
         var rested = options.stream().filter(ctx::isRested).toList();
         if (!rested.isEmpty()) {
             options = rested;
@@ -180,6 +192,11 @@ final class MatchRecommender {
                                 Comparator.nullsFirst(Comparator.naturalOrder()))
                         .thenComparingInt(Candidate::groupNumber)
                         .thenComparingInt(Candidate::order));
+    }
+
+    /** The earliest test of {@code pending}: the one its mat plays now. */
+    static int firstStage(List<Candidate> pending) {
+        return pending.stream().mapToInt(Candidate::stage).min().orElse(0);
     }
 
     private static List<Candidate> keepMax(List<Candidate> options, ToLongFunction<Candidate> value, long tolerance) {

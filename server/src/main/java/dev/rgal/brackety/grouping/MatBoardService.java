@@ -231,7 +231,10 @@ class MatBoardService {
                 m.getBlueScore(),
                 // Proposed to another mat (or someone in it) is only a hint: if that mat stalls, this one may take it.
                 m.getStatus() == Match.Status.PENDING
-                        && (wait == null || wait == MatFloor.Wait.OTHER_MAT || wait == MatFloor.Wait.RESERVED),
+                        && (wait == null
+                                || wait == MatFloor.Wait.OTHER_MAT
+                                || wait == MatFloor.Wait.RESERVED
+                                || wait == MatFloor.Wait.LATER_TEST),
                 m.isInReview(),
                 wait == null ? null : wait.name(),
                 wait == MatFloor.Wait.RESTING ? floor.readyAt(m) : null,

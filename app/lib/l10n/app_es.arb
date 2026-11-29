@@ -5,6 +5,7 @@
   "ghostTeamSearch": "Buscar alumno",
   "formGhostTeam": "Formar equipo comodín con alumnos sueltos",
   "teamPickWildcards": "Elegir comodines",
+  "matLaterTest": "Después: primero se acaba la prueba anterior en este tapiz",
   "matReservedElsewhere": "Alguien de este combate lo espera ahora el tapiz {mat}",
   "@matReservedElsewhere": {"placeholders": {"mat": {"type": "int"}}},
   "matAfterIndividual": "Después de tu grupo individual",

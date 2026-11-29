@@ -41,7 +41,8 @@ public record MatBoardResponse(
      * matches), RESERVED (someone in it is in the match proposed to mat {@code otherMatNumber}: a hint, it stays
      * available), BUSY (someone is fighting on a mat) or RESTING (someone has not had the
      * least rest; until {@code readyAt}). OTHER_MAT (proposed to mat {@code otherMatNumber}) is only a hint: it stays
-     * available, so a stalled mat never holds it. {@code pool}: a team match waiting for a free mat.
+     * available, so a stalled mat never holds it; LATER_TEST (of a test after the one its mat plays now) is a hint
+     * too. {@code pool}: a team match waiting for a free mat.
      */
     public record BoardMatch(
             UUID id,

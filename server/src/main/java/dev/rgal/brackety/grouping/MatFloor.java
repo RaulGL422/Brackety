@@ -1,6 +1,8 @@
 package dev.rgal.brackety.grouping;
 
 import dev.rgal.brackety.event.Event;
+import dev.rgal.brackety.event.EventCategory;
+import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.Mat;
 import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.grouping.MatchDispatch.MatView;
@@ -37,7 +39,12 @@ class MatFloor {
         RESTING,
         OTHER_MAT,
         /** Someone in it is in the match proposed to another mat: expected there first. A hint, like OTHER_MAT. */
-        RESERVED
+        RESERVED,
+        /**
+         * Of a later test than its mat plays now (Trofeo de Navidad): not proposed until the current one is over. A
+         * hint, like OTHER_MAT: a stalled match does not hold the mat.
+         */
+        LATER_TEST
     }
 
     record Floor(
@@ -47,7 +54,8 @@ class MatFloor {
             Competitors competitors,
             Context context,
             Map<UUID, MatView> views,
-            Map<UUID, Candidate> proposals) {
+            Map<UUID, Candidate> proposals,
+            Map<UUID, List<UUID>> tests) {
 
         /** The mat takes team matches from the pool: no individual match is pending on it. */
         boolean takesPool(UUID matId) {
@@ -76,7 +84,11 @@ class MatFloor {
             if (proposedTo(m).filter(other -> !other.equals(matId)).isPresent()) {
                 return Wait.OTHER_MAT;
             }
-            return reservedBy(m, matId).isPresent() ? Wait.RESERVED : null;
+            if (reservedBy(m, matId).isPresent()) {
+                return Wait.RESERVED;
+            }
+            var onMat = views.get(matId).individual();
+            return m.getMatId() != null && c.stage() > MatchRecommender.firstStage(onMat) ? Wait.LATER_TEST : null;
         }
 
         /** Another mat whose proposed match has someone of {@code m}. */
@@ -110,7 +122,7 @@ class MatFloor {
         }
 
         Candidate candidate(Match m) {
-            return MatFloor.candidate(m, groups.get(m.getGroupId()));
+            return MatFloor.candidate(m, groups.get(m.getGroupId()), tests);
         }
 
         /** For one corner of a pending match: see {@link Corner}. */
@@ -144,12 +156,19 @@ class MatFloor {
     private final FightGroupRepository groups;
     private final MatchRepository matches;
     private final CompetitorDirectory directory;
+    private final EventCategoryRepository categories;
 
     // Per event, the last match proposed to each mat, so the next deal keeps it while it can (MatchDispatch). A
     // hint only: after a restart the pool is dealt afresh.
     private final Map<UUID, Map<UUID, UUID>> lastProposals = new ConcurrentHashMap<>();
 
-    MatFloor(MatRepository mats, FightGroupRepository groups, MatchRepository matches, CompetitorDirectory directory) {
+    MatFloor(
+            MatRepository mats,
+            FightGroupRepository groups,
+            MatchRepository matches,
+            CompetitorDirectory directory,
+            EventCategoryRepository categories) {
+        this.categories = categories;
         this.mats = mats;
         this.groups = groups;
         this.matches = matches;
@@ -162,6 +181,11 @@ class MatFloor {
         var groupById = groups.findByEventId(event.getId()).stream()
                 .collect(Collectors.toMap(FightGroup::getId, Function.identity()));
         var competitors = directory.of(event.getId());
+        // Only an event with tests reads its categories' order: the board of any other stays as cheap as before.
+        Map<UUID, List<UUID>> tests = event.tests().isEmpty()
+                ? Map.of()
+                : categories.findByEventIdOrderByMinAge(event.getId()).stream()
+                        .collect(Collectors.toMap(EventCategory::getId, EventCategory::getTestIds));
 
         var busy = new HashSet<UUID>();
         var lastFought = new HashMap<UUID, Instant>();
@@ -211,12 +235,12 @@ class MatFloor {
                                     .orElse(Set.of()),
                             onMat.stream()
                                     .filter(m -> m.getStatus() == Match.Status.PENDING && !m.isInReview())
-                                    .map(m -> candidate(m, groupById.get(m.getGroupId())))
+                                    .map(m -> candidate(m, groupById.get(m.getGroupId()), tests))
                                     .toList()));
         }
         var pool = eventMatches.stream()
                 .filter(m -> m.getMatId() == null && m.getStatus() == Match.Status.PENDING && !m.isInReview())
-                .map(m -> candidate(m, groupById.get(m.getGroupId())))
+                .map(m -> candidate(m, groupById.get(m.getGroupId()), tests))
                 .toList();
         var proposals = MatchDispatch.recommend(
                 eventMats.stream().map(m -> views.get(m.getId())).toList(),
@@ -230,7 +254,7 @@ class MatFloor {
                 proposals.entrySet().stream()
                         .collect(Collectors.toMap(
                                 Map.Entry::getKey, e -> e.getValue().matchId())));
-        return new Floor(eventMats, eventMatches, groupById, competitors, context, views, proposals);
+        return new Floor(eventMats, eventMatches, groupById, competitors, context, views, proposals, tests);
     }
 
     static Duration slot(Event event, boolean teams) {
@@ -238,9 +262,19 @@ class MatFloor {
                 event.modality().matchSeconds(teams) + event.modality().getChangeoverSeconds());
     }
 
-    static Candidate candidate(Match m, FightGroup group) {
+    // Its stage: where its test is in its category's tests.
+    static Candidate candidate(Match m, FightGroup group, Map<UUID, List<UUID>> tests) {
+        var stage = m.getModalityId() == null
+                ? 0
+                : tests.getOrDefault(group.getCategoryId(), List.of()).indexOf(m.getModalityId());
         return new Candidate(
-                m.getId(), m.getGroupId(), group.getNumber(), m.getOrderIndex(), m.getRedId(), m.getBlueId());
+                m.getId(),
+                m.getGroupId(),
+                group.getNumber(),
+                m.getOrderIndex(),
+                m.getRedId(),
+                m.getBlueId(),
+                Math.max(stage, 0));
     }
 
     private static Instant later(Instant a, Instant b) {

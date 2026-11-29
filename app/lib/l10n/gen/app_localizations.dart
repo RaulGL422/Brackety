@@ -134,6 +134,12 @@ abstract class AppLocalizations {
   /// **'Elegir comodines'**
   String get teamPickWildcards;
 
+  /// No description provided for @matLaterTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Después: primero se acaba la prueba anterior en este tapiz'**
+  String get matLaterTest;
+
   /// No description provided for @matReservedElsewhere.
   ///
   /// In es, this message translates to:

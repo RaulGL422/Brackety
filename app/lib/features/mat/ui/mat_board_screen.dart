@@ -648,7 +648,8 @@ class _MatchRow extends StatelessWidget {
           ? Text(l10n.matInReview)
           : waiting ||
                 match.waitReason == WaitReason.otherMat ||
-                match.waitReason == WaitReason.reserved
+                match.waitReason == WaitReason.reserved ||
+                match.waitReason == WaitReason.laterTest
           ? Text(waitText(context, match))
           : pending && match.plannedAt != null
           ? Text(
@@ -690,6 +691,7 @@ String waitText(BuildContext context, BoardMatch match) {
       l10n.matProposedElsewhere(match.otherMatNumber!),
     WaitReason.reserved when match.otherMatNumber != null =>
       l10n.matReservedElsewhere(match.otherMatNumber!),
+    WaitReason.laterTest => l10n.matLaterTest,
     _ when match.pool && match.waitReason == null => l10n.matPoolOffline,
     _ => l10n.matWaiting,
   };

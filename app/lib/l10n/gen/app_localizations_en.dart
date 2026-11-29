@@ -29,6 +29,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamPickWildcards => 'Pick wildcards';
 
   @override
+  String get matLaterTest => 'Later: this mat finishes the earlier test first';
+
+  @override
   String matReservedElsewhere(int mat) {
     return 'Someone in this match is expected on mat $mat now';
   }

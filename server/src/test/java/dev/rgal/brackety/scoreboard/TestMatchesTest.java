@@ -185,6 +185,51 @@ class TestMatchesTest extends EventApiTest {
                         .toList());
     }
 
+    // The mat plays the duel with every group first; standing wrestling only once the duel is over.
+    @Test
+    void theMatPlaysTheNextTestOnlyWhenTheCurrentOneIsOver() throws Exception {
+        var mat = jdbc.sql("select mat_id from fight_match where event_id = ? limit 1")
+                .param(eventId)
+                .query(UUID.class)
+                .single();
+        finish(0, 4);
+
+        board(mat)
+                .andExpect(jsonPath("$.recommendedMatchId").value(match(5).toString()))
+                .andExpect(jsonPath("$.matches[?(@.order == 6)].waitReason").value("LATER_TEST"))
+                // Only a hint: a stalled duel does not hold the mat.
+                .andExpect(jsonPath("$.matches[?(@.order == 6)].available").value(true));
+
+        finish(5, 5);
+        var next = JsonPath.<String>read(
+                board(mat).andReturn().getResponse().getContentAsString(), "$.recommendedMatchId");
+        assertThat(jdbc.sql("select order_index from fight_match where id = ?")
+                        .param(UUID.fromString(next))
+                        .query(Integer.class)
+                        .single())
+                .isGreaterThanOrEqualTo(6);
+        board(mat)
+                .andExpect(
+                        jsonPath("$.matches[?(@.waitReason == 'LATER_TEST')]").isEmpty());
+    }
+
+    // Played an hour ago, so nobody is still resting.
+    private void finish(int fromOrder, int toOrder) {
+        jdbc.sql("update fight_match set status = 'FINISHED', started_at = ?, finished_at = ?, winner_side = 'RED',"
+                        + " end_reason = 'POINTS' where event_id = ? and order_index between ? and ?")
+                .params(
+                        java.sql.Timestamp.from(clock.instant().minusSeconds(3700)),
+                        java.sql.Timestamp.from(clock.instant().minusSeconds(3600)),
+                        eventId,
+                        fromOrder,
+                        toOrder)
+                .update();
+    }
+
+    private ResultActions board(UUID mat) throws Exception {
+        return call(get("/api/v1/mats/" + mat + "/board"), "club1").andExpect(status().isOk());
+    }
+
     private UUID match(int orderIndex) {
         return jdbc.sql("select id from fight_match where event_id = ? and order_index = ?")
                 .params(eventId, orderIndex)
