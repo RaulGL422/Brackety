@@ -4235,4 +4235,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorFighterResting => 'Someone in this match is still resting.';
+
+  @override
+  String get clockUntimed => 'No clock';
+
+  @override
+  String get positionReset => 'Reset position';
+
+  @override
+  String get positionResetShort => 'Reset';
+
+  @override
+  String get refereeWins => 'Wins by decision';
+
+  @override
+  String refereeWinsFor(String corner) {
+    return '$corner wins by the referee\'s decision';
+  }
+
+  @override
+  String chooseActionTitle(int points, String corner) {
+    return '+$points for $corner: what did they do?';
+  }
+
+  @override
+  String get lockOnce => 'Once per match';
+
+  @override
+  String lockUntil(String actions) {
+    return 'Until $actions or a reset';
+  }
+
+  @override
+  String lockRequires(String actions) {
+    return 'First: $actions';
+  }
+
+  @override
+  String lockedAction(String action, String why) {
+    return '$action locked: $why';
+  }
+
+  @override
+  String pointsCaption(int points, String labels) {
+    return '+$points: $labels';
+  }
 }

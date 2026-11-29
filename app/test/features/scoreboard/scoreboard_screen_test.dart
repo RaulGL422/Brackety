@@ -724,7 +724,11 @@ void main() {
       await tester.tap(find.text('+4').first);
       await settle(tester);
 
-      expect(repository.sent.last, (MatchAction.point, Side.red, null));
+      expect(repository.sent.last, (
+        MatchAction.point,
+        Side.red,
+        'Montada o espalda',
+      ));
       expect(repository.sentPoints.last, 4);
       expect(find.text('4'), findsWidgets);
       // Undo says the value it takes back.

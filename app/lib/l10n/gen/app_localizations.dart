@@ -6863,6 +6863,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Alguien de este combate aún está descansando.'**
   String get errorFighterResting;
+
+  /// No description provided for @clockUntimed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tiempo'**
+  String get clockUntimed;
+
+  /// No description provided for @positionReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Reiniciar posición'**
+  String get positionReset;
+
+  /// No description provided for @positionResetShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Reiniciar'**
+  String get positionResetShort;
+
+  /// No description provided for @refereeWins.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana por decisión'**
+  String get refereeWins;
+
+  /// No description provided for @refereeWinsFor.
+  ///
+  /// In es, this message translates to:
+  /// **'{corner} gana por decisión del árbitro'**
+  String refereeWinsFor(String corner);
+
+  /// No description provided for @chooseActionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'+{points} para {corner}: ¿qué ha hecho?'**
+  String chooseActionTitle(int points, String corner);
+
+  /// No description provided for @lockOnce.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo una vez por combate'**
+  String get lockOnce;
+
+  /// No description provided for @lockUntil.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta {actions} o reiniciar'**
+  String lockUntil(String actions);
+
+  /// No description provided for @lockRequires.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes: {actions}'**
+  String lockRequires(String actions);
+
+  /// No description provided for @lockedAction.
+  ///
+  /// In es, this message translates to:
+  /// **'{action} bloqueado: {why}'**
+  String lockedAction(String action, String why);
+
+  /// No description provided for @pointsCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'+{points}: {labels}'**
+  String pointsCaption(int points, String labels);
 }
 
 class _AppLocalizationsDelegate

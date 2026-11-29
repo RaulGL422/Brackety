@@ -518,6 +518,9 @@ class MatchView {
   final Duration length;
   final int pointsLimit;
 
+  /// False for a test with no clock (Trofeo de Navidad, the duel): it ends by points.
+  bool get timed => length > Duration.zero;
+
   /// Clock left when the server answered; the screen counts it down while [running].
   final Duration remaining;
   final bool running;

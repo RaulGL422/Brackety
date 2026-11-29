@@ -11,6 +11,7 @@ import '../../match/ui/timeline_list.dart';
 import '../../match/ui/undo_text.dart';
 import '../state/bell.dart';
 import '../state/match_controller.dart';
+import 'recent_actions.dart';
 
 /// The last seconds show in the warning colour, and the clapper knocks once when they start.
 const clockWarningFrom = Duration(seconds: 10);
@@ -60,7 +61,7 @@ class _ClockBarState extends ConsumerState<ClockBar> {
         matchControllerProvider(widget.view.id).notifier,
       );
       final left = controller.remainingNow();
-      if (widget.view.running && left == Duration.zero) {
+      if (widget.view.running && widget.view.timed && left == Duration.zero) {
         controller.timeUp();
       }
       _warnTenSeconds(left);
@@ -101,13 +102,10 @@ class _ClockBarState extends ConsumerState<ClockBar> {
       onAction: widget.onAction,
     );
     final undo = _UndoButton(view: view, onAction: widget.onAction);
-    // Only on a stopped clock of a match that the points or a disqualification did not end.
-    final adjustable =
-        view.started &&
-        view.review == null &&
-        (!view.running || left == Duration.zero) &&
-        (view.endReason == null || view.endReason == EndReason.time);
-    final adjust = adjustable
+    final reset = view.scoring.hasPositionReset
+        ? _ResetButton(view: view, onAction: widget.onAction)
+        : null;
+    final adjust = _adjustable(view, left)
         ? _ClockAdjust(view: view, left: left, onAdjust: widget.onAdjust)
         : null;
     return Padding(
@@ -129,6 +127,7 @@ class _ClockBarState extends ConsumerState<ClockBar> {
                   spacing: AppSpacing.s,
                   children: [
                     Expanded(child: clockButton),
+                    ?reset,
                     Expanded(child: undo),
                   ],
                 ),
@@ -137,15 +136,23 @@ class _ClockBarState extends ConsumerState<ClockBar> {
               Expanded(child: clock),
               ?adjust,
               clockButton,
+              ?reset,
               undo,
-              if (size.maxHeight >= _recentMinHeight)
-                _RecentActions(view: view),
+              if (size.maxHeight >= _recentMinHeight) RecentActions(view: view),
             ],
           ],
         ),
       ),
     );
   }
+
+  // Only on a stopped clock of a match that the points or a disqualification did not end.
+  static bool _adjustable(MatchView view, Duration left) =>
+      view.timed &&
+      view.started &&
+      view.review == null &&
+      (!view.running || left == Duration.zero) &&
+      (view.endReason == null || view.endReason == EndReason.time);
 }
 
 /// -10 s, -1 s, +1 s, +10 s on the stopped clock. A step that would leave the clock at 0 or
@@ -194,62 +201,6 @@ class _ClockAdjust extends StatelessWidget {
   }
 }
 
-/// The last referee actions, newest first; the one Undo takes back is marked.
-class _RecentActions extends StatelessWidget {
-  const _RecentActions({required this.view});
-
-  final MatchView view;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final target = view.lastUndoable;
-    final recent = view.timeline.reversed
-        .where((e) => !e.automatic && e.action != MatchAction.undo)
-        .take(3)
-        .toList();
-    if (recent.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l10n.recentActions, style: text.labelMedium),
-        for (final e in recent)
-          Row(
-            spacing: AppSpacing.s,
-            children: [
-              Text(clockText(e.clock), style: text.bodySmall),
-              Expanded(
-                child: Text(
-                  _label(l10n, e),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: e.id != null && e.id == target?.id
-                      ? text.bodyMedium?.copyWith(fontWeight: FontWeight.bold)
-                      : text.bodyMedium?.copyWith(
-                          decoration: e.undone
-                              ? TextDecoration.lineThrough
-                              : null,
-                        ),
-                ),
-              ),
-              if (e.id != null && e.id == target?.id)
-                const Icon(Icons.undo, size: 18),
-            ],
-          ),
-      ],
-    );
-  }
-
-  static String _label(AppLocalizations l10n, TimelineEntry e) =>
-      switch (e.action) {
-        MatchAction.start => l10n.tlStart,
-        MatchAction.stop => l10n.tlStop,
-        MatchAction.finish => l10n.tlFinish,
-        _ => undoTarget(l10n, e),
-      };
-}
-
 class _Clock extends StatelessWidget {
   const _Clock({required this.view, required this.left, required this.over});
 
@@ -261,10 +212,12 @@ class _Clock extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final ending = !over && left <= clockWarningFrom;
+    final ending = view.timed && !over && left <= clockWarningFrom;
     return FittedBox(
       child: over
           ? Text(endLabel(l10n, view.endReason), style: text.headlineMedium)
+          : !view.timed
+          ? Text(l10n.clockUntimed, style: text.headlineMedium)
           : Text(
               clockLabel(left),
               style: text.displayLarge?.copyWith(
@@ -277,7 +230,8 @@ class _Clock extends StatelessWidget {
 
 /// Time or points ended it: only finishing is left.
 bool matchOver(MatchView view, Duration left) =>
-    view.endReason != null || (view.running && left == Duration.zero);
+    view.endReason != null ||
+    (view.timed && view.running && left == Duration.zero);
 
 /// "2:41". Seconds round up, so 0:00 only shows when the time is really over.
 String clockLabel(Duration left) {
@@ -390,6 +344,47 @@ class _UndoButton extends StatelessWidget {
         ),
       ),
       onPressed: target == null ? null : () => onAction(MatchAction.undo),
+    );
+  }
+}
+
+/// Back to the start position (grappling): the actions locked until another one are free again.
+class _ResetButton extends StatelessWidget {
+  const _ResetButton({required this.view, required this.onAction});
+
+  final MatchView view;
+  final void Function(MatchAction action) onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scoring =
+        view.started && view.endReason == null && view.review == null;
+    return Tooltip(
+      message: l10n.positionReset,
+      excludeFromSemantics: true,
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(
+            AppSizes.scoreTouchTarget,
+            AppSizes.scoreTouchTarget,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+        ),
+        onPressed: scoring ? () => onAction(MatchAction.positionReset) : null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.replay),
+            FittedBox(
+              child: Text(
+                l10n.positionResetShort,
+                semanticsLabel: l10n.positionReset,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -26,10 +26,6 @@ import 'match_corrections.dart';
 /// How long the "undone" message stays.
 const undoneNotice = Duration(seconds: 3);
 
-/// The scoreboard is always dark, in light mode too: the corners' red and blue at full
-/// strength on ink, readable from the side of the mat.
-final _scoreboardTheme = darkTheme();
-
 /// The referee's scoreboard for one tambo match: clock, both corners, undo and finish.
 class ScoreboardScreen extends ConsumerWidget {
   const ScoreboardScreen({super.key, required this.matchId});
@@ -58,78 +54,71 @@ class ScoreboardScreen extends ConsumerWidget {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) leave();
         },
+        // The device's theme (Raul, 2026-11-30): the corners keep red and blue at full strength.
         child: KeepScreenOn(
-          child: Theme(
-            data: _scoreboardTheme,
-            child: Scaffold(
-              appBar: AppBar(
-                leading: UpButton(
-                  label: view == null
-                      ? l10n.eventsTitle
-                      : matLabel(l10n, view.matNumber),
-                  fallback: fallback,
-                  onPressed: leave,
-                ),
-                leadingWidth: UpButton.leadingWidth(context),
-                title: Text(
-                  view == null
-                      ? ''
-                      : l10n.scoreboardTitle(
-                          matLabel(l10n, view.matNumber),
-                          view.groupNumber,
-                        ),
-                ),
-                actions: [
-                  const SyncStatusIcon(),
-                  if (view != null && view.started && !view.finished)
-                    IconButton(
-                      tooltip: l10n.cancelMatch,
-                      icon: const Icon(Icons.block),
-                      onPressed: () => cancelMatch(context, ref, matchId),
-                    ),
-                  if (view != null)
-                    IconButton(
-                      tooltip: l10n.timeline,
-                      icon: const Icon(Icons.history),
-                      onPressed: () => _showTimeline(context, view),
-                    ),
-                ],
+          child: Scaffold(
+            appBar: AppBar(
+              leading: UpButton(
+                label: view == null
+                    ? l10n.eventsTitle
+                    : matLabel(l10n, view.matNumber),
+                fallback: fallback,
+                onPressed: leave,
               ),
-              body: Column(
-                children: [
-                  Expanded(
-                    child: AsyncView(
-                      value: match,
-                      onRetry: () => ref.invalidate(provider),
-                      data: (view) => view.finished
-                          ? _Finished(
-                              view: view,
-                              onReopen: () =>
-                                  reopenMatch(context, ref, matchId),
-                            )
-                          : _Live(
-                              view: view,
-                              onAction: (action, {side, points = 1, finish}) =>
-                                  _act(
-                                    context,
-                                    ref,
-                                    view,
-                                    action,
-                                    side: side,
-                                    points: points,
-                                    finish: finish,
-                                  ),
-                              onAdjust: (delta) => _send(
-                                context,
-                                ref,
-                                MatchAction.clockAdjust,
-                                delta: delta,
-                              ),
-                            ),
-                    ),
+              leadingWidth: UpButton.leadingWidth(context),
+              title: view == null ? null : _Title(view: view),
+              actions: [
+                const SyncStatusIcon(),
+                if (view != null && view.started && !view.finished)
+                  IconButton(
+                    tooltip: l10n.cancelMatch,
+                    icon: const Icon(Icons.block),
+                    onPressed: () => cancelMatch(context, ref, matchId),
                   ),
-                ],
-              ),
+                if (view != null)
+                  IconButton(
+                    tooltip: l10n.timeline,
+                    icon: const Icon(Icons.history),
+                    onPressed: () => _showTimeline(context, view),
+                  ),
+              ],
+            ),
+            body: Column(
+              children: [
+                Expanded(
+                  child: AsyncView(
+                    value: match,
+                    onRetry: () => ref.invalidate(provider),
+                    data: (view) => view.finished
+                        ? _Finished(
+                            view: view,
+                            onReopen: () => reopenMatch(context, ref, matchId),
+                          )
+                        : _Live(
+                            view: view,
+                            locks: ref.read(provider.notifier).locks,
+                            onAction:
+                                (action, {side, points = 1, finish, reason}) =>
+                                    _act(
+                                      context,
+                                      ref,
+                                      view,
+                                      action,
+                                      side: side,
+                                      points: points,
+                                      finish: finish,
+                                      reason: reason,
+                                    ),
+                            onAdjust: (delta) => _send(
+                              context,
+                              ref,
+                              MatchAction.clockAdjust,
+                              delta: delta,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -165,14 +154,20 @@ class ScoreboardScreen extends ConsumerWidget {
     Side? side,
     int points = 1,
     String? finish,
+    String? reason,
   }) async {
     final l10n = AppLocalizations.of(context);
-    String? reason;
     // A win at once ends the match: said out loud first. The finish's name is its reason.
     if (side != null &&
-        (action == MatchAction.submission || action == MatchAction.extraTime)) {
+        (action == MatchAction.submission ||
+            action == MatchAction.extraTime ||
+            action == MatchAction.refereeDecision)) {
       final cornerTitle = view.corner(side).title(l10n);
-      final what = finish ?? l10n.tlExtraTime;
+      final what =
+          finish ??
+          (action == MatchAction.refereeDecision
+              ? l10n.endReferee
+              : l10n.tlExtraTime);
       final confirmed = await confirmAction(
         context,
         title: l10n.winConfirmTitle(what),
@@ -293,16 +288,21 @@ class ScoreboardScreen extends ConsumerWidget {
 class _Live extends StatelessWidget {
   const _Live({
     required this.view,
+    required this.locks,
     required this.onAction,
     required this.onAdjust,
   });
 
   final MatchView view;
+
+  /// The actions each corner cannot score now (MatchController.locks).
+  final Map<String, ActionLock> Function(Side side) locks;
   final void Function(
     MatchAction action, {
     Side? side,
     int points,
     String? finish,
+    String? reason,
   })
   onAction;
   final void Function(Duration delta) onAdjust;
@@ -329,6 +329,8 @@ class _Live extends StatelessWidget {
           corner: view.corner(side),
           scoring: view.scoring,
           extraTimeDue: view.needsExtraTime && !locked,
+          refereeDue: view.needsRefereeDecision && !locked,
+          locks: locks(side),
           short: short,
           canPoint: scoring || overtime,
           canSanction: scoring,
@@ -338,8 +340,12 @@ class _Live extends StatelessWidget {
               view.started &&
               view.endReason != EndReason.disqualification &&
               view.corner(side).points > 0,
-          onPoint: (value) =>
-              onAction(MatchAction.point, side: side, points: value),
+          onPoint: (value, reason) => onAction(
+            MatchAction.point,
+            side: side,
+            points: value,
+            reason: reason,
+          ),
           onRemovePoint: (value) =>
               onAction(MatchAction.pointRemoved, side: side, points: value),
           onChoice: (choice) =>
@@ -388,6 +394,37 @@ class _Live extends StatelessWidget {
               );
             },
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Mat and group; with a test (Trofeo de Navidad), its name first, as the referee plays it.
+class _Title extends StatelessWidget {
+  const _Title({required this.view});
+
+  final MatchView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final where = l10n.scoreboardTitle(
+      matLabel(l10n, view.matNumber),
+      view.groupNumber,
+    );
+    final test = view.test;
+    if (test == null) return Text(where);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(test, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(
+          where,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
     );

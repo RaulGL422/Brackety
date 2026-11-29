@@ -48,6 +48,7 @@ class LocalMatch {
             side: op.side,
             delta: op.delta ?? Duration.zero,
             value: op.points,
+            reason: op.reason,
           ) !=
           null) {
         continue;
@@ -185,6 +186,7 @@ class LocalMatch {
     DateTime now, {
     Duration delta = Duration.zero,
     int points = 1,
+    String? reason,
   }) {
     if (view.review != null) return MatchRefusal.inReview;
     if (action == MatchAction.oneHandWarning &&
@@ -199,6 +201,11 @@ class LocalMatch {
       side: side,
       delta: delta,
       value: points,
+      reason: reason,
     );
   }
+
+  /// Why [side] cannot score [action] now; null if it can.
+  ActionLock? lockOf(Side side, ScoringAction action) =>
+      _state.lockOf(side, action);
 }

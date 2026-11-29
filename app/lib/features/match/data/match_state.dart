@@ -2,6 +2,7 @@ import 'corner_tally.dart';
 import 'match_view.dart';
 import 'scoring.dart';
 
+export 'corner_tally.dart' show ActionLock;
 export 'scoring.dart';
 
 part 'match_refusals.dart';

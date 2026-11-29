@@ -2,9 +2,12 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../match/data/match_state.dart';
 import '../../match/data/match_view.dart';
-import '../../match/data/scoring.dart';
 import '../../match/ui/corner.dart';
+import '../../match/ui/fighter_text.dart';
+import 'action_sheet.dart';
+import 'point_pair.dart';
 
 /// What a corner's warnings menu or win button does: a warning, a disqualification or a [finish]
 /// (a sport's action that wins at once, by name).
@@ -15,7 +18,9 @@ typedef CornerChoice = ({MatchAction action, String? finish});
 /// button of its own; the flag only for the warnings and the disqualification. [canPoint]: the
 /// points, also when the clock already shows 0:00 (F1-3). [canSanction]: the flag and the wins.
 /// [canRemove]: taking points back is a correction, also once the time or the points ended the
-/// match. [extraTimeDue]: a tie no tiebreak settled; the referee says who won, and only that.
+/// match. [extraTimeDue], [refereeDue]: a tie no tiebreak settled; the referee says who won, and
+/// only that. Several actions of one value: its + asks which one scored (option B, Raul
+/// 2026-11-30); [locks]: the actions this corner cannot score now, by label.
 class CornerButtons extends StatelessWidget {
   const CornerButtons({
     super.key,
@@ -26,6 +31,8 @@ class CornerButtons extends StatelessWidget {
     required this.canSanction,
     required this.canRemove,
     required this.extraTimeDue,
+    this.refereeDue = false,
+    this.locks = const {},
     this.short = false,
     required this.onPoint,
     required this.onRemovePoint,
@@ -39,10 +46,14 @@ class CornerButtons extends StatelessWidget {
   final bool canSanction;
   final bool canRemove;
   final bool extraTimeDue;
+  final bool refereeDue;
+  final Map<String, ActionLock> locks;
 
   /// Little height for the corner (a phone): the wins go as square buttons beside the pairs.
   final bool short;
-  final void Function(int value) onPoint;
+
+  /// [reason]: the action's label; null for a sport with a single action (tambo).
+  final void Function(int value, String? reason) onPoint;
   final void Function(int value) onRemovePoint;
   final void Function(CornerChoice choice) onChoice;
 
@@ -75,23 +86,32 @@ class CornerButtons extends StatelessWidget {
             onChoice((action: MatchAction.extraTime, finish: null)),
       );
     }
+    if (refereeDue) {
+      return _WinButton(
+        style: strong,
+        text: l10n.refereeWins,
+        semantics: l10n.refereeWinsFor(cornerLabel),
+        onPressed: () =>
+            onChoice((action: MatchAction.refereeDecision, finish: null)),
+      );
+    }
+    final named = scoring.actions.length > 1;
     final pairs = [
       for (final value in values)
         Expanded(
-          child: _PointPair(
+          child: PointPair(
             value: value,
             // Tambo's single +1 needs no words; otherwise what each value is for.
-            labels: values.length == 1
-                ? null
-                : [
-                    for (final a in scoring.actions)
-                      if (a.value == value) a.label,
-                  ].join(' · '),
+            labels: named
+                ? [for (final a in scoring.actionsWorth(value)) a.label]
+                      .join(' · ')
+                : null,
+            lock: _lockOf(l10n, value),
             cornerLabel: cornerLabel,
             color: color,
             height: height,
             style: strong,
-            onAdd: canPoint ? () => onPoint(value) : null,
+            onAdd: canPoint ? () => _score(context, value, named, color) : null,
             onRemove: canRemove && corner.points >= value
                 ? () => onRemovePoint(value)
                 : null,
@@ -152,87 +172,34 @@ class CornerButtons extends StatelessWidget {
       ],
     );
   }
-}
 
-/// [+N|−N] side by side: the − outlined and narrower, so it is not pressed instead of the +.
-/// [labels]: what the value is for, said to screen readers and in the tooltip; null for tambo.
-class _PointPair extends StatelessWidget {
-  const _PointPair({
-    required this.value,
-    required this.labels,
-    required this.cornerLabel,
-    required this.color,
-    required this.height,
-    required this.style,
-    required this.onAdd,
-    required this.onRemove,
-  });
+  // Why the + of [value] is off: only when every action of that value is locked.
+  String? _lockOf(AppLocalizations l10n, int value) {
+    final worth = scoring.actionsWorth(value);
+    if (worth.any((a) => !locks.containsKey(a.label))) return null;
+    return lockText(l10n, worth.first, locks[worth.first.label]);
+  }
 
-  final int value;
-  final String? labels;
-  final String cornerLabel;
-  final CompetitorColor color;
-  final double height;
-  final ButtonStyle style;
-  final VoidCallback? onAdd;
-  final VoidCallback? onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final labels = this.labels;
-    Widget add = FilledButton(
-      style: style,
-      onPressed: onAdd,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          '+$value',
-          maxLines: 1,
-          semanticsLabel: labels == null
-              ? l10n.addPointFor(cornerLabel)
-              : l10n.addPointsFor(value, cornerLabel, labels),
-        ),
-      ),
+  Future<void> _score(
+    BuildContext context,
+    int value,
+    bool named,
+    CompetitorColor color,
+  ) async {
+    final worth = scoring.actionsWorth(value);
+    if (worth.length == 1) {
+      onPoint(value, named ? worth.first.label : null);
+      return;
+    }
+    final label = await chooseAction(
+      context,
+      value: value,
+      cornerTitle: corner.label(AppLocalizations.of(context)),
+      color: color,
+      actions: worth,
+      locks: locks,
     );
-    if (labels != null) add = Tooltip(message: labels, child: add);
-    final removeLabel = l10n.removePointsFor(value, cornerLabel);
-    final enabled = onRemove != null;
-    return Row(
-      spacing: AppSpacing.xs,
-      children: [
-        Expanded(flex: 3, child: add),
-        Expanded(
-          flex: 2,
-          child: Tooltip(
-            message: removeLabel,
-            excludeFromSemantics: true,
-            child: OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: color.onColor,
-                disabledForegroundColor: color.onColor.withValues(alpha: 0.38),
-                side: BorderSide(
-                  color: color.onColor.withValues(alpha: enabled ? 1 : 0.38),
-                  width: 2,
-                ),
-                minimumSize: Size(0, height),
-                padding: EdgeInsets.zero,
-                textStyle: Theme.of(context).textTheme.headlineSmall,
-              ),
-              onPressed: onRemove,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  '−$value',
-                  maxLines: 1,
-                  semanticsLabel: removeLabel,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
+    if (label != null) onPoint(value, label);
   }
 }
 
