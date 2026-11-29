@@ -39,7 +39,6 @@ class AccountSection extends ConsumerWidget {
     final colors = BracketyColors.of(context);
     final verified = account.emailVerified;
     return SettingsSection(
-      title: l10n.settingsAccount,
       children: [
         Text(account.email, style: Theme.of(context).textTheme.bodyLarge),
         const SizedBox(height: AppSpacing.xs),

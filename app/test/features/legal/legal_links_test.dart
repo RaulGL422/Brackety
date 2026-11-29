@@ -52,7 +52,7 @@ void main() {
     await pumpAuthApp(
       tester,
       FakeAuthApi(signedIn: true),
-      location: '/settings',
+      location: '/settings/legal',
     );
     await tester.scrollUntilVisible(
       find.widgetWithText(ListTile, 'Legal notice'),

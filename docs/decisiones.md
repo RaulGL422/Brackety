@@ -25,3 +25,4 @@ Anteriores:
 - 2026-11-26 · Mis eventos por estado de la fase (en curso, próximos, finalizados); con varias tareas un solo «Entrar al evento»; fases en fila deslizable; «Nuevo evento» solo para organizadores · aprobado por Raul en el lienzo; el servidor ya guardaba el estado, solo faltaba enviarlo.
 - 2026-11-26 · Ajustes partidos en «Mi cuenta» (lo de la cuenta) y «Ajustes de la app» (idioma, apariencia, versión); licencias pasan a la app · petición de Raul: estaba todo en una página larga sin orden.
 - 2026-11-26 · Preferencias por dispositivo (tamaño del texto, más contraste, finalizados, campana, vibración, pantalla encendida), no por cuenta · como el tema: cada móvil se usa distinto (el del árbitro sin campana, el de casa con letra grande).
+- 2026-11-29 · Ajustes por páginas: índice de filas con resumen y una página por fila; en ventana ancha, índice a la izquierda y la página a la derecha · lienzo de Raul del 2026-11-26.

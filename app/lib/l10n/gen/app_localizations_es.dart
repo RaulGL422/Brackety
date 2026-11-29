@@ -1923,17 +1923,89 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appGroupAbout => 'Acerca de Brackety';
 
   @override
+  String settingsEmailRowSummary(String email, String state) {
+    return '$email · $state';
+  }
+
+  @override
+  String get listSeparator => ', ';
+
+  @override
+  String get settingsEmailRow => 'Email';
+
+  @override
+  String get settingsAccessRow => 'Contraseña y formas de entrar';
+
+  @override
+  String get settingsDataRow => 'Descargar mis datos';
+
+  @override
+  String get settingsDataRowHint =>
+      'Un archivo con todo lo que guardamos de ti';
+
+  @override
+  String get settingsLegalRow => 'Textos legales';
+
+  @override
+  String get settingsDeleteRow => 'Borrar la cuenta';
+
+  @override
+  String get appGroupPrefs => 'Preferencias';
+
+  @override
+  String get appLanguageAppearance => 'Idioma y apariencia';
+
+  @override
+  String get appGoToAccount => 'Ir a Mi cuenta';
+
+  @override
+  String get appGoToAppSettings => 'Ir a Ajustes de la app';
+
+  @override
+  String get prefsTextDevice => 'Como en el dispositivo';
+
+  @override
+  String get prefsTextDeviceHint =>
+      'Sigue al tamaño que elijas en el móvil o el navegador.';
+
+  @override
+  String get prefsTextOwn => 'Elegirlo aquí';
+
+  @override
+  String get prefsTextOwnHint => 'Solo para Brackety.';
+
+  @override
+  String get prefsContrast => 'Contraste';
+
+  @override
+  String get settingsAppearanceNote =>
+      'Se guarda solo en este dispositivo. El marcador siempre va en oscuro, para leerse bien de lejos.';
+
+  @override
+  String get prefsContrastNote =>
+      'Aun sin activarlo, todos los textos y botones de Brackety cumplen el contraste mínimo de accesibilidad, en claro y en oscuro.';
+
+  @override
+  String get prefsBellShort => 'campana';
+
+  @override
+  String get prefsVibrateShort => 'vibración';
+
+  @override
+  String get prefsScreenOnShort => 'pantalla encendida';
+
+  @override
+  String get prefsAllOff => 'Todo desactivado';
+
+  @override
   String get prefsText => 'Texto y contraste';
 
   @override
   String get prefsTextSize => 'Tamaño del texto';
 
   @override
-  String get prefsTextSizeDevice => 'Como en el dispositivo';
-
-  @override
   String prefsTextSizePercent(int percent) {
-    return '$percent %';
+    return '$percent %';
   }
 
   @override
@@ -1983,9 +2055,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get prefsScreenOnHint =>
       'Mientras están abiertos el marcador o el tapiz.';
-
-  @override
-  String get settingsAccount => 'Email';
 
   @override
   String get settingsEmailVerified => 'Verificado';
@@ -2069,9 +2138,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Verifica tu email antes de añadir perfiles.';
 
   @override
-  String get settingsSignInMethods => 'Métodos de acceso';
-
-  @override
   String get signInPassword => 'Email y contraseña';
 
   @override
@@ -2103,17 +2169,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esta acción pide confirmar con Google, que llegará pronto a la app.';
 
   @override
-  String get settingsData => 'Tus datos';
-
-  @override
   String get settingsDataHint =>
       'Descarga una copia de los datos de tu cuenta (JSON).';
 
   @override
   String get settingsExport => 'Exportar mis datos';
-
-  @override
-  String get settingsDanger => 'Zona peligrosa';
 
   @override
   String get deleteAccount => 'Borrar cuenta';
@@ -2478,9 +2538,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get legalSection => 'Legal';
-
-  @override
   String get legalPrivacy => 'Política de privacidad';
 
   @override
@@ -2843,10 +2900,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAppearance => 'Apariencia';
-
-  @override
-  String get settingsAppearanceHint =>
-      'Sistema sigue al modo claro u oscuro del dispositivo. Se guarda solo en este dispositivo.';
 
   @override
   String get themeSystem => 'Sistema';

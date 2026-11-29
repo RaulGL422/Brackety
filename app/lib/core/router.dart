@@ -194,10 +194,27 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             LegalPageScreen(slug: state.pathParameters['type']!),
       ),
-      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(
+        path: '/settings',
+        builder: (_, _) => const SettingsScreen(),
+        routes: [
+          GoRoute(
+            path: ':section',
+            builder: (_, state) =>
+                SettingsScreen(section: state.pathParameters['section']),
+          ),
+        ],
+      ),
       GoRoute(
         path: '/app-settings',
         builder: (_, _) => const AppSettingsScreen(),
+        routes: [
+          GoRoute(
+            path: ':section',
+            builder: (_, state) =>
+                AppSettingsScreen(section: state.pathParameters['section']),
+          ),
+        ],
       ),
       // From the invitation email; signed out, the sign-in comes back here.
       GoRoute(

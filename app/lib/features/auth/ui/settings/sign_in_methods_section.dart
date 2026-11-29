@@ -57,7 +57,6 @@ class SignInMethodsSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final google = account.google;
     return SettingsSection(
-      title: l10n.settingsSignInMethods,
       children: [
         if (account.hasPassword)
           ListTile(

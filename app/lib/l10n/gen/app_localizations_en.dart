@@ -1914,17 +1914,88 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appGroupAbout => 'About Brackety';
 
   @override
+  String settingsEmailRowSummary(String email, String state) {
+    return '$email · $state';
+  }
+
+  @override
+  String get listSeparator => ', ';
+
+  @override
+  String get settingsEmailRow => 'Email';
+
+  @override
+  String get settingsAccessRow => 'Password and ways to sign in';
+
+  @override
+  String get settingsDataRow => 'Download my data';
+
+  @override
+  String get settingsDataRowHint => 'A file with everything we keep about you';
+
+  @override
+  String get settingsLegalRow => 'Legal texts';
+
+  @override
+  String get settingsDeleteRow => 'Delete the account';
+
+  @override
+  String get appGroupPrefs => 'Preferences';
+
+  @override
+  String get appLanguageAppearance => 'Language and appearance';
+
+  @override
+  String get appGoToAccount => 'Go to my account';
+
+  @override
+  String get appGoToAppSettings => 'Go to app settings';
+
+  @override
+  String get prefsTextDevice => 'As on the device';
+
+  @override
+  String get prefsTextDeviceHint =>
+      'Follows the size you choose on your phone or browser.';
+
+  @override
+  String get prefsTextOwn => 'Choose it here';
+
+  @override
+  String get prefsTextOwnHint => 'For Brackety only.';
+
+  @override
+  String get prefsContrast => 'Contrast';
+
+  @override
+  String get settingsAppearanceNote =>
+      'Saved on this device only. The scoreboard is always dark, so it reads well from afar.';
+
+  @override
+  String get prefsContrastNote =>
+      'Even without it, all of Brackety\'s text and buttons meet the minimum accessibility contrast, in light and dark.';
+
+  @override
+  String get prefsBellShort => 'bell';
+
+  @override
+  String get prefsVibrateShort => 'vibration';
+
+  @override
+  String get prefsScreenOnShort => 'screen on';
+
+  @override
+  String get prefsAllOff => 'All off';
+
+  @override
   String get prefsText => 'Text and contrast';
 
   @override
   String get prefsTextSize => 'Text size';
 
   @override
-  String get prefsTextSizeDevice => 'As on the device';
-
-  @override
   String prefsTextSizePercent(int percent) {
-    return '$percent %';
+    return '$percent %';
   }
 
   @override
@@ -1974,9 +2045,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prefsScreenOnHint => 'While the scoreboard or the mat is open.';
-
-  @override
-  String get settingsAccount => 'Email';
 
   @override
   String get settingsEmailVerified => 'Verified';
@@ -2060,9 +2128,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Verify your email before adding profiles.';
 
   @override
-  String get settingsSignInMethods => 'Sign-in methods';
-
-  @override
   String get signInPassword => 'Email and password';
 
   @override
@@ -2094,16 +2159,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This action needs you to confirm with Google, coming soon to the app.';
 
   @override
-  String get settingsData => 'Your data';
-
-  @override
   String get settingsDataHint => 'Download a copy of your account data (JSON).';
 
   @override
   String get settingsExport => 'Export my data';
-
-  @override
-  String get settingsDanger => 'Danger zone';
 
   @override
   String get deleteAccount => 'Delete account';
@@ -2467,9 +2526,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get legalSection => 'Legal';
-
-  @override
   String get legalPrivacy => 'Privacy policy';
 
   @override
@@ -2826,10 +2882,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAppearance => 'Appearance';
-
-  @override
-  String get settingsAppearanceHint =>
-      'System follows the device\'s light or dark mode. It is saved on this device only.';
 
   @override
   String get themeSystem => 'System';

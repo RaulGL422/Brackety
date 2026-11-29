@@ -3,23 +3,21 @@ import 'dart:math';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
-/// A titled card of the settings. The [danger] one is outlined in the error colour.
+/// A card of a settings page, which names it in its own title. The [danger] one is outlined
+/// in the error colour.
 class SettingsSection extends StatelessWidget {
   const SettingsSection({
     super.key,
-    required this.title,
     required this.children,
     this.danger = false,
   });
 
-  final String title;
   final List<Widget> children;
   final bool danger;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final error = theme.colorScheme.error;
+    final error = Theme.of(context).colorScheme.error;
     return Card(
       shape: danger
           ? RoundedRectangleBorder(
@@ -31,16 +29,7 @@ class SettingsSection extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.l),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: danger ? error : null,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.m),
-            ...children,
-          ],
+          children: [...children],
         ),
       ),
     );
@@ -97,6 +86,46 @@ class SettingsGroup extends StatelessWidget {
             child,
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Rows in one white box, a line between each: options to pick, links to open.
+class SettingsBox extends StatelessWidget {
+  const SettingsBox({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, child) in children.indexed) ...[
+          if (i > 0) const Divider(height: 1),
+          child,
+        ],
+      ],
+    ),
+  );
+}
+
+/// The grey line under a box that says what follows from it.
+class SettingsNote extends StatelessWidget {
+  const SettingsNote(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      text,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
       ),
     );
   }

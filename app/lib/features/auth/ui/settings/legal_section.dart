@@ -12,7 +12,6 @@ class LegalSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SettingsSection(
-      title: l10n.legalSection,
       children: [
         for (final type in LegalDocumentType.values)
           _LinkTile(

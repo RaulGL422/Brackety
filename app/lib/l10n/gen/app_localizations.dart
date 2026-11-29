@@ -3163,6 +3163,144 @@ abstract class AppLocalizations {
   /// **'Acerca de Brackety'**
   String get appGroupAbout;
 
+  /// No description provided for @settingsEmailRowSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{email} · {state}'**
+  String settingsEmailRowSummary(String email, String state);
+
+  /// No description provided for @listSeparator.
+  ///
+  /// In es, this message translates to:
+  /// **', '**
+  String get listSeparator;
+
+  /// No description provided for @settingsEmailRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Email'**
+  String get settingsEmailRow;
+
+  /// No description provided for @settingsAccessRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña y formas de entrar'**
+  String get settingsAccessRow;
+
+  /// No description provided for @settingsDataRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar mis datos'**
+  String get settingsDataRow;
+
+  /// No description provided for @settingsDataRowHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Un archivo con todo lo que guardamos de ti'**
+  String get settingsDataRowHint;
+
+  /// No description provided for @settingsLegalRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Textos legales'**
+  String get settingsLegalRow;
+
+  /// No description provided for @settingsDeleteRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar la cuenta'**
+  String get settingsDeleteRow;
+
+  /// No description provided for @appGroupPrefs.
+  ///
+  /// In es, this message translates to:
+  /// **'Preferencias'**
+  String get appGroupPrefs;
+
+  /// No description provided for @appLanguageAppearance.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma y apariencia'**
+  String get appLanguageAppearance;
+
+  /// No description provided for @appGoToAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a Mi cuenta'**
+  String get appGoToAccount;
+
+  /// No description provided for @appGoToAppSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a Ajustes de la app'**
+  String get appGoToAppSettings;
+
+  /// No description provided for @prefsTextDevice.
+  ///
+  /// In es, this message translates to:
+  /// **'Como en el dispositivo'**
+  String get prefsTextDevice;
+
+  /// No description provided for @prefsTextDeviceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sigue al tamaño que elijas en el móvil o el navegador.'**
+  String get prefsTextDeviceHint;
+
+  /// No description provided for @prefsTextOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegirlo aquí'**
+  String get prefsTextOwn;
+
+  /// No description provided for @prefsTextOwnHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo para Brackety.'**
+  String get prefsTextOwnHint;
+
+  /// No description provided for @prefsContrast.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraste'**
+  String get prefsContrast;
+
+  /// No description provided for @settingsAppearanceNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Se guarda solo en este dispositivo. El marcador siempre va en oscuro, para leerse bien de lejos.'**
+  String get settingsAppearanceNote;
+
+  /// No description provided for @prefsContrastNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Aun sin activarlo, todos los textos y botones de Brackety cumplen el contraste mínimo de accesibilidad, en claro y en oscuro.'**
+  String get prefsContrastNote;
+
+  /// No description provided for @prefsBellShort.
+  ///
+  /// In es, this message translates to:
+  /// **'campana'**
+  String get prefsBellShort;
+
+  /// No description provided for @prefsVibrateShort.
+  ///
+  /// In es, this message translates to:
+  /// **'vibración'**
+  String get prefsVibrateShort;
+
+  /// No description provided for @prefsScreenOnShort.
+  ///
+  /// In es, this message translates to:
+  /// **'pantalla encendida'**
+  String get prefsScreenOnShort;
+
+  /// No description provided for @prefsAllOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo desactivado'**
+  String get prefsAllOff;
+
   /// No description provided for @prefsText.
   ///
   /// In es, this message translates to:
@@ -3175,16 +3313,10 @@ abstract class AppLocalizations {
   /// **'Tamaño del texto'**
   String get prefsTextSize;
 
-  /// No description provided for @prefsTextSizeDevice.
-  ///
-  /// In es, this message translates to:
-  /// **'Como en el dispositivo'**
-  String get prefsTextSizeDevice;
-
   /// No description provided for @prefsTextSizePercent.
   ///
   /// In es, this message translates to:
-  /// **'{percent} %'**
+  /// **'{percent} %'**
   String prefsTextSizePercent(int percent);
 
   /// No description provided for @prefsTextPreview.
@@ -3276,12 +3408,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mientras están abiertos el marcador o el tapiz.'**
   String get prefsScreenOnHint;
-
-  /// No description provided for @settingsAccount.
-  ///
-  /// In es, this message translates to:
-  /// **'Email'**
-  String get settingsAccount;
 
   /// No description provided for @settingsEmailVerified.
   ///
@@ -3427,12 +3553,6 @@ abstract class AppLocalizations {
   /// **'Verifica tu email antes de añadir perfiles.'**
   String get profileNeedsVerifiedEmail;
 
-  /// No description provided for @settingsSignInMethods.
-  ///
-  /// In es, this message translates to:
-  /// **'Métodos de acceso'**
-  String get settingsSignInMethods;
-
   /// No description provided for @signInPassword.
   ///
   /// In es, this message translates to:
@@ -3487,12 +3607,6 @@ abstract class AppLocalizations {
   /// **'Esta acción pide confirmar con Google, que llegará pronto a la app.'**
   String get needsGoogle;
 
-  /// No description provided for @settingsData.
-  ///
-  /// In es, this message translates to:
-  /// **'Tus datos'**
-  String get settingsData;
-
   /// No description provided for @settingsDataHint.
   ///
   /// In es, this message translates to:
@@ -3504,12 +3618,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Exportar mis datos'**
   String get settingsExport;
-
-  /// No description provided for @settingsDanger.
-  ///
-  /// In es, this message translates to:
-  /// **'Zona peligrosa'**
-  String get settingsDanger;
 
   /// No description provided for @deleteAccount.
   ///
@@ -4069,12 +4177,6 @@ abstract class AppLocalizations {
   /// **'Revisa {field}: no se leyó con seguridad'**
   String issueUnsure(String field);
 
-  /// No description provided for @legalSection.
-  ///
-  /// In es, this message translates to:
-  /// **'Legal'**
-  String get legalSection;
-
   /// No description provided for @legalPrivacy.
   ///
   /// In es, this message translates to:
@@ -4607,12 +4709,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Apariencia'**
   String get settingsAppearance;
-
-  /// No description provided for @settingsAppearanceHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Sistema sigue al modo claro u oscuro del dispositivo. Se guarda solo en este dispositivo.'**
-  String get settingsAppearanceHint;
 
   /// No description provided for @themeSystem.
   ///

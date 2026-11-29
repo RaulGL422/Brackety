@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
-import '../../auth/data/account.dart';
 import '../../auth/state/account_controller.dart';
 import '../../auth/ui/confirm_sign_out.dart';
+import '../../auth/ui/widgets/account_identity.dart';
 
-enum _AccountItem { account, appSettings, changelog, signOut }
+enum _AccountItem { account, appSettings, changelog, legal, signOut }
 
 /// One labelled button instead of three bare icons: people did not know what each one did.
 /// Inside, who is signed in, then «Mi cuenta» apart from «Ajustes de la app» (Raul, 2026-11-26).
@@ -30,10 +30,11 @@ class AccountMenu extends ConsumerWidget {
         _AccountItem.account => context.push('/settings'),
         _AccountItem.appSettings => context.push('/app-settings'),
         _AccountItem.changelog => context.push('/changelog'),
+        _AccountItem.legal => _openLegal(context),
         _AccountItem.signOut => confirmSignOut(context, ref),
       },
       itemBuilder: (_) => [
-        const PopupMenuItem(enabled: false, child: _Identity()),
+        const PopupMenuItem(enabled: false, child: AccountIdentity()),
         const PopupMenuDivider(),
         if (!temporary) ...[
           _item(
@@ -54,6 +55,13 @@ class AccountMenu extends ConsumerWidget {
             _AccountItem.changelog,
             Icons.history,
             CoreLocalizations.of(context).changelogMenu,
+            null,
+          ),
+        if (!temporary)
+          _item(
+            _AccountItem.legal,
+            Icons.description_outlined,
+            l10n.settingsLegalRow,
             null,
           ),
         const PopupMenuDivider(),
@@ -78,7 +86,7 @@ class AccountMenu extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const _Initials(),
+            const AccountInitials(),
             const SizedBox(width: AppSpacing.s),
             Flexible(
               child: Text(
@@ -96,50 +104,6 @@ class AccountMenu extends ConsumerWidget {
   }
 }
 
-/// Who is signed in, at a glance: the initials of the organization, else of the email.
-class _Initials extends ConsumerWidget {
-  const _Initials();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final account = ref.watch(accountProvider).value;
-    final name =
-        account?.profiles.map((p) => p.organizationName).nonNulls.firstOrNull ??
-        account?.email ??
-        '';
-    return ExcludeSemantics(
-      child: Container(
-        width: 36,
-        height: 36,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: theme.colorScheme.onSurface,
-          borderRadius: BorderRadius.circular(AppRadius.m),
-        ),
-        child: Text(
-          initialsOf(name),
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: theme.colorScheme.surface,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// «Club Yoseikan Sevilla» → «CY»; «ana@ejemplo.es» → «A».
-String initialsOf(String name) {
-  final words = name
-      .split('@')
-      .first
-      .split(RegExp(r'[\s._-]+'))
-      .where((w) => w.isNotEmpty)
-      .toList();
-  return words.take(2).map((w) => w.characters.first.toUpperCase()).join();
-}
-
 PopupMenuItem<_AccountItem> _item(
   _AccountItem value,
   IconData icon,
@@ -155,49 +119,8 @@ PopupMenuItem<_AccountItem> _item(
   ),
 );
 
-/// Who is signed in: the organization (or the email) and the email under it.
-class _Identity extends ConsumerWidget {
-  const _Identity();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final account = ref.watch(accountProvider).value;
-    final email = account?.email ?? '';
-    final name = _nameOf(account) ?? email;
-    // A disabled item greys its text: these colours keep it readable.
-    return Row(
-      children: [
-        const _Initials(),
-        const SizedBox(width: AppSpacing.m),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-              if (name != email)
-                Text(
-                  email,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+/// «Mi cuenta» under the legal texts, so their «‹ Mi cuenta» goes where it says.
+void _openLegal(BuildContext context) {
+  context.push('/settings');
+  context.push('/settings/legal');
 }
-
-String? _nameOf(Account? account) =>
-    account?.profiles.map((p) => p.organizationName).nonNulls.firstOrNull;

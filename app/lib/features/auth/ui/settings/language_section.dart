@@ -25,21 +25,29 @@ class LanguageSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return SettingsSection(
+    return SettingsGroup(
       title: l10n.settingsLanguage,
       children: [
-        Text(l10n.settingsLanguageHint),
-        const SizedBox(height: AppSpacing.m),
-        SegmentedButton<String>(
-          segments: [
-            ButtonSegment(value: 'es', label: Text(l10n.languageSpanish)),
-            ButtonSegment(value: 'en', label: Text(l10n.languageEnglish)),
-          ],
-          selected: {locale},
-          showSelectedIcon: false,
-          onSelectionChanged: (selection) =>
-              _select(context, ref, selection.single),
+        RadioGroup<String>(
+          groupValue: locale,
+          onChanged: (code) => _select(context, ref, code!),
+          child: SettingsBox(
+            children: [
+              for (final (code, name) in [
+                ('es', l10n.languageSpanish),
+                ('en', l10n.languageEnglish),
+              ])
+                RadioListTile<String>(
+                  value: code,
+                  title: Text(
+                    name,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+            ],
+          ),
         ),
+        SettingsNote(l10n.settingsLanguageHint),
       ],
     );
   }

@@ -69,6 +69,7 @@ Inicio de sesión, registro con selector de perfil, verificación pendiente, rec
 - Código en `app/lib/features/auth/`. Verificación pendiente: aviso no bloqueante encima de toda la app (con reenvío).
 - Enlaces de email (`/verify-email`, `/reset-password`, `/forgot-password`, `/confirm-email-change`) abren en cualquier estado de sesión; web con URLs sin `#`.
 - Menú de la cuenta (Mis eventos): quién está dentro, «Mi cuenta» y «Ajustes de la app» por separado (Raul, 2026-11-26). Mi cuenta (`/settings`): Acceso (email, métodos de acceso), Quién eres (perfiles), Privacidad y datos (exportar —Android: compartir; web: descarga—, textos legales, borrar) y cerrar sesión. Ajustes de la app (`/app-settings`): idioma, apariencia, preferencias del dispositivo (`07-diseno.md`) y Acerca de (novedades en debug, licencias, versión, Conexión para soporte). Acciones delicadas: diálogo de contraseña, token de reauth en memoria hasta caducar. Sin Google hasta tener los client IDs.
+- Cada fila abre su página (`/settings/<id>`, `/app-settings/<id>`); en ventana ancha, índice a la izquierda.
 
 ## Offline
 - La sesión sigue válida sin red mientras el refresh no caduque. El acceso caducado se renueva al volver la red.
