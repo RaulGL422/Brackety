@@ -1,0 +1,238 @@
+package dev.rgal.brackety.devdata.scenarios;
+
+import dev.rgal.brackety.auth.account.VerifiedAccounts;
+import dev.rgal.brackety.devdata.DevScenario;
+import dev.rgal.brackety.devdata.Scenario;
+import dev.rgal.brackety.devdata.ScenarioContext;
+import dev.rgal.brackety.event.EventCategory;
+import dev.rgal.brackety.event.EventCategoryRepository;
+import dev.rgal.brackety.event.EventOrganization;
+import dev.rgal.brackety.event.EventOrganizationRepository;
+import dev.rgal.brackety.event.EventRepository;
+import dev.rgal.brackety.event.EventRole;
+import dev.rgal.brackety.event.EventService;
+import dev.rgal.brackety.event.EventStaff;
+import dev.rgal.brackety.event.EventStaffRepository;
+import dev.rgal.brackety.event.Mat;
+import dev.rgal.brackety.event.MatRepository;
+import dev.rgal.brackety.event.Modality;
+import dev.rgal.brackety.event.Modality.FormatRules;
+import dev.rgal.brackety.event.OrganizationRepository;
+import dev.rgal.brackety.event.ScoringRules;
+import dev.rgal.brackety.event.ScoringRules.Action;
+import dev.rgal.brackety.event.ScoringRules.Repeat;
+import dev.rgal.brackety.event.ScoringRules.Tiebreak;
+import dev.rgal.brackety.league.NewEventService;
+import dev.rgal.brackety.league.dto.LeagueDtos.NewEventRequest;
+import dev.rgal.brackety.participant.Participant;
+import dev.rgal.brackety.participant.ParticipantRepository;
+import dev.rgal.brackety.participant.Sex;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Random;
+import java.util.UUID;
+
+/**
+ * The XIV Trofeo de Navidad of 2026-12-20 (docs/producto/competicion-2026-12-20.md): a standalone event whose three
+ * age bands each fight their own tests in order, with the same groups of 4, a band per mat. Warnings give nothing
+ * and the referee disqualifies by hand; a tie nothing settles is the referee's to decide.
+ */
+@DevScenario
+class ChristmasTrophyScenario implements Scenario {
+
+    /** A test of the rulebook: {@code seconds} 0 has no clock; {@code limit}, the points that win it. */
+    record Test(String name, int seconds, int limit, ScoringRules scoring) {}
+
+    /** An age band, its children and its tests in order (by name). */
+    record Band(String name, int minAge, int maxAge, int size, int mat, List<String> tests) {}
+
+    static final List<Test> TESTS = List.of(
+            new Test("Suelo (pañuelo)", 45, 1, rules(false, List.of(new Action(1, "Quitar el pañuelo")))),
+            new Test("El duelo (kombo)", 0, 1, rules(false, List.of(new Action(1, "Atrapar el kombo")))),
+            new Test(
+                    "Lucha pie",
+                    45,
+                    3,
+                    rules(
+                            false,
+                            List.of(
+                                    new Action(1, "Sacar del cuadrado"),
+                                    new Action(1, "Llegar a la espalda"),
+                                    new Action(1, "Derribar")))),
+            new Test(
+                    "Defensa y contraataque de pie",
+                    90,
+                    5,
+                    rules(
+                            false,
+                            List.of(
+                                    new Action(1, "Agarre de espalda"),
+                                    new Action(1, "Proyectar"),
+                                    new Action(2, "Proyección completa")))),
+            new Test(
+                    "Defensa y contraataque en suelo",
+                    90,
+                    16,
+                    rules(
+                            true,
+                            List.of(
+                                    new Action(2, "Inversión"),
+                                    new Action(3, "Inmovilización lateral"),
+                                    new Action(4, "Montada"),
+                                    new Action(4, "Montada trasera"),
+                                    new Action(
+                                            5,
+                                            "Juji gatame",
+                                            Repeat.FREE,
+                                            List.of(),
+                                            List.of("Inmovilización lateral", "Montada", "Montada trasera"))))),
+            new Test(
+                    "Proyección y suelo",
+                    120,
+                    8,
+                    rules(
+                            true,
+                            List.of(
+                                    new Action(2, "Proyección completa"),
+                                    new Action(1, "Proyección incompleta"),
+                                    new Action(2, "Inmovilización 5 s")))));
+
+    static final List<Band> BANDS = List.of(
+            new Band("4-7 años", 4, 7, 12, 1, List.of("Suelo (pañuelo)", "El duelo (kombo)", "Lucha pie")),
+            new Band(
+                    "8-10 años",
+                    8,
+                    10,
+                    8,
+                    2,
+                    List.of("Defensa y contraataque de pie", "Defensa y contraataque en suelo")),
+            new Band("11-13 años", 11, 13, 4, 3, List.of("Proyección y suelo")));
+
+    static final int MATS = 3;
+    static final List<String> CLUBS = List.of("C.D. Ejemplo Navidad", "Escuela Marcial Norte", "Club Budo Sur");
+
+    private static final List<String> NAMES = List.of(
+            "Lucía", "Hugo", "Martina", "Mateo", "Sofía", "Leo", "Julia", "Pablo", "Alba", "Daniel", "Noa", "Mario");
+    private static final List<String> LAST_NAMES =
+            List.of("García", "Martín", "López", "Sánchez", "Pérez", "Gómez", "Ruiz", "Díaz", "Moreno", "Romero");
+
+    private final VerifiedAccounts accounts;
+    private final NewEventService newEvents;
+    private final EventService events;
+    private final EventRepository eventRepository;
+    private final EventStaffRepository staff;
+    private final MatRepository mats;
+    private final EventCategoryRepository categories;
+    private final OrganizationRepository clubs;
+    private final EventOrganizationRepository eventClubs;
+    private final ParticipantRepository participants;
+
+    ChristmasTrophyScenario(
+            VerifiedAccounts accounts,
+            NewEventService newEvents,
+            EventService events,
+            EventRepository eventRepository,
+            EventStaffRepository staff,
+            MatRepository mats,
+            EventCategoryRepository categories,
+            OrganizationRepository clubs,
+            EventOrganizationRepository eventClubs,
+            ParticipantRepository participants) {
+        this.accounts = accounts;
+        this.newEvents = newEvents;
+        this.events = events;
+        this.eventRepository = eventRepository;
+        this.staff = staff;
+        this.mats = mats;
+        this.categories = categories;
+        this.clubs = clubs;
+        this.eventClubs = eventClubs;
+        this.participants = participants;
+    }
+
+    @Override
+    public String name() {
+        return "trofeo-navidad";
+    }
+
+    @Override
+    public String description() {
+        return "XIV Trofeo de Navidad today: club1, ayudante1, arbitro1-" + MATS + " (password = username), "
+                + TESTS.size() + " tests, " + BANDS.size() + " age bands with their tests in order, "
+                + BANDS.stream().mapToInt(Band::size).sum() + " fictitious children";
+    }
+
+    @Override
+    public void seed(ScenarioContext ctx) {
+        var now = ctx.now().toInstant();
+        var club = accounts.club("club1", CLUBS.getFirst(), "G12345674");
+        var eventId = newEvents
+                .create(club, new NewEventRequest("XIV Trofeo de Navidad", ctx.today(), "TAMBO", 0))
+                .eventId();
+        var testIds = addTests(eventId);
+        staff.save(new EventStaff(eventId, accounts.helper("ayudante1"), EventRole.GROUPER));
+        for (int number = 1; number <= MATS; number++) {
+            var referee = accounts.helper("arbitro" + number);
+            staff.save(new EventStaff(eventId, referee, EventRole.REFEREE));
+            mats.save(new Mat(eventId, number, referee));
+        }
+        var clubIds = CLUBS.stream()
+                .map(name -> eventClubs
+                        .save(new EventOrganization(eventId, clubs.named(club, name, null, now)))
+                        .getId())
+                .toList();
+        var random = new Random(2026);
+        for (var band : BANDS) {
+            var category = new EventCategory(eventId, band.name(), band.minAge(), band.maxAge());
+            category.setTestIds(band.tests().stream().map(testIds::get).toList());
+            var categoryId = categories.save(category).getId();
+            for (int i = 0; i < band.size(); i++) {
+                participants.save(child(ctx, eventId, categoryId, band, clubIds, random));
+            }
+        }
+    }
+
+    // Test name → its id in the event.
+    private HashMap<String, UUID> addTests(UUID eventId) {
+        var event = events.get(eventId);
+        for (var test : TESTS) {
+            Modality.addTest(event, test.name(), new FormatRules(test.seconds(), test.limit()), test.scoring());
+        }
+        var saved = eventRepository.saveAndFlush(event);
+        var ids = new HashMap<String, UUID>();
+        saved.tests().forEach(t -> ids.put(t.getName(), t.getId()));
+        return ids;
+    }
+
+    private static Participant child(
+            ScenarioContext ctx, UUID eventId, UUID categoryId, Band band, List<UUID> clubIds, Random random) {
+        var age = band.minAge() + random.nextInt(band.maxAge() - band.minAge() + 1);
+        var participant = new Participant(eventId, ctx.now().toInstant());
+        participant.update(
+                NAMES.get(random.nextInt(NAMES.size())),
+                LAST_NAMES.get(random.nextInt(LAST_NAMES.size())) + " "
+                        + LAST_NAMES.get(random.nextInt(LAST_NAMES.size())),
+                ctx.today().minusYears(age).minusDays(random.nextInt(360)),
+                null,
+                true,
+                categoryId);
+        participant.setSex(random.nextBoolean() ? Sex.FEMALE : Sex.MALE);
+        participant.setOrganizationId(clubIds.get(random.nextInt(clubIds.size())));
+        return participant;
+    }
+
+    /** Warnings give nothing and nobody is disqualified by them; the last to score first where the rulebook says. */
+    private static ScoringRules rules(boolean lastToScore, List<Action> actions) {
+        return new ScoringRules(
+                actions,
+                List.of(0),
+                0,
+                0,
+                true,
+                false,
+                false,
+                List.of(),
+                lastToScore ? List.of(Tiebreak.LAST_TO_SCORE, Tiebreak.REFEREE) : List.of(Tiebreak.REFEREE),
+                List.of());
+    }
+}
