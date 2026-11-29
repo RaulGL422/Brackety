@@ -430,6 +430,8 @@ class MatchView {
     this.ruledWinner,
     this.winnerRuled = false,
     this.needsExtraTime = false,
+    this.needsRefereeDecision = false,
+    this.test,
   });
 
   factory MatchView.fromJson(Map<String, dynamic> json) => MatchView(
@@ -469,6 +471,8 @@ class MatchView {
     ruledWinner: sideFromJson(json['winner']),
     winnerRuled: json.containsKey('winner'),
     needsExtraTime: json['needsExtraTime'] as bool? ?? false,
+    needsRefereeDecision: json['needsRefereeDecision'] as bool? ?? false,
+    test: json['test'] as String?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -489,6 +493,8 @@ class MatchView {
     'endReason': endReasonToJson(endReason),
     if (winnerRuled) 'winner': sideToJson(ruledWinner),
     'needsExtraTime': needsExtraTime,
+    'needsRefereeDecision': needsRefereeDecision,
+    'test': test,
     'red': red.toJson(),
     'blue': blue.toJson(),
     'timeline': [for (final e in timeline) e.toJson()],
@@ -544,6 +550,12 @@ class MatchView {
   /// The time ended on a tie no tiebreak settles: the referee says who won the extra time.
   final bool needsExtraTime;
 
+  /// The same tie, in a sport where the referee names the winner with no extra time.
+  final bool needsRefereeDecision;
+
+  /// The name of the match's test (Trofeo de Navidad); null for the event's own rules.
+  final String? test;
+
   /// What the device counts in `knownEvents`: the automatic stops are left out.
   int get knownEvents => timeline.where((e) => !e.automatic).length;
 
@@ -572,6 +584,8 @@ class MatchView {
     ruledWinner: ruledWinner,
     winnerRuled: winnerRuled,
     needsExtraTime: needsExtraTime,
+    needsRefereeDecision: needsRefereeDecision,
+    test: test,
   );
 
   bool get finished => status == MatchStatus.finished;

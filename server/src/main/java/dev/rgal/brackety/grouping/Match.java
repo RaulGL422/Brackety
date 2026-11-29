@@ -59,10 +59,18 @@ public class Match {
     /** A team match sent to a mat by hand: it no longer goes back to the pool. */
     private boolean pinned;
 
+    /** Its test (Trofeo de Navidad); null: the event's own rules. */
+    private UUID modalityId;
+
     protected Match() {}
 
     /** {@code red} and {@code blue} are participants, or teams when {@code teams}. */
     Match(UUID eventId, UUID groupId, UUID matId, int orderIndex, UUID red, UUID blue, boolean teams) {
+        this(eventId, groupId, matId, orderIndex, red, blue, teams, null);
+    }
+
+    Match(UUID eventId, UUID groupId, UUID matId, int orderIndex, UUID red, UUID blue, boolean teams, UUID modalityId) {
+        this.modalityId = modalityId;
         this.eventId = eventId;
         this.groupId = groupId;
         this.matId = matId;
@@ -87,6 +95,10 @@ public class Match {
 
     public UUID getGroupId() {
         return groupId;
+    }
+
+    public UUID getModalityId() {
+        return modalityId;
     }
 
     /** Null for a team match waiting in the pool (MatchPool): it takes the mat whose referee starts it. */

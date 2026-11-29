@@ -1,9 +1,11 @@
 package dev.rgal.brackety.eventpackage;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -45,7 +47,10 @@ public record EventResults(
 
     public record SideEntry(UUID personId, Integer teamNumber) {}
 
-    /** {@code matNumber}: null for a team match not started (in the pool). */
+    /**
+     * {@code matNumber}: null for a team match not started (in the pool). {@code test}: the name of its test (Trofeo de
+     * Navidad); absent for the event's own rules.
+     */
     public record MatchEntry(
             int groupNumber,
             int orderIndex,
@@ -63,7 +68,10 @@ public record EventResults(
             String reviewReason,
             @NotNull List<@NotNull @Valid ActionEntry> actions,
             String winnerSide,
-            String endReason) {}
+            String endReason,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Size(max = 60)
+            String test) {}
 
     /**
      * {@code undoesPosition}: for an undo, the position of the action it undoes in the same match. {@code deltaMs}: for

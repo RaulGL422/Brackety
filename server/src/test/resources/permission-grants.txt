@@ -78,4 +78,5 @@ PUT /api/v1/events/{eventId}/rulebook | -
 PUT /api/v1/events/{eventId}/settings | -
 PUT /api/v1/events/{eventId}/staff/{accountId}/name | -
 PUT /api/v1/events/{eventId}/staff/{accountId}/permissions | -
+PUT /api/v1/events/{eventId}/tests | -
 PUT /api/v1/events/{eventId}/warning-reasons | -

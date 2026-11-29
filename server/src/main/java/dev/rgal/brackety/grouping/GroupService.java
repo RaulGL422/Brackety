@@ -19,6 +19,7 @@ import dev.rgal.brackety.grouping.dto.CreateGroupsResponse;
 import dev.rgal.brackety.participant.Participant;
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -328,11 +329,22 @@ class GroupService {
             members.save(new GroupMember(group.getId(), ghost, ofTeams, order.size(), true));
             order.add(ghost);
         }
+        // Every test, one after the other, with the same pairs (Trofeo de Navidad); none: the event's own rules.
+        var tests = category.getTestIds().isEmpty() ? Collections.<UUID>singletonList(null) : category.getTestIds();
         var pairs = RoundRobin.pairs(order.size(), category.isReturnLeg());
-        for (int i = 0; i < pairs.size(); i++) {
-            var pair = pairs.get(i);
-            matches.save(new Match(
-                    event.getId(), group.getId(), matId, i, order.get(pair.red()), order.get(pair.blue()), ofTeams));
+        var index = 0;
+        for (var test : tests) {
+            for (var pair : pairs) {
+                matches.save(new Match(
+                        event.getId(),
+                        group.getId(),
+                        matId,
+                        index++,
+                        order.get(pair.red()),
+                        order.get(pair.blue()),
+                        ofTeams,
+                        test));
+            }
         }
         return group.getId();
     }

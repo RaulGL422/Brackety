@@ -7,6 +7,7 @@ import dev.rgal.brackety.event.dto.EventSettingsResponse;
 import dev.rgal.brackety.event.dto.EventSettingsResponse.CategoryResponse;
 import dev.rgal.brackety.event.dto.EventSettingsResponse.MatSettings;
 import dev.rgal.brackety.event.dto.EventSettingsResponse.StaffMember;
+import dev.rgal.brackety.event.dto.EventSettingsResponse.TestResponse;
 import dev.rgal.brackety.event.dto.MeasureRules;
 import dev.rgal.brackety.event.dto.MeasureRulesRequest;
 import dev.rgal.brackety.event.dto.MyEventResponse;
@@ -259,7 +260,7 @@ public class EventService {
                 referees,
                 people,
                 categories.findByEventIdOrderByMinAge(event.getId()).stream()
-                        .map(CategoryResponse::of)
+                        .map(c -> event.tests().isEmpty() ? CategoryResponse.of(c, List.of()) : CategoryResponse.of(c))
                         .toList(),
                 EventOrganizationService.list(organizations, event.getId()),
                 event.getAttendancePoints(),
@@ -270,7 +271,8 @@ public class EventService {
                 event.modality().getMinRestSeconds(),
                 MeasureRules.of(event),
                 WarningReasons.of(event),
-                event.modality().scoring());
+                event.modality().scoring(),
+                event.tests().stream().map(TestResponse::of).toList());
     }
 
     private List<UUID> refereeIds(UUID eventId) {

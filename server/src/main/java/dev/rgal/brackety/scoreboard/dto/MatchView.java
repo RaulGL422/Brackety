@@ -18,6 +18,8 @@ import java.util.UUID;
  * the match's sport scores (the referee's buttons and rules), so the device needs no copy of them. {@code winner}:
  * RED or BLUE once the match is decided, by the sport's rules and tiebreaks; null while it goes on or on a draw.
  * {@code needsExtraTime}: the time ended on a tie no tiebreak settles, and the referee must say who won the extra time.
+ * {@code needsRefereeDecision}: the same tie, in a sport where the referee names the winner. {@code test}: the name of
+ * the match's test (Trofeo de Navidad); null when it has none.
  */
 public record MatchView(
         UUID id,
@@ -40,7 +42,9 @@ public record MatchView(
         List<String> warningReasons,
         ScoringRules scoring,
         Side winner,
-        boolean needsExtraTime) {
+        boolean needsExtraTime,
+        boolean needsRefereeDecision,
+        String test) {
 
     /**
      * A participant ({@code participantId}) or a team ({@code teamId}, {@code teamNumber}); {@code members}

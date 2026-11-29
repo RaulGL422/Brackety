@@ -138,4 +138,5 @@ PUT /api/v1/events/{eventId}/rulebook | club | multipart file
 PUT /api/v1/events/{eventId}/settings | club | {"name":"Fase 1","date":"2027-03-10","matReferees":{matReferees}}
 PUT /api/v1/events/{eventId}/staff/{accountId}/name | club | {"name":"Juan"}
 PUT /api/v1/events/{eventId}/staff/{accountId}/permissions | club | {"permissions":["OWN_MAT"]}
+PUT /api/v1/events/{eventId}/tests | club | {"tests":[]}
 PUT /api/v1/events/{eventId}/warning-reasons | club | {"reasons":["Agarre"]}

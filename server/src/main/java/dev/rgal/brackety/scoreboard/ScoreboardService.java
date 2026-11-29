@@ -340,7 +340,9 @@ class ScoreboardService {
                 event.warningReasons(),
                 rules.scoring(),
                 state.winner(now).orElse(null),
-                state.needsExtraTime(now));
+                state.needsExtraTime(now),
+                state.needsRefereeDecision(now),
+                rules.test());
     }
 
     private Map<UUID, String> actors(Stream<UUID> ids) {
