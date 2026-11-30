@@ -3662,6 +3662,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventKindCompetition => 'Competición';
 
   @override
+  String get errorCompetitionHasNoPhases =>
+      'Una competición es un solo evento: no tiene fase siguiente.';
+
+  @override
   String get phaseMatchInProgressError =>
       'Hay un combate en curso o pendiente de revisión: termínalo antes.';
 

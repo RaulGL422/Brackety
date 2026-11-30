@@ -5850,6 +5850,12 @@ abstract class AppLocalizations {
   /// **'Competición'**
   String get eventKindCompetition;
 
+  /// No description provided for @errorCompetitionHasNoPhases.
+  ///
+  /// In es, this message translates to:
+  /// **'Una competición es un solo evento: no tiene fase siguiente.'**
+  String get errorCompetitionHasNoPhases;
+
   /// No description provided for @phaseMatchInProgressError.
   ///
   /// In es, this message translates to:
