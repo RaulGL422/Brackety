@@ -51,10 +51,15 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8082/api/v1/admin/auth/locks)" = 503
       - name: Backup and restore
         run: |
-          sudo apt-get install -y -qq age > /dev/null
+          sudo apt-get install -y -qq age rclone > /dev/null
           key="$RUNNER_TEMP/backup.key"
           age-keygen -o "$key" 2> /dev/null
           export BACKUP_DIR="$RUNNER_TEMP/backups" BACKUP_AGE_RECIPIENT="$(age-keygen -y "$key")"
+          # A plain folder is an rclone remote: it stands for Google Drive.
+          export BACKUP_REMOTE="$RUNNER_TEMP/remote"
+          mkdir -p "$BACKUP_REMOTE/daily"
+          touch -d '-70 days' "$BACKUP_REMOTE/daily/brackety-1999-01-01.dump.age"
+          touch -d '-10 days' "$BACKUP_REMOTE/daily/brackety-1999-02-01.dump.age"
           docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d brackety -c "CREATE TABLE restore_probe (id int); INSERT INTO restore_probe SELECT generate_series(1, 42)"'
           # Older copies so retention has something to prune.
           mkdir -p "$BACKUP_DIR/daily"
@@ -62,6 +67,14 @@ jobs:
           ./backup.sh
           backup="$BACKUP_DIR/daily/brackety-$(date +%F).dump.age"
           test "$(ls "$BACKUP_DIR/daily" | wc -l)" -eq 14
+          # Uploaded; outside, older than the weekly horizon goes, the rest stays.
+          cmp "$backup" "$BACKUP_REMOTE/daily/$(basename "$backup")"
+          test ! -e "$BACKUP_REMOTE/daily/brackety-1999-01-01.dump.age"
+          test -e "$BACKUP_REMOTE/daily/brackety-1999-02-01.dump.age"
+          # An unreachable remote fails loudly and keeps the local copy.
+          if BACKUP_REMOTE="missing-remote:x" ./backup.sh 2> "$RUNNER_TEMP/err"; then echo "a failed upload must fail"; exit 1; fi
+          grep -q "only in $BACKUP_DIR" "$RUNNER_TEMP/err"
+          test -s "$backup"
           if grep -qa restore_probe "$backup"; then echo "backup is not encrypted"; exit 1; fi
           ./restore.sh "$backup" "$key"
           docker compose exec -T db sh -c 'psql -tA -U "$POSTGRES_USER" -d restore_check -c "SELECT count(*) FROM restore_probe"' | grep -qx 42
