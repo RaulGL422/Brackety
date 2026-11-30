@@ -19,7 +19,8 @@ import java.util.UUID;
  * RED or BLUE once the match is decided, by the sport's rules and tiebreaks; null while it goes on or on a draw.
  * {@code needsExtraTime}: the time ended on a tie no tiebreak settles, and the referee must say who won the extra time.
  * {@code needsRefereeDecision}: the same tie, in a sport where the referee names the winner. {@code test}: the name of
- * the match's test (Trofeo de Navidad); null when it has none.
+ * the match's test (Trofeo de Navidad); null when it has none. {@code progress}: which test and which match of the
+ * group it is.
  */
 public record MatchView(
         UUID id,
@@ -44,12 +45,20 @@ public record MatchView(
         Side winner,
         boolean needsExtraTime,
         boolean needsRefereeDecision,
-        String test) {
+        String test,
+        Progress progress) {
+
+    /**
+     * "Prueba {@code test} de {@code tests}" (both null for a match on the event's own rules) and "Combate
+     * {@code match} de {@code matches}" among the group's matches of that test, in the order they are played.
+     */
+    public record Progress(Integer test, Integer tests, int match, int matches) {}
 
     /**
      * A participant ({@code participantId}) or a team ({@code teamId}, {@code teamNumber}); {@code members}
      * are the team's names, or the participant's own. {@code oneHandRule}: the fighter (or someone in
-     * the team) is 4 to 7, so the one-hand warning applies.
+     * the team) is 4 to 7, so the one-hand warning applies. {@code club}: their club, or null (none, or a team of
+     * several). {@code lastMatchEnd}: when their last other match ended; {@code readyAt}: when their rest after it ends.
      */
     public record Corner(
             UUID participantId,
@@ -62,7 +71,10 @@ public record MatchView(
             boolean disqualified,
             UUID teamId,
             Integer teamNumber,
-            List<String> members) {}
+            List<String> members,
+            String club,
+            Instant lastMatchEnd,
+            Instant readyAt) {}
 
     /**
      * {@code gaveRivalPoint}: a second one-hand warning that gave the rival a point. {@code opId}: the device

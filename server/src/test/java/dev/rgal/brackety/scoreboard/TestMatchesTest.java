@@ -114,6 +114,39 @@ class TestMatchesTest extends EventApiTest {
                 .andExpect(jsonPath("$.winner").value("BLUE"));
     }
 
+    // Raul's mobile design: "prueba 2 de 2", "Combate 3 de 6" and each fighter's rest since their last match.
+    @Test
+    void theScoreboardSaysWhichTestAndMatchAndEachFightersRest() throws Exception {
+        finish(6, 7);
+        var played = jdbc.sql("select red_participant_id from fight_match where event_id = ? and order_index = 6")
+                .param(eventId)
+                .query(UUID.class)
+                .single();
+        var next = jdbc.sql("select id from fight_match where event_id = ? and order_index > 7"
+                        + " and (red_participant_id = ? or blue_participant_id = ?) order by order_index limit 1")
+                .params(eventId, played, played)
+                .query(UUID.class)
+                .single();
+        var corner = jdbc.sql("select case when red_participant_id = ? then 'red' else 'blue' end from fight_match"
+                        + " where id = ?")
+                .params(played, next)
+                .query(String.class)
+                .single();
+
+        call(get(path(next)), "club1")
+                .andExpect(jsonPath("$.progress.test").value(2))
+                .andExpect(jsonPath("$.progress.tests").value(2))
+                .andExpect(jsonPath("$.progress.match").value(3))
+                .andExpect(jsonPath("$.progress.matches").value(6))
+                .andExpect(jsonPath("$." + corner + ".lastMatchEnd")
+                        .value(clock.instant().minusSeconds(3600).toString()))
+                // Rested long ago: nothing to wait for.
+                .andExpect(jsonPath("$.readyAt").doesNotExist());
+        call(get(path(match(0))), "club1")
+                .andExpect(jsonPath("$.progress.test").value(1))
+                .andExpect(jsonPath("$.progress.match").value(1));
+    }
+
     @Test
     void standingWrestlingAsksWhichActionScored() throws Exception {
         var match = match(6);

@@ -87,6 +87,7 @@ class ScoreboardService {
     private final EventAccess access;
     private final MatchWriter writer;
     private final Clock clock;
+    private final MatchSurroundings surroundings;
 
     ScoreboardService(
             MatchRepository matches,
@@ -101,8 +102,10 @@ class ScoreboardService {
             EventAccess access,
             MatchWriter writer,
             Clock clock,
-            EventPhase phase) {
+            EventPhase phase,
+            MatchSurroundings surroundings) {
         this.phase = phase;
+        this.surroundings = surroundings;
         this.matches = matches;
         this.matchEvents = matchEvents;
         this.rejectedOps = rejectedOps;
@@ -312,6 +315,8 @@ class ScoreboardService {
         var pending = match.isInReview()
                 ? rejectedOps.findByMatchIdAndResolutionIsNullOrderByPosition(match.getId())
                 : List.<RejectedOp>of();
+        var around = surroundings.of(match, event, group, competitors);
+        var oneHand = writer.oneHandFighters(event, competitors.participants(match.getRedId(), match.getBlueId()));
         var actors = actors(Stream.concat(
                 history.stream().map(MatchEvent::getActorAccountId),
                 pending.stream().map(RejectedOp::getActorAccountId)));
@@ -327,22 +332,19 @@ class ScoreboardService {
                 state.remainingAt(now).toMillis(),
                 state.isRunning(now),
                 state.endReason(now).map(Enum::name).orElse(null),
-                corner(event, state, Side.RED, competitors.get(match.getRedId()), ghosts),
-                corner(event, state, Side.BLUE, competitors.get(match.getBlueId()), ghosts),
+                corner(state, Side.RED, competitors.get(match.getRedId()), ghosts, oneHand, around.red()),
+                corner(state, Side.BLUE, competitors.get(match.getBlueId()), ghosts, oneHand, around.blue()),
                 timeline(history, state, actors, rules.length()),
                 now,
                 match.isInReview() ? review(match, pending, actors) : null,
-                match.getStatus() == Match.Status.PENDING
-                        ? writer.restedAt(match, event, competitors)
-                                .filter(now::isBefore)
-                                .orElse(null)
-                        : null,
+                match.getStatus() == Match.Status.PENDING ? around.readyAt(now) : null,
                 event.warningReasons(),
                 rules.scoring(),
                 state.winner(now).orElse(null),
                 state.needsExtraTime(now),
                 state.needsRefereeDecision(now),
-                rules.test());
+                rules.test(),
+                around.progress());
     }
 
     private Map<UUID, String> actors(Stream<UUID> ids) {
@@ -393,20 +395,29 @@ class ScoreboardService {
                         .toList());
     }
 
-    private Corner corner(Event event, MatchState state, Side side, Competitor fighter, Set<UUID> ghosts) {
+    private Corner corner(
+            MatchState state,
+            Side side,
+            Competitor fighter,
+            Set<UUID> ghosts,
+            Set<UUID> oneHand,
+            MatchSurroundings.Fighter around) {
         var tally = state.corner(side);
         return new Corner(
                 fighter.isTeam() ? null : fighter.id(),
                 fighter.isTeam() ? String.join(", ", fighter.memberNames()) : fighter.name(),
                 ghosts.contains(fighter.id()),
-                writer.oneHandRule(event, fighter),
+                fighter.participantIds().stream().anyMatch(oneHand::contains),
                 tally.points(),
                 tally.warnings(),
                 tally.oneHandWarnings(),
                 state.disqualified() == side,
                 fighter.isTeam() ? fighter.id() : null,
                 fighter.teamNumber(),
-                fighter.memberNames());
+                fighter.memberNames(),
+                around.club(),
+                around.lastMatchEnd(),
+                around.readyAt());
     }
 
     private static boolean isReferee(Mat mat, UUID accountId, Set<EventPermission> granted) {
