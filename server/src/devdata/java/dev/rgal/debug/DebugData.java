@@ -13,8 +13,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionOperations;
 
 /**
- * Loads a scenario on the running debug server: empties every table but the migration history, then seeds it, as
- * a local start does. Everything goes, sessions included.
+ * Loads a scenario on the running debug server: empties every table but the migration history and the catalog,
+ * then seeds it, as a local start does. Everything else goes, sessions included.
  */
 public class DebugData {
 
@@ -78,10 +78,14 @@ public class DebugData {
         return status();
     }
 
-    /** The app's tables, quoted: every one of the current schema but the migration history. */
+    /**
+     * The app's tables, quoted: every one of the current schema but the migration history and the sports, which a
+     * migration seeds once and would not come back.
+     */
     static List<String> appTables(JdbcClient jdbc) {
-        return jdbc.sql("select quote_ident(tablename) from pg_tables where schemaname = current_schema()"
-                        + " and tablename <> 'flyway_schema_history' order by tablename")
+        return jdbc.sql("select quote_ident(tablename) from pg_tables where schemaname = current_schema() and tablename"
+                        + " not in ('flyway_schema_history', 'sport_template', 'sport_template_version')"
+                        + " order by tablename")
                 .query(String.class)
                 .list();
     }

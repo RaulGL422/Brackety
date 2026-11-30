@@ -90,6 +90,10 @@ class DebugControllerTest extends EventApiTest {
                         .query(String.class)
                         .list())
                 .containsExactly("empty");
+        // The sports a migration seeded survive the wipe, so a scenario that plays one loads after it.
+        assertThat(rows("sport_template")).isPositive();
+        admin(post("/api/v1/admin/dev/scenarios/trofeo-navidad/load").content("{\"confirm\":\"trofeo-navidad\"}"))
+                .andExpect(status().isOk());
 
         admin(put("/api/v1/admin/dev/clock").content("{\"today\":null}"))
                 .andExpect(jsonPath("$.simulated").value(false))
