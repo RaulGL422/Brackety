@@ -35,3 +35,5 @@ Anteriores:
 - 2026-11-30 · Toda categoría nueva admite grupos de 3, 4 y 5 (el borrador empieza en 4), con comodines; las ya creadas y los paquetes antiguos no cambian · Raul: por si sobran participantes.
 - 2026-11-30 · Trofeo: medallas solo por la clasificación total del grupo; en uno de 5, el 4.º y el 5.º son terceros · respuesta de Raul.
 - 2026-11-30 · Marcador igual que el boceto móvil: el reloj en una franja entre rojo y azul, el pie con lo último y Deshacer, los avisos en hoja (un toque por motivo) y el combate acabado se queda en el marcador · Raul pidió que quedara igual que el boceto.
+- 2026-11-30 · Un torneo o competición es un evento único y no se llama «Fase»; las fases (o jornadas) son solo de liga, y el tipo se guarda en BD · Raul, al probar la app: llamarlo fase confunde.
+- 2026-11-30 · Textos genéricos de competición, no de lucha (combate, luchador, tapiz), salvo que la plantilla del deporte diga otra cosa · Brackety es multideporte; no urge para el 20-12.
