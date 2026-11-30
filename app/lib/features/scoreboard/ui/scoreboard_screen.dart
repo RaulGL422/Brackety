@@ -308,7 +308,7 @@ class _Live extends StatelessWidget {
   final void Function(Duration delta) onAdjust;
 
   /// Share of the height the clock takes in portrait.
-  static const _clockShare = 0.16;
+  static const _clockShare = 0.11;
 
   /// Below this a corner cannot take a third row of buttons and still show the score (GR-1).
   static const _shortCorner = 320.0;
@@ -380,16 +380,25 @@ class _Live extends StatelessWidget {
                   ],
                 );
               }
+              // Red, the clock's strip, blue, and undo at the foot, under the thumb.
               return Column(
                 children: [
+                  corner(Side.red, short: short),
                   ClockBar(
                     view: view,
                     onAction: onAction,
                     onAdjust: onAdjust,
                     clockHeight: size.maxHeight * _clockShare,
                   ),
-                  corner(Side.red, short: short),
                   corner(Side.blue, short: short),
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.s),
+                    child: SizedBox(
+                      height: AppSizes.scoreTouchTarget,
+                      width: double.infinity,
+                      child: UndoButton(view: view, onAction: onAction),
+                    ),
+                  ),
                 ],
               );
             },
@@ -419,7 +428,12 @@ class _Title extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(test, maxLines: 1, overflow: TextOverflow.ellipsis),
+        // Shrunk, never cut: "…de pie" and "…en suelo" differ only at the end.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(test, maxLines: 1),
+        ),
         Text(
           where,
           maxLines: 1,

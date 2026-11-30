@@ -9,6 +9,7 @@ import 'package:brackety/features/scoreboard/ui/scoreboard_screen.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -131,12 +132,21 @@ void main() {
           matchView(
             status: MatchStatus.inProgress,
             scoring: standing,
-            test: 'Lucha pie',
+            test: 'Defensa y contraataque de pie',
           ),
           mode: mode,
         );
 
-        expect(find.text('Lucha pie'), findsOneWidget);
+        // The whole name, shrunk on a phone rather than cut.
+        expect(find.text('Defensa y contraataque de pie'), findsOneWidget);
+        expect(
+          tester
+              .renderObject<RenderParagraph>(
+                find.text('Defensa y contraataque de pie'),
+              )
+              .didExceedMaxLines,
+          isFalse,
+        );
         expect(find.bySemanticsLabel(RegExp('Derribar')), findsNWidgets(2));
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -152,6 +162,8 @@ void main() {
         await settle(tester);
 
         expect(repository.sent.last, (MatchAction.point, Side.red, 'Derribar'));
+        // Undo, now on, reads in both themes (the action colour once hid its text).
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
       });

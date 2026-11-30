@@ -24,6 +24,9 @@ const clockAdjustSteps = [
   Duration(seconds: 10),
 ];
 
+/// Start/stop in the portrait strip: room for "Finalizar combate" on two lines.
+const _stripButtonWidth = 150.0;
+
 /// Below this height the landscape column has no room for the last actions.
 const _recentMinHeight = 560.0;
 
@@ -101,7 +104,7 @@ class _ClockBarState extends ConsumerState<ClockBar> {
       over: over,
       onAction: widget.onAction,
     );
-    final undo = _UndoButton(view: view, onAction: widget.onAction);
+    final undo = UndoButton(view: view, onAction: widget.onAction);
     final reset = view.scoring.hasPositionReset
         ? _ResetButton(view: view, onAction: widget.onAction)
         : null;
@@ -109,29 +112,35 @@ class _ClockBarState extends ConsumerState<ClockBar> {
         ? _ClockAdjust(view: view, left: left, onAdjust: widget.onAdjust)
         : null;
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.m),
+      padding: widget.clockHeight == null
+          ? const EdgeInsets.all(AppSpacing.m)
+          : const EdgeInsets.symmetric(
+              horizontal: AppSpacing.m,
+              vertical: AppSpacing.xs,
+            ),
       child: LayoutBuilder(
         builder: (context, size) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.s,
           children: [
+            // Portrait: a strip between the corners (Raul's design, 2026-11-30): the clock on the
+            // left, start/stop and the reset on the right; undo goes to the foot. Fixed height, so
+            // large text shrinks in it instead of taking the corners' (GR-1).
             if (widget.clockHeight case final height?) ...[
-              SizedBox(height: height, child: clock),
-              ?adjust,
-              // Portrait: both buttons on one row, under the thumb, the same height. Fixed, so
-              // large text shrinks in them instead of taking the corners' height (GR-1).
               SizedBox(
-                height: AppSizes.scoreTouchTarget,
+                height: height,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppSpacing.s,
                   children: [
-                    Expanded(child: clockButton),
-                    ?reset,
-                    Expanded(child: undo),
+                    Expanded(child: clock),
+                    SizedBox(width: _stripButtonWidth, child: clockButton),
+                    if (reset != null)
+                      SizedBox(width: AppSizes.scoreTouchTarget, child: reset),
                   ],
                 ),
               ),
+              ?adjust,
             ] else ...[
               Expanded(child: clock),
               ?adjust,
@@ -307,8 +316,10 @@ class _ClockButton extends StatelessWidget {
   }
 }
 
-class _UndoButton extends StatelessWidget {
-  const _UndoButton({required this.view, required this.onAction});
+/// Undo and, under it, what it takes back. Tonal grey with its own text colour: the theme gives
+/// filled buttons the action colour, which the plain text colour did not read on.
+class UndoButton extends StatelessWidget {
+  const UndoButton({super.key, required this.view, required this.onAction});
 
   final MatchView view;
   final void Function(MatchAction action) onAction;
@@ -317,10 +328,13 @@ class _UndoButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
     final target = view.review == null ? view.lastUndoable : null;
     // "Deshacer" and, under it, exactly what it takes back and at which match time.
     return FilledButton.tonalIcon(
       style: FilledButton.styleFrom(
+        backgroundColor: scheme.secondaryContainer,
+        foregroundColor: scheme.onSecondaryContainer,
         minimumSize: const Size(0, AppSizes.scoreTouchTarget),
       ),
       icon: const Icon(Icons.undo),
@@ -329,7 +343,13 @@ class _UndoButton extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l10n.undo, style: text.titleMedium, maxLines: 1),
+            Text(
+              l10n.undo,
+              style: text.titleMedium?.copyWith(
+                color: target == null ? null : scheme.onSecondaryContainer,
+              ),
+              maxLines: 1,
+            ),
             if (target != null)
               Text(
                 l10n.undoDetail(
