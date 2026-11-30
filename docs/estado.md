@@ -55,6 +55,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | Auditoría y plan de limpieza | `producto/auditoria-codigo.md` | L0 en curso |
 | Seguridad, rendimiento, BD y endpoints | `producto/auditoria-seguridad.md` | en curso (`chore/hardening`) |
 | M3: individual = entrada de 1 | `producto/m3-entradas.md` | diseño; migración tras el 20-12 |
+| Copias cada hora a Google Drive (rclone) | `09-despliegue-backups.md` | en pruebas: falta configurarlo en la Pi |
 | Servidor: banner y estado al arrancar | `09-despliegue.md` | en pruebas (#128) |
 | Debug: compilación numerada y `CHANGELOG.md` | `09-despliegue.md` | en pruebas (#197) |
 | Actualización obligatoria (web y admin) | `01-arquitectura.md` | en pruebas (#200) |

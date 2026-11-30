@@ -59,7 +59,7 @@ Todo está fusionado; falta comprobarlo en debug o en la Pi.
 - [ ] Android: canal para descargar el APK; entonces la actualización obligatoria enlaza a él (`01-arquitectura.md`).
 - [ ] Google Cloud: OAuth client IDs (web y Android, SHA-1 de debug y release) en `GOOGLE_CLIENT_ID`.
 - [ ] Debug en la Pi: segundo túnel, Access, variables `DEBUG_*` en GitHub y `.env.debug` (`09-despliegue.md`).
-- [ ] SSD para la BD (hoy en la SD) y clave age de backups guardada fuera de la Pi; copia en la nube (proveedor barato, `rclone`).
+- [ ] Antes del 13-12: comprar el SSD y pasar la BD (hoy en la SD); clave age guardada fuera de la Pi; copias cada hora a Google Drive (`09-despliegue-backups.md`). Neon, descartado de momento (`decisiones.md`).
 - [ ] Datos de la F1 a producción (`09-despliegue.md`) cuando estén SSD, backups y Cloudflare; elegir el email de la cuenta de la entidad.
 - [ ] Anthropic: aceptar el DPA y confirmar el plazo de conservación (`modulos/importacion-alumnos.md`).
 - [ ] Keystore propio para la APK (hoy firma con la clave debug).

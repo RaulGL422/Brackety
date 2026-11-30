@@ -38,3 +38,5 @@ Anteriores:
 - 2026-11-30 · Un torneo o competición es un evento único y no se llama «Fase»; las fases (o jornadas) son solo de liga, y el tipo se guarda en BD · Raul, al probar la app: llamarlo fase confunde.
 - 2026-11-30 · Textos genéricos de competición, no de lucha (combate, luchador, tapiz), salvo que la plantilla del deporte diga otra cosa · Brackety es multideporte; no urge para el 20-12.
 - 2026-11-30 · Tipo del evento en `event.kind` (LEAGUE o COMPETITION); los ya creados: liga si su liga tiene más fases o da puntos por asistir, si no, competición. Una competición no tiene fase siguiente · respuesta de Raul (en el evento, no en la liga).
+- 2026-11-30 · La BD de producción sigue en la Pi (al SSD); Neon descartado mientras la API esté en casa · medido desde la Pi: 36 ms por consulta, tablero 640 ms y Mis eventos 414 ms; con la API junto a Neon desaparecería.
+- 2026-11-30 · Copias cada hora, cifradas con age, subidas a Google Drive con rclone (`drive.file`) · la SD puede morir; Drive solo ve archivos cifrados.
