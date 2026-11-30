@@ -20,6 +20,7 @@ import dev.rgal.brackety.auth.reauth.ReauthService;
 import dev.rgal.brackety.auth.session.SessionService;
 import dev.rgal.brackety.auth.session.SessionService.Session;
 import dev.rgal.brackety.event.Event;
+import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventRepository;
 import dev.rgal.brackety.event.sport.SportCatalog;
 import dev.rgal.brackety.league.League;
@@ -341,6 +342,7 @@ class AccountDeletionTest extends AuthIntegrationTest {
         events.save(new Event(
                 owner,
                 league.getId(),
+                EventKind.LEAGUE,
                 1,
                 tambo,
                 "Liga",

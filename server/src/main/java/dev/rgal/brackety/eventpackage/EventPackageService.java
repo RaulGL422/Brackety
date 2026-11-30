@@ -12,6 +12,7 @@ import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
+import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventRepository;
@@ -301,6 +302,8 @@ public class EventPackageService {
         var event = new Event(
                 ownerId,
                 league.getId(),
+                // A package from before TN-1 has none: every event until then was taken as a league's phase.
+                leagueEntry == null || leagueEntry.kind() == null ? EventKind.LEAGUE : leagueEntry.kind(),
                 leagueEntry != null ? leagueEntry.phaseNumber() : 1,
                 sport,
                 settings.name().strip(),
@@ -733,7 +736,8 @@ public class EventPackageService {
                 podiums.findByLeagueIdOrderByCategoryName(league.getId()).stream()
                         .map(c -> new CategoryPodiumEntry(c.getCategoryName(), c.getPodium()))
                         .toList(),
-                league.hasGlobalStandings());
+                league.hasGlobalStandings(),
+                event.getKind());
     }
 
     private Owner owner(UUID accountId) {

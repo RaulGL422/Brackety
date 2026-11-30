@@ -26,21 +26,22 @@ class PhaseBar extends ConsumerWidget {
     final me = ref.watch(myEventProvider(eventId)).value;
     final canChange = me?.can(EventPermission.phase) ?? false;
     final canReopen = me?.roles.contains(EventRole.club) ?? false;
+    final texts = _Texts(l10n, competition: me?.isCompetition ?? false);
     final scheme = Theme.of(context).colorScheme;
     final (icon, text, background) = switch (phase.state) {
       PhaseState.notStarted => (
         Icons.hourglass_empty,
-        canChange ? l10n.phaseNotStartedClub : l10n.phaseNotStarted,
+        canChange ? texts.notStartedClub : texts.notStarted,
         scheme.secondaryContainer,
       ),
       PhaseState.inProgress => (
         Icons.play_circle_outline,
-        l10n.phaseInProgress,
+        texts.inProgress,
         scheme.surfaceContainerHigh,
       ),
       PhaseState.finished => (
         Icons.lock_outline,
-        l10n.phaseFinished,
+        texts.finished,
         scheme.tertiaryContainer,
       ),
     };
@@ -60,15 +61,15 @@ class PhaseBar extends ConsumerWidget {
               switch (phase.state) {
                 PhaseState.notStarted => FilledButton(
                   onPressed: () => _run(context, ref, (r) => r.start(eventId)),
-                  child: Text(l10n.phaseStart),
+                  child: Text(texts.start),
                 ),
                 PhaseState.inProgress => OutlinedButton(
-                  onPressed: () => _finish(context, ref, phase),
-                  child: Text(l10n.phaseFinish),
+                  onPressed: () => _finish(context, ref, phase, texts),
+                  child: Text(texts.finish),
                 ),
                 PhaseState.finished => TextButton(
-                  onPressed: () => _reopen(context, ref),
-                  child: Text(l10n.phaseReopen),
+                  onPressed: () => _reopen(context, ref, texts),
+                  child: Text(texts.reopen),
                 ),
               },
           ],
@@ -77,27 +78,34 @@ class PhaseBar extends ConsumerWidget {
     );
   }
 
-  Future<void> _finish(BuildContext context, WidgetRef ref, Phase phase) async {
-    final l10n = AppLocalizations.of(context);
+  Future<void> _finish(
+    BuildContext context,
+    WidgetRef ref,
+    Phase phase,
+    _Texts texts,
+  ) async {
     final confirmed = await confirmAction(
       context,
-      title: l10n.phaseFinishTitle,
+      title: texts.finishTitle,
       body: phase.pendingMatches > 0
-          ? l10n.phaseFinishPending(phase.pendingMatches)
-          : l10n.phaseFinishBody,
-      confirmLabel: l10n.phaseFinish,
+          ? texts.finishPending(phase.pendingMatches)
+          : texts.finishBody,
+      confirmLabel: texts.finish,
       destructive: phase.pendingMatches > 0,
     );
     if (!confirmed || !context.mounted) return;
     await _run(context, ref, (r) => r.finish(eventId));
   }
 
-  Future<void> _reopen(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
+  Future<void> _reopen(
+    BuildContext context,
+    WidgetRef ref,
+    _Texts texts,
+  ) async {
     final reason = await askReason(
       context,
-      title: l10n.phaseReopenTitle,
-      confirmLabel: l10n.phaseReopen,
+      title: texts.reopenTitle,
+      confirmLabel: texts.reopen,
     );
     if (reason == null || reason.trim().isEmpty || !context.mounted) return;
     await _run(context, ref, (r) => r.reopen(eventId, reason.trim()));
@@ -122,6 +130,48 @@ class PhaseBar extends ConsumerWidget {
     // «Mis eventos» sorts by the phase's state: on the way back it shows where it moved.
     ref.invalidate(myEventsProvider);
   }
+}
+
+/// A league's phase or a competition (TN-1): the same states, its own words.
+class _Texts {
+  _Texts(AppLocalizations l10n, {required bool competition})
+    : notStarted = competition
+          ? l10n.competitionNotStarted
+          : l10n.phaseNotStarted,
+      notStartedClub = competition
+          ? l10n.competitionNotStartedClub
+          : l10n.phaseNotStartedClub,
+      inProgress = competition
+          ? l10n.competitionInProgress
+          : l10n.phaseInProgress,
+      finished = competition ? l10n.competitionFinished : l10n.phaseFinished,
+      start = competition ? l10n.competitionStart : l10n.phaseStart,
+      finish = competition ? l10n.competitionFinish : l10n.phaseFinish,
+      reopen = competition ? l10n.competitionReopen : l10n.phaseReopen,
+      finishTitle = competition
+          ? l10n.competitionFinishTitle
+          : l10n.phaseFinishTitle,
+      finishBody = competition
+          ? l10n.competitionFinishBody
+          : l10n.phaseFinishBody,
+      finishPending = competition
+          ? l10n.competitionFinishPending
+          : l10n.phaseFinishPending,
+      reopenTitle = competition
+          ? l10n.competitionReopenTitle
+          : l10n.phaseReopenTitle;
+
+  final String notStarted;
+  final String notStartedClub;
+  final String inProgress;
+  final String finished;
+  final String start;
+  final String finish;
+  final String reopen;
+  final String finishTitle;
+  final String finishBody;
+  final String Function(int count) finishPending;
+  final String reopenTitle;
 }
 
 /// The answer of any change refused by the phase's state, or null when it was something else.

@@ -35,6 +35,9 @@ public class Event {
     private UUID leagueId;
     private int phaseNumber;
 
+    @Enumerated(EnumType.STRING)
+    private EventKind kind;
+
     /** The sport's version it plays (docs/producto/plantillas-deporte.md). */
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     private SportVersion sportVersion;
@@ -75,6 +78,7 @@ public class Event {
     public Event(
             UUID ownerAccountId,
             UUID leagueId,
+            EventKind kind,
             int phaseNumber,
             SportVersion sport,
             String name,
@@ -84,6 +88,7 @@ public class Event {
             Instant now) {
         this.ownerAccountId = ownerAccountId;
         this.leagueId = leagueId;
+        this.kind = kind;
         this.phaseNumber = phaseNumber;
         this.sportVersion = sport;
         this.name = name;
@@ -103,6 +108,7 @@ public class Event {
         var next = new Event(
                 ownerAccountId,
                 leagueId,
+                kind,
                 phaseNumber,
                 same ? sportVersion : sport,
                 name,
@@ -117,10 +123,8 @@ public class Event {
         return next;
     }
 
-    public enum PhaseState {
-        NOT_STARTED,
-        IN_PROGRESS,
-        FINISHED
+    public EventKind getKind() {
+        return kind;
     }
 
     public PhaseState phaseState() {

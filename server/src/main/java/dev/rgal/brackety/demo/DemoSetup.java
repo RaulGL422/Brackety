@@ -5,6 +5,7 @@ import dev.rgal.brackety.auth.account.VerifiedAccounts;
 import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
+import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventRepository;
@@ -136,6 +137,7 @@ public class DemoSetup {
             var event = events.save(new Event(
                     club,
                     league.getId(),
+                    EventKind.LEAGUE,
                     1,
                     tambo,
                     "Liga Yoseikan 2027 · Fase 1 · Tambo",

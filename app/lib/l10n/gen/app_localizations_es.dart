@@ -3611,11 +3611,59 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get phaseNotStartedError =>
-      'La fase no ha comenzado: el club tiene que comenzarla.';
+      'Aún no ha comenzado: el club tiene que pulsar «Comenzar».';
 
   @override
   String get phaseFinishedError =>
-      'La fase está finalizada: el club tiene que reabrirla para cambiar algo.';
+      'Ya está finalizado: el club tiene que pulsar «Reabrir» para cambiar algo.';
+
+  @override
+  String get competitionNotStarted =>
+      'El evento aún no ha comenzado: el club tiene que pulsar «Comenzar evento».';
+
+  @override
+  String get competitionNotStartedClub =>
+      'El evento aún no ha comenzado: sin comenzarlo no se crean grupos ni se arbitra.';
+
+  @override
+  String get competitionInProgress => 'Evento en curso';
+
+  @override
+  String get competitionFinished => 'Evento finalizado: solo lectura';
+
+  @override
+  String get competitionStart => 'Comenzar evento';
+
+  @override
+  String get competitionFinish => 'Finalizar evento';
+
+  @override
+  String get competitionReopen => 'Reabrir evento';
+
+  @override
+  String get competitionFinishTitle => '¿Finalizar el evento?';
+
+  @override
+  String get competitionFinishBody =>
+      'Nadie podrá crear grupos, puntuar ni mover combates. Podrás reabrirlo con un motivo.';
+
+  @override
+  String competitionFinishPending(int count) {
+    return 'Quedan $count combates sin jugar y así quedarán en el historial. Nadie podrá crear grupos, puntuar ni mover combates. Podrás reabrirlo con un motivo.';
+  }
+
+  @override
+  String get competitionReopenTitle => '¿Por qué reabres el evento?';
+
+  @override
+  String get eventKindLeague => 'Liga';
+
+  @override
+  String get eventKindCompetition => 'Competición';
+
+  @override
+  String get errorCompetitionHasNoPhases =>
+      'Una competición es un solo evento: no tiene fase siguiente.';
 
   @override
   String get phaseMatchInProgressError =>

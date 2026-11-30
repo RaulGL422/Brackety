@@ -14,6 +14,7 @@ String? errorCodeMessage(AppLocalizations l10n, String? code) => switch (code) {
   'CATEGORY_AGES_OVERLAP' => l10n.errorCategoryAgesOverlap,
   'CATEGORY_IN_USE' => l10n.errorCategoryInUse,
   'CATEGORY_ONLY_NAME' => l10n.errorCategoryOnlyName,
+  'COMPETITION_HAS_NO_PHASES' => l10n.errorCompetitionHasNoPhases,
   'CONSENT_REQUIRED' => l10n.errorConsentRequired,
   'DATE_LOCKED' => l10n.errorDateLocked,
   'EXPORT_FILTER_NOT_A_NUMBER' => l10n.errorExportFilterNotANumber,

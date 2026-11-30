@@ -6,6 +6,7 @@ import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
+import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventRepository;
@@ -124,6 +125,9 @@ public class LeagueService {
         legal.requirePrivacyContact();
         var sport = sports.playable(request.discipline());
         var source = eventService.get(eventId);
+        if (source.getKind() == EventKind.COMPETITION) {
+            throw EventException.conflict("COMPETITION_HAS_NO_PHASES", "A competition is a single event.");
+        }
         var phases = events.findByLeagueIdOrderByPhaseNumber(source.getLeagueId());
         var number = phases.getLast().getPhaseNumber() + 1;
         var phase = events.save(source.nextPhase(

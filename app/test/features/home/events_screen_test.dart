@@ -38,7 +38,7 @@ MyEvent _phase(
   phaseState: state,
 );
 
-/// A standalone event: a league of one phase.
+/// A standalone event: a competition, a league of one phase on the inside.
 MyEvent _single(
   String id,
   String name,
@@ -53,6 +53,7 @@ MyEvent _single(
   date: date,
   roles: roles,
   permissions: permissions,
+  isCompetition: true,
   matId: mat == null ? null : 'm$mat',
   matNumber: mat,
   phaseState: state,
@@ -374,6 +375,23 @@ void main() {
 
     expect(find.textContaining('It is today.'), findsOneWidget);
     expect(find.textContaining('It starts on'), findsNothing);
+  });
+
+  testWidgets('each card says whether it is a league or a competition', (
+    tester,
+  ) async {
+    await pump(tester, [
+      _phase(1, PhaseState.inProgress),
+      _single(
+        't1',
+        'Open de Grappling',
+        DateTime(2026, 12, 20),
+        PhaseState.notStarted,
+      ),
+    ], today: DateTime(2026, 11, 30, 9));
+
+    expect(find.text('League', skipOffstage: false), findsOneWidget);
+    expect(find.text('Competition', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('a device can show every finished event or none', (tester) async {

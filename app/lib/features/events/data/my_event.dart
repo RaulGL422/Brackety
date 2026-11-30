@@ -57,6 +57,7 @@ class MyEvent {
     String? leagueId,
     String? leagueName,
     this.phaseNumber = 1,
+    this.isCompetition = false,
     this.measures = const MeasureRules(),
     this.phaseState = PhaseState.notStarted,
   }) : leagueId = leagueId ?? id,
@@ -76,6 +77,7 @@ class MyEvent {
     leagueId: json['leagueId'] as String?,
     leagueName: json['leagueName'] as String?,
     phaseNumber: json['phaseNumber'] as int? ?? 1,
+    isCompetition: json['kind'] == 'COMPETITION',
     measures: MeasureRules(
       weight:
           MeasureRequirement.fromJson(json['weightRequirement']) ??
@@ -124,6 +126,9 @@ class MyEvent {
   final String leagueId;
   final String leagueName;
   final int phaseNumber;
+
+  /// A single event (a tournament), not a league's phase: it never says «fase».
+  final bool isCompetition;
 
   /// Whether weight and height are asked (its own choice or its sport's).
   final MeasureRules measures;

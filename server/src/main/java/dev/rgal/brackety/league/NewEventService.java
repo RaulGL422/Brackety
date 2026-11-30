@@ -1,6 +1,7 @@
 package dev.rgal.brackety.league;
 
 import dev.rgal.brackety.event.Event;
+import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventRepository;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.EventStaff;
@@ -54,6 +55,7 @@ public class NewEventService {
         var event = events.save(new Event(
                 accountId,
                 league.getId(),
+                EventKind.COMPETITION,
                 1,
                 sport,
                 name,
