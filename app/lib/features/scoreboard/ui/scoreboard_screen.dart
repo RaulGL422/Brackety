@@ -22,6 +22,7 @@ import 'corner_buttons.dart';
 import 'corner_panel.dart';
 import 'final_score.dart';
 import 'match_corrections.dart';
+import 'undo_reset_buttons.dart';
 
 /// How long the "undone" message stays.
 const undoneNotice = Duration(seconds: 3);

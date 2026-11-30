@@ -12,6 +12,7 @@ import '../../match/ui/undo_text.dart';
 import '../state/bell.dart';
 import '../state/match_controller.dart';
 import 'recent_actions.dart';
+import 'undo_reset_buttons.dart';
 
 /// The last seconds show in the warning colour, and the clapper knocks once when they start.
 const clockWarningFrom = Duration(seconds: 10);
@@ -106,18 +107,13 @@ class _ClockBarState extends ConsumerState<ClockBar> {
     );
     final undo = UndoButton(view: view, onAction: widget.onAction);
     final reset = view.scoring.hasPositionReset
-        ? _ResetButton(view: view, onAction: widget.onAction)
+        ? ResetButton(view: view, onAction: widget.onAction)
         : null;
     final adjust = _adjustable(view, left)
         ? _ClockAdjust(view: view, left: left, onAdjust: widget.onAdjust)
         : null;
     return Padding(
-      padding: widget.clockHeight == null
-          ? const EdgeInsets.all(AppSpacing.m)
-          : const EdgeInsets.symmetric(
-              horizontal: AppSpacing.m,
-              vertical: AppSpacing.xs,
-            ),
+      padding: _padding,
       child: LayoutBuilder(
         builder: (context, size) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -154,6 +150,14 @@ class _ClockBarState extends ConsumerState<ClockBar> {
       ),
     );
   }
+
+  // The portrait strip is low: little room above and below.
+  EdgeInsets get _padding => widget.clockHeight == null
+      ? const EdgeInsets.all(AppSpacing.m)
+      : const EdgeInsets.symmetric(
+          horizontal: AppSpacing.m,
+          vertical: AppSpacing.xs,
+        );
 
   // Only on a stopped clock of a match that the points or a disqualification did not end.
   static bool _adjustable(MatchView view, Duration left) =>
@@ -312,99 +316,6 @@ class _ClockButton extends StatelessWidget {
         child: Text(label.replaceFirst(' ', '\n'), textAlign: TextAlign.center),
       ),
       onPressed: locked ? null : () => onAction(action),
-    );
-  }
-}
-
-/// Undo and, under it, what it takes back. Tonal grey with its own text colour: the theme gives
-/// filled buttons the action colour, which the plain text colour did not read on.
-class UndoButton extends StatelessWidget {
-  const UndoButton({super.key, required this.view, required this.onAction});
-
-  final MatchView view;
-  final void Function(MatchAction action) onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final target = view.review == null ? view.lastUndoable : null;
-    // "Deshacer" and, under it, exactly what it takes back and at which match time.
-    return FilledButton.tonalIcon(
-      style: FilledButton.styleFrom(
-        backgroundColor: scheme.secondaryContainer,
-        foregroundColor: scheme.onSecondaryContainer,
-        minimumSize: const Size(0, AppSizes.scoreTouchTarget),
-      ),
-      icon: const Icon(Icons.undo),
-      label: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.undo,
-              style: text.titleMedium?.copyWith(
-                color: target == null ? null : scheme.onSecondaryContainer,
-              ),
-              maxLines: 1,
-            ),
-            if (target != null)
-              Text(
-                l10n.undoDetail(
-                  undoTarget(l10n, target),
-                  clockText(target.clock),
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-              ),
-          ],
-        ),
-      ),
-      onPressed: target == null ? null : () => onAction(MatchAction.undo),
-    );
-  }
-}
-
-/// Back to the start position (grappling): the actions locked until another one are free again.
-class _ResetButton extends StatelessWidget {
-  const _ResetButton({required this.view, required this.onAction});
-
-  final MatchView view;
-  final void Function(MatchAction action) onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scoring =
-        view.started && view.endReason == null && view.review == null;
-    return Tooltip(
-      message: l10n.positionReset,
-      excludeFromSemantics: true,
-      child: OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(
-            AppSizes.scoreTouchTarget,
-            AppSizes.scoreTouchTarget,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-        ),
-        onPressed: scoring ? () => onAction(MatchAction.positionReset) : null,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.replay),
-            FittedBox(
-              child: Text(
-                l10n.positionResetShort,
-                semanticsLabel: l10n.positionReset,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
