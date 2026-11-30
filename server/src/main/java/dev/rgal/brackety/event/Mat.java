@@ -79,6 +79,18 @@ public class Mat {
         this.refereeAccountId = null;
     }
 
+    /** Without {@code accountId} as referee, also the one it would get back when enabled. */
+    public boolean release(UUID accountId) {
+        var held = accountId.equals(refereeAccountId) || accountId.equals(disabledRefereeAccountId);
+        if (accountId.equals(refereeAccountId)) {
+            refereeAccountId = null;
+        }
+        if (accountId.equals(disabledRefereeAccountId)) {
+            disabledRefereeAccountId = null;
+        }
+        return held;
+    }
+
     /** Back in use with the referee it had. */
     public void enable() {
         this.refereeAccountId = disabledRefereeAccountId;

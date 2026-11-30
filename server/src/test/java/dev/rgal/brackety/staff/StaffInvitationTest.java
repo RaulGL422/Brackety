@@ -7,6 +7,7 @@ import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -134,5 +135,44 @@ class StaffInvitationTest extends EventApiTest {
         call(get("/api/v1/events/" + eventId + "/settings"), "club1")
                 .andExpect(jsonPath("$.staff[*].username", not(hasItem("ayudante1"))));
         call(get("/api/v1/events"), "ayudante1").andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void aRefereeWhoMayNoLongerRunAMatLeavesItAndCanBeRemoved() throws Exception {
+        var referee = accountId("arbitro1").toString();
+        var staff = "/api/v1/events/" + eventId + "/staff/" + referee;
+        var settings = "/api/v1/events/" + eventId + "/settings";
+        call(get(settings), "club1").andExpect(jsonPath("$.mats[0].refereeId").value(referee));
+
+        call(put(staff + "/permissions").content("{\"permissions\":[\"VIEW\"]}"), "club1")
+                .andExpect(status().isOk());
+
+        call(get(settings), "club1")
+                .andExpect(jsonPath("$.referees[*].username", not(hasItem("arbitro1"))))
+                .andExpect(jsonPath("$.mats[*].refereeId", not(hasItem(referee))));
+        call(delete(staff + "?role=REFEREE"), "club1").andExpect(status().isNoContent());
+        call(get("/api/v1/events"), "arbitro1").andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void aMatSavedBeforeTheFixDoesNotBlockTheRemovalNorComeBackWhenEnabled() throws Exception {
+        var referee = accountId("arbitro1");
+        jdbc.sql("insert into event_staff_permissions (event_id, account_id, permissions) values (?, ?, 'VIEW')")
+                .params(eventId, referee)
+                .update();
+        jdbc.sql("update mat set disabled_referee_account_id = referee_account_id, referee_account_id = null,"
+                        + " disabled_at = now() where event_id = ? and referee_account_id = ?")
+                .params(eventId, referee)
+                .update();
+
+        call(delete("/api/v1/events/" + eventId + "/staff/" + referee + "?role=REFEREE"), "club1")
+                .andExpect(status().isNoContent());
+
+        assertThat(jdbc.sql("select count(*) from mat where event_id = ?"
+                                + " and (referee_account_id = ? or disabled_referee_account_id = ?)")
+                        .params(eventId, referee, referee)
+                        .query(Long.class)
+                        .single())
+                .isZero();
     }
 }
