@@ -21,7 +21,7 @@ Pedido de Raul (2026-11-18): todo mucho más pulido, accesible e intuitivo (pale
 4. **Lista y detalle**: en compacta, dos pantallas; en expandida, las dos a la vez. Mismo código.
 5. **Estados completos**: cada pantalla con vacío (qué hacer para llenarla), cargando (esqueleto, no spinner a pantalla completa), error (qué pasó y botón de reintentar) y sin red.
 6. **Datos en columnas con etiqueta**, nunca unidos por puntos medios.
-7. **Vocabulario del deporte**: el nombre de la ubicación sale del evento (Tapiz, Pista, Campo).
+7. **Vocabulario del deporte**: el nombre de la ubicación sale del evento (Tapiz, Pista, Campo). Nada de términos de lucha fijos (combate, luchador, tapiz): genéricos (partido o enfrentamiento, deportista o equipo, escenario) o los de la plantilla del deporte (Raul, 2026-11-30; después del 20-12).
 
 ## Pantallas que se dividen
 | Hoy | Propuesta |
