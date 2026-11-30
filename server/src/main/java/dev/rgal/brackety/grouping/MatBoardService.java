@@ -10,6 +10,7 @@ import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.Mat;
 import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.event.MatSync;
+import dev.rgal.brackety.event.Modality;
 import dev.rgal.brackety.event.StaffNames;
 import dev.rgal.brackety.grouping.dto.MatBoardResponse;
 import dev.rgal.brackety.grouping.dto.MatBoardResponse.BoardGroup;
@@ -175,8 +176,12 @@ class MatBoardService {
                 .collect(Collectors.groupingBy(
                         GroupMember::getGroupId, Collectors.mapping(GroupMember::getCompetitorId, Collectors.toSet())));
         var competitors = floor.competitors();
-        var categoryNames = categories.findByEventIdOrderByMinAge(event.getId()).stream()
-                .collect(Collectors.toMap(EventCategory::getId, EventCategory::getName));
+        var eventCategories = categories.findByEventIdOrderByMinAge(event.getId());
+        var categoryNames =
+                eventCategories.stream().collect(Collectors.toMap(EventCategory::getId, EventCategory::getName));
+        var testOrder =
+                eventCategories.stream().collect(Collectors.toMap(EventCategory::getId, EventCategory::getTestIds));
+        var testNames = event.tests().stream().collect(Collectors.toMap(Modality::getId, Modality::getName));
         var labels = staffNames.labels(event.getId());
 
         var proposal = floor.proposals().get(matId);
@@ -199,7 +204,17 @@ class MatBoardService {
                                 labels.get(g.getCreatedBy())))
                         .toList(),
                 onMat.stream()
-                        .map(m -> boardMatch(event, floor, matId, m, fighter, plannedAt.get(m.getId())))
+                        .map(m -> {
+                            var order = testOrder.getOrDefault(
+                                    floor.groups().get(m.getGroupId()).getCategoryId(), List.of());
+                            var test = m.getModalityId() == null
+                                    ? null
+                                    : new TestPlace(
+                                            testNames.get(m.getModalityId()),
+                                            order.indexOf(m.getModalityId()) + 1,
+                                            order.size());
+                            return boardMatch(event, floor, matId, m, fighter, plannedAt.get(m.getId()), test);
+                        })
                         .toList(),
                 recommended,
                 teamPool,
@@ -216,7 +231,8 @@ class MatBoardService {
             UUID matId,
             Match m,
             BiFunction<UUID, UUID, Fighter> fighter,
-            Instant plannedAt) {
+            Instant plannedAt,
+            TestPlace test) {
         var pending = m.getStatus() == Match.Status.PENDING;
         var wait = pending ? floor.waitOf(m, matId) : null;
         return new BoardMatch(
@@ -247,7 +263,11 @@ class MatBoardService {
                 m.getMatId() == null,
                 pending ? floor.corner(m, m.getRedId(), event) : null,
                 pending ? floor.corner(m, m.getBlueId(), event) : null,
-                pending ? plannedAt : null);
+                pending ? plannedAt : null,
+                test == null ? null : test.name(),
+                test == null ? null : test.number(),
+                test == null ? null : test.of(),
+                m.getFinishedAt());
     }
 
     private static Fighter fighter(Competitor c, boolean ghost) {
@@ -271,4 +291,7 @@ class MatBoardService {
             throw EventException.forbidden();
         }
     }
+
+    /** "Lucha pie", 3 of 3: by its category's order of tests. */
+    private record TestPlace(String name, int number, int of) {}
 }
