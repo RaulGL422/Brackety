@@ -126,6 +126,9 @@ class Corner implements FighterInfo {
     required this.disqualified,
     this.teamNumber,
     this.members = const [],
+    this.club,
+    this.lastMatchEnd,
+    this.readyAt,
   });
 
   factory Corner.fromJson(Map<String, dynamic> json) => Corner(
@@ -139,6 +142,9 @@ class Corner implements FighterInfo {
     disqualified: json['disqualified'] as bool,
     teamNumber: json['teamNumber'] as int?,
     members: [for (final m in json['members'] as List? ?? []) m as String],
+    club: json['club'] as String?,
+    lastMatchEnd: _instant(json['lastMatchEnd']),
+    readyAt: _instant(json['readyAt']),
   );
 
   /// Null for a team.
@@ -159,6 +165,13 @@ class Corner implements FighterInfo {
   final int oneHandWarnings;
   final bool disqualified;
 
+  /// Their club, or null (none, or a team of several).
+  final String? club;
+
+  /// When their last other match ended, and when their rest after it ends; null before their first.
+  final DateTime? lastMatchEnd;
+  final DateTime? readyAt;
+
   /// The same fighter with the tally of a replay.
   Corner withTally({
     required int points,
@@ -176,6 +189,9 @@ class Corner implements FighterInfo {
     disqualified: disqualified,
     teamNumber: teamNumber,
     members: members,
+    club: club,
+    lastMatchEnd: lastMatchEnd,
+    readyAt: readyAt,
   );
 
   Map<String, dynamic> toJson() => {
@@ -189,6 +205,42 @@ class Corner implements FighterInfo {
     'disqualified': disqualified,
     'teamNumber': teamNumber,
     'members': members,
+    'club': club,
+    'lastMatchEnd': lastMatchEnd?.toUtc().toIso8601String(),
+    'readyAt': readyAt?.toUtc().toIso8601String(),
+  };
+}
+
+DateTime? _instant(Object? json) =>
+    json is String ? DateTime.parse(json) : null;
+
+/// "Prueba [test] de [tests]" (null for a match on the event's own rules) and "Combate [match]
+/// de [matches]" among the group's matches of that test, in the order they are played.
+class MatchProgress {
+  const MatchProgress({
+    this.test,
+    this.tests,
+    required this.match,
+    required this.matches,
+  });
+
+  factory MatchProgress.fromJson(Map<String, dynamic> json) => MatchProgress(
+    test: json['test'] as int?,
+    tests: json['tests'] as int?,
+    match: json['match'] as int,
+    matches: json['matches'] as int,
+  );
+
+  final int? test;
+  final int? tests;
+  final int match;
+  final int matches;
+
+  Map<String, dynamic> toJson() => {
+    'test': test,
+    'tests': tests,
+    'match': match,
+    'matches': matches,
   };
 }
 
@@ -432,6 +484,7 @@ class MatchView {
     this.needsExtraTime = false,
     this.needsRefereeDecision = false,
     this.test,
+    this.progress,
   });
 
   factory MatchView.fromJson(Map<String, dynamic> json) => MatchView(
@@ -473,6 +526,10 @@ class MatchView {
     needsExtraTime: json['needsExtraTime'] as bool? ?? false,
     needsRefereeDecision: json['needsRefereeDecision'] as bool? ?? false,
     test: json['test'] as String?,
+    progress: switch (json['progress']) {
+      final Map<String, dynamic> p => MatchProgress.fromJson(p),
+      _ => null,
+    },
   );
 
   Map<String, dynamic> toJson() => {
@@ -495,6 +552,7 @@ class MatchView {
     'needsExtraTime': needsExtraTime,
     'needsRefereeDecision': needsRefereeDecision,
     'test': test,
+    'progress': progress?.toJson(),
     'red': red.toJson(),
     'blue': blue.toJson(),
     'timeline': [for (final e in timeline) e.toJson()],
@@ -559,6 +617,9 @@ class MatchView {
   /// The name of the match's test (Trofeo de Navidad); null for the event's own rules.
   final String? test;
 
+  /// Which test and which match of the group; null from an older server.
+  final MatchProgress? progress;
+
   /// What the device counts in `knownEvents`: the automatic stops are left out.
   int get knownEvents => timeline.where((e) => !e.automatic).length;
 
@@ -589,6 +650,7 @@ class MatchView {
     needsExtraTime: needsExtraTime,
     needsRefereeDecision: needsRefereeDecision,
     test: test,
+    progress: progress,
   );
 
   bool get finished => status == MatchStatus.finished;

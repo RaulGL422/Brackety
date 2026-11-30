@@ -140,6 +140,7 @@ class LocalMatch {
             warningReasons: server.warningReasons,
             scoring: server.scoring,
             test: server.test,
+            progress: server.progress,
             remaining: state.remainingAt(now),
             running: state.isRunning(now),
             endReason: state.endReason(now),
@@ -206,6 +207,6 @@ class LocalMatch {
   }
 
   /// Why [side] cannot score [action] now; null if it can.
-  ActionLock? lockOf(Side side, ScoringAction action) =>
-      _state.lockOf(side, action);
+  ActionBlock? blockOf(Side side, ScoringAction action) =>
+      _state.blockOf(side, action);
 }

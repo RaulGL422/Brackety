@@ -4498,4 +4498,216 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get standingsTieSaved => 'Order saved';
+
+  @override
+  String bandMatchOf(int match, int matches) {
+    return 'Match $match of $matches';
+  }
+
+  @override
+  String bandTestOf(int test, int tests) {
+    return 'test $test of $tests';
+  }
+
+  @override
+  String bandMat(int number) {
+    return 'Mat $number';
+  }
+
+  @override
+  String bandGroup(int number) {
+    return 'Group $number';
+  }
+
+  @override
+  String cornerOfClub(String corner, String club) {
+    return '$corner · $club';
+  }
+
+  @override
+  String get cornerReady => 'Ready';
+
+  @override
+  String cornerRested(String time) {
+    return 'Ready: rested $time';
+  }
+
+  @override
+  String get winnerBadge => 'Wins';
+
+  @override
+  String orList(String rest, String last) {
+    return '$rest or $last';
+  }
+
+  @override
+  String lockMissing(String actions) {
+    return 'Missing: $actions';
+  }
+
+  @override
+  String lockedCaption(int points, String label, String why) {
+    return '+$points $label: $why';
+  }
+
+  @override
+  String decideWins(String name) {
+    return '$name wins';
+  }
+
+  @override
+  String get decideByReferee => 'by the referee\'s decision';
+
+  @override
+  String get decideByExtraTime => 'with the extra time';
+
+  @override
+  String noteUntimed(int points) {
+    return 'No clock: first to $points wins';
+  }
+
+  @override
+  String noteLimit(int points) {
+    return 'First to $points wins';
+  }
+
+  @override
+  String get noteStopped => 'Clock stopped';
+
+  @override
+  String get noteTimeUpLastPoint =>
+      'Time is up: the last point can still be given';
+
+  @override
+  String get noteTimeUp => 'Time is up';
+
+  @override
+  String get noteRefereeTie => 'Tie: the referee decides';
+
+  @override
+  String get noteExtraTimeTie => 'Tie: the extra time decides';
+
+  @override
+  String noteWins(String name, String how, int red, int blue) {
+    return '$name wins $how, $red to $blue';
+  }
+
+  @override
+  String noteDraw(int red, int blue) {
+    return 'Draw, $red to $blue';
+  }
+
+  @override
+  String get howPoints => 'on points';
+
+  @override
+  String get howSuperiority => 'by superiority';
+
+  @override
+  String get howDisqualification => 'by disqualification';
+
+  @override
+  String get howWarnings => 'by warnings';
+
+  @override
+  String howFinish(String finish) {
+    return 'by $finish';
+  }
+
+  @override
+  String get howExtraTime => 'in the extra time';
+
+  @override
+  String get howReferee => 'by the referee\'s decision';
+
+  @override
+  String get clockFinished => 'End';
+
+  @override
+  String get stripFinish => 'Finish';
+
+  @override
+  String get nextMatch => 'Next match';
+
+  @override
+  String get stripMore => 'More: adjust the clock or cancel the match';
+
+  @override
+  String get adjustClock => 'Adjust the clock';
+
+  @override
+  String get footerCallFighters => 'Call both to the mat';
+
+  @override
+  String footerLast(String what) {
+    return 'Last: $what';
+  }
+
+  @override
+  String footerLastPoint(int points, String reason, String name) {
+    return '+$points $reason, $name';
+  }
+
+  @override
+  String footerWinsIfFinish(String name, String how) {
+    return '$name wins $how if you finish';
+  }
+
+  @override
+  String get footerMissingPoint => 'A point missing from the end?';
+
+  @override
+  String get footerSaved => 'Match saved';
+
+  @override
+  String get footerQueued => 'It will be sent when the connection is back';
+
+  @override
+  String get correct => 'Correct';
+
+  @override
+  String warnSheetTitle(String name) {
+    return 'Warnings for $name';
+  }
+
+  @override
+  String get warnHintNone =>
+      'Warning: pick the reason. It gives the rival no points.';
+
+  @override
+  String warnHintPoints(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'It gives the rival $points points.',
+      one: 'It gives the rival 1 point.',
+    );
+    return 'Warning: pick the reason. $_temp0';
+  }
+
+  @override
+  String get warnHintDisqualifies =>
+      'Warning: pick the reason. This one disqualifies.';
+
+  @override
+  String get warnOtherReason => 'Other reason…';
+
+  @override
+  String get warnOneHand => 'One-hand warning';
+
+  @override
+  String warnDisqualify(String name) {
+    return 'Disqualify $name…';
+  }
+
+  @override
+  String flagWarnings(String corner, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count warnings',
+      one: '1 warning',
+    );
+    return 'Warnings of $corner: $_temp0';
+  }
 }

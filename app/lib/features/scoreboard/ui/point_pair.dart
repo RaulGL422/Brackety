@@ -2,11 +2,12 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import 'dashed_border.dart';
 
-/// [+N|−N] side by side: the − outlined and narrower, so it is not pressed instead of the +.
+/// [+N|−N] as in Raul's design (option B): two equal white buttons in the corner's colour.
 /// [labels]: what the value is for, said to screen readers and in the tooltip; null for tambo.
-/// [lock]: why none of the value's actions can be scored now; the + then shows a padlock
-/// instead of looking merely off, and the − still corrects.
+/// [lock]: why none of the value's actions can be scored now: the + shows a padlock on a
+/// dashed outline, and the − still corrects.
 class PointPair extends StatelessWidget {
   const PointPair({
     super.key,
@@ -15,7 +16,6 @@ class PointPair extends StatelessWidget {
     required this.cornerLabel,
     required this.color,
     required this.height,
-    required this.style,
     required this.onAdd,
     required this.onRemove,
     this.lock,
@@ -26,7 +26,6 @@ class PointPair extends StatelessWidget {
   final String cornerLabel;
   final CompetitorColor color;
   final double height;
-  final ButtonStyle style;
   final VoidCallback? onAdd;
   final VoidCallback? onRemove;
   final String? lock;
@@ -34,91 +33,105 @@ class PointPair extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final labels = this.labels;
     final removeLabel = l10n.removePointsFor(value, cornerLabel);
-    final enabled = onRemove != null;
     return Row(
       spacing: AppSpacing.xs,
       children: [
-        Expanded(flex: 3, child: _add(context, l10n)),
         Expanded(
-          flex: 2,
-          child: Tooltip(
-            message: removeLabel,
-            excludeFromSemantics: true,
-            child: OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: color.onColor,
-                disabledForegroundColor: color.onColor.withValues(alpha: 0.38),
-                side: BorderSide(
-                  color: color.onColor.withValues(alpha: enabled ? 1 : 0.38),
-                  width: 2,
-                ),
-                minimumSize: Size(0, height),
-                padding: EdgeInsets.zero,
-                textStyle: Theme.of(context).textTheme.headlineSmall,
-              ),
-              onPressed: onRemove,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  '−$value',
-                  maxLines: 1,
-                  semanticsLabel: removeLabel,
-                ),
-              ),
-            ),
+          child: lock == null
+              ? _big(
+                  context,
+                  text: '+$value',
+                  tooltip: labels,
+                  semantics: labels == null
+                      ? l10n.addPointFor(cornerLabel)
+                      : l10n.addPointsFor(value, cornerLabel, labels),
+                  onPressed: onAdd,
+                )
+              : _locked(l10n),
+        ),
+        Expanded(
+          child: _big(
+            context,
+            text: '−$value',
+            tooltip: removeLabel,
+            semantics: removeLabel,
+            onPressed: onRemove,
           ),
         ),
       ],
     );
   }
 
-  Widget _add(BuildContext context, AppLocalizations l10n) {
-    final labels = this.labels;
-    final lock = this.lock;
-    if (lock != null) {
-      final said = l10n.lockedAction('+$value ${labels ?? ''}'.trim(), lock);
-      // Dashed would need a painter: a full-strength outline and a padlock say "not yet".
-      return Tooltip(
-        message: said,
-        excludeFromSemantics: true,
-        child: Semantics(
-          label: said,
-          button: true,
-          enabled: false,
-          excludeSemantics: true,
-          child: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              disabledForegroundColor: color.onColor,
-              side: BorderSide(color: color.onColor, width: 2),
-              minimumSize: Size(0, height),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              textStyle: Theme.of(context).textTheme.headlineSmall,
-            ),
-            onPressed: null,
-            icon: const Icon(Icons.lock_outline),
-            label: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text('+$value', maxLines: 1),
+  Widget _big(
+    BuildContext context, {
+    required String text,
+    required String? tooltip,
+    required String semantics,
+    required VoidCallback? onPressed,
+  }) {
+    final button = FilledButton(
+      style: FilledButton.styleFrom(
+        backgroundColor: color.onColor,
+        foregroundColor: color.color,
+        disabledBackgroundColor: color.onColor.withValues(alpha: 0.38),
+        disabledForegroundColor: color.color.withValues(alpha: 0.6),
+        minimumSize: Size(0, height),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.m),
+        ),
+        textStyle: Theme.of(context).textTheme.headlineMedium,
+      ),
+      onPressed: onPressed,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(text, maxLines: 1, semanticsLabel: semantics),
+      ),
+    );
+    return tooltip == null
+        ? button
+        : Tooltip(message: tooltip, excludeFromSemantics: true, child: button);
+  }
+
+  Widget _locked(AppLocalizations l10n) {
+    final said = l10n.lockedAction('+$value ${labels ?? ''}'.trim(), lock!);
+    return Tooltip(
+      message: said,
+      excludeFromSemantics: true,
+      child: Semantics(
+        label: said,
+        button: true,
+        enabled: false,
+        excludeSemantics: true,
+        child: DashedBorder(
+          color: color.onColor,
+          child: SizedBox(
+            height: height,
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: AppSpacing.xs,
+                  children: [
+                    Icon(Icons.lock_outline, color: color.onColor),
+                    Text(
+                      '+$value',
+                      style: TextStyle(
+                        color: color.onColor,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
-      );
-    }
-    final button = FilledButton(
-      style: style,
-      onPressed: onAdd,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          '+$value',
-          maxLines: 1,
-          semanticsLabel: labels == null
-              ? l10n.addPointFor(cornerLabel)
-              : l10n.addPointsFor(value, cornerLabel, labels),
-        ),
       ),
     );
-    return labels == null ? button : Tooltip(message: labels, child: button);
   }
 }

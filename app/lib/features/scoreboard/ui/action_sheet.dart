@@ -3,15 +3,17 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../match/data/match_state.dart';
+import 'score_sheet.dart';
+import 'scoreboard_text.dart';
 
 /// Why [action] is locked, in words; null when it is not.
 String? lockText(
   AppLocalizations l10n,
   ScoringAction action,
-  ActionLock? lock,
-) => switch (lock) {
+  ActionBlock? block,
+) => switch (block?.lock) {
   null => null,
-  ActionLock.requires => l10n.lockRequires(action.requires.join(', ')),
+  ActionLock.requires => l10n.lockMissing(orList(l10n, block!.missing)),
   ActionLock.locked =>
     action.repeat == Repeat.until
         ? l10n.lockUntil(action.unlockedBy.join(', '))
@@ -26,45 +28,33 @@ Future<String?> chooseAction(
   required String cornerTitle,
   required CompetitorColor color,
   required List<ScoringAction> actions,
-  required Map<String, ActionLock> locks,
+  required Map<String, ActionBlock> locks,
 }) {
   final l10n = AppLocalizations.of(context);
-  return showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (context) => SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.m,
-          0,
-          AppSpacing.m,
-          AppSpacing.m,
+  return showScoreSheet<String>(
+    context,
+    (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.s,
+      children: [
+        Text(
+          l10n.chooseActionTitle(value, cornerTitle),
+          style: Theme.of(context).textTheme.titleLarge,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.s,
-          children: [
-            Text(
-              l10n.chooseActionTitle(value, cornerTitle),
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            for (final a in actions)
-              _Choice(
-                action: a,
-                color: color,
-                lock: lockText(l10n, a, locks[a.label]),
-              ),
-            TextButton(
-              style: TextButton.styleFrom(
-                minimumSize: const Size(0, AppSizes.touchTarget),
-              ),
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(CoreLocalizations.of(context).cancel),
-            ),
-          ],
+        for (final a in actions)
+          _Choice(
+            action: a,
+            color: color,
+            lock: lockText(l10n, a, locks[a.label]),
+          ),
+        TextButton(
+          style: TextButton.styleFrom(
+            minimumSize: const Size(0, AppSizes.touchTarget),
+          ),
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(CoreLocalizations.of(context).cancel),
         ),
-      ),
+      ],
     ),
   );
 }

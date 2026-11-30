@@ -4,6 +4,9 @@ import 'scoring.dart';
 /// action it needs is missing.
 enum ActionLock { locked, requires }
 
+/// Why an action is off for a corner, and for [ActionLock.requires] what it still needs.
+typedef ActionBlock = ({ActionLock lock, List<String> missing});
+
 /// What one corner has in a match: points, warnings and the actions that scored, for the
 /// tiebreaks. The same as the server's `CornerTally`.
 class CornerTally {
@@ -51,6 +54,12 @@ class CornerTally {
       (a) => a.order > order && action.unlockedBy.contains(a.label),
     );
   }
+
+  /// The actions [action] requires that this corner has not scored yet.
+  List<String> missingFor(ScoringAction action) => [
+    for (final r in action.requires)
+      if (!_has(r)) r,
+  ];
 
   bool _has(String label) => _actions.any((a) => a.label == label);
 

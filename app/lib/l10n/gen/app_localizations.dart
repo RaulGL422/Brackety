@@ -1841,7 +1841,7 @@ abstract class AppLocalizations {
   /// No description provided for @clockStart.
   ///
   /// In es, this message translates to:
-  /// **'Iniciar'**
+  /// **'Empezar'**
   String get clockStart;
 
   /// No description provided for @clockStop.
@@ -1853,7 +1853,7 @@ abstract class AppLocalizations {
   /// No description provided for @clockResume.
   ///
   /// In es, this message translates to:
-  /// **'Reanudar'**
+  /// **'Seguir'**
   String get clockResume;
 
   /// No description provided for @finishMatch.
@@ -7271,6 +7271,312 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Orden guardado'**
   String get standingsTieSaved;
+
+  /// No description provided for @bandMatchOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Combate {match} de {matches}'**
+  String bandMatchOf(int match, int matches);
+
+  /// No description provided for @bandTestOf.
+  ///
+  /// In es, this message translates to:
+  /// **'prueba {test} de {tests}'**
+  String bandTestOf(int test, int tests);
+
+  /// No description provided for @bandMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapiz {number}'**
+  String bandMat(int number);
+
+  /// No description provided for @bandGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo {number}'**
+  String bandGroup(int number);
+
+  /// No description provided for @cornerOfClub.
+  ///
+  /// In es, this message translates to:
+  /// **'{corner} · {club}'**
+  String cornerOfClub(String corner, String club);
+
+  /// No description provided for @cornerReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede empezar'**
+  String get cornerReady;
+
+  /// No description provided for @cornerRested.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede empezar: descansó {time}'**
+  String cornerRested(String time);
+
+  /// No description provided for @winnerBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana'**
+  String get winnerBadge;
+
+  /// No description provided for @orList.
+  ///
+  /// In es, this message translates to:
+  /// **'{rest} o {last}'**
+  String orList(String rest, String last);
+
+  /// No description provided for @lockMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta: {actions}'**
+  String lockMissing(String actions);
+
+  /// No description provided for @lockedCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'+{points} {label}: {why}'**
+  String lockedCaption(int points, String label, String why);
+
+  /// No description provided for @decideWins.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana {name}'**
+  String decideWins(String name);
+
+  /// No description provided for @decideByReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'por decisión del árbitro'**
+  String get decideByReferee;
+
+  /// No description provided for @decideByExtraTime.
+  ///
+  /// In es, this message translates to:
+  /// **'con la prórroga'**
+  String get decideByExtraTime;
+
+  /// No description provided for @noteUntimed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tiempo: gana quien llega a {points}'**
+  String noteUntimed(int points);
+
+  /// No description provided for @noteLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana quien llega a {points}'**
+  String noteLimit(int points);
+
+  /// No description provided for @noteStopped.
+  ///
+  /// In es, this message translates to:
+  /// **'Reloj parado'**
+  String get noteStopped;
+
+  /// No description provided for @noteTimeUpLastPoint.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo acabado: aún puedes dar el último punto'**
+  String get noteTimeUpLastPoint;
+
+  /// No description provided for @noteTimeUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo acabado'**
+  String get noteTimeUp;
+
+  /// No description provided for @noteRefereeTie.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate: decide el árbitro'**
+  String get noteRefereeTie;
+
+  /// No description provided for @noteExtraTimeTie.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate: decide la prórroga'**
+  String get noteExtraTimeTie;
+
+  /// No description provided for @noteWins.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana {name} {how}, {red} a {blue}'**
+  String noteWins(String name, String how, int red, int blue);
+
+  /// No description provided for @noteDraw.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate, {red} a {blue}'**
+  String noteDraw(int red, int blue);
+
+  /// No description provided for @howPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'por puntos'**
+  String get howPoints;
+
+  /// No description provided for @howSuperiority.
+  ///
+  /// In es, this message translates to:
+  /// **'por superioridad'**
+  String get howSuperiority;
+
+  /// No description provided for @howDisqualification.
+  ///
+  /// In es, this message translates to:
+  /// **'por descalificación'**
+  String get howDisqualification;
+
+  /// No description provided for @howWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'por advertencias'**
+  String get howWarnings;
+
+  /// No description provided for @howFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'por {finish}'**
+  String howFinish(String finish);
+
+  /// No description provided for @howExtraTime.
+  ///
+  /// In es, this message translates to:
+  /// **'en la prórroga'**
+  String get howExtraTime;
+
+  /// No description provided for @howReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'por decisión del árbitro'**
+  String get howReferee;
+
+  /// No description provided for @clockFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Fin'**
+  String get clockFinished;
+
+  /// No description provided for @stripFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizar'**
+  String get stripFinish;
+
+  /// No description provided for @nextMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente combate'**
+  String get nextMatch;
+
+  /// No description provided for @stripMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más: ajustar el reloj o cancelar el combate'**
+  String get stripMore;
+
+  /// No description provided for @adjustClock.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustar el reloj'**
+  String get adjustClock;
+
+  /// No description provided for @footerCallFighters.
+  ///
+  /// In es, this message translates to:
+  /// **'Llama a los dos al tapiz'**
+  String get footerCallFighters;
+
+  /// No description provided for @footerLast.
+  ///
+  /// In es, this message translates to:
+  /// **'Último: {what}'**
+  String footerLast(String what);
+
+  /// No description provided for @footerLastPoint.
+  ///
+  /// In es, this message translates to:
+  /// **'+{points} {reason}, {name}'**
+  String footerLastPoint(int points, String reason, String name);
+
+  /// No description provided for @footerWinsIfFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana {name} {how} si finalizas'**
+  String footerWinsIfFinish(String name, String how);
+
+  /// No description provided for @footerMissingPoint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Falta un punto del final?'**
+  String get footerMissingPoint;
+
+  /// No description provided for @footerSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Combate guardado'**
+  String get footerSaved;
+
+  /// No description provided for @footerQueued.
+  ///
+  /// In es, this message translates to:
+  /// **'Se enviará al volver la conexión'**
+  String get footerQueued;
+
+  /// No description provided for @correct.
+  ///
+  /// In es, this message translates to:
+  /// **'Corregir'**
+  String get correct;
+
+  /// No description provided for @warnSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos para {name}'**
+  String warnSheetTitle(String name);
+
+  /// No description provided for @warnHintNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia: elige el motivo. No da puntos al rival.'**
+  String get warnHintNone;
+
+  /// No description provided for @warnHintPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia: elige el motivo. {points, plural, =1{Da 1 punto al rival.} other{Da {points} puntos al rival.}}'**
+  String warnHintPoints(int points);
+
+  /// No description provided for @warnHintDisqualifies.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia: elige el motivo. Esta descalifica.'**
+  String get warnHintDisqualifies;
+
+  /// No description provided for @warnOtherReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro motivo…'**
+  String get warnOtherReason;
+
+  /// No description provided for @warnOneHand.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso de una mano'**
+  String get warnOneHand;
+
+  /// No description provided for @warnDisqualify.
+  ///
+  /// In es, this message translates to:
+  /// **'Descalificar a {name}…'**
+  String warnDisqualify(String name);
+
+  /// No description provided for @flagWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de {corner}: {count, plural, =1{1 advertencia} other{{count} advertencias}}'**
+  String flagWarnings(String corner, int count);
 }
 
 class _AppLocalizationsDelegate

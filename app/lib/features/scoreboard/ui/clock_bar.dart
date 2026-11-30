@@ -5,48 +5,52 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
-import '../../match/data/mat_board.dart';
 import '../../match/data/match_view.dart';
-import '../../match/ui/timeline_list.dart';
-import '../../match/ui/undo_text.dart';
 import '../state/bell.dart';
 import '../state/match_controller.dart';
+import 'clock_adjust_sheet.dart';
 import 'recent_actions.dart';
-import 'undo_reset_buttons.dart';
+import 'reset_button.dart';
+import 'scoreboard_text.dart';
+import 'strip_buttons.dart';
 
 /// The last seconds show in the warning colour, and the clapper knocks once when they start.
 const clockWarningFrom = Duration(seconds: 10);
 
-/// What the referee can add to or take from the stopped clock.
-const clockAdjustSteps = [
-  Duration(seconds: -10),
-  Duration(seconds: -1),
-  Duration(seconds: 1),
-  Duration(seconds: 10),
-];
-
-/// Start/stop in the portrait strip: room for "Finalizar combate" on two lines.
-const _stripButtonWidth = 150.0;
-
 /// Below this height the landscape column has no room for the last actions.
 const _recentMinHeight = 560.0;
 
-/// The scoreboard's controls: big countdown, start/stop (finish once the match is over) and
-/// undo saying what it undoes. With [clockHeight] the clock takes that height (portrait);
-/// without it, all the room left (landscape, between the corners).
+/// The strip's height in portrait, as in Raul's design.
+const stripHeight = 72.0;
+
+/// The clock's controls as in Raul's design (2026-11-30): the clock and what to know about it
+/// on the left; Reset (grappling), the one action the moment asks for (Empezar, Seguir,
+/// Parar, Finalizar, Siguiente combate) and "…" (adjust the clock, cancel) on the right.
+/// [portrait]: a strip between the corners; otherwise a column between them, with the last
+/// actions under it when there is room.
 class ClockBar extends ConsumerStatefulWidget {
   const ClockBar({
     super.key,
     required this.view,
     required this.onAction,
     required this.onAdjust,
-    this.clockHeight,
+    required this.onCancel,
+    required this.onNext,
+    this.portrait = true,
+    this.footer,
   });
 
   final MatchView view;
   final void Function(MatchAction action) onAction;
   final void Function(Duration delta) onAdjust;
-  final double? clockHeight;
+  final VoidCallback onCancel;
+
+  /// Finished: back to the mat, which shows the next match.
+  final VoidCallback onNext;
+  final bool portrait;
+
+  /// In landscape, the foot goes under the controls.
+  final Widget? footer;
 
   @override
   ConsumerState<ClockBar> createState() => _ClockBarState();
@@ -99,65 +103,81 @@ class _ClockBarState extends ConsumerState<ClockBar> {
         .read(matchControllerProvider(view.id).notifier)
         .remainingNow();
     final over = matchOver(view, left);
+    final note = stripNote(AppLocalizations.of(context), view, over: over);
     final clock = _Clock(view: view, left: left, over: over);
-    final clockButton = _ClockButton(
-      view: view,
-      over: over,
-      onAction: widget.onAction,
-    );
-    final undo = UndoButton(view: view, onAction: widget.onAction);
-    final reset = view.scoring.hasPositionReset
-        ? ResetButton(view: view, onAction: widget.onAction)
-        : null;
-    final adjust = _adjustable(view, left)
-        ? _ClockAdjust(view: view, left: left, onAdjust: widget.onAdjust)
-        : null;
-    return Padding(
-      padding: _padding,
-      child: LayoutBuilder(
-        builder: (context, size) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.s,
-          children: [
-            // Portrait: a strip between the corners (Raul's design, 2026-11-30): the clock on the
-            // left, start/stop and the reset on the right; undo goes to the foot. Fixed height, so
-            // large text shrinks in it instead of taking the corners' (GR-1).
-            if (widget.clockHeight case final height?) ...[
-              SizedBox(
-                height: height,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpacing.s,
-                  children: [
-                    Expanded(child: clock),
-                    SizedBox(width: _stripButtonWidth, child: clockButton),
-                    if (reset != null)
-                      SizedBox(width: AppSizes.scoreTouchTarget, child: reset),
-                  ],
-                ),
-              ),
-              ?adjust,
-            ] else ...[
-              Expanded(child: clock),
-              ?adjust,
-              clockButton,
-              ?reset,
-              undo,
-              if (size.maxHeight >= _recentMinHeight) RecentActions(view: view),
-            ],
-          ],
+    final buttons = [
+      if (view.scoring.hasPositionReset && !view.finished)
+        SizedBox(
+          width: 56,
+          child: ResetButton(view: view, onAction: widget.onAction),
         ),
-      ),
-    );
+      ?MainButton.of(view, over, widget.onAction, widget.onNext),
+      if (view.started && !view.finished)
+        MoreButton(
+          adjustable: _adjustable(view, left),
+          onAdjust: () => showClockAdjust(
+            context,
+            matchId: view.id,
+            onAdjust: widget.onAdjust,
+          ),
+          onCancel: widget.onCancel,
+        ),
+    ];
+    if (widget.portrait) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+        child: SizedBox(
+          height: stripHeight,
+          child: Row(
+            spacing: AppSpacing.s,
+            children: [
+              Expanded(
+                child: _ClockAndNote(clock: clock, note: note),
+              ),
+              for (final b in buttons) SizedBox(height: 56, child: b),
+            ],
+          ),
+        ),
+      );
+    }
+    return _column(clock, note, buttons);
   }
 
-  // The portrait strip is low: little room above and below.
-  EdgeInsets get _padding => widget.clockHeight == null
-      ? const EdgeInsets.all(AppSpacing.m)
-      : const EdgeInsets.symmetric(
-          horizontal: AppSpacing.m,
-          vertical: AppSpacing.xs,
-        );
+  // Landscape: the clock as big as the column allows, the buttons and the foot under it, and
+  // the last actions when there is room.
+  Widget _column(Widget clock, String? note, List<Widget> buttons) => Padding(
+    padding: const EdgeInsets.all(AppSpacing.m),
+    child: LayoutBuilder(
+      builder: (context, size) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.s,
+        children: [
+          Expanded(child: clock),
+          if (note != null)
+            Text(
+              note,
+              textAlign: TextAlign.center,
+              maxLines: size.maxHeight < _recentMinHeight ? 1 : 3,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          SizedBox(
+            height: 56,
+            child: Row(
+              spacing: AppSpacing.s,
+              children: [
+                for (final b in buttons)
+                  b is MainButton ? Expanded(child: b) : b,
+              ],
+            ),
+          ),
+          ?widget.footer,
+          if (size.maxHeight >= _recentMinHeight)
+            RecentActions(view: widget.view),
+        ],
+      ),
+    ),
+  );
 
   // Only on a stopped clock of a match that the points or a disqualification did not end.
   static bool _adjustable(MatchView view, Duration left) =>
@@ -168,48 +188,32 @@ class _ClockBarState extends ConsumerState<ClockBar> {
       (view.endReason == null || view.endReason == EndReason.time);
 }
 
-/// -10 s, -1 s, +1 s, +10 s on the stopped clock. A step that would leave the clock at 0 or
-/// beyond the match length is off.
-class _ClockAdjust extends StatelessWidget {
-  const _ClockAdjust({
-    required this.view,
-    required this.left,
-    required this.onAdjust,
-  });
+/// The clock big and, under it, the note ("Reloj parado", "Empate: decide el árbitro"…).
+class _ClockAndNote extends StatelessWidget {
+  const _ClockAndNote({required this.clock, required this.note});
 
-  final MatchView view;
-  final Duration left;
-  final void Function(Duration delta) onAdjust;
+  final Widget clock;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    bool allowed(Duration delta) =>
-        delta.isNegative ? left + delta > Duration.zero : left < view.length;
-    return Semantics(
-      container: true,
-      label: l10n.clockAdjustHint,
-      child: Row(
-        spacing: AppSpacing.xs,
-        children: [
-          for (final delta in clockAdjustSteps)
-            Expanded(
-              child: Tooltip(
-                message: l10n.clockAdjustTooltip(signedSeconds(delta)),
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, AppSizes.touchTarget),
-                    padding: EdgeInsets.zero,
-                  ),
-                  onPressed: allowed(delta) ? () => onAdjust(delta) : null,
-                  child: FittedBox(
-                    child: Text(l10n.clockAdjustBy(signedSeconds(delta))),
-                  ),
-                ),
-              ),
+    final note = this.note;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(child: clock),
+        if (note != null)
+          Text(
+            note,
+            // Two lines fit the strip only with the text at its normal size.
+            maxLines: MediaQuery.textScalerOf(context).scale(13) > 18 ? 1 : 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
@@ -226,17 +230,22 @@ class _Clock extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final ending = view.timed && !over && left <= clockWarningFrom;
+    final label = view.finished
+        ? l10n.clockFinished
+        : view.timed
+        ? clockLabel(left)
+        : '—';
     return FittedBox(
-      child: over
-          ? Text(endLabel(l10n, view.endReason), style: text.headlineMedium)
-          : !view.timed
-          ? Text(l10n.clockUntimed, style: text.headlineMedium)
-          : Text(
-              clockLabel(left),
-              style: text.displayLarge?.copyWith(
-                color: ending ? BracketyColors.of(context).warning : null,
-              ),
-            ),
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        label,
+        semanticsLabel: view.timed || view.finished ? null : l10n.clockUntimed,
+        style: text.displayMedium?.copyWith(
+          height: 1,
+          color: ending ? BracketyColors.of(context).warning : null,
+        ),
+      ),
     );
   }
 }
@@ -250,72 +259,4 @@ bool matchOver(MatchView view, Duration left) =>
 String clockLabel(Duration left) {
   final seconds = (left.inMilliseconds / 1000).ceil();
   return '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
-}
-
-/// Start, stop or finish, by icon and word and without state colours: the colours on the
-/// scoreboard are the competitors'. Stop is outlined, start and finish filled, so the button
-/// also says whether the clock runs, and none looks like undo. In review
-/// nothing is accepted.
-class _ClockButton extends StatelessWidget {
-  const _ClockButton({
-    required this.view,
-    required this.over,
-    required this.onAction,
-  });
-
-  final MatchView view;
-  final bool over;
-  final void Function(MatchAction action) onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final locked = view.review != null;
-    final (action, icon, label, background, foreground) = over
-        ? (
-            MatchAction.finish,
-            Icons.flag,
-            l10n.finishMatch,
-            scheme.primary,
-            scheme.onPrimary,
-          )
-        : view.running
-        ? (
-            MatchAction.stop,
-            Icons.pause,
-            l10n.clockStop,
-            Colors.transparent,
-            scheme.onSurface,
-          )
-        : (
-            MatchAction.start,
-            Icons.play_arrow,
-            view.status == MatchStatus.pending
-                ? l10n.clockStart
-                : l10n.clockResume,
-            scheme.primary,
-            scheme.onPrimary,
-          );
-    return FilledButton.icon(
-      style: FilledButton.styleFrom(
-        backgroundColor: background,
-        foregroundColor: foreground,
-        side: view.running && !over
-            ? BorderSide(color: scheme.onSurface, width: 2)
-            : null,
-        iconSize: AppSizes.scoreIcon,
-        minimumSize: const Size(0, AppSizes.scoreTouchTarget),
-        textStyle: Theme.of(context).textTheme.titleLarge,
-      ),
-      icon: Icon(icon),
-      // One word per line, shrunk only if a word still does not fit: wrapping by width broke
-      // "Finalizar" in the middle on a narrow phone, and one shrunk line was too small to read.
-      label: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(label.replaceFirst(' ', '\n'), textAlign: TextAlign.center),
-      ),
-      onPressed: locked ? null : () => onAction(action),
-    );
-  }
 }

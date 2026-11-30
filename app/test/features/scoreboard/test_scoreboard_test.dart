@@ -147,7 +147,11 @@ void main() {
               .didExceedMaxLines,
           isFalse,
         );
-        expect(find.bySemanticsLabel(RegExp('Derribar')), findsNWidgets(2));
+        // Under the buttons, what +1 can be (Raul's design, option B).
+        expect(
+          find.text('+1: Sacar del cuadrado, Llegar a la espalda or Derribar'),
+          findsNWidgets(2),
+        );
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 
@@ -194,7 +198,12 @@ void main() {
         expect(find.bySemanticsLabel(locked), findsOneWidget);
         // Juji gatame waits for a Derribo, in both corners.
         expect(
-          find.bySemanticsLabel('+5 Juji gatame locked: First: Derribo'),
+          find.bySemanticsLabel('+5 Juji gatame locked: Missing: Derribo'),
+          findsNWidgets(2),
+        );
+        // The reason is in sight too, under the buttons.
+        expect(
+          find.textContaining('+5 Juji gatame: Missing: Derribo'),
           findsNWidgets(2),
         );
         expect(tester.takeException(), isNull);
@@ -228,9 +237,12 @@ void main() {
       ).view;
       final repository = await open(tester, view);
 
-      expect(find.text('Wins by decision'), findsNWidgets(2));
+      expect(find.text("by the referee's decision"), findsNWidgets(2));
+      expect(find.text('Tie: the referee decides'), findsOneWidget);
       expect(find.text('+1'), findsNothing);
-      await tester.tap(find.text('Wins by decision').last);
+      await tester.tap(
+        find.bySemanticsLabel("Blue wins by the referee's decision"),
+      );
       await settle(tester);
       await tester.tap(find.text('Give the win'));
       await settle(tester);
@@ -259,18 +271,19 @@ void main() {
         ),
       );
 
-      expect(find.text('No clock'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.play_arrow));
+      expect(find.bySemanticsLabel('No clock'), findsOneWidget);
+      expect(find.text('No clock: first to 1 wins'), findsOneWidget);
+      await tester.tap(find.text('Start'));
       await settle(tester);
       // Running with nothing on the clock is not over: the referee still scores.
-      expect(find.byIcon(Icons.pause), findsOneWidget);
-      expect(find.text('No clock'), findsOneWidget);
+      expect(find.text('Stop'), findsOneWidget);
+      expect(find.bySemanticsLabel('No clock'), findsOneWidget);
       expect(find.textContaining('+1s'), findsNothing);
 
       await tester.tap(find.text('+1').first);
       await settle(tester);
       expect(repository.sent.last, (MatchAction.point, Side.red, null));
-      expect(find.byIcon(Icons.flag), findsOneWidget);
+      expect(find.text('Finish'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });

@@ -82,12 +82,12 @@ class MatchController extends AsyncNotifier<MatchView> {
       ref.read(offlineSyncProvider).local(matchId, _sync.now());
 
   /// The actions [side] cannot score now, by label, and why; the ones missing can.
-  Map<String, ActionLock> locks(Side side) {
+  Map<String, ActionBlock> locks(Side side) {
     final local = _local();
     if (local == null) return const {};
     return {
       for (final a in local.view.scoring.actions)
-        a.label: ?local.lockOf(side, a),
+        a.label: ?local.blockOf(side, a),
     };
   }
 
