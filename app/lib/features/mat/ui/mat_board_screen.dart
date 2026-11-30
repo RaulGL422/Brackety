@@ -279,6 +279,7 @@ class _BoardList extends StatelessWidget {
               for (final g in board.groups)
                 _GroupCard(
                   group: g,
+                  eventId: board.offline ? null : board.eventId,
                   control:
                       !readOnly || onControl == null || board.eventId == null
                       ? null
@@ -846,9 +847,12 @@ class _Mark extends StatelessWidget {
 }
 
 class _GroupCard extends StatelessWidget {
-  const _GroupCard({required this.group, this.control});
+  const _GroupCard({required this.group, this.eventId, this.control});
 
   final BoardGroup group;
+
+  /// Null offline: the standings come from the server.
+  final String? eventId;
 
   /// The club's menu for the group, or null.
   final Widget? control;
@@ -884,6 +888,14 @@ class _GroupCard extends StatelessWidget {
                 style: text.bodySmall,
               ),
             const SizedBox(height: AppSpacing.s),
+            if (eventId case final eventId?)
+              TextButton.icon(
+                icon: const Icon(Icons.leaderboard_outlined),
+                label: Text(l10n.groupStandingsAction),
+                onPressed: () => context.push(
+                  '/events/$eventId/groups/${group.id}/standings',
+                ),
+              ),
             for (final m in group.members) ...[
               Text(m.label(l10n)),
               if (m.membersLine != null)

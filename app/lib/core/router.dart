@@ -18,6 +18,7 @@ import '../features/auth/ui/verify_email_screen.dart';
 import '../features/club/ui/club_panel_screen.dart';
 import '../features/control/mat_groups_screen.dart';
 import '../features/exports/ui/export_screen.dart';
+import '../features/group_standings/ui/group_standings_screen.dart';
 import '../features/grouping/ui/categories_screen.dart';
 import '../features/grouping/ui/group_builder_screen.dart';
 import '../features/grouping/ui/team_category_screen.dart';
@@ -310,6 +311,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => MatBoardScreen(
           matId: state.pathParameters['matId']!,
           matNumber: int.tryParse(state.uri.queryParameters['number'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/events/:eventId/groups/:groupId/standings',
+        builder: (_, state) => GroupStandingsScreen(
+          eventId: state.pathParameters['eventId']!,
+          groupId: state.pathParameters['groupId']!,
         ),
       ),
       GoRoute(

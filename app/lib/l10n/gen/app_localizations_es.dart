@@ -4487,4 +4487,63 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tiebreakReferee => 'Decide el árbitro';
+
+  @override
+  String get groupStandingsAction => 'Clasificación';
+
+  @override
+  String groupStandingsTitle(int number) {
+    return 'Clasificación del grupo $number';
+  }
+
+  @override
+  String get standingsProvisional => 'Provisional: quedan combates por jugar.';
+
+  @override
+  String get standingsTieLater =>
+      'Provisional, con un empate: lo decidirá el árbitro cuando acabe el grupo.';
+
+  @override
+  String standingsPlace(int place) {
+    return '$place.º';
+  }
+
+  @override
+  String standingsLine(int wins, int points, int warnings) {
+    String _temp0 = intl.Intl.pluralLogic(
+      wins,
+      locale: localeName,
+      other: '$wins victorias',
+      one: '1 victoria',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points puntos',
+      one: '1 punto',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      warnings,
+      locale: localeName,
+      other: '$warnings advertencias',
+      one: '1 advertencia',
+    );
+    return '$_temp0, $_temp1, $_temp2';
+  }
+
+  @override
+  String get standingsTied => 'Empatado';
+
+  @override
+  String get standingsTieTitle => 'Empate: el árbitro decide el orden';
+
+  @override
+  String get standingsTieHint =>
+      'Ordena a los empatados del mejor al peor y guarda.';
+
+  @override
+  String get standingsTieSave => 'Guardar el orden';
+
+  @override
+  String get standingsTieSaved => 'Orden guardado';
 }

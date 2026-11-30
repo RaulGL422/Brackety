@@ -2171,5 +2171,19 @@
   "tiebreakFewerWarnings": "Menos advertencias",
   "tiebreakLastToScore": "Último en puntuar",
   "tiebreakExtraTime": "Prórroga",
-  "tiebreakReferee": "Decide el árbitro"
+  "tiebreakReferee": "Decide el árbitro",
+  "groupStandingsAction": "Clasificación",
+  "groupStandingsTitle": "Clasificación del grupo {number}",
+  "@groupStandingsTitle": {"placeholders": {"number": {"type": "int"}}},
+  "standingsProvisional": "Provisional: quedan combates por jugar.",
+  "standingsTieLater": "Provisional, con un empate: lo decidirá el árbitro cuando acabe el grupo.",
+  "standingsPlace": "{place}.º",
+  "@standingsPlace": {"placeholders": {"place": {"type": "int"}}},
+  "standingsLine": "{wins, plural, =1{1 victoria} other{{wins} victorias}}, {points, plural, =1{1 punto} other{{points} puntos}}, {warnings, plural, =1{1 advertencia} other{{warnings} advertencias}}",
+  "@standingsLine": {"placeholders": {"wins": {"type": "int"}, "points": {"type": "int"}, "warnings": {"type": "int"}}},
+  "standingsTied": "Empatado",
+  "standingsTieTitle": "Empate: el árbitro decide el orden",
+  "standingsTieHint": "Ordena a los empatados del mejor al peor y guarda.",
+  "standingsTieSave": "Guardar el orden",
+  "standingsTieSaved": "Orden guardado"
 }

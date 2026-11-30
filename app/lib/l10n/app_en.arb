@@ -1391,5 +1391,19 @@
   "tiebreakFewerWarnings": "Fewer warnings",
   "tiebreakLastToScore": "Last to score",
   "tiebreakExtraTime": "Extra time",
-  "tiebreakReferee": "Referee decides"
+  "tiebreakReferee": "Referee decides",
+  "groupStandingsAction": "Standings",
+  "groupStandingsTitle": "Group {number} standings",
+  "@groupStandingsTitle": {"placeholders": {"number": {"type": "int"}}},
+  "standingsProvisional": "Provisional: some matches are still to play.",
+  "standingsTieLater": "Provisional, with a tie: the referee will decide it when the group ends.",
+  "standingsPlace": "#{place}",
+  "@standingsPlace": {"placeholders": {"place": {"type": "int"}}},
+  "standingsLine": "{wins, plural, =1{1 win} other{{wins} wins}}, {points, plural, =1{1 point} other{{points} points}}, {warnings, plural, =1{1 warning} other{{warnings} warnings}}",
+  "@standingsLine": {"placeholders": {"wins": {"type": "int"}, "points": {"type": "int"}, "warnings": {"type": "int"}}},
+  "standingsTied": "Tied",
+  "standingsTieTitle": "Tie: the referee decides the order",
+  "standingsTieHint": "Order the tied ones from best to worst and save.",
+  "standingsTieSave": "Save the order",
+  "standingsTieSaved": "Order saved"
 }

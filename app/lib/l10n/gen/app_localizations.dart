@@ -7205,6 +7205,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Decide el árbitro'**
   String get tiebreakReferee;
+
+  /// No description provided for @groupStandingsAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Clasificación'**
+  String get groupStandingsAction;
+
+  /// No description provided for @groupStandingsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Clasificación del grupo {number}'**
+  String groupStandingsTitle(int number);
+
+  /// No description provided for @standingsProvisional.
+  ///
+  /// In es, this message translates to:
+  /// **'Provisional: quedan combates por jugar.'**
+  String get standingsProvisional;
+
+  /// No description provided for @standingsTieLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Provisional, con un empate: lo decidirá el árbitro cuando acabe el grupo.'**
+  String get standingsTieLater;
+
+  /// No description provided for @standingsPlace.
+  ///
+  /// In es, this message translates to:
+  /// **'{place}.º'**
+  String standingsPlace(int place);
+
+  /// No description provided for @standingsLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{wins, plural, =1{1 victoria} other{{wins} victorias}}, {points, plural, =1{1 punto} other{{points} puntos}}, {warnings, plural, =1{1 advertencia} other{{warnings} advertencias}}'**
+  String standingsLine(int wins, int points, int warnings);
+
+  /// No description provided for @standingsTied.
+  ///
+  /// In es, this message translates to:
+  /// **'Empatado'**
+  String get standingsTied;
+
+  /// No description provided for @standingsTieTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate: el árbitro decide el orden'**
+  String get standingsTieTitle;
+
+  /// No description provided for @standingsTieHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordena a los empatados del mejor al peor y guarda.'**
+  String get standingsTieHint;
+
+  /// No description provided for @standingsTieSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar el orden'**
+  String get standingsTieSave;
+
+  /// No description provided for @standingsTieSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden guardado'**
+  String get standingsTieSaved;
 }
 
 class _AppLocalizationsDelegate
