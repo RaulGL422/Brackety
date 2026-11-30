@@ -70,14 +70,14 @@ jobs:
         env:
           TESTS: ${{ needs.changes.outputs.server-tests }}
           SEEDS: ${{ github.base_ref == 'main' && '-Dbattery.seeds=5' || '' }}
-        # Test classes in parallel JVMs, each with its own embedded PostgreSQL. Only here: locally it is one JVM,
+        # Test classes in three parallel JVMs, each with its own embedded PostgreSQL. Only here: locally it is one JVM,
         # a full run already strains a laptop's memory.
         run: |
           if [ -n "$TESTS" ]; then
             echo "Tests: $TESTS"
-            ./mvnw -B verify -DforkCount=2 "-Dtest=$TESTS" -Dsurefire.failIfNoSpecifiedTests=false
+            ./mvnw -B verify -DforkCount=3 "-Dtest=$TESTS" -Dsurefire.failIfNoSpecifiedTests=false
           else
-            ./mvnw -B verify -DforkCount=2 $SEEDS
+            ./mvnw -B verify -DforkCount=3 $SEEDS
           fi
 
   flutter:
