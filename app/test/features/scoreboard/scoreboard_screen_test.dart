@@ -282,11 +282,9 @@ void main() {
       played([for (var i = 0; i < 15; i++) (MatchAction.point, Side.red)]),
     );
 
-    expect(find.text('Ana Prueba wins on points, 15 to 0'), findsOneWidget);
-    expect(
-      find.text('Ana Prueba wins on points if you finish'),
-      findsOneWidget,
-    );
+    // Under the clock how it ended; at the foot who wins if the referee finishes.
+    expect(find.text('Ended on points'), findsOneWidget);
+    expect(find.text('Ana wins on points if you finish'), findsOneWidget);
     expect(
       tester
           .widget<FilledButton>(find.widgetWithText(FilledButton, '+1').first)
@@ -494,7 +492,7 @@ void main() {
 
       final undo = undoButton();
       expect(undo, findsOneWidget);
-      expect(find.text('Last: +1, Ana Prueba'), findsOneWidget);
+      expect(find.text('Last: +1, Ana'), findsOneWidget);
       expect(find.bySemanticsLabel('+1 Red · 0:05'), findsOneWidget);
       expect(tester.getSize(undo).height, greaterThanOrEqualTo(48));
 
@@ -643,7 +641,7 @@ void main() {
       expect(find.text('Red'), findsOneWidget);
       expect(find.text('Blue'), findsOneWidget);
       expect(find.text('15'), findsOneWidget);
-      expect(find.text('Ana Prueba wins on points, 15 to 0'), findsOneWidget);
+      expect(find.text('Ana wins on points, 15 to 0'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox());
@@ -741,10 +739,7 @@ void main() {
       expect(repository.sentPoints.last, 4);
       expect(find.text('4'), findsWidgets);
       // The foot says what it was; undo, the value it takes back.
-      expect(
-        find.text('Last: +4 Montada o espalda, Ana Prueba'),
-        findsOneWidget,
-      );
+      expect(find.text('Last: +4 Montada o espalda, Ana'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^\+4 Red · ')), findsOneWidget);
       expect(tester.takeException(), isNull);
 

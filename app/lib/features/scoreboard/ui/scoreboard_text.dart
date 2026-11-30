@@ -3,10 +3,18 @@ import 'package:intl/intl.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../match/data/match_view.dart';
 import '../../match/ui/fighter_text.dart';
+import '../../match/ui/timeline_list.dart';
 import '../../match/ui/undo_text.dart';
 
 /// The words of the scoreboard around the buttons (the mobile design approved by Raul,
 /// 2026-11-30): the note under the clock, the foot and each corner's rest.
+
+/// How the notes name a fighter, as in the design ("Gana Lucía"): a person by the first
+/// name, a team as "Equipo N".
+String shortName(AppLocalizations l10n, Corner corner) =>
+    corner.teamNumber != null
+    ? corner.label(l10n)
+    : corner.name.split(' ').first;
 
 /// "a, b o c".
 String orList(AppLocalizations l10n, List<String> items) => items.length < 2
@@ -37,7 +45,7 @@ String resultNote(AppLocalizations l10n, MatchView view) {
   return winner == null
       ? l10n.noteDraw(red, blue)
       : l10n.noteWins(
-          view.corner(winner).label(l10n),
+          shortName(l10n, view.corner(winner)),
           winHow(l10n, view),
           red,
           blue,
@@ -54,7 +62,8 @@ String? stripNote(AppLocalizations l10n, MatchView view, {required bool over}) {
         ? l10n.noteTimeUpLastPoint
         : l10n.noteTimeUp;
   }
-  if (over) return resultNote(l10n, view);
+  // Over, not finished yet: the foot says who wins if the referee finishes.
+  if (over) return endLabel(l10n, view.endReason);
   if (!view.timed) {
     return view.pointsLimit > 0 ? l10n.noteUntimed(view.pointsLimit) : null;
   }
@@ -72,7 +81,7 @@ String footerText(AppLocalizations l10n, MatchView view, {required bool over}) {
   final winner = view.winner;
   if (over && winner != null) {
     return l10n.footerWinsIfFinish(
-      view.corner(winner).label(l10n),
+      shortName(l10n, view.corner(winner)),
       winHow(l10n, view),
     );
   }
@@ -85,7 +94,11 @@ String lastAction(AppLocalizations l10n, MatchView view, TimelineEntry e) {
   final side = e.side;
   if (e.action != MatchAction.point || side == null) return undoTarget(l10n, e);
   return l10n
-      .footerLastPoint(e.points, e.reason ?? '', view.corner(side).label(l10n))
+      .footerLastPoint(
+        e.points,
+        e.reason ?? '',
+        shortName(l10n, view.corner(side)),
+      )
       .replaceAll('  ', ' ')
       .replaceAll(' ,', ',');
 }

@@ -104,7 +104,12 @@ class _ClockBarState extends ConsumerState<ClockBar> {
         .remainingNow();
     final over = matchOver(view, left);
     final note = stripNote(AppLocalizations.of(context), view, over: over);
-    final clock = _Clock(view: view, left: left, over: over);
+    final clock = _Clock(
+      view: view,
+      left: left,
+      over: over,
+      fill: !widget.portrait,
+    );
     final buttons = [
       if (view.scoring.hasPositionReset && !view.finished)
         SizedBox(
@@ -219,11 +224,19 @@ class _ClockAndNote extends StatelessWidget {
 }
 
 class _Clock extends StatelessWidget {
-  const _Clock({required this.view, required this.left, required this.over});
+  const _Clock({
+    required this.view,
+    required this.left,
+    required this.over,
+    this.fill = false,
+  });
 
   final MatchView view;
   final Duration left;
   final bool over;
+
+  /// Landscape: as big as the column allows, centred; the strip keeps it to its left.
+  final bool fill;
 
   @override
   Widget build(BuildContext context) {
@@ -236,8 +249,8 @@ class _Clock extends StatelessWidget {
         ? clockLabel(left)
         : '—';
     return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: AlignmentDirectional.centerStart,
+      fit: fill ? BoxFit.contain : BoxFit.scaleDown,
+      alignment: fill ? Alignment.center : AlignmentDirectional.centerStart,
       child: Text(
         label,
         semanticsLabel: view.timed || view.finished ? null : l10n.clockUntimed,
