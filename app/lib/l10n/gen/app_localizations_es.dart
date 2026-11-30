@@ -786,6 +786,56 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get eventSections => 'Secciones del evento';
+
+  @override
+  String get eventTabMat => 'Mi tapiz';
+
+  @override
+  String get eventTabMatches => 'Combates';
+
+  @override
+  String get eventTabStandings => 'Clasificación';
+
+  @override
+  String get eventTabRulebook => 'Reglamento';
+
+  @override
+  String get eventTabMore => 'Más';
+
+  @override
+  String get eventMoreIntro =>
+      'Lo que el club te deja hacer además de tu tapiz';
+
+  @override
+  String get rulebookTabIntro => 'El reglamento del evento, en PDF.';
+
+  @override
+  String get rulebookTabNone => 'El club no ha subido el reglamento.';
+
+  @override
+  String standingsOfMat(int number) {
+    return 'Grupos del tapiz $number';
+  }
+
+  @override
+  String get standingsOffline => 'Sin conexión: la clasificación necesita red.';
+
+  @override
+  String get standingsDraft => 'Provisional';
+
+  @override
+  String get standingsDone => 'Acabado';
+
+  @override
+  String standingsWins(int count) {
+    return '$count V';
+  }
+
+  @override
+  String get standingsTieToOrder => 'Empate: ordénalo antes de las medallas.';
+
+  @override
   String get homeMat => 'Tapiz';
 
   @override

@@ -31,6 +31,7 @@ import '../features/scoreboard/ui/match_watch_screen.dart';
 import '../features/scoreboard/ui/scoreboard_screen.dart';
 import '../features/staff/ui/invitation_screen.dart';
 import '../features/staff/ui/qr_sign_in_screen.dart';
+import '../features/staff_event/ui/staff_event_screen.dart';
 import '../l10n/gen/app_localizations.dart';
 
 // Email links land here whatever the session (the server builds them, docs/modulos/auth.md).
@@ -305,6 +306,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/club/matches/:matchId',
         builder: (_, state) =>
             MatchWatchScreen(matchId: state.pathParameters['matchId']!),
+      ),
+      GoRoute(
+        path: '/events/:eventId/staff',
+        builder: (_, state) => StaffEventScreen(
+          eventId: state.pathParameters['eventId']!,
+          matId: state.uri.queryParameters['mat']!,
+          matNumber: int.tryParse(state.uri.queryParameters['number'] ?? ''),
+        ),
       ),
       GoRoute(
         path: '/mats/:matId',

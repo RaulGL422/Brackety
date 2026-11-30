@@ -109,6 +109,12 @@ void main() {
           builder: (_, s) => page('Mat ${s.pathParameters['id']}'),
         ),
         GoRoute(
+          path: '/events/:id/staff',
+          builder: (_, s) => page(
+            'Event ${s.pathParameters['id']} on ${s.uri.queryParameters['mat']}',
+          ),
+        ),
+        GoRoute(
           path: '/leagues/:id',
           builder: (_, s) => page('League ${s.pathParameters['id']}'),
         ),
@@ -271,18 +277,13 @@ void main() {
         'Open de Grappling',
         DateTime(2026, 12, 20),
         PhaseState.inProgress,
-        roles: {EventRole.grouper, EventRole.referee},
-        permissions: {
-          EventPermission.groups,
-          EventPermission.control,
-          EventPermission.ownMat,
-        },
-        mat: 2,
+        roles: {EventRole.grouper},
+        permissions: {EventPermission.groups, EventPermission.control},
       ),
     ], organizer: false);
 
     expect(find.text('Your tasks'), findsOneWidget);
-    expect(find.text('Open my mat 2'), findsOneWidget);
+    expect(find.text('Event panel'), findsOneWidget);
     expect(find.text('New event'), findsNothing);
 
     await tapText(tester, 'Enter the event');
@@ -335,12 +336,35 @@ void main() {
     expect(find.byType(FilledButton), findsNothing);
   });
 
-  testWidgets('a referee mat on now opens in one tap', (tester) async {
+  testWidgets('a referee opens the event, with their mat inside (TN-3)', (
+    tester,
+  ) async {
     await pump(tester, [referee(PhaseState.inProgress)], organizer: false);
 
-    await tapText(tester, 'Open my mat 2');
+    expect(find.text('Open my mat 2'), findsNothing);
+    await tapText(tester, 'Open the event');
 
-    expect(find.text('Mat m2'), findsOneWidget);
+    expect(find.text('Event r1 on m2'), findsOneWidget);
+  });
+
+  testWidgets('a referee with more tasks opens the event too, not a chooser', (
+    tester,
+  ) async {
+    await pump(tester, [
+      _single(
+        'h3',
+        'Open de Grappling',
+        DateTime(2026, 12, 20),
+        PhaseState.inProgress,
+        roles: {EventRole.grouper, EventRole.referee},
+        permissions: {EventPermission.groups, EventPermission.ownMat},
+        mat: 2,
+      ),
+    ], organizer: false);
+
+    await tapText(tester, 'Open the event');
+
+    expect(find.text('Event h3 on m2'), findsOneWidget);
   });
 
   testWidgets('with no events an organizer is offered to create one', (

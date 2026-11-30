@@ -71,6 +71,11 @@ List<EventTask> tasksOf(MyEvent event) => [
     EventTask.mat,
 ];
 
+/// A referee with their mat opens the event with its tabs (TN-3); the mat goes in the route
+/// so it opens offline from the device's cache.
+String staffEventRoute(MyEvent event) =>
+    '/events/${event.id}/staff?mat=${event.matId}&number=${event.matNumber}';
+
 /// Where each task opens.
 String taskRoute(MyEvent event, EventTask task) => switch (task) {
   EventTask.groups => '/events/${event.id}/categories',

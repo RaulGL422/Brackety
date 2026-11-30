@@ -782,6 +782,55 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get eventSections => 'Event sections';
+
+  @override
+  String get eventTabMat => 'My mat';
+
+  @override
+  String get eventTabMatches => 'Matches';
+
+  @override
+  String get eventTabStandings => 'Standings';
+
+  @override
+  String get eventTabRulebook => 'Rulebook';
+
+  @override
+  String get eventTabMore => 'More';
+
+  @override
+  String get eventMoreIntro => 'What the club lets you do besides your mat';
+
+  @override
+  String get rulebookTabIntro => 'The event\'s rulebook, as a PDF.';
+
+  @override
+  String get rulebookTabNone => 'The club has not uploaded the rulebook.';
+
+  @override
+  String standingsOfMat(int number) {
+    return 'Groups on mat $number';
+  }
+
+  @override
+  String get standingsOffline => 'Offline: the standings need the network.';
+
+  @override
+  String get standingsDraft => 'Provisional';
+
+  @override
+  String get standingsDone => 'Finished';
+
+  @override
+  String standingsWins(int count) {
+    return '$count W';
+  }
+
+  @override
+  String get standingsTieToOrder => 'Tie: order it before the medals.';
+
+  @override
   String get homeMat => 'Mat';
 
   @override

@@ -22,6 +22,10 @@ import '../../phase/ui/phase_bar.dart';
 import '../../rulebook/rulebook_ui.dart';
 import '../../scoreboard/ui/match_corrections.dart';
 
+/// Which part of the mat a screen shows: inside the referee's event (TN-3), «Mi tapiz» is the
+/// match to play and what comes next, «Combates» every match and group; the club sees it all.
+enum MatBoardPart { all, now, matches }
+
 /// The referee's mat: what to do now first (the match in progress, the next one), then
 /// what comes later, what is finished and the groups on it.
 /// With [readOnly] (the club) every match opens its timeline instead of the scoreboard.
@@ -33,11 +37,13 @@ class MatBoardScreen extends ConsumerWidget {
     required this.matId,
     this.readOnly = false,
     this.matNumber,
+    this.part = MatBoardPart.all,
   });
 
   final String matId;
   final bool readOnly;
   final int? matNumber;
+  final MatBoardPart part;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -94,8 +100,10 @@ class MatBoardScreen extends ConsumerWidget {
             ],
           ),
           actions: [
-            if (board.value?.eventId case final eventId?)
-              RulebookButton(eventId: eventId, color: colors.onBand),
+            // Inside the event the rulebook has its own tab.
+            if (part == MatBoardPart.all)
+              if (board.value?.eventId case final eventId?)
+                RulebookButton(eventId: eventId, color: colors.onBand),
             if (queued) const SyncStatusIcon(),
             // GR-4: a referee the club lets move groups sees every mat's.
             if (board.value?.eventId case final eventId?
@@ -149,6 +157,7 @@ class MatBoardScreen extends ConsumerWidget {
                         child: _BoardList(
                           board: board,
                           readOnly: readOnly,
+                          part: part,
                           onRefresh: () => ref.invalidate(provider),
                           // Club (control panel) and referee (move a match): after a change, the board again.
                           onControl: controls
@@ -169,12 +178,14 @@ class _BoardList extends StatelessWidget {
   const _BoardList({
     required this.board,
     required this.readOnly,
+    required this.part,
     required this.onRefresh,
     this.onControl,
   });
 
   final MatBoard board;
   final bool readOnly;
+  final MatBoardPart part;
 
   /// Loads the board again: for everyone, also whoever only watches.
   final VoidCallback onRefresh;
@@ -199,7 +210,13 @@ class _BoardList extends StatelessWidget {
     final others = byStatus[MatchStatus.pending]!
         .where((m) => busy || m.id != board.recommendedMatchId)
         .toList();
-    final available = others.where((m) => m.available).toList();
+    final now = part != MatBoardPart.matches;
+    final lists = part != MatBoardPart.now;
+    // «Combates» lists the recommended one too: no card above it there.
+    final available = [
+      if (!now && recommended != null && !busy) recommended,
+      ...others.where((m) => m.available),
+    ];
     final waiting = others.where((m) => !m.available).toList();
     Widget section(String title) => Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xl, bottom: AppSpacing.s),
@@ -214,17 +231,18 @@ class _BoardList extends StatelessWidget {
           AppSpacing.xxl,
         ),
         children: [
-          for (final m in byStatus[MatchStatus.inProgress]!)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.l),
-              child: _FeaturedMatch(
-                board: board,
-                match: m,
-                readOnly: readOnly,
-                inProgress: true,
+          if (now)
+            for (final m in byStatus[MatchStatus.inProgress]!)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.l),
+                child: _FeaturedMatch(
+                  board: board,
+                  match: m,
+                  readOnly: readOnly,
+                  inProgress: true,
+                ),
               ),
-            ),
-          if (board.syncingMats.isNotEmpty && !board.offline)
+          if (now && board.syncingMats.isNotEmpty && !board.offline)
             _SyncingNotice(mats: board.syncingMats, onRecheck: onRefresh),
           if (!board.offline)
             _RestEndRefresh(board: board, onRefresh: onRefresh),
@@ -233,19 +251,20 @@ class _BoardList extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: AppSpacing.m),
               child: Text(l10n.matTeamPoolNotice, style: text.bodySmall),
             ),
-          if (board.offline)
-            const _OfflineNotice()
-          else if (busy)
-            Text(l10n.matOneAtATime)
-          else if (recommended == null)
-            Text(l10n.matNoneAvailable)
-          else
-            _FeaturedMatch(
-              board: board,
-              match: recommended,
-              readOnly: readOnly,
-              onControl: onControl,
-            ),
+          if (now)
+            if (board.offline)
+              const _OfflineNotice()
+            else if (busy)
+              Text(l10n.matOneAtATime)
+            else if (recommended == null)
+              Text(l10n.matNoneAvailable)
+            else
+              _FeaturedMatch(
+                board: board,
+                match: recommended,
+                readOnly: readOnly,
+                onControl: onControl,
+              ),
           if (available.isNotEmpty) ...[
             // With a match in progress none of them can start yet: not "available".
             section(busy ? l10n.matQueued : l10n.matPending),
@@ -265,7 +284,7 @@ class _BoardList extends StatelessWidget {
               onControl: onControl,
             ),
           ],
-          if (byStatus[MatchStatus.finished]!.isNotEmpty) ...[
+          if (lists && byStatus[MatchStatus.finished]!.isNotEmpty) ...[
             section(l10n.matFinished),
             _MatchList(
               board: board,
@@ -273,22 +292,23 @@ class _BoardList extends StatelessWidget {
               readOnly: readOnly,
             ),
           ],
-          section(l10n.matGroups),
-          Wrap(
-            spacing: AppSpacing.s,
-            runSpacing: AppSpacing.s,
-            children: [
-              for (final g in board.groups)
-                _GroupCard(
-                  group: g,
-                  eventId: board.offline ? null : board.eventId,
-                  control:
-                      !readOnly || onControl == null || board.eventId == null
-                      ? null
-                      : _groupMenu(board, g, onControl!),
-                ),
-            ],
-          ),
+          if (lists) section(l10n.matGroups),
+          if (lists)
+            Wrap(
+              spacing: AppSpacing.s,
+              runSpacing: AppSpacing.s,
+              children: [
+                for (final g in board.groups)
+                  _GroupCard(
+                    group: g,
+                    eventId: board.offline ? null : board.eventId,
+                    control:
+                        !readOnly || onControl == null || board.eventId == null
+                        ? null
+                        : _groupMenu(board, g, onControl!),
+                  ),
+              ],
+            ),
         ],
       ),
     );

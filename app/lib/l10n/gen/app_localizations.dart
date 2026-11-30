@@ -1322,6 +1322,96 @@ abstract class AppLocalizations {
   /// **'Abrir mi tapiz {number}'**
   String homeOpenMyMat(int number);
 
+  /// No description provided for @eventSections.
+  ///
+  /// In es, this message translates to:
+  /// **'Secciones del evento'**
+  String get eventSections;
+
+  /// No description provided for @eventTabMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi tapiz'**
+  String get eventTabMat;
+
+  /// No description provided for @eventTabMatches.
+  ///
+  /// In es, this message translates to:
+  /// **'Combates'**
+  String get eventTabMatches;
+
+  /// No description provided for @eventTabStandings.
+  ///
+  /// In es, this message translates to:
+  /// **'Clasificación'**
+  String get eventTabStandings;
+
+  /// No description provided for @eventTabRulebook.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamento'**
+  String get eventTabRulebook;
+
+  /// No description provided for @eventTabMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más'**
+  String get eventTabMore;
+
+  /// No description provided for @eventMoreIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que el club te deja hacer además de tu tapiz'**
+  String get eventMoreIntro;
+
+  /// No description provided for @rulebookTabIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'El reglamento del evento, en PDF.'**
+  String get rulebookTabIntro;
+
+  /// No description provided for @rulebookTabNone.
+  ///
+  /// In es, this message translates to:
+  /// **'El club no ha subido el reglamento.'**
+  String get rulebookTabNone;
+
+  /// No description provided for @standingsOfMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos del tapiz {number}'**
+  String standingsOfMat(int number);
+
+  /// No description provided for @standingsOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: la clasificación necesita red.'**
+  String get standingsOffline;
+
+  /// No description provided for @standingsDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Provisional'**
+  String get standingsDraft;
+
+  /// No description provided for @standingsDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Acabado'**
+  String get standingsDone;
+
+  /// No description provided for @standingsWins.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} V'**
+  String standingsWins(int count);
+
+  /// No description provided for @standingsTieToOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate: ordénalo antes de las medallas.'**
+  String get standingsTieToOrder;
+
   /// No description provided for @homeMat.
   ///
   /// In es, this message translates to:
