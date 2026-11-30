@@ -2,6 +2,7 @@ package dev.rgal.brackety.eventpackage;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.rgal.brackety.event.EventCategory;
+import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.MeasureRequirement;
@@ -129,7 +130,8 @@ public record EventPackage(
             @NotBlank @Size(max = 40) String discipline,
             @NotNull @Valid Podium podium,
             @NotNull List<@NotNull @Valid CategoryPodiumEntry> categoryPodiums,
-            Boolean globalStandings) {}
+            Boolean globalStandings,
+            EventKind kind) {}
 
     public record CategoryPodiumEntry(
             @NotBlank @Size(max = 40) String categoryName,

@@ -1,6 +1,5 @@
 package dev.rgal.brackety.event;
 
-import dev.rgal.brackety.event.Event.PhaseState;
 import dev.rgal.brackety.event.EventPhaseChange.Action;
 import dev.rgal.brackety.event.dto.PhaseView;
 import dev.rgal.brackety.legal.LegalService;

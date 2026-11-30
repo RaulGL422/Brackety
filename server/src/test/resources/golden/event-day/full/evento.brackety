@@ -41,7 +41,8 @@
       "thirds" : 3
     },
     "categoryPodiums" : [ ],
-    "globalStandings" : false
+    "globalStandings" : false,
+    "kind" : "LEAGUE"
   },
   "owner" : {
     "username" : "club1",

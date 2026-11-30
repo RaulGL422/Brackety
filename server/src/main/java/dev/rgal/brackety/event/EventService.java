@@ -94,6 +94,7 @@ public class EventService {
                             mat.map(Mat::getNumber).orElse(null),
                             event.getLeagueId(),
                             leagueNames.computeIfAbsent(event.getLeagueId(), events::leagueName),
+                            event.getKind(),
                             event.getPhaseNumber(),
                             event.weightRequirement(),
                             event.heightRequirement(),
