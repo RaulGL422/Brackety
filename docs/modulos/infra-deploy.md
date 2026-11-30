@@ -9,7 +9,7 @@ Repo, CI, esqueletos de `server/`, `app/`, `admin/` y despliegue reproducible en
 - `deploy/docker-compose.yml` con servicios `api, web, admin, db, tunnel`; perfiles `pi` y `windows`.
 - `deploy/.env.example` con todas las variables de `05-seguridad-infra.md`.
 - `deploy/deploy.sh` (Linux) y `deploy.ps1` (Windows): pull, up, healthcheck, rollback.
-- Healthchecks: `/actuator/health` en api; nginx 200 en web y admin.
+- Healthchecks: `/actuator/health` en api, sin consultar la BD (una BD que se duerme, como Neon, seguiría despierta); nginx 200 en web y admin.
 - Cloudflare Tunnel: rutas `web`, `api`, `admin`; Access solo en `admin`.
 
 ## Tareas
