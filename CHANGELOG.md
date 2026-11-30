@@ -7,6 +7,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ## Sin publicar (en debug)
 
 ### Nuevo
+- Pruebas del Trofeo de Navidad (#220): Ajustes > Pruebas para crearlas (tiempo, límite, acciones, bloqueos, desempates) y elegir las de cada categoría en orden; el tapiz pasa de prueba al acabar sus grupos; marcador con el reloj en medio y el tema del dispositivo, «¿qué ha hecho?» al dar un punto con varias acciones, candado en lo bloqueado, «Reiniciar», «Gana por decisión» y «Sin tiempo»; «Clasificación» en cada grupo con el desempate del árbitro. Las categorías nuevas admiten grupos de 3 a 5.
 - Mi cuenta y Ajustes de la app por páginas: un índice con lo que guarda cada fila y su página aparte (en el ordenador, el índice a la izquierda). Idioma, apariencia y tamaño del texto rediseñados.
 - Ajustes de la app: tamaño del texto y «Más contraste», cuántos finalizados ver en Mis eventos, y en marcador y tapiz campana, vibrar al acabar y pantalla encendida. Se guardan en cada dispositivo.
 - El menú de la cuenta dice quién está dentro y separa «Mi cuenta» (email, acceso, perfiles, tus datos, textos legales) de «Ajustes de la app» (idioma, apariencia, licencias y versión). «Automático» pasa a llamarse «Sistema».
