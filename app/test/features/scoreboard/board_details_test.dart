@@ -5,6 +5,7 @@ import 'package:brackety/features/match/data/scoreboard_repository.dart';
 import 'package:brackety/features/match/data/scoring.dart';
 import 'package:brackety/features/offline/data/local_match.dart';
 import 'package:brackety/features/scoreboard/state/bell.dart';
+import 'package:brackety/features/scoreboard/ui/clock_bar.dart';
 import 'package:brackety/features/scoreboard/ui/scoreboard_screen.dart';
 import 'package:brackety/features/scoreboard/ui/scoreboard_text.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
@@ -126,43 +127,84 @@ void main() {
     await expectLater(tester, meetsGuideline(textContrastGuideline));
   });
 
-  testWidgets('"…" holds the clock adjustment and the cancel', (tester) async {
-    // Started and stopped: the clock can be adjusted.
-    final stopped = LocalMatch.project(
-      matchView(status: MatchStatus.inProgress),
-      [
-        OfflineOp(
-          opId: 'stop',
-          matchId: 'm1',
-          action: MatchAction.stop,
-          at: DateTime(2027, 3, 10, 10, 0, 20),
-          knownEvents: 1,
+  testWidgets(
+    'the stopped clock is tapped to adjust it; "…" holds the cancel',
+    (tester) async {
+      // Started and stopped: the clock can be adjusted.
+      final stopped = LocalMatch.project(
+        matchView(status: MatchStatus.inProgress),
+        [
+          OfflineOp(
+            opId: 'stop',
+            matchId: 'm1',
+            action: MatchAction.stop,
+            at: DateTime(2027, 3, 10, 10, 0, 20),
+            knownEvents: 1,
+          ),
+        ],
+        DateTime(2027, 3, 10, 10, 0, 30),
+      ).view;
+      final repository = await open(tester, stopped);
+
+      expect(find.text('Clock stopped · tap to adjust'), findsOneWidget);
+      await tester.tap(
+        find.bySemanticsLabel(RegExp(r'^Adjust the clock, now')),
+      );
+      await settle(tester);
+      // The steps add up on the sheet: nothing is sent until Done.
+      await tester.tap(find.widgetWithText(OutlinedButton, '−10 s'));
+      await tester.tap(find.widgetWithText(OutlinedButton, '−1 s'));
+      await settle(tester);
+      expect(
+        repository.sent.where((s) => s.$1 == MatchAction.clockAdjust),
+        isEmpty,
+      );
+      await tester.tap(find.textContaining('Done · '));
+      await settle(tester);
+
+      expect(repository.sent.last.$1, MatchAction.clockAdjust);
+      expect(repository.sentDeltas.last, const Duration(seconds: -11));
+
+      // Cancelar on the sheet leaves the clock alone.
+      final sent = repository.sent.length;
+      await tester.tap(
+        find.bySemanticsLabel(RegExp(r'^Adjust the clock, now')),
+      );
+      await settle(tester);
+      await tester.tap(find.widgetWithText(OutlinedButton, '+1 s'));
+      await tester.tap(find.text('Cancel'));
+      await settle(tester);
+      expect(repository.sent.length, sent);
+
+      // Adding time stops at the match's length.
+      await tester.tap(
+        find.bySemanticsLabel(RegExp(r'^Adjust the clock, now')),
+      );
+      await settle(tester);
+      for (final step in ['+10 s', '+1 s']) {
+        final button = find.widgetWithText(OutlinedButton, step);
+        for (var i = 0; i < 20; i++) {
+          if (tester.widget<OutlinedButton>(button).onPressed == null) break;
+          await tester.tap(button);
+          await tester.pump();
+        }
+      }
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text(clockLabel(stopped.length)),
         ),
-      ],
-      DateTime(2027, 3, 10, 10, 0, 30),
-    ).view;
-    final repository = await open(tester, stopped);
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cancel'));
+      await settle(tester);
 
-    await tester.tap(
-      find.byTooltip('More: adjust the clock or cancel the match'),
-    );
-    await settle(tester);
-    expect(find.text('Cancel match'), findsOneWidget);
-    await tester.tap(find.text('Adjust the clock'));
-    await settle(tester);
-    // The first step takes 10 s off.
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byType(BottomSheet),
-            matching: find.byType(OutlinedButton),
-          )
-          .first,
-    );
-    await settle(tester);
-
-    expect(repository.sent.last.$1, MatchAction.clockAdjust);
-  });
+      // The cancel, away from the foot: in the band's "…".
+      await tester.tap(find.byTooltip('More: cancel the match'));
+      await settle(tester);
+      expect(find.text('Cancel match'), findsOneWidget);
+    },
+  );
 
   testWidgets('on a tie for the referee, Corregir brings the points back', (
     tester,

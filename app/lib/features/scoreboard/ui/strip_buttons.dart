@@ -5,9 +5,13 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../match/data/mat_board.dart';
 import '../../match/data/match_view.dart';
 
-/// The one thing the moment asks for, in words: filled to go on (Empezar, Seguir, Finalizar,
-/// Siguiente combate), outlined to stop (Parar), so it also says whether the clock runs. None
-/// while a tie waits for the referee or the extra time; off in review.
+/// The foot's buttons: the moment's action and Deshacer, a thumb's size apart.
+const footButtonHeight = 64.0;
+
+/// The one thing the moment asks for, in words, at the bottom left (TN-6): filled to go on
+/// (Empezar, Seguir, Finalizar, Siguiente combate), outlined to stop (Parar), so it also says
+/// whether the clock runs. None while a tie waits for the referee or the extra time; off in
+/// review.
 class MainButton extends StatelessWidget {
   const MainButton({
     super.key,
@@ -66,8 +70,7 @@ class MainButton extends StatelessWidget {
       child: Text(label(AppLocalizations.of(context)), maxLines: 1),
     );
     final style = ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(Size(88, 56)),
-      maximumSize: const WidgetStatePropertyAll(Size(180, 56)),
+      minimumSize: const WidgetStatePropertyAll(Size(88, footButtonHeight)),
       padding: const WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: AppSpacing.l),
       ),
@@ -88,61 +91,6 @@ class MainButton extends StatelessWidget {
       ),
       onPressed: onPressed,
       child: text,
-    );
-  }
-}
-
-/// "…": adjust the stopped clock, cancel the match.
-class MoreButton extends StatelessWidget {
-  const MoreButton({
-    super.key,
-    required this.adjustable,
-    required this.onAdjust,
-    required this.onCancel,
-  });
-
-  final bool adjustable;
-  final VoidCallback onAdjust;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final ink = Theme.of(context).colorScheme.onSurface;
-    return SizedBox(
-      width: 56,
-      child: PopupMenuButton<VoidCallback>(
-        tooltip: l10n.stripMore,
-        onSelected: (action) => action(),
-        itemBuilder: (_) => [
-          PopupMenuItem(
-            value: onAdjust,
-            enabled: adjustable,
-            child: ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.timer_outlined),
-              title: Text(l10n.adjustClock),
-            ),
-          ),
-          PopupMenuItem(
-            value: onCancel,
-            child: ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.block),
-              title: Text(l10n.cancelMatch),
-            ),
-          ),
-        ],
-        child: Container(
-          height: 56,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            border: Border.all(color: ink, width: 2),
-            borderRadius: BorderRadius.circular(AppRadius.m),
-          ),
-          child: Icon(Icons.more_horiz, color: ink),
-        ),
-      ),
     );
   }
 }
