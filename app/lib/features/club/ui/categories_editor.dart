@@ -179,6 +179,7 @@ class _CategoryDialogState extends State<_CategoryDialog> {
         matchLength: _length.text.trim().isEmpty
             ? null
             : parseMatchLength(_length.text),
+        testIds: widget.initial?.testIds ?? const [],
       ),
     );
   }

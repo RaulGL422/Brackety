@@ -13,6 +13,7 @@ class EventCategory {
     this.maxGroupSize,
     this.returnLeg,
     this.matchLength,
+    this.testIds = const [],
   });
 
   factory EventCategory.fromJson(Map<String, dynamic> json) => EventCategory(
@@ -28,6 +29,9 @@ class EventCategory {
       final int seconds => Duration(seconds: seconds),
       _ => null,
     },
+    testIds: [
+      for (final t in json['testIds'] as List? ?? const []) t as String,
+    ],
   );
 
   /// Null for a category not saved yet.
@@ -45,6 +49,22 @@ class EventCategory {
   final bool? returnLeg;
   final Duration? matchLength;
 
+  /// Its tests in order (Trofeo de Navidad); empty: it fights on the event's own rules.
+  final List<String> testIds;
+
+  EventCategory withTests(List<String> testIds) => EventCategory(
+    id: id,
+    name: name,
+    minAge: minAge,
+    maxAge: maxAge,
+    teamSize: teamSize,
+    minGroupSize: minGroupSize,
+    maxGroupSize: maxGroupSize,
+    returnLeg: returnLeg,
+    matchLength: matchLength,
+    testIds: testIds,
+  );
+
   bool get isTeam => teamSize != null;
 
   Map<String, dynamic> toJson() => {
@@ -58,5 +78,6 @@ class EventCategory {
     'maxGroupSize': maxGroupSize,
     'returnLeg': returnLeg,
     'matchSeconds': matchLength?.inSeconds,
+    'testIds': testIds,
   };
 }

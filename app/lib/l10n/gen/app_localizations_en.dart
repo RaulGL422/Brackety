@@ -1992,7 +1992,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAppearanceNote =>
-      'Saved on this device only. The scoreboard is always dark, so it reads well from afar.';
+      'Saved on this device only. The scoreboard follows it too.';
 
   @override
   String get prefsContrastNote =>
@@ -4280,4 +4280,162 @@ class AppLocalizationsEn extends AppLocalizations {
   String pointsCaption(int points, String labels) {
     return '+$points: $labels';
   }
+
+  @override
+  String get testsTitle => 'Tests';
+
+  @override
+  String get testsHint =>
+      'Each test has its own time, limit and actions. Each category picks which it plays and in what order; with none, it plays on the event\'s rules.';
+
+  @override
+  String get testsAdd => 'Add test';
+
+  @override
+  String get testNewTitle => 'New test';
+
+  @override
+  String get testEditTitle => 'Edit test';
+
+  @override
+  String get testName => 'Test name';
+
+  @override
+  String get testNameRepeated => 'There is already a test with that name.';
+
+  @override
+  String get testLength => 'Length';
+
+  @override
+  String get testLengthHint =>
+      'm:ss, for example 1:30. 0: no clock, it ends by points.';
+
+  @override
+  String get testLengthInvalid => 'Enter 0 or a length between 0:30 and 20:00.';
+
+  @override
+  String get testLimit => 'First to reach';
+
+  @override
+  String get testLimitHint => 'Points. Empty or 0: no limit.';
+
+  @override
+  String get testPointsAfterTime => 'The last action\'s point counts at 0:00';
+
+  @override
+  String get testActions => 'Scoring actions';
+
+  @override
+  String get testActionsHint =>
+      'Each with its value. If several are worth the same, the referee picks which it was.';
+
+  @override
+  String get testAddAction => 'Add action';
+
+  @override
+  String get testTiebreaks => 'Tiebreakers, in order';
+
+  @override
+  String get testTiebreaksNone => 'None: the tie stands';
+
+  @override
+  String testSummaryLimit(int points) {
+    return 'first to $points';
+  }
+
+  @override
+  String testSummaryActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actions',
+      one: '1 action',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get testRemove => 'Remove test';
+
+  @override
+  String testRemoveConfirm(String name) {
+    return '\"$name\" is removed. If a category plays it, take it out of the category first.';
+  }
+
+  @override
+  String get testsByCategory => 'Tests of each category';
+
+  @override
+  String get testsByCategoryHint =>
+      'Tap a category to pick its tests and their order. Once it has groups they stay.';
+
+  @override
+  String get testsNone => 'Event\'s rules';
+
+  @override
+  String testsPickTitle(String category) {
+    return 'Tests of $category';
+  }
+
+  @override
+  String get moveUp => 'Move up';
+
+  @override
+  String get moveDown => 'Move down';
+
+  @override
+  String get actionNew => 'New action';
+
+  @override
+  String get actionEdit => 'Edit action';
+
+  @override
+  String get actionValue => 'Points';
+
+  @override
+  String get actionValueInvalid => 'Between 1 and 20.';
+
+  @override
+  String get actionLabel => 'What it is, for example Takedown';
+
+  @override
+  String get actionLabelRepeated =>
+      'There is already an action with that name.';
+
+  @override
+  String get actionRepeat => 'How often';
+
+  @override
+  String get repeatFree => 'No limit';
+
+  @override
+  String get repeatOnce => 'Once per match';
+
+  @override
+  String get repeatUntil => 'Not again until another action or a reset';
+
+  @override
+  String get actionUnlockedBy =>
+      'Allowed again by (besides \"Reset position\")';
+
+  @override
+  String get actionRequires => 'Needs first';
+
+  @override
+  String get actionRemove => 'Remove action';
+
+  @override
+  String get tiebreakBestAction => 'Best action';
+
+  @override
+  String get tiebreakFewerWarnings => 'Fewer warnings';
+
+  @override
+  String get tiebreakLastToScore => 'Last to score';
+
+  @override
+  String get tiebreakExtraTime => 'Extra time';
+
+  @override
+  String get tiebreakReferee => 'Referee decides';
 }
