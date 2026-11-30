@@ -56,81 +56,80 @@ class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
     final section = sections.contains(_section) ? _section : sections.first;
     final index = sections.indexOf(section);
     void go(int i) => setState(() => _section = sections[i]);
-    final body = switch (section) {
-      EventSection.mat => MatBoardScreen(
-        key: const ValueKey(EventSection.mat),
-        matId: widget.matId,
-        matNumber: widget.matNumber,
-        part: MatBoardPart.now,
-      ),
-      EventSection.matches => MatBoardScreen(
-        key: const ValueKey(EventSection.matches),
-        matId: widget.matId,
-        matNumber: widget.matNumber,
-        part: MatBoardPart.matches,
-      ),
-      EventSection.standings => _Page(
-        event: event,
-        title: l10n.eventTabStandings,
-        child: MatStandings(eventId: widget.eventId, matId: widget.matId),
-      ),
-      EventSection.rulebook => _Page(
-        event: event,
-        title: l10n.eventTabRulebook,
-        child: _Rulebook(eventId: widget.eventId),
-      ),
-      EventSection.more => _Page(
-        event: event,
-        title: l10n.eventTabMore,
-        child: _More(eventId: widget.eventId, extras: extras),
-      ),
-    };
+    final body = _body(l10n, section, event, extras);
     final labels = [for (final s in sections) _label(l10n, s)];
-    if (MediaQuery.sizeOf(context).width >= _railFrom) {
-      return Scaffold(
-        body: SafeArea(
-          right: false,
-          child: Row(
-            children: [
-              Semantics(
-                container: true,
-                label: l10n.eventSections,
-                child: NavigationRail(
-                  selectedIndex: index,
-                  onDestinationSelected: go,
-                  labelType: NavigationRailLabelType.all,
-                  destinations: [
-                    for (final (i, s) in sections.indexed)
-                      NavigationRailDestination(
-                        icon: Icon(_icon(s)),
-                        label: Text(labels[i]),
-                      ),
-                  ],
-                ),
-              ),
-              const VerticalDivider(width: 1),
-              Expanded(child: body),
-            ],
-          ),
-        ),
-      );
+    final nav = Semantics(
+      container: true,
+      label: l10n.eventSections,
+      child: MediaQuery.sizeOf(context).width >= _railFrom
+          ? NavigationRail(
+              selectedIndex: index,
+              onDestinationSelected: go,
+              labelType: NavigationRailLabelType.all,
+              destinations: [
+                for (final (i, s) in sections.indexed)
+                  NavigationRailDestination(
+                    icon: Icon(_icon(s)),
+                    label: Text(labels[i]),
+                  ),
+              ],
+            )
+          : NavigationBar(
+              selectedIndex: index,
+              onDestinationSelected: go,
+              destinations: [
+                for (final (i, s) in sections.indexed)
+                  NavigationDestination(icon: Icon(_icon(s)), label: labels[i]),
+              ],
+            ),
+    );
+    if (MediaQuery.sizeOf(context).width < _railFrom) {
+      return Scaffold(body: body, bottomNavigationBar: nav);
     }
     return Scaffold(
-      body: body,
-      bottomNavigationBar: Semantics(
-        container: true,
-        label: l10n.eventSections,
-        child: NavigationBar(
-          selectedIndex: index,
-          onDestinationSelected: go,
-          destinations: [
-            for (final (i, s) in sections.indexed)
-              NavigationDestination(icon: Icon(_icon(s)), label: labels[i]),
+      body: SafeArea(
+        right: false,
+        child: Row(
+          children: [
+            nav,
+            const VerticalDivider(width: 1),
+            Expanded(child: body),
           ],
         ),
       ),
     );
   }
+
+  Widget _body(
+    AppLocalizations l10n,
+    EventSection section,
+    MyEvent? event,
+    List<_Extra> extras,
+  ) => switch (section) {
+    EventSection.mat || EventSection.matches => MatBoardScreen(
+      key: ValueKey(section),
+      matId: widget.matId,
+      matNumber: widget.matNumber,
+      part: section == EventSection.mat
+          ? MatBoardPart.now
+          : MatBoardPart.matches,
+    ),
+    EventSection.standings => _Page(
+      event: event,
+      title: l10n.eventTabStandings,
+      child: MatStandings(eventId: widget.eventId, matId: widget.matId),
+    ),
+    EventSection.rulebook => _Page(
+      event: event,
+      title: l10n.eventTabRulebook,
+      child: _Rulebook(eventId: widget.eventId),
+    ),
+    EventSection.more => _Page(
+      event: event,
+      title: l10n.eventTabMore,
+      child: _More(eventId: widget.eventId, extras: extras),
+    ),
+  };
 
   List<_Extra> _extras(AppLocalizations l10n, MyEvent event) => [
     if (event.can(EventPermission.moveGroups) ||
