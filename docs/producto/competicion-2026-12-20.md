@@ -47,3 +47,27 @@ Competición aparte de la liga, en Vejer (10:00-13:30), de 5 a 13 años. Reglame
 - **TN-6 · Marcador**: «Finalizar» en medio confunde; la mano va abajo a la derecha (Deshacer) por costumbre. Recolocar las acciones y buscar mejor forma de ajustar el reloj que el menú «…».
 - **TN-7 · Crear grupos**: rediseño entero de la pantalla (`diseno-revision.md`, «Crear grupo»).
 - **TN-5 · Vocabulario genérico** (combate, luchador, tapiz): no es para el 20-12; en `diseno-revision.md`, principio 7.
+
+## Prioridad hasta el 20-12 (2026-11-30)
+Fecha tope real: el ensayo con el staff hacia el **13-12**. Lo que no esté entonces, no entra.
+
+**P0 · Sin esto no hay evento**
+1. Raul prueba el Trofeo en debug (escenario `trofeo-navidad`): lo que falle pasa delante de todo.
+2. Tapiz: al acabar un descanso la lista no se refresca sola (`pendientes-tecnico.md`). Pasa en cada combate.
+3. TN-6 · Marcador: acciones al pie (lo irreversible lejos de Deshacer) y ajuste del reloj. Boceto con Raul.
+4. TN-3 · Árbitro: «Abrir evento» y funciones en pestañas.
+5. Release con el Trofeo (`development` lleva 153 commits sin `main`; en la Pi, v0.8.2) y despliegue en la Pi.
+6. Pi con datos de menores: BD fuera de la SD (SSD) y copia cifrada fuera de la Pi; entrar desde datos móviles.
+7. Montar el evento real: categorías, pruebas, árbitros (QR, probar con un iPhone, GR-2) y la lista de `pendientes.md` §4.
+8. Ensayo in situ con el staff (13-12).
+
+**P1 · Se usa con prisa el día; entra si da tiempo antes del 13-12**
+9. TN-7 · Crear grupos: se hace el mismo día con la asistencia.
+10. TN-4 · Lista de combates del árbitro, con la prueba de cada combate.
+11. TN-1 · Torneo no es fase: tipo en BD y fuera «Fase» en los torneos; el repaso de todas las pantallas, después.
+12. Quitar un árbitro sin tapiz da `REFEREE_ON_MAT` (`pendientes-tecnico.md`): estorba al montar el personal.
+
+**P2 · Mejora, no bloquea**
+13. TN-2 · Panel del club entero.
+
+**Después del 20-12**: TN-5 (vocabulario), GR-7 y GR-12, M3, limpieza L4, pruebas a mano de lo que no use el Trofeo.
