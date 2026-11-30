@@ -36,6 +36,8 @@ class EventCategoryService {
         var requested = request.categories();
         requested.forEach(EventCategoryService::check);
         checkNoOverlap(requested);
+        var tests = events.get(eventId).tests().stream().map(Modality::getId).toList();
+        requested.forEach(c -> checkTests(c, tests));
 
         var current = categories.findByEventIdOrderByMinAge(eventId).stream()
                 .collect(Collectors.toMap(EventCategory::getId, Function.identity()));
@@ -57,23 +59,13 @@ class EventCategoryService {
             if (c.id() == null) {
                 var created = new EventCategory(eventId, c.name().strip(), c.minAge(), c.maxAge(), teamSize);
                 created.setMatchSeconds(c.matchSeconds());
+                created.setTestIds(c.testIds() == null ? List.of() : c.testIds());
+                created.setGroups(EventCategory.NEW_MIN_GROUP_SIZE, EventCategory.NEW_MAX_GROUP_SIZE, false);
                 setGroups(created, c);
                 categories.save(created);
                 continue;
             }
-            var category = current.get(c.id());
-            if (inUse.contains(c.id()) && changesWhoFights(category, c, teamSize)) {
-                throw EventException.conflict(
-                        "CATEGORY_ONLY_NAME", "A category with groups or teams only changes its name.");
-            }
-            // Its groups would be scored over one or two legs at once.
-            if (inUse.contains(c.id()) && c.returnLeg() != null && c.returnLeg() != category.isReturnLeg()) {
-                throw EventException.conflict(
-                        "RETURN_LEG_IN_USE", "A category with groups keeps whether it has a return leg.");
-            }
-            category.update(c.name().strip(), c.minAge(), c.maxAge(), teamSize);
-            category.setMatchSeconds(c.matchSeconds());
-            setGroups(category, c);
+            updateExisting(current.get(c.id()), c, teamSize, inUse.contains(c.id()));
         }
         return categories.findByEventIdOrderByMinAge(eventId).stream()
                 .map(CategoryResponse::of)
@@ -86,6 +78,35 @@ class EventCategoryService {
         }
         if (c.format() == Format.TEAM && c.teamSize() == null) {
             throw EventException.invalid("A team category needs a team size.");
+        }
+    }
+
+    private static void updateExisting(EventCategory category, CategoryRequest c, Integer teamSize, boolean inUse) {
+        if (inUse && changesWhoFights(category, c, teamSize)) {
+            throw EventException.conflict(
+                    "CATEGORY_ONLY_NAME", "A category with groups or teams only changes its name.");
+        }
+        // Its groups would be scored over one or two legs at once.
+        if (inUse && c.returnLeg() != null && c.returnLeg() != category.isReturnLeg()) {
+            throw EventException.conflict(
+                    "RETURN_LEG_IN_USE", "A category with groups keeps whether it has a return leg.");
+        }
+        // Its groups' matches were made for the tests it had.
+        if (inUse && c.testIds() != null && !c.testIds().equals(category.getTestIds())) {
+            throw EventException.conflict("TESTS_IN_USE", "A category with groups keeps its tests.");
+        }
+        category.update(c.name().strip(), c.minAge(), c.maxAge(), teamSize);
+        category.setMatchSeconds(c.matchSeconds());
+        if (c.testIds() != null) {
+            category.setTestIds(c.testIds());
+        }
+        setGroups(category, c);
+    }
+
+    private static void checkTests(CategoryRequest c, List<UUID> eventTests) {
+        var ids = c.testIds() == null ? List.<UUID>of() : c.testIds();
+        if (!eventTests.containsAll(ids) || new HashSet<>(ids).size() != ids.size()) {
+            throw EventException.invalid("UNKNOWN_TEST", "A category's tests must be the event's, each once.");
         }
     }
 

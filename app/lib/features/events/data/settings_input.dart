@@ -19,6 +19,10 @@ Duration? parseMatchLength(String text) {
       : length;
 }
 
+/// A test's length: "0" for no clock, else as a match.
+Duration? parseTestLength(String text) =>
+    text.trim() == '0' ? Duration.zero : parseMatchLength(text);
+
 /// Empty or 0: no limit (returns 0); else up to [max], or null if invalid.
 int? parsePointsLimit(String text, {int max = 99}) {
   if (text.trim().isEmpty) return 0;

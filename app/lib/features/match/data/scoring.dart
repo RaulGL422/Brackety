@@ -1,16 +1,60 @@
-/// A scoring button: what the referee saw and the points it gives.
+/// How often a fighter may score an action. The same as the server's `ScoringRules.Repeat`.
+enum Repeat {
+  free('FREE'),
+
+  /// Once per match, unless it is taken back.
+  once('ONCE'),
+
+  /// Not again until the fighter scores one of its `unlockedBy` or the referee resets the
+  /// position.
+  until('UNTIL');
+
+  const Repeat(this.wire);
+
+  final String wire;
+
+  static Repeat fromWire(String? wire) =>
+      values.firstWhere((r) => r.wire == wire, orElse: () => free);
+}
+
+/// A scoring button: what the referee saw and the points it gives, and when a fighter may
+/// score it (each fighter on their own). Several may share a value, told apart by [label],
+/// which a point carries as its reason.
 class ScoringAction {
-  const ScoringAction({required this.value, required this.label});
+  const ScoringAction({
+    required this.value,
+    required this.label,
+    this.repeat = Repeat.free,
+    this.unlockedBy = const [],
+    this.requires = const [],
+  });
 
   factory ScoringAction.fromJson(Map<String, dynamic> json) => ScoringAction(
     value: json['value'] as int,
     label: json['label'] as String,
+    repeat: Repeat.fromWire(json['repeat'] as String?),
+    unlockedBy: (json['unlockedBy'] as List? ?? const []).cast<String>(),
+    requires: (json['requires'] as List? ?? const []).cast<String>(),
   );
 
   final int value;
   final String label;
+  final Repeat repeat;
 
-  Map<String, dynamic> toJson() => {'value': value, 'label': label};
+  /// For [Repeat.until]: the actions (by label) that free it again; a position reset always
+  /// does.
+  final List<String> unlockedBy;
+
+  /// The actions (by label) the fighter must have scored first.
+  final List<String> requires;
+
+  Map<String, dynamic> toJson() => {
+    'value': value,
+    'label': label,
+    if (repeat != Repeat.free) 'repeat': repeat.wire,
+    if (unlockedBy.isNotEmpty) 'unlockedBy': unlockedBy,
+    if (requires.isNotEmpty) 'requires': requires,
+  };
 }
 
 /// A way to break a tie on points, checked in the order the rules list them. The same as
@@ -24,7 +68,10 @@ enum Tiebreak {
   lastToScore('LAST_TO_SCORE'),
 
   /// Still tied: an extra time decides, and the referee says who won it.
-  extraTime('EXTRA_TIME');
+  extraTime('EXTRA_TIME'),
+
+  /// Still tied: the referee names the winner, with no extra time.
+  referee('REFEREE');
 
   const Tiebreak(this.wire);
 
@@ -117,6 +164,28 @@ class Scoring {
   int warningPointsFor(int n) => warningPoints[(n - 1) % warningPoints.length];
 
   bool get hasExtraTime => tiebreaks.contains(Tiebreak.extraTime);
+
+  bool get hasRefereeDecision => tiebreaks.contains(Tiebreak.referee);
+
+  /// Some action waits for a reset, so the referee has the button.
+  bool get hasPositionReset => actions.any((a) => a.repeat == Repeat.until);
+
+  List<ScoringAction> actionsWorth(int value) => [
+    for (final a in actions)
+      if (a.value == value) a,
+  ];
+
+  /// The action a point of [value] names in [reason]; with no reason, the only action of
+  /// that value. Null when the reason names none of that value, or when it says none and
+  /// several share it.
+  ScoringAction? action(int value, String? reason) {
+    final worth = actionsWorth(value);
+    if (reason == null) return worth.length == 1 ? worth.first : null;
+    for (final a in worth) {
+      if (a.label == reason) return a;
+    }
+    return null;
+  }
 
   Map<String, dynamic> toJson() => {
     'actions': [for (final a in actions) a.toJson()],

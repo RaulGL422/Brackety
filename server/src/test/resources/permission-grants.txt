@@ -21,6 +21,7 @@ GET /api/v1/events/{eventId}/export/standings.csv | -
 GET /api/v1/events/{eventId}/export/timeline.csv | -
 GET /api/v1/events/{eventId}/exports/audit | -
 GET /api/v1/events/{eventId}/exports/sheets | participants
+GET /api/v1/events/{eventId}/groups/{groupId}/standings | control groups own_mat reviews view
 GET /api/v1/events/{eventId}/invitations | -
 GET /api/v1/events/{eventId}/league | -
 GET /api/v1/events/{eventId}/league/candidates | -
@@ -69,6 +70,7 @@ PUT /api/v1/events/{eventId}/categories | -
 PUT /api/v1/events/{eventId}/control/groups/{groupId}/mat | control move_groups
 PUT /api/v1/events/{eventId}/control/groups/{groupId}/order | control
 PUT /api/v1/events/{eventId}/control/matches/{matchId}/mat | control
+PUT /api/v1/events/{eventId}/groups/{groupId}/tiebreak | control
 PUT /api/v1/events/{eventId}/league | -
 PUT /api/v1/events/{eventId}/measures | -
 PUT /api/v1/events/{eventId}/organizations | -
@@ -78,4 +80,5 @@ PUT /api/v1/events/{eventId}/rulebook | -
 PUT /api/v1/events/{eventId}/settings | -
 PUT /api/v1/events/{eventId}/staff/{accountId}/name | -
 PUT /api/v1/events/{eventId}/staff/{accountId}/permissions | -
+PUT /api/v1/events/{eventId}/tests | -
 PUT /api/v1/events/{eventId}/warning-reasons | -

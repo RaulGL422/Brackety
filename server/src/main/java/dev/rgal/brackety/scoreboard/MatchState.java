@@ -1,5 +1,6 @@
 package dev.rgal.brackety.scoreboard;
 
+import dev.rgal.brackety.event.ScoringRules.Action;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.EnumMap;
@@ -20,21 +21,6 @@ final class MatchState {
     static final int DISQUALIFICATION_POINTS = 15;
 
     /**
-     * {@code target}: for an UNDO, the event it undoes. {@code deltaMs}: for a CLOCK_ADJUST, the time added.
-     * {@code value}: for a POINT or POINT_REMOVED, how many points (1 to the sport's most).
-     */
-    record Entry(UUID id, MatchEventType type, Side side, Instant at, UUID target, long deltaMs, int value) {
-
-        Entry(UUID id, MatchEventType type, Side side, Instant at, UUID target, long deltaMs) {
-            this(id, type, side, at, target, deltaMs, 1);
-        }
-
-        Entry(UUID id, MatchEventType type, Side side, Instant at, UUID target) {
-            this(id, type, side, at, target, 0);
-        }
-    }
-
-    /**
      * Points include those given for the rival's warnings. When the sport says so, a disqualification is scored as 0
      * for the disqualified fighter and the points limit for the rival, or, with no limit, the rival's points but at
      * least {@value #DISQUALIFICATION_POINTS}.
@@ -44,26 +30,29 @@ final class MatchState {
     private final MatchRules rules;
     private final Map<Side, CornerTally> tallies = new EnumMap<>(Side.class);
     private final Set<UUID> autoPointWarnings = new HashSet<>();
-    private Duration elapsed = Duration.ZERO;
-    private Instant runningSince;
+    private final MatchClock clock;
     private Side disqualified;
     private boolean disqualifiedByWarnings;
     private Side submittedBy;
     private Side extraTimeWinner;
+    private Side refereeWinner;
     private boolean started;
     private boolean finished;
-    private Entry lastUndoable;
+    private MatchEntry lastUndoable;
     // How many points have been scored, to know who scored last.
     private int scored;
+    // How many had been scored at the last position reset: the actions locked until one are free from there.
+    private int resetOrder;
 
     private MatchState(MatchRules rules) {
         this.rules = rules;
+        this.clock = new MatchClock(rules.length());
         for (var side : Side.values()) {
             tallies.put(side, new CornerTally());
         }
     }
 
-    static MatchState replay(MatchRules rules, List<Entry> entries) {
+    static MatchState replay(MatchRules rules, List<MatchEntry> entries) {
         var match = new MatchState(rules);
         var undone = new HashSet<UUID>();
         entries.stream().filter(e -> e.type() == MatchEventType.UNDO).forEach(e -> undone.add(e.target()));
@@ -73,25 +62,17 @@ final class MatchState {
         return match;
     }
 
-    private void apply(Entry e) {
+    private void apply(MatchEntry e) {
         switch (e.type()) {
             case START -> {
                 started = true;
-                if (runningSince == null) {
-                    runningSince = e.at();
-                }
+                clock.start(e.at());
             }
-            case STOP -> {
-                elapsed = elapsedAt(e.at());
-                runningSince = null;
-            }
-            // Only on a stopped clock; one that ran out of time stays stopped after the adjustment.
-            case CLOCK_ADJUST -> {
-                elapsed = adjusted(elapsedAt(e.at()), e.deltaMs());
-                runningSince = null;
-            }
-            case POINT -> tallies.get(e.side()).score(e.value(), ++scored);
-            case POINT_REMOVED -> tallies.get(e.side()).takeBack(e.value());
+            case STOP -> clock.stop(e.at());
+            case CLOCK_ADJUST -> clock.adjust(e.at(), e.deltaMs());
+            case POINT -> tallies.get(e.side()).score(e.value(), ++scored, label(e));
+            case POINT_REMOVED -> tallies.get(e.side()).takeBack(e.value(), e.reason());
+            case POSITION_RESET -> resetOrder = scored;
             case WARNING -> warn(e);
             case ONE_HAND_WARNING -> {
                 if (++tallies.get(e.side()).oneHandWarnings % 2 == 0) {
@@ -104,6 +85,7 @@ final class MatchState {
             }
             case SUBMISSION -> submittedBy = e.side();
             case EXTRA_TIME -> extraTimeWinner = e.side();
+            case REFEREE_DECISION -> refereeWinner = e.side();
             case FINISH -> finished = true;
             case CANCEL -> cancel();
             case REOPEN -> finished = false;
@@ -114,9 +96,13 @@ final class MatchState {
         }
     }
 
+    private String label(MatchEntry e) {
+        return rules.scoring().action(e.value(), e.reason()).map(Action::label).orElse(null);
+    }
+
     // Tambo: every second warning gives the rival a point (Raul, 2026-11-13); grappling: every one, and the 4th
     // disqualifies.
-    private void warn(Entry e) {
+    private void warn(MatchEntry e) {
         var warnings = ++tallies.get(e.side()).warnings;
         var points = rules.scoring().warningPoints(warnings);
         if (points > 0) {
@@ -128,7 +114,7 @@ final class MatchState {
         }
     }
 
-    private void givePointsToRival(Entry warning, int points) {
+    private void givePointsToRival(MatchEntry warning, int points) {
         tallies.get(warning.side().opponent()).points += points;
         autoPointWarnings.add(warning.id());
     }
@@ -137,44 +123,32 @@ final class MatchState {
     private void cancel() {
         tallies.values().forEach(CornerTally::clear);
         autoPointWarnings.clear();
-        elapsed = Duration.ZERO;
-        runningSince = null;
+        clock.reset();
         disqualified = null;
         disqualifiedByWarnings = false;
         submittedBy = null;
         extraTimeWinner = null;
+        refereeWinner = null;
         started = false;
         scored = 0;
+        resetOrder = 0;
         lastUndoable = null;
     }
 
-    // Adding time to the clock takes it off the elapsed time, never below 0 nor beyond the match length.
-    private Duration adjusted(Duration elapsedNow, long deltaMs) {
-        var result = elapsedNow.minusMillis(deltaMs);
-        if (result.isNegative()) {
-            return Duration.ZERO;
-        }
-        return result.compareTo(rules.length()) > 0 ? rules.length() : result;
-    }
-
-    // An adjustment must change the clock and never leave it at 0: the time runs out only by running.
     boolean cannotAdjust(Instant now, long deltaMs) {
-        var result = adjusted(elapsedAt(now), deltaMs);
-        return result.equals(elapsedAt(now)) || result.equals(rules.length());
+        return clock.cannotAdjust(now, deltaMs);
     }
 
     Duration elapsedAt(Instant now) {
-        var total = runningSince == null ? elapsed : elapsed.plus(Duration.between(runningSince, now));
-        return total.compareTo(rules.length()) > 0 ? rules.length() : total;
+        return clock.elapsedAt(now);
     }
 
     Duration remainingAt(Instant now) {
-        return rules.length().minus(elapsedAt(now));
+        return clock.remainingAt(now);
     }
 
-    /** True while the clock runs; it stops by itself when the time is over. */
     boolean isRunning(Instant now) {
-        return runningSince != null && remainingAt(now).isPositive();
+        return clock.isRunning(now);
     }
 
     Optional<EndReason> endReason(Instant now) {
@@ -187,6 +161,9 @@ final class MatchState {
         if (extraTimeWinner != null) {
             return Optional.of(EndReason.EXTRA_TIME);
         }
+        if (refereeWinner != null) {
+            return Optional.of(EndReason.REFEREE);
+        }
         if (rules.hasLimit() && tallies.values().stream().anyMatch(t -> t.points >= rules.pointsLimit())) {
             return Optional.of(EndReason.POINTS);
         }
@@ -194,7 +171,7 @@ final class MatchState {
         if (gap > 0 && Math.abs(tallied(Side.RED) - tallied(Side.BLUE)) >= gap) {
             return Optional.of(EndReason.SUPERIORITY);
         }
-        return remainingAt(now).isZero() ? Optional.of(EndReason.TIME) : Optional.empty();
+        return clock.ranOut(now) ? Optional.of(EndReason.TIME) : Optional.empty();
     }
 
     /**
@@ -206,6 +183,7 @@ final class MatchState {
             case DISQUALIFICATION, WARNINGS -> Optional.of(disqualified.opponent());
             case SUBMISSION -> Optional.of(submittedBy);
             case EXTRA_TIME -> Optional.of(extraTimeWinner);
+            case REFEREE -> Optional.of(refereeWinner);
             case POINTS, SUPERIORITY, TIME -> onPoints();
         });
     }
@@ -219,9 +197,22 @@ final class MatchState {
 
     /** The time ended on a tie that no tiebreaker settles: only the extra time decides (grappling, art. 32). */
     boolean needsExtraTime(Instant now) {
-        return rules.scoring().hasExtraTime()
-                && endReason(now).filter(r -> r == EndReason.TIME).isPresent()
+        return rules.scoring().hasExtraTime() && tiedAtTime(now);
+    }
+
+    /** The time ended on a tie that no tiebreaker settles: the referee names the winner (Trofeo de Navidad). */
+    boolean needsRefereeDecision(Instant now) {
+        return rules.scoring().hasRefereeDecision() && tiedAtTime(now);
+    }
+
+    private boolean tiedAtTime(Instant now) {
+        return endReason(now).filter(r -> r == EndReason.TIME).isPresent()
                 && winner(now).isEmpty();
+    }
+
+    /** Why {@code side} cannot score {@code action} now, by its repeat and what it requires; empty if it can. */
+    Optional<CornerTally.Lock> lockOf(Side side, Action action) {
+        return tallies.get(side).lockOf(action, resetOrder);
     }
 
     Corner corner(Side side) {
@@ -245,9 +236,9 @@ final class MatchState {
         return tallies.get(side).points;
     }
 
-    /** A disqualification, a submission or the extra time decided it: no points move it any more. */
+    /** A disqualification, a submission, the extra time or the referee decided it: no points move it any more. */
     boolean isDecided() {
-        return disqualified != null || submittedBy != null || extraTimeWinner != null;
+        return disqualified != null || submittedBy != null || extraTimeWinner != null || refereeWinner != null;
     }
 
     MatchRules rules() {
@@ -266,7 +257,7 @@ final class MatchState {
         return finished;
     }
 
-    Optional<Entry> lastUndoable() {
+    Optional<MatchEntry> lastUndoable() {
         return Optional.ofNullable(lastUndoable);
     }
 
@@ -277,14 +268,15 @@ final class MatchState {
 
     /** Why {@code type} cannot happen now, or empty if it can ({@link MatchRefusals}). */
     Optional<String> refuse(MatchEventType type, Instant now) {
-        return refuse(type, null, 0, 1, now);
+        return refuse(type, null, 0, 1, null, now);
     }
 
     Optional<String> refuse(MatchEventType type, Side side, long deltaMs, Instant now) {
-        return refuse(type, side, deltaMs, 1, now);
+        return refuse(type, side, deltaMs, 1, null, now);
     }
 
-    Optional<String> refuse(MatchEventType type, Side side, long deltaMs, int value, Instant now) {
-        return MatchRefusals.of(this, type, side, deltaMs, value, now);
+    /** {@code reason}: for points, which action (its label). */
+    Optional<String> refuse(MatchEventType type, Side side, long deltaMs, int value, String reason, Instant now) {
+        return MatchRefusals.of(this, type, side, deltaMs, value, reason, now);
     }
 }

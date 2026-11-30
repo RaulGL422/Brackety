@@ -68,6 +68,11 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
             nativeQuery = true)
     boolean hasStartedMatches(UUID eventId);
 
+    @Query(
+            value = "select exists(select 1 from fight_match where modality_id = :modalityId and status <> 'PENDING')",
+            nativeQuery = true)
+    boolean hasStartedMatchesOf(UUID modalityId);
+
     // Native so this package does not depend on league, which depends on it.
     @Query(value = "select name from league where id = :leagueId", nativeQuery = true)
     String leagueName(UUID leagueId);

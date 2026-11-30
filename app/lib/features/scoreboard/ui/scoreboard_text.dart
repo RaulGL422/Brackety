@@ -1,0 +1,116 @@
+import 'package:intl/intl.dart';
+
+import '../../../l10n/gen/app_localizations.dart';
+import '../../match/data/match_view.dart';
+import '../../match/ui/fighter_text.dart';
+import '../../match/ui/timeline_list.dart';
+import '../../match/ui/undo_text.dart';
+
+/// The words of the scoreboard around the buttons (the mobile design approved by Raul,
+/// 2026-11-30): the note under the clock, the foot and each corner's rest.
+
+/// How the notes name a fighter, as in the design ("Gana Lucía"): a person by the first
+/// name, a team as "Equipo N".
+String shortName(AppLocalizations l10n, Corner corner) =>
+    corner.teamNumber != null
+    ? corner.label(l10n)
+    : corner.name.split(' ').first;
+
+/// "a, b o c".
+String orList(AppLocalizations l10n, List<String> items) => items.length < 2
+    ? items.join()
+    : l10n.orList(items.sublist(0, items.length - 1).join(', '), items.last);
+
+/// How the winner won: "por puntos", "por sumisión"…
+String winHow(AppLocalizations l10n, MatchView view) {
+  final finish = view.timeline
+      .where((e) => e.action == MatchAction.submission && !e.undone)
+      .lastOrNull
+      ?.reason;
+  return switch (view.endReason) {
+    EndReason.superiority => l10n.howSuperiority,
+    EndReason.disqualification => l10n.howDisqualification,
+    EndReason.warnings => l10n.howWarnings,
+    EndReason.submission => l10n.howFinish(finish ?? l10n.tlSubmission),
+    EndReason.extraTime => l10n.howExtraTime,
+    EndReason.referee => l10n.howReferee,
+    EndReason.points || EndReason.time || null => l10n.howPoints,
+  };
+}
+
+/// "Gana Lucía por puntos, 3 a 1", or the draw.
+String resultNote(AppLocalizations l10n, MatchView view) {
+  final winner = view.winner;
+  final (red, blue) = (view.red.points, view.blue.points);
+  return winner == null
+      ? l10n.noteDraw(red, blue)
+      : l10n.noteWins(
+          shortName(l10n, view.corner(winner)),
+          winHow(l10n, view),
+          red,
+          blue,
+        );
+}
+
+/// Under the clock: what the referee has to know right now, or null.
+String? stripNote(AppLocalizations l10n, MatchView view, {required bool over}) {
+  if (view.finished) return resultNote(l10n, view);
+  if (view.needsRefereeDecision) return l10n.noteRefereeTie;
+  if (view.needsExtraTime) return l10n.noteExtraTimeTie;
+  if (view.endReason == EndReason.time) {
+    return view.scoring.pointsAfterTime
+        ? l10n.noteTimeUpLastPoint
+        : l10n.noteTimeUp;
+  }
+  // Over, not finished yet: the foot says who wins if the referee finishes.
+  if (over) return endLabel(l10n, view.endReason);
+  if (!view.timed) {
+    return view.pointsLimit > 0 ? l10n.noteUntimed(view.pointsLimit) : null;
+  }
+  if (view.started && !view.running) return l10n.noteStopped;
+  return view.pointsLimit > 0 ? l10n.noteLimit(view.pointsLimit) : null;
+}
+
+/// The foot's words: who to call, the last action, or what finishing gives.
+String footerText(AppLocalizations l10n, MatchView view, {required bool over}) {
+  if (view.finished) return l10n.footerSaved;
+  if (!view.started) return l10n.footerCallFighters;
+  if (view.needsRefereeDecision || view.needsExtraTime) {
+    return l10n.footerMissingPoint;
+  }
+  final winner = view.winner;
+  if (over && winner != null) {
+    return l10n.footerWinsIfFinish(
+      shortName(l10n, view.corner(winner)),
+      winHow(l10n, view),
+    );
+  }
+  final last = view.lastUndoable;
+  return last == null ? '' : l10n.footerLast(lastAction(l10n, view, last));
+}
+
+/// "+1 Derribar, Lucía García"; any other action as Undo names it.
+String lastAction(AppLocalizations l10n, MatchView view, TimelineEntry e) {
+  final side = e.side;
+  if (e.action != MatchAction.point || side == null) return undoTarget(l10n, e);
+  return l10n
+      .footerLastPoint(
+        e.points,
+        e.reason ?? '',
+        shortName(l10n, view.corner(side)),
+      )
+      .replaceAll('  ', ' ')
+      .replaceAll(' ,', ',');
+}
+
+/// Before the match: "Puede empezar: descansó 1:20", or until when they rest.
+String restNote(AppLocalizations l10n, Corner corner, DateTime now) {
+  final ready = corner.readyAt;
+  if (ready != null && ready.isAfter(now)) {
+    return l10n.cornerResting(DateFormat.Hm().format(ready.toLocal()));
+  }
+  final last = corner.lastMatchEnd;
+  return last == null
+      ? l10n.cornerReady
+      : l10n.cornerRested(clockText(now.difference(last)));
+}

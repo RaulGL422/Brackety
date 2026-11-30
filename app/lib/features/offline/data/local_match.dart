@@ -27,6 +27,7 @@ class LocalMatch {
             at: e.at,
             delta: e.delta ?? Duration.zero,
             value: e.points,
+            reason: e.reason,
           ),
     ];
     final timeline = [...server.timeline];
@@ -47,6 +48,7 @@ class LocalMatch {
             side: op.side,
             delta: op.delta ?? Duration.zero,
             value: op.points,
+            reason: op.reason,
           ) !=
           null) {
         continue;
@@ -59,6 +61,7 @@ class LocalMatch {
           at: at,
           delta: op.delta ?? Duration.zero,
           value: op.points,
+          reason: op.reason,
           target: op.action == MatchAction.undo
               ? before.lastUndoable!.id
               : null,
@@ -136,12 +139,15 @@ class LocalMatch {
             readyAt: server.readyAt,
             warningReasons: server.warningReasons,
             scoring: server.scoring,
+            test: server.test,
+            progress: server.progress,
             remaining: state.remainingAt(now),
             running: state.isRunning(now),
             endReason: state.endReason(now),
             ruledWinner: state.winner(now),
             winnerRuled: true,
             needsExtraTime: state.needsExtraTime(now),
+            needsRefereeDecision: state.needsRefereeDecision(now),
             red: corner(Side.red),
             blue: corner(Side.blue),
             timeline: [
@@ -181,6 +187,7 @@ class LocalMatch {
     DateTime now, {
     Duration delta = Duration.zero,
     int points = 1,
+    String? reason,
   }) {
     if (view.review != null) return MatchRefusal.inReview;
     if (action == MatchAction.oneHandWarning &&
@@ -195,6 +202,11 @@ class LocalMatch {
       side: side,
       delta: delta,
       value: points,
+      reason: reason,
     );
   }
+
+  /// Why [side] cannot score [action] now; null if it can.
+  ActionBlock? blockOf(Side side, ScoringAction action) =>
+      _state.blockOf(side, action);
 }

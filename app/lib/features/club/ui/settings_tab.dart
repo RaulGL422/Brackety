@@ -27,6 +27,7 @@ import 'club_panel_screen.dart';
 import 'export_audit_section.dart';
 import 'measures_editor.dart';
 import 'organizations_editor.dart';
+import 'tests_editor.dart';
 import 'warning_reasons_editor.dart';
 
 /// Event name and date, match length, points limit, superiority gap and attendance points, mats with their referee, and the
@@ -393,6 +394,9 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
           eventId: widget.eventId,
           categories: settings.categories,
         ),
+        const SizedBox(height: AppSpacing.xl),
+        Text(l10n.testsTitle, style: text.titleMedium),
+        TestsEditor(eventId: widget.eventId, settings: settings),
         const SizedBox(height: AppSpacing.xl),
         Text(l10n.organizationsTitle, style: text.titleMedium),
         OrganizationsEditor(

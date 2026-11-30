@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../auth/state/session_controller.dart';
 import 'event_category.dart';
 import 'event_settings.dart';
+import 'event_test.dart';
 import 'export_audit_entry.dart';
 import 'mat_overview.dart';
 import 'measure_rules.dart';
@@ -128,6 +129,23 @@ class ClubRepository {
     return [
       for (final c in response.data!)
         EventCategory.fromJson(c as Map<String, dynamic>),
+    ];
+  }
+
+  /// The event's tests, all of them: one left out is removed (409 if a category fights it).
+  Future<List<EventTest>> saveTests(
+    String eventId,
+    List<EventTest> tests,
+  ) async {
+    final response = await _dio.put<List<dynamic>>(
+      '/api/v1/events/$eventId/tests',
+      data: {
+        'tests': [for (final t in tests) t.toJson()],
+      },
+    );
+    return [
+      for (final t in response.data!)
+        EventTest.fromJson(t as Map<String, dynamic>),
     ];
   }
 

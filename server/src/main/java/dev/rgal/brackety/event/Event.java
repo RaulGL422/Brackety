@@ -17,9 +17,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -205,16 +203,7 @@ public class Event {
 
     /** Null follows the sport. Trimmed, without blanks nor repeats (case aside), in the order given. */
     public void setWarningReasons(List<String> reasons) {
-        if (reasons == null) {
-            warningReasons = null;
-            return;
-        }
-        var unique = new LinkedHashMap<String, String>();
-        reasons.stream()
-                .map(String::strip)
-                .filter(r -> !r.isEmpty())
-                .forEach(r -> unique.putIfAbsent(r.toLowerCase(Locale.ROOT), r));
-        warningReasons = new ArrayList<>(unique.values());
+        warningReasons = reasons == null ? null : ReasonList.clean(reasons);
     }
 
     /** Null follows the sport. */
@@ -251,9 +240,18 @@ public class Event {
         return eventDate;
     }
 
-    /** Its only modality for now; the competition of 2026-12-20 will bring several. */
+    /** Its own rules; the modalities after it are its tests (Trofeo de Navidad). */
     public Modality modality() {
         return modalities.getFirst();
+    }
+
+    public List<Modality> tests() {
+        return List.copyOf(modalities.subList(1, modalities.size()));
+    }
+
+    // The event's services add and remove its tests here.
+    List<Modality> modalities() {
+        return modalities;
     }
 
     public int getAttendancePoints() {

@@ -77,7 +77,18 @@ class BoardGroup {
 }
 
 /// Why a pending match cannot start now.
-enum WaitReason { review, busy, resting, otherMat, afterIndividual, reserved }
+enum WaitReason {
+  review,
+  busy,
+  resting,
+  otherMat,
+  afterIndividual,
+  reserved,
+
+  /// Of a test after the one its mat plays now (Trofeo de Navidad): a hint, it stays
+  /// available.
+  laterTest,
+}
 
 WaitReason? waitReasonFromJson(String? value) => switch (value) {
   'REVIEW' => WaitReason.review,
@@ -86,6 +97,7 @@ WaitReason? waitReasonFromJson(String? value) => switch (value) {
   'RESERVED' => WaitReason.reserved,
   'RESTING' => WaitReason.resting,
   'OTHER_MAT' => WaitReason.otherMat,
+  'LATER_TEST' => WaitReason.laterTest,
   _ => null,
 };
 

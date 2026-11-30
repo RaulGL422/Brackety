@@ -1,12 +1,20 @@
 package dev.rgal.brackety.event;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import org.hibernate.annotations.BatchSize;
 
 /**
  * {@code teamSize} is null in an individual category. A group has {@code minGroupSize} to {@code maxGroupSize}
@@ -20,8 +28,13 @@ public class EventCategory {
         TEAM
     }
 
-    /** A new category's groups: of 4, one leg, as before sizes could be chosen. */
+    /** A category's groups before sizes could be chosen: of 4, one leg (old event packages). */
     public static final int GROUP_SIZE = 4;
+
+    /** A category the club makes now: groups of 3 to 5, always, in case some are left over (Raul, 2026-11-30). */
+    public static final int NEW_MIN_GROUP_SIZE = 3;
+
+    public static final int NEW_MAX_GROUP_SIZE = 5;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -42,6 +55,14 @@ public class EventCategory {
 
     /** Its own match length; null follows its modality. */
     private Integer matchSeconds;
+
+    /** Its tests in order (event modalities after the first); empty: one round on the event's own rules. */
+    @ElementCollection
+    @BatchSize(size = 50)
+    @CollectionTable(name = "event_category_modality", joinColumns = @JoinColumn(name = "category_id"))
+    @OrderColumn(name = "position")
+    @Column(name = "modality_id")
+    private List<UUID> testIds = new ArrayList<>();
 
     protected EventCategory() {}
 
@@ -69,7 +90,7 @@ public class EventCategory {
         this.returnLeg = returnLeg;
     }
 
-    /** The same category in another phase of the league. */
+    /** The same category in another phase of the league; tests are the event's own, so they stay behind. */
     public EventCategory copyFor(UUID otherEventId) {
         var copy = new EventCategory(otherEventId, name, minAge, maxAge, teamSize);
         copy.matchSeconds = matchSeconds;
@@ -83,6 +104,15 @@ public class EventCategory {
 
     public Integer getMatchSeconds() {
         return matchSeconds;
+    }
+
+    public List<UUID> getTestIds() {
+        return List.copyOf(testIds);
+    }
+
+    public void setTestIds(List<UUID> testIds) {
+        this.testIds.clear();
+        this.testIds.addAll(testIds);
     }
 
     public UUID getId() {

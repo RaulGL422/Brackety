@@ -1,4 +1,5 @@
 import 'event_category.dart';
+import 'event_test.dart';
 import 'measure_rules.dart';
 import 'participant.dart';
 import 'staff_member.dart';
@@ -25,6 +26,8 @@ class EventSettings {
     this.sportHeight = MeasureRequirement.optional,
     this.ownWarningReasons,
     this.sportWarningReasons = const [],
+    this.tests = const [],
+    this.scoring = const {},
   });
 
   factory EventSettings.fromJson(Map<String, dynamic> json) {
@@ -80,8 +83,15 @@ class EventSettings {
       sportWarningReasons: [
         for (final r in reasons?['sport'] as List? ?? const []) r as String,
       ],
+      tests: _tests(json['tests'] as List?),
+      scoring: json['scoring'] as Map<String, dynamic>? ?? const {},
     );
   }
+
+  static List<EventTest> _tests(List<dynamic>? json) => [
+    for (final t in json ?? const [])
+      EventTest.fromJson(t as Map<String, dynamic>),
+  ];
 
   final String name;
   final DateTime date;
@@ -125,6 +135,12 @@ class EventSettings {
   /// The event's own warning reasons; null follows the sport ([sportWarningReasons]).
   final List<String>? ownWarningReasons;
   final List<String> sportWarningReasons;
+
+  /// The event's tests (Trofeo de Navidad); empty: every match on the event's own rules.
+  final List<EventTest> tests;
+
+  /// The event's own scoring rules, as the server sent them: a new test starts from them.
+  final Map<String, dynamic> scoring;
 }
 
 /// As the server allows (WarningReasonsRequest).

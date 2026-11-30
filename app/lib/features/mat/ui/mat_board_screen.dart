@@ -279,6 +279,7 @@ class _BoardList extends StatelessWidget {
               for (final g in board.groups)
                 _GroupCard(
                   group: g,
+                  eventId: board.offline ? null : board.eventId,
                   control:
                       !readOnly || onControl == null || board.eventId == null
                       ? null
@@ -648,7 +649,8 @@ class _MatchRow extends StatelessWidget {
           ? Text(l10n.matInReview)
           : waiting ||
                 match.waitReason == WaitReason.otherMat ||
-                match.waitReason == WaitReason.reserved
+                match.waitReason == WaitReason.reserved ||
+                match.waitReason == WaitReason.laterTest
           ? Text(waitText(context, match))
           : pending && match.plannedAt != null
           ? Text(
@@ -690,6 +692,7 @@ String waitText(BuildContext context, BoardMatch match) {
       l10n.matProposedElsewhere(match.otherMatNumber!),
     WaitReason.reserved when match.otherMatNumber != null =>
       l10n.matReservedElsewhere(match.otherMatNumber!),
+    WaitReason.laterTest => l10n.matLaterTest,
     _ when match.pool && match.waitReason == null => l10n.matPoolOffline,
     _ => l10n.matWaiting,
   };
@@ -844,9 +847,12 @@ class _Mark extends StatelessWidget {
 }
 
 class _GroupCard extends StatelessWidget {
-  const _GroupCard({required this.group, this.control});
+  const _GroupCard({required this.group, this.eventId, this.control});
 
   final BoardGroup group;
+
+  /// Null offline: the standings come from the server.
+  final String? eventId;
 
   /// The club's menu for the group, or null.
   final Widget? control;
@@ -882,6 +888,14 @@ class _GroupCard extends StatelessWidget {
                 style: text.bodySmall,
               ),
             const SizedBox(height: AppSpacing.s),
+            if (eventId case final eventId?)
+              TextButton.icon(
+                icon: const Icon(Icons.leaderboard_outlined),
+                label: Text(l10n.groupStandingsAction),
+                onPressed: () => context.push(
+                  '/events/$eventId/groups/${group.id}/standings',
+                ),
+              ),
             for (final m in group.members) ...[
               Text(m.label(l10n)),
               if (m.membersLine != null)

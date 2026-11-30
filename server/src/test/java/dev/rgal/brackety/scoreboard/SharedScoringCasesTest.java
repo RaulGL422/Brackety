@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.rgal.brackety.event.ScoringRules;
 import dev.rgal.brackety.event.TestSports;
-import dev.rgal.brackety.scoreboard.MatchState.Entry;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,7 +23,7 @@ import tools.jackson.databind.json.JsonMapper;
 /** The scoring cases shared with the app (spec/scoring/*.json): both MatchState must agree on every one. */
 class SharedScoringCasesTest {
 
-    private static final List<String> SPORTS = List.of("tambo", "grappling", "custom");
+    private static final List<String> SPORTS = List.of("tambo", "grappling", "custom", "pruebas");
     private static final Instant T0 = Instant.parse("2027-03-10T09:00:00Z");
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final Map<String, ScoringRules> BUILT_IN =
@@ -46,7 +45,12 @@ class SharedScoringCasesTest {
             Map.entry("Not in this sport.", "notInThisSport"),
             Map.entry("This sport has no such value.", "invalidValue"),
             Map.entry("No extra time: the match is not tied at the end.", "noExtraTime"),
-            Map.entry("Tied after every tiebreaker: play the extra time first.", "extraTimePending"));
+            Map.entry("Tied after every tiebreaker: play the extra time first.", "extraTimePending"),
+            Map.entry("Say which action scored.", "reasonNeeded"),
+            Map.entry("This action cannot be scored again yet.", "locked"),
+            Map.entry("Score the actions it requires first.", "missingRequired"),
+            Map.entry("No referee decision: the match is not tied at the end.", "noRefereeDecision"),
+            Map.entry("Tied after every tiebreaker: the referee names the winner first.", "refereePending"));
 
     @TestFactory
     Stream<DynamicTest> everySharedCase() throws Exception {
@@ -81,7 +85,7 @@ class SharedScoringCasesTest {
         var length = (rules.has("length") ? rules : defaults).get("length").asInt();
         var limit =
                 (rules.has("pointsLimit") ? rules : defaults).get("pointsLimit").asInt();
-        var entries = new ArrayList<Entry>();
+        var entries = new ArrayList<MatchEntry>();
         for (var entry : testCase.get("entries")) {
             entries.add(entry(entry));
         }
@@ -145,6 +149,11 @@ class SharedScoringCasesTest {
                     .as("needs extra time")
                     .isEqualTo(expect.get("needsExtraTime").asBoolean());
         }
+        if (expect.has("needsReferee")) {
+            assertThat(match.needsRefereeDecision(now))
+                    .as("needs the referee")
+                    .isEqualTo(expect.get("needsReferee").asBoolean());
+        }
         if (expect.has("disqualified")) {
             assertThat(
                             match.disqualified() == null
@@ -155,7 +164,7 @@ class SharedScoringCasesTest {
         }
         if (expect.has("lastUndoable")) {
             var last = text(expect.get("lastUndoable"));
-            assertThat(match.lastUndoable().map(Entry::id))
+            assertThat(match.lastUndoable().map(MatchEntry::id))
                     .as("last undoable")
                     .isEqualTo(last == null ? Optional.empty() : Optional.of(id(last)));
         }
@@ -174,19 +183,23 @@ class SharedScoringCasesTest {
                 var deltaMs =
                         refusal.has("delta") ? duration(refusal.get("delta")).toMillis() : 0;
                 var value = refusal.path("value").asInt(1);
-                var actual = match.refuse(type, side, deltaMs, value, now).map(REFUSALS::get);
+                var reason = refusal.has("reason") ? refusal.get("reason").asString() : null;
+                var actual =
+                        match.refuse(type, side, deltaMs, value, reason, now).map(REFUSALS::get);
                 assertThat(actual.orElse(null)).as("refuse " + refusal).isEqualTo(text(refusal.get("expect")));
             }
         }
     }
 
-    private static Entry entry(JsonNode entry) {
+    private static MatchEntry entry(JsonNode entry) {
         var type = MatchEventType.valueOf(entry.get("action").asString());
         var side = entry.has("side") ? Side.valueOf(entry.get("side").asString()) : null;
         var target = entry.has("target") ? id(entry.get("target").asString()) : null;
         var deltaMs = entry.has("delta") ? duration(entry.get("delta")).toMillis() : 0;
         var value = entry.path("value").asInt(1);
-        return new Entry(id(entry.get("id").asString()), type, side, at(entry.get("at")), target, deltaMs, value);
+        var reason = entry.has("reason") ? entry.get("reason").asString() : null;
+        return new MatchEntry(
+                id(entry.get("id").asString()), type, side, at(entry.get("at")), target, deltaMs, value, reason);
     }
 
     private static UUID id(String name) {

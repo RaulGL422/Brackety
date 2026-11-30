@@ -1481,7 +1481,6 @@ void main() {
       await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'U9');
       await tester.enterText(find.widgetWithText(TextFormField, 'From'), '12');
       await tester.enterText(find.widgetWithText(TextFormField, 'To'), '13');
-      expect(find.text('Group of 4: 6 matches'), findsOneWidget);
 
       Future<void> tap(String tooltip) async {
         await tester.ensureVisible(find.byTooltip(tooltip));
@@ -1489,9 +1488,13 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await tap('To: one less');
-      await tap('To: one less');
-      // "To" went below "From": both are 2 now.
+      // A new category starts at 3 to 5 (Raul, 2026-11-30).
+      expect(find.bySemanticsLabel('From 3'), findsOneWidget);
+      await tap('From: one less');
+      for (var i = 0; i < 3; i++) {
+        await tap('To: one less');
+      }
+      // "To" came down to "From": both are 2 now.
       expect(find.bySemanticsLabel('From 2'), findsOneWidget);
       expect(find.text('Group of 2: 1 match'), findsOneWidget);
       await tap('From: one more');
@@ -1527,7 +1530,8 @@ void main() {
     await tester.ensureVisible(find.byTooltip('To: one more'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Group of 4: 6 matches'), findsOneWidget);
+    // A new category: groups of 3 to 5; the largest says how many matches.
+    expect(find.text('Group of 5: 10 matches'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -1,5 +1,6 @@
 package dev.rgal.brackety.event;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -12,6 +13,7 @@ import dev.rgal.brackety.participant.Participant;
 import dev.rgal.brackety.participant.ParticipantRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
@@ -69,6 +71,40 @@ class SportRulesTest extends EventApiTest {
                 .andExpect(jsonPath("$.scoring.superiorityGap").value(12))
                 .andExpect(jsonPath("$.scoring.actions", hasSize(1)))
                 .andExpect(jsonPath("$.scoring.warningPoints[1]").value(1));
+    }
+
+    // Raul, 2026-11-30: a new category always allows groups of 3, 4 and 5, in case some are left over.
+    @Test
+    void aNewCategoryMakesGroupsOfThreeToFive() throws Exception {
+        call(put("/api/v1/events/" + eventId + "/categories").content("""
+                        {"categories":[{"name":"8-10","minAge":8,"maxAge":10,"format":"INDIVIDUAL"}]}"""), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].minGroupSize").value(3))
+                .andExpect(jsonPath("$[0].maxGroupSize").value(5));
+        var category = jdbc.sql("select id from event_category where event_id = ?")
+                .param(eventId)
+                .query(UUID.class)
+                .single();
+        var people = new ArrayList<String>();
+        for (var name : new String[] {"Ana", "Bea", "Carla", "Dani", "Eva", "Fran", "Gema", "Hugo"}) {
+            people.add("\"" + participant(name, 9) + "\"");
+        }
+        // One group per request: of 5, then of 3.
+        for (var group : List.of(people.subList(0, 5), people.subList(5, 8))) {
+            call(
+                            post("/api/v1/events/" + eventId + "/groups")
+                                    .content("""
+                                    {"categoryId":"%s","groups":[{"participantIds":[%s]}]}""".formatted(category, String.join(",", group))),
+                            "ayudante1")
+                    .andExpect(status().isCreated());
+        }
+
+        // A group of 5 plays 10 matches, one of 3 plays 3.
+        var matches = jdbc.sql("select count(*) from fight_match where event_id = ?")
+                .param(eventId)
+                .query(Integer.class)
+                .single();
+        assertThat(matches).isEqualTo(13);
     }
 
     // Grappling: U15 fight 4 minutes in an event of 5.

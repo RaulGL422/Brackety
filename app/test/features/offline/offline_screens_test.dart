@@ -305,11 +305,9 @@ void main() {
     );
 
     expect(find.textContaining("Under the club's review:"), findsOneWidget);
-    final stop = tester.widget<FilledButton>(
-      find.ancestor(
-        of: find.text('Stop'),
-        matching: find.byWidgetPredicate((w) => w is FilledButton),
-      ),
+    // Stop is outlined (Raul's design); in review it is off.
+    final stop = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Stop'),
     );
     expect(stop.onPressed, isNull);
     expect(tester.takeException(), isNull);

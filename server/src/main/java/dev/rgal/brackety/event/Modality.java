@@ -85,6 +85,34 @@ public class Modality {
                 scoring);
     }
 
+    /**
+     * Adds a test to {@code event}, after the others (Trofeo de Navidad): its name, length, limit and scoring; the
+     * rest, the changeover and the team rules are the event's.
+     */
+    public static Modality addTest(Event event, String name, FormatRules individual, ScoringRules scoring) {
+        var own = event.modality();
+        var test = new Modality(
+                event.modalities().stream()
+                                .mapToInt(Modality::getPosition)
+                                .max()
+                                .orElse(0)
+                        + 1,
+                individual,
+                own.team(),
+                own.getMinRestSeconds(),
+                own.getChangeoverSeconds(),
+                scoring);
+        test.name = name;
+        event.modalities().add(test);
+        return test;
+    }
+
+    void updateTest(String name, FormatRules individual, ScoringRules scoring) {
+        this.name = name;
+        rules.put(Format.INDIVIDUAL, individual);
+        this.scoring = scoring;
+    }
+
     /** The same rules, for the next phase of a league. */
     Modality copy() {
         return new Modality(position, individual(), team(), minRestSeconds, changeoverSeconds, scoring);

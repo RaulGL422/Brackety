@@ -7,13 +7,17 @@ import dev.rgal.brackety.grouping.CompetitorDirectory;
 import dev.rgal.brackety.grouping.Competitors;
 import dev.rgal.brackety.grouping.Match;
 import dev.rgal.brackety.grouping.MatchRepository;
+import dev.rgal.brackety.participant.Participant;
 import dev.rgal.brackety.participant.ParticipantRepository;
 import dev.rgal.brackety.scoreboard.RejectedOp.Cause;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 /** Appends actions to a locked match with the scoreboard rules, and keeps the match's snapshot in step. */
@@ -117,6 +121,14 @@ class MatchWriter {
                 .anyMatch(MatchWriter::oneHandAge);
     }
 
+    /** Of {@code participantIds}, those aged for the one-hand warning: one read for both corners of a view. */
+    Set<UUID> oneHandFighters(Event event, Collection<UUID> participantIds) {
+        return participants.findAllById(participantIds).stream()
+                .filter(p -> oneHandAge(event.ageOf(p.getBirthDate())))
+                .map(Participant::getId)
+                .collect(Collectors.toSet());
+    }
+
     static boolean oneHandAge(int age) {
         return age >= ONE_HAND_MIN_AGE && age <= ONE_HAND_MAX_AGE;
     }
@@ -136,7 +148,12 @@ class MatchWriter {
             boolean checkOtherMats,
             boolean checkRest) {
         var refused = state.refuse(
-                action.type(), action.side(), action.deltaMs() == null ? 0 : action.deltaMs(), action.points(), now);
+                action.type(),
+                action.side(),
+                action.deltaMs() == null ? 0 : action.deltaMs(),
+                action.points(),
+                action.reason(),
+                now);
         if (refused.isPresent()) {
             return Optional.of(new Refusal(Cause.RULES, refused.get()));
         }

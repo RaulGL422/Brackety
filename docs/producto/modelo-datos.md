@@ -41,6 +41,7 @@ Las 10 de login y registros siguen igual. Competición:
 - **`event_category`**: la categoría en esa fase (edad, sexo y peso mín./máx., formato y tamaños), enlazada a su `competition_category`.
 - **`modality`**: lista ordenada por evento (1 en la liga, 3 el 20-12), con sus reglas (duración, límite, descanso, cambio entre combates, descalificación, +1 cada N advertencias, motivos de advertencia, datos obligatorios) y su forma de clasificar (por categoría, sexo, peso o edad; global sí o no). Una categoría puede sobrescribir alguna regla.
   - Hecho en M1 con dos tablas: `modality` (descanso y cambio entre combates) y `modality_rules` (duración y límite por formato). La forma de clasificar llega con M5.
+  - Pruebas (2026-11-29): las modalidades tras la primera; `event_category_modality` (orden por categoría) y `fight_match.modality_id` (null: la primera).
 - **`event_staff`** y **`location`** (hoy `mat`): nombre ("Tapiz 1", "Pista 2"), estado (en uso o inhabilitado) y árbitro.
 - **`entry`** y **`entry_member`**: quien compite. **Un individual es una entrada de 1**; un equipo, de 2 o 3. Sustituye a `team` y `team_member`.
 - **`fight_group`** y **`group_slot`** (`entry_id`, posición y papel: real o comodín). Sustituye a `group_member` y a las 3 marcas `ghost`.

@@ -67,6 +67,43 @@ void main() {
     recommendedMatchId: 'm3',
   );
 
+  testWidgets('each group opens its standings when the event is known', (
+    tester,
+  ) async {
+    tester.view.physicalSize = sizes['phone']!;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final online = MatBoard(
+      eventId: 'e1',
+      matNumber: 2,
+      groups: board.groups,
+      matches: board.matches,
+      recommendedMatchId: 'm3',
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          clubEventsOverride,
+          ...quietQueueOverrides(),
+          cachedBoardProvider.overrideWith((ref, matId) async => online),
+        ],
+        child: MaterialApp(
+          theme: lightTheme(),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...coreLocalizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const MatBoardScreen(matId: 'mat2'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Standings', skipOffstage: false), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   for (final MapEntry(key: device, value: size) in sizes.entries) {
     testWidgets(
       'the mat shows its group, the recommended match and why one waits on $device',

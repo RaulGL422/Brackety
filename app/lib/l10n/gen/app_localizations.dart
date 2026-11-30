@@ -134,6 +134,12 @@ abstract class AppLocalizations {
   /// **'Elegir comodines'**
   String get teamPickWildcards;
 
+  /// No description provided for @matLaterTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Después: primero se acaba la prueba anterior en este tapiz'**
+  String get matLaterTest;
+
   /// No description provided for @matReservedElsewhere.
   ///
   /// In es, this message translates to:
@@ -1835,7 +1841,7 @@ abstract class AppLocalizations {
   /// No description provided for @clockStart.
   ///
   /// In es, this message translates to:
-  /// **'Iniciar'**
+  /// **'Empezar'**
   String get clockStart;
 
   /// No description provided for @clockStop.
@@ -1847,7 +1853,7 @@ abstract class AppLocalizations {
   /// No description provided for @clockResume.
   ///
   /// In es, this message translates to:
-  /// **'Reanudar'**
+  /// **'Seguir'**
   String get clockResume;
 
   /// No description provided for @finishMatch.
@@ -2048,6 +2054,12 @@ abstract class AppLocalizations {
   /// **'Fin en la prórroga'**
   String get endExtraTime;
 
+  /// No description provided for @endReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'Decisión del árbitro'**
+  String get endReferee;
+
   /// No description provided for @actionRefused.
   ///
   /// In es, this message translates to:
@@ -2221,6 +2233,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Empate tras todos los desempates: primero la prórroga.'**
   String get refusalExtraTimePending;
+
+  /// No description provided for @refusalReasonNeeded.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige qué acción ha sido.'**
+  String get refusalReasonNeeded;
+
+  /// No description provided for @refusalLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta acción aún no se puede repetir.'**
+  String get refusalLocked;
+
+  /// No description provided for @refusalMissingRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes hay que puntuar las acciones que pide.'**
+  String get refusalMissingRequired;
+
+  /// No description provided for @refusalNoRefereeDecision.
+  ///
+  /// In es, this message translates to:
+  /// **'El árbitro solo decide un empate al acabar el tiempo.'**
+  String get refusalNoRefereeDecision;
+
+  /// No description provided for @refusalRefereePending.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate tras todos los desempates: primero decide el árbitro.'**
+  String get refusalRefereePending;
 
   /// No description provided for @settingsMatchRules.
   ///
@@ -3268,7 +3310,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAppearanceNote.
   ///
   /// In es, this message translates to:
-  /// **'Se guarda solo en este dispositivo. El marcador siempre va en oscuro, para leerse bien de lejos.'**
+  /// **'Se guarda solo en este dispositivo. El marcador también lo sigue.'**
   String get settingsAppearanceNote;
 
   /// No description provided for @prefsContrastNote.
@@ -5178,6 +5220,18 @@ abstract class AppLocalizations {
   /// **'Prórroga ganada'**
   String get tlExtraTime;
 
+  /// No description provided for @tlRefereeDecision.
+  ///
+  /// In es, this message translates to:
+  /// **'Decisión del árbitro'**
+  String get tlRefereeDecision;
+
+  /// No description provided for @tlPositionReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Posición reiniciada'**
+  String get tlPositionReset;
+
   /// No description provided for @matOneAtATime.
   ///
   /// In es, this message translates to:
@@ -6546,6 +6600,48 @@ abstract class AppLocalizations {
   /// **'Dos categorías comparten edades: cada edad va a una sola.'**
   String get errorCategoryAgesOverlap;
 
+  /// No description provided for @errorGroupNotOver.
+  ///
+  /// In es, this message translates to:
+  /// **'El árbitro desempata cuando el grupo ha acabado todos sus combates.'**
+  String get errorGroupNotOver;
+
+  /// No description provided for @errorNotTheTie.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordena exactamente a los empatados al primer o segundo puesto.'**
+  String get errorNotTheTie;
+
+  /// No description provided for @errorTestsInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Una categoría con grupos mantiene sus pruebas.'**
+  String get errorTestsInUse;
+
+  /// No description provided for @errorTestInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede quitar una prueba que usa alguna categoría.'**
+  String get errorTestInUse;
+
+  /// No description provided for @errorTestNameRepeated.
+  ///
+  /// In es, this message translates to:
+  /// **'Dos pruebas tienen el mismo nombre.'**
+  String get errorTestNameRepeated;
+
+  /// No description provided for @errorTestRulesLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Una prueba con combates ya empezados solo puede cambiar de nombre.'**
+  String get errorTestRulesLocked;
+
+  /// No description provided for @errorUnknownTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Las pruebas de una categoría deben ser del evento, cada una una vez.'**
+  String get errorUnknownTest;
+
   /// No description provided for @errorCategoryInUse.
   ///
   /// In es, this message translates to:
@@ -6767,6 +6863,720 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Alguien de este combate aún está descansando.'**
   String get errorFighterResting;
+
+  /// No description provided for @clockUntimed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tiempo'**
+  String get clockUntimed;
+
+  /// No description provided for @positionReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Reiniciar posición'**
+  String get positionReset;
+
+  /// No description provided for @positionResetShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Reiniciar'**
+  String get positionResetShort;
+
+  /// No description provided for @refereeWins.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana por decisión'**
+  String get refereeWins;
+
+  /// No description provided for @refereeWinsFor.
+  ///
+  /// In es, this message translates to:
+  /// **'{corner} gana por decisión del árbitro'**
+  String refereeWinsFor(String corner);
+
+  /// No description provided for @chooseActionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'+{points} para {corner}: ¿qué ha hecho?'**
+  String chooseActionTitle(int points, String corner);
+
+  /// No description provided for @lockOnce.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo una vez por combate'**
+  String get lockOnce;
+
+  /// No description provided for @lockUntil.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta {actions} o reiniciar'**
+  String lockUntil(String actions);
+
+  /// No description provided for @lockRequires.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes: {actions}'**
+  String lockRequires(String actions);
+
+  /// No description provided for @lockedAction.
+  ///
+  /// In es, this message translates to:
+  /// **'{action} bloqueado: {why}'**
+  String lockedAction(String action, String why);
+
+  /// No description provided for @pointsCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'+{points}: {labels}'**
+  String pointsCaption(int points, String labels);
+
+  /// No description provided for @testsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas'**
+  String get testsTitle;
+
+  /// No description provided for @testsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada prueba tiene su tiempo, su límite y sus acciones. Cada categoría elige cuáles juega y en qué orden; sin pruebas, juega con las reglas del evento.'**
+  String get testsHint;
+
+  /// No description provided for @testsAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir prueba'**
+  String get testsAdd;
+
+  /// No description provided for @testNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva prueba'**
+  String get testNewTitle;
+
+  /// No description provided for @testEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar prueba'**
+  String get testEditTitle;
+
+  /// No description provided for @testName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la prueba'**
+  String get testName;
+
+  /// No description provided for @testNameRepeated.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay una prueba con ese nombre.'**
+  String get testNameRepeated;
+
+  /// No description provided for @testLength.
+  ///
+  /// In es, this message translates to:
+  /// **'Duración'**
+  String get testLength;
+
+  /// No description provided for @testLengthHint.
+  ///
+  /// In es, this message translates to:
+  /// **'m:ss, por ejemplo 1:30. 0: sin tiempo, acaba por puntos.'**
+  String get testLengthHint;
+
+  /// No description provided for @testLengthInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe 0 o una duración entre 0:30 y 20:00.'**
+  String get testLengthInvalid;
+
+  /// No description provided for @testLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana quien llega a'**
+  String get testLimit;
+
+  /// No description provided for @testLimitHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos. Vacío o 0: sin límite.'**
+  String get testLimitHint;
+
+  /// No description provided for @testPointsAfterTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Vale el punto de la última acción al llegar a 0:00'**
+  String get testPointsAfterTime;
+
+  /// No description provided for @testActions.
+  ///
+  /// In es, this message translates to:
+  /// **'Acciones que puntúan'**
+  String get testActions;
+
+  /// No description provided for @testActionsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada una con su valor. Si varias valen lo mismo, el árbitro elige cuál fue.'**
+  String get testActionsHint;
+
+  /// No description provided for @testAddAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir acción'**
+  String get testAddAction;
+
+  /// No description provided for @testTiebreaks.
+  ///
+  /// In es, this message translates to:
+  /// **'Desempates, en orden'**
+  String get testTiebreaks;
+
+  /// No description provided for @testTiebreaksNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguno: el empate se queda'**
+  String get testTiebreaksNone;
+
+  /// No description provided for @testSummaryLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'gana con {points}'**
+  String testSummaryLimit(int points);
+
+  /// No description provided for @testSummaryActions.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 acción} other{{count} acciones}}'**
+  String testSummaryActions(int count);
+
+  /// No description provided for @testRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar prueba'**
+  String get testRemove;
+
+  /// No description provided for @testRemoveConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Se quita «{name}». Si alguna categoría la juega, quítasela antes.'**
+  String testRemoveConfirm(String name);
+
+  /// No description provided for @testsByCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas de cada categoría'**
+  String get testsByCategory;
+
+  /// No description provided for @testsByCategoryHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca una categoría para elegir sus pruebas y su orden. Con grupos hechos ya no cambian.'**
+  String get testsByCategoryHint;
+
+  /// No description provided for @testsNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglas del evento'**
+  String get testsNone;
+
+  /// No description provided for @testsPickTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas de {category}'**
+  String testsPickTitle(String category);
+
+  /// No description provided for @moveUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir'**
+  String get moveUp;
+
+  /// No description provided for @moveDown.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar'**
+  String get moveDown;
+
+  /// No description provided for @actionNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva acción'**
+  String get actionNew;
+
+  /// No description provided for @actionEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar acción'**
+  String get actionEdit;
+
+  /// No description provided for @actionValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos'**
+  String get actionValue;
+
+  /// No description provided for @actionValueInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Entre 1 y 20.'**
+  String get actionValueInvalid;
+
+  /// No description provided for @actionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué es, por ejemplo Derribar'**
+  String get actionLabel;
+
+  /// No description provided for @actionLabelRepeated.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay una acción con ese nombre.'**
+  String get actionLabelRepeated;
+
+  /// No description provided for @actionRepeat.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuántas veces'**
+  String get actionRepeat;
+
+  /// No description provided for @repeatFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin límite'**
+  String get repeatFree;
+
+  /// No description provided for @repeatOnce.
+  ///
+  /// In es, this message translates to:
+  /// **'Una vez por combate'**
+  String get repeatOnce;
+
+  /// No description provided for @repeatUntil.
+  ///
+  /// In es, this message translates to:
+  /// **'No se repite hasta otra acción o reiniciar'**
+  String get repeatUntil;
+
+  /// No description provided for @actionUnlockedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'La vuelven a permitir (además de «Reiniciar posición»)'**
+  String get actionUnlockedBy;
+
+  /// No description provided for @actionRequires.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes hace falta'**
+  String get actionRequires;
+
+  /// No description provided for @actionRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar acción'**
+  String get actionRemove;
+
+  /// No description provided for @tiebreakBestAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Acción de más valor'**
+  String get tiebreakBestAction;
+
+  /// No description provided for @tiebreakFewerWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'Menos advertencias'**
+  String get tiebreakFewerWarnings;
+
+  /// No description provided for @tiebreakLastToScore.
+  ///
+  /// In es, this message translates to:
+  /// **'Último en puntuar'**
+  String get tiebreakLastToScore;
+
+  /// No description provided for @tiebreakExtraTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Prórroga'**
+  String get tiebreakExtraTime;
+
+  /// No description provided for @tiebreakReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'Decide el árbitro'**
+  String get tiebreakReferee;
+
+  /// No description provided for @groupStandingsAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Clasificación'**
+  String get groupStandingsAction;
+
+  /// No description provided for @groupStandingsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Clasificación del grupo {number}'**
+  String groupStandingsTitle(int number);
+
+  /// No description provided for @standingsProvisional.
+  ///
+  /// In es, this message translates to:
+  /// **'Provisional: quedan combates por jugar.'**
+  String get standingsProvisional;
+
+  /// No description provided for @standingsTieLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Provisional, con un empate: lo decidirá el árbitro cuando acabe el grupo.'**
+  String get standingsTieLater;
+
+  /// No description provided for @standingsPlace.
+  ///
+  /// In es, this message translates to:
+  /// **'{place}.º'**
+  String standingsPlace(int place);
+
+  /// No description provided for @standingsLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{wins, plural, =1{1 victoria} other{{wins} victorias}}, {points, plural, =1{1 punto} other{{points} puntos}}, {warnings, plural, =1{1 advertencia} other{{warnings} advertencias}}'**
+  String standingsLine(int wins, int points, int warnings);
+
+  /// No description provided for @standingsTied.
+  ///
+  /// In es, this message translates to:
+  /// **'Empatado'**
+  String get standingsTied;
+
+  /// No description provided for @standingsTieTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate: el árbitro decide el orden'**
+  String get standingsTieTitle;
+
+  /// No description provided for @standingsTieHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordena a los empatados del mejor al peor y guarda.'**
+  String get standingsTieHint;
+
+  /// No description provided for @standingsTieSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar el orden'**
+  String get standingsTieSave;
+
+  /// No description provided for @standingsTieSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden guardado'**
+  String get standingsTieSaved;
+
+  /// No description provided for @bandMatchOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Combate {match} de {matches}'**
+  String bandMatchOf(int match, int matches);
+
+  /// No description provided for @bandTestOf.
+  ///
+  /// In es, this message translates to:
+  /// **'prueba {test} de {tests}'**
+  String bandTestOf(int test, int tests);
+
+  /// No description provided for @bandMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapiz {number}'**
+  String bandMat(int number);
+
+  /// No description provided for @bandGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo {number}'**
+  String bandGroup(int number);
+
+  /// No description provided for @cornerOfClub.
+  ///
+  /// In es, this message translates to:
+  /// **'{corner} · {club}'**
+  String cornerOfClub(String corner, String club);
+
+  /// No description provided for @cornerReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede empezar'**
+  String get cornerReady;
+
+  /// No description provided for @cornerRested.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede empezar: descansó {time}'**
+  String cornerRested(String time);
+
+  /// No description provided for @winnerBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana'**
+  String get winnerBadge;
+
+  /// No description provided for @orList.
+  ///
+  /// In es, this message translates to:
+  /// **'{rest} o {last}'**
+  String orList(String rest, String last);
+
+  /// No description provided for @lockMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta: {actions}'**
+  String lockMissing(String actions);
+
+  /// No description provided for @lockedCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'+{points} {label}: {why}'**
+  String lockedCaption(int points, String label, String why);
+
+  /// No description provided for @decideWins.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana {name}'**
+  String decideWins(String name);
+
+  /// No description provided for @decideByReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'por decisión del árbitro'**
+  String get decideByReferee;
+
+  /// No description provided for @decideByExtraTime.
+  ///
+  /// In es, this message translates to:
+  /// **'con la prórroga'**
+  String get decideByExtraTime;
+
+  /// No description provided for @noteUntimed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tiempo: gana quien llega a {points}'**
+  String noteUntimed(int points);
+
+  /// No description provided for @noteLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana quien llega a {points}'**
+  String noteLimit(int points);
+
+  /// No description provided for @noteStopped.
+  ///
+  /// In es, this message translates to:
+  /// **'Reloj parado'**
+  String get noteStopped;
+
+  /// No description provided for @noteTimeUpLastPoint.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo acabado: aún puedes dar el último punto'**
+  String get noteTimeUpLastPoint;
+
+  /// No description provided for @noteTimeUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo acabado'**
+  String get noteTimeUp;
+
+  /// No description provided for @noteRefereeTie.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate: decide el árbitro'**
+  String get noteRefereeTie;
+
+  /// No description provided for @noteExtraTimeTie.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate: decide la prórroga'**
+  String get noteExtraTimeTie;
+
+  /// No description provided for @noteWins.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana {name} {how}, {red} a {blue}'**
+  String noteWins(String name, String how, int red, int blue);
+
+  /// No description provided for @noteDraw.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate, {red} a {blue}'**
+  String noteDraw(int red, int blue);
+
+  /// No description provided for @howPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'por puntos'**
+  String get howPoints;
+
+  /// No description provided for @howSuperiority.
+  ///
+  /// In es, this message translates to:
+  /// **'por superioridad'**
+  String get howSuperiority;
+
+  /// No description provided for @howDisqualification.
+  ///
+  /// In es, this message translates to:
+  /// **'por descalificación'**
+  String get howDisqualification;
+
+  /// No description provided for @howWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'por advertencias'**
+  String get howWarnings;
+
+  /// No description provided for @howFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'por {finish}'**
+  String howFinish(String finish);
+
+  /// No description provided for @howExtraTime.
+  ///
+  /// In es, this message translates to:
+  /// **'en la prórroga'**
+  String get howExtraTime;
+
+  /// No description provided for @howReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'por decisión del árbitro'**
+  String get howReferee;
+
+  /// No description provided for @clockFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Fin'**
+  String get clockFinished;
+
+  /// No description provided for @stripFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizar'**
+  String get stripFinish;
+
+  /// No description provided for @nextMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente combate'**
+  String get nextMatch;
+
+  /// No description provided for @stripMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más: ajustar el reloj o cancelar el combate'**
+  String get stripMore;
+
+  /// No description provided for @adjustClock.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustar el reloj'**
+  String get adjustClock;
+
+  /// No description provided for @footerCallFighters.
+  ///
+  /// In es, this message translates to:
+  /// **'Llama a los dos al tapiz'**
+  String get footerCallFighters;
+
+  /// No description provided for @footerLast.
+  ///
+  /// In es, this message translates to:
+  /// **'Último: {what}'**
+  String footerLast(String what);
+
+  /// No description provided for @footerLastPoint.
+  ///
+  /// In es, this message translates to:
+  /// **'+{points} {reason}, {name}'**
+  String footerLastPoint(int points, String reason, String name);
+
+  /// No description provided for @footerWinsIfFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana {name} {how} si finalizas'**
+  String footerWinsIfFinish(String name, String how);
+
+  /// No description provided for @footerMissingPoint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Falta un punto del final?'**
+  String get footerMissingPoint;
+
+  /// No description provided for @footerSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Combate guardado'**
+  String get footerSaved;
+
+  /// No description provided for @footerQueued.
+  ///
+  /// In es, this message translates to:
+  /// **'Se enviará al volver la conexión'**
+  String get footerQueued;
+
+  /// No description provided for @correct.
+  ///
+  /// In es, this message translates to:
+  /// **'Corregir'**
+  String get correct;
+
+  /// No description provided for @warnSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos para {name}'**
+  String warnSheetTitle(String name);
+
+  /// No description provided for @warnHintNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia: elige el motivo. No da puntos al rival.'**
+  String get warnHintNone;
+
+  /// No description provided for @warnHintPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia: elige el motivo. {points, plural, =1{Da 1 punto al rival.} other{Da {points} puntos al rival.}}'**
+  String warnHintPoints(int points);
+
+  /// No description provided for @warnHintDisqualifies.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia: elige el motivo. Esta descalifica.'**
+  String get warnHintDisqualifies;
+
+  /// No description provided for @warnOtherReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro motivo…'**
+  String get warnOtherReason;
+
+  /// No description provided for @warnOneHand.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso de una mano'**
+  String get warnOneHand;
+
+  /// No description provided for @warnDisqualify.
+  ///
+  /// In es, this message translates to:
+  /// **'Descalificar a {name}…'**
+  String warnDisqualify(String name);
+
+  /// No description provided for @flagWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de {corner}: {count, plural, =1{1 advertencia} other{{count} advertencias}}'**
+  String flagWarnings(String corner, int count);
 }
 
 class _AppLocalizationsDelegate

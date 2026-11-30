@@ -1,5 +1,6 @@
 package dev.rgal.brackety.eventpackage;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRole;
@@ -46,10 +47,16 @@ public record EventPackage(
         @Size(max = 100) List<@NotNull @Valid StaffPermissions> staffPermissions) {
 
     /**
-     * 4: the modality's scoring rules and each category's own match length (grappling, 2026-11-20); an older server
-     * refuses it instead of scoring grappling as tambo. 3 and before load as tambo.
+     * 5: the event's tests, each category's and each match's (Trofeo de Navidad); only an event with tests is written
+     * as 5, so an older server refuses it instead of fighting every test by the event's own rules. 4: the modality's
+     * scoring rules and each category's own match length (grappling, 2026-11-20); 3 and before load as tambo.
      */
-    public static final int SCHEMA_VERSION = 4;
+    public static final int SCHEMA_VERSION = 5;
+
+    /** The version a package is written with: 5 only when it has tests, so the rest still load on older servers. */
+    static int versionFor(Settings settings) {
+        return settings.testsOrEmpty().isEmpty() ? 4 : SCHEMA_VERSION;
+    }
 
     /** The phase's rulebook PDF, in base64; absent when it has none or in files from before rulebooks. */
     public record RulebookEntry(
@@ -99,7 +106,22 @@ public record EventPackage(
             MeasureRequirement weightRequirement,
             MeasureRequirement heightRequirement,
             @Size(max = 20) List<@NotBlank @Size(max = 60) String> warningReasons,
-            @Valid ScoringRules scoring) {}
+            @Valid ScoringRules scoring,
+
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) @Size(max = 20)
+            List<@NotNull @Valid TestEntry> tests) {
+
+        public List<TestEntry> testsOrEmpty() {
+            return tests == null ? List.of() : tests;
+        }
+    }
+
+    /** A test of the event (Trofeo de Navidad); its name is how categories and matches name it. */
+    public record TestEntry(
+            @NotBlank @Size(max = 60) String name,
+            @Min(0) @Max(1200) int matchSeconds,
+            @Min(0) @Max(100) int pointsLimit,
+            @NotNull @Valid ScoringRules scoring) {}
 
     public record LeagueEntry(
             @NotBlank @Size(max = 120) String name,
@@ -136,7 +158,14 @@ public record EventPackage(
             @Min(30) @Max(1200) Integer matchSeconds,
             @Min(2) @Max(8) Integer minGroupSize,
             @Min(2) @Max(8) Integer maxGroupSize,
-            Boolean returnLeg) {
+            Boolean returnLeg,
+
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) @Size(max = 10)
+            List<@NotBlank @Size(max = 60) String> tests) {
+
+        public List<String> testsOrEmpty() {
+            return tests == null ? List.of() : tests;
+        }
 
         EventCategory toCategory(UUID eventId) {
             var category = new EventCategory(eventId, name.strip(), minAge, maxAge, teamSize);

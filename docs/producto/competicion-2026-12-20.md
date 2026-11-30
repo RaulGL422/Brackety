@@ -1,38 +1,40 @@
-# Competición del 2026-12-20 (fuera de la liga)
+# XIV Trofeo Marcial de Navidad (2026-12-20)
 
-Datos provisionales de Raul (2026-11-16); los detalles llegarán más adelante.
+Competición aparte de la liga, en Vejer (10:00-13:30), de 5 a 13 años. Reglamento de la entidad: PDF de Raul (fuera del repo, lleva datos de contacto); resumido abajo. Va en la **Pi** (Raul, 2026-11-29). Prueba in situ con el staff hacia el **2026-12-13**.
 
-## Lo que se sabe
-- Competición aparte de la Liga Yoseikan, el 2026-12-20.
-- Grupos de 4, individuales.
-- Se compite en **3 modalidades, una detrás de otra**.
-- Se hará como una versión nueva del torneo con estas reglas.
-- Las 3 modalidades se hacen en el mismo momento y con los mismos grupos.
+## Formato
+- Grupos de 3 a 5 (de 4 por defecto), con comodines, como en la F1. Medallas solo por la clasificación total, no por prueba.
+- Cada categoría tiene su **lista ordenada de pruebas**, cada una con su reglamento (tiempo, límite, acciones, bloqueos, desempate).
+- En cada tapiz, cuando todos sus grupos acaban una prueba, el tapiz pasa a la siguiente, hasta la última.
+- Clasificación del grupo sumando todas las pruebas: 1 primero, 1 segundo y 2 terceros. Orden: más victorias, más puntos, menos advertencias y, en último caso, elige el árbitro (queda quién y cuándo).
 
-## Clasificación (Raul, 2026-11-16)
-- Dentro de cada grupo de 4: **1 primero, 1 segundo y 2 terceros**.
-- Cuenta el resultado de las 3 modalidades juntas. Orden:
-  1. Más victorias.
-  2. Si empatan, más puntos.
-  3. Si siguen empatados, menos advertencias.
-  4. Caso extremo: el árbitro elige quién gana el desempate (queda registrado quién y cuándo).
-- Pendiente: los sistemas de puntuación de cada modalidad (Raul los pasará).
+## Pruebas
+| Edad | Prueba | Tiempo | Gana | Acciones | Empate |
+|---|---|---|---|---|---|
+| 5-7 | Suelo (quitar el pañuelo) | 45 s | 1 | Quitar el pañuelo +1 | Árbitro |
+| 5-7 | El duelo (atrapar el kombo) | Sin tiempo | 1 | Atrapar el kombo +1 | Nulo: se sigue |
+| 5-7 | Lucha pie | 45 s | 3 | Sacar del cuadrado, llegar a la espalda, derribar: +1 | Árbitro |
+| 8-10 | Defensa y contraataque de pie | 1:30 | 5 | Agarre de espalda +1, proyectar +1, proyección completa +2 | Árbitro |
+| 8-10 | Defensa y contraataque en suelo | 1:30 | 16 | Inversión +2, inmovilización lateral +3, montada +4, montada trasera +4, juji gatame +5 | Último en puntuar, árbitro |
+| 11-13 | Proyección y suelo (una sola prueba) | 2:00 | 8 | Proyección completa +2, incompleta +1, inmovilización 5 s +2 (repetible) | Último en puntuar, árbitro |
 
-## Preguntas abiertas (en `pendientes.md`)
-- ¿Qué modalidades son y cuál es el sistema de puntuación de cada una (tiempo, límite, árbitro o jueces)?
-- ¿Un grupo hace las 3 modalidades seguidas en el mismo tapiz, o cada modalidad tiene su tapiz?
-- ¿Las advertencias del desempate son de las 3 modalidades sumadas? (supuesto: sí).
-- Categorías, número de alumnos, tapices y árbitros. ¿Hay clubes de fuera?
-- ¿Podios y medallas por modalidad?
-- ¿Va en producción (Pi) o en el portátil del pabellón?
+- Juji gatame: solo tras las demás técnicas salvo la inversión (requisito).
+- Sin otros bloqueos: lo que el reglamento no dice, se puede repetir (Raul).
+- Advertencias: no dan puntos; el árbitro advierte y descalifica a mano (Raul).
+- Simultáneo (pañuelo, kombo): no puntúa nadie y se sigue; no hace falta acción.
 
-## Propuesta (a confirmar con los detalles)
-- La competición tiene una lista ordenada de **modalidades**, cada una con sus reglas (plantilla de `puntuacion`).
-- Cada combate o prueba del grupo lleva su modalidad; el recomendador del tapiz las encadena en orden.
-- Se reutiliza lo que ya funcionó en la F1: grupos de 4, todos contra todos, marcador, tablero, offline y panel de control.
-- Clasificación del grupo con el orden de arriba, sumando las 3 modalidades; el desempate del árbitro es una acción más del tapiz, solo cuando lo anterior empata.
-- Encaja con M1: el evento ya tiene una lista de modalidades con sus reglas (`modelo-datos.md`).
+## Qué se construye
+- **Porqué del punto**: las acciones tienen nombre y valor; varias pueden valer lo mismo. El punto guarda cuál fue (`match_event.reason`); si el valor tiene varias, es obligatorio.
+- **Bloqueos por acción** (por luchador): repetición libre, una vez por combate, o «hasta» otra acción o «Reiniciar posición». Requisitos: acciones previas. Pedido de Raul para el grappling (tras +3, no otro +3 hasta un +4 o reiniciar): se configura igual.
+- **Decisión del árbitro** como desempate final (`REFEREE`), registrada.
+- **Pruebas sin reloj** (duración 0).
+- Puntos fuera de tiempo: ya existen (`pointsAfterTime`, F1-3); se activan por prueba.
 
-## Plazos
-- Detalles de la organización: cuanto antes. Sin ellos no se puede cerrar el diseño.
-- Hecho y probado in situ con el staff, como en la F1: hacia el **2026-12-13**.
+## Pasos (rama `feat/pruebas`, una PR en borrador)
+1. Reglas: porqué, bloqueos, requisitos, reinicio, decisión del árbitro y sin reloj, en Java y Dart con `spec/scoring/pruebas.json`. Hecho.
+2. Pruebas por categoría: cada combate lleva su prueba; el marcador usa sus reglas. Hecho: `PUT /events/{id}/tests` (solo el club; una prueba con combates empezados solo cambia de nombre; la que usa una categoría no se borra), `testIds` en cada categoría (fija en cuanto tiene grupos), `fight_match.modality_id`; un grupo juega cada pareja una vez por prueba, en el orden de la categoría. El paquete del pabellón las lleva (versión 5 solo si hay pruebas). Una fase siguiente de liga no copia las pruebas.
+3. Tapiz: pasa a la prueba siguiente al acabar sus grupos. Hecho: el tapiz solo propone combates de la primera prueba que le queda pendiente (contando todos sus grupos); los de una prueba posterior salen con el aviso «primero se acaba la prueba anterior», pero se pueden abrir a mano (un combate atascado no para el tapiz). La previsión del tablero sigue el mismo orden.
+4. Clasificación del grupo sumando las pruebas. Hecho: `GET /events/{id}/groups/{groupId}/standings` (puesto 1, 2 o 3; del tercero abajo, todos terceros; un comodín no puntúa pero sus combates cuentan para el rival) y `PUT …/tiebreak` (club, control o el árbitro del tapiz del grupo; solo con el grupo acabado y solo para el empate al 1.º o 2.º; guarda quién y cuándo; si un combate reabierto cambia el empate, vuelve a decidir). Las advertencias las cuenta el marcador (`MatchWarnings`). Grupos de 3 o 5: misma regla (Raul, 2026-11-30: en uno de 5, el 4.º y el 5.º también son terceros).
+5. Marcador: elegir el porqué, botones bloqueados, reiniciar y decisión del árbitro (pantalla con Raul). Marcador igual que el boceto (opción B, tema del dispositivo): banda con «Combate X de Y» y «prueba X de Y»; esquinas con «Rojo · club», nota de descanso antes de empezar y «Gana» al acabar; [+N|−N] con el porqué debajo y candado discontinuo con «Falta: …»; franja con reloj, nota, «Reiniciar», el botón del momento y «…» (ajustar reloj, cancelar); pie con «Último: …» y Deshacer/Corregir; hoja de avisos con los motivos a un toque; el combate acabado se queda en el marcador con «Siguiente combate». Clasificación del grupo hecha: botón «Clasificación» en cada grupo del tablero (árbitro y club, con conexión); provisional mientras quedan combates; con el grupo acabado, el empate al 1.º o 2.º se ordena arrastrando o con Subir/Bajar y se guarda.
+6. Escenario `trofeo-navidad` en debug y día completo en `TournamentDayTest`. Hecho: escenario (`08-ejecucion-local.md`) y `ChristmasTrophyDayTest`, que juega el Trofeo entero por la API desde el escenario (aparte de `TournamentDayTest`, ligado a la liga).
+7. Pantalla para crear las pruebas y elegirlas por categoría (sin ella, el evento real de la Pi no se puede montar): con Raul. Hecho: Ajustes del club, sección «Pruebas». Cada prueba en su página (nombre, duración con 0 = sin tiempo, límite, puntos tras el tiempo, acciones con repetición y requisitos, desempates en orden); al renombrar o quitar una acción se corrigen las que la nombran. «Pruebas de cada categoría»: elegir y ordenar (arrastrar o Subir/Bajar). Lo que no edita (avisos, finales, clasificación) se guarda como venía.

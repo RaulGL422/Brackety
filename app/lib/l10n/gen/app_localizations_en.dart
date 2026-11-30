@@ -29,6 +29,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamPickWildcards => 'Pick wildcards';
 
   @override
+  String get matLaterTest => 'Later: this mat finishes the earlier test first';
+
+  @override
   String matReservedElsewhere(int mat) {
     return 'Someone in this match is expected on mat $mat now';
   }
@@ -1246,6 +1249,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endExtraTime => 'Ended in extra time';
 
   @override
+  String get endReferee => 'Referee\'s decision';
+
+  @override
   String actionRefused(String detail) {
     return 'Could not record it. $detail';
   }
@@ -1350,6 +1356,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get refusalExtraTimePending =>
       'Tied after every tiebreaker: extra time first.';
+
+  @override
+  String get refusalReasonNeeded => 'Choose which action it was.';
+
+  @override
+  String get refusalLocked => 'This action cannot be scored again yet.';
+
+  @override
+  String get refusalMissingRequired => 'Score the actions it requires first.';
+
+  @override
+  String get refusalNoRefereeDecision =>
+      'The referee only decides a tie at the end of the time.';
+
+  @override
+  String get refusalRefereePending =>
+      'Tied after every tiebreaker: the referee decides first.';
 
   @override
   String get settingsMatchRules => 'Matches';
@@ -1969,7 +1992,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAppearanceNote =>
-      'Saved on this device only. The scoreboard is always dark, so it reads well from afar.';
+      'Saved on this device only. The scoreboard follows it too.';
 
   @override
   String get prefsContrastNote =>
@@ -3191,6 +3214,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tlExtraTime => 'Extra time won';
 
   @override
+  String get tlRefereeDecision => 'Referee\'s decision';
+
+  @override
+  String get tlPositionReset => 'Position reset';
+
+  @override
   String get matOneAtATime =>
       'A match is in progress: the next one can start when it ends.';
 
@@ -4049,6 +4078,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Two categories share ages: each age goes to one only.';
 
   @override
+  String get errorGroupNotOver =>
+      'The referee breaks a tie once every match of the group is over.';
+
+  @override
+  String get errorNotTheTie => 'Order exactly those tied for first or second.';
+
+  @override
+  String get errorTestsInUse => 'A category with groups keeps its tests.';
+
+  @override
+  String get errorTestInUse => 'A test some category fights cannot be removed.';
+
+  @override
+  String get errorTestNameRepeated => 'Two tests have the same name.';
+
+  @override
+  String get errorTestRulesLocked =>
+      'A test with matches already started only changes its name.';
+
+  @override
+  String get errorUnknownTest =>
+      'A category’s tests must be the event’s, each once.';
+
+  @override
   String get errorCategoryInUse =>
       'That category already has groups or teams: it cannot be removed.';
 
@@ -4182,4 +4235,479 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorFighterResting => 'Someone in this match is still resting.';
+
+  @override
+  String get clockUntimed => 'No clock';
+
+  @override
+  String get positionReset => 'Reset position';
+
+  @override
+  String get positionResetShort => 'Reset';
+
+  @override
+  String get refereeWins => 'Wins by decision';
+
+  @override
+  String refereeWinsFor(String corner) {
+    return '$corner wins by the referee\'s decision';
+  }
+
+  @override
+  String chooseActionTitle(int points, String corner) {
+    return '+$points for $corner: what did they do?';
+  }
+
+  @override
+  String get lockOnce => 'Once per match';
+
+  @override
+  String lockUntil(String actions) {
+    return 'Until $actions or a reset';
+  }
+
+  @override
+  String lockRequires(String actions) {
+    return 'First: $actions';
+  }
+
+  @override
+  String lockedAction(String action, String why) {
+    return '$action locked: $why';
+  }
+
+  @override
+  String pointsCaption(int points, String labels) {
+    return '+$points: $labels';
+  }
+
+  @override
+  String get testsTitle => 'Tests';
+
+  @override
+  String get testsHint =>
+      'Each test has its own time, limit and actions. Each category picks which it plays and in what order; with none, it plays on the event\'s rules.';
+
+  @override
+  String get testsAdd => 'Add test';
+
+  @override
+  String get testNewTitle => 'New test';
+
+  @override
+  String get testEditTitle => 'Edit test';
+
+  @override
+  String get testName => 'Test name';
+
+  @override
+  String get testNameRepeated => 'There is already a test with that name.';
+
+  @override
+  String get testLength => 'Length';
+
+  @override
+  String get testLengthHint =>
+      'm:ss, for example 1:30. 0: no clock, it ends by points.';
+
+  @override
+  String get testLengthInvalid => 'Enter 0 or a length between 0:30 and 20:00.';
+
+  @override
+  String get testLimit => 'First to reach';
+
+  @override
+  String get testLimitHint => 'Points. Empty or 0: no limit.';
+
+  @override
+  String get testPointsAfterTime => 'The last action\'s point counts at 0:00';
+
+  @override
+  String get testActions => 'Scoring actions';
+
+  @override
+  String get testActionsHint =>
+      'Each with its value. If several are worth the same, the referee picks which it was.';
+
+  @override
+  String get testAddAction => 'Add action';
+
+  @override
+  String get testTiebreaks => 'Tiebreakers, in order';
+
+  @override
+  String get testTiebreaksNone => 'None: the tie stands';
+
+  @override
+  String testSummaryLimit(int points) {
+    return 'first to $points';
+  }
+
+  @override
+  String testSummaryActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actions',
+      one: '1 action',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get testRemove => 'Remove test';
+
+  @override
+  String testRemoveConfirm(String name) {
+    return '\"$name\" is removed. If a category plays it, take it out of the category first.';
+  }
+
+  @override
+  String get testsByCategory => 'Tests of each category';
+
+  @override
+  String get testsByCategoryHint =>
+      'Tap a category to pick its tests and their order. Once it has groups they stay.';
+
+  @override
+  String get testsNone => 'Event\'s rules';
+
+  @override
+  String testsPickTitle(String category) {
+    return 'Tests of $category';
+  }
+
+  @override
+  String get moveUp => 'Move up';
+
+  @override
+  String get moveDown => 'Move down';
+
+  @override
+  String get actionNew => 'New action';
+
+  @override
+  String get actionEdit => 'Edit action';
+
+  @override
+  String get actionValue => 'Points';
+
+  @override
+  String get actionValueInvalid => 'Between 1 and 20.';
+
+  @override
+  String get actionLabel => 'What it is, for example Takedown';
+
+  @override
+  String get actionLabelRepeated =>
+      'There is already an action with that name.';
+
+  @override
+  String get actionRepeat => 'How often';
+
+  @override
+  String get repeatFree => 'No limit';
+
+  @override
+  String get repeatOnce => 'Once per match';
+
+  @override
+  String get repeatUntil => 'Not again until another action or a reset';
+
+  @override
+  String get actionUnlockedBy =>
+      'Allowed again by (besides \"Reset position\")';
+
+  @override
+  String get actionRequires => 'Needs first';
+
+  @override
+  String get actionRemove => 'Remove action';
+
+  @override
+  String get tiebreakBestAction => 'Best action';
+
+  @override
+  String get tiebreakFewerWarnings => 'Fewer warnings';
+
+  @override
+  String get tiebreakLastToScore => 'Last to score';
+
+  @override
+  String get tiebreakExtraTime => 'Extra time';
+
+  @override
+  String get tiebreakReferee => 'Referee decides';
+
+  @override
+  String get groupStandingsAction => 'Standings';
+
+  @override
+  String groupStandingsTitle(int number) {
+    return 'Group $number standings';
+  }
+
+  @override
+  String get standingsProvisional =>
+      'Provisional: some matches are still to play.';
+
+  @override
+  String get standingsTieLater =>
+      'Provisional, with a tie: the referee will decide it when the group ends.';
+
+  @override
+  String standingsPlace(int place) {
+    return '#$place';
+  }
+
+  @override
+  String standingsLine(int wins, int points, int warnings) {
+    String _temp0 = intl.Intl.pluralLogic(
+      wins,
+      locale: localeName,
+      other: '$wins wins',
+      one: '1 win',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points points',
+      one: '1 point',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      warnings,
+      locale: localeName,
+      other: '$warnings warnings',
+      one: '1 warning',
+    );
+    return '$_temp0, $_temp1, $_temp2';
+  }
+
+  @override
+  String get standingsTied => 'Tied';
+
+  @override
+  String get standingsTieTitle => 'Tie: the referee decides the order';
+
+  @override
+  String get standingsTieHint =>
+      'Order the tied ones from best to worst and save.';
+
+  @override
+  String get standingsTieSave => 'Save the order';
+
+  @override
+  String get standingsTieSaved => 'Order saved';
+
+  @override
+  String bandMatchOf(int match, int matches) {
+    return 'Match $match of $matches';
+  }
+
+  @override
+  String bandTestOf(int test, int tests) {
+    return 'test $test of $tests';
+  }
+
+  @override
+  String bandMat(int number) {
+    return 'Mat $number';
+  }
+
+  @override
+  String bandGroup(int number) {
+    return 'Group $number';
+  }
+
+  @override
+  String cornerOfClub(String corner, String club) {
+    return '$corner · $club';
+  }
+
+  @override
+  String get cornerReady => 'Ready';
+
+  @override
+  String cornerRested(String time) {
+    return 'Ready: rested $time';
+  }
+
+  @override
+  String get winnerBadge => 'Wins';
+
+  @override
+  String orList(String rest, String last) {
+    return '$rest or $last';
+  }
+
+  @override
+  String lockMissing(String actions) {
+    return 'Missing: $actions';
+  }
+
+  @override
+  String lockedCaption(int points, String label, String why) {
+    return '+$points $label: $why';
+  }
+
+  @override
+  String decideWins(String name) {
+    return '$name wins';
+  }
+
+  @override
+  String get decideByReferee => 'by the referee\'s decision';
+
+  @override
+  String get decideByExtraTime => 'with the extra time';
+
+  @override
+  String noteUntimed(int points) {
+    return 'No clock: first to $points wins';
+  }
+
+  @override
+  String noteLimit(int points) {
+    return 'First to $points wins';
+  }
+
+  @override
+  String get noteStopped => 'Clock stopped';
+
+  @override
+  String get noteTimeUpLastPoint =>
+      'Time is up: the last point can still be given';
+
+  @override
+  String get noteTimeUp => 'Time is up';
+
+  @override
+  String get noteRefereeTie => 'Tie: the referee decides';
+
+  @override
+  String get noteExtraTimeTie => 'Tie: the extra time decides';
+
+  @override
+  String noteWins(String name, String how, int red, int blue) {
+    return '$name wins $how, $red to $blue';
+  }
+
+  @override
+  String noteDraw(int red, int blue) {
+    return 'Draw, $red to $blue';
+  }
+
+  @override
+  String get howPoints => 'on points';
+
+  @override
+  String get howSuperiority => 'by superiority';
+
+  @override
+  String get howDisqualification => 'by disqualification';
+
+  @override
+  String get howWarnings => 'by warnings';
+
+  @override
+  String howFinish(String finish) {
+    return 'by $finish';
+  }
+
+  @override
+  String get howExtraTime => 'in the extra time';
+
+  @override
+  String get howReferee => 'by the referee\'s decision';
+
+  @override
+  String get clockFinished => 'End';
+
+  @override
+  String get stripFinish => 'Finish';
+
+  @override
+  String get nextMatch => 'Next match';
+
+  @override
+  String get stripMore => 'More: adjust the clock or cancel the match';
+
+  @override
+  String get adjustClock => 'Adjust the clock';
+
+  @override
+  String get footerCallFighters => 'Call both to the mat';
+
+  @override
+  String footerLast(String what) {
+    return 'Last: $what';
+  }
+
+  @override
+  String footerLastPoint(int points, String reason, String name) {
+    return '+$points $reason, $name';
+  }
+
+  @override
+  String footerWinsIfFinish(String name, String how) {
+    return '$name wins $how if you finish';
+  }
+
+  @override
+  String get footerMissingPoint => 'A point missing from the end?';
+
+  @override
+  String get footerSaved => 'Match saved';
+
+  @override
+  String get footerQueued => 'It will be sent when the connection is back';
+
+  @override
+  String get correct => 'Correct';
+
+  @override
+  String warnSheetTitle(String name) {
+    return 'Warnings for $name';
+  }
+
+  @override
+  String get warnHintNone =>
+      'Warning: pick the reason. It gives the rival no points.';
+
+  @override
+  String warnHintPoints(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'It gives the rival $points points.',
+      one: 'It gives the rival 1 point.',
+    );
+    return 'Warning: pick the reason. $_temp0';
+  }
+
+  @override
+  String get warnHintDisqualifies =>
+      'Warning: pick the reason. This one disqualifies.';
+
+  @override
+  String get warnOtherReason => 'Other reason…';
+
+  @override
+  String get warnOneHand => 'One-hand warning';
+
+  @override
+  String warnDisqualify(String name) {
+    return 'Disqualify $name…';
+  }
+
+  @override
+  String flagWarnings(String corner, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count warnings',
+      one: '1 warning',
+    );
+    return 'Warnings of $corner: $_temp0';
+  }
 }
