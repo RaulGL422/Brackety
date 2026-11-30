@@ -126,6 +126,9 @@ class FakeScoreboardRepository implements ScoreboardRepository {
 
   /// The points of each action sent (1 unless a point said more).
   final sentPoints = <int>[];
+
+  /// The time each clock adjustment added (negative: taken).
+  final sentDeltas = <Duration?>[];
   final knownSent = <int>[];
 
   /// Each answer waits for this, when set: the test decides when the server answers.
@@ -138,6 +141,7 @@ class FakeScoreboardRepository implements ScoreboardRepository {
   Future<MatchView> sendOp(OfflineOp op) async {
     sent.add((op.action, op.side, op.reason));
     sentPoints.add(op.points);
+    sentDeltas.add(op.delta);
     knownSent.add(op.knownEvents);
     await hold?.future;
     final refused = refusal;

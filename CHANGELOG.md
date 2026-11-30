@@ -7,6 +7,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ## Sin publicar (en debug)
 
 ### Nuevo
+- Marcador (TN-6): Empezar/Parar/Seguir/Finalizar abajo a la izquierda y Deshacer siempre abajo a la derecha; el reloj parado se toca para ajustarlo (−10/−1/+1/+10 y «Hecho»); Finalizar pide confirmar quién gana; «Cancelar combate» en el «…» de arriba.
 - Pruebas del Trofeo de Navidad (#220): Ajustes > Pruebas para crearlas (tiempo, límite, acciones, bloqueos, desempates) y elegir las de cada categoría en orden; el tapiz pasa de prueba al acabar sus grupos; marcador rediseñado como el boceto (tema del dispositivo; prueba y combate en la banda; club y descanso de cada luchador; reloj en medio con su nota; «¿qué ha hecho?» y el porqué de cada punto; candado con lo que falta; «Reiniciar»; avisos a un toque; pie con lo último y Deshacer/Corregir; «Siguiente combate» al acabar); «Clasificación» en cada grupo con el desempate del árbitro. Las categorías nuevas admiten grupos de 3 a 5.
 - Mi cuenta y Ajustes de la app por páginas: un índice con lo que guarda cada fila y su página aparte (en el ordenador, el índice a la izquierda). Idioma, apariencia y tamaño del texto rediseñados.
 - Ajustes de la app: tamaño del texto y «Más contraste», cuántos finalizados ver en Mis eventos, y en marcador y tapiz campana, vibrar al acabar y pantalla encendida. Se guardan en cada dispositivo.

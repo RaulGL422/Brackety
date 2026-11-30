@@ -7644,17 +7644,65 @@ abstract class AppLocalizations {
   /// **'Siguiente combate'**
   String get nextMatch;
 
-  /// No description provided for @stripMore.
-  ///
-  /// In es, this message translates to:
-  /// **'Más: ajustar el reloj o cancelar el combate'**
-  String get stripMore;
-
   /// No description provided for @adjustClock.
   ///
   /// In es, this message translates to:
   /// **'Ajustar el reloj'**
   String get adjustClock;
+
+  /// No description provided for @clockTapToAdjust.
+  ///
+  /// In es, this message translates to:
+  /// **'Reloj parado · toca para ajustar'**
+  String get clockTapToAdjust;
+
+  /// No description provided for @clockAdjustNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustar el reloj, ahora {clock}'**
+  String clockAdjustNow(String clock);
+
+  /// No description provided for @clockAdjustRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo con el reloj parado. Queda en el historial.'**
+  String get clockAdjustRules;
+
+  /// No description provided for @clockAdjustDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Hecho · {from} → {to}'**
+  String clockAdjustDone(String from, String to);
+
+  /// No description provided for @bandMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más: cancelar el combate'**
+  String get bandMore;
+
+  /// No description provided for @finishConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Finalizar el combate?'**
+  String get finishConfirmTitle;
+
+  /// No description provided for @finishConfirmNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Después solo se cambia con Corregir.'**
+  String get finishConfirmNote;
+
+  /// No description provided for @finishConfirmWins.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizar: gana {name}'**
+  String finishConfirmWins(String name);
+
+  /// No description provided for @finishConfirmBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver al marcador'**
+  String get finishConfirmBack;
 
   /// No description provided for @footerCallFighters.
   ///

@@ -9,10 +9,10 @@ import '../../match/data/match_view.dart';
 import '../state/bell.dart';
 import '../state/match_controller.dart';
 import 'clock_adjust_sheet.dart';
+import 'dashed_border.dart';
 import 'recent_actions.dart';
 import 'reset_button.dart';
 import 'scoreboard_text.dart';
-import 'strip_buttons.dart';
 
 /// The last seconds show in the warning colour, and the clapper knocks once when they start.
 const clockWarningFrom = Duration(seconds: 10);
@@ -23,19 +23,16 @@ const _recentMinHeight = 560.0;
 /// The strip's height in portrait, as in Raul's design.
 const stripHeight = 72.0;
 
-/// The clock's controls as in Raul's design (2026-11-30): the clock and what to know about it
-/// on the left; Reset (grappling), the one action the moment asks for (Empezar, Seguir,
-/// Parar, Finalizar, Siguiente combate) and "…" (adjust the clock, cancel) on the right.
-/// [portrait]: a strip between the corners; otherwise a column between them, with the last
-/// actions under it when there is room.
+/// The clock as in Raul's design (TN-6, option 1, 2026-11-30): the clock and what to know about
+/// it on the left, Reset (grappling) on the right; the stopped clock is tapped to adjust it.
+/// The moment's action lives in the foot. [portrait]: a strip between the corners; otherwise
+/// a column between them, with the foot and the last actions under it when there is room.
 class ClockBar extends ConsumerStatefulWidget {
   const ClockBar({
     super.key,
     required this.view,
     required this.onAction,
     required this.onAdjust,
-    required this.onCancel,
-    required this.onNext,
     this.portrait = true,
     this.footer,
   });
@@ -43,10 +40,6 @@ class ClockBar extends ConsumerStatefulWidget {
   final MatchView view;
   final void Function(MatchAction action) onAction;
   final void Function(Duration delta) onAdjust;
-  final VoidCallback onCancel;
-
-  /// Finished: back to the mat, which shows the next match.
-  final VoidCallback onNext;
   final bool portrait;
 
   /// In landscape, the foot goes under the controls.
@@ -102,32 +95,35 @@ class _ClockBarState extends ConsumerState<ClockBar> {
     final left = ref
         .read(matchControllerProvider(view.id).notifier)
         .remainingNow();
+    final l10n = AppLocalizations.of(context);
     final over = matchOver(view, left);
-    final note = stripNote(AppLocalizations.of(context), view, over: over);
+    final adjustable = _adjustable(view, left);
+    // Stopped by the referee: the note says the clock can be tapped.
+    final note = adjustable && view.endReason == null
+        ? l10n.clockTapToAdjust
+        : stripNote(l10n, view, over: over);
     final clock = _Clock(
       view: view,
       left: left,
       over: over,
       fill: !widget.portrait,
     );
-    final buttons = [
-      if (view.scoring.hasPositionReset && !view.finished)
-        SizedBox(
-          width: 56,
-          child: ResetButton(view: view, onAction: widget.onAction),
-        ),
-      ?MainButton.of(view, over, widget.onAction, widget.onNext),
-      if (view.started && !view.finished)
-        MoreButton(
-          adjustable: _adjustable(view, left),
-          onAdjust: () => showClockAdjust(
-            context,
-            matchId: view.id,
-            onAdjust: widget.onAdjust,
-          ),
-          onCancel: widget.onCancel,
-        ),
-    ];
+    final reset = view.scoring.hasPositionReset && !view.finished
+        ? ResetButton(view: view, onAction: widget.onAction)
+        : null;
+    final clockArea = _ClockAndNote(
+      clock: clock,
+      note: note,
+      label: l10n.clockAdjustNow(clockLabel(left)),
+      centred: !widget.portrait,
+      onTap: adjustable
+          ? () => showClockAdjust(
+              context,
+              matchId: view.id,
+              onAdjust: widget.onAdjust,
+            )
+          : null,
+    );
     if (widget.portrait) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
@@ -136,46 +132,27 @@ class _ClockBarState extends ConsumerState<ClockBar> {
           child: Row(
             spacing: AppSpacing.s,
             children: [
-              Expanded(
-                child: _ClockAndNote(clock: clock, note: note),
-              ),
-              for (final b in buttons) SizedBox(height: 56, child: b),
+              Expanded(child: clockArea),
+              if (reset != null) SizedBox(width: 56, height: 56, child: reset),
             ],
           ),
         ),
       );
     }
-    return _column(clock, note, buttons);
+    return _column(clockArea, reset);
   }
 
-  // Landscape: the clock as big as the column allows, the buttons and the foot under it, and
-  // the last actions when there is room.
-  Widget _column(Widget clock, String? note, List<Widget> buttons) => Padding(
+  // Landscape: the clock as big as the column allows, Reset and the foot under it, and the
+  // last actions when there is room.
+  Widget _column(Widget clockArea, Widget? reset) => Padding(
     padding: const EdgeInsets.all(AppSpacing.m),
     child: LayoutBuilder(
       builder: (context, size) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.s,
         children: [
-          Expanded(child: clock),
-          if (note != null)
-            Text(
-              note,
-              textAlign: TextAlign.center,
-              maxLines: size.maxHeight < _recentMinHeight ? 1 : 3,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          SizedBox(
-            height: 56,
-            child: Row(
-              spacing: AppSpacing.s,
-              children: [
-                for (final b in buttons)
-                  b is MainButton ? Expanded(child: b) : b,
-              ],
-            ),
-          ),
+          Expanded(child: clockArea),
+          if (reset != null) SizedBox(height: 56, child: reset),
           ?widget.footer,
           if (size.maxHeight >= _recentMinHeight)
             RecentActions(view: widget.view),
@@ -184,40 +161,97 @@ class _ClockBarState extends ConsumerState<ClockBar> {
     ),
   );
 
-  // Only on a stopped clock of a match that the points or a disqualification did not end.
+  // Only on a stopped clock of a match still open that the points or a disqualification did
+  // not end.
   static bool _adjustable(MatchView view, Duration left) =>
       view.timed &&
       view.started &&
+      !view.finished &&
       view.review == null &&
       (!view.running || left == Duration.zero) &&
       (view.endReason == null || view.endReason == EndReason.time);
 }
 
-/// The clock big and, under it, the note ("Reloj parado", "Empate: decide el árbitro"…).
+/// The clock big and, under it, the note ("Reloj parado · toca para ajustar", "Empate: decide
+/// el árbitro"…). With [onTap] the stopped clock is a dashed button that opens the adjustment.
 class _ClockAndNote extends StatelessWidget {
-  const _ClockAndNote({required this.clock, required this.note});
+  const _ClockAndNote({
+    required this.clock,
+    required this.note,
+    required this.label,
+    required this.onTap,
+    required this.centred,
+  });
 
   final Widget clock;
   final String? note;
 
+  /// Said by screen readers on the button: "Ajustar el reloj, ahora 0:24".
+  final String label;
+  final VoidCallback? onTap;
+
+  /// Landscape: the clock fills the column, the note centred under it.
+  final bool centred;
+
   @override
   Widget build(BuildContext context) {
     final note = this.note;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final onTap = this.onTap;
+    final scheme = Theme.of(context).colorScheme;
+    final content = Column(
+      crossAxisAlignment: centred
+          ? CrossAxisAlignment.stretch
+          : CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Flexible(child: clock),
-        if (note != null)
-          Text(
-            note,
-            // Two lines fit the strip only with the text at its normal size.
-            maxLines: MediaQuery.textScalerOf(context).scale(13) > 18 ? 1 : 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+        if (note != null) _note(context, note, scheme),
+      ],
+    );
+    if (onTap == null) return content;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: DashedBorder(
+        color: scheme.onSurface,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(6),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.m,
+              vertical: AppSpacing.xs,
             ),
+            child: content,
           ),
+        ),
+      ),
+    );
+  }
+
+  // With the pencil in front when a tap adjusts the clock.
+  Widget _note(BuildContext context, String note, ColorScheme scheme) {
+    final text = Text(
+      note,
+      textAlign: centred ? TextAlign.center : TextAlign.start,
+      // Two lines fit the strip only with the text at its normal size.
+      maxLines: MediaQuery.textScalerOf(context).scale(13) > 18 ? 1 : 2,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: scheme.onSurfaceVariant),
+    );
+    if (onTap == null) return text;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: centred
+          ? MainAxisAlignment.center
+          : MainAxisAlignment.start,
+      spacing: AppSpacing.xs,
+      children: [
+        Icon(Icons.edit_outlined, size: 16, color: scheme.onSurfaceVariant),
+        Flexible(child: text),
       ],
     );
   }

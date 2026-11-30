@@ -4776,10 +4776,41 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nextMatch => 'Siguiente combate';
 
   @override
-  String get stripMore => 'Más: ajustar el reloj o cancelar el combate';
+  String get adjustClock => 'Ajustar el reloj';
 
   @override
-  String get adjustClock => 'Ajustar el reloj';
+  String get clockTapToAdjust => 'Reloj parado · toca para ajustar';
+
+  @override
+  String clockAdjustNow(String clock) {
+    return 'Ajustar el reloj, ahora $clock';
+  }
+
+  @override
+  String get clockAdjustRules =>
+      'Solo con el reloj parado. Queda en el historial.';
+
+  @override
+  String clockAdjustDone(String from, String to) {
+    return 'Hecho · $from → $to';
+  }
+
+  @override
+  String get bandMore => 'Más: cancelar el combate';
+
+  @override
+  String get finishConfirmTitle => '¿Finalizar el combate?';
+
+  @override
+  String get finishConfirmNote => 'Después solo se cambia con Corregir.';
+
+  @override
+  String finishConfirmWins(String name) {
+    return 'Finalizar: gana $name';
+  }
+
+  @override
+  String get finishConfirmBack => 'Volver al marcador';
 
   @override
   String get footerCallFighters => 'Llama a los dos al tapiz';
