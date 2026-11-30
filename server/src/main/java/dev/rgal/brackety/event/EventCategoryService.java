@@ -60,6 +60,7 @@ class EventCategoryService {
                 var created = new EventCategory(eventId, c.name().strip(), c.minAge(), c.maxAge(), teamSize);
                 created.setMatchSeconds(c.matchSeconds());
                 created.setTestIds(c.testIds() == null ? List.of() : c.testIds());
+                created.setGroups(EventCategory.NEW_MIN_GROUP_SIZE, EventCategory.NEW_MAX_GROUP_SIZE, false);
                 setGroups(created, c);
                 categories.save(created);
                 continue;

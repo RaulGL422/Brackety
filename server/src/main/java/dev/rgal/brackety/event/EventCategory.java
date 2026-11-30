@@ -28,8 +28,13 @@ public class EventCategory {
         TEAM
     }
 
-    /** A new category's groups: of 4, one leg, as before sizes could be chosen. */
+    /** A category's groups before sizes could be chosen: of 4, one leg (old event packages). */
     public static final int GROUP_SIZE = 4;
+
+    /** A category the club makes now: groups of 3 to 5, always, in case some are left over (Raul, 2026-11-30). */
+    public static final int NEW_MIN_GROUP_SIZE = 3;
+
+    public static final int NEW_MAX_GROUP_SIZE = 5;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

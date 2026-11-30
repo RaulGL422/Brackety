@@ -145,8 +145,9 @@ class _CategoryDialogState extends State<_CategoryDialog> {
     text: widget.initial?.maxAge.toString(),
   );
   late var _teamSize = widget.initial?.teamSize;
-  late var _minGroup = widget.initial?.minGroupSize ?? 4;
-  late var _maxGroup = widget.initial?.maxGroupSize ?? 4;
+  // A new category: groups of 3 to 5, always, in case some are left over (Raul, 2026-11-30).
+  late var _minGroup = widget.initial?.minGroupSize ?? 3;
+  late var _maxGroup = widget.initial?.maxGroupSize ?? 5;
   late var _returnLeg = widget.initial?.returnLeg ?? false;
   late final _length = TextEditingController(
     text: switch (widget.initial?.matchLength) {

@@ -32,3 +32,5 @@ Anteriores:
 - 2026-11-29 · Pruebas = modalidades del evento tras la primera; cada categoría elige las suyas y su orden; el combate guarda su prueba; sin reordenar pruebas (el orden lo pone la categoría) · lo más simple que cubre el Trofeo; encaja con `fight_match.modality_id` del modelo objetivo.
 - 2026-11-30 · Marcador: sigue el tema del dispositivo (deja de ser siempre oscuro) · Raul, al ver el rediseño en claro y oscuro.
 - 2026-11-30 · Marcador opción B: un [+N|−N] por valor; si varias acciones valen N, al pulsar +N se elige cuál fue; la acción bloqueada muestra candado y motivo · Raul eligió B frente a un botón por acción; la altura de los botones la prueba él en debug.
+- 2026-11-30 · Toda categoría nueva admite grupos de 3, 4 y 5 (el borrador empieza en 4), con comodines; las ya creadas y los paquetes antiguos no cambian · Raul: por si sobran participantes.
+- 2026-11-30 · Trofeo: medallas solo por la clasificación total del grupo; en uno de 5, el 4.º y el 5.º son terceros · respuesta de Raul.

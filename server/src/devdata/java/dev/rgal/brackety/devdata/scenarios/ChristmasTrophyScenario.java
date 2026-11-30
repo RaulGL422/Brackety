@@ -185,6 +185,7 @@ class ChristmasTrophyScenario implements Scenario {
         for (var band : BANDS) {
             var category = new EventCategory(eventId, band.name(), band.minAge(), band.maxAge());
             category.setTestIds(band.tests().stream().map(testIds::get).toList());
+            category.setGroups(EventCategory.NEW_MIN_GROUP_SIZE, EventCategory.NEW_MAX_GROUP_SIZE, false);
             var categoryId = categories.save(category).getId();
             for (int i = 0; i < band.size(); i++) {
                 participants.save(child(ctx, eventId, categoryId, band, clubIds, random));
