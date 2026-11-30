@@ -4678,10 +4678,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextMatch => 'Next match';
 
   @override
-  String get stripMore => 'More: adjust the clock or cancel the match';
+  String get adjustClock => 'Adjust the clock';
 
   @override
-  String get adjustClock => 'Adjust the clock';
+  String get clockTapToAdjust => 'Clock stopped · tap to adjust';
+
+  @override
+  String clockAdjustNow(String clock) {
+    return 'Adjust the clock, now $clock';
+  }
+
+  @override
+  String get clockAdjustRules =>
+      'Only with the clock stopped. It stays in the history.';
+
+  @override
+  String clockAdjustDone(String from, String to) {
+    return 'Done · $from → $to';
+  }
+
+  @override
+  String get bandMore => 'More: cancel the match';
+
+  @override
+  String get finishConfirmTitle => 'Finish the match?';
+
+  @override
+  String get finishConfirmNote => 'Afterwards only Correct changes it.';
+
+  @override
+  String finishConfirmWins(String name) {
+    return 'Finish: $name wins';
+  }
+
+  @override
+  String get finishConfirmBack => 'Back to the scoreboard';
 
   @override
   String get footerCallFighters => 'Call both to the mat';

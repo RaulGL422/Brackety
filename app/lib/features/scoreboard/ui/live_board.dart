@@ -7,6 +7,7 @@ import '../../match/data/match_view.dart';
 import 'clock_bar.dart';
 import 'corner_buttons.dart';
 import 'corner_panel.dart';
+import 'finish_confirm.dart';
 import 'score_footer.dart';
 import 'scoreboard_text.dart';
 
@@ -21,7 +22,8 @@ typedef BoardAction = void Function(
 
 /// The scoreboard as in Raul's design (2026-11-30), from before the start to after the end:
 /// red, the clock's strip, blue and the foot, in portrait. Landscape (a phone on its side, a
-/// tablet, a computer): red | the strip as a column, with the foot | blue.
+/// tablet, a computer): red | the strip as a column, with the foot | blue. Finalizar asks
+/// first (TN-6).
 class LiveBoard extends StatefulWidget {
   const LiveBoard({
     super.key,
@@ -30,7 +32,6 @@ class LiveBoard extends StatefulWidget {
     required this.onAction,
     required this.onAdjust,
     required this.onFlag,
-    required this.onCancel,
     required this.onNext,
     required this.onReopen,
   });
@@ -42,7 +43,6 @@ class LiveBoard extends StatefulWidget {
   final BoardAction onAction;
   final void Function(Duration delta) onAdjust;
   final void Function(Side side) onFlag;
-  final VoidCallback onCancel;
   final VoidCallback onNext;
   final VoidCallback onReopen;
 
@@ -65,7 +65,8 @@ class _LiveBoardState extends State<LiveBoard> {
     final footer = ScoreFooter(
       view: view,
       over: over,
-      onUndo: () => widget.onAction(MatchAction.undo),
+      onAction: _foot,
+      onNext: widget.onNext,
       onCorrect: () => setState(() => _correcting = !_correcting),
       onReopen: widget.onReopen,
     );
@@ -81,11 +82,19 @@ class _LiveBoardState extends State<LiveBoard> {
     );
   }
 
+  Future<void> _foot(MatchAction action) async {
+    if (action == MatchAction.finish &&
+        !await confirmFinish(context, widget.view)) {
+      return;
+    }
+    widget.onAction(action);
+  }
+
   Widget _layout(BoxConstraints size, Widget footer) {
     final landscape = size.maxWidth > size.maxHeight;
     final cornerHeight = landscape
         ? size.maxHeight
-        : (size.maxHeight - stripHeight - 72) / 2;
+        : (size.maxHeight - stripHeight - ScoreFooter.height) / 2;
     final short = cornerHeight < _shortCorner;
     Widget corner(Side side) => Expanded(child: _corner(side, short));
     Widget strip({required bool portrait}) => ClockBar(
@@ -94,8 +103,6 @@ class _LiveBoardState extends State<LiveBoard> {
       footer: portrait ? null : footer,
       onAction: widget.onAction,
       onAdjust: widget.onAdjust,
-      onCancel: widget.onCancel,
-      onNext: widget.onNext,
     );
     if (landscape) {
       return Padding(

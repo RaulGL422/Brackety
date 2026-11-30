@@ -56,7 +56,7 @@ class ScoreboardScreen extends ConsumerWidget {
         // The device's theme (Raul, 2026-11-30): the corners keep red and blue at full strength.
         child: KeepScreenOn(
           child: Scaffold(
-            appBar: _band(context, view, fallback, leave),
+            appBar: _band(context, ref, view, fallback, leave),
             body: Column(
               children: [
                 Expanded(
@@ -84,7 +84,6 @@ class ScoreboardScreen extends ConsumerWidget {
                         delta: delta,
                       ),
                       onFlag: (side) => _warn(context, ref, view, side),
-                      onCancel: () => cancelMatch(context, ref, matchId),
                       onNext: leave,
                       onReopen: () => reopenMatch(context, ref, matchId),
                     ),
@@ -98,9 +97,11 @@ class ScoreboardScreen extends ConsumerWidget {
     );
   }
 
-  // The band on top: back to the mat, where and which match, sync state and the timeline.
+  // The band on top: back to the mat, where and which match, sync state, the timeline and "…"
+  // with the cancel, away from the foot's buttons (TN-6).
   PreferredSizeWidget _band(
     BuildContext context,
+    WidgetRef ref,
     MatchView? view,
     String fallback,
     VoidCallback leave,
@@ -125,6 +126,21 @@ class ScoreboardScreen extends ConsumerWidget {
             tooltip: l10n.timeline,
             icon: const Icon(Icons.history),
             onPressed: () => _showTimeline(context, view),
+          ),
+        if (view != null && view.started && !view.finished)
+          PopupMenuButton<void>(
+            tooltip: l10n.bandMore,
+            icon: const Icon(Icons.more_horiz),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                onTap: () => cancelMatch(context, ref, matchId),
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.block),
+                  title: Text(l10n.cancelMatch),
+                ),
+              ),
+            ],
           ),
       ],
     );
