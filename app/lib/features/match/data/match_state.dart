@@ -259,13 +259,11 @@ class MatchState {
       _tallies[side]!.lockOf(action, _resetOrder);
 
   /// Why [side] cannot score [action] now and what it still needs; null if it can.
-  ActionBlock? blockOf(Side side, ScoringAction action) => switch (lockOf(
-    side,
-    action,
-  )) {
-    null => null,
-    final lock => (lock: lock, missing: _tallies[side]!.missingFor(action)),
-  };
+  ActionBlock? blockOf(Side side, ScoringAction action) =>
+      switch (lockOf(side, action)) {
+        null => null,
+        final lock => (lock: lock, missing: _tallies[side]!.missingFor(action)),
+      };
 
   /// What a disqualification gives the rival when there is no points limit, at least.
   static const disqualificationPoints = 15;
