@@ -55,6 +55,7 @@ Future<void> pumpBar(
   FakePhaseRepository phases, {
   Set<EventRole> roles = const {EventRole.club},
   Set<EventPermission> permissions = const {...EventPermission.values},
+  bool competition = false,
   void Function()? onEventsLoaded,
 }) async {
   final me = MyEvent(
@@ -63,6 +64,7 @@ Future<void> pumpBar(
     date: DateTime(2027, 3, 10),
     roles: roles,
     permissions: permissions,
+    isCompetition: competition,
   );
   await tester.pumpWidget(
     ProviderScope(
@@ -123,6 +125,28 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+    'a competition is started and finished as an event, never a phase',
+    (tester) async {
+      final phases = FakePhaseRepository(
+        const Phase(state: PhaseState.notStarted),
+      );
+      await pumpBar(tester, phases, competition: true);
+
+      expect(
+        find.textContaining('The event has not started yet'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Start event'));
+      await tester.pumpAndSettle();
+      expect(find.text('Event in progress'), findsOneWidget);
+      await tester.tap(find.text('Finish event'));
+      await tester.pumpAndSettle();
+      expect(find.text('Finish the event?'), findsOneWidget);
+      expect(find.textContaining('phase', findRichText: true), findsNothing);
+    },
+  );
 
   testWidgets('starting the phase reloads my events, which sort by it', (
     tester,

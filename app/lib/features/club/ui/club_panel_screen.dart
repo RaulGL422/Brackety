@@ -99,10 +99,11 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
     final asked = _PanelTab.values.asNameMap()[widget.tab];
     final tab = tabs.contains(asked) ? asked : tabs.firstOrNull;
     final title = me?.name ?? l10n.eventClubPanel;
-    // A phase is entered from its league: back goes there; a helper's, to their events.
-    final fallback = isClub ? '/leagues/${widget.eventId}' : '/';
+    // A phase is entered from its league: back goes there; a competition's or a helper's, to their events.
+    final toLeague = isClub && !(me?.isCompetition ?? false);
+    final fallback = toLeague ? '/leagues/${widget.eventId}' : '/';
     final leading = UpButton(
-      label: isClub ? l10n.clubLeague : l10n.eventsTitle,
+      label: toLeague ? l10n.clubLeague : l10n.eventsTitle,
       fallback: fallback,
       onPressed: () => _leave(() => UpButton.go(context, fallback)),
     );

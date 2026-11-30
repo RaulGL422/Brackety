@@ -249,6 +249,14 @@ class _Heading extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
         ],
+        Text(
+          league.featured.isCompetition
+              ? AppLocalizations.of(context).eventKindCompetition
+              : AppLocalizations.of(context).eventKindLeague,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
         Text(league.name, style: theme.textTheme.headlineSmall),
         const SizedBox(height: AppSpacing.xs),
         Text(

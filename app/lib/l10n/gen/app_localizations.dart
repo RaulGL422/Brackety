@@ -5763,14 +5763,92 @@ abstract class AppLocalizations {
   /// No description provided for @phaseNotStartedError.
   ///
   /// In es, this message translates to:
-  /// **'La fase no ha comenzado: el club tiene que comenzarla.'**
+  /// **'Aún no ha comenzado: el club tiene que pulsar «Comenzar».'**
   String get phaseNotStartedError;
 
   /// No description provided for @phaseFinishedError.
   ///
   /// In es, this message translates to:
-  /// **'La fase está finalizada: el club tiene que reabrirla para cambiar algo.'**
+  /// **'Ya está finalizado: el club tiene que pulsar «Reabrir» para cambiar algo.'**
   String get phaseFinishedError;
+
+  /// No description provided for @competitionNotStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'El evento aún no ha comenzado: el club tiene que pulsar «Comenzar evento».'**
+  String get competitionNotStarted;
+
+  /// No description provided for @competitionNotStartedClub.
+  ///
+  /// In es, this message translates to:
+  /// **'El evento aún no ha comenzado: sin comenzarlo no se crean grupos ni se arbitra.'**
+  String get competitionNotStartedClub;
+
+  /// No description provided for @competitionInProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento en curso'**
+  String get competitionInProgress;
+
+  /// No description provided for @competitionFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento finalizado: solo lectura'**
+  String get competitionFinished;
+
+  /// No description provided for @competitionStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Comenzar evento'**
+  String get competitionStart;
+
+  /// No description provided for @competitionFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizar evento'**
+  String get competitionFinish;
+
+  /// No description provided for @competitionReopen.
+  ///
+  /// In es, this message translates to:
+  /// **'Reabrir evento'**
+  String get competitionReopen;
+
+  /// No description provided for @competitionFinishTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Finalizar el evento?'**
+  String get competitionFinishTitle;
+
+  /// No description provided for @competitionFinishBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie podrá crear grupos, puntuar ni mover combates. Podrás reabrirlo con un motivo.'**
+  String get competitionFinishBody;
+
+  /// No description provided for @competitionFinishPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {count} combates sin jugar y así quedarán en el historial. Nadie podrá crear grupos, puntuar ni mover combates. Podrás reabrirlo con un motivo.'**
+  String competitionFinishPending(int count);
+
+  /// No description provided for @competitionReopenTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Por qué reabres el evento?'**
+  String get competitionReopenTitle;
+
+  /// No description provided for @eventKindLeague.
+  ///
+  /// In es, this message translates to:
+  /// **'Liga'**
+  String get eventKindLeague;
+
+  /// No description provided for @eventKindCompetition.
+  ///
+  /// In es, this message translates to:
+  /// **'Competición'**
+  String get eventKindCompetition;
 
   /// No description provided for @phaseMatchInProgressError.
   ///

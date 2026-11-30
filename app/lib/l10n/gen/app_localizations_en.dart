@@ -3569,11 +3569,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phaseNotStartedError =>
-      'The phase has not started: the club has to start it.';
+      'It has not started yet: the club has to press \"Start\".';
 
   @override
   String get phaseFinishedError =>
-      'The phase is finished: the club has to reopen it to change anything.';
+      'It is already finished: the club has to press \"Reopen\" to change anything.';
+
+  @override
+  String get competitionNotStarted =>
+      'The event has not started yet: the club has to press \"Start event\".';
+
+  @override
+  String get competitionNotStartedClub =>
+      'The event has not started yet: without it, no groups are created and nothing is refereed.';
+
+  @override
+  String get competitionInProgress => 'Event in progress';
+
+  @override
+  String get competitionFinished => 'Event finished: read only';
+
+  @override
+  String get competitionStart => 'Start event';
+
+  @override
+  String get competitionFinish => 'Finish event';
+
+  @override
+  String get competitionReopen => 'Reopen event';
+
+  @override
+  String get competitionFinishTitle => 'Finish the event?';
+
+  @override
+  String get competitionFinishBody =>
+      'Nobody will be able to create groups, score or move matches. You can reopen it with a reason.';
+
+  @override
+  String competitionFinishPending(int count) {
+    return '$count matches are left to play and will stay unplayed in the history. Nobody will be able to create groups, score or move matches. You can reopen it with a reason.';
+  }
+
+  @override
+  String get competitionReopenTitle => 'Why do you reopen the event?';
+
+  @override
+  String get eventKindLeague => 'League';
+
+  @override
+  String get eventKindCompetition => 'Competition';
 
   @override
   String get phaseMatchInProgressError =>
