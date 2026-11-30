@@ -6,8 +6,9 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
 import '../data/league_overview.dart';
 
-/// What opens the event, by role: the club its panel; a helper or referee their one task, or
-/// «Entrar al evento» to choose among several (Raul, 2026-11-26).
+/// What opens the event, by role: the club its panel; a referee with a mat «Abrir el evento»,
+/// with the rest in its tabs (TN-3); a helper their one task, or «Entrar al evento» to choose
+/// among several (Raul, 2026-11-26).
 class EventEntry extends StatelessWidget {
   const EventEntry({super.key, required this.league});
 
@@ -32,6 +33,13 @@ class EventEntry extends StatelessWidget {
     }
     final tasks = tasksOf(event);
     if (tasks.isEmpty) return const _PendingTask();
+    // Their mat and the rest inside, in tabs (TN-3).
+    if (tasks.contains(EventTask.mat)) {
+      return FilledButton(
+        onPressed: () => context.push(staffEventRoute(event)),
+        child: Text(l10n.homeOpenEvent),
+      );
+    }
     if (tasks.length == 1) {
       return FilledButton(
         onPressed: () => context.push(taskRoute(event, tasks.single)),
