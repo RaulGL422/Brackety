@@ -292,8 +292,19 @@ void main() {
       isNull,
     );
 
+    // Finalizar asks first, saying who wins; going back sends nothing.
+    await tester.tap(find.text('Finish'));
+    await settle(tester);
+    expect(find.text('Finish the match?'), findsOneWidget);
+    expect(find.text('Ana wins on points, 15 to 0'), findsOneWidget);
+    await tester.tap(find.text('Back to the scoreboard'));
+    await settle(tester);
+    expect(repository.sent, isEmpty);
+
     repository.next = matchView(status: MatchStatus.finished, redPoints: 15);
     await tester.tap(find.text('Finish'));
+    await settle(tester);
+    await tester.tap(find.text('Finish: Ana wins'));
     await settle(tester);
 
     expect(repository.sent.single.$1, MatchAction.finish);

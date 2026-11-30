@@ -54,7 +54,7 @@ Fecha tope real: el ensayo con el staff hacia el **13-12**. Lo que no esté ento
 **P0 · Sin esto no hay evento**
 1. Raul prueba el Trofeo en debug (escenario `trofeo-navidad`): lo que falle pasa delante de todo.
 2. Tapiz: al acabar un descanso la lista no se refresca sola. Hecho (#225).
-3. TN-6 · Marcador: acciones al pie (lo irreversible lejos de Deshacer) y ajuste del reloj. Boceto con Raul.
+3. ~~TN-6 · Marcador: acciones al pie (lo irreversible lejos de Deshacer) y ajuste del reloj.~~ Hecho (opción 1).
 4. TN-3 · Árbitro: «Abrir evento» y funciones en pestañas.
 5. Release con el Trofeo (`development` lleva 153 commits sin `main`; en la Pi, v0.8.2) y despliegue en la Pi.
 6. Pi con datos de menores: BD fuera de la SD (SSD) y copia cifrada fuera de la Pi; entrar desde datos móviles.
