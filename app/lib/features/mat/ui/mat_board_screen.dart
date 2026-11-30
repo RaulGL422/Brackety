@@ -226,6 +226,8 @@ class _BoardList extends StatelessWidget {
             ),
           if (board.syncingMats.isNotEmpty && !board.offline)
             _SyncingNotice(mats: board.syncingMats, onRecheck: onRefresh),
+          if (!board.offline)
+            _RestEndRefresh(board: board, onRefresh: onRefresh),
           if (board.teamPool)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.m),
@@ -405,6 +407,62 @@ class _SyncingNoticeState extends State<_SyncingNotice> {
       ),
     );
   }
+}
+
+/// No server message comes when a rest ends: the board asks again when the first one does.
+/// The device clock may run ahead of the server's, so a rest still ongoing by the server's
+/// clock asks again a few seconds later.
+class _RestEndRefresh extends StatefulWidget {
+  const _RestEndRefresh({required this.board, required this.onRefresh});
+
+  final MatBoard board;
+  final VoidCallback onRefresh;
+
+  @override
+  State<_RestEndRefresh> createState() => _RestEndRefreshState();
+}
+
+class _RestEndRefreshState extends State<_RestEndRefresh> {
+  static const _margin = Duration(seconds: 1);
+  static const _retry = Duration(seconds: 5);
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule();
+  }
+
+  @override
+  void didUpdateWidget(_RestEndRefresh old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.board, widget.board)) _schedule();
+  }
+
+  void _schedule() {
+    _timer?.cancel();
+    _timer = null;
+    final ends = [
+      for (final m in widget.board.matches)
+        if (m.status == MatchStatus.pending &&
+            m.waitReason == WaitReason.resting)
+          ?m.readyAt,
+    ];
+    if (ends.isEmpty) return;
+    final left = ends
+        .reduce((a, b) => a.isBefore(b) ? a : b)
+        .difference(DateTime.now());
+    _timer = Timer(left.isNegative ? _retry : left + _margin, widget.onRefresh);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 /// Without network: the board saved here, and no recommendation.

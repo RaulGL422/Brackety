@@ -15,6 +15,7 @@ import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.EventStaff;
 import dev.rgal.brackety.event.EventStaffRepository;
 import dev.rgal.brackety.event.MatRepository;
+import dev.rgal.brackety.event.MatSync;
 import dev.rgal.brackety.staff.dto.InvitationResponse;
 import dev.rgal.brackety.staff.dto.InvitationView;
 import java.time.Clock;
@@ -47,6 +48,7 @@ public class StaffService {
     private final ProfileRepository profiles;
     private final EventAccess access;
     private final StaffEmails emails;
+    private final MatSync matSync;
     private final Clock clock;
 
     StaffService(
@@ -58,6 +60,7 @@ public class StaffService {
             ProfileRepository profiles,
             EventAccess access,
             StaffEmails emails,
+            MatSync matSync,
             Clock clock) {
         this.invitations = invitations;
         this.staff = staff;
@@ -67,6 +70,7 @@ public class StaffService {
         this.profiles = profiles;
         this.access = access;
         this.emails = emails;
+        this.matSync = matSync;
         this.clock = clock;
     }
 
@@ -167,15 +171,19 @@ public class StaffService {
                 .filter(s -> s.getRole() == role)
                 .findFirst()
                 .orElseThrow(EventException::notFound);
+        // Only a mat the settings show as theirs: without OWN_MAT the settings leave them out of the list.
         if (role == EventRole.REFEREE
+                && access.has(eventId, memberId, EventPermission.OWN_MAT)
                 && !mats.findByEventIdAndRefereeAccountIdOrderByNumber(eventId, memberId)
                         .isEmpty()) {
             throw EventException.conflict("REFEREE_ON_MAT", "Take them off their mat first.");
         }
         staff.delete(member);
+        staff.flush();
         if (access.roles(eventId, memberId).isEmpty()) {
             access.clearPermissions(eventId, memberId);
         }
+        releaseMatsWithoutOwnMat(eventId, memberId);
     }
 
     /** What a helper or referee may do; the club's own permissions are not for changing. */
@@ -191,7 +199,23 @@ public class StaffService {
             throw EventException.invalid("The club may do everything in its event.");
         }
         access.setPermissions(eventId, memberId, permissions);
+        releaseMatsWithoutOwnMat(eventId, memberId);
         return access.permissions(eventId, memberId, roles);
+    }
+
+    // Someone who may no longer run a mat leaves it (Raul, 2026-11-21: the settings hid such a mat and the removal
+    // was refused), also a disabled one, which would give them back when enabled.
+    private void releaseMatsWithoutOwnMat(UUID eventId, UUID memberId) {
+        if (access.has(eventId, memberId, EventPermission.OWN_MAT)) {
+            return;
+        }
+        var released = false;
+        for (var mat : mats.findByEventIdOrderByNumber(eventId)) {
+            released |= mat.release(memberId);
+        }
+        if (released) {
+            matSync.changed(eventId);
+        }
     }
 
     private StaffInvitation usable(String token) {

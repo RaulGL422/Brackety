@@ -104,6 +104,76 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('the board loads again by itself when a rest ends', (
+    tester,
+  ) async {
+    tester.view.physicalSize = sizes['phone']!;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final resting = MatBoard(
+      eventId: 'e1',
+      matNumber: 2,
+      groups: board.groups,
+      matches: [
+        BoardMatch(
+          id: 'm3',
+          groupId: 'g1',
+          groupNumber: 3,
+          red: ana,
+          blue: carla,
+          status: MatchStatus.pending,
+          redScore: 0,
+          blueScore: 0,
+          available: false,
+          waitReason: WaitReason.resting,
+          readyAt: DateTime.now().add(const Duration(seconds: 30)),
+        ),
+      ],
+    );
+    final rested = MatBoard(
+      eventId: 'e1',
+      matNumber: 2,
+      groups: board.groups,
+      matches: [match('m3', ana, carla, MatchStatus.pending)],
+      recommendedMatchId: 'm3',
+    );
+    var loads = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          clubEventsOverride,
+          ...quietQueueOverrides(),
+          cachedBoardProvider.overrideWith(
+            (ref, matId) async => loads++ == 0 ? resting : rested,
+          ),
+        ],
+        child: MaterialApp(
+          theme: lightTheme(),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...coreLocalizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const MatBoardScreen(matId: 'mat2'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No match can start right now.'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 20));
+    expect(loads, 1);
+
+    await tester.pump(const Duration(seconds: 12));
+    await tester.pumpAndSettle();
+    expect(loads, 2);
+    expect(
+      find.widgetWithText(FilledButton, 'Start this match'),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
   for (final MapEntry(key: device, value: size) in sizes.entries) {
     testWidgets(
       'the mat shows its group, the recommended match and why one waits on $device',
