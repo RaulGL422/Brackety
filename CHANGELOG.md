@@ -7,6 +7,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ## Sin publicar (en debug)
 
 ### Nuevo
+- Árbitro, pestaña Combates (TN-4): arriba el combate recomendado (o el que está en curso) con su prueba; debajo la cola en el orden en que se jugará, cada combate con su prueba y una línea al cambiar de prueba; «Jugados» con el resultado, el último primero; «Nada por jugar» al acabar el tapiz.
 - Árbitro (TN-3): en Mis eventos, «Abrir el evento» en vez de «Abrir mi tapiz»; dentro, pestañas Mi tapiz, Combates, Clasificación (los grupos del tapiz) y Reglamento, o «Más» si el club te da otros permisos. En tableta, a la izquierda.
 - Marcador (TN-6): Empezar/Parar/Seguir/Finalizar abajo a la izquierda y Deshacer siempre abajo a la derecha; el reloj parado se toca para ajustarlo (−10/−1/+1/+10 y «Hecho»); Finalizar pide confirmar quién gana; «Cancelar combate» en el «…» de arriba.
 - Pruebas del Trofeo de Navidad (#220): Ajustes > Pruebas para crearlas (tiempo, límite, acciones, bloqueos, desempates) y elegir las de cada categoría en orden; el tapiz pasa de prueba al acabar sus grupos; marcador rediseñado como el boceto (tema del dispositivo; prueba y combate en la banda; club y descanso de cada luchador; reloj en medio con su nota; «¿qué ha hecho?» y el porqué de cada punto; candado con lo que falta; «Reiniciar»; avisos a un toque; pie con lo último y Deshacer/Corregir; «Siguiente combate» al acabar); «Clasificación» en cada grupo con el desempate del árbitro. Las categorías nuevas admiten grupos de 3 a 5.

@@ -147,6 +147,10 @@ class BoardMatch {
     this.redCorner,
     this.blueCorner,
     this.plannedAt,
+    this.test,
+    this.testNumber,
+    this.tests,
+    this.finishedAt,
   });
 
   factory BoardMatch.fromJson(Map<String, dynamic> json) => BoardMatch(
@@ -170,6 +174,13 @@ class BoardMatch {
     redCorner: _corner(json['redCorner']),
     blueCorner: _corner(json['blueCorner']),
     plannedAt: switch (json['plannedAt']) {
+      final String at => DateTime.parse(at),
+      _ => null,
+    },
+    test: json['test'] as String?,
+    testNumber: json['testNumber'] as int?,
+    tests: json['tests'] as int?,
+    finishedAt: switch (json['finishedAt']) {
       final String at => DateTime.parse(at),
       _ => null,
     },
@@ -209,6 +220,15 @@ class BoardMatch {
   /// Pending: when it would start on this mat if all goes as planned (an estimate).
   final DateTime? plannedAt;
 
+  /// Its test (Trofeo de Navidad) and its place among the category's: "Lucha pie", 3 of 3. Null on
+  /// the event's own rules or from an older server.
+  final String? test;
+  final int? testNumber;
+  final int? tests;
+
+  /// When it ended: the played ones are listed last first.
+  final DateTime? finishedAt;
+
   BoardMatch copyWith({
     MatchStatus? status,
     int? redScore,
@@ -233,6 +253,10 @@ class BoardMatch {
     redCorner: redCorner,
     blueCorner: blueCorner,
     plannedAt: plannedAt,
+    test: test,
+    testNumber: testNumber,
+    tests: tests,
+    finishedAt: finishedAt,
   );
 }
 

@@ -1832,6 +1832,72 @@ abstract class AppLocalizations {
   /// **'Tu tapiz'**
   String get matYours;
 
+  /// No description provided for @matToPlayChip.
+  ///
+  /// In es, this message translates to:
+  /// **'Por jugar · {count}'**
+  String matToPlayChip(int count);
+
+  /// No description provided for @matPlayedChip.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugados · {count}'**
+  String matPlayedChip(int count);
+
+  /// No description provided for @matQueueTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Después, en este orden'**
+  String get matQueueTitle;
+
+  /// No description provided for @matPlayedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Disputados, el último primero'**
+  String get matPlayedTitle;
+
+  /// No description provided for @matAfterTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando acabe {test}'**
+  String matAfterTest(String test);
+
+  /// No description provided for @matReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Listos'**
+  String get matReady;
+
+  /// No description provided for @matNothingToPlay.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada por jugar'**
+  String get matNothingToPlay;
+
+  /// No description provided for @matNothingToPlayBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los combates de este tapiz están disputados. Si llega otro grupo, saldrá aquí.'**
+  String get matNothingToPlayBody;
+
+  /// No description provided for @matSeePlayed.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver los {count} disputados'**
+  String matSeePlayed(int count);
+
+  /// No description provided for @matTestOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{test} · prueba {number} de {tests}'**
+  String matTestOf(String test, int number, int tests);
+
+  /// No description provided for @matTestShort.
+  ///
+  /// In es, this message translates to:
+  /// **'{test} · {number}/{tests}'**
+  String matTestShort(String test, int number, int tests);
+
   /// No description provided for @matToPlay.
   ///
   /// In es, this message translates to:

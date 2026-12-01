@@ -246,6 +246,23 @@ class TestMatchesTest extends EventApiTest {
                         jsonPath("$.matches[?(@.waitReason == 'LATER_TEST')]").isEmpty());
     }
 
+    @Test
+    void theBoardSaysEachMatchsTestAndWhenThePlayedOnesEnded() throws Exception {
+        var mat = jdbc.sql("select mat_id from fight_match where event_id = ? limit 1")
+                .param(eventId)
+                .query(UUID.class)
+                .single();
+        finish(0, 0);
+
+        board(mat)
+                .andExpect(jsonPath("$.matches[?(@.order == 0)].test").value("El duelo"))
+                .andExpect(jsonPath("$.matches[?(@.order == 0)].testNumber").value(1))
+                .andExpect(jsonPath("$.matches[?(@.order == 0)].tests").value(2))
+                .andExpect(jsonPath("$.matches[?(@.order == 0)].finishedAt").isNotEmpty())
+                .andExpect(jsonPath("$.matches[?(@.order == 6)].test").value("Lucha pie"))
+                .andExpect(jsonPath("$.matches[?(@.order == 6)].testNumber").value(2));
+    }
+
     // Over both tests: the first wins everything, the second and third win the same with the same points and no
     // warnings (each beats the other once), the last wins nothing.
     @Test

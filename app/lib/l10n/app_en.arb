@@ -383,6 +383,17 @@
   "matInProgress": "In progress",
   "matPending": "Other available matches",
   "matYours": "Your mat",
+  "matToPlayChip": "To play · {count}",
+  "matPlayedChip": "Played · {count}",
+  "matQueueTitle": "Then, in this order",
+  "matPlayedTitle": "Played, latest first",
+  "matAfterTest": "When {test} is over",
+  "matReady": "Ready",
+  "matNothingToPlay": "Nothing to play",
+  "matNothingToPlayBody": "Every match on this mat has been fought. If another group comes, it will show here.",
+  "matSeePlayed": "See the {count} played",
+  "matTestOf": "{test} · test {number} of {tests}",
+  "matTestShort": "{test} · {number}/{tests}",
   "matToPlay": "{count} to play",
   "@matToPlay": {
     "placeholders": {

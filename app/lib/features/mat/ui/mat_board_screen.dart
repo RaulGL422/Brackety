@@ -22,6 +22,9 @@ import '../../phase/ui/phase_bar.dart';
 import '../../rulebook/rulebook_ui.dart';
 import '../../scoreboard/ui/match_corrections.dart';
 
+part 'mat_queue.dart';
+part 'mat_queue_row.dart';
+
 /// Which part of the mat a screen shows: inside the referee's event (TN-3), «Mi tapiz» is the
 /// match to play and what comes next, «Combates» every match and group; the club sees it all.
 enum MatBoardPart { all, now, matches }
@@ -196,6 +199,14 @@ class _BoardList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (part == MatBoardPart.matches) {
+      return _Queue(
+        board: board,
+        readOnly: readOnly,
+        onRefresh: onRefresh,
+        onControl: onControl,
+      );
+    }
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final byStatus = {
@@ -210,13 +221,9 @@ class _BoardList extends StatelessWidget {
     final others = byStatus[MatchStatus.pending]!
         .where((m) => busy || m.id != board.recommendedMatchId)
         .toList();
-    final now = part != MatBoardPart.matches;
-    final lists = part != MatBoardPart.now;
-    // «Combates» lists the recommended one too: no card above it there.
-    final available = [
-      if (!now && recommended != null && !busy) recommended,
-      ...others.where((m) => m.available),
-    ];
+    // «Mi tapiz» leaves the played ones and the groups to «Combates».
+    final lists = part == MatBoardPart.all;
+    final available = others.where((m) => m.available).toList();
     final waiting = others.where((m) => !m.available).toList();
     Widget section(String title) => Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xl, bottom: AppSpacing.s),
@@ -231,18 +238,17 @@ class _BoardList extends StatelessWidget {
           AppSpacing.xxl,
         ),
         children: [
-          if (now)
-            for (final m in byStatus[MatchStatus.inProgress]!)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.l),
-                child: _FeaturedMatch(
-                  board: board,
-                  match: m,
-                  readOnly: readOnly,
-                  inProgress: true,
-                ),
+          for (final m in byStatus[MatchStatus.inProgress]!)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.l),
+              child: _FeaturedMatch(
+                board: board,
+                match: m,
+                readOnly: readOnly,
+                inProgress: true,
               ),
-          if (now && board.syncingMats.isNotEmpty && !board.offline)
+            ),
+          if (board.syncingMats.isNotEmpty && !board.offline)
             _SyncingNotice(mats: board.syncingMats, onRecheck: onRefresh),
           if (!board.offline)
             _RestEndRefresh(board: board, onRefresh: onRefresh),
@@ -251,20 +257,19 @@ class _BoardList extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: AppSpacing.m),
               child: Text(l10n.matTeamPoolNotice, style: text.bodySmall),
             ),
-          if (now)
-            if (board.offline)
-              const _OfflineNotice()
-            else if (busy)
-              Text(l10n.matOneAtATime)
-            else if (recommended == null)
-              Text(l10n.matNoneAvailable)
-            else
-              _FeaturedMatch(
-                board: board,
-                match: recommended,
-                readOnly: readOnly,
-                onControl: onControl,
-              ),
+          if (board.offline)
+            const _OfflineNotice()
+          else if (busy)
+            Text(l10n.matOneAtATime)
+          else if (recommended == null)
+            Text(l10n.matNoneAvailable)
+          else
+            _FeaturedMatch(
+              board: board,
+              match: recommended,
+              readOnly: readOnly,
+              onControl: onControl,
+            ),
           if (available.isNotEmpty) ...[
             // With a match in progress none of them can start yet: not "available".
             section(busy ? l10n.matQueued : l10n.matPending),
@@ -514,6 +519,7 @@ class _FeaturedMatch extends ConsumerWidget {
     required this.readOnly,
     this.inProgress = false,
     this.onControl,
+    this.brief = false,
   });
 
   final MatBoard board;
@@ -521,6 +527,9 @@ class _FeaturedMatch extends ConsumerWidget {
   final bool readOnly;
   final bool inProgress;
   final VoidCallback? onControl;
+
+  /// In «Combates», over the queue: without the sentence on why it is recommended.
+  final bool brief;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -608,8 +617,15 @@ class _FeaturedMatch extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.m,
               children: [
-                if (!inProgress)
+                if (!inProgress && !brief)
                   Text(l10n.matRecommendedWhy, style: text.bodyMedium),
+                if (match.test case final test?)
+                  Text(
+                    match.testNumber == null || match.tests == null
+                        ? test
+                        : l10n.matTestOf(test, match.testNumber!, match.tests!),
+                    style: text.titleSmall,
+                  ),
                 if (group != null)
                   Text(
                     match.inReview
