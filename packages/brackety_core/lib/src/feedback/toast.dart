@@ -25,18 +25,24 @@ class Toasts {
   static Toasts of(BuildContext context) =>
       Toasts._(context.dependOnInheritedWidgetOfExactType<_ToastScope>()?.host);
 
+  /// [action]: one button on the notice ("Deshacer"), pressed at most once; it closes the notice.
   void show(
     String message, {
     ToastKind kind = ToastKind.info,
     Duration? duration,
+    ToastAction? action,
   }) => _host?._show(
     message,
     kind,
-    duration ?? (kind == ToastKind.error ? long : normal),
+    duration ?? (kind == ToastKind.error || action != null ? long : normal),
+    action,
   );
 
   void hide() => _host?._hide();
 }
+
+/// The button of a notice and what it does.
+typedef ToastAction = ({String label, VoidCallback onPressed});
 
 /// Goes in `MaterialApp.builder`, above the navigator: notices stay on top of dialogs and
 /// survive a change of screen.
@@ -54,9 +60,14 @@ class _ToastHostState extends State<ToastHost> {
   Timer? _timer;
   int _serial = 0;
 
-  void _show(String message, ToastKind kind, Duration duration) {
+  void _show(
+    String message,
+    ToastKind kind,
+    Duration duration,
+    ToastAction? action,
+  ) {
     _timer?.cancel();
-    setState(() => _notice = _Notice(++_serial, message, kind));
+    setState(() => _notice = _Notice(++_serial, message, kind, action));
     _timer = Timer(duration, _hide);
     final view = View.maybeOf(context);
     if (view != null) {
@@ -131,11 +142,12 @@ class _ToastScope extends InheritedWidget {
 }
 
 class _Notice {
-  const _Notice(this.serial, this.message, this.kind);
+  const _Notice(this.serial, this.message, this.kind, this.action);
 
   final int serial;
   final String message;
   final ToastKind kind;
+  final ToastAction? action;
 }
 
 class _ToastCard extends StatelessWidget {
@@ -203,6 +215,21 @@ class _ToastCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (notice.action case final action?)
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: onBand,
+                          textStyle: theme.textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                        onPressed: () {
+                          onClose();
+                          action.onPressed();
+                        },
+                        child: Text(action.label),
+                      ),
                     Semantics(
                       button: true,
                       label: CoreLocalizations.of(context).closeNotice,

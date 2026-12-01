@@ -2935,6 +2935,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get draftTitle => 'New group';
 
   @override
+  String groupsCreatedOn(String title, String groups, String mat) {
+    return '$title: $groups · $mat';
+  }
+
+  @override
+  String groupingCounts(int free, int groups) {
+    String _temp0 = intl.Intl.pluralLogic(
+      groups,
+      locale: localeName,
+      other: '$groups groups made',
+      one: '1 group made',
+    );
+    return '$free without a group · $_temp0';
+  }
+
+  @override
+  String get allGroupedTitle => 'Everyone has a group';
+
+  @override
+  String get allGroupedBody =>
+      'If someone new of this category arrives, the club adds them and they show here.';
+
+  @override
+  String get measuresWriteShort => 'Write down';
+
+  @override
+  String get doneGroupsPending => 'Waiting to be sent';
+
+  @override
   String get draftReady => 'Complete';
 
   @override

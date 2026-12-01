@@ -156,16 +156,8 @@ void main() {
       expect(group.ghostTeams, [
         ['p9', 'p10', 'p11'],
       ]);
-      expect(find.text('Group 1'), findsWidgets);
       // A group of teams has no mat: its matches go to the free mats.
-      expect(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.text('Free mats'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+      expect(find.text('Group created: Group 1 · Free mats'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -228,6 +220,8 @@ void main() {
               )
               .first,
         );
+        await tester.ensureVisible(find.text('Team 1'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Team 1'));
         await tester.pump();
         await tester.tap(addAs('Normal'));
@@ -243,6 +237,8 @@ void main() {
                 )
                 .first,
           );
+          await tester.ensureVisible(find.text(team));
+          await tester.pumpAndSettle();
           await tester.tap(find.text(team));
           await tester.pump();
         }

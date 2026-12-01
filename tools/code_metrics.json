@@ -3,6 +3,6 @@
   "Java files over 300 lines": 6,
   "Methods of 60 lines or more": 56,
   "Features in an import cycle (app, admin)": 0,
-  "Duplicated 8-line windows": 65,
+  "Duplicated 8-line windows": 58,
   "Docs over 12000 characters": 0
 }

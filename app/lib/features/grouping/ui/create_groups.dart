@@ -45,51 +45,29 @@ Future<bool> createGroup(
         .read(groupingRepositoryProvider)
         .create(eventId, categoryId, group, matId: matId);
     refresh();
-    if (!context.mounted) return true;
-    final undo = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        actionsOverflowDirection: VerticalDirection.up,
-        actionsOverflowButtonSpacing: 8,
-        title: Text(l10n.groupsCreatedTitle(created.groupNumbers.length)),
-        // An icon, not "→": the display font has no arrow.
-        content: DefaultTextStyle.merge(
-          style: Theme.of(context).textTheme.headlineSmall,
-          child: Wrap(
-            spacing: AppSpacing.s,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(created.groupNumbers.map(l10n.draftGroup).join(', ')),
-              const Icon(Icons.arrow_forward),
-              Text(matLabel(l10n, created.matNumber)),
-            ],
-          ),
-        ),
-        actions: [
-          // Right after a mistake: the group goes back before anyone starts it.
-          if (created.groupIds.length == 1)
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.undoGroup),
-            ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.ok),
-          ),
-        ],
+    // A notice with «Deshacer», not a dialog: the helper goes on with the next group at once.
+    final groups = created.groupNumbers.map(l10n.draftGroup).join(', ');
+    toasts.show(
+      l10n.groupsCreatedOn(
+        l10n.groupsCreatedTitle(created.groupNumbers.length),
+        groups,
+        matLabel(l10n, created.matNumber),
       ),
+      kind: ToastKind.success,
+      action: created.groupIds.length != 1 || !context.mounted
+          ? null
+          : (
+              label: l10n.undo,
+              onPressed: () => undoGroup(
+                context,
+                ref,
+                eventId: eventId,
+                groupId: created.groupIds.single,
+                number: created.groupNumbers.single,
+                refresh: refresh,
+              ),
+            ),
     );
-    if (undo == true && context.mounted) {
-      await undoGroup(
-        context,
-        ref,
-        eventId: eventId,
-        groupId: created.groupIds.single,
-        number: created.groupNumbers.single,
-        refresh: refresh,
-      );
-    }
     return true;
   } on DioException catch (e) {
     // Without network it waits on the device and goes when the server answers again.

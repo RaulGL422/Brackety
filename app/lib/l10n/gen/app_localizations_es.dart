@@ -2950,6 +2950,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get draftTitle => 'Grupo nuevo';
 
   @override
+  String groupsCreatedOn(String title, String groups, String mat) {
+    return '$title: $groups · $mat';
+  }
+
+  @override
+  String groupingCounts(int free, int groups) {
+    String _temp0 = intl.Intl.pluralLogic(
+      groups,
+      locale: localeName,
+      other: '$groups grupos hechos',
+      one: '1 grupo hecho',
+    );
+    return '$free sin grupo · $_temp0';
+  }
+
+  @override
+  String get allGroupedTitle => 'Todos tienen grupo';
+
+  @override
+  String get allGroupedBody =>
+      'Si llega alguien nuevo de esta categoría, el club lo añade y saldrá aquí.';
+
+  @override
+  String get measuresWriteShort => 'Apuntar';
+
+  @override
+  String get doneGroupsPending => 'Pendiente de enviar';
+
+  @override
   String get draftReady => 'Completo';
 
   @override
