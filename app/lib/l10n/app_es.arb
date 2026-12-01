@@ -1525,6 +1525,14 @@
     }
   },
   "draftTitle": "Grupo nuevo",
+  "groupsCreatedOn": "{title}: {groups} · {mat}",
+  "@groupsCreatedOn": {"placeholders": {"title": {"type": "String"}, "groups": {"type": "String"}, "mat": {"type": "String"}}},
+  "groupingCounts": "{free} sin grupo · {groups, plural, =1{1 grupo hecho} other{{groups} grupos hechos}}",
+  "@groupingCounts": {"placeholders": {"free": {"type": "int"}, "groups": {"type": "int"}}},
+  "allGroupedTitle": "Todos tienen grupo",
+  "allGroupedBody": "Si llega alguien nuevo de esta categoría, el club lo añade y saldrá aquí.",
+  "measuresWriteShort": "Apuntar",
+  "doneGroupsPending": "Pendiente de enviar",
   "draftReady": "Completo",
   "draftMissing": "{count, plural, =1{Falta 1} other{Faltan {count}}}",
   "@draftMissing": {

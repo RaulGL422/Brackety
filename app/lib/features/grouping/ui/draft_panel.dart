@@ -77,57 +77,68 @@ class DraftPanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.s,
               children: [
+                // The size beside the title; under it when the text is large.
+                Wrap(
+                  spacing: AppSpacing.m,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  alignment: WrapAlignment.spaceBetween,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: l10n.draftTitle,
+                            style: text.titleMedium,
+                          ),
+                          TextSpan(
+                            text: '  ${_status(l10n)}',
+                            style: text.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (minSize < maxSize) _sizes(l10n, text),
+                  ],
+                ),
+                DraftSlots(
+                  group: group,
+                  labelOf: labelOf,
+                  onChanged: onChanged,
+                  ghostTeamLabel: ghostTeamLabel,
+                ),
                 Row(
                   spacing: AppSpacing.s,
                   children: [
-                    Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: l10n.draftTitle,
-                              style: text.titleMedium,
-                            ),
-                            TextSpan(
-                              text: '  ${_status(l10n)}',
-                              style: text.bodyMedium?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
+                    Flexible(
+                      child: FilterChip(
+                        label: Text(
+                          group.ofTeams ? l10n.draftGhostTeam : l10n.draftGhost,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        selected: group.ghostMode,
+                        // With 4 picked there is no room for a ghost: turning it on would make the
+                        // 4th one the ghost, and off again would drop them.
+                        onSelected: group.canToggleGhost
+                            ? (on) => onChanged((g) => g.setGhostMode(on))
+                            : null,
+                      ),
+                    ),
+                    Tooltip(
+                      message: ghostHint,
+                      triggerMode: TooltipTriggerMode.tap,
+                      showDuration: const Duration(seconds: 6),
+                      child: SizedBox.square(
+                        dimension: AppSizes.touchTarget,
+                        child: Icon(
+                          Icons.info_outline,
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
                     ),
-                    FilterChip(
-                      label: Text(
-                        group.ofTeams ? l10n.draftGhostTeam : l10n.draftGhost,
-                      ),
-                      selected: group.ghostMode,
-                      // With 4 picked there is no room for a ghost: turning it on would make the 4th one
-                      // the ghost, and off again would drop them.
-                      onSelected: group.canToggleGhost
-                          ? (on) => onChanged((g) => g.setGhostMode(on))
-                          : null,
-                    ),
-                  ],
-                ),
-                if (group.ghostMode)
-                  Row(
-                    spacing: AppSpacing.s,
-                    children: [
-                      Tooltip(
-                        message: ghostHint,
-                        triggerMode: TooltipTriggerMode.tap,
-                        showDuration: const Duration(seconds: 6),
-                        child: SizedBox.square(
-                          dimension: AppSizes.touchTarget,
-                          child: Icon(
-                            Icons.info_outline,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      Text(l10n.draftAddAs, style: text.bodyMedium),
+                    if (group.ghostMode)
                       Expanded(
                         child: SegmentedButton<bool>(
                           showSelectedIcon: false,
@@ -149,14 +160,7 @@ class DraftPanel extends StatelessWidget {
                                 ),
                         ),
                       ),
-                    ],
-                  ),
-                if (minSize < maxSize) _sizes(l10n, text),
-                DraftSlots(
-                  group: group,
-                  labelOf: labelOf,
-                  onChanged: onChanged,
-                  ghostTeamLabel: ghostTeamLabel,
+                  ],
                 ),
                 if (hint != null)
                   Text(
@@ -187,6 +191,14 @@ class DraftPanel extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
+                        child: MatPicker(
+                          eventId: eventId,
+                          matId: matId,
+                          onChanged: onMatChanged,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.s),
+                      Expanded(
                         child: FilledButton(
                           style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(56),
@@ -197,17 +209,8 @@ class DraftPanel extends StatelessWidget {
                           child: Text(l10n.createGroup(1)),
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.s),
-                      Expanded(
-                        child: MatPicker(
-                          eventId: eventId,
-                          matId: matId,
-                          onChanged: onMatChanged,
-                        ),
-                      ),
                     ],
                   ),
-                  MatPickerHint(eventId: eventId, matId: matId),
                 ],
               ],
             ),
@@ -219,35 +222,30 @@ class DraftPanel extends StatelessWidget {
 
   // A size below who is already picked stays off: they come out first, nobody is dropped unseen.
   // One of a few sizes, as the role above it: the same control, so it reads the same way.
-  Widget _sizes(AppLocalizations l10n, TextTheme text) => Row(
-    spacing: AppSpacing.s,
-    children: [
-      Text(l10n.draftSize, style: text.bodyMedium),
-      Expanded(
-        child: SegmentedButton<int>(
-          showSelectedIcon: false,
-          segments: [
-            for (var n = minSize; n <= maxSize; n++)
-              ButtonSegment(
-                value: n,
-                enabled: group.canResize(n),
-                // Size and weight only: the colour is the segment's, light on the picked one.
-                label: Text(
-                  '$n',
-                  style: TextStyle(
-                    fontSize: text.titleMedium?.fontSize,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  semanticsLabel: l10n.draftSizeOf(n),
-                ),
+  Widget _sizes(AppLocalizations l10n, TextTheme text) => Semantics(
+    label: l10n.draftSize,
+    child: SegmentedButton<int>(
+      showSelectedIcon: false,
+      segments: [
+        for (var n = minSize; n <= maxSize; n++)
+          ButtonSegment(
+            value: n,
+            enabled: group.canResize(n),
+            // Size and weight only: the colour is the segment's, light on the picked one.
+            label: Text(
+              '$n',
+              style: TextStyle(
+                fontSize: text.titleMedium?.fontSize,
+                fontWeight: FontWeight.w700,
               ),
-          ],
-          selected: {group.size},
-          onSelectionChanged: (picked) =>
-              onChanged((g) => g.withSize(picked.single)),
-        ),
-      ),
-    ],
+              semanticsLabel: l10n.draftSizeOf(n),
+            ),
+          ),
+      ],
+      selected: {group.size},
+      onSelectionChanged: (picked) =>
+          onChanged((g) => g.withSize(picked.single)),
+    ),
   );
 
   String _status(AppLocalizations l10n) {

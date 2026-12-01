@@ -948,6 +948,12 @@
   "draftSize": "Size",
   "draftSizeOf": "Group of {size}",
   "draftTitle": "New group",
+  "groupsCreatedOn": "{title}: {groups} · {mat}",
+  "groupingCounts": "{free} without a group · {groups, plural, =1{1 group made} other{{groups} groups made}}",
+  "allGroupedTitle": "Everyone has a group",
+  "allGroupedBody": "If someone new of this category arrives, the club adds them and they show here.",
+  "measuresWriteShort": "Write down",
+  "doneGroupsPending": "Waiting to be sent",
   "draftReady": "Complete",
   "draftMissing": "{count} to go",
   "@draftMissing": {

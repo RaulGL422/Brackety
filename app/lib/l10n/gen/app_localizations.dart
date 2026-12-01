@@ -4878,6 +4878,42 @@ abstract class AppLocalizations {
   /// **'Grupo nuevo'**
   String get draftTitle;
 
+  /// No description provided for @groupsCreatedOn.
+  ///
+  /// In es, this message translates to:
+  /// **'{title}: {groups} · {mat}'**
+  String groupsCreatedOn(String title, String groups, String mat);
+
+  /// No description provided for @groupingCounts.
+  ///
+  /// In es, this message translates to:
+  /// **'{free} sin grupo · {groups, plural, =1{1 grupo hecho} other{{groups} grupos hechos}}'**
+  String groupingCounts(int free, int groups);
+
+  /// No description provided for @allGroupedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos tienen grupo'**
+  String get allGroupedTitle;
+
+  /// No description provided for @allGroupedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Si llega alguien nuevo de esta categoría, el club lo añade y saldrá aquí.'**
+  String get allGroupedBody;
+
+  /// No description provided for @measuresWriteShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Apuntar'**
+  String get measuresWriteShort;
+
+  /// No description provided for @doneGroupsPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente de enviar'**
+  String get doneGroupsPending;
+
   /// No description provided for @draftReady.
   ///
   /// In es, this message translates to:
