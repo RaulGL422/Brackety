@@ -145,7 +145,8 @@ void main() {
 
       await tester.tap(tab('Matches'));
       await tester.pumpAndSettle();
-      expect(find.text('Fought'), findsOneWidget);
+      expect(find.text('To play · 2'), findsOneWidget);
+      expect(find.text('Played · 1'), findsOneWidget);
 
       await tester.tap(tab('Standings'));
       await tester.pumpAndSettle();

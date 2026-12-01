@@ -1109,6 +1109,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String get matYours => 'Tu tapiz';
 
   @override
+  String matToPlayChip(int count) {
+    return 'Por jugar · $count';
+  }
+
+  @override
+  String matPlayedChip(int count) {
+    return 'Jugados · $count';
+  }
+
+  @override
+  String get matQueueTitle => 'Después, en este orden';
+
+  @override
+  String get matPlayedTitle => 'Disputados, el último primero';
+
+  @override
+  String matAfterTest(String test) {
+    return 'Cuando acabe $test';
+  }
+
+  @override
+  String get matReady => 'Listos';
+
+  @override
+  String get matNothingToPlay => 'Nada por jugar';
+
+  @override
+  String get matNothingToPlayBody =>
+      'Todos los combates de este tapiz están disputados. Si llega otro grupo, saldrá aquí.';
+
+  @override
+  String matSeePlayed(int count) {
+    return 'Ver los $count disputados';
+  }
+
+  @override
+  String matTestOf(String test, int number, int tests) {
+    return '$test · prueba $number de $tests';
+  }
+
+  @override
+  String matTestShort(String test, int number, int tests) {
+    return '$test · $number/$tests';
+  }
+
+  @override
   String matToPlay(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -1104,6 +1104,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matYours => 'Your mat';
 
   @override
+  String matToPlayChip(int count) {
+    return 'To play · $count';
+  }
+
+  @override
+  String matPlayedChip(int count) {
+    return 'Played · $count';
+  }
+
+  @override
+  String get matQueueTitle => 'Then, in this order';
+
+  @override
+  String get matPlayedTitle => 'Played, latest first';
+
+  @override
+  String matAfterTest(String test) {
+    return 'When $test is over';
+  }
+
+  @override
+  String get matReady => 'Ready';
+
+  @override
+  String get matNothingToPlay => 'Nothing to play';
+
+  @override
+  String get matNothingToPlayBody =>
+      'Every match on this mat has been fought. If another group comes, it will show here.';
+
+  @override
+  String matSeePlayed(int count) {
+    return 'See the $count played';
+  }
+
+  @override
+  String matTestOf(String test, int number, int tests) {
+    return '$test · test $number of $tests';
+  }
+
+  @override
+  String matTestShort(String test, int number, int tests) {
+    return '$test · $number/$tests';
+  }
+
+  @override
   String matToPlay(int count) {
     return '$count to play';
   }
