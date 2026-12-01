@@ -24,6 +24,7 @@ import java.time.Instant;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiFunction;
@@ -177,10 +178,8 @@ class MatBoardService {
                         GroupMember::getGroupId, Collectors.mapping(GroupMember::getCompetitorId, Collectors.toSet())));
         var competitors = floor.competitors();
         var eventCategories = categories.findByEventIdOrderByMinAge(event.getId());
-        var categoryNames =
-                eventCategories.stream().collect(Collectors.toMap(EventCategory::getId, EventCategory::getName));
-        var testOrder =
-                eventCategories.stream().collect(Collectors.toMap(EventCategory::getId, EventCategory::getTestIds));
+        // A category's tests load on first use: an event without tests reads none of them.
+        var categoryById = eventCategories.stream().collect(Collectors.toMap(EventCategory::getId, c -> c));
         var testNames = event.tests().stream().collect(Collectors.toMap(Modality::getId, Modality::getName));
         var labels = staffNames.labels(event.getId());
 
@@ -196,7 +195,7 @@ class MatBoardService {
                         .map(g -> new BoardGroup(
                                 g.getId(),
                                 g.getNumber(),
-                                categoryNames.get(g.getCategoryId()),
+                                categoryById.get(g.getCategoryId()).getName(),
                                 groupMembers.stream()
                                         .filter(m -> m.getGroupId().equals(g.getId()))
                                         .map(m -> fighter.apply(g.getId(), m.getCompetitorId()))
@@ -205,14 +204,12 @@ class MatBoardService {
                         .toList(),
                 onMat.stream()
                         .map(m -> {
-                            var order = testOrder.getOrDefault(
-                                    floor.groups().get(m.getGroupId()).getCategoryId(), List.of());
                             var test = m.getModalityId() == null
                                     ? null
                                     : new TestPlace(
                                             testNames.get(m.getModalityId()),
-                                            order.indexOf(m.getModalityId()) + 1,
-                                            order.size());
+                                            testOrder(categoryById, floor, m).indexOf(m.getModalityId()) + 1,
+                                            testOrder(categoryById, floor, m).size());
                             return boardMatch(event, floor, matId, m, fighter, plannedAt.get(m.getId()), test);
                         })
                         .toList(),
@@ -290,6 +287,11 @@ class MatBoardService {
         if (!EventPermission.watchesMats(granted) && !ownMat) {
             throw EventException.forbidden();
         }
+    }
+
+    private static List<UUID> testOrder(Map<UUID, EventCategory> categories, MatFloor.Floor floor, Match m) {
+        var category = categories.get(floor.groups().get(m.getGroupId()).getCategoryId());
+        return category == null ? List.of() : category.getTestIds();
     }
 
     /** "Lucha pie", 3 of 3: by its category's order of tests. */
