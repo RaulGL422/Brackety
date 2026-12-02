@@ -19,6 +19,7 @@ import '../features/club/ui/club_panel_screen.dart';
 import '../features/control/mat_groups_screen.dart';
 import '../features/exports/ui/export_screen.dart';
 import '../features/group_standings/ui/group_standings_screen.dart';
+import '../features/group_standings/ui/podiums_screen.dart';
 import '../features/grouping/ui/categories_screen.dart';
 import '../features/grouping/ui/group_builder_screen.dart';
 import '../features/grouping/ui/team_category_screen.dart';
@@ -321,6 +322,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           matId: state.pathParameters['matId']!,
           matNumber: int.tryParse(state.uri.queryParameters['number'] ?? ''),
         ),
+      ),
+      GoRoute(
+        path: '/events/:eventId/podiums',
+        builder: (_, state) =>
+            PodiumsScreen(eventId: state.pathParameters['eventId']!),
       ),
       GoRoute(
         path: '/events/:eventId/groups/:groupId/standings',

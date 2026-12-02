@@ -5273,4 +5273,33 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsMissingOpen => 'Abrir';
+
+  @override
+  String get permissionPodiums => 'Ver los podios de los grupos acabados';
+
+  @override
+  String get podiumsTitle => 'Podios';
+
+  @override
+  String get podiumsEmpty =>
+      'Aún no ha acabado ningún grupo. Aparecerán aquí solos, el último arriba.';
+
+  @override
+  String podiumGroup(String category, int number) {
+    return '$category, grupo $number';
+  }
+
+  @override
+  String podiumMatAt(int mat, String time) {
+    return 'Tapiz $mat, acabó a las $time';
+  }
+
+  @override
+  String podiumAt(String time) {
+    return 'Acabó a las $time';
+  }
+
+  @override
+  String get podiumAwaitsReferee =>
+      'Falta el desempate del árbitro: no entregues aún.';
 }

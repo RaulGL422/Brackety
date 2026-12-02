@@ -35,7 +35,7 @@ Cada permiso permitido/denegado, delegación de un nivel, cambios en directo, au
 - Tests: `StaffInvitationTest`; app: Configuración y pantalla de la invitación en 3 tamaños.
 
 ## Adelanto F1-7 C: permisos por persona (2026-11-18, #130 y rama `feat/staff-panel-access`)
-- Lista aprobada por Raul: ver grupos, tapices y combates sin cambiar nada (`VIEW`, añadido en la C2), crear y deshacer grupos (`GROUPS`), formar equipos (`TEAMS`), pesos y estaturas (`MEASURES`), arbitrar su tapiz (`OWN_MAT`), comenzar y finalizar la fase (`PHASE`), panel de control (`CONTROL`: mover, reordenar, saltar descanso, inhabilitar tapices), resolver revisiones (`REVIEWS`), importar CSV de un dispositivo (`DEVICE_IMPORT`), alumnos (`PARTICIPANTS`), mover grupos entre tapices sin el resto del panel (`MOVE_GROUPS`, GR-4: para un árbitro de confianza).
+- Lista aprobada por Raul: ver grupos, tapices y combates sin cambiar nada (`VIEW`, añadido en la C2), crear y deshacer grupos (`GROUPS`), formar equipos (`TEAMS`), pesos y estaturas (`MEASURES`), arbitrar su tapiz (`OWN_MAT`), comenzar y finalizar la fase (`PHASE`), panel de control (`CONTROL`: mover, reordenar, saltar descanso, inhabilitar tapices), resolver revisiones (`REVIEWS`), importar CSV de un dispositivo (`DEVICE_IMPORT`), alumnos (`PARTICIPANTS`), mover grupos entre tapices sin el resto del panel (`MOVE_GROUPS`, GR-4: para un árbitro de confianza), ver los podios (`PODIUMS`: la mesa de medallas, Raul 2026-12-02).
 - El club lo puede todo. Reabrir una fase y gestionar el personal y sus permisos: solo el club.
 - Por defecto: ayudante = grupos, equipos y medidas; árbitro = su tapiz (lo de antes). Con los dos roles, la suma.
 - El club los marca por persona en Configuración → Personal (icono junto a cada una). Al quitar a alguien del todo, vuelve a los de su rol. Una fase nueva copia los de la anterior.
@@ -48,6 +48,12 @@ Cada permiso permitido/denegado, delegación de un nivel, cambios en directo, au
 - Alumnos para el ayudante: alta, edición, ficha, categorías e importar listas (Raul, 2026-11-24). La configuración le llega sin el personal ni sus emails. Inscribir desde otras fases, solo el club.
 - Portátil del pabellón (rama `feat/package-staff-permissions`): el paquete lleva lo elegido (`staffPermissions`, opcional); allí cada persona tiene lo mismo que en el servidor del club y un ayudante con «Arbitrar su tapiz» puede ir en un tapiz. Paquetes anteriores: los del rol.
 - Tests: `StaffPermissionsTest`, `EventPackageServiceTest`; app: Personal, barra de fase, panel del ayudante, tapices y grupos en solo lectura.
+
+## Adelanto: mesa de medallas (Raul, 2026-12-02)
+- Permiso `PODIUMS`: ve los grupos acabados y quién recibe cada medalla, nada más (ni alumnos ni clasificación de un grupo en juego).
+- API: `GET /events/{id}/podiums` (podios, ver, panel de control, revisiones; el club). Cada grupo con todos sus combates acabados, el último arriba: categoría, grupo, tapiz, hora de fin, si espera el desempate del árbitro y los puestos (1, 2 y terceros) con club o miembros del equipo.
+- App: «Podios» en Mis eventos (y en «Más» de un árbitro con el permiso); se actualiza sola. Un empate sin decidir avisa «no entregues aún».
+- Tests: `TestMatchesTest` (podios y permiso), `podiums_screen_test`.
 
 ## Adelanto: acceso por QR (Raul, 2026-11-20)
 - Para quien ayuda sin cuenta (o la usará una sola vez): el club escribe su nombre y le enseña un QR. Al escanearlo entra en una **cuenta temporal** de ese evento, sin registrarse.

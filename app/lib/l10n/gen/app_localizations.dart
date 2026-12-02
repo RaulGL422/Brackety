@@ -8327,6 +8327,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Abrir'**
   String get settingsMissingOpen;
+
+  /// No description provided for @permissionPodiums.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver los podios de los grupos acabados'**
+  String get permissionPodiums;
+
+  /// No description provided for @podiumsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Podios'**
+  String get podiumsTitle;
+
+  /// No description provided for @podiumsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no ha acabado ningún grupo. Aparecerán aquí solos, el último arriba.'**
+  String get podiumsEmpty;
+
+  /// No description provided for @podiumGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'{category}, grupo {number}'**
+  String podiumGroup(String category, int number);
+
+  /// No description provided for @podiumMatAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapiz {mat}, acabó a las {time}'**
+  String podiumMatAt(int mat, String time);
+
+  /// No description provided for @podiumAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Acabó a las {time}'**
+  String podiumAt(String time);
+
+  /// No description provided for @podiumAwaitsReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el desempate del árbitro: no entregues aún.'**
+  String get podiumAwaitsReferee;
 }
 
 class _AppLocalizationsDelegate

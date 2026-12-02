@@ -1605,5 +1605,12 @@
   "settingsSectionOrganizationsHint": "{count, plural, =0{None yet} =1{1 club} other{{count} clubs}}",
   "settingsSectionRulebookHint": "The PDF referees open",
   "settingsBackToIndex": "Settings",
-  "settingsMissingOpen": "Open"
+  "settingsMissingOpen": "Open",
+  "permissionPodiums": "See the podiums of finished groups",
+  "podiumsTitle": "Podiums",
+  "podiumsEmpty": "No group has finished yet. They will show up here on their own, the latest on top.",
+  "podiumGroup": "{category}, group {number}",
+  "podiumMatAt": "Mat {mat}, finished at {time}",
+  "podiumAt": "Finished at {time}",
+  "podiumAwaitsReferee": "The referee still has to break a tie: do not hand out yet."
 }

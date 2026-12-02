@@ -5,7 +5,7 @@ import '../../events/state/events_providers.dart';
 enum LeagueStage { live, upcoming, finished }
 
 /// What a helper or referee can open in an event; the club opens its panel instead.
-enum EventTask { groups, panel, mat }
+enum EventTask { groups, panel, podiums, mat }
 
 /// A league (or a standalone event, a league of one phase) as «Mis eventos» shows it: its phases the
 /// account has a role in, and the one that matters now.
@@ -68,6 +68,7 @@ List<EventTask> tasksOf(MyEvent event) => [
       (event.roles.contains(EventRole.grouper) || !event.isClub))
     EventTask.groups,
   if (event.opensPanel && !event.isClub) EventTask.panel,
+  if (event.can(EventPermission.podiums) && !event.isClub) EventTask.podiums,
   if (event.can(EventPermission.ownMat) &&
       event.matNumber != null &&
       event.phaseState == PhaseState.inProgress)
@@ -83,5 +84,6 @@ String staffEventRoute(MyEvent event) =>
 String taskRoute(MyEvent event, EventTask task) => switch (task) {
   EventTask.groups => '/events/${event.id}/categories',
   EventTask.panel => '/events/${event.id}/club',
+  EventTask.podiums => '/events/${event.id}/podiums',
   EventTask.mat => '/mats/${event.matId}?number=${event.matNumber}',
 };
