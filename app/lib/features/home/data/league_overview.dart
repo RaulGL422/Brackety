@@ -33,8 +33,11 @@ class LeagueOverview {
 
   String get name => featured.leagueName;
 
-  /// One phase is a standalone event as far as this account can tell: no phase talk.
-  bool get hasPhases => phases.length > 1;
+  /// A league, even with only its first phase yet; a competition is a single event.
+  bool get isLeague => !featured.isCompetition;
+
+  /// Phases worth drawing: a league with more than one the account can see.
+  bool get hasPhases => isLeague && phases.length > 1;
 }
 
 /// «Mis eventos» by section: live and upcoming soonest first, finished latest first.

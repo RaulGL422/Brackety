@@ -781,7 +781,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(staff.calls.last, 'cancel old');
 
-      // The helper no longer groups but starts and finishes the phase.
+      // The helper no longer groups but starts and finishes the event.
       final permissions = find.byTooltip('Permissions of ayudante1');
       await tester.scrollUntilVisible(permissions, -200, scrollable: list);
       await centre(permissions);
@@ -789,7 +789,7 @@ void main() {
       await tester.pumpAndSettle();
       for (final name in [
         'Create and undo groups',
-        'Start and finish the phase',
+        'Start and finish the event',
       ]) {
         final box = find.descendant(
           of: find.widgetWithText(CheckboxListTile, name),
@@ -1305,6 +1305,50 @@ void main() {
     await tester.pumpAndSettle();
     await tapSave(tester);
     expect(repository.savedAttendance.last, 5);
+  });
+
+  testWidgets('a competition shows no attendance points nor phases', (
+    tester,
+  ) async {
+    await pumpPanel(
+      tester,
+      const Size(360, 800),
+      me: MyEvent(
+        id: 'e1',
+        name: 'Open',
+        date: DateTime(2026, 11, 14),
+        roles: {EventRole.club},
+        permissions: {...EventPermission.values},
+        isCompetition: true,
+      ),
+    );
+    // Scores and the participant's record, without attendance.
+    expect(find.textContaining('Attendance'), findsNothing);
+    await tester.tap(find.text('Zoe Test'));
+    await tester.pumpAndSettle();
+    expect(find.text('40 points'), findsOneWidget);
+    Navigator.of(tester.element(find.text('40 points'))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await scrolledTo(tester, 'Mats');
+    expect(find.text('Attendance points', skipOffstage: false), findsNothing);
+    // QR accesses last the event, with no next phase to keep them.
+    final qrHint = find.textContaining(
+      'They stop working when the event ends.',
+    );
+    await tester.scrollUntilVisible(
+      qrHint,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(qrHint, findsOneWidget);
   });
 
   testWidgets('a match length refused by a started match says why', (

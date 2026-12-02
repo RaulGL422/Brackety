@@ -877,7 +877,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String homeMatNote(String date) {
-    return 'Tu tapiz se abre el $date, cuando el club empiece la fase.';
+    return 'Tu tapiz se abre el $date, cuando el club empiece.';
   }
 
   @override
@@ -1612,6 +1612,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String standingsWinsDetail(int wins, int points, int matches) {
     return 'Victorias $wins · Puntos técnicos $points ($matches)';
+  }
+
+  @override
+  String standingsMatchesDetail(int points, int matches) {
+    return 'Combates $points ($matches)';
   }
 
   @override
@@ -3393,6 +3398,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String recordTotalOnly(int total) {
+    return '$total puntos';
+  }
+
+  @override
   String get recordNoMatches => 'Aún no está en ningún grupo.';
 
   @override
@@ -3443,7 +3453,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recordDisqualified => 'Descalificado';
 
   @override
-  String get recordNoIncidents => 'Sin advertencias en esta fase.';
+  String get recordNoIncidents => 'Sin advertencias en este evento.';
 
   @override
   String get recordNoIncidentsLeague => 'Sin advertencias en la liga.';
@@ -3810,7 +3820,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permissionsHint =>
-      'El club siempre puede hacerlo todo. Reabrir una fase y gestionar el personal son solo del club.';
+      'El club siempre puede hacerlo todo. Reabrir el evento y gestionar el personal son solo del club.';
 
   @override
   String get permissionsSaved => 'Permisos guardados';
@@ -3828,7 +3838,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get permissionOwnMat => 'Arbitrar su tapiz';
 
   @override
-  String get permissionPhase => 'Comenzar y finalizar la fase';
+  String get permissionPhase => 'Comenzar y finalizar el evento';
 
   @override
   String get permissionControl =>
@@ -3868,7 +3878,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get qrAccessHint =>
-      'Para quien ayuda sin cuenta en Brackety: escribe su nombre y que escanee el QR con su móvil. Entra sin registrarse, solo en este evento y mientras dure la fase.';
+      'Para quien ayuda sin cuenta en Brackety: escribe su nombre y que escanee el QR con su móvil. Entra sin registrarse, solo en este evento y mientras dure.';
 
   @override
   String get qrAccessName => 'Nombre y apellidos';
@@ -3878,7 +3888,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get qrAccessPhaseFinished =>
-      'La fase ha terminado: ya no hay accesos por QR.';
+      'El evento ha terminado: ya no hay accesos por QR.';
 
   @override
   String get qrAccessTooMany =>
@@ -3907,6 +3917,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get qrAccessSectionHint =>
       'Ayudantes y árbitros sin cuenta. Cada QR sirve una vez; si se le cierra la sesión, vuelve a entrar con su usuario y contraseña. Al terminar la fase dejan de funcionar; la fase que crees antes de terminarla se los queda.';
+
+  @override
+  String get qrAccessSectionHintCompetition =>
+      'Ayudantes y árbitros sin cuenta. Cada QR sirve una vez; si se le cierra la sesión, vuelve a entrar con su usuario y contraseña. Al terminar el evento dejan de funcionar.';
 
   @override
   String get qrAccessSignInLabel => 'Usuario';

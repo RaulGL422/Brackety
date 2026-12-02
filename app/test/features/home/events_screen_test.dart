@@ -257,6 +257,26 @@ void main() {
     expect(find.text('League p4'), findsOneWidget);
   });
 
+  testWidgets('a league with only its first phase is still a league (TN-1)', (
+    tester,
+  ) async {
+    await pump(tester, [_phase(1, PhaseState.inProgress)]);
+
+    expect(find.text('Open phase 1'), findsOneWidget);
+    await tapText(tester, 'See the league and its phases');
+    expect(find.text('League p1'), findsOneWidget);
+  });
+
+  testWidgets('a competition never talks of phases (TN-1)', (tester) async {
+    await pump(tester, [
+      _single('t1', 'Open', DateTime(2026, 12, 20), PhaseState.inProgress),
+    ], today: DateTime(2026, 12, 20, 9));
+
+    expect(find.text('Open the event'), findsOneWidget);
+    expect(find.text('See the league and its phases'), findsNothing);
+    expect(find.textContaining('phase'), findsNothing);
+  });
+
   testWidgets('a finished list shows three and the rest on demand', (
     tester,
   ) async {
@@ -328,9 +348,7 @@ void main() {
     await pump(tester, [referee(PhaseState.notStarted)], organizer: false);
 
     expect(
-      find.text(
-        'Your mat opens on December 20, when the club starts the phase.',
-      ),
+      find.text('Your mat opens on December 20, once the club starts.'),
       findsOneWidget,
     );
     expect(find.byType(FilledButton), findsNothing);

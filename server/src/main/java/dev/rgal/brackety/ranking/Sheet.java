@@ -1,5 +1,6 @@
 package dev.rgal.brackety.ranking;
 
+import dev.rgal.brackety.event.Event;
 import java.util.List;
 import java.util.Locale;
 
@@ -15,6 +16,11 @@ interface Sheet<R> {
 
     /** The name of its file in the full export, without the extension. */
     String fileName();
+
+    /** Its name in [event]: a competition's never says «fase» (TN-1). */
+    default String fileName(Event event) {
+        return fileName();
+    }
 
     String es();
 
@@ -32,5 +38,9 @@ interface Sheet<R> {
 
     default String title(Locale locale) {
         return locale.getLanguage().equals("en") ? en() : es();
+    }
+
+    default String title(Locale locale, Event event) {
+        return title(locale);
     }
 }

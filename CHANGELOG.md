@@ -6,6 +6,9 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+### Cambiado
+- Competiciones sin nada de liga (TN-1): sin «fase» en Mis eventos, Personal, QR ni descargas; sin puntos por asistir ni clasificación de liga. Una liga con solo su primera fase ya se ve como liga, con «Ver la liga».
+
 ## 0.9.0 (2026-12-02)
 
 ### Nuevo

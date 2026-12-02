@@ -7,6 +7,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_category.dart';
 import '../../events/data/standing_row.dart';
 import '../../events/state/club_providers.dart';
+import '../../events/state/events_providers.dart';
 import '../../events/ui/participant_record_sheet.dart';
 import '../../league/state/league_providers.dart';
 
@@ -115,14 +116,14 @@ class _StandingsTabState extends ConsumerState<StandingsTab> {
   }
 }
 
-class _StandingTile extends StatelessWidget {
+class _StandingTile extends ConsumerWidget {
   const _StandingTile({required this.eventId, required this.row});
 
   final String eventId;
   final StandingRow row;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     // The place is within the category, so the category is said once, with it.
     final placeAge = l10n.placeInCategory(
@@ -132,13 +133,15 @@ class _StandingTile extends StatelessWidget {
     );
     // Grappling ranks by wins and classification points (FELODA), not by the points scored.
     final classification = row.classificationPoints;
-    final detail = classification == null
-        ? l10n.standingsDetail(
+    final detail = classification != null
+        ? l10n.standingsWinsDetail(row.wins ?? 0, row.matchPoints, row.matches)
+        : ref.watch(isCompetitionProvider(eventId))
+        ? l10n.standingsMatchesDetail(row.matchPoints, row.matches)
+        : l10n.standingsDetail(
             row.attendancePoints,
             row.matchPoints,
             row.matches,
-          )
-        : l10n.standingsWinsDetail(row.wins ?? 0, row.matchPoints, row.matches);
+          );
     return ListTile(
       onTap: () => showParticipantRecord(
         context,
