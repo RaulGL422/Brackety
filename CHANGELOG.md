@@ -6,6 +6,8 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+## 0.9.0 (2026-12-02)
+
 ### Nuevo
 - Crear grupos (TN-7): por estatura de entrada; los grupos ya hechos plegados arriba con «Deshacer» y en la lista solo quien no tiene grupo; el grupo nuevo abajo (tamaño, huecos, comodín, tapiz y «Crear grupo»); al crearlo, un aviso con «Deshacer» en vez del diálogo.
 - Árbitro, pestaña Combates (TN-4): arriba el combate recomendado (o el que está en curso) con su prueba; debajo la cola en el orden en que se jugará, cada combate con su prueba y una línea al cambiar de prueba; «Jugados» con el resultado, el último primero; «Nada por jugar» al acabar el tapiz.
