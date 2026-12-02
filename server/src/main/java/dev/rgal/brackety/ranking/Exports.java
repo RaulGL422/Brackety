@@ -1,7 +1,9 @@
 package dev.rgal.brackety.ranking;
 
+import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventException;
+import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.EventService;
@@ -81,17 +83,28 @@ class Exports {
         this.version = version;
     }
 
+    /** The sheets of [event]'s full export, in order: a competition has no league (TN-1). */
+    static List<String> fullExport(Event event) {
+        return event.getKind() == EventKind.COMPETITION
+                ? FULL_EXPORT.stream().filter(key -> !key.equals("league")).toList()
+                : FULL_EXPORT;
+    }
+
+    List<String> fullExport(UUID eventId) {
+        return fullExport(events.get(eventId));
+    }
+
     /** In the order of the full export. */
     @Transactional(readOnly = true)
     List<ExportSheet> sheets(UUID eventId, UUID accountId, Locale locale) {
         access.require(eventId, accountId, EventPermission.PARTICIPANTS);
         var personal = access.has(eventId, accountId, EventPermission.PERSONAL_DATA);
         var data = source.load(eventId);
-        return FULL_EXPORT.stream()
+        return fullExport(data.event()).stream()
                 .map(sheets::get)
                 .map(sheet -> new ExportSheet(
                         sheet.key(),
-                        sheet.title(locale),
+                        sheet.title(locale, data.event()),
                         sheet.fields(data).stream()
                                 .filter(f -> personal || f.sensitivity() == ExportField.Sensitivity.NORMAL)
                                 .map(f -> new ExportSheet.Field(
@@ -108,9 +121,10 @@ class Exports {
     Download export(UUID eventId, UUID accountId, ExportRequest request) {
         var tables = custom(eventId, accountId, request, true);
         var sheet = sheets.get(request.sheet());
-        var file = sheet.fileName();
+        var event = events.get(eventId);
+        var file = sheet.fileName(event);
         if ("pdf".equals(request.format())) {
-            var title = request.title() == null ? sheet.title(request.headersLocale()) : request.title();
+            var title = request.title() == null ? sheet.title(request.headersLocale(), event) : request.title();
             var pdf = TablePdf.of(tables, title, heading(eventId), footer(), request.landscape());
             return new Download(names.of(eventId, file + ".pdf"), pdf, TablePdf.CONTENT_TYPE);
         }
@@ -159,8 +173,11 @@ class Exports {
             throw EventException.invalid("EXPORT_UNKNOWN_SHEET", "There is no sheet " + request.sheet() + ".");
         }
         var data = source.load(eventId);
+        if (!fullExport(data.event()).contains(request.sheet())) {
+            throw EventException.invalid("EXPORT_UNKNOWN_SHEET", "This event has no sheet " + request.sheet() + ".");
+        }
         var spec = new ExportTable.Spec(
-                sheet.fileName(),
+                sheet.fileName(data.event()),
                 request.columns(),
                 request.titlesOrEmpty(),
                 request.filtersOrEmpty(),
@@ -191,7 +208,7 @@ class Exports {
                 accountId,
                 name,
                 clock.instant(),
-                sheet.title(ExportTable.SPANISH),
+                sheet.title(ExportTable.SPANISH, data.event()),
                 String.join(", ", personal)));
     }
 
@@ -218,7 +235,10 @@ class Exports {
     private <R> ExportTable.Table builtIn(Sheet<R> sheet, SheetData data) {
         var rows = sheet.rows(data);
         return tables.of(
-                        sheet, data, rows, ExportTable.Spec.builtIn(sheet.fileName(), sheet.builtInColumns(data, rows)))
+                        sheet,
+                        data,
+                        rows,
+                        ExportTable.Spec.builtIn(sheet.fileName(data.event()), sheet.builtInColumns(data, rows)))
                 .getFirst();
     }
 

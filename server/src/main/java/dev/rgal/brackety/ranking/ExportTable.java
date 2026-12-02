@@ -121,7 +121,12 @@ final class ExportTable {
         var kinds = chosen.stream().map(ExportField::kind).toList();
         if (spec.splitBy() == null) {
             return List.of(new Table(
-                    spec.file() + ".csv", sheet.title(spec.locale()), headers, kinds, values(chosen, rows), zone));
+                    spec.file() + ".csv",
+                    sheet.title(spec.locale(), data.event()),
+                    headers,
+                    kinds,
+                    values(chosen, rows),
+                    zone));
         }
         var split = field(byKey, spec.splitBy());
         var parts = new LinkedHashMap<String, List<R>>();

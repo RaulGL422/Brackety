@@ -78,11 +78,8 @@ class StandingsController {
 
     @GetMapping("/export/standings.csv")
     ResponseEntity<byte[]> standingsCsv(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
-        return file(
-                eventId,
-                "clasificacion-fase.csv",
-                CSV,
-                exports.builtIn(eventId, CurrentAccount.id(jwt), "standings").csv());
+        var table = exports.builtIn(eventId, CurrentAccount.id(jwt), "standings");
+        return file(eventId, table.fileName(), CSV, table.csv());
     }
 
     @GetMapping("/export/league-standings.csv")

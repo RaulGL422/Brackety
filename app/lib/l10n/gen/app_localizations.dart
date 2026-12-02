@@ -1481,7 +1481,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeMatNote.
   ///
   /// In es, this message translates to:
-  /// **'Tu tapiz se abre el {date}, cuando el club empiece la fase.'**
+  /// **'Tu tapiz se abre el {date}, cuando el club empiece.'**
   String homeMatNote(String date);
 
   /// No description provided for @homeSeeAllFinished.
@@ -2641,6 +2641,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Victorias {wins} · Puntos técnicos {points} ({matches})'**
   String standingsWinsDetail(int wins, int points, int matches);
+
+  /// No description provided for @standingsMatchesDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Combates {points} ({matches})'**
+  String standingsMatchesDetail(int points, int matches);
 
   /// No description provided for @standingsTotal.
   ///
@@ -5466,6 +5472,12 @@ abstract class AppLocalizations {
   /// **'Asistencia {attendance} + combates {matches} = {total} puntos'**
   String recordTotals(int attendance, int matches, int total);
 
+  /// No description provided for @recordTotalOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'{total} puntos'**
+  String recordTotalOnly(int total);
+
   /// No description provided for @recordNoMatches.
   ///
   /// In es, this message translates to:
@@ -5529,7 +5541,7 @@ abstract class AppLocalizations {
   /// No description provided for @recordNoIncidents.
   ///
   /// In es, this message translates to:
-  /// **'Sin advertencias en esta fase.'**
+  /// **'Sin advertencias en este evento.'**
   String get recordNoIncidents;
 
   /// No description provided for @recordNoIncidentsLeague.
@@ -6075,7 +6087,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionsHint.
   ///
   /// In es, this message translates to:
-  /// **'El club siempre puede hacerlo todo. Reabrir una fase y gestionar el personal son solo del club.'**
+  /// **'El club siempre puede hacerlo todo. Reabrir el evento y gestionar el personal son solo del club.'**
   String get permissionsHint;
 
   /// No description provided for @permissionsSaved.
@@ -6111,7 +6123,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionPhase.
   ///
   /// In es, this message translates to:
-  /// **'Comenzar y finalizar la fase'**
+  /// **'Comenzar y finalizar el evento'**
   String get permissionPhase;
 
   /// No description provided for @permissionControl.
@@ -6177,7 +6189,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrAccessHint.
   ///
   /// In es, this message translates to:
-  /// **'Para quien ayuda sin cuenta en Brackety: escribe su nombre y que escanee el QR con su móvil. Entra sin registrarse, solo en este evento y mientras dure la fase.'**
+  /// **'Para quien ayuda sin cuenta en Brackety: escribe su nombre y que escanee el QR con su móvil. Entra sin registrarse, solo en este evento y mientras dure.'**
   String get qrAccessHint;
 
   /// No description provided for @qrAccessName.
@@ -6195,7 +6207,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrAccessPhaseFinished.
   ///
   /// In es, this message translates to:
-  /// **'La fase ha terminado: ya no hay accesos por QR.'**
+  /// **'El evento ha terminado: ya no hay accesos por QR.'**
   String get qrAccessPhaseFinished;
 
   /// No description provided for @qrAccessTooMany.
@@ -6239,6 +6251,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ayudantes y árbitros sin cuenta. Cada QR sirve una vez; si se le cierra la sesión, vuelve a entrar con su usuario y contraseña. Al terminar la fase dejan de funcionar; la fase que crees antes de terminarla se los queda.'**
   String get qrAccessSectionHint;
+
+  /// No description provided for @qrAccessSectionHintCompetition.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayudantes y árbitros sin cuenta. Cada QR sirve una vez; si se le cierra la sesión, vuelve a entrar con su usuario y contraseña. Al terminar el evento dejan de funcionar.'**
+  String get qrAccessSectionHintCompetition;
 
   /// No description provided for @qrAccessSignInLabel.
   ///
