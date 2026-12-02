@@ -41,6 +41,9 @@ class ExportDraftController extends Notifier<ExportDraft?> {
 
   ExportDraft get _draft => state!;
 
+  /// One of the app's downloads, as it comes from the server.
+  void start(ExportDraft draft) => state = draft;
+
   /// Another sheet starts over: its columns and filters are its own.
   void pickSheet(ExportSheet sheet) {
     final keep = state;

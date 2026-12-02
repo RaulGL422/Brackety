@@ -19,28 +19,9 @@ final clubRepositoryProvider = Provider<ClubRepository>(
   (ref) => ClubRepository(ref.watch(apiProvider)),
 );
 
-/// What the club can download: CSVs for Excel and the whole event as a .zip (every CSV, a LEEME.txt and the
-/// package that loads the sports hall server or brings its results back).
+/// What the club downloads as is: the whole event as a .zip (every CSV, a LEEME.txt and the package that loads
+/// the sports hall server or brings its results back). Tables go through the custom export (`openExport`).
 enum EventExport {
-  standings('export/standings.csv', 'clasificacion.csv', 'text/csv'),
-  participants('export/participants.csv', 'inscritos.csv', 'text/csv'),
-  matches('export/matches.csv', 'combates.csv', 'text/csv'),
-  timeline('export/timeline.csv', 'linea-de-tiempo.csv', 'text/csv'),
-  leagueStandings(
-    'export/league-standings.csv',
-    'clasificacion-liga.csv',
-    'text/csv',
-  ),
-  categoryStandings(
-    'export/league-standings-by-category.zip',
-    'clasificacion-por-categoria.zip',
-    'application/zip',
-  ),
-  standingsPdf(
-    'export/league-standings.pdf',
-    'clasificacion-por-categoria.pdf',
-    'application/pdf',
-  ),
   full('export/full', 'evento.zip', 'application/zip');
 
   const EventExport(this.path, this.fallbackName, this.mimeType);

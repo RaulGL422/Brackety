@@ -2068,20 +2068,14 @@
   "exportAutomatic": "Automática",
   "exportPortrait": "Vertical",
   "exportLandscape": "Horizontal",
-  "exportRowsShown": "{shown} de {total} filas",
-  "@exportRowsShown": {
-    "placeholders": {
-      "shown": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "exportPreviewEmpty": "Ninguna fila cumple los filtros.",
   "exportPreviewError": "No se ha podido preparar la vista previa. Revisa los filtros.",
   "exportDownload": "Descargar",
+  "exportReset": "Restablecer",
+  "exportRowsTotal": "{count, plural, =1{1 fila} other{{count} filas}}",
+  "exportMoreRows": "{count, plural, =1{y 1 fila más} other{y {count} filas más}}",
+  "@exportMoreRows": {"placeholders": {"count": {"type": "int"}}},
+  "@exportRowsTotal": {"placeholders": {"count": {"type": "int"}}},
   "exportPersonalTitle": "Lleva datos personales",
   "exportPersonalBody": "Incluye {columns}. Guárdala solo donde haga falta y bórrala cuando ya no la necesites.",
   "@exportPersonalBody": {

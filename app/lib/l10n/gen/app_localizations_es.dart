@@ -4180,11 +4180,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exportLandscape => 'Horizontal';
 
   @override
-  String exportRowsShown(int shown, int total) {
-    return '$shown de $total filas';
-  }
-
-  @override
   String get exportPreviewEmpty => 'Ninguna fila cumple los filtros.';
 
   @override
@@ -4193,6 +4188,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get exportDownload => 'Descargar';
+
+  @override
+  String get exportReset => 'Restablecer';
+
+  @override
+  String exportRowsTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filas',
+      one: '1 fila',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportMoreRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'y $count filas más',
+      one: 'y 1 fila más',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get exportPersonalTitle => 'Lleva datos personales';

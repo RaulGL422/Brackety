@@ -14,6 +14,8 @@ import '../../events/data/my_event.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import '../../events/ui/export_download.dart';
+import '../../exports/data/export_models.dart';
+import '../../exports/ui/export_screen.dart';
 import '../../league/ui/phase_switcher.dart';
 import '../../offline/ui/import_ops_button.dart';
 import '../../phase/ui/phase_bar.dart';
@@ -238,25 +240,26 @@ class ClubExportMenu extends ConsumerWidget {
       tooltip: l10n.exportMenu,
       icon: const Icon(Icons.download_outlined),
       onSelected: (value) => switch (value) {
+        ExportPreset() => openExport(context, eventId, value),
         EventExport() => downloadExport(context, ref, eventId, value),
         customExportAction => context.push('/events/$eventId/club/export'),
         _ => _importResults(context, ref, eventId),
       },
       itemBuilder: (_) => [
         PopupMenuItem(
-          value: EventExport.standings,
+          value: ExportPreset.standings,
           child: Text(l10n.exportStandings),
         ),
         PopupMenuItem(
-          value: EventExport.participants,
+          value: ExportPreset.participants,
           child: Text(l10n.exportParticipants),
         ),
         PopupMenuItem(
-          value: EventExport.matches,
+          value: ExportPreset.matches,
           child: Text(l10n.exportMatches),
         ),
         PopupMenuItem(
-          value: EventExport.timeline,
+          value: ExportPreset.timeline,
           child: Text(l10n.exportTimeline),
         ),
         PopupMenuItem(

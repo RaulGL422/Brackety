@@ -17,6 +17,7 @@ import '../features/auth/ui/settings_screen.dart';
 import '../features/auth/ui/verify_email_screen.dart';
 import '../features/club/ui/club_panel_screen.dart';
 import '../features/control/mat_groups_screen.dart';
+import '../features/exports/data/export_models.dart';
 import '../features/exports/ui/export_screen.dart';
 import '../features/group_standings/ui/group_standings_screen.dart';
 import '../features/grouping/ui/categories_screen.dart';
@@ -273,8 +274,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/events/:eventId/club/export',
-        builder: (_, state) =>
-            ExportScreen(eventId: state.pathParameters['eventId']!),
+        builder: (_, state) => ExportScreen(
+          eventId: state.pathParameters['eventId']!,
+          preset: ExportPreset.values
+              .where((p) => p.key == state.uri.queryParameters['preset'])
+              .firstOrNull,
+        ),
       ),
       GoRoute(
         path: '/events/:eventId/club/import',

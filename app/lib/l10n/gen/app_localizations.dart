@@ -6702,12 +6702,6 @@ abstract class AppLocalizations {
   /// **'Horizontal'**
   String get exportLandscape;
 
-  /// No description provided for @exportRowsShown.
-  ///
-  /// In es, this message translates to:
-  /// **'{shown} de {total} filas'**
-  String exportRowsShown(int shown, int total);
-
   /// No description provided for @exportPreviewEmpty.
   ///
   /// In es, this message translates to:
@@ -6725,6 +6719,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Descargar'**
   String get exportDownload;
+
+  /// No description provided for @exportReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer'**
+  String get exportReset;
+
+  /// No description provided for @exportRowsTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 fila} other{{count} filas}}'**
+  String exportRowsTotal(int count);
+
+  /// No description provided for @exportMoreRows.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{y 1 fila más} other{y {count} filas más}}'**
+  String exportMoreRows(int count);
 
   /// No description provided for @exportPersonalTitle.
   ///

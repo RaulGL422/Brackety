@@ -4134,11 +4134,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportLandscape => 'Landscape';
 
   @override
-  String exportRowsShown(int shown, int total) {
-    return '$shown of $total rows';
-  }
-
-  @override
   String get exportPreviewEmpty => 'No row passes the filters.';
 
   @override
@@ -4147,6 +4142,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportDownload => 'Download';
+
+  @override
+  String get exportReset => 'Reset';
+
+  @override
+  String exportRowsTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows',
+      one: '1 row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportMoreRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more rows',
+      one: 'and 1 more row',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get exportPersonalTitle => 'It has personal data';
