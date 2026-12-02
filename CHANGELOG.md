@@ -6,6 +6,9 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+### Nuevo
+- Panel del club rediseñado (TN-2, opción B): pestañas con icono Directo, Inscripciones, Resultados y Ajustes. Directo abre primero con el avance del día (jugados, fin previsto, tapices en uso), «Pendiente de ti» (combates en revisión, tapices sin árbitro, alumnos sin grupo), la previsión del día por tapiz y una tarjeta por tapiz con el combate y el marcador, la prueba, el grupo, el siguiente, la hora de fin, el árbitro y el avance. Las descargas pasan a Resultados. Ajustes es un índice de secciones, cada una en su página, con «Te falta para el día» arriba.
+
 ### Cambiado
 - Competiciones sin nada de liga (TN-1): sin «fase» en Mis eventos, Personal, QR ni descargas; sin puntos por asistir ni clasificación de liga. Una liga con solo su primera fase ya se ve como liga, con «Ver la liga».
 

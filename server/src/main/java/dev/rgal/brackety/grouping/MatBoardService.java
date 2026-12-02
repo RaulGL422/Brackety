@@ -102,18 +102,7 @@ class MatBoardService {
                             .toList();
                     var poolGroups = (int)
                             pool.stream().map(Match::getGroupId).distinct().count();
-                    // With team matches of the pool, its queue ends when its last expected match does; never before
-                    // what
-                    // its own matches need.
-                    var remaining = pool.isEmpty()
-                            ? s.remaining()
-                            : max(
-                                    s.remaining(),
-                                    Duration.between(now, planned.getLast().startsAt())
-                                            .plus(MatFloor.slot(
-                                                    event,
-                                                    poolMatches.containsKey(
-                                                            planned.getLast().matchId()))));
+                    var remaining = remaining(event, s.remaining(), planned, pool.isEmpty(), poolMatches, now);
                     var live = progress.of(s.mat().getId(), planned);
                     return new MatOverview(
                             s.mat().getId(),
@@ -136,8 +125,21 @@ class MatBoardService {
                 .toList();
     }
 
-    private static Duration max(Duration a, Duration b) {
-        return a.compareTo(b) >= 0 ? a : b;
+    /** With team matches of the pool, a mat's queue ends with its last expected one; never before its own end. */
+    private static Duration remaining(
+            Event event,
+            Duration own,
+            List<MatPlanner.Planned> planned,
+            boolean noPool,
+            Map<UUID, Match> poolMatches,
+            Instant now) {
+        if (noPool) {
+            return own;
+        }
+        var last = planned.getLast();
+        var end = Duration.between(now, last.startsAt())
+                .plus(MatFloor.slot(event, poolMatches.containsKey(last.matchId())));
+        return own.compareTo(end) >= 0 ? own : end;
     }
 
     /** For the mat's referee and the club. */
@@ -211,12 +213,11 @@ class MatBoardService {
                         .toList(),
                 onMat.stream()
                         .map(m -> {
-                            var test = m.getModalityId() == null
-                                    ? null
-                                    : new TestPlace(
-                                            testNames.get(m.getModalityId()),
-                                            testOrder(categoryById, floor, m).indexOf(m.getModalityId()) + 1,
-                                            testOrder(categoryById, floor, m).size());
+                            var test = MatProgress.testPlace(
+                                    categoryById.get(
+                                            floor.groups().get(m.getGroupId()).getCategoryId()),
+                                    testNames,
+                                    m);
                             return boardMatch(event, floor, matId, m, fighter, plannedAt.get(m.getId()), test);
                         })
                         .toList(),
@@ -236,7 +237,7 @@ class MatBoardService {
             Match m,
             BiFunction<UUID, UUID, Fighter> fighter,
             Instant plannedAt,
-            TestPlace test) {
+            MatProgress.TestPlace test) {
         var pending = m.getStatus() == Match.Status.PENDING;
         var wait = pending ? floor.waitOf(m, matId) : null;
         return new BoardMatch(
@@ -295,12 +296,4 @@ class MatBoardService {
             throw EventException.forbidden();
         }
     }
-
-    private static List<UUID> testOrder(Map<UUID, EventCategory> categories, MatFloor.Floor floor, Match m) {
-        var category = categories.get(floor.groups().get(m.getGroupId()).getCategoryId());
-        return category == null ? List.of() : category.getTestIds();
-    }
-
-    /** "Lucha pie", 3 of 3: by its category's order of tests. */
-    private record TestPlace(String name, int number, int of) {}
 }

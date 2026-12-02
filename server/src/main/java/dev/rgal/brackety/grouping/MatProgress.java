@@ -22,6 +22,9 @@ class MatProgress {
 
     record Of(MatMatch current, MatMatch next, int played, int total, List<Stretch> timeline) {}
 
+    /** "Lucha pie", 3 of 3: by its category's order of tests. */
+    record TestPlace(String name, int number, int of) {}
+
     private final Event event;
     private final MatFloor.Floor floor;
     private final Map<UUID, EventCategory> categories;
@@ -61,12 +64,19 @@ class MatProgress {
         return new Of(current, next, played, onMat.size(), timeline(onMat, plannedAt));
     }
 
+    /** Null for a match without a test. A category's tests load on first use: an event without tests reads none. */
+    static TestPlace testPlace(EventCategory category, Map<UUID, String> testNames, Match m) {
+        if (m.getModalityId() == null) {
+            return null;
+        }
+        var order = category == null ? List.<UUID>of() : category.getTestIds();
+        return new TestPlace(testNames.get(m.getModalityId()), order.indexOf(m.getModalityId()) + 1, order.size());
+    }
+
     private MatMatch match(Match m) {
         var group = floor.groups().get(m.getGroupId());
         var category = categories.get(group.getCategoryId());
-        var test = m.getModalityId() == null ? null : testNames.get(m.getModalityId());
-        // A category's tests load on first use: an event without tests reads none of them.
-        var order = test == null || category == null ? List.<UUID>of() : category.getTestIds();
+        var test = testPlace(category, testNames, m);
         return new MatMatch(
                 floor.competitors().get(m.getRedId()).name(),
                 floor.competitors().get(m.getBlueId()).name(),
@@ -74,9 +84,9 @@ class MatProgress {
                 m.getBlueScore(),
                 group.getNumber(),
                 category == null ? null : category.getName(),
-                test,
-                test == null ? null : order.indexOf(m.getModalityId()) + 1,
-                test == null ? null : order.size());
+                test == null ? null : test.name(),
+                test == null ? null : test.number(),
+                test == null ? null : test.of());
     }
 
     /** A group's stretch runs from its first start to its last end; a match not yet played uses the plan. */
