@@ -30,7 +30,8 @@ class QueryBudgetTest extends ScoreboardApiTest {
             Map.entry("board", 15),
             Map.entry("match", 17),
             Map.entry("mat-groups", 11),
-            Map.entry("mats", 14),
+            // +1 (TN-2): the categories, to name the group each mat plays now and next.
+            Map.entry("mats", 15),
             Map.entry("standings", 14),
             Map.entry("categories", 13),
             Map.entry("participants", 7),

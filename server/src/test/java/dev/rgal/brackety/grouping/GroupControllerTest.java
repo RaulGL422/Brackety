@@ -245,6 +245,43 @@ class GroupControllerTest extends EventApiTest {
     }
 
     @Test
+    void matOverviewShowsTheMatchNowTheNextOneAndTheDay() throws Exception {
+        createGroups(group(0, 1, 2, 3)).andExpect(status().isCreated());
+        call(get(event() + "/mats"), "club1")
+                .andExpect(jsonPath("$[0].current").isEmpty())
+                .andExpect(jsonPath("$[0].next.group").value(1))
+                .andExpect(jsonPath("$[0].played").value(0))
+                .andExpect(jsonPath("$[0].total").value(6))
+                .andExpect(jsonPath("$[0].timeline", hasSize(1)))
+                .andExpect(jsonPath("$[0].timeline[0].state").value("TODO"))
+                .andExpect(jsonPath("$[1].timeline", hasSize(0)));
+
+        refereeAction(matchId(0, 1), "START", 0, "arbitro1").andExpect(status().isOk());
+        clock.advance(java.time.Duration.ofSeconds(60));
+        refereeAction(matchId(0, 1), "FINISH", 1, "arbitro1").andExpect(status().isOk());
+        var next = call(get(event() + "/mats"), "club1")
+                .andExpect(jsonPath("$[0].played").value(1))
+                .andExpect(jsonPath("$[0].timeline[0].state").value("LIVE"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        String red = JsonPath.read(next, "$[0].next.red");
+        String nextId = JsonPath.<List<String>>read(
+                        call(get("/api/v1/mats/" + matId(1) + "/board"), "arbitro1")
+                                .andReturn()
+                                .getResponse()
+                                .getContentAsString(),
+                        "$.matches[?(@.status == 'PENDING' && @.red.name == '" + red + "')].id")
+                .getFirst();
+        clock.advance(java.time.Duration.ofSeconds(30));
+        refereeAction(nextId, "START", 0, "arbitro1").andExpect(status().isOk());
+        call(get(event() + "/mats"), "club1")
+                .andExpect(jsonPath("$[0].current.red").value(red))
+                .andExpect(jsonPath("$[0].current.redScore").value(0))
+                .andExpect(jsonPath("$[0].current.category").value("7-8"));
+    }
+
+    @Test
     void groupsLockTheDateTheirMatsAndTheirParticipants() throws Exception {
         createGroups(group(0, 1, 2, 3)).andExpect(status().isCreated());
         createGroups(group(4, 5, 6, 7)).andExpect(status().isCreated());

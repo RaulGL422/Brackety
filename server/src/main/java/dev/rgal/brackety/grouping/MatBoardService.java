@@ -92,6 +92,7 @@ class MatBoardService {
         var poolMatches = floor.matches().stream()
                 .filter(m -> m.getMatId() == null)
                 .collect(Collectors.toMap(Match::getId, Function.identity()));
+        var progress = new MatProgress(event, floor, categories.findByEventIdOrderByMinAge(eventId), now);
         return states.stream()
                 .map(s -> {
                     var planned = plan.getOrDefault(s.mat().getId(), List.of());
@@ -113,6 +114,7 @@ class MatBoardService {
                                                     event,
                                                     poolMatches.containsKey(
                                                             planned.getLast().matchId()))));
+                    var live = progress.of(s.mat().getId(), planned);
                     return new MatOverview(
                             s.mat().getId(),
                             s.mat().getNumber(),
@@ -124,7 +126,12 @@ class MatBoardService {
                             s.matchInProgress(),
                             s.matchesInReview(),
                             remaining.toSeconds(),
-                            now.plus(remaining));
+                            now.plus(remaining),
+                            live.current(),
+                            live.next(),
+                            live.played(),
+                            live.total(),
+                            live.timeline());
                 })
                 .toList();
     }
