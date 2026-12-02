@@ -64,7 +64,7 @@ Fecha tope real: el ensayo con el staff hacia el **13-12**. Lo que no esté ento
 **P1 · Se usa con prisa el día; entra si da tiempo antes del 13-12**
 9. ~~TN-7 · Crear grupos: se hace el mismo día con la asistencia.~~ Hecho (opción A).
 10. ~~TN-4 · Lista de combates del árbitro, con la prueba de cada combate.~~ Hecho (opción B).
-11. TN-1 · Torneo no es fase: tipo en BD y fuera «Fase» en los torneos; el repaso de todas las pantallas, después. Hecho el tipo (`event.kind`), la barra de estado, la etiqueta en Mis eventos y sin fase siguiente; falta el repaso.
+11. TN-1 · Torneo no es fase: tipo en BD y fuera «Fase» en los torneos; el repaso de todas las pantallas, después. Hecho el tipo (`event.kind`), la barra de estado, la etiqueta en Mis eventos y sin fase siguiente; repaso de pantallas y descargas en `feat/torneo-pantallas`. Queda la clasificación por categoría de la exportación completa (va con exportaciones).
 12. Quitar un árbitro sin tapiz da `REFEREE_ON_MAT`. Hecho (#225): quien pierde «Su tapiz» lo deja.
 
 **P2 · Mejora, no bloquea**
