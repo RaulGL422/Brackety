@@ -56,7 +56,7 @@ Fecha tope real: el ensayo con el staff hacia el **13-12**. Lo que no esté ento
 2. Tapiz: al acabar un descanso la lista no se refresca sola. Hecho (#225).
 3. ~~TN-6 · Marcador: acciones al pie (lo irreversible lejos de Deshacer) y ajuste del reloj.~~ Hecho (opción 1).
 4. ~~TN-3 · Árbitro: «Abrir evento» y funciones en pestañas.~~ Hecho; el contenido de «Combates» lo rediseña TN-4.
-5. Release con el Trofeo (`development` lleva 153 commits sin `main`; en la Pi, v0.8.2) y despliegue en la Pi.
+5. ~~Release con el Trofeo y despliegue en la Pi.~~ Hecho: v0.9.0 (#232), en la Pi el 2026-12-02.
 6. Pi con datos de menores: BD fuera de la SD (SSD) y copia cifrada fuera de la Pi; entrar desde datos móviles.
 7. Montar el evento real: categorías, pruebas, árbitros (QR, probar con un iPhone, GR-2) y la lista de `pendientes.md` §4.
 8. Ensayo in situ con el staff (13-12).
