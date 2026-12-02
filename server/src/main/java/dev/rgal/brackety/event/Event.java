@@ -127,11 +127,6 @@ public class Event {
         return kind;
     }
 
-    /** A single event: no phases, no league, no attendance points. */
-    public boolean isCompetition() {
-        return kind == EventKind.COMPETITION;
-    }
-
     public PhaseState phaseState() {
         if (finishedAt != null) {
             return PhaseState.FINISHED;

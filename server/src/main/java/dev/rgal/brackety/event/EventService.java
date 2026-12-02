@@ -150,7 +150,7 @@ public class EventService {
                 request.name().strip(),
                 request.date(),
                 // Attendance points only add up across a league's phases: a competition has none.
-                event.isCompetition()
+                event.getKind() == EventKind.COMPETITION
                         ? 0
                         : Objects.requireNonNullElse(request.attendancePoints(), event.getAttendancePoints()),
                 rules.individual(),

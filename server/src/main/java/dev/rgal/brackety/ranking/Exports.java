@@ -3,6 +3,7 @@ package dev.rgal.brackety.ranking;
 import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventException;
+import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.EventService;
@@ -84,7 +85,7 @@ class Exports {
 
     /** The sheets of [event]'s full export, in order: a competition has no league (TN-1). */
     static List<String> fullExport(Event event) {
-        return event.isCompetition()
+        return event.getKind() == EventKind.COMPETITION
                 ? FULL_EXPORT.stream().filter(key -> !key.equals("league")).toList()
                 : FULL_EXPORT;
     }

@@ -1,5 +1,6 @@
 package dev.rgal.brackety.ranking;
 
+import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.eventpackage.EventPackageService;
 import dev.rgal.brackety.league.League;
@@ -26,7 +27,7 @@ class DownloadNames {
     String of(UUID eventId, String what) {
         var event = events.get(eventId);
         var league = leagues.findById(event.getLeagueId()).map(League::getName).orElse(event.getName());
-        var phase = event.isCompetition() ? "" : "_fase-" + event.getPhaseNumber();
+        var phase = event.getKind() == EventKind.COMPETITION ? "" : "_fase-" + event.getPhaseNumber();
         return EventPackageService.slug(league) + phase + "_" + what;
     }
 }
