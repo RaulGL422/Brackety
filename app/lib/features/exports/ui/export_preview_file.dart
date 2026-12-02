@@ -16,12 +16,12 @@ class PdfPagePreview extends StatelessWidget {
   static const _short = 595.0;
   static const _long = 842.0;
 
+  // Paper is white in both themes: it shows the printed file.
+  static const _ink = Color(0xFF1F1F1F);
+  static const _muted = Color(0xFF616161);
+
   @override
   Widget build(BuildContext context) {
-    final split = preview.tables.length > 1;
-    // Paper is white in both themes: it shows the printed file.
-    const ink = Color(0xFF1F1F1F);
-    const muted = Color(0xFF616161);
     return InteractiveViewer(
       maxScale: 4,
       child: Center(
@@ -38,52 +38,45 @@ class PdfPagePreview extends StatelessWidget {
               ],
             ),
             child: DefaultTextStyle(
-              style: const TextStyle(fontSize: 8, color: ink),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    preview.title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    preview.heading,
-                    style: const TextStyle(fontSize: 9, color: muted),
-                  ),
-                  if (split) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      table.name,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      physics: const NeverScrollableScrollPhysics(),
-                      child: _PageTable(table: table),
-                    ),
-                  ),
-                  Text(
-                    preview.footer,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 7, color: muted),
-                  ),
-                ],
-              ),
+              style: const TextStyle(fontSize: 8, color: _ink),
+              child: _pageContent(),
             ),
           ),
         ),
       ),
     );
   }
+
+  Widget _pageContent() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        preview.title,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+      ),
+      const SizedBox(height: 4),
+      Text(preview.heading, style: const TextStyle(fontSize: 9, color: _muted)),
+      if (preview.tables.length > 1) ...[
+        const SizedBox(height: 10),
+        Text(
+          table.name,
+          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+        ),
+      ],
+      const SizedBox(height: 12),
+      Expanded(
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: _PageTable(table: table),
+        ),
+      ),
+      Text(
+        preview.footer,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 7, color: _muted),
+      ),
+    ],
+  );
 }
 
 class _PageTable extends StatelessWidget {
@@ -155,36 +148,7 @@ class SpreadsheetPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    final line = BorderSide(color: colors.outlineVariant);
-    Widget cell(
-      String? value, {
-      bool bold = false,
-      bool chrome = false,
-      bool center = false,
-    }) => Container(
-      constraints: const BoxConstraints(
-        maxWidth: AppSizes.compactTableColumnWidth,
-        minWidth: 32,
-      ),
-      color: chrome ? colors.surfaceContainerHigh : null,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.s,
-        vertical: AppSpacing.xs,
-      ),
-      // Only as wide as its text, as a cell's own.
-      alignment: center ? Alignment.center : AlignmentDirectional.centerStart,
-      child: Text(
-        value ?? '',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: (chrome ? text.labelSmall : text.bodySmall)?.copyWith(
-          fontWeight: bold ? FontWeight.w700 : null,
-          color: chrome ? colors.onSurfaceVariant : null,
-        ),
-      ),
-    );
+    final line = Theme.of(context).colorScheme.outlineVariant;
     final more = table.totalRows - table.rows.length;
     final width = table.headers.length;
     return Scrollbar(
@@ -193,34 +157,37 @@ class SpreadsheetPreview extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Table(
             defaultColumnWidth: const IntrinsicColumnWidth(),
-            border: TableBorder.all(color: line.color),
+            border: TableBorder.all(color: line),
             children: [
               TableRow(
                 children: [
-                  cell('', chrome: true),
+                  _cell(context, '', chrome: true),
                   for (var i = 0; i < width; i++)
-                    cell(letters(i), chrome: true, center: true),
+                    _cell(context, letters(i), chrome: true, center: true),
                 ],
               ),
               TableRow(
                 children: [
-                  cell('1', chrome: true, center: true),
-                  for (final h in table.headers) cell(h, bold: true),
+                  _cell(context, '1', chrome: true, center: true),
+                  for (final h in table.headers) _cell(context, h, bold: true),
                 ],
               ),
               for (final (i, row) in table.rows.indexed)
                 TableRow(
                   children: [
-                    cell('${i + 2}', chrome: true, center: true),
-                    for (final value in row) cell(value),
+                    _cell(context, '${i + 2}', chrome: true, center: true),
+                    for (final value in row) _cell(context, value),
                   ],
                 ),
               if (more > 0)
                 TableRow(
                   children: [
-                    cell('…', chrome: true, center: true),
-                    cell(AppLocalizations.of(context).exportMoreRows(more)),
-                    for (var i = 1; i < width; i++) cell(''),
+                    _cell(context, '…', chrome: true, center: true),
+                    _cell(
+                      context,
+                      AppLocalizations.of(context).exportMoreRows(more),
+                    ),
+                    for (var i = 1; i < width; i++) _cell(context, ''),
                   ],
                 ),
             ],
@@ -229,4 +196,38 @@ class SpreadsheetPreview extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A spreadsheet cell; [chrome]: the column letters and row numbers around the data.
+Widget _cell(
+  BuildContext context,
+  String? value, {
+  bool bold = false,
+  bool chrome = false,
+  bool center = false,
+}) {
+  final colors = Theme.of(context).colorScheme;
+  final text = Theme.of(context).textTheme;
+  return Container(
+    constraints: const BoxConstraints(
+      maxWidth: AppSizes.compactTableColumnWidth,
+      minWidth: 32,
+    ),
+    color: chrome ? colors.surfaceContainerHigh : null,
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppSpacing.s,
+      vertical: AppSpacing.xs,
+    ),
+    // Only as wide as its text, as a cell's own.
+    alignment: center ? Alignment.center : AlignmentDirectional.centerStart,
+    child: Text(
+      value ?? '',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: (chrome ? text.labelSmall : text.bodySmall)?.copyWith(
+        fontWeight: bold ? FontWeight.w700 : null,
+        color: chrome ? colors.onSurfaceVariant : null,
+      ),
+    ),
+  );
 }
