@@ -11,6 +11,10 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ### Cambiado
 - Competiciones sin nada de liga (TN-1): sin «fase» en Mis eventos, Personal, QR ni descargas; sin puntos por asistir ni clasificación de liga. Una liga con solo su primera fase ya se ve como liga, con «Ver la liga».
+- Invitaciones: abrir el enlace con la cuenta invitada ya entra en el evento, sin pantalla de aceptar.
+
+### Arreglado
+- Resultados: el desplegable de categoría ya no se sale con el texto al 200 % (GR-11).
 
 ## 0.9.0 (2026-12-02)
 
