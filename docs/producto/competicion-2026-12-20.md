@@ -68,6 +68,6 @@ Fecha tope real: el ensayo con el staff hacia el **13-12**. Lo que no esté ento
 12. Quitar un árbitro sin tapiz da `REFEREE_ON_MAT`. Hecho (#225): quien pierde «Su tapiz» lo deja.
 
 **P2 · Mejora, no bloquea**
-13. TN-2 · Panel del club entero.
+13. TN-2 · Panel del club entero. Hecho (opción B, #236); los defectos, aparte.
 
 **Después del 20-12**: TN-5 (vocabulario), GR-7 y GR-12, M3, limpieza L4, pruebas a mano de lo que no use el Trofeo.

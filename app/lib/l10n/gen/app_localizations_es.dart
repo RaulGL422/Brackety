@@ -4976,4 +4976,301 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return 'Avisos de $corner: $_temp0';
   }
+
+  @override
+  String get clubLive => 'Directo';
+
+  @override
+  String get clubEntries => 'Inscripciones';
+
+  @override
+  String get clubResults => 'Resultados';
+
+  @override
+  String get liveTitle => 'Directo';
+
+  @override
+  String get livePlayed => 'Jugados';
+
+  @override
+  String liveOf(int done, int all) {
+    return '$done de $all';
+  }
+
+  @override
+  String get liveEnd => 'Fin previsto';
+
+  @override
+  String get liveMatsInUse => 'Tapices en uso';
+
+  @override
+  String get livePendingTitle => 'Pendiente de ti';
+
+  @override
+  String livePendingReview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count combates en revisión',
+      one: '1 combate en revisión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String livePendingReviewWhere(int mat) {
+    return 'En el tapiz $mat';
+  }
+
+  @override
+  String livePendingNoReferee(int mat) {
+    return 'Tapiz $mat sin árbitro';
+  }
+
+  @override
+  String get livePendingNoRefereeHint => 'No recibe grupos hasta tenerlo';
+
+  @override
+  String livePendingUngrouped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alumnos sin grupo',
+      one: '1 alumno sin grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get livePendingUngroupedHint => 'Hazles un grupo para que compitan';
+
+  @override
+  String get liveReview => 'Revisar';
+
+  @override
+  String get liveAssign => 'Asignar';
+
+  @override
+  String get liveMakeGroups => 'Crear grupos';
+
+  @override
+  String get liveTimelineTitle => 'Previsión del día';
+
+  @override
+  String get liveTimelineHint =>
+      'Cada tramo es un grupo. Gris: jugado; oscuro: en curso; con borde: por jugar.';
+
+  @override
+  String get liveTimelineEmpty => 'Sin grupos en ningún tapiz todavía.';
+
+  @override
+  String liveTimelineMat(int mat, String stretches) {
+    return 'Tapiz $mat: $stretches';
+  }
+
+  @override
+  String liveTimelineStretch(int group, String from, String to, String state) {
+    return 'grupo $group, de $from a $to, $state';
+  }
+
+  @override
+  String get liveStretchDone => 'jugado';
+
+  @override
+  String get liveStretchLive => 'en curso';
+
+  @override
+  String get liveStretchTodo => 'por jugar';
+
+  @override
+  String get liveStateLive => 'En curso';
+
+  @override
+  String get liveStateReview => 'En revisión';
+
+  @override
+  String get liveStateNoReferee => 'Sin árbitro';
+
+  @override
+  String get liveStateIdle => 'Libre';
+
+  @override
+  String get liveStateDone => 'Acabado';
+
+  @override
+  String get liveNext => 'Siguiente';
+
+  @override
+  String get liveGroup => 'Grupo';
+
+  @override
+  String liveGroupValue(int number, String category) {
+    return 'Grupo $number, $category';
+  }
+
+  @override
+  String liveGroupNumber(int number) {
+    return 'Grupo $number';
+  }
+
+  @override
+  String get liveTest => 'Prueba';
+
+  @override
+  String liveTestValue(String test, int number, int of) {
+    return '$test, $number de $of';
+  }
+
+  @override
+  String get liveProgress => 'Avance';
+
+  @override
+  String get liveReferee => 'Árbitro';
+
+  @override
+  String get liveEnds => 'Acaba hacia';
+
+  @override
+  String liveVs(String red, String blue) {
+    return '$red contra $blue';
+  }
+
+  @override
+  String get liveNothingQueued => 'Nada en cola';
+
+  @override
+  String get liveNoGroupsHint =>
+      'Sin grupos. El próximo grupo puede venir aquí.';
+
+  @override
+  String get liveNoRefereeHint => 'No recibe grupos hasta que tenga árbitro.';
+
+  @override
+  String get liveInReviewHint =>
+      'Un móvil mandó un resultado que choca con el servidor: decide cuál vale.';
+
+  @override
+  String liveOpenBoard(int mat) {
+    return 'Ver el tablero del tapiz $mat';
+  }
+
+  @override
+  String get resultsDownloads => 'Descargas';
+
+  @override
+  String get settingsMissingTitle => 'Te falta para el día';
+
+  @override
+  String get settingsMissingCategories => 'Crear las categorías';
+
+  @override
+  String get settingsMissingCategoriesHint =>
+      'Sin categorías no se pueden hacer grupos';
+
+  @override
+  String get settingsMissingTests => 'Pruebas de cada categoría';
+
+  @override
+  String settingsMissingTestsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categorías sin pruebas',
+      one: '1 categoría sin pruebas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsMissingReferees => 'Tapices con árbitro';
+
+  @override
+  String get settingsMissingParticipants => 'Inscribir alumnos';
+
+  @override
+  String get settingsMissingParticipantsHint => 'Nadie inscrito todavía';
+
+  @override
+  String get settingsSectionEvent => 'Evento y reglas';
+
+  @override
+  String get settingsSectionEventHint => 'Nombre, fecha, duración y puntos';
+
+  @override
+  String get settingsSectionMats => 'Tapices y árbitros';
+
+  @override
+  String settingsSectionMatsHint(int mats, int referees) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mats,
+      locale: localeName,
+      other: '$mats tapices',
+      one: '1 tapiz',
+    );
+    return '$_temp0, $referees con árbitro';
+  }
+
+  @override
+  String settingsSectionStaffHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas',
+      one: '1 persona',
+      zero: 'Nadie todavía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsSectionCategoriesHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categorías',
+      one: '1 categoría',
+      zero: 'Ninguna todavía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsSectionTestsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pruebas',
+      one: '1 prueba',
+      zero: 'Sin pruebas: un combate por pareja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSectionMeasuresHint => 'Qué medidas se piden al inscribir';
+
+  @override
+  String get settingsSectionWarningsHint =>
+      'Los que elige el árbitro al advertir';
+
+  @override
+  String settingsSectionOrganizationsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clubes',
+      one: '1 club',
+      zero: 'Ninguno todavía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSectionRulebookHint => 'El PDF que abren los árbitros';
+
+  @override
+  String get settingsBackToIndex => 'Ajustes';
+
+  @override
+  String get settingsMissingOpen => 'Abrir';
 }

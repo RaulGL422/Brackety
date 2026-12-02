@@ -7919,6 +7919,414 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Avisos de {corner}: {count, plural, =1{1 advertencia} other{{count} advertencias}}'**
   String flagWarnings(String corner, int count);
+
+  /// No description provided for @clubLive.
+  ///
+  /// In es, this message translates to:
+  /// **'Directo'**
+  String get clubLive;
+
+  /// No description provided for @clubEntries.
+  ///
+  /// In es, this message translates to:
+  /// **'Inscripciones'**
+  String get clubEntries;
+
+  /// No description provided for @clubResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultados'**
+  String get clubResults;
+
+  /// No description provided for @liveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Directo'**
+  String get liveTitle;
+
+  /// No description provided for @livePlayed.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugados'**
+  String get livePlayed;
+
+  /// No description provided for @liveOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {all}'**
+  String liveOf(int done, int all);
+
+  /// No description provided for @liveEnd.
+  ///
+  /// In es, this message translates to:
+  /// **'Fin previsto'**
+  String get liveEnd;
+
+  /// No description provided for @liveMatsInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapices en uso'**
+  String get liveMatsInUse;
+
+  /// No description provided for @livePendingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente de ti'**
+  String get livePendingTitle;
+
+  /// No description provided for @livePendingReview.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 combate en revisión} other{{count} combates en revisión}}'**
+  String livePendingReview(int count);
+
+  /// No description provided for @livePendingReviewWhere.
+  ///
+  /// In es, this message translates to:
+  /// **'En el tapiz {mat}'**
+  String livePendingReviewWhere(int mat);
+
+  /// No description provided for @livePendingNoReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapiz {mat} sin árbitro'**
+  String livePendingNoReferee(int mat);
+
+  /// No description provided for @livePendingNoRefereeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'No recibe grupos hasta tenerlo'**
+  String get livePendingNoRefereeHint;
+
+  /// No description provided for @livePendingUngrouped.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 alumno sin grupo} other{{count} alumnos sin grupo}}'**
+  String livePendingUngrouped(int count);
+
+  /// No description provided for @livePendingUngroupedHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Hazles un grupo para que compitan'**
+  String get livePendingUngroupedHint;
+
+  /// No description provided for @liveReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisar'**
+  String get liveReview;
+
+  /// No description provided for @liveAssign.
+  ///
+  /// In es, this message translates to:
+  /// **'Asignar'**
+  String get liveAssign;
+
+  /// No description provided for @liveMakeGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear grupos'**
+  String get liveMakeGroups;
+
+  /// No description provided for @liveTimelineTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Previsión del día'**
+  String get liveTimelineTitle;
+
+  /// No description provided for @liveTimelineHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada tramo es un grupo. Gris: jugado; oscuro: en curso; con borde: por jugar.'**
+  String get liveTimelineHint;
+
+  /// No description provided for @liveTimelineEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin grupos en ningún tapiz todavía.'**
+  String get liveTimelineEmpty;
+
+  /// No description provided for @liveTimelineMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapiz {mat}: {stretches}'**
+  String liveTimelineMat(int mat, String stretches);
+
+  /// No description provided for @liveTimelineStretch.
+  ///
+  /// In es, this message translates to:
+  /// **'grupo {group}, de {from} a {to}, {state}'**
+  String liveTimelineStretch(int group, String from, String to, String state);
+
+  /// No description provided for @liveStretchDone.
+  ///
+  /// In es, this message translates to:
+  /// **'jugado'**
+  String get liveStretchDone;
+
+  /// No description provided for @liveStretchLive.
+  ///
+  /// In es, this message translates to:
+  /// **'en curso'**
+  String get liveStretchLive;
+
+  /// No description provided for @liveStretchTodo.
+  ///
+  /// In es, this message translates to:
+  /// **'por jugar'**
+  String get liveStretchTodo;
+
+  /// No description provided for @liveStateLive.
+  ///
+  /// In es, this message translates to:
+  /// **'En curso'**
+  String get liveStateLive;
+
+  /// No description provided for @liveStateReview.
+  ///
+  /// In es, this message translates to:
+  /// **'En revisión'**
+  String get liveStateReview;
+
+  /// No description provided for @liveStateNoReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin árbitro'**
+  String get liveStateNoReferee;
+
+  /// No description provided for @liveStateIdle.
+  ///
+  /// In es, this message translates to:
+  /// **'Libre'**
+  String get liveStateIdle;
+
+  /// No description provided for @liveStateDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Acabado'**
+  String get liveStateDone;
+
+  /// No description provided for @liveNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get liveNext;
+
+  /// No description provided for @liveGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo'**
+  String get liveGroup;
+
+  /// No description provided for @liveGroupValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo {number}, {category}'**
+  String liveGroupValue(int number, String category);
+
+  /// No description provided for @liveGroupNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo {number}'**
+  String liveGroupNumber(int number);
+
+  /// No description provided for @liveTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba'**
+  String get liveTest;
+
+  /// No description provided for @liveTestValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{test}, {number} de {of}'**
+  String liveTestValue(String test, int number, int of);
+
+  /// No description provided for @liveProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'Avance'**
+  String get liveProgress;
+
+  /// No description provided for @liveReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'Árbitro'**
+  String get liveReferee;
+
+  /// No description provided for @liveEnds.
+  ///
+  /// In es, this message translates to:
+  /// **'Acaba hacia'**
+  String get liveEnds;
+
+  /// No description provided for @liveVs.
+  ///
+  /// In es, this message translates to:
+  /// **'{red} contra {blue}'**
+  String liveVs(String red, String blue);
+
+  /// No description provided for @liveNothingQueued.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada en cola'**
+  String get liveNothingQueued;
+
+  /// No description provided for @liveNoGroupsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin grupos. El próximo grupo puede venir aquí.'**
+  String get liveNoGroupsHint;
+
+  /// No description provided for @liveNoRefereeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'No recibe grupos hasta que tenga árbitro.'**
+  String get liveNoRefereeHint;
+
+  /// No description provided for @liveInReviewHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Un móvil mandó un resultado que choca con el servidor: decide cuál vale.'**
+  String get liveInReviewHint;
+
+  /// No description provided for @liveOpenBoard.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el tablero del tapiz {mat}'**
+  String liveOpenBoard(int mat);
+
+  /// No description provided for @resultsDownloads.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargas'**
+  String get resultsDownloads;
+
+  /// No description provided for @settingsMissingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Te falta para el día'**
+  String get settingsMissingTitle;
+
+  /// No description provided for @settingsMissingCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear las categorías'**
+  String get settingsMissingCategories;
+
+  /// No description provided for @settingsMissingCategoriesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin categorías no se pueden hacer grupos'**
+  String get settingsMissingCategoriesHint;
+
+  /// No description provided for @settingsMissingTests.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas de cada categoría'**
+  String get settingsMissingTests;
+
+  /// No description provided for @settingsMissingTestsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 categoría sin pruebas} other{{count} categorías sin pruebas}}'**
+  String settingsMissingTestsHint(int count);
+
+  /// No description provided for @settingsMissingReferees.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapices con árbitro'**
+  String get settingsMissingReferees;
+
+  /// No description provided for @settingsMissingParticipants.
+  ///
+  /// In es, this message translates to:
+  /// **'Inscribir alumnos'**
+  String get settingsMissingParticipants;
+
+  /// No description provided for @settingsMissingParticipantsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie inscrito todavía'**
+  String get settingsMissingParticipantsHint;
+
+  /// No description provided for @settingsSectionEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento y reglas'**
+  String get settingsSectionEvent;
+
+  /// No description provided for @settingsSectionEventHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre, fecha, duración y puntos'**
+  String get settingsSectionEventHint;
+
+  /// No description provided for @settingsSectionMats.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapices y árbitros'**
+  String get settingsSectionMats;
+
+  /// No description provided for @settingsSectionMatsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'{mats, plural, =1{1 tapiz} other{{mats} tapices}}, {referees} con árbitro'**
+  String settingsSectionMatsHint(int mats, int referees);
+
+  /// No description provided for @settingsSectionStaffHint.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Nadie todavía} =1{1 persona} other{{count} personas}}'**
+  String settingsSectionStaffHint(int count);
+
+  /// No description provided for @settingsSectionCategoriesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ninguna todavía} =1{1 categoría} other{{count} categorías}}'**
+  String settingsSectionCategoriesHint(int count);
+
+  /// No description provided for @settingsSectionTestsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin pruebas: un combate por pareja} =1{1 prueba} other{{count} pruebas}}'**
+  String settingsSectionTestsHint(int count);
+
+  /// No description provided for @settingsSectionMeasuresHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué medidas se piden al inscribir'**
+  String get settingsSectionMeasuresHint;
+
+  /// No description provided for @settingsSectionWarningsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Los que elige el árbitro al advertir'**
+  String get settingsSectionWarningsHint;
+
+  /// No description provided for @settingsSectionOrganizationsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ninguno todavía} =1{1 club} other{{count} clubes}}'**
+  String settingsSectionOrganizationsHint(int count);
+
+  /// No description provided for @settingsSectionRulebookHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El PDF que abren los árbitros'**
+  String get settingsSectionRulebookHint;
+
+  /// No description provided for @settingsBackToIndex.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get settingsBackToIndex;
+
+  /// No description provided for @settingsMissingOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir'**
+  String get settingsMissingOpen;
 }
 
 class _AppLocalizationsDelegate
