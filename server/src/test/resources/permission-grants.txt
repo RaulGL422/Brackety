@@ -1,6 +1,7 @@
 # Server battery, «Matriz de permisos», each permission alone: the club gives a helper only one permission; each
 # line is an endpoint of the event, its matches or its mats, and the permissions that open it (- none). Rewrite it
 # from what happens with -Dmatrix.update=true, then review against docs/modulos/ayudantes-permisos.md.
+DELETE /api/v1/events/{eventId}/exports/presets/{preset} | participants
 DELETE /api/v1/events/{eventId}/groups/{groupId} | groups
 DELETE /api/v1/events/{eventId}/invitations/{invitationId} | -
 DELETE /api/v1/events/{eventId}/participants/{participantId} | participants
@@ -20,6 +21,7 @@ GET /api/v1/events/{eventId}/export/participants.csv | -
 GET /api/v1/events/{eventId}/export/standings.csv | -
 GET /api/v1/events/{eventId}/export/timeline.csv | -
 GET /api/v1/events/{eventId}/exports/audit | -
+GET /api/v1/events/{eventId}/exports/presets/{preset} | participants
 GET /api/v1/events/{eventId}/exports/sheets | participants
 GET /api/v1/events/{eventId}/groups/{groupId}/standings | control groups own_mat reviews view
 GET /api/v1/events/{eventId}/invitations | -
@@ -66,6 +68,7 @@ POST /api/v1/events/{eventId}/temporary-access/{accessId}/renew | -
 POST /api/v1/matches/{matchId}/events | -
 POST /api/v1/matches/{matchId}/move | -
 POST /api/v1/matches/{matchId}/review | reviews
+PUT /api/v1/events/{eventId}/exports/presets/{preset} | participants
 PUT /api/v1/events/{eventId}/categories | -
 PUT /api/v1/events/{eventId}/control/groups/{groupId}/mat | control move_groups
 PUT /api/v1/events/{eventId}/control/groups/{groupId}/order | control

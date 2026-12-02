@@ -6996,6 +6996,18 @@ abstract class AppLocalizations {
   /// **'Esa hoja ya no existe: elige otra.'**
   String get errorExportUnknownSheet;
 
+  /// No description provided for @errorExportUnknownPreset.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa descarga no existe en este evento.'**
+  String get errorExportUnknownPreset;
+
+  /// No description provided for @errorExportPresetSheet.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa descarga es de otra hoja: restablécela.'**
+  String get errorExportPresetSheet;
+
   /// No description provided for @errorGroupSize.
   ///
   /// In es, this message translates to:

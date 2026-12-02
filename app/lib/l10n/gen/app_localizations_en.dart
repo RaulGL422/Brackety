@@ -4339,6 +4339,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'That sheet no longer exists: choose another.';
 
   @override
+  String get errorExportUnknownPreset =>
+      'That download does not exist in this event.';
+
+  @override
+  String get errorExportPresetSheet =>
+      'That download is of another sheet: reset it.';
+
+  @override
   String get errorGroupSize =>
       'The group is not the size of its category (wildcards included) or has nobody but wildcards.';
 

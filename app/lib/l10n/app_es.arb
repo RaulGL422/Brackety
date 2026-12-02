@@ -2132,6 +2132,8 @@
   "errorExportRepeatedColumn": "Hay una columna repetida.",
   "errorExportUnknownColumn": "Una columna ya no existe: vuelve a elegir las columnas.",
   "errorExportUnknownSheet": "Esa hoja ya no existe: elige otra.",
+  "errorExportUnknownPreset": "Esa descarga no existe en este evento.",
+  "errorExportPresetSheet": "Esa descarga es de otra hoja: restablécela.",
   "errorGroupSize": "El grupo no tiene el tamaño de su categoría (comodines incluidos) o no tiene a nadie que no sea comodín.",
   "errorGroupSizeInverted": "El grupo más pequeño de una categoría es mayor que el más grande.",
   "errorGuardianConsentRequired": "Falta el consentimiento del tutor legal de un menor.",

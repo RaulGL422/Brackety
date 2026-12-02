@@ -9,3 +9,4 @@ create table export_preset (
     updated_at timestamptz not null,
     unique (event_id, account_id, preset)
 );
+create index export_preset_account_idx on export_preset (account_id);

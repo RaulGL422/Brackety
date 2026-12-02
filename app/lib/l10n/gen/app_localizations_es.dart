@@ -4387,6 +4387,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorExportUnknownSheet => 'Esa hoja ya no existe: elige otra.';
 
   @override
+  String get errorExportUnknownPreset =>
+      'Esa descarga no existe en este evento.';
+
+  @override
+  String get errorExportPresetSheet =>
+      'Esa descarga es de otra hoja: restablécela.';
+
+  @override
   String get errorGroupSize =>
       'El grupo no tiene el tamaño de su categoría (comodines incluidos) o no tiene a nadie que no sea comodín.';
 

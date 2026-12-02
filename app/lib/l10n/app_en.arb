@@ -1349,6 +1349,8 @@
   "errorExportRepeatedColumn": "A column is repeated.",
   "errorExportUnknownColumn": "A column no longer exists: choose the columns again.",
   "errorExportUnknownSheet": "That sheet no longer exists: choose another.",
+  "errorExportUnknownPreset": "That download does not exist in this event.",
+  "errorExportPresetSheet": "That download is of another sheet: reset it.",
   "errorGroupSize": "The group is not the size of its category (wildcards included) or has nobody but wildcards.",
   "errorGroupSizeInverted": "A category's smallest group is above its largest.",
   "errorGuardianConsentRequired": "A minor's guardian consent is missing.",
