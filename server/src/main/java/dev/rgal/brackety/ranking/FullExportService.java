@@ -85,7 +85,7 @@ class FullExportService {
         var eventPackage = packages.export(eventId, accountId);
         var files = new LinkedHashMap<String, byte[]>();
         files.put("LEEME.txt", text(Csv.BOM + README.replace("\n", "\r\n")));
-        for (var sheet : Exports.FULL_EXPORT) {
+        for (var sheet : exports.fullExport(eventId)) {
             var table = exports.builtIn(eventId, accountId, sheet);
             files.put(table.fileName(), text(table.csv()));
         }

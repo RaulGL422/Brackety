@@ -3,9 +3,12 @@ package dev.rgal.brackety.ranking;
 import static dev.rgal.brackety.ranking.ExportField.number;
 import static dev.rgal.brackety.ranking.ExportField.text;
 
+import dev.rgal.brackety.event.Event;
+import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.ranking.ExportField.Sensitivity;
 import dev.rgal.brackety.ranking.dto.StandingRow;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
@@ -63,8 +66,27 @@ class StandingsSheet implements Sheet<StandingRow> {
     }
 
     @Override
+    public String fileName(Event event) {
+        return competition(event) ? "clasificacion" : fileName();
+    }
+
+    @Override
+    public String title(Locale locale, Event event) {
+        return !competition(event) ? title(locale) : locale.getLanguage().equals("en") ? "Standings" : "Clasificación";
+    }
+
+    /** A competition has no attendance points (TN-1). */
+    @Override
     public List<ExportField<StandingRow>> fields(SheetData data) {
-        return FIELDS;
+        return competition(data.event())
+                ? FIELDS.stream()
+                        .filter(f -> !f.key().equals("attendancePoints"))
+                        .toList()
+                : FIELDS;
+    }
+
+    private static boolean competition(Event event) {
+        return event.getKind() == EventKind.COMPETITION;
     }
 
     @Override
@@ -75,7 +97,7 @@ class StandingsSheet implements Sheet<StandingRow> {
     @Override
     public List<String> builtInColumns(SheetData data, List<StandingRow> rows) {
         var classified = rows.stream().anyMatch(r -> r.wins() != null);
-        return FIELDS.stream()
+        return fields(data).stream()
                 .map(ExportField::key)
                 .filter(key -> classified || !CLASSIFICATION.contains(key))
                 .toList();

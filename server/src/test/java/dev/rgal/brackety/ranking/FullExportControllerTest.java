@@ -70,6 +70,37 @@ class FullExportControllerTest extends EventApiTest {
     }
 
     @Test
+    void aCompetitionsDownloadsNeverTalkOfPhasesNorLeague() throws Exception {
+        var body = call(post("/api/v1/events").content("""
+                        {"name":"Open de grappling","date":"2027-05-08","discipline":"GRAPPLING","mats":1}"""), "club1")
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        var open = UUID.fromString(JsonPath.read(body, "$.eventId"));
+
+        var response = call(get("/api/v1/events/" + open + "/export/full"), "club1")
+                .andExpect(status().isOk())
+                .andExpect(header().string(
+                                "Content-Disposition",
+                                "attachment; filename=\"open-de-grappling_exportacion-completa.zip\""))
+                .andReturn()
+                .getResponse();
+        var files = unzip(response.getContentAsByteArray());
+        assertThat(files).containsKey("clasificacion.csv").doesNotContainKey("clasificacion-liga.csv");
+        assertThat(files.keySet()).noneMatch(name -> name.contains("fase"));
+        assertThat(files.get("clasificacion.csv")).doesNotContain("asistencia");
+
+        call(get("/api/v1/events/" + open + "/export/standings.csv"), "club1")
+                .andExpect(header().string(
+                                "Content-Disposition", "attachment; filename=\"open-de-grappling_clasificacion.csv\""));
+        call(get("/api/v1/events/" + open + "/exports/sheets"), "club1")
+                .andExpect(jsonPath("$[?(@.key == 'league')]").isEmpty())
+                .andExpect(jsonPath("$[?(@.key == 'standings')].title")
+                        .value(org.hamcrest.Matchers.hasItem("Clasificación")));
+    }
+
+    @Test
     void theFullExportIsAZipOfReadableSheetsThePackageAndAReadme() throws Exception {
         var response = call(get("/api/v1/events/" + eventId + "/export/full"), "club1")
                 .andExpect(status().isOk())
