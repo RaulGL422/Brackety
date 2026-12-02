@@ -86,5 +86,4 @@ En `pendientes-tecnico.md`.
 - Sambo: confirmar con su reglamento oficial qué cabe ya en `ScoringRules` (escalera de amonestaciones, victoria total, último en puntuar) y qué falta (inmovilizaciones con cronómetro). Las hojas imprimen «Sumisión» para cualquier acción de victoria.
 - [ ] Otras plantillas de deporte (judo, karate, taekwondo, fútbol) al llegar a `puntuacion`.
 - [ ] Doble eliminación y repesca al llegar a `torneo`.
-- [ ] Previsión del día por tapiz (disputado, en curso, por disputar): duración media por categoría y hora estimada de fin de cada grupo.
 - [ ] Registro de tratamientos y plantilla de registro de brechas (RGPD).
