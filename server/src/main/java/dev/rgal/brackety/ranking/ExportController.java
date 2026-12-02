@@ -3,6 +3,7 @@ package dev.rgal.brackety.ranking;
 import dev.rgal.brackety.auth.RequiresVerifiedEmail;
 import dev.rgal.brackety.common.CurrentAccount;
 import dev.rgal.brackety.ranking.dto.ExportAuditEntry;
+import dev.rgal.brackety.ranking.dto.ExportPresetView;
 import dev.rgal.brackety.ranking.dto.ExportPreview;
 import dev.rgal.brackety.ranking.dto.ExportRequest;
 import dev.rgal.brackety.ranking.dto.ExportSheet;
@@ -16,9 +17,11 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -31,9 +34,32 @@ import org.springframework.web.bind.annotation.RestController;
 class ExportController {
 
     private final Exports exports;
+    private final ExportPresets presets;
 
-    ExportController(Exports exports) {
+    ExportController(Exports exports, ExportPresets presets) {
         this.exports = exports;
+        this.presets = presets;
+    }
+
+    /** One of the app's downloads, as this person starts it (docs/producto/exportaciones-descargas.md). */
+    @GetMapping("/presets/{preset}")
+    ExportPresetView preset(@PathVariable UUID eventId, @PathVariable String preset, @AuthenticationPrincipal Jwt jwt) {
+        return presets.get(eventId, CurrentAccount.id(jwt), preset);
+    }
+
+    @PutMapping("/presets/{preset}")
+    ExportPresetView savePreset(
+            @PathVariable UUID eventId,
+            @PathVariable String preset,
+            @Valid @RequestBody ExportRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return presets.save(eventId, CurrentAccount.id(jwt), preset, request);
+    }
+
+    @DeleteMapping("/presets/{preset}")
+    ExportPresetView resetPreset(
+            @PathVariable UUID eventId, @PathVariable String preset, @AuthenticationPrincipal Jwt jwt) {
+        return presets.reset(eventId, CurrentAccount.id(jwt), preset);
     }
 
     @GetMapping("/sheets")

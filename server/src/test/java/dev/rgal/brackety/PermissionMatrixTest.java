@@ -335,7 +335,8 @@ class PermissionMatrixTest extends EventApiTest {
         return VARIABLE.matcher(row.path() + row.body())
                 .results()
                 .map(m -> m.group(1))
-                .anyMatch(name -> !Set.of("eventId", "type", "matReferees").contains(name));
+                .anyMatch(name ->
+                        !Set.of("eventId", "type", "preset", "matReferees").contains(name));
     }
 
     private static List<Row> broken(Row row) {
@@ -470,6 +471,7 @@ class PermissionMatrixTest extends EventApiTest {
         teams(ids);
         ids.put("accountId", accountId("ayudante2").toString());
         ids.put("type", "terms");
+        ids.put("preset", "standings");
         ids.put(
                 "matReferees",
                 jdbc
