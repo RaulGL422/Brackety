@@ -6,6 +6,9 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+### Nuevo
+- Cada descarga (Puntuaciones, Inscritos, Combates, Línea de tiempo y las de la Liga) abre «Exportar a medida» ya preparada: se descarga tal cual o tras ajustarla, y lo ajustado se recuerda en ese evento («Restablecer» vuelve al de serie). Vista previa como el archivo: página PDF o hoja de cálculo, con su nombre y una pestaña por categoría al separar.
+
 ### Cambiado
 - Competiciones sin nada de liga (TN-1): sin «fase» en Mis eventos, Personal, QR ni descargas; sin puntos por asistir ni clasificación de liga. Una liga con solo su primera fase ya se ve como liga, con «Ver la liga».
 
