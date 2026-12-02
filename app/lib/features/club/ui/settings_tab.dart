@@ -302,7 +302,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
           onChanged: (_) => _change(() {}),
           onFieldSubmitted: (_) => _save(),
         ),
-        // Only a league's phases add attendance points; a competition has none (TN-1).
+        // Only a league's phases add attendance points; a competition has none.
         if (!competition) ...[
           const SizedBox(height: AppSpacing.m),
           TextFormField(

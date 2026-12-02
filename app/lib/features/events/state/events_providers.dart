@@ -21,7 +21,7 @@ final myEventProvider = FutureProvider.autoDispose.family<MyEvent, String>((
   return events.firstWhere((e) => e.id == eventId);
 });
 
-/// A competition is a single event: no phases, no league, no attendance points (TN-1). False while it loads.
+/// A competition is a single event: no phases, no league, no attendance points. False while it loads.
 final isCompetitionProvider = Provider.autoDispose.family<bool, String>(
   (ref, eventId) =>
       ref.watch(myEventProvider(eventId)).value?.isCompetition ?? false,

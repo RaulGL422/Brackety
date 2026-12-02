@@ -4,7 +4,6 @@ import static dev.rgal.brackety.ranking.ExportField.number;
 import static dev.rgal.brackety.ranking.ExportField.text;
 
 import dev.rgal.brackety.event.Event;
-import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.ranking.ExportField.Sensitivity;
 import dev.rgal.brackety.ranking.dto.StandingRow;
 import java.util.List;
@@ -67,26 +66,25 @@ class StandingsSheet implements Sheet<StandingRow> {
 
     @Override
     public String fileName(Event event) {
-        return competition(event) ? "clasificacion" : fileName();
+        return event.isCompetition() ? "clasificacion" : fileName();
     }
 
     @Override
     public String title(Locale locale, Event event) {
-        return !competition(event) ? title(locale) : locale.getLanguage().equals("en") ? "Standings" : "Clasificación";
+        if (!event.isCompetition()) {
+            return title(locale);
+        }
+        return locale.getLanguage().equals("en") ? "Standings" : "Clasificación";
     }
 
-    /** A competition has no attendance points (TN-1). */
+    /** A competition has no attendance points. */
     @Override
     public List<ExportField<StandingRow>> fields(SheetData data) {
-        return competition(data.event())
+        return data.event().isCompetition()
                 ? FIELDS.stream()
                         .filter(f -> !f.key().equals("attendancePoints"))
                         .toList()
                 : FIELDS;
-    }
-
-    private static boolean competition(Event event) {
-        return event.getKind() == EventKind.COMPETITION;
     }
 
     @Override

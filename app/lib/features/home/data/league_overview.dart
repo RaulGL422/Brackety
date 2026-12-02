@@ -33,7 +33,7 @@ class LeagueOverview {
 
   String get name => featured.leagueName;
 
-  /// A league, even with only its first phase yet; a competition is a single event (TN-1).
+  /// A league, even with only its first phase yet; a competition is a single event.
   bool get isLeague => !featured.isCompetition;
 
   /// Phases worth drawing: a league with more than one the account can see.

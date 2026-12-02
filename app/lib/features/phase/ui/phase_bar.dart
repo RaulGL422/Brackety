@@ -26,7 +26,10 @@ class PhaseBar extends ConsumerWidget {
     final me = ref.watch(myEventProvider(eventId)).value;
     final canChange = me?.can(EventPermission.phase) ?? false;
     final canReopen = me?.roles.contains(EventRole.club) ?? false;
-    final texts = _Texts(l10n, competition: me?.isCompetition ?? false);
+    final texts = _Texts(
+      l10n,
+      competition: ref.watch(isCompetitionProvider(eventId)),
+    );
     final scheme = Theme.of(context).colorScheme;
     final (icon, text, background) = switch (phase.state) {
       PhaseState.notStarted => (

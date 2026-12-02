@@ -1307,7 +1307,9 @@ void main() {
     expect(repository.savedAttendance.last, 5);
   });
 
-  testWidgets('a competition has no attendance points (TN-1)', (tester) async {
+  testWidgets('a competition shows no attendance points nor phases', (
+    tester,
+  ) async {
     await pumpPanel(
       tester,
       const Size(360, 800),
@@ -1320,11 +1322,33 @@ void main() {
         isCompetition: true,
       ),
     );
+    // Scores and the participant's record, without attendance.
+    expect(find.textContaining('Attendance'), findsNothing);
+    await tester.tap(find.text('Zoe Test'));
+    await tester.pumpAndSettle();
+    expect(find.text('40 points'), findsOneWidget);
+    Navigator.of(tester.element(find.text('40 points'))).pop();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     await scrolledTo(tester, 'Mats');
-
     expect(find.text('Attendance points', skipOffstage: false), findsNothing);
+    // QR accesses last the event, with no next phase to keep them.
+    final qrHint = find.textContaining(
+      'They stop working when the event ends.',
+    );
+    await tester.scrollUntilVisible(
+      qrHint,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(qrHint, findsOneWidget);
   });
 
   testWidgets('a match length refused by a started match says why', (

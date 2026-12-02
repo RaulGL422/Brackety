@@ -3,7 +3,6 @@ package dev.rgal.brackety.ranking;
 import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventException;
-import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.EventService;
@@ -85,7 +84,7 @@ class Exports {
 
     /** The sheets of [event]'s full export, in order: a competition has no league (TN-1). */
     static List<String> fullExport(Event event) {
-        return event.getKind() == EventKind.COMPETITION
+        return event.isCompetition()
                 ? FULL_EXPORT.stream().filter(key -> !key.equals("league")).toList()
                 : FULL_EXPORT;
     }
@@ -173,6 +172,9 @@ class Exports {
             throw EventException.invalid("EXPORT_UNKNOWN_SHEET", "There is no sheet " + request.sheet() + ".");
         }
         var data = source.load(eventId);
+        if (!fullExport(data.event()).contains(request.sheet())) {
+            throw EventException.invalid("EXPORT_UNKNOWN_SHEET", "This event has no sheet " + request.sheet() + ".");
+        }
         var spec = new ExportTable.Spec(
                 sheet.fileName(data.event()),
                 request.columns(),

@@ -53,6 +53,22 @@ class FullExportService {
             Contiene datos personales de menores: guárdalo solo donde haga falta y bórralo cuando ya no.
             """;
 
+    /** A competition's README: its standings, no phases nor league. */
+    private static final String COMPETITION_README = README.replace("""
+                    clasificacion-fase.csv  Puntuación de esta fase: asistencia + puntos en combates.
+                    clasificacion-liga.csv  Puntuación acumulada de la liga por categoría, con una columna por
+                                            fase, el total y la medalla según el podio configurado.
+                    """, """
+                    clasificacion.csv       Puntuación del evento: puntos en combates.
+                    """).replace("""
+                                            La misma clasificación de la liga, un fichero por categoría: posición,
+                                            medalla, alumno, club, total de cada fase y total de la liga.
+                                            Cada nombre lleva la liga, la fase y la categoría.
+                    """, """
+                                            La clasificación, un fichero por categoría: posición, medalla,
+                                            alumno, club y total. Cada nombre lleva el evento y la categoría.
+                    """);
+
     private static final String CATEGORY_FOLDER = "clasificacion-por-categoria/";
 
     // The same file from the hall's Windows laptop and from the Pi: lines end in \n, not in the system's separator.
@@ -84,7 +100,8 @@ class FullExportService {
     Export export(UUID eventId, UUID accountId) {
         var eventPackage = packages.export(eventId, accountId);
         var files = new LinkedHashMap<String, byte[]>();
-        files.put("LEEME.txt", text(Csv.BOM + README.replace("\n", "\r\n")));
+        var readme = exports.fullExport(eventId).contains("league") ? README : COMPETITION_README;
+        files.put("LEEME.txt", text(Csv.BOM + readme.replace("\n", "\r\n")));
         for (var sheet : exports.fullExport(eventId)) {
             var table = exports.builtIn(eventId, accountId, sheet);
             files.put(table.fileName(), text(table.csv()));

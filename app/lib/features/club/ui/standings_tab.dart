@@ -135,7 +135,6 @@ class _StandingTile extends ConsumerWidget {
     final classification = row.classificationPoints;
     final detail = classification != null
         ? l10n.standingsWinsDetail(row.wins ?? 0, row.matchPoints, row.matches)
-        // A competition has no attendance points to show (TN-1).
         : ref.watch(isCompetitionProvider(eventId))
         ? l10n.standingsMatchesDetail(row.matchPoints, row.matches)
         : l10n.standingsDetail(

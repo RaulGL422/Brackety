@@ -90,6 +90,19 @@ class FullExportControllerTest extends EventApiTest {
         assertThat(files).containsKey("clasificacion.csv").doesNotContainKey("clasificacion-liga.csv");
         assertThat(files.keySet()).noneMatch(name -> name.contains("fase"));
         assertThat(files.get("clasificacion.csv")).doesNotContain("asistencia");
+        assertThat(files.get("LEEME.txt"))
+                .contains("clasificacion.csv")
+                .doesNotContain("fase")
+                .doesNotContain("liga");
+        // Nor through a custom export: no league sheet, no attendance column.
+        call(post("/api/v1/events/" + open + "/exports/preview").content("""
+                                {"sheet":"league","columns":["firstName"]}"""), "club1")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("EXPORT_UNKNOWN_SHEET"));
+        call(post("/api/v1/events/" + open + "/exports/preview").content("""
+                                {"sheet":"standings","columns":["firstName","attendancePoints"]}"""), "club1")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("EXPORT_UNKNOWN_COLUMN"));
 
         call(get("/api/v1/events/" + open + "/export/standings.csv"), "club1")
                 .andExpect(header().string(
