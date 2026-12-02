@@ -75,14 +75,23 @@ class _StandingsTabState extends ConsumerState<StandingsTab> {
             runSpacing: AppSpacing.s,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              DropdownButton<String?>(
-                value: categoryId,
-                items: [
-                  if (global) DropdownMenuItem(child: Text(l10n.allCategories)),
-                  for (final c in categories)
-                    DropdownMenuItem(value: c.id, child: Text(c.name)),
-                ],
-                onChanged: (id) => setState(() => _categoryId = id),
+              // Expanded within a capped width: sized by its items it overflowed with text at 200 % (GR-11).
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppSizes.formMaxWidth,
+                ),
+                child: DropdownButton<String?>(
+                  isExpanded: true,
+                  itemHeight: null,
+                  value: categoryId,
+                  items: [
+                    if (global)
+                      DropdownMenuItem(child: Text(l10n.allCategories)),
+                    for (final c in categories)
+                      DropdownMenuItem(value: c.id, child: Text(c.name)),
+                  ],
+                  onChanged: (id) => setState(() => _categoryId = id),
+                ),
               ),
               SegmentedButton<StandingsOrder>(
                 segments: [
