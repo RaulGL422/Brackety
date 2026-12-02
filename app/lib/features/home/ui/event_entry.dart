@@ -20,7 +20,7 @@ class EventEntry extends StatelessWidget {
     final event = league.featured;
     final live = event.phaseState == PhaseState.inProgress;
     if (event.isClub) {
-      final label = switch ((live, league.hasPhases)) {
+      final label = switch ((live, league.isLeague)) {
         (true, true) => l10n.homeOpenPhase(event.phaseNumber),
         (true, false) => l10n.homeOpenEvent,
         (false, true) => l10n.homePreparePhase(event.phaseNumber),
