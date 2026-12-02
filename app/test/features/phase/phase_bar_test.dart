@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/fakes.dart';
+
 import '../auth/auth_app.dart';
 
 /// The server's phase as it changes with each action.
@@ -18,12 +20,16 @@ class FakePhaseRepository extends PhaseRepository {
   Phase current;
   final calls = <String>[];
 
+  /// What the server answers to a start instead of starting.
+  DioException? startError;
+
   @override
   Future<Phase> phase(String eventId) async => current;
 
   @override
   Future<Phase> start(String eventId) async {
     calls.add('start');
+    if (startError case final error?) throw error;
     // A group was created meanwhile: three matches would stay unplayed.
     return current = const Phase(
       state: PhaseState.inProgress,
@@ -49,6 +55,8 @@ Future<void> pumpBar(
   FakePhaseRepository phases, {
   Set<EventRole> roles = const {EventRole.club},
   Set<EventPermission> permissions = const {...EventPermission.values},
+  bool competition = false,
+  void Function()? onEventsLoaded,
 }) async {
   final me = MyEvent(
     id: 'e1',
@@ -56,12 +64,16 @@ Future<void> pumpBar(
     date: DateTime(2027, 3, 10),
     roles: roles,
     permissions: permissions,
+    isCompetition: competition,
   );
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         phaseRepositoryProvider.overrideWithValue(phases),
-        myEventsProvider.overrideWith((ref) async => [me]),
+        myEventsProvider.overrideWith((ref) async {
+          onEventsLoaded?.call();
+          return [me];
+        }),
       ],
       child: MaterialApp(
         builder: (_, child) => ToastHost(child: child!),
@@ -113,6 +125,59 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+    'a competition is started and finished as an event, never a phase',
+    (tester) async {
+      final phases = FakePhaseRepository(
+        const Phase(state: PhaseState.notStarted),
+      );
+      await pumpBar(tester, phases, competition: true);
+
+      expect(
+        find.textContaining('The event has not started yet'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Start event'));
+      await tester.pumpAndSettle();
+      expect(find.text('Event in progress'), findsOneWidget);
+      await tester.tap(find.text('Finish event'));
+      await tester.pumpAndSettle();
+      expect(find.text('Finish the event?'), findsOneWidget);
+      expect(find.textContaining('phase', findRichText: true), findsNothing);
+    },
+  );
+
+  testWidgets('starting the phase reloads my events, which sort by it', (
+    tester,
+  ) async {
+    var loads = 0;
+    await pumpBar(
+      tester,
+      FakePhaseRepository(const Phase(state: PhaseState.notStarted)),
+      onEventsLoaded: () => loads++,
+    );
+    final before = loads;
+
+    await tester.tap(find.text('Start phase'));
+    await tester.pumpAndSettle();
+
+    expect(loads, greaterThan(before));
+  });
+
+  // Without a privacy contact the server refuses to start (LEGAL_GATE): the club is told why.
+  testWidgets('a start refused by the legal gate says why', (tester) async {
+    final phases = FakePhaseRepository(
+      const Phase(state: PhaseState.notStarted),
+    )..startError = httpError(403, body: {'code': 'LEGAL_GATE'});
+    await pumpBar(tester, phases);
+
+    await tester.tap(find.text('Start phase'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('no privacy contact'), findsOneWidget);
+    expect(find.textContaining('has not started yet'), findsOneWidget);
+  });
 
   testWidgets('a helper sees the state but cannot change it', (tester) async {
     await pumpBar(

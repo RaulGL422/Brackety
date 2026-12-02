@@ -4,18 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/async_view.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/data/club_repository.dart';
+import '../../events/data/my_event.dart';
+import '../../events/data/participant.dart';
+import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
+import '../../events/ui/measure_fields.dart';
+import '../../events/ui/participant_record_sheet.dart';
 import '../../importing/data/import_repository.dart';
 import '../../league/ui/reenrol_dialog.dart';
-import '../data/club_models.dart';
-import '../data/club_repository.dart';
-import '../state/club_providers.dart';
 import 'club_panel_screen.dart';
-import 'measure_fields.dart';
 import 'participant_form.dart';
-import 'participant_record_sheet.dart';
 
 /// The students entered in the event, by name; add, edit or delete them.
 class ParticipantsTab extends ConsumerWidget {
@@ -27,7 +27,10 @@ class ParticipantsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final provider = participantsProvider(eventId);
-    final isClub = ref.watch(myEventProvider(eventId)).value?.isClub ?? false;
+    final me = ref.watch(myEventProvider(eventId)).value;
+    final isClub = me?.isClub ?? false;
+    // Who enters people may also import a list (Raul, 2026-11-24).
+    final entersPeople = me?.can(EventPermission.participants) ?? false;
     return AsyncView(
       value: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),
@@ -62,7 +65,7 @@ class ParticipantsTab extends ConsumerWidget {
                       onPressed: () => showReenrolDialog(context, eventId),
                     ),
                   // Only when this server can read lists (it has an Anthropic key).
-                  if (isClub &&
+                  if (entersPeople &&
                       (ref.watch(importAvailableProvider(eventId)).value ??
                           false))
                     OutlinedButton.icon(
@@ -160,7 +163,7 @@ class _ParticipantTile extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
+            child: Text(CoreLocalizations.of(context).cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),

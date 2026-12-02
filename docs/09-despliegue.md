@@ -36,7 +36,7 @@ Tras un reinicio todo vuelve solo: Docker arranca con el sistema y los servicios
 - `cd ~/brackety && git pull && ./deploy/deploy.sh pi`.
 - `git pull` trae los cambios de compose y scripts; las imágenes nuevas las descarga el script.
 - Versión concreta: `IMAGE_TAG=1.2.0` en `.env`. `latest` = último `main`.
-- Qué corre: `docker compose logs api | grep -A10 "is ready"` muestra la versión (la de `app/pubspec.yaml`, con `-dev` en debug), el commit, la BD con su esquema y qué está activo o falta (email, Google, superadmin, contacto de privacidad, importación, cuentas demo). Sin secretos ni emails. `GET /api/v1/info` también da la versión. El portátil del pabellón la lee de `api/version.txt`.
+- Qué corre: `docker compose logs api | grep -A10 "is ready"` muestra la versión (la de `app/pubspec.yaml`; en debug `0.8.2-dev.N`, N sube con cada fusión), el commit, la BD con su esquema y qué está activo o falta (email, Google, superadmin, contacto de privacidad, importación, cuentas demo). Sin secretos ni emails. `GET /api/v1/info` también da la versión. El portátil del pabellón la lee de `api/version.txt`.
 
 ## Qué hace `deploy.sh` / `deploy.ps1`
 1. Etiqueta como `rollback` las imágenes que están corriendo.
@@ -53,24 +53,12 @@ Otro proyecto de compose (`brackety-debug`) con su BD, sus puertos (8090-8092), 
 3. **Pi**: `sudo mkdir -p /mnt/ssd/brackety-debug/pgdata`, `cp .env.debug.example .env.debug`, rellenarlo (BD, `JWT_SECRET` y superadmin **propios**, token del segundo túnel, Access) y `chmod 600 .env.debug`.
 4. `./deploy.sh debug` (mismo pull, espera y rollback que producción; se niega si comparte `JWT_SECRET`).
 - **Días de evento**: `./deploy.sh debug-stop` la víspera; `./deploy.sh debug` al acabar. Parado no arranca solo tras reiniciar.
-- Actualizar: `./deploy.sh debug` tras cada fusión en `development`.
+- Actualizar: `./deploy.sh debug` tras cada fusión en `development`; al acabar dice la versión y el commit. El código llega en las imágenes: `git pull` en la Pi solo trae `deploy/`. Qué trae cada una: `CHANGELOG.md`.
 - Comandos sueltos: `docker compose --env-file .env.debug -f docker-compose.yml -f docker-compose.debug.yml logs api`.
 - Sin backups: lo que importe, en una copia con nombre de la pestaña Escenarios.
 
-## Backups
-`deploy/backup.sh`: `pg_dump` cifrado con [age](https://github.com/FiloSottile/age), 14 diarios + 8 semanales (domingo).
-1. **Clave** (en tu PC, una vez): `winget install FiloSottile.age` y `age-keygen -o brackety-backup.key`.
-   - El archivo es la clave **privada**: guárdala en el gestor de contraseñas y en un USB. Nunca en la Pi ni en git.
-   - La línea `# public key: age1…` va a `BACKUP_AGE_RECIPIENT` en `.env`.
-2. **Disco de backups** distinto del SSD de la base de datos: montarlo como el SSD (fstab por UUID, `nofail`) en `/mnt/backup` y poner `BACKUP_DIR=/mnt/backup/brackety`.
-3. **En la Pi**: `sudo apt install -y age` y probar a mano: `~/brackety/deploy/backup.sh`.
-4. **Cron** (`crontab -e`): `30 3 * * * $HOME/brackety/deploy/backup.sh >> $HOME/brackety-backup.log 2>&1`.
-- Antes de desplegar una versión con migraciones: lanzar `backup.sh` a mano.
-
-## Restaurar (probar antes del lanzamiento y cada trimestre)
-- **Prueba** (no toca producción): `./restore.sh /mnt/backup/brackety/daily/<archivo>.dump.age /media/usb/brackety-backup.key` restaura en la base `restore_check`. Revisar datos y borrarla con el comando que muestra el script.
-- **Recuperación real**: añadir `brackety` como tercer argumento. Restaura primero en `brackety_restore`; solo si sale bien pide confirmación, para la api, cambia las bases y arranca la api. La anterior queda como `brackety_old_<fecha>`: borrarla cuando todo funcione.
-- Tras usar la clave privada en la Pi, retirar el USB.
+## Backups y restaurar
+En `09-despliegue-backups.md`.
 
 ## Datos de la F1 a producción (`modulos/entornos.md`)
 Los datos se quedan en la BD de la Pi: la cuenta `club1` pasa a ser la de la entidad (la lleva Raul) y las genéricas se retiran.

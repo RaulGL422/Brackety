@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../club/ui/settings_tab.dart';
+import '../../events/data/settings_input.dart';
 import '../../events/state/events_providers.dart';
+import '../../phase/ui/phase_bar.dart';
 import '../data/league_models.dart';
 import '../data/league_repository.dart';
 import '../state/league_providers.dart';
@@ -38,10 +40,13 @@ class _NewPhaseDialogState extends ConsumerState<_NewPhaseDialog> {
   late final _name = TextEditingController();
   final _attendance = TextEditingController(text: '10');
   late DateTime _date = _fourWeeksAfter(widget.league.phases.last.date);
-  late var _discipline = Discipline.values.firstWhere(
-    widget.league.availableDisciplines.contains,
-    orElse: () => Discipline.tambo,
-  );
+  // The last phase's sport, as a league usually goes on in it; otherwise the first playable.
+  late var _sport = _playable(widget.league.phases.last.sport);
+
+  String _playable(String last) {
+    final playable = widget.league.sports.where((s) => s.available);
+    return playable.any((s) => s.code == last) ? last : playable.first.code;
+  }
 
   // By calendar day, not by hours: adding 28 × 24 h lands a day early across a DST change.
   static DateTime _fourWeeksAfter(DateTime d) =>
@@ -97,9 +102,9 @@ class _NewPhaseDialogState extends ConsumerState<_NewPhaseDialog> {
                 ),
                 const SizedBox(height: AppSpacing.m),
                 SportField(
-                  value: _discipline,
-                  available: widget.league.availableDisciplines,
-                  onChanged: (d) => setState(() => _discipline = d),
+                  value: _sport,
+                  sports: widget.league.sports,
+                  onChanged: (s) => setState(() => _sport = s),
                 ),
                 const SizedBox(height: AppSpacing.m),
                 TextFormField(
@@ -120,7 +125,7 @@ class _NewPhaseDialogState extends ConsumerState<_NewPhaseDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context),
-          child: Text(l10n.cancel),
+          child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(
           onPressed: _saving ? null : _create,
@@ -143,7 +148,7 @@ class _NewPhaseDialogState extends ConsumerState<_NewPhaseDialog> {
             widget.eventId,
             name: _name.text.trim(),
             date: _date,
-            discipline: _discipline,
+            sport: _sport,
             attendancePoints: parseAttendancePoints(_attendance.text)!,
           );
       ref
@@ -158,7 +163,12 @@ class _NewPhaseDialogState extends ConsumerState<_NewPhaseDialog> {
     } on DioException catch (e) {
       if (mounted) setState(() => _saving = false);
       toasts.show(
-        e.response?.statusCode == 400 ? l10n.saveInvalid : l10n.saveError,
+        phaseErrorMessage(l10n, e) ??
+            errorMessage(
+              l10n,
+              e,
+              e.response?.statusCode == 400 ? l10n.saveInvalid : l10n.saveError,
+            ),
         kind: ToastKind.error,
       );
     }

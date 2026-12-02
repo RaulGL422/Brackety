@@ -25,7 +25,11 @@ public enum MatchEventType {
     /** The side that made the other give up; ends the match. Only in sports with submissions (grappling). */
     SUBMISSION,
     /** The side that won the extra time of a match tied after every tiebreaker (grappling). */
-    EXTRA_TIME;
+    EXTRA_TIME,
+    /** The side the referee names the winner of a match tied after every tiebreaker, with no extra time. */
+    REFEREE_DECISION,
+    /** The referee sends the fighters back to the start: the actions locked until a reset are free again. */
+    POSITION_RESET;
 
     /** What an UNDO can take back: the referee's scoring actions, not the clock's start and stop nor the outcome. */
     boolean undoable() {
@@ -37,7 +41,9 @@ public enum MatchEventType {
                     ONE_HAND_WARNING,
                     DISQUALIFICATION,
                     SUBMISSION,
-                    EXTRA_TIME -> true;
+                    EXTRA_TIME,
+                    REFEREE_DECISION,
+                    POSITION_RESET -> true;
             case START, STOP, FINISH, CANCEL, REOPEN, UNDO -> false;
         };
     }

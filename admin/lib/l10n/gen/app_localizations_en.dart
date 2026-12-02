@@ -24,9 +24,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventResetDone => 'Event started again from the package.';
 
   @override
-  String get controlSave => 'Save';
-
-  @override
   String get controlMenu => 'Change';
 
   @override
@@ -41,7 +38,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'That match has started: it cannot change.';
 
   @override
-  String get controlMatWithoutReferee => 'That mat has no referee.';
+  String get controlMatIsDisabled =>
+      'That mat is disabled: enable it or pick another.';
 
   @override
   String get controlOrderChanged =>
@@ -89,7 +87,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controlPickMat => 'To which mat?';
 
   @override
-  String get controlNoOtherMat => 'No other mat has a referee.';
+  String get controlNoOtherMat => 'No other mat is in use.';
+
+  @override
+  String get controlNoReferee => 'no referee';
 
   @override
   String controlMatOption(int number, String referee, int pending) {
@@ -222,13 +223,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dsComponents => 'Components';
 
   @override
-  String get dsSave => 'Save';
-
-  @override
   String get dsTonal => 'Sign up';
-
-  @override
-  String get dsCancel => 'Cancel';
 
   @override
   String get dsMore => 'See more';
@@ -314,9 +309,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navDebug => 'Scenarios';
 
   @override
-  String get saved => 'Saved';
-
-  @override
   String get debugTitle => 'Debug scenarios';
 
   @override
@@ -395,9 +387,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Lowercase letters, digits and _ (up to 40)';
 
   @override
-  String get debugSave => 'Save';
-
-  @override
   String debugCopySaved(String name) {
     return 'Copy “$name” saved';
   }
@@ -439,16 +428,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Sign out';
 
   @override
-  String get cancel => 'Cancel';
-
-  @override
-  String get retry => 'Retry';
-
-  @override
   String get refresh => 'Refresh';
-
-  @override
-  String get loadError => 'Could not load the data.';
 
   @override
   String get noServer => 'Cannot reach the server.';
@@ -1168,4 +1148,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String groupCreatedBy(String name) {
     return 'Made by $name';
   }
+
+  @override
+  String get userSupportLabel => 'Support';
+
+  @override
+  String get userSupportYes => 'Yes: sees the Connection screen in the app';
+
+  @override
+  String get userSupportEnable => 'Enable support';
+
+  @override
+  String get userSupportDisable => 'Disable support';
+
+  @override
+  String userSupportEnableTitle(String email) {
+    return 'Enable support for $email';
+  }
+
+  @override
+  String get userSupportEnableBody =>
+      'They will see the Connection screen in the app\'s settings (server, version and day). Only for whoever gives support: customers never see it.';
+
+  @override
+  String userSupportDisableTitle(String email) {
+    return 'Disable support for $email';
+  }
+
+  @override
+  String get userSupportDisableBody =>
+      'They will no longer see the Connection screen in the app.';
+
+  @override
+  String get userSupportEnabled => 'Support enabled';
+
+  @override
+  String get userSupportDisabled => 'Support disabled';
 }

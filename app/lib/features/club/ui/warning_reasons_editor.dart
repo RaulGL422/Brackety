@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
-import '../data/club_models.dart';
-import '../data/club_repository.dart';
-import '../state/club_providers.dart';
+import '../../events/data/club_repository.dart';
+import '../../events/data/event_settings.dart';
+import '../../events/state/club_providers.dart';
 
 /// The warning reasons the referee picks with one tap (F1-4): the sport's until the club changes them. Saved at
 /// once, as the rest of the settings. "Otro" is always there on the scoreboard.
@@ -42,6 +42,7 @@ class _WarningReasonsEditorState extends ConsumerState<WarningReasonsEditor> {
   Future<void> _save(List<String>? reasons) async {
     final l10n = AppLocalizations.of(context);
     final toasts = Toasts.of(context);
+    final savedText = CoreLocalizations.of(context).saved;
     final before = _own;
     setState(() {
       _own = reasons;
@@ -52,7 +53,7 @@ class _WarningReasonsEditorState extends ConsumerState<WarningReasonsEditor> {
           .read(clubRepositoryProvider)
           .saveWarningReasons(widget.eventId, reasons);
       ref.invalidate(eventSettingsProvider(widget.eventId));
-      toasts.show(l10n.saved, duration: const Duration(seconds: 1));
+      toasts.show(savedText, duration: const Duration(seconds: 1));
     } on DioException {
       if (mounted) setState(() => _own = before);
       toasts.show(l10n.saveError, kind: ToastKind.error);

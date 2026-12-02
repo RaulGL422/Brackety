@@ -4,7 +4,7 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 
 ## 1. Preguntas para Raul
 ### Producto
-- [ ] Competición del 2026-12-20: modalidades y su puntuación, categorías, tapices y servidor (`producto/competicion-2026-12-20.md`).
+- [ ] GR-2 (cuando Raul pueda; el arreglo no la espera): probar en debug con el iPhone (Safari) el QR abierto desde la cámara y desde una web lectora; volver a entrar con usuario y contraseña. Debug ya preparado (2026-11-22): `ACCESS_TTL=1m`, cuenta `club1`/`club1`, evento «Open de Grappling». Al acabar, quitar `ACCESS_TTL` de `deploy/.env.debug` en la Pi (copia en `.env.debug.bak-gr2`) y `./deploy.sh debug`.
 - [ ] Puntuación de la F2 (armas) y escalas de la F3 (`reglamentos/yoseikan-2027.md`, sección de abajo).
 - [ ] Correos: elegir de la lista propuesta (`modulos/notificaciones.md`, «Propuesta a Raul») y si vale enviar resultados por correo; llevan datos de menores (`06-legal-rgpd.md`).
 - [ ] F1-4: revisar la lista de motivos de advertencia del tambo (reglamento, cap. 3.1). Se cambia en `Discipline` o por evento.
@@ -12,10 +12,13 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 - [ ] Grupo con sobrante: promedio por combate, puntos brutos o caso a caso; será opción del evento.
 - [ ] Equipos en torneos: plantilla, suplentes y entrenadores. Categorías reales por equipos y si hay ranking de equipos (`modulos/prototipo-f1-equipos.md`).
 - [ ] Plantillas de deporte (`producto/plantillas-deporte.md`): ¿dueño la cuenta o el club? ¿galería pública o primero por enlace? ¿moderación previa o denuncias? ¿autor visible?
+- [ ] Exportar a medida: probar la pantalla, «Para publicar», un ayudante con y sin «Descargar datos personales» y la auditoría en Personal (`producto/exportaciones.md`).
+- [ ] Grappling: un combate reabierto por un punto olvidado no lo admite (el tiempo acabó); solo quitar puntos o añadir tiempo y volver a empezar. ¿Se permite sumar al corregir, como en tambo?
 - [ ] Grappling: una persona va a una sola categoría por evento. ¿Gi y sin gi como dos eventos, o varias categorías por persona?
-- [ ] Botón de acceso en Mis eventos (Raul, 2026-11-21): hoy pone siempre «Abrir la liga». El texto depende de lo que se abre: liga, competición (evento suelto) o, para árbitros y ayudantes, la fase o competición. Un evento suelto lleva además podio de liga: ¿botón directo a su panel?
-- [ ] Torneo ≠ liga (Raul, 2026-11-21, **muy importante**): un torneo (evento suelto, p. ej. grappling) hoy se ve con fases, podio de liga, puntos por asistir y demás conceptos de liga. No tiene nada que ver con una liga: cada tipo debe mostrar solo lo suyo, en Mis eventos, panel, ajustes y clasificaciones. Revisar todas las pantallas con esa diferencia.
+- [ ] Torneo ≠ liga (Raul, 2026-11-21, **muy importante**): un torneo (evento suelto, p. ej. grappling) hoy se ve con fases, podio de liga, puntos por asistir y demás conceptos de liga. No tiene nada que ver con una liga: cada tipo debe mostrar solo lo suyo, en Mis eventos, panel, ajustes y clasificaciones. Revisar todas las pantallas con esa diferencia. Mis eventos ya no habla de fases en un evento de una sola; para etiquetar «Liga» o «Competición» falta guardar el tipo al crearlo. Raul (2026-11-30): ni «Fase» en un torneo, y el tipo visible en BD (TN-1, `producto/competicion-2026-12-20.md`). Tipo guardado y etiqueta hechos; falta el repaso de pantallas.
 - [ ] Configuración del evento (Raul, 2026-11-21): da pereza configurar. Jugar con tamaños, subsecciones (desplegables) y mostrar según importancia; lo secundario, oculto tras interruptores. Rediseño en `producto/eventos-ux.md`.
+- [ ] Invitaciones (Raul, 2026-11-26): revisar el flujo entero; sobra la pantalla de aceptar (`/invitation`).
+- [ ] Foto de perfil (Raul, 2026-11-26): poder ponerla en la cuenta (hoy, iniciales). Las fotos nunca son públicas (`06-legal-rgpd.md`): ¿quién la ve? ¿y en perfiles de menores?
 - [ ] Gestión del club (`producto/gestion-club.md`): ¿se amplía el alcance? Si se cobra o factura: forma jurídica, asesor y contratos.
 
 ### Técnicas y diseño
@@ -26,9 +29,12 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 - [ ] ¿Textos de error también en el servidor, o solo la app traduce por `code`?
 - [ ] Aviso "tu email ha cambiado": sin canal de soporte no hay recuperación si lo cambió un atacante. Definir con el email de privacidad.
 - [ ] Exportación de datos sin el `sub` de Google: confirmarlo en la revisión legal.
+- [ ] Endpoints E1-E3 y CSP completa: `producto/auditoria-endpoints.md` y `auditoria-seguridad.md`.
 
 ## 2. Pruebas a mano (Raul)
 Todo está fusionado; falta comprobarlo en debug o en la Pi.
+- [ ] GR-10: subir el PDF del reglamento desde el iPhone (Safari) y abrirlo (#171).
+- [ ] GR-11: Ajustes con Guardar; añadir un tapiz, salir y volver (#170).
 - [ ] `auth` completo: registro, login y bloqueo, verificación, recuperación, Google, perfiles, cambio de email, borrado y restaurar, exportación; admin con superadmin (`modulos/auth.md`).
 - [ ] `legal-paginas`: páginas, casilla del registro, pie y ajustes.
 - [ ] Grappling (G1-G5): escenario `grappling`; marcador, prórroga, puntos de clasificación y «Nuevo evento» (`producto/grappling.md`).
@@ -49,11 +55,11 @@ Todo está fusionado; falta comprobarlo en debug o en la Pi.
 
 ## 3. Raul fuera del código (cuentas y servicios)
 - [ ] Cloudflare: túnel y hostnames `brackety`, `brackety-api` y `brackety-admin` (con Access); rate limiting de `/api/v1/auth/*`; comprobar desde datos móviles (`09-despliegue.md`, paso 8).
-- [ ] `privacidad@rgal.dev` (Email Routing) y `PRIVACY_CONTACT_EMAIL`: sin él, la API no deja publicar ni pasar de fase.
 - [ ] Resend: API key y remitente verificado en `rgal.dev`.
+- [ ] Android: canal para descargar el APK; entonces la actualización obligatoria enlaza a él (`01-arquitectura.md`).
 - [ ] Google Cloud: OAuth client IDs (web y Android, SHA-1 de debug y release) en `GOOGLE_CLIENT_ID`.
 - [ ] Debug en la Pi: segundo túnel, Access, variables `DEBUG_*` en GitHub y `.env.debug` (`09-despliegue.md`).
-- [ ] SSD para la BD (hoy en la SD) y clave age de backups guardada fuera de la Pi; copia en la nube (proveedor barato, `rclone`).
+- [ ] Antes del 13-12: comprar el SSD y pasar la BD (hoy en la SD); clave age guardada fuera de la Pi; copias cada hora a Google Drive (`09-despliegue-backups.md`). Neon, descartado de momento (`decisiones.md`).
 - [ ] Datos de la F1 a producción (`09-despliegue.md`) cuando estén SSD, backups y Cloudflare; elegir el email de la cuenta de la entidad.
 - [ ] Anthropic: aceptar el DPA y confirmar el plazo de conservación (`modulos/importacion-alumnos.md`).
 - [ ] Keystore propio para la APK (hoy firma con la clave debug).
@@ -68,22 +74,7 @@ Todo está fusionado; falta comprobarlo en debug o en la Pi.
 - [ ] Sin probar aún: punto de acceso desde `start-event.ps1`, aviso UAC del firewall, arranque en un portátil limpio; reglas "java" del firewall del portátil de Raul (mantener o borrar).
 
 ## 5. Técnico, más adelante
-- [ ] Fallo (Raul, 2026-11-21): quitar un árbitro sin tapiz da «tiene un tapiz asignado» (`REFEREE_ON_MAT`, `StaffService.remove`). La comprobación mira `mats.refereeAccountId`: sospecha de un tapiz inhabilitado o quitado que guarda aún el árbitro sin mostrarlo en Ajustes.
-- [ ] Producción: IP real de `CF-Connecting-IP` confiando solo en el túnel; Content-Security-Policy en nginx probada contra el despliegue real.
-- [ ] Emails de auth a la cola con reintentos de `notificaciones`; enlaces con token en `api.log` cuando no hay Resend.
-- [ ] Retirar `staffNames` (y `event_staff_name`, M6) ahora que el personal tiene cuenta propia.
-- [ ] Reparto no reproducible: con la misma entrada, los empates del reparto (tapiz libre para el bote, combate propuesto) se deciden por el orden de `HashMap<UUID, …>` (`MatFloor`, `MatPlanner`, `CategoryRoster`), que cambia con los ids. Desempatar por número de tapiz, grupo y orden del combate; cambia comportamiento, PR aparte. Hasta entonces una semilla de `EventDaySimulationTest` no repite el mismo día.
-- [ ] Tapiz: al acabar un descanso la lista no se refresca sola; hay que salir y volver a entrar.
-- [ ] Marcador en móvil (360 px): el texto de «Deshacer» corta el tiempo («+1 Rojo · 0…»).
-- [ ] Refresh idempotente: caché en memoria, supone una sola instancia de la API.
-- [ ] Register y forgot: pequeña diferencia de tiempo según exista la cuenta (aceptado por ahora).
-- [ ] `opId` único por combate, no global; límite de tamaño del paquete `.brackety`; revisar CVE (Dependabot u OSV).
-- [ ] Ceder o borrar un evento (módulo `eventos`): hasta entonces un dueño de eventos no puede borrar su cuenta (`OWNS_EVENTS`).
-- [ ] Quitar un perfil lo borra (sin `deleted_at`): revisar cuando eventos o inscripciones lo referencien. Organizadores antiguos sin nombre ni CIF.
-- [ ] Más adelante: 2FA, sesiones activas con "cerrar en todos", contraseñas filtradas, login con Apple, botón de Google en la app.
-- [ ] Backup en Windows si el portátil llega a ser servidor fijo.
-- [ ] Web sin conexión completa por https (la app guardada en el navegador); en http del pabellón no es posible.
-- [ ] Antes de borrar `docs/` (repositorio público): pasar lo imprescindible a `CLAUDE.md` o a un README.
+En `pendientes-tecnico.md`.
 
 ## 6. Reglamento Yoseikan (`reglamentos/yoseikan-2027.md`)
 - [ ] Tiempo de la ronda de suelo (Raul consultando).

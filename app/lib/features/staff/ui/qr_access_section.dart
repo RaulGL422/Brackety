@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
-import '../../auth/ui/widgets/confirm_dialog.dart';
 import '../data/staff_repository.dart';
 import '../data/temporary_access.dart';
 import 'qr_access.dart';
@@ -103,7 +102,7 @@ class _AccessTile extends ConsumerWidget {
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.badge_outlined),
       title: Text(access.name, overflow: TextOverflow.ellipsis),
-      subtitle: Text('$role · $status'),
+      subtitle: Text([role, status, ?access.signIn].join(' · ')),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

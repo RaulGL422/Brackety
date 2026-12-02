@@ -4,16 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/async_view.dart';
+import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/data/settings_input.dart';
 import '../../events/state/events_providers.dart';
 import '../data/league_models.dart';
 import '../data/league_repository.dart';
 import 'event_fields.dart';
 
-/// The sports with a scoreboard today.
-final _disciplinesProvider = FutureProvider.autoDispose<Set<Discipline>>(
-  (ref) => ref.watch(leagueRepositoryProvider).disciplines(),
+/// Every sport, with or without a scoreboard yet.
+final _sportsProvider = FutureProvider.autoDispose<List<Sport>>(
+  (ref) => ref.watch(leagueRepositoryProvider).sports(),
 );
 
 /// Creates a standalone event (name, day, sport and mats) and opens its panel: the caller is
@@ -33,10 +34,8 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
   final _name = TextEditingController();
   final _mats = TextEditingController(text: '1');
   var _date = DateUtils.dateOnly(DateTime.now());
-  Discipline? _discipline;
+  String? _sport;
   var _saving = false;
-
-  static const maxMats = 20;
 
   @override
   void dispose() {
@@ -56,15 +55,15 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
       content: SizedBox(
         width: 400,
         child: AsyncView(
-          value: ref.watch(_disciplinesProvider),
-          onRetry: () => ref.invalidate(_disciplinesProvider),
+          value: ref.watch(_sportsProvider),
+          onRetry: () => ref.invalidate(_sportsProvider),
           data: _fields,
         ),
       ),
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context),
-          child: Text(l10n.cancel),
+          child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(
           onPressed: _saving ? null : _create,
@@ -74,7 +73,7 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
     );
   }
 
-  Widget _fields(Set<Discipline> available) {
+  Widget _fields(List<Sport> sports) {
     final l10n = AppLocalizations.of(context);
     return Form(
       key: _form,
@@ -94,10 +93,10 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
           ),
           DateField(date: _date, onChanged: (d) => setState(() => _date = d)),
           SportField(
-            value: _discipline,
-            available: available,
-            validator: (d) => d == null ? l10n.fieldRequired : null,
-            onChanged: (d) => setState(() => _discipline = d),
+            value: _sport,
+            sports: sports,
+            validator: (s) => s == null ? l10n.fieldRequired : null,
+            onChanged: (s) => setState(() => _sport = s),
           ),
           TextFormField(
             controller: _mats,
@@ -130,7 +129,7 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
           .createEvent(
             name: _name.text.trim(),
             date: _date,
-            discipline: _discipline!,
+            sport: _sport!,
             mats: _parseMats(_mats.text)!,
           );
       ref.invalidate(myEventsProvider);
@@ -140,7 +139,11 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
     } on DioException catch (e) {
       if (mounted) setState(() => _saving = false);
       toasts.show(
-        e.response?.statusCode == 400 ? l10n.saveInvalid : l10n.saveError,
+        errorMessage(
+          l10n,
+          e,
+          e.response?.statusCode == 400 ? l10n.saveInvalid : l10n.saveError,
+        ),
         kind: ToastKind.error,
       );
     }

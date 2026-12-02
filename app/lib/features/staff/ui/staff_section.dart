@@ -3,11 +3,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../auth/ui/widgets/confirm_dialog.dart';
-import '../../club/data/club_models.dart';
-import '../../club/state/club_providers.dart';
 import '../../events/data/my_event.dart';
+import '../../events/data/staff_member.dart';
+import '../../events/state/club_providers.dart';
 import '../data/staff_repository.dart';
 
 String staffRoleName(AppLocalizations l10n, StaffRole role) => switch (role) {
@@ -161,6 +161,8 @@ String permissionName(AppLocalizations l10n, EventPermission p) => switch (p) {
   EventPermission.reviews => l10n.permissionReviews,
   EventPermission.deviceImport => l10n.permissionDeviceImport,
   EventPermission.participants => l10n.permissionParticipants,
+  EventPermission.moveGroups => l10n.permissionMoveGroups,
+  EventPermission.personalData => l10n.permissionPersonalData,
 };
 
 /// What a helper or referee may do in the event (F1-7 C): the club ticks it here.
@@ -240,11 +242,11 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
+          child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _chosen),
-          child: Text(l10n.save),
+          child: Text(CoreLocalizations.of(context).save),
         ),
       ],
     );
@@ -257,7 +259,7 @@ String staffErrorMessage(AppLocalizations l10n, DioException error) =>
       {'code': 'INVITATION_TOO_SOON'} => l10n.staffErrorTooSoon,
       {'code': 'TOO_MANY_INVITATIONS'} => l10n.staffErrorTooMany,
       {'code': 'REFEREE_ON_MAT'} => l10n.staffErrorOnMat,
-      _ => l10n.saveError,
+      _ => errorMessage(l10n, error, l10n.saveError),
     };
 
 class _InviteDialog extends StatefulWidget {
@@ -324,7 +326,7 @@ class _InviteDialogState extends State<_InviteDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
+          child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(
           onPressed: () {

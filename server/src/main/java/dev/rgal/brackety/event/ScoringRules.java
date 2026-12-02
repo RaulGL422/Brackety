@@ -1,20 +1,26 @@
 package dev.rgal.brackety.event;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * How a sport scores a match, as data: each modality keeps its own copy, so an event never changes when a sport's
- * defaults do. The sport templates (docs/producto/plantillas-deporte.md) will be stored sets of these; for now the
- * built-in ones are {@link #TAMBO} and {@link #GRAPPLING}.
+ * defaults do. A sport's version (docs/producto/plantillas-deporte.md) holds the ones a new event starts with.
  *
- * @param actions the scoring buttons of the referee, each with its points
+ * @param actions the scoring buttons of the referee, each with its points; several may share a value, told apart by
+ *     their label, which a point carries as its reason
  * @param warningPoints what the rival gets for each warning of a fighter, in order, starting over when the list
  *     ends: tambo [0, 1] (every second one), grappling [1] (every one), a ladder like [0, 1, 2] elsewhere
  * @param warningsToDisqualify the warning that disqualifies; 0 = none
@@ -38,10 +44,59 @@ public record ScoringRules(
         @Size(max = 4) List<@NotNull Tiebreak> tiebreaks,
         @Size(max = 10) List<@Valid Classification> classification) {
 
-    /** A scoring button: what the referee saw and the points it gives. */
+    /**
+     * A scoring button: what the referee saw and the points it gives, and when a fighter may score it (each fighter on
+     * their own).
+     *
+     * @param repeat how often it scores; null is {@link Repeat#FREE}
+     * @param unlockedBy for {@link Repeat#UNTIL}: the actions (by label) that free it again; a position reset always
+     *     does
+     * @param requires the actions (by label) the fighter must have scored first (Trofeo de Navidad: the juji gatame
+     *     after the rest)
+     */
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
     public record Action(
             @Min(1) @Max(20) int value,
-            @NotBlank @Size(max = 60) String label) {}
+            @NotBlank @Size(max = 60) String label,
+
+            @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = Repeat.FreeFilter.class)
+            Repeat repeat,
+
+            @Size(max = 10) List<@NotBlank @Size(max = 60) String> unlockedBy,
+            @Size(max = 10) List<@NotBlank @Size(max = 60) String> requires) {
+
+        public Action {
+            repeat = repeat == null ? Repeat.FREE : repeat;
+            unlockedBy = unlockedBy == null ? List.of() : List.copyOf(unlockedBy);
+            requires = requires == null ? List.of() : List.copyOf(requires);
+        }
+
+        public Action(int value, String label) {
+            this(value, label, Repeat.FREE, List.of(), List.of());
+        }
+    }
+
+    /** How often a fighter may score an action. */
+    public enum Repeat {
+        FREE,
+        /** Once per match, unless it is taken back. */
+        ONCE,
+        /** Not again until the fighter scores one of its {@code unlockedBy} or the referee resets the position. */
+        UNTIL;
+
+        /** Leaves {@link #FREE} out of the JSON, as rules from before it were stored. */
+        static final class FreeFilter {
+            @Override
+            public boolean equals(Object value) {
+                return value == FREE;
+            }
+
+            @Override
+            public int hashCode() {
+                return FREE.hashCode();
+            }
+        }
+    }
 
     /** A way to break a tie on points, checked in the order the rules list them. */
     public enum Tiebreak {
@@ -51,7 +106,9 @@ public record ScoringRules(
         /** Whoever scored the last action still in force. */
         LAST_TO_SCORE,
         /** Still tied: an extra time decides, and the referee says who won it (grappling, art. 32). */
-        EXTRA_TIME
+        EXTRA_TIME,
+        /** Still tied: the referee names the winner, with no extra time (Trofeo de Navidad). */
+        REFEREE
     }
 
     /**
@@ -63,35 +120,6 @@ public record ScoringRules(
             @Min(0) @Max(10) int winner,
             @Min(0) @Max(10) int loser,
             @Min(0) @Max(10) int loserWhoScored) {}
-
-    /** Liga Yoseikan, cap. 3.1, and Raul's rules of the F1 (2026-11-13). */
-    public static final ScoringRules TAMBO = new ScoringRules(
-            List.of(new Action(1, "Punto")), List.of(0, 1), 0, 0, true, true, true, List.of(), List.of(), List.of());
-
-    /** FELODA national rules, November 2025 (docs/reglamentos/grappling-feloda-2025.md, art. 38). */
-    public static final ScoringRules GRAPPLING = new ScoringRules(
-            List.of(
-                    new Action(1, "Salida o ataque"),
-                    new Action(2, "Derribo, inversión o derribo rápido"),
-                    new Action(3, "Montada lateral o derribo de amplitud"),
-                    new Action(4, "Montada o espalda")),
-            List.of(1),
-            4,
-            15,
-            false,
-            false,
-            false,
-            List.of("Sumisión"),
-            List.of(Tiebreak.BEST_ACTION, Tiebreak.FEWER_WARNINGS, Tiebreak.EXTRA_TIME),
-            // Art. 39: submission or disqualification 5-0, superiority 4-0 or 4-1, decision 3-0 or 3-1, four
-            // warnings 3-0, extra time 2-0.
-            List.of(
-                    new Classification("SUBMISSION", 5, 0, 0),
-                    new Classification("DISQUALIFICATION", 5, 0, 0),
-                    new Classification("SUPERIORITY", 4, 0, 1),
-                    new Classification("TIME", 3, 0, 1),
-                    new Classification("WARNINGS", 3, 0, 0),
-                    new Classification("EXTRA_TIME", 2, 0, 0)));
 
     public ScoringRules {
         actions = List.copyOf(actions);
@@ -114,6 +142,44 @@ public record ScoringRules(
 
     public boolean hasExtraTime() {
         return tiebreaks.contains(Tiebreak.EXTRA_TIME);
+    }
+
+    public boolean hasRefereeDecision() {
+        return tiebreaks.contains(Tiebreak.REFEREE);
+    }
+
+    /** Some action waits for a reset, so the referee has the button. */
+    public boolean hasPositionReset() {
+        return actions.stream().anyMatch(a -> a.repeat() == Repeat.UNTIL);
+    }
+
+    public List<Action> actionsWorth(int value) {
+        return actions.stream().filter(a -> a.value() == value).toList();
+    }
+
+    /**
+     * The action a point of {@code value} names in {@code reason}; with no reason, the only action of that value.
+     * Empty when the reason names none of that value, or when it says none and several share it.
+     */
+    public Optional<Action> action(int value, String reason) {
+        var worth = actionsWorth(value);
+        if (reason == null) {
+            return worth.size() == 1 ? Optional.of(worth.getFirst()) : Optional.empty();
+        }
+        return worth.stream().filter(a -> a.label().equals(reason)).findFirst();
+    }
+
+    /** Labels are unique, and what an action is unlocked by or requires names actions of these rules. */
+    @JsonIgnore
+    @AssertTrue(message = "Action names must be unique and refer to actions of the same rules.")
+    public boolean isConsistent() {
+        var labels = new HashSet<String>();
+        if (!actions.stream().allMatch(a -> labels.add(a.label()))) {
+            return false;
+        }
+        return actions.stream()
+                .flatMap(a -> Stream.concat(a.unlockedBy().stream(), a.requires().stream()))
+                .allMatch(labels::contains);
     }
 
     public ScoringRules withSuperiorityGap(int gap) {

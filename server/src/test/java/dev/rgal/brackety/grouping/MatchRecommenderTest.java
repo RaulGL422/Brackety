@@ -53,6 +53,31 @@ class MatchRecommenderTest {
         }
     }
 
+    // Trofeo de Navidad: the mat waits for its current test rather than jumping to the next one.
+    @Test
+    void aLaterTestWaitsWhileTheCurrentOneHasMatchesLeft() {
+        var a = UUID.randomUUID();
+        var b = UUID.randomUUID();
+        var c = UUID.randomUUID();
+        var d = UUID.randomUUID();
+        var group = UUID.randomUUID();
+        var current = new Candidate(UUID.randomUUID(), group, 1, 5, a, b, 0);
+        var next = new Candidate(UUID.randomUUID(), group, 1, 6, c, d, 1);
+        var ctx = new Context(
+                START,
+                MATCH.plus(CHANGEOVER),
+                Map.of(),
+                Map.of(group, START),
+                Map.of(),
+                Set.of(a),
+                Set.of(),
+                Map.of(),
+                Duration.ZERO);
+
+        assertThat(MatchRecommender.recommend(List.of(current, next), ctx)).isEmpty();
+        assertThat(MatchRecommender.recommend(List.of(next), ctx)).contains(next);
+    }
+
     @Test
     void neverRecommendsAFighterWhoIsFightingOnAnotherMat() {
         var mat = new SimulatedMat();
@@ -118,7 +143,7 @@ class MatchRecommenderTest {
         Group addGroup(int number) {
             var group = new Group(UUID.randomUUID(), List.of(id(), id(), id(), id()));
             groupCreated.put(group.id, now);
-            var pairs = RoundRobin.pairs();
+            var pairs = RoundRobin.pairs(4, false);
             for (int i = 0; i < pairs.size(); i++) {
                 var pair = pairs.get(i);
                 var candidate = new Candidate(

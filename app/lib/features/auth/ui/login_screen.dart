@@ -7,10 +7,11 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
-import '../../server/ui/server_tile.dart';
 import '../data/api_error.dart';
 import '../state/session_controller.dart';
 import 'auth_texts.dart';
+import 'server_tile.dart';
+import 'widgets/auth_alternative.dart';
 import 'widgets/auth_form_page.dart';
 import 'widgets/demo_accounts.dart';
 import 'widgets/form_message.dart';
@@ -34,6 +35,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _busy = false;
   String? _error;
 
+  /// A QR referee's sign-in was offered, but someone else signs in on this device.
+  bool _otherAccount = false;
+
   @override
   void dispose() {
     _email.dispose();
@@ -41,9 +45,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  void _submit({String? signIn}) {
     if (_formKey.currentState!.validate()) {
-      _login(_email.text, _password.text);
+      _login(signIn ?? _email.text, _password.text);
     }
   }
 
@@ -115,8 +119,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final l10n = AppLocalizations.of(context);
     final error = _error;
     final notice = ref.watch(sessionProvider.select((s) => s.notice));
+    final expired = ref.watch(sessionProvider.select((s) => s.expired));
+    // A QR referee whose session dropped (GR-2): their sign-in shown, only the password to type,
+    // nothing about signing up or a forgotten password, which are not theirs.
+    final qrSignIn = expired && !_otherAccount
+        ? ref.watch(qrSignInProvider).value
+        : null;
     return AuthFormPage(
       title: l10n.loginTitle,
+      subtitle: qrSignIn == null ? l10n.loginSubtitle : null,
       children: [
         if (widget.passwordChanged) ...[
           FormMessage.success(l10n.loginPasswordChanged),
@@ -126,6 +137,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           FormMessage.success(_noticeText(l10n, notice)),
           const SizedBox(height: AppSpacing.l),
         ],
+        if (qrSignIn != null) ...[
+          _QrSessionLost(signIn: qrSignIn),
+          const SizedBox(height: AppSpacing.l),
+        ],
+        // Under the heading, where the eye starts again after the button: what failed comes first.
+        if (error != null) ...[
+          FormMessage.error(error),
+          const SizedBox(height: AppSpacing.l),
+        ],
         const ServerTile(),
         Form(
           key: _formKey,
@@ -133,51 +153,53 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TextFormField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  autocorrect: false,
-                  autofillHints: const [
-                    AutofillHints.email,
-                    AutofillHints.username,
-                  ],
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(labelText: l10n.emailLabel),
-                  validator: (value) =>
-                      (value ?? '').trim().isEmpty ? l10n.fieldRequired : null,
-                ),
-                const SizedBox(height: AppSpacing.m),
+                if (qrSignIn == null) ...[
+                  TextFormField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autocorrect: false,
+                    autofillHints: const [
+                      AutofillHints.email,
+                      AutofillHints.username,
+                    ],
+                    textInputAction: TextInputAction.next,
+                    // A QR account signs in with its `qr-…` sign-in, not an email.
+                    decoration: InputDecoration(labelText: l10n.loginUserLabel),
+                    validator: (value) => (value ?? '').trim().isEmpty
+                        ? l10n.fieldRequired
+                        : null,
+                  ),
+                  const SizedBox(height: AppSpacing.m),
+                ],
                 PasswordField(
                   controller: _password,
                   label: l10n.passwordLabel,
                   autofillHints: const [AutofillHints.password],
                   textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _busy ? null : _submit(),
+                  autofocus: qrSignIn != null,
+                  onSubmitted: (_) => _busy ? null : _submit(signIn: qrSignIn),
                   validator: (value) =>
                       (value ?? '').isEmpty ? l10n.fieldRequired : null,
                 ),
+                // Where it is looked for: right under the password.
+                if (qrSignIn == null) const _ForgotPassword(),
               ],
             ),
           ),
         ),
-        if (error != null) ...[
-          const SizedBox(height: AppSpacing.m),
-          FormMessage.error(error),
-        ],
         const SizedBox(height: AppSpacing.l),
         FilledButton(
-          onPressed: _busy ? null : _submit,
+          onPressed: _busy ? null : () => _submit(signIn: qrSignIn),
           child: Text(l10n.loginSubmit),
         ),
         const SizedBox(height: AppSpacing.s),
-        TextButton(
-          onPressed: () => context.go('/forgot-password'),
-          child: Text(l10n.loginForgot),
-        ),
-        TextButton(
-          onPressed: () => context.go('/register'),
-          child: Text(l10n.loginNoAccount),
-        ),
+        if (qrSignIn != null)
+          TextButton(
+            onPressed: () => setState(() => _otherAccount = true),
+            child: Text(l10n.loginOtherAccount),
+          )
+        else
+          const _SignUp(),
         if (kDebugMode) ...[
           const SizedBox(height: AppSpacing.xl),
           DemoAccounts(
@@ -185,6 +207,86 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Why the referee is here and who they are: not an error of theirs, so no error colour; their
+/// sign-in large, to read it against the club's paper if they doubt.
+class _QrSessionLost extends StatelessWidget {
+  const _QrSessionLost({required this.signIn});
+
+  final String signIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.m),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadius.m),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.s,
+        children: [
+          Row(
+            spacing: AppSpacing.s,
+            children: [
+              const Icon(Icons.qr_code_2),
+              Expanded(
+                child: Text(
+                  l10n.loginQrLostTitle,
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+          Text(l10n.loginQrLostBody),
+          const SizedBox(height: AppSpacing.xs),
+          Text(l10n.loginQrUser, style: muted),
+          Text(signIn, style: theme.textTheme.headlineSmall),
+        ],
+      ),
+    );
+  }
+}
+
+/// Right under the password, where it is looked for; its text ends at the field's edge.
+class _ForgotPassword extends StatelessWidget {
+  const _ForgotPassword();
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerEnd,
+    // Still 48 px tall to tap.
+    child: TextButton(
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      ),
+      onPressed: () => context.go('/forgot-password'),
+      child: Text(AppLocalizations.of(context).loginForgot),
+    ),
+  );
+}
+
+/// The way to an account, apart from signing in: a question and its own button.
+class _SignUp extends StatelessWidget {
+  const _SignUp();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AuthAlternative(
+      question: l10n.loginNoAccount,
+      action: l10n.loginCreateAccount,
+      onPressed: () => context.go('/register'),
     );
   }
 }

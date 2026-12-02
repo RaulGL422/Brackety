@@ -77,18 +77,26 @@ class GroupControllerTest extends EventApiTest {
     }
 
     @Test
-    void aHelperCanPickTheMatIfItHasAReferee() throws Exception {
+    void aHelperCanPickAnyMatInUseEvenWithoutAReferee() throws Exception {
         call(post(event() + "/groups").content(jsonOnMat(matId(3), group(0, 1, 2, 3))), "ayudante1")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.matNumber").value(3));
         call(get("/api/v1/mats/" + matId(3) + "/board"), "arbitro3").andExpect(jsonPath("$.matches", hasSize(6)));
 
-        jdbc.sql("update mat set referee_account_id = null where number = 4").update();
-        call(post(event() + "/groups").content(jsonOnMat(matId(4), group(4, 5, 6, 7))), "ayudante1")
-                .andExpect(status().isConflict());
+        jdbc.sql("update mat set referee_account_id = null, disabled_at = now() where number = 5")
+                .update();
+        call(post(event() + "/groups").content(jsonOnMat(matId(5), group(4, 5, 6, 7))), "ayudante1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MAT_DISABLED"));
         call(post(event() + "/groups").content(jsonOnMat(UUID.randomUUID(), group(4, 5, 6, 7))), "ayudante1")
                 .andExpect(status().isBadRequest());
-        assertThat(count("fight_group")).isOne();
+
+        // Its referee has not arrived yet: the mat still takes groups (Raul, 2026-11-22).
+        jdbc.sql("update mat set referee_account_id = null where number = 4").update();
+        call(post(event() + "/groups").content(jsonOnMat(matId(4), group(4, 5, 6, 7))), "ayudante1")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.matNumber").value(4));
+        assertThat(count("fight_group")).isEqualTo(2);
     }
 
     @Test
@@ -129,6 +137,28 @@ class GroupControllerTest extends EventApiTest {
         createGroups(ghostsGroup(ids(0, 1, 2, 3))).andExpect(status().isBadRequest());
         createGroups(ghostsGroup(ids(0, 1, 2), 5, 6)).andExpect(status().isBadRequest());
         createGroups(ghostsGroup(ids(0, 0), 5, 6)).andExpect(status().isBadRequest());
+    }
+
+    // GR-5: the club sets 3 to 5 with a return leg; wildcards count in the size.
+    @Test
+    void aCategoryWithARangeTakesGroupsOfAnySizeInItWithTheirReturnLeg() throws Exception {
+        jdbc.sql("update event_category set min_group_size = 3, max_group_size = 5, return_leg = true"
+                        + " where name = '7-8'")
+                .update();
+
+        createGroups(group(0, 1, 2)).andExpect(status().isCreated());
+        call(get("/api/v1/mats/" + matId(1) + "/board"), "arbitro1")
+                .andExpect(jsonPath("$.matches", hasSize(6)))
+                .andExpect(jsonPath("$.matches[*].red.participantId", contains(ids(0, 0, 1, 1, 2, 2))))
+                .andExpect(jsonPath("$.matches[*].blue.participantId", contains(ids(1, 2, 2, 0, 0, 1))));
+
+        createGroups(group(3, 4, 5, 6, 7)).andExpect(status().isCreated());
+        createGroups(ghostsGroup(ids(0, 1), 8)).andExpect(status().isCreated());
+        assertThat(count("fight_match")).isEqualTo(6 + 20 + 6);
+
+        createGroups(ghostsGroup(ids(0, 1, 2, 3, 4), 9)).andExpect(status().isBadRequest());
+        createGroups(ghostsGroup(ids(0), 9)).andExpect(status().isBadRequest());
+        assertThat(count("fight_group")).isEqualTo(3);
     }
 
     @Test

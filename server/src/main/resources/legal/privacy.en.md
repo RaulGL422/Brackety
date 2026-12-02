@@ -1,6 +1,13 @@
 # Privacy policy
 
-Version {{VERSION}}
+> **In short**
+>
+> - We do not use your data for advertising.
+> - Brackety does not handle payments: it only notes whether an entry is paid.
+> - Students' photos are never public.
+> - You can see, correct or delete your data by writing to {{PRIVACY_EMAIL}}.
+>
+> The full text below is what applies.
 
 This policy explains which personal data Brackety processes, why, for how long and how to exercise your rights. Brackety is a platform to organize sports leagues, leagues in phases and tournaments.
 
@@ -50,7 +57,7 @@ Only with providers we need to run the service (processors), under contract and 
 
 - **Cloudflare**: network and secure access to the website.
 - **Resend**: sending emails.
-- **Google**: Google sign-in (if you use it).
+- **Google**: Google sign-in (if you use it) and database backups, encrypted before they leave our server: Google cannot read them.
 - **Anthropic**: reading student lists when an organizer imports them. It only reads the list; it does not keep the files or use them to train models.
 
 Some are in the United States. Transfers rely on the EU-US Data Privacy Framework or on the European Commission's standard contractual clauses.

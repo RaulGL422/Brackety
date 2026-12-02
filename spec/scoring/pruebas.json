@@ -1,0 +1,299 @@
+{
+  "_about": "Rules the XIV Trofeo de Navidad needs (docs/producto/competicion-2026-12-20.md): several actions of the same value told apart by name, actions locked until another one or a reset, actions that need others first, the referee naming the winner of a tie, and tests without a clock. Same format as tambo.json; a POINT says which action in its reason.",
+  "rules": {"length": 90, "pointsLimit": 16, "scoring": {"actions": [
+    {"value": 2, "label": "Inversión"},
+    {"value": 3, "label": "Inmovilización lateral", "repeat": "UNTIL", "unlockedBy": ["Montada"]},
+    {"value": 4, "label": "Montada"},
+    {"value": 4, "label": "Montada trasera"},
+    {"value": 5, "label": "Juji gatame", "requires": ["Inmovilización lateral", "Montada", "Montada trasera"]},
+    {"value": 1, "label": "Ventaja", "repeat": "ONCE"}
+  ], "warningPoints": [0], "warningsToDisqualify": 0, "superiorityGap": 0, "pointsAfterTime": true, "disqualificationScores": false, "oneHandWarnings": false, "finishes": [], "tiebreaks": ["LAST_TO_SCORE", "REFEREE"], "classification": []}},
+  "cases": [
+    {
+      "name": "a value with several actions needs to say which one",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0}
+      ],
+      "at": 5,
+      "expect": {
+        "refuse": [
+          {"action": "POINT", "side": "RED", "value": 4, "expect": "reasonNeeded"},
+          {"action": "POINT", "side": "RED", "value": 4, "reason": "Montada trasera", "expect": null},
+          {"action": "POINT", "side": "RED", "value": 2, "expect": null},
+          {"action": "POINT", "side": "RED", "value": 2, "reason": "Montada", "expect": "invalidValue"},
+          {"action": "POINT", "side": "RED", "value": 4, "reason": "Patada", "expect": "invalidValue"}
+        ]
+      }
+    },
+    {
+      "name": "a locked action waits for the one that unlocks it, only for that fighter",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0},
+        {"id": "r1", "action": "POINT", "at": 1, "side": "RED", "value": 3, "reason": "Inmovilización lateral"},
+        {"id": "r2", "action": "POINT", "at": 2, "side": "RED", "value": 2, "reason": "Inversión"},
+        {"id": "b1", "action": "POINT", "at": 3, "side": "BLUE", "value": 4, "reason": "Montada"}
+      ],
+      "at": 5,
+      "expect": {
+        "red": {"points": 5},
+        "blue": {"points": 4},
+        "refuse": [
+          {"action": "POINT", "side": "RED", "value": 3, "reason": "Inmovilización lateral", "expect": "locked"},
+          {"action": "POINT", "side": "BLUE", "value": 3, "reason": "Inmovilización lateral", "expect": null}
+        ]
+      }
+    },
+    {
+      "name": "the unlocking action frees it again",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0},
+        {"id": "r1", "action": "POINT", "at": 1, "side": "RED", "value": 3, "reason": "Inmovilización lateral"},
+        {"id": "r2", "action": "POINT", "at": 2, "side": "RED", "value": 4, "reason": "Montada"}
+      ],
+      "at": 5,
+      "expect": {
+        "refuse": [
+          {"action": "POINT", "side": "RED", "value": 3, "reason": "Inmovilización lateral", "expect": null}
+        ]
+      }
+    },
+    {
+      "name": "taking back the unlocking action locks it again",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0},
+        {"id": "r1", "action": "POINT", "at": 1, "side": "RED", "value": 3, "reason": "Inmovilización lateral"},
+        {"id": "r2", "action": "POINT", "at": 2, "side": "RED", "value": 4, "reason": "Montada"},
+        {"id": "r3", "action": "POINT_REMOVED", "at": 3, "side": "RED", "value": 4, "reason": "Montada"}
+      ],
+      "at": 5,
+      "expect": {
+        "red": {"points": 3},
+        "refuse": [
+          {"action": "POINT", "side": "RED", "value": 3, "reason": "Inmovilización lateral", "expect": "locked"}
+        ]
+      }
+    },
+    {
+      "name": "a position reset unlocks both fighters, and undoing it locks again",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0},
+        {"id": "r1", "action": "POINT", "at": 1, "side": "RED", "value": 3, "reason": "Inmovilización lateral"},
+        {"id": "b1", "action": "POINT", "at": 2, "side": "BLUE", "value": 3, "reason": "Inmovilización lateral"},
+        {"id": "x", "action": "POSITION_RESET", "at": 3}
+      ],
+      "at": 5,
+      "expect": {
+        "lastUndoable": "x",
+        "refuse": [
+          {"action": "POINT", "side": "RED", "value": 3, "reason": "Inmovilización lateral", "expect": null},
+          {"action": "POINT", "side": "BLUE", "value": 3, "reason": "Inmovilización lateral", "expect": null}
+        ]
+      }
+    },
+    {
+      "name": "an undone reset leaves the action locked",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0},
+        {"id": "r1", "action": "POINT", "at": 1, "side": "RED", "value": 3, "reason": "Inmovilización lateral"},
+        {"id": "x", "action": "POSITION_RESET", "at": 2},
+        {"id": "u", "action": "UNDO", "at": 3, "target": "x"}
+      ],
+      "at": 5,
+      "expect": {
+        "refuse": [
+          {"action": "POINT", "side": "RED", "value": 3, "reason": "Inmovilización lateral", "expect": "locked"}
+        ]
+      }
+    },
+    {
+      "name": "a once-per-match action is locked after it, until it is taken back",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0},
+        {"id": "r1", "action": "POINT", "at": 1, "side": "RED", "value": 1, "reason": "Ventaja"},
+        {"id": "x", "action": "POSITION_RESET", "at": 2}
+      ],
+      "at": 5,
+      "expect": {
+        "refuse": [
+          {"action": "POINT", "side": "RED", "value": 1, "reason": "Ventaja", "expect": "locked"},
+          {"action": "POINT", "side": "RED", "value": 1, "expect": "locked"},
+          {"action": "POINT", "side": "BLUE", "value": 1, "reason": "Ventaja", "expect": null}
+        ]
+      }
+    },
+    {
+      "name": "a taken back once-per-match action is free again",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0},
+        {"id": "r1", "action": "POINT", "at": 1, "side": "RED", "value": 1, "reason": "Ventaja"},
+        {"id": "r2", "action": "POINT_REMOVED", "at": 2, "side": "RED", "value": 1}
+      ],
+      "at": 5,
+      "expect": {
+        "red": {"points": 0},
+        "refuse": [
+          {"action": "POINT", "side": "RED", "value": 1, "reason": "Ventaja", "expect": null}
+        ]
+      }
+    },
+    {
+      "name": "an action that needs others first waits for all of them",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0},
+        {"id": "r1", "action": "POINT", "at": 1, "side": "RED", "value": 3, "reason": "Inmovilización lateral"},
+        {"id": "r2", "action": "POINT", "at": 2, "side": "RED", "value": 4, "reason": "Montada"}
+      ],
+      "at": 5,
+      "expect": {
+        "refuse": [
+          {"action": "POINT", "side": "RED", "value": 5, "reason": "Juji gatame", "expect": "missingRequired"}
+        ]
+      }
+    },
+    {
+      "name": "with every required action done it scores, and the limit ends the test",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0},
+        {"id": "r1", "action": "POINT", "at": 1, "side": "RED", "value": 3, "reason": "Inmovilización lateral"},
+        {"id": "r2", "action": "POINT", "at": 2, "side": "RED", "value": 4, "reason": "Montada"},
+        {"id": "r3", "action": "POINT", "at": 3, "side": "RED", "value": 4, "reason": "Montada trasera"},
+        {"id": "r4", "action": "POINT", "at": 4, "side": "RED", "value": 5, "reason": "Juji gatame"}
+      ],
+      "at": 5,
+      "expect": {
+        "red": {"points": 16},
+        "endReason": "POINTS",
+        "winner": "RED"
+      }
+    },
+    {
+      "name": "a tie the last to score settles needs no referee",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0},
+        {"id": "r1", "action": "POINT", "at": 1, "side": "RED", "value": 2, "reason": "Inversión"},
+        {"id": "b1", "action": "POINT", "at": 2, "side": "BLUE", "value": 2, "reason": "Inversión"}
+      ],
+      "at": 91,
+      "expect": {
+        "winner": "BLUE",
+        "needsReferee": false,
+        "refuse": [
+          {"action": "REFEREE_DECISION", "side": "RED", "expect": "noRefereeDecision"},
+          {"action": "FINISH", "expect": null}
+        ]
+      }
+    },
+    {
+      "name": "a tie nothing settles waits for the referee to name the winner",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0}
+      ],
+      "at": 91,
+      "expect": {
+        "endReason": "TIME",
+        "winner": null,
+        "needsReferee": true,
+        "needsExtraTime": false,
+        "refuse": [
+          {"action": "FINISH", "expect": "refereePending"},
+          {"action": "REFEREE_DECISION", "side": "BLUE", "expect": null},
+          {"action": "EXTRA_TIME", "side": "BLUE", "expect": "notInThisSport"}
+        ]
+      }
+    },
+    {
+      "name": "the referee's choice wins the match, and can be undone",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0},
+        {"id": "d", "action": "REFEREE_DECISION", "at": 91, "side": "BLUE"}
+      ],
+      "at": 92,
+      "expect": {
+        "endReason": "REFEREE",
+        "winner": "BLUE",
+        "needsReferee": false,
+        "lastUndoable": "d",
+        "refuse": [
+          {"action": "FINISH", "expect": null},
+          {"action": "POINT", "side": "RED", "value": 2, "expect": "over"}
+        ]
+      }
+    },
+    {
+      "name": "the referee cannot decide before the time ends",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0}
+      ],
+      "at": 30,
+      "expect": {
+        "refuse": [
+          {"action": "REFEREE_DECISION", "side": "RED", "expect": "noRefereeDecision"}
+        ]
+      }
+    },
+    {
+      "name": "a reset only exists where some action waits for one",
+      "rules": {"scoring": {"actions": [{"value": 1, "label": "Atrapar el kombo"}], "warningPoints": [0], "warningsToDisqualify": 0, "superiorityGap": 0, "pointsAfterTime": false, "disqualificationScores": false, "oneHandWarnings": false, "finishes": [], "tiebreaks": ["REFEREE"], "classification": []}},
+      "entries": [
+        {"id": "s", "action": "START", "at": 0}
+      ],
+      "at": 5,
+      "expect": {
+        "refuse": [
+          {"action": "POSITION_RESET", "expect": "notInThisSport"}
+        ]
+      }
+    },
+    {
+      "name": "a test without a clock never ends by time",
+      "rules": {"length": 0, "pointsLimit": 1, "scoring": {"actions": [{"value": 1, "label": "Atrapar el kombo"}], "warningPoints": [0], "warningsToDisqualify": 0, "superiorityGap": 0, "pointsAfterTime": false, "disqualificationScores": false, "oneHandWarnings": false, "finishes": [], "tiebreaks": ["REFEREE"], "classification": []}},
+      "entries": [
+        {"id": "s", "action": "START", "at": 0}
+      ],
+      "at": 1000,
+      "expect": {
+        "running": true,
+        "elapsed": 1000,
+        "endReason": null,
+        "needsReferee": false,
+        "refuse": [
+          {"action": "POINT", "side": "RED", "value": 1, "expect": null},
+          {"action": "STOP", "expect": null},
+          {"action": "CLOCK_ADJUST", "delta": 10, "expect": "notInThisSport"},
+          {"action": "FINISH", "expect": "notOver"}
+        ]
+      }
+    },
+    {
+      "name": "without a clock the first catch wins",
+      "rules": {"length": 0, "pointsLimit": 1, "scoring": {"actions": [{"value": 1, "label": "Atrapar el kombo"}], "warningPoints": [0], "warningsToDisqualify": 0, "superiorityGap": 0, "pointsAfterTime": false, "disqualificationScores": false, "oneHandWarnings": false, "finishes": [], "tiebreaks": ["REFEREE"], "classification": []}},
+      "entries": [
+        {"id": "s", "action": "START", "at": 0},
+        {"id": "b1", "action": "POINT", "at": 3, "side": "BLUE", "value": 1}
+      ],
+      "at": 4,
+      "expect": {
+        "endReason": "POINTS",
+        "winner": "BLUE"
+      }
+    },
+    {
+      "name": "warnings give nothing; the referee disqualifies by hand",
+      "entries": [
+        {"id": "s", "action": "START", "at": 0},
+        {"id": "w1", "action": "WARNING", "at": 1, "side": "RED"},
+        {"id": "w2", "action": "WARNING", "at": 2, "side": "RED"},
+        {"id": "w3", "action": "WARNING", "at": 3, "side": "RED"},
+        {"id": "w4", "action": "WARNING", "at": 4, "side": "RED"},
+        {"id": "d", "action": "DISQUALIFICATION", "at": 5, "side": "RED"}
+      ],
+      "at": 6,
+      "expect": {
+        "red": {"points": 0, "warnings": 4},
+        "blue": {"points": 0},
+        "endReason": "DISQUALIFICATION",
+        "winner": "BLUE"
+      }
+    }
+  ]
+}

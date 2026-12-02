@@ -39,7 +39,6 @@ class AccountSection extends ConsumerWidget {
     final colors = BracketyColors.of(context);
     final verified = account.emailVerified;
     return SettingsSection(
-      title: l10n.settingsAccount,
       children: [
         Text(account.email, style: Theme.of(context).textTheme.bodyLarge),
         const SizedBox(height: AppSpacing.xs),
@@ -131,7 +130,7 @@ class _ChangeEmailDialogState extends State<_ChangeEmailDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
+          child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(onPressed: _submit, child: Text(l10n.changeEmailSubmit)),
       ],

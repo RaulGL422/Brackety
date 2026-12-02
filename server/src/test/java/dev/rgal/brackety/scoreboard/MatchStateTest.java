@@ -14,8 +14,8 @@ import static dev.rgal.brackety.scoreboard.Side.BLUE;
 import static dev.rgal.brackety.scoreboard.Side.RED;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.rgal.brackety.event.TestSports;
 import dev.rgal.brackety.scoreboard.MatchState.Corner;
-import dev.rgal.brackety.scoreboard.MatchState.Entry;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -26,10 +26,10 @@ import org.junit.jupiter.api.Test;
 class MatchStateTest {
 
     private static final Instant T0 = Instant.parse("2027-03-10T09:00:00Z");
-    private static final MatchRules RULES = new MatchRules(Duration.ofMinutes(2), 15);
-    private static final MatchRules TEAMS = new MatchRules(Duration.ofMinutes(3), 0);
+    private static final MatchRules RULES = new MatchRules(Duration.ofMinutes(2), 15, TestSports.TAMBO);
+    private static final MatchRules TEAMS = new MatchRules(Duration.ofMinutes(3), 0, TestSports.TAMBO);
 
-    private final List<Entry> entries = new ArrayList<>();
+    private final List<MatchEntry> entries = new ArrayList<>();
 
     @Test
     void theClockOnlyRunsBetweenStartAndStop() {
@@ -136,7 +136,7 @@ class MatchStateTest {
 
     @Test
     void withNoPointsLimitOnlyTheTimeEndsAMatch() {
-        entries.add(new Entry(UUID.randomUUID(), START, null, at(0), null));
+        entries.add(new MatchEntry(UUID.randomUUID(), START, null, at(0), null));
         for (int i = 1; i <= 30; i++) {
             add(POINT, RED, i);
         }
@@ -177,7 +177,7 @@ class MatchStateTest {
         var match = replay();
         assertThat(match.endReason(at(6))).contains(EndReason.DISQUALIFICATION);
         assertThat(match.disqualified()).isEqualTo(BLUE);
-        assertThat(match.lastUndoable()).map(Entry::id).contains(dq);
+        assertThat(match.lastUndoable()).map(MatchEntry::id).contains(dq);
 
         add(UNDO, null, 7, dq);
         match = replay();
@@ -193,7 +193,7 @@ class MatchStateTest {
         var second = add(POINT, BLUE, 2);
 
         add(UNDO, null, 3, second);
-        assertThat(replay().lastUndoable()).map(Entry::id).contains(first);
+        assertThat(replay().lastUndoable()).map(MatchEntry::id).contains(first);
         add(UNDO, null, 4, first);
         var match = replay();
         assertThat(match.lastUndoable()).isEmpty();
@@ -268,7 +268,7 @@ class MatchStateTest {
 
         var match = replay();
         assertThat(match.corner(RED).points()).isOne();
-        assertThat(match.lastUndoable()).map(Entry::id).contains(removed);
+        assertThat(match.lastUndoable()).map(MatchEntry::id).contains(removed);
 
         add(UNDO, null, 4, removed);
         assertThat(replay().corner(RED).points()).isEqualTo(2);
@@ -303,7 +303,7 @@ class MatchStateTest {
 
         var plus = adjust(10_000, 40);
         assertThat(replay().remainingAt(at(41))).isEqualTo(Duration.ofSeconds(100));
-        assertThat(replay().lastUndoable()).map(Entry::id).contains(plus);
+        assertThat(replay().lastUndoable()).map(MatchEntry::id).contains(plus);
         adjust(-1_000, 41);
         assertThat(replay().remainingAt(at(42))).isEqualTo(Duration.ofSeconds(99));
 
@@ -357,13 +357,13 @@ class MatchStateTest {
 
     private UUID add(MatchEventType type, Side side, int second, UUID target) {
         var id = UUID.randomUUID();
-        entries.add(new Entry(id, type, side, at(second), target));
+        entries.add(new MatchEntry(id, type, side, at(second), target));
         return id;
     }
 
     private UUID adjust(long deltaMs, int second) {
         var id = UUID.randomUUID();
-        entries.add(new Entry(id, CLOCK_ADJUST, null, at(second), null, deltaMs));
+        entries.add(new MatchEntry(id, CLOCK_ADJUST, null, at(second), null, deltaMs));
         return id;
     }
 

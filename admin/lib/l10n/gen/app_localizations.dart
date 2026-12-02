@@ -122,12 +122,6 @@ abstract class AppLocalizations {
   /// **'Evento reiniciado desde el paquete.'**
   String get eventResetDone;
 
-  /// No description provided for @controlSave.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardar'**
-  String get controlSave;
-
   /// No description provided for @controlMenu.
   ///
   /// In es, this message translates to:
@@ -152,11 +146,11 @@ abstract class AppLocalizations {
   /// **'Ese combate ya ha empezado: no se puede cambiar.'**
   String get controlMatchNotPending;
 
-  /// No description provided for @controlMatWithoutReferee.
+  /// No description provided for @controlMatIsDisabled.
   ///
   /// In es, this message translates to:
-  /// **'Ese tapiz no tiene árbitro.'**
-  String get controlMatWithoutReferee;
+  /// **'Ese tapiz está inhabilitado: reactívalo o elige otro.'**
+  String get controlMatIsDisabled;
 
   /// No description provided for @controlOrderChanged.
   ///
@@ -233,8 +227,14 @@ abstract class AppLocalizations {
   /// No description provided for @controlNoOtherMat.
   ///
   /// In es, this message translates to:
-  /// **'No hay otro tapiz con árbitro.'**
+  /// **'No hay otro tapiz en uso.'**
   String get controlNoOtherMat;
+
+  /// No description provided for @controlNoReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'sin árbitro'**
+  String get controlNoReferee;
 
   /// No description provided for @controlMatOption.
   ///
@@ -452,23 +452,11 @@ abstract class AppLocalizations {
   /// **'Componentes'**
   String get dsComponents;
 
-  /// No description provided for @dsSave.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardar'**
-  String get dsSave;
-
   /// No description provided for @dsTonal.
   ///
   /// In es, this message translates to:
   /// **'Inscribirse'**
   String get dsTonal;
-
-  /// No description provided for @dsCancel.
-  ///
-  /// In es, this message translates to:
-  /// **'Cancelar'**
-  String get dsCancel;
 
   /// No description provided for @dsMore.
   ///
@@ -632,12 +620,6 @@ abstract class AppLocalizations {
   /// **'Escenarios'**
   String get navDebug;
 
-  /// No description provided for @saved.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardado'**
-  String get saved;
-
   /// No description provided for @debugTitle.
   ///
   /// In es, this message translates to:
@@ -758,12 +740,6 @@ abstract class AppLocalizations {
   /// **'Minúsculas, números y _ (hasta 40)'**
   String get debugCopyNameInvalid;
 
-  /// No description provided for @debugSave.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardar'**
-  String get debugSave;
-
   /// No description provided for @debugCopySaved.
   ///
   /// In es, this message translates to:
@@ -824,29 +800,11 @@ abstract class AppLocalizations {
   /// **'Cerrar sesión'**
   String get logout;
 
-  /// No description provided for @cancel.
-  ///
-  /// In es, this message translates to:
-  /// **'Cancelar'**
-  String get cancel;
-
-  /// No description provided for @retry.
-  ///
-  /// In es, this message translates to:
-  /// **'Reintentar'**
-  String get retry;
-
   /// No description provided for @refresh.
   ///
   /// In es, this message translates to:
   /// **'Actualizar'**
   String get refresh;
-
-  /// No description provided for @loadError.
-  ///
-  /// In es, this message translates to:
-  /// **'No se han podido cargar los datos.'**
-  String get loadError;
 
   /// No description provided for @noServer.
   ///
@@ -1969,6 +1927,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Hecho por {name}'**
   String groupCreatedBy(String name);
+
+  /// No description provided for @userSupportLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte'**
+  String get userSupportLabel;
+
+  /// No description provided for @userSupportYes.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí: ve la pantalla Conexión en la app'**
+  String get userSupportYes;
+
+  /// No description provided for @userSupportEnable.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar soporte'**
+  String get userSupportEnable;
+
+  /// No description provided for @userSupportDisable.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar soporte'**
+  String get userSupportDisable;
+
+  /// No description provided for @userSupportEnableTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar soporte para {email}'**
+  String userSupportEnableTitle(String email);
+
+  /// No description provided for @userSupportEnableBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Verá la pantalla Conexión en los ajustes de la app (servidor, versión y día). Solo para quien da soporte: los clientes nunca la ven.'**
+  String get userSupportEnableBody;
+
+  /// No description provided for @userSupportDisableTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar soporte a {email}'**
+  String userSupportDisableTitle(String email);
+
+  /// No description provided for @userSupportDisableBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejará de ver la pantalla Conexión en la app.'**
+  String get userSupportDisableBody;
+
+  /// No description provided for @userSupportEnabled.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte activado'**
+  String get userSupportEnabled;
+
+  /// No description provided for @userSupportDisabled.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte quitado'**
+  String get userSupportDisabled;
 }
 
 class _AppLocalizationsDelegate

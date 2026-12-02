@@ -1,6 +1,6 @@
-import 'package:brackety/features/mat/data/mat_board.dart';
-import 'package:brackety/features/mat/state/mat_providers.dart';
 import 'package:brackety/features/mat/ui/mat_board_screen.dart';
+import 'package:brackety/features/match/data/mat_board.dart';
+import 'package:brackety/features/offline/state/board_providers.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
@@ -66,6 +66,113 @@ void main() {
     ],
     recommendedMatchId: 'm3',
   );
+
+  testWidgets('each group opens its standings when the event is known', (
+    tester,
+  ) async {
+    tester.view.physicalSize = sizes['phone']!;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final online = MatBoard(
+      eventId: 'e1',
+      matNumber: 2,
+      groups: board.groups,
+      matches: board.matches,
+      recommendedMatchId: 'm3',
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          clubEventsOverride,
+          ...quietQueueOverrides(),
+          cachedBoardProvider.overrideWith((ref, matId) async => online),
+        ],
+        child: MaterialApp(
+          theme: lightTheme(),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...coreLocalizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const MatBoardScreen(matId: 'mat2'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Standings', skipOffstage: false), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the board loads again by itself when a rest ends', (
+    tester,
+  ) async {
+    tester.view.physicalSize = sizes['phone']!;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final resting = MatBoard(
+      eventId: 'e1',
+      matNumber: 2,
+      groups: board.groups,
+      matches: [
+        BoardMatch(
+          id: 'm3',
+          groupId: 'g1',
+          groupNumber: 3,
+          red: ana,
+          blue: carla,
+          status: MatchStatus.pending,
+          redScore: 0,
+          blueScore: 0,
+          available: false,
+          waitReason: WaitReason.resting,
+          readyAt: DateTime.now().add(const Duration(seconds: 30)),
+        ),
+      ],
+    );
+    final rested = MatBoard(
+      eventId: 'e1',
+      matNumber: 2,
+      groups: board.groups,
+      matches: [match('m3', ana, carla, MatchStatus.pending)],
+      recommendedMatchId: 'm3',
+    );
+    var loads = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          clubEventsOverride,
+          ...quietQueueOverrides(),
+          cachedBoardProvider.overrideWith(
+            (ref, matId) async => loads++ == 0 ? resting : rested,
+          ),
+        ],
+        child: MaterialApp(
+          theme: lightTheme(),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...coreLocalizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const MatBoardScreen(matId: 'mat2'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No match can start right now.'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 20));
+    expect(loads, 1);
+
+    await tester.pump(const Duration(seconds: 12));
+    await tester.pumpAndSettle();
+    expect(loads, 2);
+    expect(
+      find.widgetWithText(FilledButton, 'Start this match'),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
     testWidgets(

@@ -55,4 +55,56 @@ class CoreLocalizationsEs extends CoreLocalizations {
 
   @override
   String get closeNotice => 'Cerrar aviso';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get saved => 'Guardado';
+
+  @override
+  String get save => 'Guardar';
+
+  @override
+  String get close => 'Cerrar';
+
+  @override
+  String get loadError => 'No se ha podido cargar. Comprueba la conexión.';
+
+  @override
+  String get updateTitle => 'Hay una versión nueva de Brackety';
+
+  @override
+  String get updateBody => 'Actualiza para seguir. Tarda unos segundos.';
+
+  @override
+  String get updateButton => 'Actualizar';
+
+  @override
+  String get updateWaiting =>
+      'Hay una versión nueva: podrás actualizar en cuanto se envíen las acciones pendientes.';
+
+  @override
+  String get changelogTitle => 'Cambios';
+
+  @override
+  String get changelogMenu => 'Cambios (debug)';
+
+  @override
+  String get changelogSearch => 'Buscar en los cambios';
+
+  @override
+  String get changelogClear => 'Borrar la búsqueda';
+
+  @override
+  String changelogCount(int shown, int total) {
+    return '$shown de $total cambios';
+  }
+
+  @override
+  String get changelogNoMatch => 'Ningún cambio tiene todas esas palabras.';
+
+  @override
+  String get changelogMissing =>
+      'La lista de cambios solo viene en las compilaciones de debug.';
 }

@@ -1,6 +1,13 @@
 # Política de privacidad
 
-Versión {{VERSION}}
+> **En resumen**
+>
+> - No usamos tus datos para publicidad.
+> - Brackety no gestiona pagos: solo anota si una inscripción está pagada.
+> - Las fotos de los alumnos nunca son públicas.
+> - Puedes ver, corregir o borrar tus datos escribiendo a {{PRIVACY_EMAIL}}.
+>
+> Lo que vale es el texto completo, debajo.
 
 Esta política explica qué datos personales trata Brackety, para qué, durante cuánto tiempo y cómo ejercer tus derechos. Brackety es una plataforma para organizar ligas, ligas por fases y torneos deportivos.
 
@@ -50,7 +57,7 @@ Solo con proveedores que necesitamos para dar el servicio (encargados de tratami
 
 - **Cloudflare**: red y acceso seguro a la web.
 - **Resend**: envío de emails.
-- **Google**: inicio de sesión con Google (si lo usas).
+- **Google**: inicio de sesión con Google (si lo usas) y copias de seguridad de la base de datos, cifradas antes de salir de nuestro servidor: Google no puede leerlas.
 - **Anthropic**: lectura de listas de alumnos cuando un organizador las importa. Solo lee la lista; no guarda los archivos ni los usa para entrenar modelos.
 
 Algunos están en Estados Unidos. Las transferencias se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo de la Comisión Europea.

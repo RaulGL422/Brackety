@@ -24,9 +24,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventResetDone => 'Evento reiniciado desde el paquete.';
 
   @override
-  String get controlSave => 'Guardar';
-
-  @override
   String get controlMenu => 'Cambiar';
 
   @override
@@ -41,7 +38,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ese combate ya ha empezado: no se puede cambiar.';
 
   @override
-  String get controlMatWithoutReferee => 'Ese tapiz no tiene árbitro.';
+  String get controlMatIsDisabled =>
+      'Ese tapiz está inhabilitado: reactívalo o elige otro.';
 
   @override
   String get controlOrderChanged =>
@@ -89,7 +87,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get controlPickMat => '¿A qué tapiz?';
 
   @override
-  String get controlNoOtherMat => 'No hay otro tapiz con árbitro.';
+  String get controlNoOtherMat => 'No hay otro tapiz en uso.';
+
+  @override
+  String get controlNoReferee => 'sin árbitro';
 
   @override
   String controlMatOption(int number, String referee, int pending) {
@@ -222,13 +223,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dsComponents => 'Componentes';
 
   @override
-  String get dsSave => 'Guardar';
-
-  @override
   String get dsTonal => 'Inscribirse';
-
-  @override
-  String get dsCancel => 'Cancelar';
 
   @override
   String get dsMore => 'Ver más';
@@ -314,9 +309,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navDebug => 'Escenarios';
 
   @override
-  String get saved => 'Guardado';
-
-  @override
   String get debugTitle => 'Escenarios de debug';
 
   @override
@@ -394,9 +386,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get debugCopyNameInvalid => 'Minúsculas, números y _ (hasta 40)';
 
   @override
-  String get debugSave => 'Guardar';
-
-  @override
   String debugCopySaved(String name) {
     return 'Copia «$name» guardada';
   }
@@ -438,16 +427,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get logout => 'Cerrar sesión';
 
   @override
-  String get cancel => 'Cancelar';
-
-  @override
-  String get retry => 'Reintentar';
-
-  @override
   String get refresh => 'Actualizar';
-
-  @override
-  String get loadError => 'No se han podido cargar los datos.';
 
   @override
   String get noServer => 'No se puede conectar con el servidor.';
@@ -1169,4 +1149,40 @@ class AppLocalizationsEs extends AppLocalizations {
   String groupCreatedBy(String name) {
     return 'Hecho por $name';
   }
+
+  @override
+  String get userSupportLabel => 'Soporte';
+
+  @override
+  String get userSupportYes => 'Sí: ve la pantalla Conexión en la app';
+
+  @override
+  String get userSupportEnable => 'Activar soporte';
+
+  @override
+  String get userSupportDisable => 'Quitar soporte';
+
+  @override
+  String userSupportEnableTitle(String email) {
+    return 'Activar soporte para $email';
+  }
+
+  @override
+  String get userSupportEnableBody =>
+      'Verá la pantalla Conexión en los ajustes de la app (servidor, versión y día). Solo para quien da soporte: los clientes nunca la ven.';
+
+  @override
+  String userSupportDisableTitle(String email) {
+    return 'Quitar soporte a $email';
+  }
+
+  @override
+  String get userSupportDisableBody =>
+      'Dejará de ver la pantalla Conexión en la app.';
+
+  @override
+  String get userSupportEnabled => 'Soporte activado';
+
+  @override
+  String get userSupportDisabled => 'Soporte quitado';
 }

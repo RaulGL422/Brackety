@@ -7,12 +7,12 @@ import dev.rgal.brackety.auth.account.Profile;
 import dev.rgal.brackety.auth.account.ProfileRepository;
 import dev.rgal.brackety.auth.account.VerifiedAccounts;
 import dev.rgal.brackety.common.crypto.Sha256;
-import dev.rgal.brackety.event.Discipline;
 import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
+import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventRepository;
@@ -23,10 +23,12 @@ import dev.rgal.brackety.event.EventStaffRepository;
 import dev.rgal.brackety.event.Mat;
 import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.event.Modality;
+import dev.rgal.brackety.event.Modality.FormatRules;
 import dev.rgal.brackety.event.OrganizationRepository;
 import dev.rgal.brackety.event.RulebookService;
-import dev.rgal.brackety.event.ScoringRules;
 import dev.rgal.brackety.event.StaffNames;
+import dev.rgal.brackety.event.sport.SportCatalog;
+import dev.rgal.brackety.event.sport.SportVersion;
 import dev.rgal.brackety.eventpackage.EventPackage.Category;
 import dev.rgal.brackety.eventpackage.EventPackage.CategoryPodiumEntry;
 import dev.rgal.brackety.eventpackage.EventPackage.LeagueEntry;
@@ -36,6 +38,7 @@ import dev.rgal.brackety.eventpackage.EventPackage.Owner;
 import dev.rgal.brackety.eventpackage.EventPackage.ParticipantEntry;
 import dev.rgal.brackety.eventpackage.EventPackage.Settings;
 import dev.rgal.brackety.eventpackage.EventPackage.StaffMember;
+import dev.rgal.brackety.eventpackage.EventPackage.TestEntry;
 import dev.rgal.brackety.eventpackage.LoadedPackage.NewAccount;
 import dev.rgal.brackety.league.CategoryPodium;
 import dev.rgal.brackety.league.CategoryPodiumRepository;
@@ -102,6 +105,7 @@ public class EventPackageService {
     private final EventResultsTransfer results;
     private final JsonMapper json;
     private final Validator validator;
+    private final SportCatalog sports;
     private final Clock clock;
     private final StaffNames staffNames;
     private final RulebookService rulebooks;
@@ -125,6 +129,7 @@ public class EventPackageService {
             EventResultsTransfer results,
             JsonMapper json,
             Validator validator,
+            SportCatalog sports,
             Clock clock,
             StaffNames staffNames,
             RulebookService rulebooks) {
@@ -146,6 +151,7 @@ public class EventPackageService {
         this.results = results;
         this.json = json;
         this.validator = validator;
+        this.sports = sports;
         this.clock = clock;
         this.staffNames = staffNames;
         this.rulebooks = rulebooks;
@@ -181,10 +187,12 @@ public class EventPackageService {
         var eventOrganizations = organizations.findByEventIdOrderByName(eventId);
         var organizationNames = eventOrganizations.stream()
                 .collect(Collectors.toMap(EventOrganization::getId, EventOrganization::getName));
+        var settings = settings(event);
+        var testNames = event.tests().stream().collect(Collectors.toMap(Modality::getId, Modality::getName));
         var result = new EventPackage(
-                EventPackage.SCHEMA_VERSION,
+                EventPackage.versionFor(settings),
                 clock.instant(),
-                settings(event),
+                settings,
                 league(event),
                 owner(event.getOwnerAccountId()),
                 eventStaff.stream()
@@ -198,7 +206,11 @@ public class EventPackageService {
                                 c.getMaxAge(),
                                 c.getFormat(),
                                 c.getTeamSize(),
-                                c.getMatchSeconds()))
+                                c.getMatchSeconds(),
+                                c.getMinGroupSize(),
+                                c.getMaxGroupSize(),
+                                c.isReturnLeg(),
+                                c.getTestIds().stream().map(testNames::get).toList()))
                         .toList(),
                 eventOrganizations.stream()
                         .map(o -> new OrganizationEntry(o.getName(), o.getShortName()))
@@ -269,6 +281,8 @@ public class EventPackageService {
         var settings = p.event();
         var ownerId = accountIds.get(EventPackageRules.username(p.owner().username()));
         var leagueEntry = p.league();
+        // Packages from before the leagues are all tambo.
+        var sport = sports.playable(leagueEntry != null ? leagueEntry.discipline() : "TAMBO");
         var league = new League(
                 ownerId,
                 leagueEntry != null
@@ -288,17 +302,22 @@ public class EventPackageService {
         var event = new Event(
                 ownerId,
                 league.getId(),
+                // A package from before TN-1 has none: every event until then was taken as a league's phase.
+                leagueEntry == null || leagueEntry.kind() == null ? EventKind.LEAGUE : leagueEntry.kind(),
                 leagueEntry != null ? leagueEntry.phaseNumber() : 1,
-                leagueEntry != null ? leagueEntry.discipline() : Discipline.TAMBO,
+                sport,
                 settings.name().strip(),
                 settings.date(),
                 settings.attendancePoints(),
-                modality(settings),
+                modality(settings, sport),
                 clock.instant());
         event.setOriginEventId(settings.originId());
         event.setMeasureRequirements(settings.weightRequirement(), settings.heightRequirement());
         event.setWarningReasons(settings.warningReasons());
-        event = events.save(event);
+        for (var t : settings.testsOrEmpty()) {
+            Modality.addTest(event, t.name().strip(), new FormatRules(t.matchSeconds(), t.pointsLimit()), t.scoring());
+        }
+        event = events.saveAndFlush(event);
         for (var member : p.staff()) {
             staff.save(new EventStaff(event.getId(), accountIds.get(member.username()), member.role()));
         }
@@ -317,7 +336,9 @@ public class EventPackageService {
         }
         var categoryIds = new HashMap<String, UUID>();
         for (var c : p.categories()) {
-            var category = categories.save(c.toCategory(event.getId()));
+            var category = c.toCategory(event.getId());
+            category.setTestIds(testIds(event, c));
+            category = categories.save(category);
             categoryIds.put(category.getName(), category.getId());
         }
         var organizationIds = new HashMap<String, UUID>();
@@ -457,7 +478,9 @@ public class EventPackageService {
         var newCategories = 0;
         for (var c : p.categories()) {
             if (!categoryIds.containsKey(c.name().strip())) {
-                var category = categories.save(c.toCategory(eventId));
+                var category = c.toCategory(eventId);
+                category.setTestIds(testIds(eventService.get(eventId), c));
+                category = categories.save(category);
                 categoryIds.put(category.getName(), category.getId());
                 newCategories++;
             }
@@ -661,15 +684,36 @@ public class EventPackageService {
                 event.getOwnWeightRequirement(),
                 event.getOwnHeightRequirement(),
                 event.getOwnWarningReasons(),
-                event.modality().scoring());
+                event.modality().scoring(),
+                event.tests().stream()
+                        .map(t -> new TestEntry(
+                                t.getName(),
+                                t.individual().matchSeconds(),
+                                t.individual().pointsLimit(),
+                                t.scoring()))
+                        .toList());
+    }
+
+    // A category names its tests; they must be the event's.
+    private static List<UUID> testIds(Event event, EventPackage.Category category) {
+        var byName = event.tests().stream().collect(Collectors.toMap(Modality::getName, Modality::getId));
+        return category.testsOrEmpty().stream()
+                .map(name -> {
+                    if (!byName.containsKey(name)) {
+                        throw new InvalidEventPackageException(
+                                "category " + category.name() + ": unknown test " + name);
+                    }
+                    return byName.get(name);
+                })
+                .toList();
     }
 
     /**
-     * Packages from before the team rules (schema 1 of the first F1 builds) take the tambo defaults; those from before
-     * the scoring rules (schema 3 and before), tambo's.
+     * Packages from before the team rules (schema 1 of the first F1 builds) or the scoring rules (schema 3 and before)
+     * take what they lack from their sport.
      */
-    private static Modality modality(EventPackage.Settings settings) {
-        var defaults = Modality.tambo();
+    private static Modality modality(EventPackage.Settings settings, SportVersion sport) {
+        var defaults = sport.rules().modality();
         return Modality.of(
                 settings.matchSeconds(),
                 settings.pointsLimit(),
@@ -679,7 +723,7 @@ public class EventPackageService {
                         settings.teamPointsLimit(), defaults.team().pointsLimit()),
                 Objects.requireNonNullElse(settings.minRestSeconds(), defaults.getMinRestSeconds()),
                 settings.changeoverSeconds(),
-                Objects.requireNonNullElse(settings.scoring(), ScoringRules.TAMBO));
+                Objects.requireNonNullElse(settings.scoring(), defaults.scoring()));
     }
 
     private LeagueEntry league(Event event) {
@@ -687,12 +731,13 @@ public class EventPackageService {
         return new LeagueEntry(
                 league.getName(),
                 event.getPhaseNumber(),
-                event.getDiscipline(),
+                event.getSport().code(),
                 league.getPodium(),
                 podiums.findByLeagueIdOrderByCategoryName(league.getId()).stream()
                         .map(c -> new CategoryPodiumEntry(c.getCategoryName(), c.getPodium()))
                         .toList(),
-                league.hasGlobalStandings());
+                league.hasGlobalStandings(),
+                event.getKind());
     }
 
     private Owner owner(UUID accountId) {

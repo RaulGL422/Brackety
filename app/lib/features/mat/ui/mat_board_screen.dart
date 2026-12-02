@@ -7,21 +7,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/async_view.dart';
 import '../../../core/keep_screen_on.dart';
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../control/control_ui.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
+import '../../match/data/mat_board.dart';
+import '../../match/data/match_view.dart';
+import '../../match/ui/fighter_text.dart';
+import '../../offline/state/board_providers.dart';
 import '../../offline/ui/sync_status_icon.dart';
 import '../../phase/ui/phase_bar.dart';
 import '../../rulebook/rulebook_ui.dart';
-import '../../scoreboard/data/match_view.dart';
 import '../../scoreboard/ui/match_corrections.dart';
-import '../data/mat_board.dart';
-import '../state/mat_providers.dart';
-import 'fighter_text.dart';
+
+part 'mat_queue.dart';
+part 'mat_queue_row.dart';
+
+/// Which part of the mat a screen shows: inside the referee's event (TN-3), «Mi tapiz» is the
+/// match to play and what comes next, «Combates» every match and group; the club sees it all.
+enum MatBoardPart { all, now, matches }
 
 /// The referee's mat: what to do now first (the match in progress, the next one), then
 /// what comes later, what is finished and the groups on it.
@@ -34,11 +40,13 @@ class MatBoardScreen extends ConsumerWidget {
     required this.matId,
     this.readOnly = false,
     this.matNumber,
+    this.part = MatBoardPart.all,
   });
 
   final String matId;
   final bool readOnly;
   final int? matNumber;
+  final MatBoardPart part;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -95,13 +103,30 @@ class MatBoardScreen extends ConsumerWidget {
             ],
           ),
           actions: [
-            if (board.value?.eventId case final eventId?)
-              RulebookButton(eventId: eventId, color: colors.onBand),
+            // Inside the event the rulebook has its own tab.
+            if (part == MatBoardPart.all)
+              if (board.value?.eventId case final eventId?)
+                RulebookButton(eventId: eventId, color: colors.onBand),
             if (queued) const SyncStatusIcon(),
+            // GR-4: a referee the club lets move groups sees every mat's.
+            if (board.value?.eventId case final eventId?
+                when ref
+                    .watch(myPermissionsProvider(eventId))
+                    .any(
+                      (p) =>
+                          p == EventPermission.moveGroups ||
+                          p == EventPermission.control,
+                    ))
+              IconButton(
+                tooltip: l10n.matGroupsTitle,
+                color: colors.onBand,
+                icon: const Icon(Icons.view_column_outlined),
+                onPressed: () => context.push('/events/$eventId/mat-groups'),
+              ),
             if (readOnly && controls)
               if (board.value case final b?
                   when b.eventId != null &&
-                      b.mats.any((m) => m.id == matId && m.hasReferee))
+                      b.mats.any((m) => m.id == matId && !m.disabled))
                 DisableMatButton(
                   eventId: b.eventId!,
                   matId: matId,
@@ -135,6 +160,7 @@ class MatBoardScreen extends ConsumerWidget {
                         child: _BoardList(
                           board: board,
                           readOnly: readOnly,
+                          part: part,
                           onRefresh: () => ref.invalidate(provider),
                           // Club (control panel) and referee (move a match): after a change, the board again.
                           onControl: controls
@@ -155,12 +181,14 @@ class _BoardList extends StatelessWidget {
   const _BoardList({
     required this.board,
     required this.readOnly,
+    required this.part,
     required this.onRefresh,
     this.onControl,
   });
 
   final MatBoard board;
   final bool readOnly;
+  final MatBoardPart part;
 
   /// Loads the board again: for everyone, also whoever only watches.
   final VoidCallback onRefresh;
@@ -171,6 +199,14 @@ class _BoardList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (part == MatBoardPart.matches) {
+      return _Queue(
+        board: board,
+        readOnly: readOnly,
+        onRefresh: onRefresh,
+        onControl: onControl,
+      );
+    }
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final byStatus = {
@@ -185,6 +221,8 @@ class _BoardList extends StatelessWidget {
     final others = byStatus[MatchStatus.pending]!
         .where((m) => busy || m.id != board.recommendedMatchId)
         .toList();
+    // «Mi tapiz» leaves the played ones and the groups to «Combates».
+    final lists = part == MatBoardPart.all;
     final available = others.where((m) => m.available).toList();
     final waiting = others.where((m) => !m.available).toList();
     Widget section(String title) => Padding(
@@ -212,6 +250,8 @@ class _BoardList extends StatelessWidget {
             ),
           if (board.syncingMats.isNotEmpty && !board.offline)
             _SyncingNotice(mats: board.syncingMats, onRecheck: onRefresh),
+          if (!board.offline)
+            _RestEndRefresh(board: board, onRefresh: onRefresh),
           if (board.teamPool)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.m),
@@ -249,7 +289,7 @@ class _BoardList extends StatelessWidget {
               onControl: onControl,
             ),
           ],
-          if (byStatus[MatchStatus.finished]!.isNotEmpty) ...[
+          if (lists && byStatus[MatchStatus.finished]!.isNotEmpty) ...[
             section(l10n.matFinished),
             _MatchList(
               board: board,
@@ -257,21 +297,23 @@ class _BoardList extends StatelessWidget {
               readOnly: readOnly,
             ),
           ],
-          section(l10n.matGroups),
-          Wrap(
-            spacing: AppSpacing.s,
-            runSpacing: AppSpacing.s,
-            children: [
-              for (final g in board.groups)
-                _GroupCard(
-                  group: g,
-                  control:
-                      !readOnly || onControl == null || board.eventId == null
-                      ? null
-                      : _groupMenu(board, g, onControl!),
-                ),
-            ],
-          ),
+          if (lists) section(l10n.matGroups),
+          if (lists)
+            Wrap(
+              spacing: AppSpacing.s,
+              runSpacing: AppSpacing.s,
+              children: [
+                for (final g in board.groups)
+                  _GroupCard(
+                    group: g,
+                    eventId: board.offline ? null : board.eventId,
+                    control:
+                        !readOnly || onControl == null || board.eventId == null
+                        ? null
+                        : _groupMenu(board, g, onControl!),
+                  ),
+              ],
+            ),
         ],
       ),
     );
@@ -392,6 +434,62 @@ class _SyncingNoticeState extends State<_SyncingNotice> {
   }
 }
 
+/// No server message comes when a rest ends: the board asks again when the first one does.
+/// The device clock may run ahead of the server's, so a rest still ongoing by the server's
+/// clock asks again a few seconds later.
+class _RestEndRefresh extends StatefulWidget {
+  const _RestEndRefresh({required this.board, required this.onRefresh});
+
+  final MatBoard board;
+  final VoidCallback onRefresh;
+
+  @override
+  State<_RestEndRefresh> createState() => _RestEndRefreshState();
+}
+
+class _RestEndRefreshState extends State<_RestEndRefresh> {
+  static const _margin = Duration(seconds: 1);
+  static const _retry = Duration(seconds: 5);
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule();
+  }
+
+  @override
+  void didUpdateWidget(_RestEndRefresh old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.board, widget.board)) _schedule();
+  }
+
+  void _schedule() {
+    _timer?.cancel();
+    _timer = null;
+    final ends = [
+      for (final m in widget.board.matches)
+        if (m.status == MatchStatus.pending &&
+            m.waitReason == WaitReason.resting)
+          ?m.readyAt,
+    ];
+    if (ends.isEmpty) return;
+    final left = ends
+        .reduce((a, b) => a.isBefore(b) ? a : b)
+        .difference(DateTime.now());
+    _timer = Timer(left.isNegative ? _retry : left + _margin, widget.onRefresh);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
 /// Without network: the board saved here, and no recommendation.
 class _OfflineNotice extends StatelessWidget {
   const _OfflineNotice();
@@ -421,6 +519,7 @@ class _FeaturedMatch extends ConsumerWidget {
     required this.readOnly,
     this.inProgress = false,
     this.onControl,
+    this.brief = false,
   });
 
   final MatBoard board;
@@ -428,6 +527,9 @@ class _FeaturedMatch extends ConsumerWidget {
   final bool readOnly;
   final bool inProgress;
   final VoidCallback? onControl;
+
+  /// In «Combates», over the queue: without the sentence on why it is recommended.
+  final bool brief;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -515,8 +617,15 @@ class _FeaturedMatch extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.m,
               children: [
-                if (!inProgress)
+                if (!inProgress && !brief)
                   Text(l10n.matRecommendedWhy, style: text.bodyMedium),
+                if (match.test case final test?)
+                  Text(
+                    match.testNumber == null || match.tests == null
+                        ? test
+                        : l10n.matTestOf(test, match.testNumber!, match.tests!),
+                    style: text.titleSmall,
+                  ),
                 if (group != null)
                   Text(
                     match.inReview
@@ -634,7 +743,8 @@ class _MatchRow extends StatelessWidget {
           ? Text(l10n.matInReview)
           : waiting ||
                 match.waitReason == WaitReason.otherMat ||
-                match.waitReason == WaitReason.reserved
+                match.waitReason == WaitReason.reserved ||
+                match.waitReason == WaitReason.laterTest
           ? Text(waitText(context, match))
           : pending && match.plannedAt != null
           ? Text(
@@ -676,6 +786,7 @@ String waitText(BuildContext context, BoardMatch match) {
       l10n.matProposedElsewhere(match.otherMatNumber!),
     WaitReason.reserved when match.otherMatNumber != null =>
       l10n.matReservedElsewhere(match.otherMatNumber!),
+    WaitReason.laterTest => l10n.matLaterTest,
     _ when match.pool && match.waitReason == null => l10n.matPoolOffline,
     _ => l10n.matWaiting,
   };
@@ -830,9 +941,12 @@ class _Mark extends StatelessWidget {
 }
 
 class _GroupCard extends StatelessWidget {
-  const _GroupCard({required this.group, this.control});
+  const _GroupCard({required this.group, this.eventId, this.control});
 
   final BoardGroup group;
+
+  /// Null offline: the standings come from the server.
+  final String? eventId;
 
   /// The club's menu for the group, or null.
   final Widget? control;
@@ -868,6 +982,14 @@ class _GroupCard extends StatelessWidget {
                 style: text.bodySmall,
               ),
             const SizedBox(height: AppSpacing.s),
+            if (eventId case final eventId?)
+              TextButton.icon(
+                icon: const Icon(Icons.leaderboard_outlined),
+                label: Text(l10n.groupStandingsAction),
+                onPressed: () => context.push(
+                  '/events/$eventId/groups/${group.id}/standings',
+                ),
+              ),
             for (final m in group.members) ...[
               Text(m.label(l10n)),
               if (m.membersLine != null)

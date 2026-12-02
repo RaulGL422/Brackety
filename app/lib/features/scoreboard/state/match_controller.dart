@@ -5,12 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/polling.dart';
 import '../../auth/data/api_error.dart';
-import '../../mat/data/mat_board.dart';
+import '../../match/data/mat_board.dart';
+import '../../match/data/match_state.dart';
+import '../../match/data/match_view.dart';
+import '../../match/data/scoreboard_repository.dart';
 import '../../offline/data/local_match.dart';
 import '../../offline/state/offline_sync.dart';
-import '../data/match_state.dart';
-import '../data/match_view.dart';
-import '../data/scoreboard_repository.dart';
 import 'bell.dart';
 import 'match_review.dart';
 
@@ -81,6 +81,16 @@ class MatchController extends AsyncNotifier<MatchView> {
   LocalMatch? _local() =>
       ref.read(offlineSyncProvider).local(matchId, _sync.now());
 
+  /// The actions [side] cannot score now, by label, and why; the ones missing can.
+  Map<String, ActionBlock> locks(Side side) {
+    final local = _local();
+    if (local == null) return const {};
+    return {
+      for (final a in local.view.scoring.actions)
+        a.label: ?local.blockOf(side, a),
+    };
+  }
+
   /// Clock left right now, counting down locally between answers from the server.
   Duration remainingNow() {
     final view = state.value;
@@ -120,6 +130,7 @@ class MatchController extends AsyncNotifier<MatchView> {
           now,
           delta: delta ?? Duration.zero,
           points: points,
+          reason: reason,
         ) ??
         // A first start or a reopening takes the mat: not while another match is on it.
         ((firstStart || action == MatchAction.reopen) &&

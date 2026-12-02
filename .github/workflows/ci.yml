@@ -9,12 +9,13 @@ permissions:
   contents: read
 
 jobs:
-  # PRs to development only test the components they touch (docs/producto/calidad.md).
-  # Releases (PRs to main) and pushes run everything.
+  # PRs to development only test the components they touch (docs/producto/calidad.md); pushes to development
+  # run everything. Releases to main skip the tests: the full battery runs locally before them.
   changes:
     runs-on: ubuntu-latest
     outputs:
       server: ${{ steps.pick.outputs.server }}
+      server-tests: ${{ steps.pick.outputs.server-tests }}
       flutter: ${{ steps.pick.outputs.flutter }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,11 +26,20 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REF: ${{ github.ref }}
         run: |
           if [ "$EVENT" = pull_request ] && [ "$BASE_REF" != main ]; then
             files=$(git diff --name-only "$BASE_SHA"...HEAD)
           else
             files=everything
+          fi
+          # A release (its PR to main and the push of the merge) was already tested by the full battery run
+          # locally before opening it (docs/04-testing.md): CI only checks docs and metrics.
+          if [ "$BASE_REF" = main ] || [ "$EVENT/$REF" = push/refs/heads/main ]; then
+            echo "Release: tests ran in the local battery"
+            echo "server=false" >> "$GITHUB_OUTPUT"
+            echo "flutter=[]" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           echo "$files"
           touched() { [ "$files" = everything ] || echo "$files" | grep -qE "$1"; }
@@ -43,6 +53,10 @@ jobs:
           touched "^(app|packages|spec)/|$all" && flutter+=('"app"')
           touched "^(admin|packages)/|$all" && flutter+=('"admin"')
           echo "server=$server" >> "$GITHUB_OUTPUT"
+          # Empty: every server test. Else only those of the touched modules (tools/server_tests.py).
+          if [ "$files" != everything ] && ! touched "$all"; then
+            echo "server-tests=$(echo "$files" | python3 tools/server_tests.py)" >> "$GITHUB_OUTPUT"
+          fi
           echo "flutter=[$(IFS=,; echo "${flutter[*]}")]" >> "$GITHUB_OUTPUT"
 
   server:
@@ -60,7 +74,18 @@ jobs:
           java-version: '25'
           cache: maven
       - name: Build, format check and tests
-        run: ./mvnw -B verify
+        # A pull request to development tests the modules it touches; a push to development, every test.
+        env:
+          TESTS: ${{ needs.changes.outputs.server-tests }}
+        # Test classes in three parallel JVMs, each with its own embedded PostgreSQL. Only here: locally it is one JVM,
+        # a full run already strains a laptop's memory.
+        run: |
+          if [ -n "$TESTS" ]; then
+            echo "Tests: $TESTS"
+            ./mvnw -B verify -DforkCount=3 "-Dtest=$TESTS" -Dsurefire.failIfNoSpecifiedTests=false
+          else
+            ./mvnw -B verify -DforkCount=3
+          fi
 
   flutter:
     needs: changes

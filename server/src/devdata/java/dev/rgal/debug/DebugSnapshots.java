@@ -81,7 +81,8 @@ public class DebugSnapshots {
                 .query(String.class)
                 .single();
         if (!saved.split(";", -1)[0].equals(version())) {
-            throw EventException.conflict("Saved with another version of the database: its tables do not match.");
+            throw EventException.conflict(
+                    "SNAPSHOT_OTHER_VERSION", "Saved with another version of the database: its tables do not match.");
         }
         transactions.executeWithoutResult(status -> {
             var tables = DebugData.appTables(jdbc);
@@ -116,8 +117,10 @@ public class DebugSnapshots {
                 .query((rs, i) -> Map.entry(rs.getString(1), rs.getString(2)))
                 .list()
                 .stream()
-                // A row pointing at its own table is checked at the end of the statement.
-                .filter(e -> !e.getKey().equals(e.getValue()) && parents.containsKey(e.getKey()))
+                // A row pointing at its own table is checked at the end of the statement; the catalog is never emptied.
+                .filter(e -> !e.getKey().equals(e.getValue())
+                        && parents.containsKey(e.getKey())
+                        && parents.containsKey(e.getValue()))
                 .forEach(e -> parents.get(e.getKey()).add(e.getValue()));
         var ordered = new LinkedHashSet<String>();
         var pending = new ArrayDeque<>(tables);

@@ -6,11 +6,15 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 import java.util.UUID;
 
 /**
  * {@code id} is null for a new category; {@code teamSize} only for TEAM; {@code matchSeconds} only when the category's
- * matches last other than its modality's (grappling: 4 min for U13, U15 and veterans).
+ * matches last other than its modality's (grappling: 4 min for U13, U15 and veterans). Groups have
+ * {@code minGroupSize} to {@code maxGroupSize} members and {@code returnLeg} makes them fight everyone twice; null
+ * keeps what the category had (a new one: groups of 4, one leg). {@code testIds}: its tests in order, of the event's
+ * (Trofeo de Navidad); null keeps them, empty fights on the event's own rules.
  */
 public record CategoryRequest(
         UUID id,
@@ -19,5 +23,8 @@ public record CategoryRequest(
         @Min(0) @Max(120) int maxAge,
         @NotNull Format format,
         @Min(2) @Max(5) Integer teamSize,
-        int groupSize,
-        @Min(30) @Max(1200) Integer matchSeconds) {}
+        @Min(2) @Max(8) Integer minGroupSize,
+        @Min(2) @Max(8) Integer maxGroupSize,
+        Boolean returnLeg,
+        @Min(30) @Max(1200) Integer matchSeconds,
+        @Size(max = 10) List<@NotNull UUID> testIds) {}

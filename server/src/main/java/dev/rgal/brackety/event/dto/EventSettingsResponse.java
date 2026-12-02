@@ -5,6 +5,7 @@ import dev.rgal.brackety.event.EventCategory.Format;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRole;
+import dev.rgal.brackety.event.Modality;
 import dev.rgal.brackety.event.ScoringRules;
 import java.time.LocalDate;
 import java.util.List;
@@ -29,7 +30,8 @@ public record EventSettingsResponse(
         int minRestSeconds,
         MeasureRules measures,
         WarningReasons warningReasons,
-        ScoringRules scoring) {
+        ScoringRules scoring,
+        List<TestResponse> tests) {
 
     /** For a helper: everything but who the staff are and their sign-ins. */
     public EventSettingsResponse withoutStaff() {
@@ -51,7 +53,21 @@ public record EventSettingsResponse(
                 minRestSeconds,
                 measures,
                 warningReasons,
-                scoring);
+                scoring,
+                tests);
+    }
+
+    /** A test of the event (Trofeo de Navidad): {@code matchSeconds} 0, no clock; {@code pointsLimit} 0, no limit. */
+    public record TestResponse(UUID id, String name, int matchSeconds, int pointsLimit, ScoringRules scoring) {
+
+        public static TestResponse of(Modality m) {
+            return new TestResponse(
+                    m.getId(),
+                    m.getName(),
+                    m.individual().matchSeconds(),
+                    m.individual().pointsLimit(),
+                    m.scoring());
+        }
     }
 
     public record OrganizationResponse(UUID id, String name, String shortName) {
@@ -78,10 +94,18 @@ public record EventSettingsResponse(
             int maxAge,
             Format format,
             Integer teamSize,
-            int groupSize,
-            Integer matchSeconds) {
+            int minGroupSize,
+            int maxGroupSize,
+            boolean returnLeg,
+            Integer matchSeconds,
+            List<UUID> testIds) {
 
         public static CategoryResponse of(EventCategory c) {
+            return of(c, c.getTestIds());
+        }
+
+        /** {@code testIds}: empty for an event without tests, so its settings do not read them. */
+        public static CategoryResponse of(EventCategory c, List<UUID> testIds) {
             return new CategoryResponse(
                     c.getId(),
                     c.getName(),
@@ -89,8 +113,11 @@ public record EventSettingsResponse(
                     c.getMaxAge(),
                     c.getFormat(),
                     c.getTeamSize(),
-                    c.getGroupSize(),
-                    c.getMatchSeconds());
+                    c.getMinGroupSize(),
+                    c.getMaxGroupSize(),
+                    c.isReturnLeg(),
+                    c.getMatchSeconds(),
+                    testIds);
         }
     }
 }

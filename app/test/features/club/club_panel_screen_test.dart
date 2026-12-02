@@ -2,18 +2,26 @@ import 'dart:typed_data';
 
 import 'package:brackety/core/download/file_download.dart';
 import 'package:brackety/core/upload/file_upload.dart';
-import 'package:brackety/features/club/data/club_models.dart';
-import 'package:brackety/features/club/data/club_repository.dart';
-import 'package:brackety/features/club/data/sex.dart';
-import 'package:brackety/features/club/state/club_providers.dart';
 import 'package:brackety/features/club/ui/club_panel_screen.dart';
 import 'package:brackety/features/club/ui/participant_form.dart';
-import 'package:brackety/features/club/ui/settings_tab.dart';
+import 'package:brackety/features/events/data/club_repository.dart';
+import 'package:brackety/features/events/data/event_category.dart';
+import 'package:brackety/features/events/data/event_settings.dart';
+import 'package:brackety/features/events/data/export_audit_entry.dart';
+import 'package:brackety/features/events/data/mat_overview.dart';
 import 'package:brackety/features/events/data/my_event.dart';
+import 'package:brackety/features/events/data/participant.dart';
+import 'package:brackety/features/events/data/participant_record.dart';
+import 'package:brackety/features/events/data/settings_input.dart';
+import 'package:brackety/features/events/data/sex.dart';
+import 'package:brackety/features/events/data/staff_member.dart';
+import 'package:brackety/features/events/data/standing_row.dart';
+import 'package:brackety/features/events/state/club_providers.dart';
 import 'package:brackety/features/events/state/events_providers.dart';
+import 'package:brackety/features/importing/data/import_repository.dart';
 import 'package:brackety/features/league/data/league_models.dart';
 import 'package:brackety/features/league/state/league_providers.dart';
-import 'package:brackety/features/mat/data/mat_board.dart';
+import 'package:brackety/features/match/data/mat_board.dart';
 import 'package:brackety/features/staff/data/staff_repository.dart';
 import 'package:brackety/features/staff/data/temporary_access.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
@@ -22,6 +30,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../support/fakes.dart';
 import '../../support/staff_fakes.dart';
@@ -180,6 +189,12 @@ Future<Finder> scrolledTo(WidgetTester tester, String text) async {
   return finder;
 }
 
+/// The settings' Save, in the bar below the event's fields while they have changes.
+Future<void> tapSave(WidgetTester tester) async {
+  await tester.tap(find.byIcon(Icons.save_outlined));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   const sizes = {
     'phone': Size(360, 800),
@@ -232,7 +247,15 @@ void main() {
     attendancePoints: 10,
     sportWarningReasons: const ['Ataque de pique', 'Exceso de potencia'],
     categories: const [
-      EventCategory(id: 'c1', name: '4-7', minAge: 4, maxAge: 7),
+      EventCategory(
+        id: 'c1',
+        name: '4-7',
+        minAge: 4,
+        maxAge: 7,
+        minGroupSize: 3,
+        maxGroupSize: 5,
+        returnLeg: true,
+      ),
       EventCategory(id: 'c2', name: '8-11', minAge: 8, maxAge: 11),
       EventCategory(
         id: 'c3',
@@ -275,6 +298,9 @@ void main() {
     categoryName: '4-7',
   );
 
+  late GoRouter router;
+  String location() => router.routerDelegate.currentConfiguration.uri.path;
+
   Future<void> pumpPanel(
     WidgetTester tester,
     Size size, {
@@ -283,6 +309,9 @@ void main() {
     bool globalStandings = true,
     FakeStaffRepository? staff,
     MyEvent? me,
+    bool importAvailable = false,
+    List<ExportAuditEntry> audit = const [],
+    String at = '/events/e1/club',
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -296,7 +325,11 @@ void main() {
             staff ?? FakeStaffRepository(),
           ),
           myEventsProvider.overrideWith((ref) async => [me ?? event]),
+          importAvailableProvider.overrideWith(
+            (ref, _) async => importAvailable,
+          ),
           temporaryAccessesProvider.overrideWith((ref, _) async => []),
+          exportAuditProvider.overrideWith((ref, _) async => audit),
           leagueProvider.overrideWith(
             (ref, _) async => League(
               name: 'Liga',
@@ -304,7 +337,7 @@ void main() {
               categoryPodiums: const [],
               phases: const [],
               categoryNames: const [],
-              availableDisciplines: const {},
+              sports: const [],
               globalStandings: globalStandings,
             ),
           ),
@@ -398,7 +431,7 @@ void main() {
             ],
           ),
         ],
-        child: MaterialApp(
+        child: MaterialApp.router(
           builder: (_, child) => ToastHost(child: child!),
           theme: lightTheme(),
           localizationsDelegates: const [
@@ -406,7 +439,10 @@ void main() {
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const ClubPanelScreen(eventId: 'e1'),
+          routerConfig: router = GoRouter(
+            initialLocation: at,
+            routes: clubPanelRoutes(),
+          ),
         ),
       ),
     );
@@ -791,6 +827,7 @@ void main() {
           size,
           repository: FakeClubRepository(settings),
           me: helperEvent({EventPermission.view, EventPermission.participants}),
+          importAvailable: true,
         );
 
         expect(find.text('Mats'), findsWidgets);
@@ -801,8 +838,9 @@ void main() {
         await tester.tap(find.text('Entries').last);
         await tester.pumpAndSettle();
         expect(find.text('Add student'), findsOneWidget);
-        // Re-enrolling from another phase and reading lists stay the club's.
-        expect(find.text('Import participants'), findsNothing);
+        // Who enters people also reads lists (Raul, 2026-11-24); re-enrolling stays the club's.
+        expect(find.text('Import participants'), findsOneWidget);
+        expect(find.text('Enter from other phases'), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );
@@ -902,7 +940,51 @@ void main() {
     expect(repository.savedParticipantOrganizations, ['o1']);
   });
 
-  testWidgets('a settings change saves on its own, without a button', (
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('a new mat is saved with the Save button on $device', (
+      tester,
+    ) async {
+      final repository = FakeClubRepository(settings);
+      await pumpPanel(tester, size, repository: repository);
+      await tester.tap(find.text('Settings').last);
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.save_outlined), findsNothing);
+      expect(find.text('Groups per mat at once'), findsNothing);
+      await tester.tap(await scrolledTo(tester, 'Add mat'));
+      await tester.pumpAndSettle();
+      expect(repository.savedMatReferees, isEmpty);
+      expect(find.text('Unsaved changes'), findsOneWidget);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+      await tapSave(tester);
+      expect(repository.savedMatReferees, [
+        ['r1', null, null],
+      ]);
+      expect(find.text('Unsaved changes'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('the save bar fits a phone with text at 200 %', (tester) async {
+    await pumpPanel(tester, const Size(360, 800));
+    await tester.tap(find.text('Settings').last);
+    await tester.pumpAndSettle();
+    // Only now: the scores tab, where the panel opens, does not fit 200 % yet (pendientes.md).
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    await tester.tap(await scrolledTo(tester, 'Add mat'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.save_outlined), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  // Raul, 2026-11-23: a new mat was gone after leaving, without a word. The autosave skipped any
+  // change while one field was invalid.
+  testWidgets('a field that cannot be saved is named, and nothing is lost', (
     tester,
   ) async {
     final repository = FakeClubRepository(settings);
@@ -910,15 +992,72 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(FilledButton, 'Save'), findsNothing);
-    expect(find.text('Groups per mat at once'), findsNothing);
+    await tester.enterText(
+      find.widgetWithText(
+        TextFormField,
+        'Points difference that ends the match',
+      ),
+      '150',
+    );
+    await tester.tap(await scrolledTo(tester, 'Add mat'));
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+
+    expect(repository.savedMatReferees, isEmpty);
+    expect(
+      find.text('Not saved. Check: Points difference that ends the match.'),
+      findsOneWidget,
+    );
+    expect(find.text('Mat 3 · Referee'), findsOneWidget);
+  });
+
+  testWidgets('leaving with unsaved settings asks first', (tester) async {
+    final repository = FakeClubRepository(settings);
+    await pumpPanel(tester, const Size(1440, 900), repository: repository);
+    await tester.tap(find.text('Settings').last);
+    await tester.pumpAndSettle();
     await tester.tap(await scrolledTo(tester, 'Add mat'));
     await tester.pumpAndSettle();
 
-    expect(repository.savedMatReferees, [
-      ['r1', null, null],
-    ]);
-    expect(find.text('Saved'), findsOneWidget);
+    await tester.tap(find.text('Scores').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('unsaved changes in Settings'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mat 3 · Referee'), findsOneWidget);
+
+    await tester.tap(find.text('Scores').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Leave without saving'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mat 3 · Referee'), findsNothing);
+    expect(repository.savedMatReferees, isEmpty);
+
+    // Nothing to save: no question.
+    await tester.tap(find.text('Settings').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Scores').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Leave without saving'), findsNothing);
+  });
+
+  testWidgets('the tab is in the address: a reload opens it again', (
+    tester,
+  ) async {
+    await pumpPanel(tester, const Size(1440, 900));
+    await tester.tap(find.text('Mats').last);
+    await tester.pumpAndSettle();
+    expect(location(), '/events/e1/club/mats');
+    expect(find.text('Mat 1 · arbitro1'), findsOneWidget);
+    // Back leaves the panel instead of walking through its tabs.
+    expect(router.canPop(), isFalse);
+
+    await pumpPanel(tester, const Size(1440, 900), at: '/events/e1/club/mats');
+    expect(find.text('Mat 1 · arbitro1'), findsOneWidget);
+
+    // A tab that does not exist opens the first one.
+    await pumpPanel(tester, const Size(1440, 900), at: '/events/e1/club/nope');
+    expect(find.text('Zoe Test'), findsOneWidget);
   });
 
   testWidgets('the club names the person behind each account', (tester) async {
@@ -979,6 +1118,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Remove the last mat'));
     await tester.pumpAndSettle();
+    await tapSave(tester);
     expect(repository.savedMatReferees, [
       ['r1'],
     ]);
@@ -998,15 +1138,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Remove the last mat'));
     await tester.pumpAndSettle();
+    await tapSave(tester);
 
     expect(
       find.textContaining('use "Disable mat" in the mats tab'),
       findsOneWidget,
     );
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
     expect(find.text('Mat 2 · Referee', skipOffstage: false), findsOneWidget);
   });
 
-  testWidgets('a refused change explains why and shows the saved value', (
+  testWidgets('a refused change explains why and keeps it to fix or discard', (
     tester,
   ) async {
     final repository = FakeClubRepository(settings)..refuseWith = 409;
@@ -1016,11 +1159,15 @@ void main() {
 
     await tester.tap(await scrolledTo(tester, 'Add mat'));
     await tester.pumpAndSettle();
+    await tapSave(tester);
 
     expect(
       find.text('Not possible: there are groups that depend on it.'),
       findsOneWidget,
     );
+    expect(find.text('Mat 3 · Referee'), findsOneWidget);
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
     expect(find.text('Mat 3 · Referee'), findsNothing);
   });
 
@@ -1043,14 +1190,15 @@ void main() {
     expect(find.text('3:00'), findsOneWidget);
 
     await tester.enterText(length, '25:00');
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    await tapSave(tester);
     expect(find.textContaining('between 0:30 and 20:00'), findsOneWidget);
     expect(repository.savedRules, isEmpty);
 
     await tester.enterText(length, '2:30');
     await tester.enterText(limit, '10');
-    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
+    await tapSave(tester);
     expect(repository.savedRules.last, (
       const Duration(minutes: 2, seconds: 30),
       10,
@@ -1076,13 +1224,14 @@ void main() {
     );
     await tester.enterText(limit, '');
     await tester.enterText(gap, '101');
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    await tapSave(tester);
     expect(find.textContaining('Between 0 and 100'), findsOneWidget);
     expect(repository.savedGaps, isEmpty);
 
     await tester.enterText(gap, '15');
-    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
+    await tapSave(tester);
     expect(repository.savedRules.last.$2, 0);
     expect(repository.savedGaps.last, 15);
   });
@@ -1100,6 +1249,30 @@ void main() {
     await scrolledTo(tester, 'Helper by QR');
     expect(find.text('Helper by QR'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the settings say who downloaded personal data', (tester) async {
+    await pumpPanel(
+      tester,
+      const Size(1440, 900),
+      audit: [
+        ExportAuditEntry(
+          account: 'ayudante1@demo.test',
+          at: DateTime.utc(2026, 11, 25, 10, 30),
+          sheet: 'Inscritos',
+          columns: 'Fecha de nacimiento, Peso (kg)',
+        ),
+      ],
+    );
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    await scrolledTo(tester, 'Downloads with personal data');
+    expect(find.textContaining('ayudante1@demo.test'), findsOneWidget);
+    expect(
+      find.text('Inscritos: Fecha de nacimiento, Peso (kg)'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the club changes the attendance points of the phase', (
@@ -1123,13 +1296,14 @@ void main() {
           .first,
     );
     await tester.enterText(attendance, '101');
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    await tapSave(tester);
     expect(find.text('Between 0 and 100'), findsOneWidget);
     expect(repository.savedAttendance, isEmpty);
 
     await tester.enterText(attendance, '5');
-    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
+    await tapSave(tester);
     expect(repository.savedAttendance.last, 5);
   });
 
@@ -1145,13 +1319,15 @@ void main() {
       find.widgetWithText(TextFormField, 'Individual: match length (min:s)'),
       '4:00',
     );
-    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
+    await tapSave(tester);
 
     expect(
       find.text('It cannot change now: a match is in progress or has started.'),
       findsOneWidget,
     );
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
     expect(find.text('3:00'), findsOneWidget);
   });
 
@@ -1190,7 +1366,11 @@ void main() {
       await openCategories(tester);
 
       expect(find.text('Teams of 2 or 3 · Groups of 4'), findsOneWidget);
-      expect(find.text('Individual · Groups of 4'), findsNWidgets(2));
+      expect(find.text('Individual · Groups of 4'), findsOneWidget);
+      expect(
+        find.text('Individual · Groups of 3 to 5 · Home and away'),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Add category'));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -1242,6 +1422,31 @@ void main() {
     expect(find.textContaining('4:00 per match'), findsOneWidget);
   });
 
+  // GR-5: the sizes the server keeps survive an edit made without them on screen.
+  testWidgets('editing a category keeps its group sizes and return leg', (
+    tester,
+  ) async {
+    final repository = FakeClubRepository(settings);
+    await pumpPanel(tester, const Size(800, 1280), repository: repository);
+    await openCategories(tester);
+    expect(
+      find.textContaining('Groups of 3 to 5 · Home and away'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.textContaining('4-7'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Mini');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    final json = repository.savedCategories.single.first.toJson();
+    expect(json['name'], 'Mini');
+    expect(json['minGroupSize'], 3);
+    expect(json['maxGroupSize'], 5);
+    expect(json['returnLeg'], true);
+  });
+
   testWidgets('a category with ages the wrong way round is not saved', (
     tester,
   ) async {
@@ -1261,6 +1466,94 @@ void main() {
       findsOneWidget,
     );
     expect(repository.savedCategories, isEmpty);
+  });
+
+  // GR-5: from-to steppers that push each other, the return leg and how many matches come out.
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('the club sets the groups of a category on $device', (
+      tester,
+    ) async {
+      final repository = FakeClubRepository(settings);
+      await pumpPanel(tester, size, repository: repository);
+      await openCategories(tester);
+      await tester.tap(find.text('Add category'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'U9');
+      await tester.enterText(find.widgetWithText(TextFormField, 'From'), '12');
+      await tester.enterText(find.widgetWithText(TextFormField, 'To'), '13');
+
+      Future<void> tap(String tooltip) async {
+        await tester.ensureVisible(find.byTooltip(tooltip));
+        await tester.tap(find.byTooltip(tooltip));
+        await tester.pumpAndSettle();
+      }
+
+      // A new category starts at 3 to 5 (Raul, 2026-11-30).
+      expect(find.bySemanticsLabel('From 3'), findsOneWidget);
+      await tap('From: one less');
+      for (var i = 0; i < 3; i++) {
+        await tap('To: one less');
+      }
+      // "To" came down to "From": both are 2 now.
+      expect(find.bySemanticsLabel('From 2'), findsOneWidget);
+      expect(find.text('Group of 2: 1 match'), findsOneWidget);
+      await tap('From: one more');
+      for (var i = 0; i < 2; i++) {
+        await tap('To: one more');
+      }
+      await tester.ensureVisible(find.text('Home and away'));
+      await tester.tap(find.text('Home and away'));
+      await tester.pumpAndSettle();
+      expect(find.text('Group of 5: 20 matches'), findsOneWidget);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      final json = repository.savedCategories.single.last.toJson();
+      expect(json['minGroupSize'], 3);
+      expect(json['maxGroupSize'], 5);
+      expect(json['returnLeg'], true);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('the groups block fits a phone with text at 200 %', (
+    tester,
+  ) async {
+    await pumpPanel(tester, const Size(360, 800));
+    await openCategories(tester);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.tap(find.text('Add category'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byTooltip('To: one more'));
+    await tester.pumpAndSettle();
+
+    // A new category: groups of 3 to 5; the largest says how many matches.
+    expect(find.text('Group of 5: 10 matches'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a return leg that cannot change says why', (tester) async {
+    final repository = FakeClubRepository(settings)
+      ..refuseWith = 409
+      ..refuseCode = 'RETURN_LEG_IN_USE';
+    await pumpPanel(tester, const Size(800, 1280), repository: repository);
+    await openCategories(tester);
+    await tester.tap(find.textContaining('4-7'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Home and away'));
+    await tester.tap(find.text('Home and away'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'This category already has groups: its home and away cannot change.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('removing a category in use explains why', (tester) async {

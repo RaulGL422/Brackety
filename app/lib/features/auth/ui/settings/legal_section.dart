@@ -1,4 +1,3 @@
-import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/gen/app_localizations.dart';
@@ -13,17 +12,12 @@ class LegalSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SettingsSection(
-      title: l10n.legalSection,
       children: [
         for (final type in LegalDocumentType.values)
           _LinkTile(
             title: legalTitle(l10n, type),
             onTap: () => openLegalPage(context, type),
           ),
-        _LinkTile(
-          title: CoreLocalizations.of(context).licenses,
-          onTap: () => showLicensePage(context: context),
-        ),
       ],
     );
   }

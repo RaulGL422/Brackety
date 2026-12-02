@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:brackety/app.dart';
 import 'package:brackety/core/router.dart';
-import 'package:brackety/features/club/data/club_models.dart';
-import 'package:brackety/features/club/state/club_providers.dart';
+import 'package:brackety/features/events/data/mat_overview.dart';
+import 'package:brackety/features/events/state/club_providers.dart';
 import 'package:brackety/features/grouping/data/grouping_models.dart';
 import 'package:brackety/features/grouping/data/grouping_repository.dart';
 import 'package:brackety/features/grouping/state/group_draft.dart';
@@ -33,13 +33,30 @@ final fakeMatsOverride = matsOverviewProvider.overrideWith(
       remaining: Duration.zero,
       estimatedEnd: DateTime(2027, 3, 10, 9),
     ),
+    MatOverview(
+      id: 'm3',
+      number: 3,
+      groups: 0,
+      pendingMatches: 0,
+      matchInProgress: false,
+      remaining: Duration.zero,
+      estimatedEnd: DateTime(2027, 3, 10, 9),
+      disabledAt: DateTime(2027, 3, 10, 8),
+    ),
   ],
 );
 
 class FakeGroupingRepository implements GroupingRepository {
-  FakeGroupingRepository(this.list, {this.teamList = const []});
+  FakeGroupingRepository(
+    this.list, {
+    this.teamList = const [],
+    this.summaries = const [],
+  });
 
   final List<CategoryParticipant> list;
+
+  /// The event's categories, with their group sizes.
+  final List<CategorySummary> summaries;
   final List<Team> teamList;
   final created = <DraftGroup>[];
   final createdOnMat = <String?>[];
@@ -58,7 +75,7 @@ class FakeGroupingRepository implements GroupingRepository {
   ) async => list;
 
   @override
-  Future<List<CategorySummary>> categories(String eventId) async => [];
+  Future<List<CategorySummary>> categories(String eventId) async => summaries;
 
   final measured = <(String, int?, double?)>[];
 

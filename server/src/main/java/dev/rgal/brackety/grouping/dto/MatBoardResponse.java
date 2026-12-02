@@ -23,7 +23,7 @@ public record MatBoardResponse(
         List<Integer> syncingMats) {
 
     /** The event's mats, for moving a match to another one: only those with a referee take it. */
-    public record MatChoice(UUID id, int number, boolean hasReferee) {}
+    public record MatChoice(UUID id, int number, boolean disabled) {}
 
     /**
      * A participant ({@code participantId}) or a team ({@code teamId}, {@code teamNumber}); {@code members}
@@ -41,7 +41,10 @@ public record MatBoardResponse(
      * matches), RESERVED (someone in it is in the match proposed to mat {@code otherMatNumber}: a hint, it stays
      * available), BUSY (someone is fighting on a mat) or RESTING (someone has not had the
      * least rest; until {@code readyAt}). OTHER_MAT (proposed to mat {@code otherMatNumber}) is only a hint: it stays
-     * available, so a stalled mat never holds it. {@code pool}: a team match waiting for a free mat.
+     * available, so a stalled mat never holds it; LATER_TEST (of a test after the one its mat plays now) is a hint
+     * too. {@code pool}: a team match waiting for a free mat. {@code test}: its test's name and place among its
+     * category's tests ({@code testNumber} of {@code tests}), null on the event's own rules. {@code finishedAt}: when it
+     * ended, to list the played ones last first.
      */
     public record BoardMatch(
             UUID id,
@@ -61,7 +64,11 @@ public record MatBoardResponse(
             boolean pool,
             Corner redCorner,
             Corner blueCorner,
-            Instant plannedAt) {}
+            Instant plannedAt,
+            String test,
+            Integer testNumber,
+            Integer tests,
+            Instant finishedAt) {}
 
     /**
      * Where a pending match's fighter (all of a team's people) is now, so the referee knows when to call them:

@@ -3,12 +3,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/error_codes.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../auth/data/api_error.dart';
-import '../club/data/club_models.dart';
-import '../club/state/club_providers.dart';
-import '../mat/data/mat_board.dart';
-import '../mat/ui/fighter_text.dart';
+import '../events/data/mat_overview.dart';
+import '../events/state/club_providers.dart';
+import '../match/data/mat_board.dart';
+import '../match/ui/fighter_text.dart';
 import 'control_repository.dart';
 
 /// Runs one change of the control panel; says how it went. True if it was made.
@@ -32,7 +33,7 @@ String controlErrorText(AppLocalizations l10n, DioException e) =>
     switch (ApiError.from(e).code) {
       'MATCH_IN_PROGRESS' => l10n.controlMatchInProgress,
       'MATCH_NOT_PENDING' => l10n.controlMatchNotPending,
-      'MAT_WITHOUT_REFEREE' => l10n.controlMatWithoutReferee,
+      'MAT_DISABLED' => l10n.controlMatIsDisabled,
       'ORDER_CHANGED' => l10n.controlOrderChanged,
       'TEAM_SIZE' => l10n.controlTeamSize,
       'GROUP_STARTED' => l10n.controlGroupStarted,
@@ -41,7 +42,7 @@ String controlErrorText(AppLocalizations l10n, DioException e) =>
       'NO_OTHER_MAT' => l10n.controlNoOtherMat,
       'MAT_NOT_DISABLED' => l10n.controlMatNotDisabled,
       'REFEREE_GONE' || 'REFEREE_ON_OTHER_MAT' => l10n.controlMatRefereeTaken,
-      _ => l10n.controlError,
+      _ => errorMessage(l10n, e, l10n.controlError),
     };
 
 /// A mat with a referee other than [current]; null if cancelled.
@@ -102,7 +103,7 @@ class RefereeMoveMenu extends ConsumerWidget {
       ],
       onSelected: (_) async {
         final mats = board.mats
-            .where((m) => m.hasReferee && m.number != board.matNumber)
+            .where((m) => !m.disabled && m.number != board.matNumber)
             .toList();
         final mat = await showDialog<MatChoice>(
           context: context,
@@ -332,7 +333,7 @@ class _DisableMatDialogState extends State<_DisableMatDialog> {
           g,
     ];
     final mats = board.mats
-        .where((m) => m.hasReferee && m.id != widget.matId)
+        .where((m) => !m.disabled && m.id != widget.matId)
         .toList();
     return AlertDialog(
       scrollable: true,
@@ -374,7 +375,7 @@ class _DisableMatDialogState extends State<_DisableMatDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
+          child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(
           onPressed: mats.isEmpty
@@ -510,12 +511,12 @@ class _ReorderDialogState extends State<_ReorderDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
+          child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(
           onPressed: () =>
               Navigator.pop(context, [for (final m in _order) m.id]),
-          child: Text(l10n.save),
+          child: Text(CoreLocalizations.of(context).save),
         ),
       ],
     );
@@ -533,7 +534,7 @@ Future<bool> _confirm(BuildContext context, String title, String body) async {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel),
+              child: Text(CoreLocalizations.of(context).cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),

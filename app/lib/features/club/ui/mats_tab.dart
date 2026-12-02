@@ -4,14 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/async_view.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../control/control_ui.dart';
+import '../../events/data/mat_overview.dart';
 import '../../events/data/my_event.dart';
+import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
-import '../../mat/state/mat_providers.dart';
-import '../data/club_models.dart';
-import '../state/club_providers.dart';
+import '../../offline/state/board_providers.dart';
 
 /// Every mat with its referee, load and estimated end; a tap opens its board.
 class MatsTab extends ConsumerWidget {
@@ -31,6 +30,20 @@ class MatsTab extends ConsumerWidget {
           : ListView(
               padding: const EdgeInsets.all(AppSpacing.l),
               children: [
+                // GR-4: who is in each group, and moving them by dragging.
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, AppSizes.touchTarget),
+                    ),
+                    icon: const Icon(Icons.view_column_outlined),
+                    label: Text(l10n.matGroupsTitle),
+                    onPressed: () =>
+                        context.push('/events/$eventId/mat-groups'),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.m),
                 for (final mat in mats) _MatCard(eventId: eventId, mat: mat),
               ],
             ),

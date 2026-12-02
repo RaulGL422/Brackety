@@ -7,6 +7,7 @@ import 'package:brackety/features/auth/data/account_api.dart';
 import 'package:brackety/features/auth/data/auth_api.dart';
 import 'package:brackety/features/auth/data/refresh_token_store.dart';
 import 'package:brackety/features/auth/data/registration.dart';
+import 'package:brackety/features/auth/state/account_controller.dart';
 import 'package:brackety/features/auth/state/session_controller.dart';
 import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/events/state/events_providers.dart';
@@ -53,13 +54,14 @@ List<Override> sessionOverrides(
   RefreshTokenStore store = const CookieRefreshTokenStore(),
   FakeAccountApi? account,
   LiveSocketConnect? live,
+  DebugStatus? debug,
 }) => [
   authApiProvider.overrideWithValue(api),
   refreshTokenStoreProvider.overrideWithValue(store),
   accountApiProvider.overrideWithValue(account ?? FakeAccountApi()),
   liveSocketConnectProvider.overrideWithValue(live ?? silentLive),
-  // Not the debug environment: no banner, and no request for it.
-  debugStatusProvider.overrideWith((ref) async => null),
+  // Not the debug environment unless [debug]: no banner, and no request for it.
+  debugStatusProvider.overrideWith((ref) async => debug),
 ];
 
 /// Server auth without a server. Sign-in works for [accounts] and when the password equals the
@@ -242,6 +244,14 @@ class FakeRefreshTokenStore implements RefreshTokenStore {
 
   @override
   Future<bool> hasSession() async => inCookie ? marked : token != null;
+
+  String? qrSignIn;
+
+  @override
+  Future<String?> readQrSignIn() async => qrSignIn;
+
+  @override
+  Future<void> writeQrSignIn(String? signIn) async => qrSignIn = signIn;
 }
 
 /// `/api/v1/me` without a server, starting from [account]. The password is [password]; each
@@ -263,6 +273,10 @@ class FakeAccountApi implements AccountApi {
 
   int meCalls = 0;
   final locales = <String>[];
+
+  /// Each acceptance of changed legal texts, and what the server answers instead.
+  final acceptedConsents = <List<PendingConsent>>[];
+  DioException? consentError;
   final addedProfiles = <ProfileType>[];
   final removedProfiles = <ProfileType>[];
   final reauths = <String>[];
@@ -270,6 +284,13 @@ class FakeAccountApi implements AccountApi {
   /// Sensitive call name → the reauth token it carried.
   final actions = <(String, String)>[];
   int _tokens = 0;
+
+  @override
+  Future<Account> acceptConsents(List<PendingConsent> accepted) async {
+    acceptedConsents.add(accepted);
+    if (consentError case final error?) throw error;
+    return account = testAccount(email: account.email);
+  }
 
   @override
   Future<Account> me() async {
@@ -373,12 +394,18 @@ Account testAccount({
   List<SignInMethod> signInMethods = const [
     SignInMethod(method: SignInMethod.password),
   ],
+  bool temporary = false,
+  List<PendingConsent> pendingConsents = const [],
+  bool support = false,
 }) => Account(
   email: email,
   emailVerified: emailVerified,
   locale: locale,
   profiles: profiles,
   signInMethods: signInMethods,
+  temporary: temporary,
+  pendingConsents: pendingConsents,
+  support: support,
 );
 
 /// The club of event [id]: it may do everything there (F1-7 C).
@@ -402,4 +429,27 @@ MyEvent helperEvent(Set<EventPermission> permissions) => MyEvent(
   date: DateTime(2026, 11, 14),
   roles: const {EventRole.grouper},
   permissions: permissions,
+);
+
+/// The signed-in account is [account], without asking the server.
+Override accountOverride(Account account) =>
+    accountProvider.overrideWith(() => _FixedAccount(account));
+
+class _FixedAccount extends AccountController {
+  _FixedAccount(this.account);
+
+  final Account account;
+
+  @override
+  Future<Account?> build() async => account;
+}
+
+/// A club's account: it organizes, so it may create events.
+final clubAccount = testAccount(
+  profiles: const [
+    AccountProfile(
+      type: ProfileType.club,
+      organizationName: 'Club Yoseikan Sevilla',
+    ),
+  ],
 );

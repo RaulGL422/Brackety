@@ -5,15 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/data/club_repository.dart';
 import '../../events/data/measure_rules.dart';
+import '../../events/data/participant.dart';
+import '../../events/data/sex.dart';
+import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
+import '../../events/ui/measure_fields.dart';
 import '../../legal/ui/legal_links.dart';
-import '../data/club_models.dart';
-import '../data/club_repository.dart';
-import '../data/sex.dart';
-import '../state/club_providers.dart';
 import 'club_panel_screen.dart';
-import 'measure_fields.dart';
 import 'organizations_editor.dart';
 
 /// Age on [day], as the server counts it for categories.
@@ -176,11 +176,11 @@ class _ParticipantFormState extends ConsumerState<_ParticipantForm> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
+          child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(
           onPressed: _saving || needsConsent ? null : _save,
-          child: Text(l10n.save),
+          child: Text(CoreLocalizations.of(context).save),
         ),
       ],
     );

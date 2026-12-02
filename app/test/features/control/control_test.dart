@@ -1,12 +1,12 @@
-import 'package:brackety/features/club/data/club_models.dart';
-import 'package:brackety/features/club/state/club_providers.dart';
 import 'package:brackety/features/club/ui/mats_tab.dart';
 import 'package:brackety/features/control/control_repository.dart';
+import 'package:brackety/features/events/data/mat_overview.dart';
 import 'package:brackety/features/events/data/my_event.dart';
+import 'package:brackety/features/events/state/club_providers.dart';
 import 'package:brackety/features/events/state/events_providers.dart';
-import 'package:brackety/features/mat/data/mat_board.dart';
-import 'package:brackety/features/mat/state/mat_providers.dart';
 import 'package:brackety/features/mat/ui/mat_board_screen.dart';
+import 'package:brackety/features/match/data/mat_board.dart';
+import 'package:brackety/features/offline/state/board_providers.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:dio/dio.dart';
@@ -121,9 +121,9 @@ void main() {
     matches: board.matches,
     recommendedMatchId: 'm1',
     mats: const [
-      MatChoice(id: 'mat1', number: 1, hasReferee: true),
-      MatChoice(id: 'mat2', number: 2, hasReferee: true),
-      MatChoice(id: 'mat3', number: 3, hasReferee: false),
+      MatChoice(id: 'mat1', number: 1, disabled: false),
+      MatChoice(id: 'mat2', number: 2, disabled: false),
+      MatChoice(id: 'mat3', number: 3, disabled: true),
     ],
   );
 
@@ -216,9 +216,9 @@ void main() {
         matches: board.matches,
         recommendedMatchId: 'm1',
         mats: const [
-          MatChoice(id: 'mat1', number: 1, hasReferee: true),
-          MatChoice(id: 'mat2', number: 2, hasReferee: true),
-          MatChoice(id: 'mat3', number: 3, hasReferee: false),
+          MatChoice(id: 'mat1', number: 1, disabled: false),
+          MatChoice(id: 'mat2', number: 2, disabled: false),
+          MatChoice(id: 'mat3', number: 3, disabled: true),
         ],
       );
       await tester.pumpWidget(

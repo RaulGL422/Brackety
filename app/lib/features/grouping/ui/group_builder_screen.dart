@@ -4,18 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/app_bar_action.dart';
-import '../../../core/async_view.dart';
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/measure_rules.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
-import '../../mat/ui/mat_label.dart';
 import '../data/grouping_models.dart';
 import '../state/group_draft.dart';
 import '../state/grouping_providers.dart';
 import 'age_sections.dart';
 import 'create_groups.dart';
+import 'done_groups.dart';
 import 'draft_panel.dart';
 import 'measures.dart';
 import 'pick_mark.dart';
@@ -43,14 +42,21 @@ class GroupBuilderScreen extends ConsumerStatefulWidget {
   ConsumerState<GroupBuilderScreen> createState() => _GroupBuilderScreenState();
 }
 
-class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
-  static const _splitByAge = Object();
+/// The list's rows besides the participants and the age headings.
+enum _Row { chips, done, allGrouped }
 
+class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
   /// Only matters when the category mixes ages (F2-2).
   var _byAge = true;
-  var _group = const DraftGroup();
+  var _draft = const DraftGroup();
+  var _sizes = (4, 4);
+
+  // Always within the category's sizes: a fresh draft takes the largest.
+  DraftGroup get _group => _draft.fitTo(_sizes.$1, _sizes.$2);
+  set _group(DraftGroup group) => _draft = group;
   String? _matId;
-  var _sort = ParticipantSort.name;
+  // By height first: on the day groups are made by size (Raul's mock A, TN-7).
+  var _sort = ParticipantSort.height;
   var _busy = false;
 
   CategoryKey get _key =>
@@ -80,7 +86,8 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
     setState(() {
       _busy = false;
       if (created) {
-        _group = const DraftGroup();
+        // The next group keeps the size: a helper usually makes several alike.
+        _group = DraftGroup(size: _group.size);
         _matId = null;
       }
     });
@@ -91,10 +98,42 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
     ref.invalidate(categoriesProvider(widget.eventId));
   }
 
+  // By height or by name and, when ages mix, one heading per age: chips over the list.
+  Widget _sortChips(AppLocalizations l10n, bool mixed) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.m,
+      AppSpacing.s,
+      AppSpacing.m,
+      AppSpacing.s,
+    ),
+    child: Wrap(
+      spacing: AppSpacing.s,
+      runSpacing: AppSpacing.xs,
+      children: [
+        for (final (sort, label) in [
+          (ParticipantSort.height, l10n.sortByHeight),
+          (ParticipantSort.name, l10n.sortByName),
+        ])
+          ChoiceChip(
+            label: Text(label),
+            selected: _sort == sort,
+            onSelected: (_) => setState(() => _sort = sort),
+          ),
+        if (mixed)
+          FilterChip(
+            label: Text(l10n.splitByAge),
+            selected: _byAge,
+            onSelected: (on) => setState(() => _byAge = on),
+          ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     listenHelperQueue(context, ref);
+    _sizes = watchGroupSizes(ref, widget.eventId, widget.categoryId);
     // Another helper (or the superadmin) changed the groups: whoever got a group meanwhile leaves the
     // draft now, not with a refusal on "Create". Not while this helper's own group is being sent.
     ref.listen(categoryParticipantsProvider(_key), (_, next) {
@@ -113,7 +152,9 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
     final can = ref.watch(myPermissionsProvider(widget.eventId));
     final groups = can.contains(EventPermission.groups);
     final measures = can.contains(EventPermission.measures);
-    final panel = !groups
+    final all = participants.value ?? const <CategoryParticipant>[];
+    final left = all.any((p) => !p.isTaken);
+    final panel = !groups || (!left && !_group.ghostMode)
         ? null
         : DraftPanel(
             eventId: widget.eventId,
@@ -123,6 +164,8 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
             onChanged: (change) => setState(() => _group = change(_group)),
             onMatChanged: (id) => setState(() => _matId = id),
             onCreate: _create,
+            minSize: _sizes.$1,
+            maxSize: _sizes.$2,
             labelOf: (id) {
               final all = participants.value ?? const <CategoryParticipant>[];
               final p = all.where((p) => p.id == id).firstOrNull;
@@ -141,9 +184,15 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
         final rules = measureRulesOf(ref, widget.eventId);
         final sorted = sortParticipants(all, _sort);
         final mixed = mixesAges(all);
+        // Who already has a group is in the folded list on top; as a wildcard, they can be picked.
+        final free = sorted
+            .where((p) => !p.isTaken || (_group.ghostMode && !p.queued))
+            .toList();
         final rows = <Object>[
-          if (mixed) _splitByAge,
-          ...(mixed && _byAge ? withAgeHeadings(sorted) : sorted),
+          _Row.chips,
+          if (all.any((p) => p.isTaken)) _Row.done,
+          if (free.isEmpty) _Row.allGrouped,
+          ...(mixed && _byAge ? withAgeHeadings(free) : free),
         ];
         return RefreshIndicator(
           onRefresh: () =>
@@ -153,26 +202,36 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
             itemBuilder: (context, i) {
               final row = rows[i];
               if (row is AgeHeading) return AgeHeadingTile(heading: row);
-              if (row is! CategoryParticipant) {
-                return SplitByAgeChip(
-                  selected: _byAge,
-                  onSelected: (on) => setState(() => _byAge = on),
+              if (row == _Row.chips) return _sortChips(l10n, mixed);
+              if (row == _Row.allGrouped) return const AllGrouped();
+              if (row == _Row.done) {
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.m,
+                    0,
+                    AppSpacing.m,
+                    AppSpacing.s,
+                  ),
+                  child: DoneGroups(
+                    participants: all,
+                    onUndo: !groups
+                        ? null
+                        : (p) => undoGroup(
+                            context,
+                            ref,
+                            eventId: widget.eventId,
+                            groupId: p.groupId!,
+                            number: p.groupNumber!,
+                            refresh: _refresh,
+                          ),
+                  ),
                 );
               }
+              row as CategoryParticipant;
               final p = row;
               return _ParticipantTile(
                 participant: p,
                 group: _group,
-                onUndoGroup: groups && p.canUndoGroup
-                    ? () => undoGroup(
-                        context,
-                        ref,
-                        eventId: widget.eventId,
-                        groupId: p.groupId!,
-                        number: p.groupNumber!,
-                        refresh: _refresh,
-                      )
-                    : null,
                 rules: rules,
                 onTap: blockedByMeasures(rules, p)
                     ? !measures
@@ -205,10 +264,23 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
           fallback: '/events/${widget.eventId}/categories',
         ),
         leadingWidth: UpButton.leadingWidth(context),
-        title: Text(
-          widget.categoryName == null
-              ? l10n.categoriesTitle
-              : widget.categoryName!,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.categoryName == null
+                  ? l10n.categoriesTitle
+                  : widget.categoryName!,
+            ),
+            if (participants.value case final all?)
+              Text(
+                l10n.groupingCounts(
+                  all.where((p) => !p.isTaken).length,
+                  all.map((p) => p.groupNumber).nonNulls.toSet().length,
+                ),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+          ],
         ),
         actions: [
           if (widget.teamSize != null)
@@ -228,30 +300,6 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
               ),
             ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(
-            AppSizes.touchTarget + AppSpacing.m,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.s),
-            child: SegmentedButton<ParticipantSort>(
-              segments: [
-                ButtonSegment(
-                  value: ParticipantSort.name,
-                  icon: const Icon(Icons.sort_by_alpha),
-                  label: Text(l10n.sortByName),
-                ),
-                ButtonSegment(
-                  value: ParticipantSort.height,
-                  icon: const Icon(Icons.height),
-                  label: Text(l10n.sortByHeight),
-                ),
-              ],
-              selected: {_sort},
-              onSelectionChanged: (s) => setState(() => _sort = s.single),
-            ),
-          ),
-        ),
       ),
       body: Column(
         children: [
@@ -289,7 +337,6 @@ class _ParticipantTile extends StatelessWidget {
     required this.group,
     required this.rules,
     required this.onTap,
-    this.onUndoGroup,
   });
 
   final CategoryParticipant participant;
@@ -300,7 +347,6 @@ class _ParticipantTile extends StatelessWidget {
 
   /// Null for whoever may not pick (nor measure, when blocked).
   final VoidCallback? onTap;
-  final VoidCallback? onUndoGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -309,7 +355,12 @@ class _ParticipantTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final blocked = blockedByMeasures(rules, p);
     final state = group.stateOf(p.id, grouped: p.isTaken);
+    final picked = state == PickState.member || state == PickState.ghost;
     return ListTile(
+      // Picked: tinted, as in the mock, so the group reads in the list too.
+      selected: picked,
+      selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
+      selectedColor: Theme.of(context).colorScheme.onSecondaryContainer,
       enabled: blocked || state != PickState.unavailable,
       onTap: onTap,
       leading: blocked
@@ -320,31 +371,21 @@ class _ParticipantTile extends StatelessWidget {
             )
           : onTap == null
           ? null
-          : PickMark(state: state, onTap: onTap!),
+          : PickMark(state: state, onTap: onTap!, label: p.fullName),
       title: Text(p.fullName),
       subtitle: Text(
         [
           participantSummary(l10n, locale, rules, p),
           if (p.teamNumber != null) l10n.teamName(p.teamNumber!),
-          if (p.isGrouped)
-            l10n.participantGrouped(
-              p.groupNumber!,
-              matLabel(l10n, p.matNumber),
-            ),
-          if (p.isGrouped && p.groupCreatedBy != null)
-            l10n.groupCreatedBy(p.groupCreatedBy!),
-          if (p.queued) l10n.queuedPending,
         ].join(' · '),
       ),
       trailing: state == PickState.ghost
           ? Chip(label: Text(l10n.ghostBadge))
-          : onUndoGroup == null
-          ? null
-          : IconButton(
-              tooltip: l10n.undoGroupNumber(p.groupNumber!),
-              icon: const Icon(Icons.undo),
-              onPressed: onUndoGroup,
-            ),
+          : blocked
+          ? Chip(label: Text(l10n.measuresWriteShort))
+          : p.isGrouped
+          ? Chip(label: Text(l10n.draftGroup(p.groupNumber!)))
+          : null,
     );
   }
 }

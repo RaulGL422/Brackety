@@ -11,5 +11,7 @@ enum EndReason {
     /** The last warning a sport allows (grappling: the 4th). */
     WARNINGS,
     SUBMISSION,
-    EXTRA_TIME
+    EXTRA_TIME,
+    /** Tied after every tiebreaker, the referee named the winner. */
+    REFEREE
 }

@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/data/club_repository.dart';
+import '../../events/data/event_category.dart';
+import '../../events/data/settings_input.dart';
+import '../../events/state/club_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
-import '../data/club_models.dart';
-import '../data/club_repository.dart';
-import '../state/club_providers.dart';
-import 'settings_tab.dart';
+import 'category_groups_field.dart';
 
 /// The event's categories (docs/modulos/prototipo-f1-equipos.md): age band and whether they
 /// compete individually or as teams. Every change is saved at once, as the rest of the settings.
@@ -40,6 +42,7 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
   Future<void> _save(List<EventCategory> next) async {
     final l10n = AppLocalizations.of(context);
     final toasts = Toasts.of(context);
+    final savedText = CoreLocalizations.of(context).saved;
     setState(() => _saving = true);
     try {
       final saved = await ref
@@ -50,13 +53,16 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
         ..invalidate(eventSettingsProvider(widget.eventId))
         ..invalidate(participantsProvider(widget.eventId))
         ..invalidate(categoriesProvider(widget.eventId));
-      toasts.show(l10n.saved, duration: const Duration(seconds: 1));
+      toasts.show(savedText, duration: const Duration(seconds: 1));
     } on DioException catch (e) {
-      toasts.show(switch (e.response?.statusCode) {
-        409 => l10n.categoriesInUse,
-        400 => l10n.categoriesInvalid,
-        _ => l10n.saveError,
-      }, kind: ToastKind.error);
+      toasts.show(
+        errorMessage(l10n, e, switch (e.response?.statusCode) {
+          409 => l10n.categoriesInUse,
+          400 => l10n.categoriesInvalid,
+          _ => l10n.saveError,
+        }),
+        kind: ToastKind.error,
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -76,6 +82,16 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
     );
   }
 
+  // A new category has no sizes yet: the server makes it of 4, one leg.
+  static String _groups(AppLocalizations l10n, EventCategory c) {
+    final min = c.minGroupSize ?? 4;
+    final max = c.maxGroupSize ?? 4;
+    final sizes = min == max
+        ? l10n.categoryGroupSize(max)
+        : l10n.categoryGroupSizes(min, max);
+    return c.returnLeg ?? false ? '$sizes · ${l10n.categoryReturnLeg}' : sizes;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -88,7 +104,7 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
             title: Text(l10n.categoryRange(c.name, c.minAge, c.maxAge)),
             subtitle: Text(
               '${c.isTeam ? l10n.categoryTeams : l10n.categoryIndividual}'
-              ' · ${l10n.categoryGroupSize(c.groupSize)}'
+              ' · ${_groups(l10n, c)}'
               '${c.matchLength == null ? '' : ' · ${l10n.categoryOwnLength(formatMatchLength(c.matchLength!))}'}',
             ),
             onTap: _saving ? null : () => _edit(i),
@@ -129,6 +145,10 @@ class _CategoryDialogState extends State<_CategoryDialog> {
     text: widget.initial?.maxAge.toString(),
   );
   late var _teamSize = widget.initial?.teamSize;
+  // A new category: groups of 3 to 5, always, in case some are left over (Raul, 2026-11-30).
+  late var _minGroup = widget.initial?.minGroupSize ?? 3;
+  late var _maxGroup = widget.initial?.maxGroupSize ?? 5;
+  late var _returnLeg = widget.initial?.returnLeg ?? false;
   late final _length = TextEditingController(
     text: switch (widget.initial?.matchLength) {
       final Duration length => formatMatchLength(length),
@@ -154,9 +174,13 @@ class _CategoryDialogState extends State<_CategoryDialog> {
         minAge: int.parse(_min.text),
         maxAge: int.parse(_max.text),
         teamSize: _teamSize,
+        minGroupSize: _minGroup,
+        maxGroupSize: _maxGroup,
+        returnLeg: _returnLeg,
         matchLength: _length.text.trim().isEmpty
             ? null
             : parseMatchLength(_length.text),
+        testIds: widget.initial?.testIds ?? const [],
       ),
     );
   }
@@ -260,6 +284,16 @@ class _CategoryDialogState extends State<_CategoryDialog> {
                   onChanged: (on) => setState(() => _teamSize = on ? 3 : null),
                 ),
                 // Teams are always of 2 or 3 (Raul, 2026-11-13): nothing to choose.
+                CategoryGroupsField(
+                  min: _minGroup,
+                  max: _maxGroup,
+                  returnLeg: _returnLeg,
+                  onChanged: (min, max, returnLeg) => setState(() {
+                    _minGroup = min;
+                    _maxGroup = max;
+                    _returnLeg = returnLeg;
+                  }),
+                ),
               ],
             ),
           ),
@@ -268,7 +302,7 @@ class _CategoryDialogState extends State<_CategoryDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
+          child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(onPressed: _submit, child: Text(l10n.ok)),
       ],

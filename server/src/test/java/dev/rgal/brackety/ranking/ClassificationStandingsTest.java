@@ -2,7 +2,7 @@ package dev.rgal.brackety.ranking;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.rgal.brackety.event.ScoringRules;
+import dev.rgal.brackety.event.TestSports;
 import dev.rgal.brackety.scoreboard.Side;
 import java.util.List;
 import java.util.Set;
@@ -16,7 +16,7 @@ class ClassificationStandingsTest {
     private final UUID bea = UUID.randomUUID();
     private final UUID carla = UUID.randomUUID();
 
-    private final ClassificationStandings standings = new ClassificationStandings(ScoringRules.GRAPPLING);
+    private final ClassificationStandings standings = new ClassificationStandings(TestSports.GRAPPLING);
 
     @Test
     void eachWayOfWinningGivesItsPoints() {
@@ -41,6 +41,21 @@ class ClassificationStandingsTest {
         standings.add(Side.RED, "TIME", 4, 2, Set.of(ana), Set.of(carla));
         standings.add(Side.RED, "TIME", 3, 2, Set.of(carla), Set.of(bea));
         // Ana and Bea: 1 win, 4 classification points (3 + 1) and 6 technical points each; Bea beat Ana.
+
+        var ranked = standings.rank(List.of(ana, bea), id -> id);
+
+        assertThat(ranked).extracting(ClassificationStandings.Placed::item).containsExactly(bea, ana);
+        assertThat(ranked).extracting(ClassificationStandings.Placed::position).containsExactly(1, 2);
+    }
+
+    // GR-5: with a return leg each won once; the points they scored against each other decide.
+    @Test
+    void twoTiedAfterBothLegsGoByThePointsScoredBetweenThem() {
+        standings.add(Side.RED, "TIME", 2, 1, Set.of(ana), Set.of(bea));
+        standings.add(Side.RED, "TIME", 3, 1, Set.of(bea), Set.of(ana));
+        standings.add(Side.RED, "TIME", 4, 2, Set.of(carla), Set.of(ana));
+        standings.add(Side.RED, "TIME", 4, 1, Set.of(carla), Set.of(bea));
+        // Ana and Bea: 1 win, 5 classification points and 5 technical each. Between them: Ana 3, Bea 4.
 
         var ranked = standings.rank(List.of(ana, bea), id -> id);
 

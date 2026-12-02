@@ -1,5 +1,5 @@
 import 'package:brackety/features/events/state/events_providers.dart';
-import 'package:brackety/features/events/ui/events_screen.dart';
+import 'package:brackety/features/home/ui/events_screen.dart';
 import 'package:brackety/features/league/data/league_models.dart';
 import 'package:brackety/features/league/data/league_repository.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
@@ -9,24 +9,39 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../support/fakes.dart';
+
 /// Creates a standalone event and says what it was asked.
 class _FakeLeagueRepository extends Fake implements LeagueRepository {
-  final created = <(String, Discipline, int)>[];
+  final created = <(String, String, int)>[];
 
   @override
-  Future<Set<Discipline>> disciplines() async => {
-    Discipline.tambo,
-    Discipline.grappling,
-  };
+  Future<List<Sport>> sports() async => const [
+    Sport(
+      code: 'TAMBO',
+      names: {'es': 'Tambo', 'en': 'Tambo'},
+      available: true,
+    ),
+    Sport(
+      code: 'GRAPPLING',
+      names: {'es': 'Grappling', 'en': 'Grappling'},
+      available: true,
+    ),
+    Sport(
+      code: 'GROUND',
+      names: {'es': 'Suelo', 'en': 'Ground'},
+      available: false,
+    ),
+  ];
 
   @override
   Future<LeaguePhase> createEvent({
     required String name,
     required DateTime date,
-    required Discipline discipline,
+    required String sport,
     required int mats,
   }) async {
-    created.add((name, discipline, mats));
+    created.add((name, sport, mats));
     return LeaguePhase.fromJson({
       'eventId': 'new',
       'number': 1,
@@ -65,6 +80,7 @@ void main() {
         overrides: [
           leagueRepositoryProvider.overrideWithValue(repository),
           myEventsProvider.overrideWith((ref) async => []),
+          accountOverride(clubAccount),
         ],
         child: MaterialApp.router(
           routerConfig: router,
@@ -88,14 +104,16 @@ void main() {
       (tester) async {
         final repository = await open(tester, size);
 
-        await tester.tap(find.text('New event'));
+        await tester.tap(find.text('Create your first event'));
         await tester.pumpAndSettle();
         await tester.enterText(
           find.widgetWithText(TextFormField, 'Event name'),
           'Open de grappling',
         );
-        await tester.tap(find.byType(DropdownButtonFormField<Discipline>));
+        await tester.tap(find.byType(DropdownButtonFormField<String>));
         await tester.pumpAndSettle();
+        // The names come from each sport's template; one without a scoreboard is listed for later.
+        expect(find.text('Ground (coming soon)'), findsWidgets);
         await tester.tap(find.text('Grappling').last);
         await tester.pumpAndSettle();
         await tester.enterText(find.widgetWithText(TextFormField, 'Mats'), '3');
@@ -104,7 +122,7 @@ void main() {
 
         expect(repository.created.single, (
           'Open de grappling',
-          Discipline.grappling,
+          'GRAPPLING',
           3,
         ));
         expect(find.text('Panel new'), findsOneWidget);
@@ -118,7 +136,7 @@ void main() {
   ) async {
     final repository = await open(tester, sizes['phone']!);
 
-    await tester.tap(find.text('New event'));
+    await tester.tap(find.text('Create your first event'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Event name'),

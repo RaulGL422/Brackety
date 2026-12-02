@@ -1,12 +1,12 @@
 import 'package:brackety/core/keep_screen_on.dart';
-import 'package:brackety/features/mat/data/mat_board.dart';
+import 'package:brackety/features/match/data/mat_board.dart';
+import 'package:brackety/features/match/data/match_view.dart';
+import 'package:brackety/features/match/data/offline_op.dart';
+import 'package:brackety/features/match/data/scoreboard_repository.dart';
+import 'package:brackety/features/match/data/scoring.dart';
 import 'package:brackety/features/offline/data/local_match.dart';
-import 'package:brackety/features/offline/data/offline_op.dart';
-import 'package:brackety/features/scoreboard/data/match_view.dart';
-import 'package:brackety/features/scoreboard/data/scoreboard_repository.dart';
-import 'package:brackety/features/scoreboard/data/scoring.dart';
 import 'package:brackety/features/scoreboard/state/bell.dart';
-import 'package:brackety/features/scoreboard/ui/corner_buttons.dart';
+import 'package:brackety/features/scoreboard/ui/dashed_border.dart';
 import 'package:brackety/features/scoreboard/ui/scoreboard_screen.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
@@ -74,6 +74,13 @@ void main() {
     await settle(tester);
     return (repository, bell);
   }
+
+  // Each corner's flag: it opens the warnings sheet.
+  Finder flag(int corner) => find
+      .byWidgetPredicate(
+        (w) => w is Tooltip && (w.message ?? '').startsWith('Warnings of '),
+      )
+      .at(corner);
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
     testWidgets('the referee starts the clock and scores on $device', (
@@ -153,15 +160,16 @@ void main() {
         );
 
         Future<void> warn(int corner) async {
-          await tester.tap(
-            find.byType(PopupMenuButton<CornerChoice>).at(corner),
-          );
-          await settle(tester);
-          await tester.tap(find.text('Warning'));
+          await tester.tap(flag(corner));
           await settle(tester);
         }
 
+        // In the sheet, a reason is the warning itself: one tap.
         await warn(0);
+        expect(
+          find.text('Warning: pick the reason. It gives the rival no points.'),
+          findsOneWidget,
+        );
         await tester.tap(
           find.widgetWithText(OutlinedButton, 'Exceso de potencia'),
         );
@@ -173,6 +181,8 @@ void main() {
         ));
 
         await warn(1);
+        await tester.tap(find.text('Other reason…'));
+        await settle(tester);
         await tester.enterText(
           find.widgetWithText(TextField, 'Other reason'),
           'Salida de zona',
@@ -208,12 +218,12 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byType(PopupMenuButton<CornerChoice>).first);
+    await tester.tap(flag(0));
     await settle(tester);
-    await tester.tap(find.text('Disqualification'));
+    await tester.tap(find.text('Disqualify Ana Prueba…'));
     await settle(tester);
     await tester.tap(
-      find.widgetWithText(OutlinedButton, 'Conducta antideportiva'),
+      find.widgetWithText(OutlinedButton, 'Conducta antideportiva').last,
     );
     await settle(tester);
     expect(repository.sent, isEmpty);
@@ -240,10 +250,11 @@ void main() {
       matchView(status: MatchStatus.inProgress),
     );
 
-    await tester.tap(find.byType(PopupMenuButton<CornerChoice>).first);
+    await tester.tap(flag(0));
     await settle(tester);
-    expect(find.text('Warning for hitting with one hand'), findsOneWidget);
-    await tester.tap(find.text('Warning'));
+    // Aged 4 to 7: the one-hand warning is offered too.
+    expect(find.text('One-hand warning'), findsOneWidget);
+    await tester.tap(find.text('Other reason…'));
     await settle(tester);
 
     final confirm = find.widgetWithText(FilledButton, 'Give warning');
@@ -271,7 +282,9 @@ void main() {
       played([for (var i = 0; i < 15; i++) (MatchAction.point, Side.red)]),
     );
 
+    // Under the clock how it ended; at the foot who wins if the referee finishes.
     expect(find.text('Ended on points'), findsOneWidget);
+    expect(find.text('Ana wins on points if you finish'), findsOneWidget);
     expect(
       tester
           .widget<FilledButton>(find.widgetWithText(FilledButton, '+1').first)
@@ -279,12 +292,26 @@ void main() {
       isNull,
     );
 
+    // Finalizar asks first, saying who wins; going back sends nothing.
+    await tester.tap(find.text('Finish'));
+    await settle(tester);
+    expect(find.text('Finish the match?'), findsOneWidget);
+    expect(find.text('Ana wins on points, 15 to 0'), findsOneWidget);
+    await tester.tap(find.text('Back to the scoreboard'));
+    await settle(tester);
+    expect(repository.sent, isEmpty);
+
     repository.next = matchView(status: MatchStatus.finished, redPoints: 15);
-    await tester.tap(find.text('Finish\nmatch'));
+    await tester.tap(find.text('Finish'));
+    await settle(tester);
+    await tester.tap(find.text('Finish: Ana wins'));
     await settle(tester);
 
     expect(repository.sent.single.$1, MatchAction.finish);
-    expect(find.text('Match finished'), findsOneWidget);
+    // Finished, the scoreboard stays: the end, who won, and the next match.
+    expect(find.text('End'), findsOneWidget);
+    expect(find.text('Match saved'), findsOneWidget);
+    expect(find.text('Next match'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -305,10 +332,10 @@ void main() {
           ),
         );
 
-        final menu = tester.widget<PopupMenuButton<CornerChoice>>(
-          find.byType(PopupMenuButton<CornerChoice>).first,
+        final warnings = tester.widget<OutlinedButton>(
+          find.descendant(of: flag(0), matching: find.byType(OutlinedButton)),
         );
-        expect(menu.enabled, isFalse);
+        expect(warnings.onPressed, isNull);
         await tester.tap(find.widgetWithText(FilledButton, '+1').last);
         await settle(tester);
 
@@ -386,10 +413,7 @@ void main() {
 
   const layouts = {...sizes, 'landscape phone': Size(800, 360)};
 
-  Finder undoButton(String label) => find.ancestor(
-    of: find.text(label),
-    matching: find.byWidgetPredicate((w) => w is FilledButton),
-  );
+  Finder undoButton() => find.widgetWithText(OutlinedButton, 'Undo');
 
   void setSize(WidgetTester tester, Size size, {double scale = 1}) {
     tester.view.physicalSize = size;
@@ -447,20 +471,21 @@ void main() {
       FilledButton point() => tester.widget<FilledButton>(
         find.widgetWithText(FilledButton, '+1').first,
       );
-      PopupMenuButton<CornerChoice> menu() =>
-          tester.widget<PopupMenuButton<CornerChoice>>(
-            find.byType(PopupMenuButton<CornerChoice>).first,
-          );
+      OutlinedButton warnings() => tester.widget<OutlinedButton>(
+        find.descendant(of: flag(0), matching: find.byType(OutlinedButton)),
+      );
 
+      // Before the start each corner says it is ready; no buttons yet (Raul's design).
       await open(tester, matchView());
-      expect(point().onPressed, isNull);
-      expect(menu().enabled, isFalse);
+      expect(find.text('+1'), findsNothing);
+      expect(find.text('Ready'), findsNWidgets(2));
+      expect(find.text('Call both to the mat'), findsOneWidget);
 
       // Started once and stopped again: scoring is allowed.
       await tester.pumpWidget(const SizedBox());
       await open(tester, matchView(status: MatchStatus.inProgress));
       expect(point().onPressed, isNotNull);
-      expect(menu().enabled, isTrue);
+      expect(warnings().onPressed, isNotNull);
 
       await tester.pumpWidget(const SizedBox());
     });
@@ -476,8 +501,10 @@ void main() {
         matchView(status: MatchStatus.inProgress, redPoints: 1, canUndo: true),
       );
 
-      final undo = undoButton('+1 Red · 0:05');
+      final undo = undoButton();
       expect(undo, findsOneWidget);
+      expect(find.text('Last: +1, Ana'), findsOneWidget);
+      expect(find.bySemanticsLabel('+1 Red · 0:05'), findsOneWidget);
       expect(tester.getSize(undo).height, greaterThanOrEqualTo(48));
 
       repository.next = matchView(status: MatchStatus.inProgress);
@@ -487,7 +514,7 @@ void main() {
       expect(repository.sent.single.$1, MatchAction.undo);
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.text('Undone: +1 Red'), findsOneWidget);
-      expect(undoButton('Undo'), findsOneWidget);
+      expect(tester.widget<OutlinedButton>(undoButton()).onPressed, isNull);
       await tester.pump(const Duration(seconds: 4));
       await settle(tester);
       expect(find.text('Undone: +1 Red'), findsNothing);
@@ -531,7 +558,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Blue warning · 0:30'), findsOneWidget);
+    expect(find.text('Last: Blue warning'), findsOneWidget);
+    expect(find.bySemanticsLabel('Blue warning · 0:30'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -561,43 +589,32 @@ void main() {
       tester,
       played([(MatchAction.stop, null)]),
     );
-    Color? background(String label) => tester
-        .widget<FilledButton>(
-          find.ancestor(
-            of: find.text(label),
-            matching: find.byWidgetPredicate((w) => w is FilledButton),
-          ),
-        )
-        .style
-        ?.backgroundColor
-        ?.resolve({});
-    final scheme = Theme.of(tester.element(find.text('Resume'))).colorScheme;
-    final start = background('Resume');
+    // Filled to go on, outlined to stop: the button also says whether the clock runs.
+    expect(find.widgetWithText(FilledButton, 'Resume'), findsOneWidget);
 
     repository.next = matchView(status: MatchStatus.inProgress, running: true);
     await tester.tap(find.text('Resume'));
     await settle(tester);
 
-    expect(background('Stop'), Colors.transparent);
-    expect(start, scheme.primary);
-    expect(background('Stop'), isNot(start));
+    expect(find.widgetWithText(OutlinedButton, 'Stop'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Stop'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('disqualification is in the error colour', (tester) async {
+  testWidgets('the disqualification sits apart, dashed', (tester) async {
     setSize(tester, sizes['tablet']!);
     await open(tester, matchView(status: MatchStatus.inProgress));
 
-    await tester.tap(find.byType(PopupMenuButton<CornerChoice>).first);
+    await tester.tap(flag(0));
     await settle(tester);
-    final label = find.text('Disqualification');
-    final item = tester.widget<ListTile>(
-      find.ancestor(of: label, matching: find.byType(ListTile)),
+    expect(
+      find.ancestor(
+        of: find.text('Disqualify Ana Prueba…'),
+        matching: find.byType(DashedBorder),
+      ),
+      findsOneWidget,
     );
-    final scheme = Theme.of(tester.element(label)).colorScheme;
-    expect(item.textColor, scheme.error);
-    expect(item.iconColor, scheme.error);
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -610,8 +627,8 @@ void main() {
 
     expect(find.bySemanticsLabel('+1 Red'), findsOneWidget);
     expect(find.bySemanticsLabel('+1 Blue'), findsOneWidget);
-    expect(find.byTooltip('Warnings: Red'), findsOneWidget);
-    expect(find.byTooltip('Warnings: Blue'), findsOneWidget);
+    expect(find.byTooltip('Warnings of Red: 0 warnings'), findsOneWidget);
+    expect(find.byTooltip('Warnings of Blue: 0 warnings'), findsOneWidget);
     expect(
       find.bySemanticsLabel(RegExp('Ana Prueba.*Ana Prueba')),
       findsNothing,
@@ -631,10 +648,11 @@ void main() {
         ),
       );
 
-      expect(find.text('Red · Winner'), findsOneWidget);
+      expect(find.text('Wins'), findsOneWidget);
+      expect(find.text('Red'), findsOneWidget);
       expect(find.text('Blue'), findsOneWidget);
       expect(find.text('15'), findsOneWidget);
-      expect(find.byIcon(Icons.emoji_events), findsOneWidget);
+      expect(find.text('Ana wins on points, 15 to 0'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox());
@@ -724,11 +742,16 @@ void main() {
       await tester.tap(find.text('+4').first);
       await settle(tester);
 
-      expect(repository.sent.last, (MatchAction.point, Side.red, null));
+      expect(repository.sent.last, (
+        MatchAction.point,
+        Side.red,
+        'Montada o espalda',
+      ));
       expect(repository.sentPoints.last, 4);
       expect(find.text('4'), findsWidgets);
-      // Undo says the value it takes back.
-      expect(find.textContaining('+4 Red'), findsWidgets);
+      // The foot says what it was; undo, the value it takes back.
+      expect(find.text('Last: +4 Montada o espalda, Ana'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^\+4 Red · ')), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox());
@@ -742,9 +765,10 @@ void main() {
         addTearDown(tester.view.reset);
         final (repository, _) = await open(tester, tiedAtTheEnd());
 
-        expect(find.text('Won the extra time'), findsNWidgets(2));
+        expect(find.text('with the extra time'), findsNWidgets(2));
+        expect(find.text('Tie: the extra time decides'), findsOneWidget);
         expect(find.text('+4'), findsNothing);
-        await tester.tap(find.text('Won the extra time').last);
+        await tester.tap(find.bySemanticsLabel('Blue won the extra time'));
         await settle(tester);
         await tester.tap(find.text('Give the win'));
         await settle(tester);
@@ -758,16 +782,14 @@ void main() {
   }
 
   testWidgets(
-    'a submission is picked from the menu, confirmed, and ends the match',
+    'a submission has its own button, is confirmed, and ends the match',
     (tester) async {
       final (repository, _) = await open(
         tester,
         matchView(status: MatchStatus.inProgress, scoring: grappling),
       );
 
-      await tester.tap(find.byTooltip('Warnings: Red'));
-      await settle(tester);
-      await tester.tap(find.text('Sumisión'));
+      await tester.tap(find.bySemanticsLabel('Sumisión: Red'));
       await settle(tester);
       expect(find.text('Sumisión?'), findsOneWidget);
       await tester.tap(find.text('Give the win'));
@@ -781,7 +803,45 @@ void main() {
     },
   );
 
-  testWidgets('a value is taken back from its own menu', (tester) async {
+  // GR-1: each +N with its −N in sight; the flag holds only warnings and the disqualification.
+  for (final MapEntry(key: device, value: size) in layouts.entries) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('every value has its pair and the flag only warns on $device '
+          'with text at ${scale * 100}%', (tester) async {
+        setSize(tester, size, scale: scale);
+        await open(
+          tester,
+          matchView(status: MatchStatus.inProgress, scoring: grappling),
+        );
+
+        for (final value in ['+1', '+2', '+3', '+4', '−1', '−2', '−3', '−4']) {
+          expect(find.text(value), findsNWidgets(2));
+        }
+        // Short corners (phones) show only its trophy; it still says its name.
+        expect(find.bySemanticsLabel('Sumisión: Red'), findsOneWidget);
+        expect(find.bySemanticsLabel('Sumisión: Blue'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+        await tester.tap(flag(0));
+        await settle(tester);
+        expect(find.text('Other reason…'), findsOneWidget);
+        expect(find.text('Disqualify Ana Prueba…'), findsOneWidget);
+        final sheet = find.byType(BottomSheet);
+        for (final gone in ['Sumisión', 'Take']) {
+          expect(
+            find.descendant(of: sheet, matching: find.textContaining(gone)),
+            findsNothing,
+          );
+        }
+
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  }
+
+  testWidgets('a value is taken back with its own −N', (tester) async {
     final (repository, _) = await open(
       tester,
       matchView(status: MatchStatus.inProgress, scoring: grappling),
@@ -789,24 +849,23 @@ void main() {
     await tester.tap(find.text('+3').first);
     await settle(tester);
 
-    await tester.tap(find.byTooltip('Warnings: Red'));
-    await settle(tester);
     // Only what Red has can be taken back.
+    Finder minus(String label) => find.ancestor(
+      of: find.bySemanticsLabel(label),
+      matching: find.byType(FilledButton),
+    );
     expect(
-      tester
-          .widget<PopupMenuItem<CornerChoice>>(
-            find.ancestor(
-              of: find.text('Take back 4 points'),
-              matching: find.byType(PopupMenuItem<CornerChoice>),
-            ),
-          )
-          .enabled,
+      tester.widget<FilledButton>(minus('Take 4 points from Red')).enabled,
       isFalse,
     );
-    await tester.tap(find.text('Take back 3 points'));
+    expect(
+      tester.widget<FilledButton>(minus('Take 3 points from Blue')).enabled,
+      isFalse,
+    );
+    await tester.tap(minus('Take 3 points from Red'));
     await settle(tester);
 
-    expect(repository.sent.last.$1, MatchAction.pointRemoved);
+    expect(repository.sent.last, (MatchAction.pointRemoved, Side.red, null));
     expect(repository.sentPoints.last, 3);
   });
 }

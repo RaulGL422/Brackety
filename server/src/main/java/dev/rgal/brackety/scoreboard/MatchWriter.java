@@ -1,18 +1,23 @@
 package dev.rgal.brackety.scoreboard;
 
 import dev.rgal.brackety.event.Event;
-import dev.rgal.brackety.event.EventService;
+import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.grouping.Competitor;
 import dev.rgal.brackety.grouping.CompetitorDirectory;
+import dev.rgal.brackety.grouping.Competitors;
 import dev.rgal.brackety.grouping.Match;
 import dev.rgal.brackety.grouping.MatchRepository;
+import dev.rgal.brackety.participant.Participant;
 import dev.rgal.brackety.participant.ParticipantRepository;
 import dev.rgal.brackety.scoreboard.RejectedOp.Cause;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 /** Appends actions to a locked match with the scoreboard rules, and keeps the match's snapshot in step. */
@@ -37,7 +42,7 @@ class MatchWriter {
     private final MatchEventRepository matchEvents;
     private final ParticipantRepository participants;
     private final CompetitorDirectory directory;
-    private final EventService events;
+    private final EventPhase phase;
     private final MatchRulesService rules;
 
     MatchWriter(
@@ -45,13 +50,13 @@ class MatchWriter {
             MatchEventRepository matchEvents,
             ParticipantRepository participants,
             CompetitorDirectory directory,
-            EventService events,
+            EventPhase phase,
             MatchRulesService rules) {
         this.matches = matches;
         this.matchEvents = matchEvents;
         this.participants = participants;
         this.directory = directory;
-        this.events = events;
+        this.phase = phase;
         this.rules = rules;
     }
 
@@ -116,6 +121,14 @@ class MatchWriter {
                 .anyMatch(MatchWriter::oneHandAge);
     }
 
+    /** Of {@code participantIds}, those aged for the one-hand warning: one read for both corners of a view. */
+    Set<UUID> oneHandFighters(Event event, Collection<UUID> participantIds) {
+        return participants.findAllById(participantIds).stream()
+                .filter(p -> oneHandAge(event.ageOf(p.getBirthDate())))
+                .map(Participant::getId)
+                .collect(Collectors.toSet());
+    }
+
     static boolean oneHandAge(int age) {
         return age >= ONE_HAND_MIN_AGE && age <= ONE_HAND_MAX_AGE;
     }
@@ -135,7 +148,12 @@ class MatchWriter {
             boolean checkOtherMats,
             boolean checkRest) {
         var refused = state.refuse(
-                action.type(), action.side(), action.deltaMs() == null ? 0 : action.deltaMs(), action.points(), now);
+                action.type(),
+                action.side(),
+                action.deltaMs() == null ? 0 : action.deltaMs(),
+                action.points(),
+                action.reason(),
+                now);
         if (refused.isPresent()) {
             return Optional.of(new Refusal(Cause.RULES, refused.get()));
         }
@@ -160,9 +178,10 @@ class MatchWriter {
     }
 
     // Two mats starting at once with a shared fighter would each see the other still pending: the event lock
-    // (held until commit) makes the second wait and see the first in progress. Always match, then event.
+    // (held until commit) makes the second wait and see the first in progress. Always match, then event. The
+    // phase is read again under the lock: a finish that held the row may have closed it meanwhile.
     private Optional<Refusal> startRefusal(Match match, boolean checkOtherMats) {
-        events.lock(match.getEventId());
+        phase.lockInProgress(match.getEventId());
         var inProgress = matches.findByEventId(match.getEventId()).stream()
                 .filter(m ->
                         m.getStatus() == Match.Status.IN_PROGRESS && !m.getId().equals(match.getId()))
@@ -192,10 +211,14 @@ class MatchWriter {
 
     /** When every fighter of {@code match} has had the least rest since their last other match; empty if none. */
     Optional<Instant> restedAt(Match match, Event event) {
+        return match.isRestWaived() ? Optional.empty() : restedAt(match, event, directory.of(match.getEventId()));
+    }
+
+    /** The same, with the event's competitors already read. */
+    Optional<Instant> restedAt(Match match, Event event, Competitors competitors) {
         if (match.isRestWaived()) {
             return Optional.empty();
         }
-        var competitors = directory.of(match.getEventId());
         var fighters = competitors.participants(match.getRedId(), match.getBlueId());
         var minRest = Duration.ofSeconds(event.modality().getMinRestSeconds());
         return matches.findByEventId(match.getEventId()).stream()

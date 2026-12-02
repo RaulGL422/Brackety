@@ -1,9 +1,12 @@
 import 'package:brackety/core/download/file_download.dart';
+import 'package:brackety/features/appearance/data/device_prefs.dart';
 import 'package:brackety/features/appearance/data/theme_store.dart';
+import 'package:brackety/features/appearance/state/device_prefs_provider.dart';
 import 'package:brackety/features/appearance/state/theme_mode_provider.dart';
 import 'package:brackety/features/auth/data/account.dart';
 import 'package:brackety/features/auth/data/registration.dart';
 import 'package:brackety/features/auth/state/session_controller.dart';
+import 'package:brackety/features/auth/ui/app_settings_screen.dart';
 import 'package:brackety/features/auth/ui/settings_screen.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +15,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fakes.dart';
 import 'auth_app.dart';
+
+/// «150 %» as the app writes it: a no-break space keeps the sign with its number.
+String percent(int value) => '$value${String.fromCharCode(0xa0)}%';
 
 void main() {
   late FakeAuthApi auth;
@@ -25,13 +31,16 @@ void main() {
     List<(String, List<int>)>? saved,
     ThemeStore? themes,
     ThemeMode savedTheme = ThemeMode.system,
+    String location = '/settings',
+    _FakePrefsStore? prefs,
+    DevicePrefs savedPrefs = const DevicePrefs(),
   }) async {
     final api = FakeAccountApi(account: account);
     await pumpAuthApp(
       tester,
       auth,
       account: api,
-      location: '/settings',
+      location: location,
       devEnvironment: devEnvironment,
       overrides: [
         saveFileProvider.overrideWithValue(
@@ -39,6 +48,8 @@ void main() {
         ),
         if (themes != null) themeStoreProvider.overrideWithValue(themes),
         savedThemeModeProvider.overrideWithValue(savedTheme),
+        devicePrefsStoreProvider.overrideWithValue(prefs ?? _FakePrefsStore()),
+        savedDevicePrefsProvider.overrideWithValue(savedPrefs),
       ],
     );
     return api;
@@ -67,43 +78,265 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
 
-  for (final MapEntry(key: device, value: size) in screenSizes.entries) {
-    testWidgets('every section shows and fits on $device', (tester) async {
-      useSize(tester, size);
-      await openSettings(tester);
+  Future<void> expectAccessible(WidgetTester tester) async {
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+  }
 
-      expect(find.text('Account settings'), findsOneWidget);
-      expect(find.text('ana@example.com'), findsOneWidget);
-      expect(find.text('Verified'), findsOneWidget);
-      expect(find.text('Language'), findsOneWidget);
-      for (final text in [
-        'Helper',
-        'Email and password',
-        'Appearance',
-        'Export my data',
-        'Danger zone',
-        'Delete account',
+  for (final MapEntry(key: device, value: size) in screenSizes.entries) {
+    testWidgets('my account lists every page and opens one on $device', (
+      tester,
+    ) async {
+      useSize(tester, size);
+      final handle = tester.ensureSemantics();
+      await openSettings(tester);
+      final wide = device == 'desktop';
+
+      expect(find.text('My account'), findsOneWidget);
+      expect(find.text('Sign-in'), findsOneWidget);
+      // The device's own choices live in «Ajustes de la app».
+      expect(find.text('Language'), findsNothing);
+      // On a wide window the open page's name is also over the page.
+      expect(find.text('Email'), wide ? findsNWidgets(2) : findsOneWidget);
+      for (final row in [
+        'Password and ways to sign in',
+        'Profiles',
+        'Download my data',
+        'Legal texts',
+        'Delete the account',
         'Sign out',
       ]) {
-        await scrollTo(tester, text);
-        expect(find.text(text), findsOneWidget);
+        await scrollTo(tester, row);
+      }
+      // A wide window opens the first page beside the index; a phone shows the index alone.
+      expect(find.text('Change email'), wide ? findsOneWidget : findsNothing);
+      expect(tester.takeException(), isNull);
+      await expectAccessible(tester);
+
+      await scrollTo(tester, 'Profiles');
+      await tester.tap(find.text('Profiles').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Helper'), findsOneWidget);
+      // On a wide window the index stays; on a phone the page has the way back.
+      expect(find.text('Sign out'), wide ? findsOneWidget : findsNothing);
+      if (!wide) {
+        await tester.tap(find.text('My account'));
+        await tester.pumpAndSettle();
+        expect(find.text('Helper'), findsNothing);
+        await scrollTo(tester, 'Sign out');
       }
       expect(tester.takeException(), isNull);
+      handle.dispose();
     });
   }
 
-  testWidgets('the account icon in my events opens the settings', (
+  testWidgets('the rows say what their pages hold', (tester) async {
+    await openSettings(tester);
+
+    expect(find.text('ana@example.com · Verified'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+    await scrollTo(tester, 'Privacy, Terms, Cookies');
+  });
+
+  testWidgets('on a wide window each area links to the other', (tester) async {
+    useSize(tester, screenSizes['desktop']!);
+    await openSettings(tester);
+
+    await tapText(tester, 'Go to app settings');
+    expect(find.byType(AppSettingsScreen), findsOneWidget);
+
+    await tapText(tester, 'Go to my account');
+    expect(find.byType(SettingsScreen), findsOneWidget);
+  });
+
+  testWidgets('on a wide window the way back still leads to my events', (
+    tester,
+  ) async {
+    useSize(tester, screenSizes['desktop']!);
+    await pumpAuthApp(tester, auth);
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('My account'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profiles'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'My events');
+
+    expect(find.byType(SettingsScreen), findsNothing);
+  });
+
+  testWidgets('the legal texts from the menu go back to my account', (
+    tester,
+  ) async {
+    await pumpAuthApp(tester, auth);
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Legal texts'));
+    await tester.pumpAndSettle();
+
+    await tapText(tester, 'My account');
+
+    await scrollTo(tester, 'Sign out');
+    expect(find.text('Legal texts'), findsOneWidget);
+  });
+
+  testWidgets('offline, opening a page keeps the account loaded', (
+    tester,
+  ) async {
+    final api = await openSettings(tester);
+    api.meError = networkError();
+
+    await tester.tap(find.text('Profiles'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Helper'), findsOneWidget);
+    expect(find.text('Cannot reach the server.'), findsNothing);
+  });
+
+  testWidgets('an unknown page shows the index', (tester) async {
+    await openSettings(tester, location: '/settings/nope');
+
+    await scrollTo(tester, 'Sign out');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the account menu opens the legal texts', (tester) async {
+    await pumpAuthApp(tester, auth);
+
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Legal texts'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.text('Legal texts'), findsOneWidget);
+    expect(find.text('Sign out'), findsNothing);
+  });
+
+  for (final (title, location, last) in [
+    ('My account', '/settings', 'Sign out'),
+    ('App settings', '/app-settings', 'About Brackety'),
+  ]) {
+    for (final MapEntry(key: device, value: size) in screenSizes.entries) {
+      testWidgets('text at 200 % fits $title on $device', (tester) async {
+        useSize(tester, size);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await openSettings(tester, location: location);
+
+        await scrollTo(tester, last);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('text at 200 % fits the size picker on a phone', (tester) async {
+    useSize(tester, screenSizes['phone']!);
+    await openSettings(
+      tester,
+      location: '/app-settings/text',
+      savedPrefs: const DevicePrefs(textScale: 2),
+    );
+
+    await scrollTo(tester, percent(200));
+    await scrollTo(tester, 'Contrast');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the account menu says who is in and opens my account', (
     tester,
   ) async {
     await pumpAuthApp(tester, auth);
 
-    await tester.tap(find.byTooltip('My account'));
+    await tester.tap(find.byTooltip('Account'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Account settings'));
+    // Who is signed in heads the menu.
+    expect(find.text('ana@example.com'), findsWidgets);
+    await tester.tap(find.text('My account'));
     await tester.pumpAndSettle();
-
     expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(find.text('ana@example.com'), findsOneWidget);
+  });
+
+  testWidgets('the account menu opens the app settings', (tester) async {
+    await pumpAuthApp(tester, auth);
+
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('App settings'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppSettingsScreen), findsOneWidget);
+    expect(find.text('Language'), findsOneWidget);
+  });
+
+  for (final MapEntry(key: device, value: size) in screenSizes.entries) {
+    testWidgets('app settings show and fit on $device', (tester) async {
+      useSize(tester, size);
+      final handle = tester.ensureSemantics();
+      await openSettings(tester, location: '/app-settings');
+
+      expect(find.text('App settings'), findsOneWidget);
+      // On the phone's index itself; on a wide window, the page open first.
+      expect(find.text('Language'), findsOneWidget);
+      await scrollTo(tester, 'Appearance');
+      await scrollTo(tester, 'Text and contrast');
+      // «My events» is also the way back. On a phone its row is told by what it holds; the
+      // side index of a wide window shows no summaries.
+      if (device == 'desktop') {
+        expect(find.text('My events'), findsNWidgets(2));
+      } else {
+        await scrollTo(tester, 'The latest 3');
+      }
+      for (final row in [
+        'Scoreboard and mat',
+        'About Brackety',
+        'Software licenses',
+      ]) {
+        await scrollTo(tester, row);
+      }
+      expect(tester.takeException(), isNull);
+      await expectAccessible(tester);
+
+      await tapText(tester, 'Scoreboard and mat');
+
+      await scrollTo(tester, 'Keep the screen on');
+      expect(tester.takeException(), isNull);
+      handle.dispose();
+    });
+  }
+
+  testWidgets('the app rows sum up what this device chose', (tester) async {
+    await openSettings(
+      tester,
+      location: '/app-settings',
+      savedPrefs: const DevicePrefs(
+        textScale: 1.5,
+        finished: FinishedShown.all,
+        bell: false,
+        keepScreenOn: false,
+      ),
+    );
+
+    await scrollTo(tester, percent(150));
+    await scrollTo(tester, 'All');
+    await scrollTo(tester, 'Vibration');
+  });
+
+  testWidgets('with nothing on, the scoreboard row says so', (tester) async {
+    await openSettings(
+      tester,
+      location: '/app-settings',
+      savedPrefs: const DevicePrefs(
+        bell: false,
+        vibrate: false,
+        keepScreenOn: false,
+      ),
+    );
+
+    await scrollTo(tester, 'As on the device');
+    await scrollTo(tester, 'All off');
   });
 
   testWidgets('without the server it says so and retries', (tester) async {
@@ -119,10 +352,14 @@ void main() {
   });
 
   testWidgets('an unverified email can resend the link', (tester) async {
-    await openSettings(tester, account: testAccount(emailVerified: false));
+    await openSettings(
+      tester,
+      location: '/settings/email',
+      account: testAccount(emailVerified: false),
+    );
 
     expect(find.text('Not verified'), findsOneWidget);
-    await tapText(tester, 'Resend email');
+    await tapText(tester, 'Resend the email');
 
     expect(auth.resends, ['ana@example.com']);
   });
@@ -133,6 +370,7 @@ void main() {
     ) async {
       await openSettings(
         tester,
+        location: '/settings/profiles',
         devEnvironment: true,
         account: testAccount(
           profiles: const [
@@ -154,6 +392,7 @@ void main() {
     testWidgets('a validated organizer says so', (tester) async {
       await openSettings(
         tester,
+        location: '/settings/profiles',
         account: testAccount(
           profiles: const [
             AccountProfile(
@@ -170,7 +409,11 @@ void main() {
     });
 
     testWidgets('adding one shows it in the list', (tester) async {
-      final api = await openSettings(tester, devEnvironment: true);
+      final api = await openSettings(
+        tester,
+        location: '/settings/profiles',
+        devEnvironment: true,
+      );
 
       await tapText(tester, 'Student');
 
@@ -181,6 +424,7 @@ void main() {
     testWidgets('with Student and Helper nothing is offered', (tester) async {
       await openSettings(
         tester,
+        location: '/settings/profiles',
         devEnvironment: true,
         account: testAccount(
           profiles: const [
@@ -197,6 +441,7 @@ void main() {
     testWidgets('outside dev only Helper is offered', (tester) async {
       await openSettings(
         tester,
+        location: '/settings/profiles',
         account: testAccount(
           profiles: const [AccountProfile(type: ProfileType.student)],
         ),
@@ -208,7 +453,11 @@ void main() {
     });
 
     testWidgets('a forbidden combination is explained', (tester) async {
-      final api = await openSettings(tester, devEnvironment: true);
+      final api = await openSettings(
+        tester,
+        location: '/settings/profiles',
+        devEnvironment: true,
+      );
       api.addProfileErrors.add(
         httpError(409, body: {'code': 'PROFILE_COMBINATION_NOT_ALLOWED'}),
       );
@@ -224,6 +473,7 @@ void main() {
     testWidgets('an unverified email cannot add profiles', (tester) async {
       final api = await openSettings(
         tester,
+        location: '/settings/profiles',
         devEnvironment: true,
         account: testAccount(emailVerified: false),
       );
@@ -240,7 +490,11 @@ void main() {
     testWidgets('a token from before a verification is renewed and retried', (
       tester,
     ) async {
-      final api = await openSettings(tester, devEnvironment: true);
+      final api = await openSettings(
+        tester,
+        location: '/settings/profiles',
+        devEnvironment: true,
+      );
       api.addProfileErrors.add(httpError(403));
       final refreshes = auth.refreshes.length;
 
@@ -251,7 +505,7 @@ void main() {
     });
 
     testWidgets('the last one has no remove button', (tester) async {
-      await openSettings(tester);
+      await openSettings(tester, location: '/settings/profiles');
 
       expect(find.text('Helper'), findsOneWidget);
       expect(find.byTooltip('Remove profile'), findsNothing);
@@ -260,6 +514,7 @@ void main() {
     testWidgets('a LAST_PROFILE from the server is explained', (tester) async {
       final api = await openSettings(
         tester,
+        location: '/settings/profiles',
         account: testAccount(
           profiles: const [
             AccountProfile(type: ProfileType.helper),
@@ -269,6 +524,8 @@ void main() {
       );
       api.removeProfileError = httpError(409, body: {'code': 'LAST_PROFILE'});
 
+      await tester.ensureVisible(find.byTooltip('Remove profile').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Remove profile').first);
       await tester.pumpAndSettle();
       expect(find.text('Remove the Helper profile?'), findsOneWidget);
@@ -283,6 +540,7 @@ void main() {
     testWidgets('removing one takes it off the list', (tester) async {
       final api = await openSettings(
         tester,
+        location: '/settings/profiles',
         account: testAccount(
           profiles: const [
             AccountProfile(type: ProfileType.helper),
@@ -317,7 +575,7 @@ void main() {
     }
 
     testWidgets('sends the link after the password', (tester) async {
-      final api = await openSettings(tester);
+      final api = await openSettings(tester, location: '/settings/email');
 
       await askForNewEmail(tester);
       expect(find.text("Confirm it's you"), findsOneWidget);
@@ -338,7 +596,7 @@ void main() {
     testWidgets('a locked account shows its lock id in the dialog', (
       tester,
     ) async {
-      final api = await openSettings(tester);
+      final api = await openSettings(tester, location: '/settings/email');
       api.reauthError = httpError(429, body: {'lockId': 'L-7K2F'});
 
       await askForNewEmail(tester);
@@ -349,7 +607,7 @@ void main() {
     });
 
     testWidgets('cancelling the password does nothing', (tester) async {
-      final api = await openSettings(tester);
+      final api = await openSettings(tester, location: '/settings/email');
 
       await askForNewEmail(tester);
       await tapText(tester, 'Cancel');
@@ -367,7 +625,7 @@ void main() {
       tester,
     ) async {
       final store = _FakeThemeStore();
-      await openSettings(tester, themes: store);
+      await openSettings(tester, themes: store, location: '/app-settings');
       expect(appMode(tester), ThemeMode.system);
 
       await scrollTo(tester, 'Dark');
@@ -382,35 +640,118 @@ void main() {
     });
 
     testWidgets('the app starts with the saved choice', (tester) async {
-      await openSettings(tester, savedTheme: ThemeMode.light);
+      await openSettings(
+        tester,
+        savedTheme: ThemeMode.light,
+        location: '/app-settings',
+      );
 
       expect(appMode(tester), ThemeMode.light);
       await scrollTo(tester, 'Light');
-      final segments = tester.widget<SegmentedButton<ThemeMode>>(
-        find.byType(SegmentedButton<ThemeMode>),
+      // The chosen tile is ticked, and says so to a screen reader.
+      expect(find.byIcon(Icons.check), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text('Light')),
+        isSemantics(isChecked: true, isInMutuallyExclusiveGroup: true),
       );
-      expect(segments.selected, {ThemeMode.light});
+    });
+  });
+
+  group('device preferences', () {
+    testWidgets('a text size of its own replaces the device\'s', (
+      tester,
+    ) async {
+      final prefs = _FakePrefsStore();
+      await openSettings(tester, location: '/app-settings/text', prefs: prefs);
+
+      // As on the device until chosen: then the sizes show.
+      expect(find.text(percent(150)), findsNothing);
+      await tapText(tester, 'Choose it here');
+      expect(prefs.saved?.textScale, 1.0);
+      await tapText(tester, percent(150));
+
+      final scaler = MediaQuery.textScalerOf(
+        tester.element(find.byType(Scaffold).last),
+      );
+      expect(scaler.scale(10), 15);
+      expect(prefs.saved?.textScale, 1.5);
+    });
+
+    testWidgets('more contrast turns the grey text to ink', (tester) async {
+      final prefs = _FakePrefsStore();
+      await openSettings(tester, location: '/app-settings/text', prefs: prefs);
+
+      await scrollTo(tester, 'More contrast');
+      await tapText(tester, 'More contrast');
+
+      final scheme = Theme.of(tester.element(find.text('More contrast')))
+          .colorScheme;
+      expect(scheme.onSurfaceVariant, scheme.onSurface);
+      expect(prefs.saved?.moreContrast, isTrue);
+    });
+
+    testWidgets('the scoreboard\'s bell, buzz and screen are saved', (
+      tester,
+    ) async {
+      final prefs = _FakePrefsStore();
+      await openSettings(
+        tester,
+        location: '/app-settings/scoreboard',
+        prefs: prefs,
+      );
+
+      for (final title in [
+        'Bell',
+        'Vibrate at the end',
+        'Keep the screen on',
+      ]) {
+        await scrollTo(tester, title);
+        await tapText(tester, title);
+      }
+
+      final saved = prefs.saved!;
+      expect(
+        (saved.bell, saved.vibrate, saved.keepScreenOn),
+        (false, false, false),
+      );
+    });
+
+    testWidgets('how many finished events show is saved', (tester) async {
+      final prefs = _FakePrefsStore();
+      await openSettings(
+        tester,
+        location: '/app-settings/events',
+        prefs: prefs,
+      );
+
+      await scrollTo(tester, 'Finished events shown');
+      await tester.tap(find.text('The latest 3'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('None').last);
+      await tester.pumpAndSettle();
+
+      expect(prefs.saved?.finished, FinishedShown.none);
     });
   });
 
   group('language', () {
     testWidgets('switching changes the app and the account', (tester) async {
-      final api = await openSettings(tester);
+      final api = await openSettings(tester, location: '/app-settings');
 
       await tapText(tester, 'Español');
 
       expect(api.locales, ['es']);
-      expect(find.text('Ajustes de la cuenta'), findsOneWidget);
       expect(find.text('Idioma'), findsOneWidget);
+      expect(find.text('Apariencia'), findsOneWidget);
     });
 
     testWidgets('a failure puts the language back', (tester) async {
-      final api = await openSettings(tester);
+      final api = await openSettings(tester, location: '/app-settings');
       api.localeError = networkError();
 
       await tapText(tester, 'Español');
 
-      expect(find.text('Account settings'), findsOneWidget);
+      expect(find.text('Language'), findsOneWidget);
       expect(find.text('The language could not be changed.'), findsOneWidget);
     });
   });
@@ -419,7 +760,11 @@ void main() {
     tester,
   ) async {
     final saved = <(String, List<int>)>[];
-    final api = await openSettings(tester, saved: saved);
+    final api = await openSettings(
+      tester,
+      location: '/settings/data',
+      saved: saved,
+    );
 
     await scrollTo(tester, 'Export my data');
     await tapText(tester, 'Export my data');
@@ -443,7 +788,7 @@ void main() {
     }
 
     testWidgets('an owner of events is told to hand them over', (tester) async {
-      final api = await openSettings(tester);
+      final api = await openSettings(tester, location: '/settings/delete');
       api.actionErrors.add(httpError(409, body: {'code': 'OWNS_EVENTS'}));
 
       await confirmDeletion(tester);
@@ -456,7 +801,7 @@ void main() {
     testWidgets('signs out and says until when it can be restored', (
       tester,
     ) async {
-      final api = await openSettings(tester);
+      final api = await openSettings(tester, location: '/settings/delete');
 
       await confirmDeletion(tester);
       await enterPassword(tester, api.password);
@@ -475,7 +820,7 @@ void main() {
     testWidgets('an expired token asks the password again and retries', (
       tester,
     ) async {
-      final api = await openSettings(tester);
+      final api = await openSettings(tester, location: '/settings/delete');
       api.actionErrors.add(httpError(403, body: {'code': 'REAUTH_REQUIRED'}));
 
       await confirmDeletion(tester);
@@ -497,7 +842,11 @@ void main() {
     );
 
     testWidgets('a linked Google can be unlinked', (tester) async {
-      final api = await openSettings(tester, account: withGoogle);
+      final api = await openSettings(
+        tester,
+        location: '/settings/access',
+        account: withGoogle,
+      );
       await scrollTo(tester, 'ana@gmail.com');
 
       await tapText(tester, 'Unlink');
@@ -510,7 +859,11 @@ void main() {
     });
 
     testWidgets('removing the password signs out', (tester) async {
-      final api = await openSettings(tester, account: withGoogle);
+      final api = await openSettings(
+        tester,
+        location: '/settings/access',
+        account: withGoogle,
+      );
       await scrollTo(tester, 'Remove password');
 
       await tapText(tester, 'Remove password');
@@ -531,7 +884,7 @@ void main() {
     testWidgets('without Google there is nothing to unlink nor remove', (
       tester,
     ) async {
-      await openSettings(tester);
+      await openSettings(tester, location: '/settings/access');
 
       await scrollTo(tester, 'Email and password');
       expect(find.text('Remove password'), findsNothing);
@@ -543,6 +896,7 @@ void main() {
     ) async {
       final api = await openSettings(
         tester,
+        location: '/settings/access',
         account: testAccount(
           signInMethods: const [
             SignInMethod(method: SignInMethod.google, email: 'ana@gmail.com'),
@@ -585,7 +939,7 @@ void main() {
       expect(sessionStatus(tester), SessionStatus.signedOut);
 
       await tapText(tester, 'Go to sign in');
-      expect(find.text('No account? Sign up'), findsOneWidget);
+      expect(find.text('Create an account'), findsOneWidget);
     });
 
     testWidgets('an invalid link says so', (tester) async {
@@ -613,7 +967,7 @@ void main() {
     tester,
   ) async {
     useSize(tester, const Size(1280, 900));
-    await openSettings(tester);
+    await openSettings(tester, location: '/settings/delete');
 
     await scrollTo(tester, 'Delete account');
     await tapText(tester, 'Delete account');
@@ -642,4 +996,14 @@ class _FakeThemeStore implements ThemeStore {
 
   @override
   Future<void> write(ThemeMode mode) async => saved = mode;
+}
+
+class _FakePrefsStore implements DevicePrefsStore {
+  DevicePrefs? saved;
+
+  @override
+  Future<DevicePrefs> read() async => saved ?? const DevicePrefs();
+
+  @override
+  Future<void> write(DevicePrefs prefs) async => saved = prefs;
 }

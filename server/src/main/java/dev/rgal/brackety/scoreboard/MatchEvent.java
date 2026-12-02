@@ -115,7 +115,7 @@ public class MatchEvent {
 
     /** A point given once the clock showed 0:00 (F1-3): its clock is the whole match. */
     public boolean isOvertimePoint(Duration length) {
-        return type == MatchEventType.POINT && clockMs >= length.toMillis();
+        return type == MatchEventType.POINT && !length.isZero() && clockMs >= length.toMillis();
     }
 
     public long getClockMs() {
@@ -130,7 +130,12 @@ public class MatchEvent {
         return points;
     }
 
-    MatchState.Entry toEntry() {
-        return new MatchState.Entry(id, type, side, at, targetEventId, deltaMs == null ? 0 : deltaMs, points);
+    MatchEntry toEntry() {
+        return new MatchEntry(id, type, side, at, targetEventId, deltaMs == null ? 0 : deltaMs, points, scoredAction());
+    }
+
+    // A warning's reason is not an action.
+    private String scoredAction() {
+        return type == MatchEventType.POINT || type == MatchEventType.POINT_REMOVED ? reason : null;
     }
 }

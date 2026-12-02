@@ -2,21 +2,26 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
-import '../data/match_view.dart';
-import '../data/scoring.dart';
-import 'corner_panel.dart';
+import '../../match/data/match_state.dart';
+import '../../match/data/match_view.dart';
+import '../../match/ui/corner.dart';
+import '../../match/ui/fighter_text.dart';
+import 'action_sheet.dart';
+import 'corner_cells.dart';
+import 'point_pair.dart';
+import 'scoreboard_text.dart';
 
-/// What the corner's menu does: a warning, a disqualification, a [finish] (a sport's action
-/// that wins at once, by name) or taking back [points].
-typedef CornerChoice = ({MatchAction action, String? finish, int points});
+/// What a corner's win button does: a sport's [finish] (a submission, by name), the extra time
+/// or the referee's decision.
+typedef CornerChoice = ({MatchAction action, String? finish});
 
-/// The corner's buttons, as the sport's rules say. [canPoint]: the points, also when the clock
-/// already shows 0:00 (F1-3). [canSanction]: the menu. [canRemove]: taking points back is a
-/// correction, also once the time or the points ended the match. [extraTimeDue]: a tie no
-/// tiebreak settled; the referee says who won. The buttons: tambo's +1 and −1, or a button for each
-/// value (grappling: +1 to +4); and the menu with the warnings, the actions that win at once,
-/// the disqualification and, with several values, taking one back. While the extra time is
-/// due, only who won it.
+/// The corner's buttons as in Raul's design, option B (2026-11-30): each value as [+N|−N], two
+/// equal white buttons, and the flag at the end of the first row; under them, what each +N with
+/// several actions can be, and why a locked one is off. A +N with several actions asks which one
+/// scored. [canPoint]: the points, also when the clock already shows 0:00 (F1-3).
+/// [canSanction]: the flag and the wins. [canRemove]: taking points back is a correction, also
+/// once the time or the points ended the match. [extraTimeDue], [refereeDue]: a tie no tiebreak
+/// settled; the referee says who won, and only that. [locks]: what this corner cannot score now.
 class CornerButtons extends StatelessWidget {
   const CornerButtons({
     super.key,
@@ -27,9 +32,13 @@ class CornerButtons extends StatelessWidget {
     required this.canSanction,
     required this.canRemove,
     required this.extraTimeDue,
+    this.refereeDue = false,
+    this.locks = const {},
+    this.short = false,
     required this.onPoint,
     required this.onRemovePoint,
     required this.onChoice,
+    required this.onFlag,
   });
 
   final Side side;
@@ -39,308 +48,218 @@ class CornerButtons extends StatelessWidget {
   final bool canSanction;
   final bool canRemove;
   final bool extraTimeDue;
-  final void Function(int value) onPoint;
+  final bool refereeDue;
+  final Map<String, ActionBlock> locks;
+
+  /// Little height for the corner (a phone): lower rows, the wins as squares.
+  final bool short;
+
+  /// [reason]: the action's label; null for a sport with a single action (tambo).
+  final void Function(int value, String? reason) onPoint;
   final void Function(int value) onRemovePoint;
   final void Function(CornerChoice choice) onChoice;
+  final VoidCallback onFlag;
+
+  /// A single row, as in the design; several rows keep to 56, still over 48.
+  static const _oneRow = AppSizes.scoreTouchTarget;
+  static const _rows = 56.0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cornerLabel = cornerName(l10n, side);
     final color = cornerColor(side);
-    final strong = FilledButton.styleFrom(
-      backgroundColor: color.onColor,
-      foregroundColor: color.color,
-      minimumSize: const Size(0, AppSizes.scoreTouchTarget),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-      textStyle: Theme.of(context).textTheme.headlineMedium,
-    );
-    if (extraTimeDue) {
-      return FilledButton.icon(
-        style: strong.copyWith(
-          textStyle: WidgetStatePropertyAll(
-            Theme.of(context).textTheme.titleLarge,
-          ),
-        ),
-        icon: const Icon(Icons.emoji_events_outlined),
-        label: Text(
-          l10n.extraTimeWon,
-          maxLines: 1,
-          semanticsLabel: l10n.extraTimeWonBy(cornerLabel),
-        ),
-        onPressed: () =>
-            onChoice((action: MatchAction.extraTime, finish: null, points: 1)),
+    if (extraTimeDue || refereeDue) {
+      return DecideButton(
+        color: color,
+        name: corner.label(l10n),
+        how: refereeDue ? l10n.decideByReferee : l10n.decideByExtraTime,
+        semantics: refereeDue
+            ? l10n.refereeWinsFor(cornerLabel)
+            : l10n.extraTimeWonBy(cornerLabel),
+        onPressed: () => onChoice((
+          action: refereeDue
+              ? MatchAction.refereeDecision
+              : MatchAction.extraTime,
+          finish: null,
+        )),
       );
     }
     final values = {for (final a in scoring.actions) a.value}.toList()..sort();
-    Widget point(int value) => Expanded(
-      child: _PointButton(
-        value: value,
-        // Tambo: one +1 with its usual words; otherwise +N, with what it is for.
-        labels: values.length == 1
-            ? null
-            : [
-                for (final a in scoring.actions)
-                  if (a.value == value) a.label,
-              ].join(' · '),
-        cornerLabel: cornerLabel,
-        style: strong,
-        onPressed: canPoint ? () => onPoint(value) : null,
-      ),
+    return LayoutBuilder(
+      builder: (context, size) {
+        // Two pairs a row when each button keeps 48 wide next to the flag; else one.
+        final perRow = (size.maxWidth - _rows - 3 * AppSpacing.s) / 4 >= 48
+            ? 2
+            : 1;
+        final lines = _lines(context, l10n, values, color, cornerLabel, perRow);
+        final height = lines.length > 2 && perRow == 1
+            ? AppSizes.touchTarget
+            : lines.length > 1 || short
+            ? _rows
+            : _oneRow;
+        // A narrow, short corner (a phone on its side) keeps the room for the buttons; the
+        // buttons still say what each value is for.
+        final caption = perRow == 1 && lines.length > 2
+            ? const <String>[]
+            : _caption(l10n, values);
+        return _grid(lines, height, caption, color);
+      },
     );
+  }
 
-    final menu = _Menu(
-      corner: corner,
-      scoring: scoring,
-      color: color,
-      cornerLabel: cornerLabel,
-      canSanction: canSanction,
-      // Tambo has its own −1 button.
-      removable: values.length == 1 || !canRemove ? const [] : values,
-      onChoice: (choice) => choice.action == MatchAction.pointRemoved
-          ? onRemovePoint(choice.points)
-          : onChoice(choice),
-    );
-    if (values.length == 1) {
-      return Row(
-        spacing: AppSpacing.s,
-        children: [
-          point(values.single),
-          // Outlined and narrower than +1, so it is not pressed instead of it.
-          Tooltip(
-            message: l10n.removePointFor(cornerLabel),
-            child: _Outlined(
-              color: color,
-              enabled: canRemove,
-              onPressed: () => onRemovePoint(values.single),
-              child: Text(
-                l10n.removePoint,
-                semanticsLabel: l10n.removePointFor(cornerLabel),
-              ),
+  Widget _grid(
+    List<List<Widget Function(double)>> lines,
+    double height,
+    List<String> caption,
+    CompetitorColor color,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
+      children: [
+        // Fixed: with large text the labels shrink, the rows do not grow over the score.
+        for (final line in lines)
+          SizedBox(
+            height: height,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.s,
+              children: [for (final cell in line) cell(height)],
             ),
           ),
-          menu,
-        ],
-      );
-    }
-    // One row, so it fits a phone held upright; taking a value back is in the menu.
-    return Row(
-      spacing: AppSpacing.xs,
-      children: [for (final v in values) point(v), menu],
-    );
-  }
-}
-
-/// +N for the corner; [labels]: what the button is for, said to screen readers and in its
-/// tooltip; null for tambo's single +1.
-class _PointButton extends StatelessWidget {
-  const _PointButton({
-    required this.value,
-    required this.labels,
-    required this.cornerLabel,
-    required this.style,
-    required this.onPressed,
-  });
-
-  final int value;
-  final String? labels;
-  final String cornerLabel;
-  final ButtonStyle style;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final labels = this.labels;
-    final button = FilledButton(
-      style: style,
-      onPressed: onPressed,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          labels == null ? l10n.addPoint : '+$value',
-          maxLines: 1,
-          semanticsLabel: labels == null
-              ? l10n.addPointFor(cornerLabel)
-              : l10n.addPointsFor(value, cornerLabel, labels),
-        ),
-      ),
-    );
-    return labels == null ? button : Tooltip(message: labels, child: button);
-  }
-}
-
-/// The −1 of tambo: outlined, square.
-class _Outlined extends StatelessWidget {
-  const _Outlined({
-    required this.color,
-    required this.enabled,
-    required this.onPressed,
-    required this.child,
-  });
-
-  final CompetitorColor color;
-  final bool enabled;
-  final VoidCallback onPressed;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => OutlinedButton(
-    style: OutlinedButton.styleFrom(
-      foregroundColor: color.onColor,
-      disabledForegroundColor: color.onColor.withValues(alpha: 0.38),
-      side: BorderSide(
-        color: color.onColor.withValues(alpha: enabled ? 1 : 0.38),
-        width: 2,
-      ),
-      minimumSize: const Size(
-        AppSizes.scoreTouchTarget,
-        AppSizes.scoreTouchTarget,
-      ),
-      padding: EdgeInsets.zero,
-      textStyle: Theme.of(context).textTheme.headlineSmall,
-    ),
-    onPressed: enabled ? onPressed : null,
-    child: child,
-  );
-}
-
-/// The look of a menu that opens from the corner: a bordered box, faded while disabled.
-class _OutlinedBox extends StatelessWidget {
-  const _OutlinedBox({
-    required this.color,
-    required this.enabled,
-    required this.child,
-    this.width,
-  });
-
-  final CompetitorColor color;
-  final bool enabled;
-  final Widget child;
-  final double? width;
-
-  @override
-  Widget build(BuildContext context) => Opacity(
-    opacity: enabled ? 1 : 0.38,
-    child: Container(
-      width: width,
-      height: AppSizes.scoreTouchTarget,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        border: Border.all(color: color.onColor, width: 2),
-        borderRadius: BorderRadius.circular(AppRadius.m),
-      ),
-      child: child,
-    ),
-  );
-}
-
-/// Warnings, the actions that win at once, and the disqualification.
-class _Menu extends StatelessWidget {
-  const _Menu({
-    required this.corner,
-    required this.scoring,
-    required this.color,
-    required this.cornerLabel,
-    required this.canSanction,
-    required this.removable,
-    required this.onChoice,
-  });
-
-  final Corner corner;
-  final Scoring scoring;
-  final CompetitorColor color;
-  final String cornerLabel;
-  final bool canSanction;
-
-  /// The values that can be taken back; empty: none.
-  final List<int> removable;
-  final void Function(CornerChoice choice) onChoice;
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = canSanction || removable.isNotEmpty;
-    return PopupMenuButton<CornerChoice>(
-      enabled: enabled,
-      tooltip: AppLocalizations.of(context).sanctionsFor(cornerLabel),
-      onSelected: onChoice,
-      itemBuilder: _items,
-      // Faded like the point buttons while nothing can be scored.
-      child: _OutlinedBox(
-        color: color,
-        enabled: enabled,
-        width: AppSizes.scoreTouchTarget,
-        child: Icon(
-          Icons.flag_outlined,
-          color: color.onColor,
-          size: AppSizes.scoreIcon,
-        ),
-      ),
+        if (caption.isNotEmpty)
+          Text(
+            caption.join('\n'),
+            style: TextStyle(color: color.onColor, fontSize: 13),
+            maxLines: short ? 2 : 3,
+            overflow: TextOverflow.ellipsis,
+          ),
+      ],
     );
   }
 
-  PopupMenuItem<CornerChoice> _item(
-    MatchAction action,
-    IconData icon,
-    String title, {
-    String? finish,
-    int points = 1,
-    bool? enabled,
-    Color? color,
-  }) => PopupMenuItem(
-    value: (action: action, finish: finish, points: points),
-    enabled: enabled ?? canSanction,
-    child: ListTile(
-      contentPadding: EdgeInsets.zero,
-      iconColor: color,
-      textColor: color,
-      leading: Icon(icon),
-      // Only the disqualification has a colour of its own, and it is bold too.
-      title: Text(
-        title,
-        style: color == null
-            ? null
-            : const TextStyle(fontWeight: FontWeight.w700),
-      ),
-    ),
-  );
-
-  List<PopupMenuEntry<CornerChoice>> _items(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final error = Theme.of(context).colorScheme.error;
-    return [
-      _item(MatchAction.warning, Icons.flag_outlined, l10n.actionWarning),
-      if (corner.oneHandRule)
-        _item(
-          MatchAction.oneHandWarning,
-          Icons.back_hand_outlined,
-          l10n.actionOneHand,
-        ),
-      if (scoring.finishes.isNotEmpty) const PopupMenuDivider(),
-      for (final finish in scoring.finishes)
-        _item(
-          MatchAction.submission,
-          Icons.emoji_events_outlined,
-          finish,
-          finish: finish,
-        ),
-      const PopupMenuDivider(),
-      // Apart and in the error colour: it ends the match.
-      _item(
-        MatchAction.disqualification,
-        Icons.block,
-        l10n.actionDisqualify,
-        color: error,
-      ),
-      if (removable.isNotEmpty) const PopupMenuDivider(),
-      for (final v in removable)
-        _item(
-          MatchAction.pointRemoved,
-          Icons.remove_circle_outline,
-          l10n.removePointsValue(v),
-          points: v,
-          enabled: corner.points >= v,
-        ),
+  // Rows of cells, each built for the row's height: two pairs a row, the flag closing the first,
+  // the wins the last.
+  List<List<Widget Function(double)>> _lines(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<int> values,
+    CompetitorColor color,
+    String cornerLabel,
+    int perRow,
+  ) {
+    final named = scoring.actions.length > 1;
+    Widget Function(double) pair(int value) =>
+        (height) => Expanded(
+          flex: 2,
+          child: PointPair(
+            value: value,
+            labels: named
+                ? orList(l10n, [
+                    for (final a in scoring.actionsWorth(value)) a.label,
+                  ])
+                : null,
+            lock: _lockOf(l10n, value),
+            cornerLabel: cornerLabel,
+            color: color,
+            height: height,
+            onAdd: canPoint ? () => _score(context, value, named, color) : null,
+            onRemove: canRemove && corner.points >= value
+                ? () => onRemovePoint(value)
+                : null,
+          ),
+        );
+    final lines = <List<Widget Function(double)>>[
+      for (var i = 0; i < values.length; i += perRow)
+        [for (final v in values.skip(i).take(perRow)) pair(v)],
     ];
+    lines.first.add(
+      (height) => FlagButton(
+        corner: corner,
+        color: color,
+        size: height,
+        label: l10n.flagWarnings(
+          cornerLabel,
+          corner.warnings + corner.oneHandWarnings,
+        ),
+        onPressed: canSanction ? onFlag : null,
+      ),
+    );
+    final wins = [
+      for (final finish in scoring.finishes)
+        (double height) => _win(l10n, finish, color, cornerLabel, height),
+    ];
+    if (wins.isNotEmpty) {
+      short || (perRow == 2 && lines.last.length == 1)
+          ? lines.last.addAll(wins)
+          : lines.add(wins);
+    }
+    return lines;
+  }
+
+  // A short corner (a phone) has no room for a row of its own: the wins close the last row as
+  // squares, named in their tooltip.
+  Widget _win(
+    AppLocalizations l10n,
+    String finish,
+    CompetitorColor color,
+    String cornerLabel,
+    double height,
+  ) {
+    final button = WinButton(
+      color: color,
+      text: finish,
+      square: short,
+      semantics: l10n.finishFor(finish, cornerLabel),
+      onPressed: canSanction
+          ? () => onChoice((action: MatchAction.submission, finish: finish))
+          : null,
+    );
+    return short
+        ? SizedBox(width: height, child: button)
+        : Expanded(child: button);
+  }
+
+  // "+1: sacar del cuadrado, llegar a la espalda o derribar", and each locked value's reason.
+  List<String> _caption(AppLocalizations l10n, List<int> values) => [
+    for (final value in values)
+      if (_lockOf(l10n, value) case final why?)
+        l10n.lockedCaption(value, scoring.actionsWorth(value).first.label, why)
+      else if (scoring.actionsWorth(value) case final worth
+          when worth.length > 1)
+        l10n.pointsCaption(
+          value,
+          orList(l10n, [for (final a in worth) a.label]),
+        ),
+  ];
+
+  // Why the + of [value] is off: only when every action of that value is locked.
+  String? _lockOf(AppLocalizations l10n, int value) {
+    final worth = scoring.actionsWorth(value);
+    if (worth.any((a) => !locks.containsKey(a.label))) return null;
+    return lockText(l10n, worth.first, locks[worth.first.label]);
+  }
+
+  Future<void> _score(
+    BuildContext context,
+    int value,
+    bool named,
+    CompetitorColor color,
+  ) async {
+    final worth = scoring.actionsWorth(value);
+    if (worth.length == 1) {
+      onPoint(value, named ? worth.first.label : null);
+      return;
+    }
+    final label = await chooseAction(
+      context,
+      value: value,
+      cornerTitle: corner.label(AppLocalizations.of(context)),
+      color: color,
+      actions: worth,
+      locks: locks,
+    );
+    if (label != null) onPoint(value, label);
   }
 }

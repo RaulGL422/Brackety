@@ -36,7 +36,8 @@ public class CompetitorDirectory {
                                 null,
                                 List.of(p.getId()),
                                 List.of(fullName(p)),
-                                List.of(p.getId()))));
+                                List.of(p.getId()),
+                                p.getOrganizationId())));
         var membersByTeam =
                 teamMembers.findByEventId(eventId).stream().collect(Collectors.groupingBy(TeamMember::getTeamId));
         for (var team : teams.findByEventId(eventId)) {
@@ -59,9 +60,18 @@ public class CompetitorDirectory {
                                     .map(m -> fullName(people.get(m.getParticipantId()))
                                             + (m.isGhost() && !team.isGhost() ? " (comodín)" : ""))
                                     .toList(),
-                            scorers));
+                            scorers,
+                            sharedClub(ids, people)));
         }
         return new Competitors(byId);
+    }
+
+    private static UUID sharedClub(List<UUID> ids, Map<UUID, Participant> people) {
+        var clubs = ids.stream()
+                .map(id -> people.get(id).getOrganizationId())
+                .distinct()
+                .toList();
+        return clubs.size() == 1 ? clubs.getFirst() : null;
     }
 
     /** Participants in a real team (not a ghost one), with its number. */

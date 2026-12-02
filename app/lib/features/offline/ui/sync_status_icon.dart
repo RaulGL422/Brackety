@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/download/file_download.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../scoreboard/ui/timeline_list.dart';
+import '../../match/ui/timeline_list.dart';
 import '../data/offline_ops_csv.dart';
 import '../state/offline_sync.dart';
 
@@ -124,7 +124,7 @@ class _StatusDialog extends ConsumerWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(l10n.close),
+          child: Text(CoreLocalizations.of(context).close),
         ),
         if (rejected > 0)
           TextButton(
@@ -197,7 +197,7 @@ class _RejectedDialog extends ConsumerWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(l10n.close),
+          child: Text(CoreLocalizations.of(context).close),
         ),
         FilledButton(
           onPressed: () {

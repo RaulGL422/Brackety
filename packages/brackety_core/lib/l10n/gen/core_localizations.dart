@@ -169,6 +169,102 @@ abstract class CoreLocalizations {
   /// In es, this message translates to:
   /// **'Cerrar aviso'**
   String get closeNotice;
+
+  /// No description provided for @cancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cancel;
+
+  /// No description provided for @saved.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado'**
+  String get saved;
+
+  /// No description provided for @save.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get save;
+
+  /// No description provided for @close.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get close;
+
+  /// No description provided for @loadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido cargar. Comprueba la conexión.'**
+  String get loadError;
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una versión nueva de Brackety'**
+  String get updateTitle;
+
+  /// No description provided for @updateBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualiza para seguir. Tarda unos segundos.'**
+  String get updateBody;
+
+  /// No description provided for @updateButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get updateButton;
+
+  /// No description provided for @updateWaiting.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una versión nueva: podrás actualizar en cuanto se envíen las acciones pendientes.'**
+  String get updateWaiting;
+
+  /// No description provided for @changelogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios'**
+  String get changelogTitle;
+
+  /// No description provided for @changelogMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios (debug)'**
+  String get changelogMenu;
+
+  /// No description provided for @changelogSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en los cambios'**
+  String get changelogSearch;
+
+  /// No description provided for @changelogClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar la búsqueda'**
+  String get changelogClear;
+
+  /// No description provided for @changelogCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{shown} de {total} cambios'**
+  String changelogCount(int shown, int total);
+
+  /// No description provided for @changelogNoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún cambio tiene todas esas palabras.'**
+  String get changelogNoMatch;
+
+  /// No description provided for @changelogMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'La lista de cambios solo viene en las compilaciones de debug.'**
+  String get changelogMissing;
 }
 
 class _CoreLocalizationsDelegate

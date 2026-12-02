@@ -134,6 +134,12 @@ abstract class AppLocalizations {
   /// **'Elegir comodines'**
   String get teamPickWildcards;
 
+  /// No description provided for @matLaterTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Después: primero se acaba la prueba anterior en este tapiz'**
+  String get matLaterTest;
+
   /// No description provided for @matReservedElsewhere.
   ///
   /// In es, this message translates to:
@@ -157,6 +163,78 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cambiar'**
   String get controlMenu;
+
+  /// No description provided for @permissionMoveGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'Mover grupos entre tapices'**
+  String get permissionMoveGroups;
+
+  /// No description provided for @permissionPersonalData.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar datos personales'**
+  String get permissionPersonalData;
+
+  /// No description provided for @matGroupsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos por tapiz'**
+  String get matGroupsTitle;
+
+  /// No description provided for @matGroupsFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 terminado} other{{count} terminados}}'**
+  String matGroupsFinished(int count);
+
+  /// No description provided for @matGroupsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin grupos por acabar'**
+  String get matGroupsEmpty;
+
+  /// No description provided for @matGroupsMoveGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Mover el grupo {number}'**
+  String matGroupsMoveGroup(int number);
+
+  /// No description provided for @matGroupsInProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'En combate: no se puede mover'**
+  String get matGroupsInProgress;
+
+  /// No description provided for @matGroupsProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{played} de {matches} disputados'**
+  String matGroupsProgress(int played, int matches);
+
+  /// No description provided for @matGroupsDisabled.
+  ///
+  /// In es, this message translates to:
+  /// **'Inhabilitado'**
+  String get matGroupsDisabled;
+
+  /// No description provided for @matGroupsDropHere.
+  ///
+  /// In es, this message translates to:
+  /// **'Suelta aquí para moverlo al tapiz {number}'**
+  String matGroupsDropHere(int number);
+
+  /// No description provided for @matGroupsGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo {number} · {category}'**
+  String matGroupsGroup(int number, String category);
+
+  /// No description provided for @matGroupsDragHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantén pulsado un grupo y arrástralo a otro tapiz, o usa «Mover a…».'**
+  String get matGroupsDragHint;
 
   /// No description provided for @controlDone.
   ///
@@ -182,11 +260,11 @@ abstract class AppLocalizations {
   /// **'Ese combate ya ha empezado: no se puede cambiar.'**
   String get controlMatchNotPending;
 
-  /// No description provided for @controlMatWithoutReferee.
+  /// No description provided for @controlMatIsDisabled.
   ///
   /// In es, this message translates to:
-  /// **'Ese tapiz no tiene árbitro.'**
-  String get controlMatWithoutReferee;
+  /// **'Ese tapiz está inhabilitado: reactívalo o elige otro.'**
+  String get controlMatIsDisabled;
 
   /// No description provided for @controlOrderChanged.
   ///
@@ -299,7 +377,7 @@ abstract class AppLocalizations {
   /// No description provided for @controlNoOtherMat.
   ///
   /// In es, this message translates to:
-  /// **'No hay otro tapiz con árbitro.'**
+  /// **'No hay otro tapiz en uso.'**
   String get controlNoOtherMat;
 
   /// No description provided for @controlMatOption.
@@ -464,6 +542,18 @@ abstract class AppLocalizations {
   /// **'No se pudo subir: tiene que ser un PDF de hasta 10 MB.'**
   String get rulebookUploadError;
 
+  /// No description provided for @rulebookUploadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo subir el reglamento. Comprueba la conexión e inténtalo otra vez.'**
+  String get rulebookUploadFailed;
+
+  /// No description provided for @fileUploadWebOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir archivos solo se puede desde la web por ahora.'**
+  String get fileUploadWebOnly;
+
   /// No description provided for @rulebookRemoveError.
   ///
   /// In es, this message translates to:
@@ -488,23 +578,17 @@ abstract class AppLocalizations {
   /// **'Conexión'**
   String get navConnection;
 
+  /// No description provided for @connectionSupportHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Servidor, versión y día del servidor. Solo soporte.'**
+  String get connectionSupportHint;
+
   /// No description provided for @loading.
   ///
   /// In es, this message translates to:
   /// **'Cargando…'**
   String get loading;
-
-  /// No description provided for @retry.
-  ///
-  /// In es, this message translates to:
-  /// **'Reintentar'**
-  String get retry;
-
-  /// No description provided for @loadError.
-  ///
-  /// In es, this message translates to:
-  /// **'No se ha podido cargar. Comprueba la conexión.'**
-  String get loadError;
 
   /// No description provided for @noServer.
   ///
@@ -529,12 +613,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Demasiadas peticiones. Espera un momento y vuelve a intentarlo.'**
   String get tooManyRequestsWait;
-
-  /// No description provided for @cancel.
-  ///
-  /// In es, this message translates to:
-  /// **'Cancelar'**
-  String get cancel;
 
   /// No description provided for @continueAction.
   ///
@@ -635,7 +713,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginNoAccount.
   ///
   /// In es, this message translates to:
-  /// **'¿No tienes cuenta? Regístrate'**
+  /// **'¿Aún no tienes cuenta?'**
   String get loginNoAccount;
 
   /// No description provided for @loginPasswordChanged.
@@ -677,13 +755,13 @@ abstract class AppLocalizations {
   /// No description provided for @registerTitle.
   ///
   /// In es, this message translates to:
-  /// **'Crear cuenta'**
+  /// **'Crear una cuenta'**
   String get registerTitle;
 
   /// No description provided for @registerSubmit.
   ///
   /// In es, this message translates to:
-  /// **'Crear cuenta'**
+  /// **'Crear la cuenta'**
   String get registerSubmit;
 
   /// No description provided for @registerBirthDate.
@@ -701,13 +779,13 @@ abstract class AppLocalizations {
   /// No description provided for @registerProfile.
   ///
   /// In es, this message translates to:
-  /// **'¿Cómo vas a usar Brackety?'**
+  /// **'Tipo de cuenta'**
   String get registerProfile;
 
   /// No description provided for @registerProfileRequired.
   ///
   /// In es, this message translates to:
-  /// **'Elige un perfil.'**
+  /// **'Elige el tipo de cuenta.'**
   String get registerProfileRequired;
 
   /// No description provided for @profileClub.
@@ -803,7 +881,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerTaxIdHelper.
   ///
   /// In es, this message translates to:
-  /// **'La plataforma lo usa para verificar la organización antes de que pueda publicar eventos.'**
+  /// **'Lo revisamos antes de que pueda publicar eventos.'**
   String get registerTaxIdHelper;
 
   /// No description provided for @registerTaxIdInvalid.
@@ -824,12 +902,6 @@ abstract class AppLocalizations {
   /// **'Debes confirmarlo para registrar la organización.'**
   String get registerRepresentativeRequired;
 
-  /// No description provided for @registerHaveAccount.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Ya tienes cuenta? Entra'**
-  String get registerHaveAccount;
-
   /// No description provided for @checkEmailTitle.
   ///
   /// In es, this message translates to:
@@ -845,7 +917,7 @@ abstract class AppLocalizations {
   /// No description provided for @resendEmail.
   ///
   /// In es, this message translates to:
-  /// **'Reenviar email'**
+  /// **'Reenviar el email'**
   String get resendEmail;
 
   /// No description provided for @resendSent.
@@ -881,43 +953,37 @@ abstract class AppLocalizations {
   /// No description provided for @forgotTitle.
   ///
   /// In es, this message translates to:
-  /// **'Recuperar contraseña'**
+  /// **'¿Has olvidado la contraseña?'**
   String get forgotTitle;
 
   /// No description provided for @forgotIntro.
   ///
   /// In es, this message translates to:
-  /// **'Escribe tu email y te enviaremos un enlace para elegir una contraseña nueva.'**
+  /// **'Escribe el email de tu cuenta y te enviaremos un enlace para elegir otra.'**
   String get forgotIntro;
 
   /// No description provided for @forgotSubmit.
   ///
   /// In es, this message translates to:
-  /// **'Enviar enlace'**
+  /// **'Enviar el enlace'**
   String get forgotSubmit;
-
-  /// No description provided for @forgotSent.
-  ///
-  /// In es, this message translates to:
-  /// **'Si hay una cuenta con ese email, te hemos enviado un enlace para cambiar la contraseña.'**
-  String get forgotSent;
 
   /// No description provided for @resetTitle.
   ///
   /// In es, this message translates to:
-  /// **'Nueva contraseña'**
+  /// **'Elige otra contraseña'**
   String get resetTitle;
 
   /// No description provided for @resetNewPassword.
   ///
   /// In es, this message translates to:
-  /// **'Nueva contraseña'**
+  /// **'Contraseña nueva'**
   String get resetNewPassword;
 
   /// No description provided for @resetConfirmPassword.
   ///
   /// In es, this message translates to:
-  /// **'Repite la contraseña'**
+  /// **'Repítela'**
   String get resetConfirmPassword;
 
   /// No description provided for @resetMismatch.
@@ -929,7 +995,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetSubmit.
   ///
   /// In es, this message translates to:
-  /// **'Cambiar contraseña'**
+  /// **'Guardar la contraseña'**
   String get resetSubmit;
 
   /// No description provided for @resetRequestNew.
@@ -937,6 +1003,210 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Pedir otro enlace'**
   String get resetRequestNew;
+
+  /// No description provided for @registerSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Brackety es gratuito. Lo que pidamos depende de cómo lo vayas a usar.'**
+  String get registerSubtitle;
+
+  /// No description provided for @registerHaveAccountQuestion.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Ya tienes cuenta?'**
+  String get registerHaveAccountQuestion;
+
+  /// No description provided for @registerProfileHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige uno'**
+  String get registerProfileHint;
+
+  /// No description provided for @registerSectionClub.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu club'**
+  String get registerSectionClub;
+
+  /// No description provided for @registerSectionOrganization.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu entidad'**
+  String get registerSectionOrganization;
+
+  /// No description provided for @registerSectionYou.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos'**
+  String get registerSectionYou;
+
+  /// No description provided for @registerSectionAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta'**
+  String get registerSectionAccount;
+
+  /// No description provided for @registerClubName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del club'**
+  String get registerClubName;
+
+  /// No description provided for @registerRepresentativeClub.
+  ///
+  /// In es, this message translates to:
+  /// **'Soy mayor de edad y represento a este club.'**
+  String get registerRepresentativeClub;
+
+  /// No description provided for @registerFormErrors.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Falta una cosa por revisar. Te llevamos a ella.} other{Faltan {count} cosas por revisar. Te llevamos a la primera.}}'**
+  String registerFormErrors(int count);
+
+  /// No description provided for @registerAcceptTick.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca la casilla para crear la cuenta.'**
+  String get registerAcceptTick;
+
+  /// No description provided for @emailMissingDomain.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el final del email, como «.es» o «.com».'**
+  String get emailMissingDomain;
+
+  /// No description provided for @passwordRuleLength.
+  ///
+  /// In es, this message translates to:
+  /// **'Al menos {min} caracteres'**
+  String passwordRuleLength(int min);
+
+  /// No description provided for @passwordRuleProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'Al menos {min} caracteres (llevas {count})'**
+  String passwordRuleProgress(int min, int count);
+
+  /// No description provided for @passwordRuleMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Coinciden'**
+  String get passwordRuleMatch;
+
+  /// No description provided for @checkEmailSentTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Te hemos enviado un enlace a {email}. Ábrelo para activar la cuenta: caduca en 24 horas.'**
+  String checkEmailSentTo(String email);
+
+  /// No description provided for @checkEmailSpam.
+  ///
+  /// In es, this message translates to:
+  /// **'Si no lo ves, mira en spam o en promociones.'**
+  String get checkEmailSpam;
+
+  /// No description provided for @checkEmailThenSignIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Después entra con tu email y tu contraseña.'**
+  String get checkEmailThenSignIn;
+
+  /// No description provided for @forgotQrHint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Entras con el usuario que te dio el club? Pide al club un QR nuevo.'**
+  String get forgotQrHint;
+
+  /// No description provided for @forgotRemembered.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Ya la recuerdas?'**
+  String get forgotRemembered;
+
+  /// No description provided for @forgotSentTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Si hay una cuenta con {email}, ya tiene un email con el enlace. Caduca en 1 hora.'**
+  String forgotSentTo(String email);
+
+  /// No description provided for @forgotCloseHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes cerrar esta pantalla: el enlace te trae de vuelta.'**
+  String get forgotCloseHint;
+
+  /// No description provided for @forgotBackToLogin.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a entrar'**
+  String get forgotBackToLogin;
+
+  /// No description provided for @forgotOtherEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Probar con otro email'**
+  String get forgotOtherEmail;
+
+  /// No description provided for @resetSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Al guardarla se cierran todas las sesiones abiertas con la contraseña anterior; después entras con la nueva.'**
+  String get resetSubtitle;
+
+  /// No description provided for @resetLinkExpiredTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Este enlace ya no sirve'**
+  String get resetLinkExpiredTitle;
+
+  /// No description provided for @resetLinkExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'Los enlaces para cambiar la contraseña caducan en 1 hora y sirven una sola vez.'**
+  String get resetLinkExpired;
+
+  /// No description provided for @resetLinkExpiredNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Pide otro y ábrelo desde el último email que te llegue.'**
+  String get resetLinkExpiredNext;
+
+  /// No description provided for @qrAccessOpenSession.
+  ///
+  /// In es, this message translates to:
+  /// **'Este dispositivo ya tiene una sesión abierta con {email}.'**
+  String qrAccessOpenSession(String email);
+
+  /// No description provided for @qrAccessOpenSessionUnnamed.
+  ///
+  /// In es, this message translates to:
+  /// **'Este dispositivo ya tiene una sesión abierta.'**
+  String get qrAccessOpenSessionUnnamed;
+
+  /// No description provided for @qrAccessIfYouEnter.
+  ///
+  /// In es, this message translates to:
+  /// **'Si entras con el QR:'**
+  String get qrAccessIfYouEnter;
+
+  /// No description provided for @qrAccessEndsSession.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cierra esa sesión en este dispositivo.'**
+  String get qrAccessEndsSession;
+
+  /// No description provided for @qrAccessOnlyEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Entras solo en el evento del club y mientras dure la fase.'**
+  String get qrAccessOnlyEvent;
+
+  /// No description provided for @qrAccessKeepSession.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir con mi cuenta'**
+  String get qrAccessKeepSession;
 
   /// No description provided for @logout.
   ///
@@ -949,6 +1219,318 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mis eventos'**
   String get eventsTitle;
+
+  /// No description provided for @homeLive.
+  ///
+  /// In es, this message translates to:
+  /// **'En curso'**
+  String get homeLive;
+
+  /// No description provided for @homeUpcoming.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximos'**
+  String get homeUpcoming;
+
+  /// No description provided for @homeFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizados'**
+  String get homeFinished;
+
+  /// No description provided for @homeCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 evento} other{{count} eventos}}'**
+  String homeCount(int count);
+
+  /// No description provided for @homeLiveToday.
+  ///
+  /// In es, this message translates to:
+  /// **'En curso hoy'**
+  String get homeLiveToday;
+
+  /// No description provided for @homePhase.
+  ///
+  /// In es, this message translates to:
+  /// **'Fase {number}'**
+  String homePhase(int number);
+
+  /// No description provided for @homePhaseOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Fase {number} de {total}'**
+  String homePhaseOf(int number, int total);
+
+  /// No description provided for @homePhaseDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminada'**
+  String get homePhaseDone;
+
+  /// No description provided for @homePhaseLive.
+  ///
+  /// In es, this message translates to:
+  /// **'En curso'**
+  String get homePhaseLive;
+
+  /// No description provided for @homePhaseRail.
+  ///
+  /// In es, this message translates to:
+  /// **'Fases de la liga: desliza para ver más y toca una para abrirla'**
+  String get homePhaseRail;
+
+  /// No description provided for @homeOpenPhase.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir la fase {number}'**
+  String homeOpenPhase(int number);
+
+  /// No description provided for @homeOpenEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir el evento'**
+  String get homeOpenEvent;
+
+  /// No description provided for @homePreparePhase.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar la fase {number}'**
+  String homePreparePhase(int number);
+
+  /// No description provided for @homePrepareEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar el evento'**
+  String get homePrepareEvent;
+
+  /// No description provided for @homeSeeLeague.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver la liga y sus fases'**
+  String get homeSeeLeague;
+
+  /// No description provided for @homeEnterEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar al evento'**
+  String get homeEnterEvent;
+
+  /// No description provided for @homeOpenMyMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir mi tapiz {number}'**
+  String homeOpenMyMat(int number);
+
+  /// No description provided for @eventSections.
+  ///
+  /// In es, this message translates to:
+  /// **'Secciones del evento'**
+  String get eventSections;
+
+  /// No description provided for @eventTabMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi tapiz'**
+  String get eventTabMat;
+
+  /// No description provided for @eventTabMatches.
+  ///
+  /// In es, this message translates to:
+  /// **'Combates'**
+  String get eventTabMatches;
+
+  /// No description provided for @eventTabStandings.
+  ///
+  /// In es, this message translates to:
+  /// **'Clasificación'**
+  String get eventTabStandings;
+
+  /// No description provided for @eventTabRulebook.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamento'**
+  String get eventTabRulebook;
+
+  /// No description provided for @eventTabMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más'**
+  String get eventTabMore;
+
+  /// No description provided for @eventMoreIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que el club te deja hacer además de tu tapiz'**
+  String get eventMoreIntro;
+
+  /// No description provided for @rulebookTabIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'El reglamento del evento, en PDF.'**
+  String get rulebookTabIntro;
+
+  /// No description provided for @rulebookTabNone.
+  ///
+  /// In es, this message translates to:
+  /// **'El club no ha subido el reglamento.'**
+  String get rulebookTabNone;
+
+  /// No description provided for @standingsOfMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos del tapiz {number}'**
+  String standingsOfMat(int number);
+
+  /// No description provided for @standingsOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: la clasificación necesita red.'**
+  String get standingsOffline;
+
+  /// No description provided for @standingsDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Provisional'**
+  String get standingsDraft;
+
+  /// No description provided for @standingsDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Acabado'**
+  String get standingsDone;
+
+  /// No description provided for @standingsWins.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} V'**
+  String standingsWins(int count);
+
+  /// No description provided for @standingsTieToOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate: ordénalo antes de las medallas.'**
+  String get standingsTieToOrder;
+
+  /// No description provided for @homeMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapiz'**
+  String get homeMat;
+
+  /// No description provided for @homeRoleClub.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo organizas tú'**
+  String get homeRoleClub;
+
+  /// No description provided for @homeRoleReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'Árbitro'**
+  String get homeRoleReferee;
+
+  /// No description provided for @homeRoleRefereeMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Árbitro del tapiz {number}'**
+  String homeRoleRefereeMat(int number);
+
+  /// No description provided for @homeRoleHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayudante'**
+  String get homeRoleHelper;
+
+  /// No description provided for @homeTasks.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus tareas'**
+  String get homeTasks;
+
+  /// No description provided for @homeTasksMore.
+  ///
+  /// In es, this message translates to:
+  /// **'y {count} más'**
+  String homeTasksMore(int count);
+
+  /// No description provided for @homeTask.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarea'**
+  String get homeTask;
+
+  /// No description provided for @homeTaskPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Por decidir'**
+  String get homeTaskPending;
+
+  /// No description provided for @homeClubNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Empieza el {date}. Hasta entonces puedes preparar inscripciones, grupos y tapices.'**
+  String homeClubNote(String date);
+
+  /// No description provided for @homeClubNoteToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Es hoy. Empiézalo desde su panel cuando estéis listos; hasta entonces puedes preparar inscripciones, grupos y tapices.'**
+  String get homeClubNoteToday;
+
+  /// No description provided for @homeMatNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu tapiz se abre el {date}, cuando el club empiece la fase.'**
+  String homeMatNote(String date);
+
+  /// No description provided for @homeSeeAllFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver los {count} finalizados'**
+  String homeSeeAllFinished(int count);
+
+  /// No description provided for @homeSeeFewerFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver menos'**
+  String get homeSeeFewerFinished;
+
+  /// No description provided for @homeLeaguePhases.
+  ///
+  /// In es, this message translates to:
+  /// **'Liga de {count} fases'**
+  String homeLeaguePhases(int count);
+
+  /// No description provided for @homeEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes eventos'**
+  String get homeEmptyTitle;
+
+  /// No description provided for @homeEmptyOrganizer.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí aparecerán las ligas y competiciones que organices y aquellas en las que ayudes o arbitres.'**
+  String get homeEmptyOrganizer;
+
+  /// No description provided for @homeEmptyHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando un club te añada a una liga o una competición, aparecerá aquí con lo que puedes hacer en ella.'**
+  String get homeEmptyHelper;
+
+  /// No description provided for @homeCreateFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear el primer evento'**
+  String get homeCreateFirst;
+
+  /// No description provided for @homeChooseTask.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué quieres abrir?'**
+  String get homeChooseTask;
 
   /// No description provided for @newEventButton.
   ///
@@ -997,12 +1579,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Evento creado'**
   String get newEventDone;
-
-  /// No description provided for @eventsEmpty.
-  ///
-  /// In es, this message translates to:
-  /// **'No tienes eventos asignados.'**
-  String get eventsEmpty;
 
   /// No description provided for @roleClub.
   ///
@@ -1145,8 +1721,14 @@ abstract class AppLocalizations {
   /// No description provided for @groupsConflict.
   ///
   /// In es, this message translates to:
-  /// **'Algún alumno ya está en un grupo o el tapiz se ha quedado sin árbitro. La lista se ha actualizado.'**
+  /// **'Algún alumno ya está en otro grupo. La lista se ha actualizado.'**
   String get groupsConflict;
+
+  /// No description provided for @groupsMatDisabled.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese tapiz está inhabilitado: elige otro o «Automático».'**
+  String get groupsMatDisabled;
 
   /// No description provided for @groupsError.
   ///
@@ -1250,6 +1832,72 @@ abstract class AppLocalizations {
   /// **'Tu tapiz'**
   String get matYours;
 
+  /// No description provided for @matToPlayChip.
+  ///
+  /// In es, this message translates to:
+  /// **'Por jugar · {count}'**
+  String matToPlayChip(int count);
+
+  /// No description provided for @matPlayedChip.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugados · {count}'**
+  String matPlayedChip(int count);
+
+  /// No description provided for @matQueueTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Después, en este orden'**
+  String get matQueueTitle;
+
+  /// No description provided for @matPlayedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Disputados, el último primero'**
+  String get matPlayedTitle;
+
+  /// No description provided for @matAfterTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando acabe {test}'**
+  String matAfterTest(String test);
+
+  /// No description provided for @matReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Listos'**
+  String get matReady;
+
+  /// No description provided for @matNothingToPlay.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada por jugar'**
+  String get matNothingToPlay;
+
+  /// No description provided for @matNothingToPlayBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los combates de este tapiz están disputados. Si llega otro grupo, saldrá aquí.'**
+  String get matNothingToPlayBody;
+
+  /// No description provided for @matSeePlayed.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver los {count} disputados'**
+  String matSeePlayed(int count);
+
+  /// No description provided for @matTestOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{test} · prueba {number} de {tests}'**
+  String matTestOf(String test, int number, int tests);
+
+  /// No description provided for @matTestShort.
+  ///
+  /// In es, this message translates to:
+  /// **'{test} · {number}/{tests}'**
+  String matTestShort(String test, int number, int tests);
+
   /// No description provided for @matToPlay.
   ///
   /// In es, this message translates to:
@@ -1349,7 +1997,7 @@ abstract class AppLocalizations {
   /// No description provided for @clockStart.
   ///
   /// In es, this message translates to:
-  /// **'Iniciar'**
+  /// **'Empezar'**
   String get clockStart;
 
   /// No description provided for @clockStop.
@@ -1361,7 +2009,7 @@ abstract class AppLocalizations {
   /// No description provided for @clockResume.
   ///
   /// In es, this message translates to:
-  /// **'Reanudar'**
+  /// **'Seguir'**
   String get clockResume;
 
   /// No description provided for @finishMatch.
@@ -1406,11 +2054,17 @@ abstract class AppLocalizations {
   /// **'+{points} {corner}: {labels}'**
   String addPointsFor(int points, String corner, String labels);
 
-  /// No description provided for @removePointsValue.
+  /// No description provided for @removePointsFor.
   ///
   /// In es, this message translates to:
-  /// **'{points, plural, =1{Quitar 1 punto} other{Quitar {points} puntos}}'**
-  String removePointsValue(int points);
+  /// **'{points, plural, =1{Quitar 1 punto a {corner}} other{Quitar {points} puntos a {corner}}}'**
+  String removePointsFor(int points, String corner);
+
+  /// No description provided for @finishFor.
+  ///
+  /// In es, this message translates to:
+  /// **'{finish}: {corner}'**
+  String finishFor(String finish, String corner);
 
   /// No description provided for @extraTimeWon.
   ///
@@ -1556,6 +2210,12 @@ abstract class AppLocalizations {
   /// **'Fin en la prórroga'**
   String get endExtraTime;
 
+  /// No description provided for @endReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'Decisión del árbitro'**
+  String get endReferee;
+
   /// No description provided for @actionRefused.
   ///
   /// In es, this message translates to:
@@ -1627,18 +2287,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'punto al rival'**
   String get tlRivalPoint;
-
-  /// No description provided for @removePoint.
-  ///
-  /// In es, this message translates to:
-  /// **'−1'**
-  String get removePoint;
-
-  /// No description provided for @removePointFor.
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar un punto a {corner}'**
-  String removePointFor(String corner);
 
   /// No description provided for @whatPointRemoved.
   ///
@@ -1741,6 +2389,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Empate tras todos los desempates: primero la prórroga.'**
   String get refusalExtraTimePending;
+
+  /// No description provided for @refusalReasonNeeded.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige qué acción ha sido.'**
+  String get refusalReasonNeeded;
+
+  /// No description provided for @refusalLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta acción aún no se puede repetir.'**
+  String get refusalLocked;
+
+  /// No description provided for @refusalMissingRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes hay que puntuar las acciones que pide.'**
+  String get refusalMissingRequired;
+
+  /// No description provided for @refusalNoRefereeDecision.
+  ///
+  /// In es, this message translates to:
+  /// **'El árbitro solo decide un empate al acabar el tiempo.'**
+  String get refusalNoRefereeDecision;
+
+  /// No description provided for @refusalRefereePending.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate tras todos los desempates: primero decide el árbitro.'**
+  String get refusalRefereePending;
 
   /// No description provided for @settingsMatchRules.
   ///
@@ -2204,23 +2882,11 @@ abstract class AppLocalizations {
   /// **'¿Borrar a {name}?'**
   String deleteParticipantTitle(String name);
 
-  /// No description provided for @save.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardar'**
-  String get save;
-
   /// No description provided for @delete.
   ///
   /// In es, this message translates to:
   /// **'Borrar'**
   String get delete;
-
-  /// No description provided for @saved.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardado'**
-  String get saved;
 
   /// No description provided for @saveConflict.
   ///
@@ -2269,6 +2935,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Árbitro'**
   String get settingsReferee;
+
+  /// No description provided for @settingsUnsaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios sin guardar'**
+  String get settingsUnsaved;
+
+  /// No description provided for @settingsDiscard.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get settingsDiscard;
+
+  /// No description provided for @settingsFixFields.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha guardado. Revisa: {fields}.'**
+  String settingsFixFields(String fields);
+
+  /// No description provided for @settingsLeaveUnsaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay cambios en Ajustes sin guardar. Si sales, se pierden.'**
+  String get settingsLeaveUnsaved;
+
+  /// No description provided for @settingsLeaveWithoutSaving.
+  ///
+  /// In es, this message translates to:
+  /// **'Salir sin guardar'**
+  String get settingsLeaveWithoutSaving;
 
   /// No description provided for @categoryRange.
   ///
@@ -2620,14 +3316,296 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTitle.
   ///
   /// In es, this message translates to:
-  /// **'Ajustes de la cuenta'**
+  /// **'Mi cuenta'**
   String get settingsTitle;
 
-  /// No description provided for @settingsAccount.
+  /// No description provided for @appSettingsTitle.
   ///
   /// In es, this message translates to:
-  /// **'Cuenta'**
-  String get settingsAccount;
+  /// **'Ajustes de la app'**
+  String get appSettingsTitle;
+
+  /// No description provided for @menuAccountHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Email, perfiles, acceso y tus datos'**
+  String get menuAccountHint;
+
+  /// No description provided for @menuAppSettingsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma, apariencia y versión'**
+  String get menuAppSettingsHint;
+
+  /// No description provided for @accountGroupAccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso'**
+  String get accountGroupAccess;
+
+  /// No description provided for @accountGroupWho.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién eres en Brackety'**
+  String get accountGroupWho;
+
+  /// No description provided for @accountGroupPrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad y datos'**
+  String get accountGroupPrivacy;
+
+  /// No description provided for @appGroupAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Acerca de Brackety'**
+  String get appGroupAbout;
+
+  /// No description provided for @settingsEmailRowSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{email} · {state}'**
+  String settingsEmailRowSummary(String email, String state);
+
+  /// No description provided for @listSeparator.
+  ///
+  /// In es, this message translates to:
+  /// **', '**
+  String get listSeparator;
+
+  /// No description provided for @settingsEmailRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Email'**
+  String get settingsEmailRow;
+
+  /// No description provided for @settingsAccessRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña y formas de entrar'**
+  String get settingsAccessRow;
+
+  /// No description provided for @settingsDataRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar mis datos'**
+  String get settingsDataRow;
+
+  /// No description provided for @settingsDataRowHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Un archivo con todo lo que guardamos de ti'**
+  String get settingsDataRowHint;
+
+  /// No description provided for @settingsLegalRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Textos legales'**
+  String get settingsLegalRow;
+
+  /// No description provided for @settingsDeleteRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar la cuenta'**
+  String get settingsDeleteRow;
+
+  /// No description provided for @appGroupPrefs.
+  ///
+  /// In es, this message translates to:
+  /// **'Preferencias'**
+  String get appGroupPrefs;
+
+  /// No description provided for @appLanguageAppearance.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma y apariencia'**
+  String get appLanguageAppearance;
+
+  /// No description provided for @appGoToAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a Mi cuenta'**
+  String get appGoToAccount;
+
+  /// No description provided for @appGoToAppSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a Ajustes de la app'**
+  String get appGoToAppSettings;
+
+  /// No description provided for @prefsTextDevice.
+  ///
+  /// In es, this message translates to:
+  /// **'Como en el dispositivo'**
+  String get prefsTextDevice;
+
+  /// No description provided for @prefsTextDeviceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sigue al tamaño que elijas en el móvil o el navegador.'**
+  String get prefsTextDeviceHint;
+
+  /// No description provided for @prefsTextOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegirlo aquí'**
+  String get prefsTextOwn;
+
+  /// No description provided for @prefsTextOwnHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo para Brackety.'**
+  String get prefsTextOwnHint;
+
+  /// No description provided for @prefsContrast.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraste'**
+  String get prefsContrast;
+
+  /// No description provided for @settingsAppearanceNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Se guarda solo en este dispositivo. El marcador también lo sigue.'**
+  String get settingsAppearanceNote;
+
+  /// No description provided for @prefsContrastNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Aun sin activarlo, todos los textos y botones de Brackety cumplen el contraste mínimo de accesibilidad, en claro y en oscuro.'**
+  String get prefsContrastNote;
+
+  /// No description provided for @prefsBellShort.
+  ///
+  /// In es, this message translates to:
+  /// **'campana'**
+  String get prefsBellShort;
+
+  /// No description provided for @prefsVibrateShort.
+  ///
+  /// In es, this message translates to:
+  /// **'vibración'**
+  String get prefsVibrateShort;
+
+  /// No description provided for @prefsScreenOnShort.
+  ///
+  /// In es, this message translates to:
+  /// **'pantalla encendida'**
+  String get prefsScreenOnShort;
+
+  /// No description provided for @prefsAllOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo desactivado'**
+  String get prefsAllOff;
+
+  /// No description provided for @prefsText.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto y contraste'**
+  String get prefsText;
+
+  /// No description provided for @prefsTextSize.
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaño del texto'**
+  String get prefsTextSize;
+
+  /// No description provided for @prefsTextSizePercent.
+  ///
+  /// In es, this message translates to:
+  /// **'{percent} %'**
+  String prefsTextSizePercent(int percent);
+
+  /// No description provided for @prefsTextPreview.
+  ///
+  /// In es, this message translates to:
+  /// **'Así se verá el texto en Brackety.'**
+  String get prefsTextPreview;
+
+  /// No description provided for @prefsMoreContrast.
+  ///
+  /// In es, this message translates to:
+  /// **'Más contraste'**
+  String get prefsMoreContrast;
+
+  /// No description provided for @prefsMoreContrastHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Los textos grises pasan a negro y los bordes se marcan más. Útil al sol o con poca vista.'**
+  String get prefsMoreContrastHint;
+
+  /// No description provided for @prefsFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizados que se muestran'**
+  String get prefsFinished;
+
+  /// No description provided for @prefsFinishedLatest.
+  ///
+  /// In es, this message translates to:
+  /// **'Los 3 últimos'**
+  String get prefsFinishedLatest;
+
+  /// No description provided for @prefsFinishedAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get prefsFinishedAll;
+
+  /// No description provided for @prefsFinishedNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguno'**
+  String get prefsFinishedNone;
+
+  /// No description provided for @prefsScoreboard.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcador y tapiz'**
+  String get prefsScoreboard;
+
+  /// No description provided for @prefsScoreboardHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para quien arbitra o lleva la mesa. Cada dispositivo puede tenerlo distinto.'**
+  String get prefsScoreboardHint;
+
+  /// No description provided for @prefsBell.
+  ///
+  /// In es, this message translates to:
+  /// **'Campana'**
+  String get prefsBell;
+
+  /// No description provided for @prefsBellHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Al empezar, a falta de 10 segundos y al acabar.'**
+  String get prefsBellHint;
+
+  /// No description provided for @prefsVibrate.
+  ///
+  /// In es, this message translates to:
+  /// **'Vibrar al acabar'**
+  String get prefsVibrate;
+
+  /// No description provided for @prefsVibrateHint.
+  ///
+  /// In es, this message translates to:
+  /// **'En los móviles que lo permiten.'**
+  String get prefsVibrateHint;
+
+  /// No description provided for @prefsScreenOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantener la pantalla encendida'**
+  String get prefsScreenOn;
+
+  /// No description provided for @prefsScreenOnHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Mientras están abiertos el marcador o el tapiz.'**
+  String get prefsScreenOnHint;
 
   /// No description provided for @settingsEmailVerified.
   ///
@@ -2773,12 +3751,6 @@ abstract class AppLocalizations {
   /// **'Verifica tu email antes de añadir perfiles.'**
   String get profileNeedsVerifiedEmail;
 
-  /// No description provided for @settingsSignInMethods.
-  ///
-  /// In es, this message translates to:
-  /// **'Métodos de acceso'**
-  String get settingsSignInMethods;
-
   /// No description provided for @signInPassword.
   ///
   /// In es, this message translates to:
@@ -2833,12 +3805,6 @@ abstract class AppLocalizations {
   /// **'Esta acción pide confirmar con Google, que llegará pronto a la app.'**
   String get needsGoogle;
 
-  /// No description provided for @settingsData.
-  ///
-  /// In es, this message translates to:
-  /// **'Tus datos'**
-  String get settingsData;
-
   /// No description provided for @settingsDataHint.
   ///
   /// In es, this message translates to:
@@ -2850,12 +3816,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Exportar mis datos'**
   String get settingsExport;
-
-  /// No description provided for @settingsDanger.
-  ///
-  /// In es, this message translates to:
-  /// **'Zona peligrosa'**
-  String get settingsDanger;
 
   /// No description provided for @deleteAccount.
   ///
@@ -2892,6 +3852,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu cuenta se borrará el {date}. Inicia sesión antes para recuperarla.'**
   String loginAccountDeleted(String date);
+
+  /// No description provided for @loginUserLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Email o usuario'**
+  String get loginUserLabel;
+
+  /// No description provided for @loginQrLostTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se ha cerrado tu sesión'**
+  String get loginQrLostTitle;
+
+  /// No description provided for @loginQrLostBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe la contraseña que te dio el club. No hace falta otro QR.'**
+  String get loginQrLostBody;
+
+  /// No description provided for @loginQrUser.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu usuario'**
+  String get loginQrUser;
+
+  /// No description provided for @loginOtherAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar con otra cuenta'**
+  String get loginOtherAccount;
 
   /// No description provided for @loginPasswordRemoved.
   ///
@@ -3012,6 +4002,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Por equipos'**
   String get categoryByTeams;
+
+  /// No description provided for @categoryGroupSizes.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos de {min} a {max}'**
+  String categoryGroupSizes(int min, int max);
+
+  /// No description provided for @categoryReturnLeg.
+  ///
+  /// In es, this message translates to:
+  /// **'Ida y vuelta'**
+  String get categoryReturnLeg;
+
+  /// No description provided for @categoryGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos'**
+  String get categoryGroups;
+
+  /// No description provided for @categoryGroupFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'De'**
+  String get categoryGroupFrom;
+
+  /// No description provided for @categoryGroupTo.
+  ///
+  /// In es, this message translates to:
+  /// **'A'**
+  String get categoryGroupTo;
+
+  /// No description provided for @categoryGroupLess.
+  ///
+  /// In es, this message translates to:
+  /// **'{label}: uno menos'**
+  String categoryGroupLess(String label);
+
+  /// No description provided for @categoryGroupMore.
+  ///
+  /// In es, this message translates to:
+  /// **'{label}: uno más'**
+  String categoryGroupMore(String label);
+
+  /// No description provided for @categoryGroupMatches.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo de {size}: {count, plural, =1{1 combate} other{{count} combates}}'**
+  String categoryGroupMatches(int size, int count);
+
+  /// No description provided for @categoryReturnLegInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta categoría ya tiene grupos: no puede cambiar la ida y vuelta.'**
+  String get categoryReturnLegInUse;
 
   /// No description provided for @categoryGroupSize.
   ///
@@ -3331,12 +4375,6 @@ abstract class AppLocalizations {
   /// **'Revisa {field}: no se leyó con seguridad'**
   String issueUnsure(String field);
 
-  /// No description provided for @legalSection.
-  ///
-  /// In es, this message translates to:
-  /// **'Legal'**
-  String get legalSection;
-
   /// No description provided for @legalPrivacy.
   ///
   /// In es, this message translates to:
@@ -3575,12 +4613,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se ha podido importar: el fichero no es de acciones pendientes o es de otro evento.'**
   String get importOpsError;
-
-  /// No description provided for @close.
-  ///
-  /// In es, this message translates to:
-  /// **'Cerrar'**
-  String get close;
 
   /// No description provided for @matOfflineBoard.
   ///
@@ -3828,11 +4860,59 @@ abstract class AppLocalizations {
   /// **'Se quita el Tapiz {number}; su árbitro deja de estar asignado.'**
   String settingsRemoveMatConfirm(int number);
 
+  /// No description provided for @draftSize.
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaño'**
+  String get draftSize;
+
+  /// No description provided for @draftSizeOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo de {size}'**
+  String draftSizeOf(int size);
+
   /// No description provided for @draftTitle.
   ///
   /// In es, this message translates to:
   /// **'Grupo nuevo'**
   String get draftTitle;
+
+  /// No description provided for @groupsCreatedOn.
+  ///
+  /// In es, this message translates to:
+  /// **'{title}: {groups} · {mat}'**
+  String groupsCreatedOn(String title, String groups, String mat);
+
+  /// No description provided for @groupingCounts.
+  ///
+  /// In es, this message translates to:
+  /// **'{free} sin grupo · {groups, plural, =1{1 grupo hecho} other{{groups} grupos hechos}}'**
+  String groupingCounts(int free, int groups);
+
+  /// No description provided for @allGroupedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos tienen grupo'**
+  String get allGroupedTitle;
+
+  /// No description provided for @allGroupedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Si llega alguien nuevo de esta categoría, el club lo añade y saldrá aquí.'**
+  String get allGroupedBody;
+
+  /// No description provided for @measuresWriteShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Apuntar'**
+  String get measuresWriteShort;
+
+  /// No description provided for @doneGroupsPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente de enviar'**
+  String get doneGroupsPending;
 
   /// No description provided for @draftReady.
   ///
@@ -3864,16 +4944,10 @@ abstract class AppLocalizations {
   /// **'Apariencia'**
   String get settingsAppearance;
 
-  /// No description provided for @settingsAppearanceHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Automático sigue al modo claro u oscuro del dispositivo. Se guarda solo en este dispositivo.'**
-  String get settingsAppearanceHint;
-
   /// No description provided for @themeSystem.
   ///
   /// In es, this message translates to:
-  /// **'Automático'**
+  /// **'Sistema'**
   String get themeSystem;
 
   /// No description provided for @themeLight.
@@ -3915,7 +4989,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountMenu.
   ///
   /// In es, this message translates to:
-  /// **'Mi cuenta'**
+  /// **'Cuenta'**
   String get accountMenu;
 
   /// No description provided for @back.
@@ -3977,36 +5051,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Esta fase'**
   String get leagueCurrentPhase;
-
-  /// No description provided for @disciplineTambo.
-  ///
-  /// In es, this message translates to:
-  /// **'Tambo'**
-  String get disciplineTambo;
-
-  /// No description provided for @disciplineGrappling.
-  ///
-  /// In es, this message translates to:
-  /// **'Grappling'**
-  String get disciplineGrappling;
-
-  /// No description provided for @disciplineGround.
-  ///
-  /// In es, this message translates to:
-  /// **'Suelo'**
-  String get disciplineGround;
-
-  /// No description provided for @disciplineThrows.
-  ///
-  /// In es, this message translates to:
-  /// **'Derribos'**
-  String get disciplineThrows;
-
-  /// No description provided for @disciplineTechnicalExpression.
-  ///
-  /// In es, this message translates to:
-  /// **'Expresión técnica'**
-  String get disciplineTechnicalExpression;
 
   /// No description provided for @disciplineSoon.
   ///
@@ -4368,6 +5412,18 @@ abstract class AppLocalizations {
   /// **'Prórroga ganada'**
   String get tlExtraTime;
 
+  /// No description provided for @tlRefereeDecision.
+  ///
+  /// In es, this message translates to:
+  /// **'Decisión del árbitro'**
+  String get tlRefereeDecision;
+
+  /// No description provided for @tlPositionReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Posición reiniciada'**
+  String get tlPositionReset;
+
   /// No description provided for @matOneAtATime.
   ///
   /// In es, this message translates to:
@@ -4547,12 +5603,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver combates'**
   String get recordOpen;
-
-  /// No description provided for @openLeague.
-  ///
-  /// In es, this message translates to:
-  /// **'Abrir la liga'**
-  String get openLeague;
 
   /// No description provided for @podiumPreset.
   ///
@@ -4905,20 +5955,110 @@ abstract class AppLocalizations {
   /// No description provided for @phaseNotStartedError.
   ///
   /// In es, this message translates to:
-  /// **'La fase no ha comenzado: el club tiene que comenzarla.'**
+  /// **'Aún no ha comenzado: el club tiene que pulsar «Comenzar».'**
   String get phaseNotStartedError;
 
   /// No description provided for @phaseFinishedError.
   ///
   /// In es, this message translates to:
-  /// **'La fase está finalizada: el club tiene que reabrirla para cambiar algo.'**
+  /// **'Ya está finalizado: el club tiene que pulsar «Reabrir» para cambiar algo.'**
   String get phaseFinishedError;
+
+  /// No description provided for @competitionNotStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'El evento aún no ha comenzado: el club tiene que pulsar «Comenzar evento».'**
+  String get competitionNotStarted;
+
+  /// No description provided for @competitionNotStartedClub.
+  ///
+  /// In es, this message translates to:
+  /// **'El evento aún no ha comenzado: sin comenzarlo no se crean grupos ni se arbitra.'**
+  String get competitionNotStartedClub;
+
+  /// No description provided for @competitionInProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento en curso'**
+  String get competitionInProgress;
+
+  /// No description provided for @competitionFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento finalizado: solo lectura'**
+  String get competitionFinished;
+
+  /// No description provided for @competitionStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Comenzar evento'**
+  String get competitionStart;
+
+  /// No description provided for @competitionFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizar evento'**
+  String get competitionFinish;
+
+  /// No description provided for @competitionReopen.
+  ///
+  /// In es, this message translates to:
+  /// **'Reabrir evento'**
+  String get competitionReopen;
+
+  /// No description provided for @competitionFinishTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Finalizar el evento?'**
+  String get competitionFinishTitle;
+
+  /// No description provided for @competitionFinishBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie podrá crear grupos, puntuar ni mover combates. Podrás reabrirlo con un motivo.'**
+  String get competitionFinishBody;
+
+  /// No description provided for @competitionFinishPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {count} combates sin jugar y así quedarán en el historial. Nadie podrá crear grupos, puntuar ni mover combates. Podrás reabrirlo con un motivo.'**
+  String competitionFinishPending(int count);
+
+  /// No description provided for @competitionReopenTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Por qué reabres el evento?'**
+  String get competitionReopenTitle;
+
+  /// No description provided for @eventKindLeague.
+  ///
+  /// In es, this message translates to:
+  /// **'Liga'**
+  String get eventKindLeague;
+
+  /// No description provided for @eventKindCompetition.
+  ///
+  /// In es, this message translates to:
+  /// **'Competición'**
+  String get eventKindCompetition;
+
+  /// No description provided for @errorCompetitionHasNoPhases.
+  ///
+  /// In es, this message translates to:
+  /// **'Una competición es un solo evento: no tiene fase siguiente.'**
+  String get errorCompetitionHasNoPhases;
 
   /// No description provided for @phaseMatchInProgressError.
   ///
   /// In es, this message translates to:
   /// **'Hay un combate en curso o pendiente de revisión: termínalo antes.'**
   String get phaseMatchInProgressError;
+
+  /// No description provided for @legalGateError.
+  ///
+  /// In es, this message translates to:
+  /// **'El servidor no tiene contacto de privacidad, así que no se puede empezar ni crear una fase. Avisa a quien lo administra (PRIVACY_CONTACT_EMAIL).'**
+  String get legalGateError;
 
   /// No description provided for @permissionsTooltip.
   ///
@@ -5097,8 +6237,32 @@ abstract class AppLocalizations {
   /// No description provided for @qrAccessSectionHint.
   ///
   /// In es, this message translates to:
-  /// **'Ayudantes y árbitros sin cuenta. Cada QR sirve una vez y para un solo móvil: si cambia de móvil, crea uno nuevo. Al terminar la fase dejan de funcionar.'**
+  /// **'Ayudantes y árbitros sin cuenta. Cada QR sirve una vez; si se le cierra la sesión, vuelve a entrar con su usuario y contraseña. Al terminar la fase dejan de funcionar; la fase que crees antes de terminarla se los queda.'**
   String get qrAccessSectionHint;
+
+  /// No description provided for @qrAccessSignInLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuario'**
+  String get qrAccessSignInLabel;
+
+  /// No description provided for @qrAccessPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get qrAccessPasswordLabel;
+
+  /// No description provided for @qrAccessCredentialsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Si se le cierra la sesión, que entre con estos datos en «Iniciar sesión». Apúntalos: la contraseña solo se ve ahora.'**
+  String get qrAccessCredentialsHint;
+
+  /// No description provided for @qrAccessReplacesReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'El tapiz {mat} lo tiene {name}. Con un QR nuevo, {name} deja el tapiz.'**
+  String qrAccessReplacesReferee(int mat, String name);
 
   /// No description provided for @qrAccessMatsWithoutReferee.
   ///
@@ -5169,7 +6333,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrAccessSignInTitle.
   ///
   /// In es, this message translates to:
-  /// **'Entrar con QR'**
+  /// **'Entrar con el QR del club'**
   String get qrAccessSignInTitle;
 
   /// No description provided for @qrAccessInvalid.
@@ -5184,17 +6348,1559 @@ abstract class AppLocalizations {
   /// **'Ir a iniciar sesión'**
   String get qrAccessGoToLogin;
 
-  /// No description provided for @qrAccessReplaceSession.
-  ///
-  /// In es, this message translates to:
-  /// **'Vas a entrar con el QR del club. Se cerrará la sesión que tienes abierta en este dispositivo.'**
-  String get qrAccessReplaceSession;
-
   /// No description provided for @qrAccessEnter.
   ///
   /// In es, this message translates to:
-  /// **'Entrar'**
+  /// **'Entrar con el QR'**
   String get qrAccessEnter;
+
+  /// No description provided for @exportCustom.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar a medida'**
+  String get exportCustom;
+
+  /// No description provided for @exportAuditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargas con datos personales'**
+  String get exportAuditTitle;
+
+  /// No description provided for @exportAuditHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién descargó datos personales, cuándo y cuáles. Los archivos no se guardan.'**
+  String get exportAuditHint;
+
+  /// No description provided for @exportAuditEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie ha descargado datos personales.'**
+  String get exportAuditEmpty;
+
+  /// No description provided for @exportForPublishing.
+  ///
+  /// In es, this message translates to:
+  /// **'Para publicar'**
+  String get exportForPublishing;
+
+  /// No description provided for @exportForPublishingHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre e inicial del apellido, sin datos personales. Para la web o las redes del club.'**
+  String get exportForPublishingHelp;
+
+  /// No description provided for @exportStepData.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué datos'**
+  String get exportStepData;
+
+  /// No description provided for @exportStepColumns.
+  ///
+  /// In es, this message translates to:
+  /// **'Columnas'**
+  String get exportStepColumns;
+
+  /// No description provided for @exportStepRows.
+  ///
+  /// In es, this message translates to:
+  /// **'Filas'**
+  String get exportStepRows;
+
+  /// No description provided for @exportStepFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo'**
+  String get exportStepFile;
+
+  /// No description provided for @exportStepPreview.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista previa'**
+  String get exportStepPreview;
+
+  /// No description provided for @exportStepOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso {step} de {total}'**
+  String exportStepOf(int step, int total);
+
+  /// No description provided for @exportNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get exportNext;
+
+  /// No description provided for @exportBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Atrás'**
+  String get exportBack;
+
+  /// No description provided for @exportSheetHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada uno trae sus columnas. Al cambiarlo se empieza de nuevo.'**
+  String get exportSheetHelp;
+
+  /// No description provided for @exportColumnsHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastra para cambiar el orden. Toca el título para cambiarlo.'**
+  String get exportColumnsHelp;
+
+  /// No description provided for @exportAddColumn.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir columna'**
+  String get exportAddColumn;
+
+  /// No description provided for @exportNoColumns.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos una columna.'**
+  String get exportNoColumns;
+
+  /// No description provided for @exportPersonal.
+  ///
+  /// In es, this message translates to:
+  /// **'Dato personal'**
+  String get exportPersonal;
+
+  /// No description provided for @exportMinors.
+  ///
+  /// In es, this message translates to:
+  /// **'Dato de menores'**
+  String get exportMinors;
+
+  /// No description provided for @exportMoveUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir {column}'**
+  String exportMoveUp(String column);
+
+  /// No description provided for @exportMoveDown.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar {column}'**
+  String exportMoveDown(String column);
+
+  /// No description provided for @exportRename.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar el título de {column}'**
+  String exportRename(String column);
+
+  /// No description provided for @exportRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar {column}'**
+  String exportRemove(String column);
+
+  /// No description provided for @exportRenameTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Título de la columna'**
+  String get exportRenameTitle;
+
+  /// No description provided for @exportRenameHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Vacío, vuelve a «{original}».'**
+  String exportRenameHelp(String original);
+
+  /// No description provided for @exportFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar filas'**
+  String get exportFilters;
+
+  /// No description provided for @exportFiltersHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo las filas que cumplan todos los filtros.'**
+  String get exportFiltersHelp;
+
+  /// No description provided for @exportAddFilter.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir filtro'**
+  String get exportAddFilter;
+
+  /// No description provided for @exportFilterValues.
+  ///
+  /// In es, this message translates to:
+  /// **'Es alguno de (separados por comas)'**
+  String get exportFilterValues;
+
+  /// No description provided for @exportFilterMin.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde'**
+  String get exportFilterMin;
+
+  /// No description provided for @exportFilterMax.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta'**
+  String get exportFilterMax;
+
+  /// No description provided for @exportRemoveFilter.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar el filtro de {column}'**
+  String exportRemoveFilter(String column);
+
+  /// No description provided for @exportSort.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar filas'**
+  String get exportSort;
+
+  /// No description provided for @exportSortHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin orden, salen como en la hoja. El primero manda; los demás deshacen empates.'**
+  String get exportSortHelp;
+
+  /// No description provided for @exportAddSort.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir orden'**
+  String get exportAddSort;
+
+  /// No description provided for @exportAscending.
+  ///
+  /// In es, this message translates to:
+  /// **'De menor a mayor'**
+  String get exportAscending;
+
+  /// No description provided for @exportDescending.
+  ///
+  /// In es, this message translates to:
+  /// **'De mayor a menor'**
+  String get exportDescending;
+
+  /// No description provided for @exportRaiseSort.
+  ///
+  /// In es, this message translates to:
+  /// **'Dar más prioridad a {column}'**
+  String exportRaiseSort(String column);
+
+  /// No description provided for @exportRemoveSort.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar el orden por {column}'**
+  String exportRemoveSort(String column);
+
+  /// No description provided for @exportSplit.
+  ///
+  /// In es, this message translates to:
+  /// **'Separar por'**
+  String get exportSplit;
+
+  /// No description provided for @exportNoSplit.
+  ///
+  /// In es, this message translates to:
+  /// **'No separar'**
+  String get exportNoSplit;
+
+  /// No description provided for @exportSplitCsv.
+  ///
+  /// In es, this message translates to:
+  /// **'Un CSV por valor, en un .zip.'**
+  String get exportSplitCsv;
+
+  /// No description provided for @exportSplitExcel.
+  ///
+  /// In es, this message translates to:
+  /// **'Una hoja del libro por valor.'**
+  String get exportSplitExcel;
+
+  /// No description provided for @exportSplitPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Una página por valor.'**
+  String get exportSplitPdf;
+
+  /// No description provided for @exportFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'Formato'**
+  String get exportFormat;
+
+  /// No description provided for @exportHeaders.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma de las cabeceras'**
+  String get exportHeaders;
+
+  /// No description provided for @exportSpanish.
+  ///
+  /// In es, this message translates to:
+  /// **'Español'**
+  String get exportSpanish;
+
+  /// No description provided for @exportEnglish.
+  ///
+  /// In es, this message translates to:
+  /// **'Inglés'**
+  String get exportEnglish;
+
+  /// No description provided for @exportPdfTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Título del PDF'**
+  String get exportPdfTitle;
+
+  /// No description provided for @exportPdfTitleHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Vacío, el nombre de los datos.'**
+  String get exportPdfTitleHelp;
+
+  /// No description provided for @exportOrientation.
+  ///
+  /// In es, this message translates to:
+  /// **'Orientación'**
+  String get exportOrientation;
+
+  /// No description provided for @exportAutomatic.
+  ///
+  /// In es, this message translates to:
+  /// **'Automática'**
+  String get exportAutomatic;
+
+  /// No description provided for @exportPortrait.
+  ///
+  /// In es, this message translates to:
+  /// **'Vertical'**
+  String get exportPortrait;
+
+  /// No description provided for @exportLandscape.
+  ///
+  /// In es, this message translates to:
+  /// **'Horizontal'**
+  String get exportLandscape;
+
+  /// No description provided for @exportRowsShown.
+  ///
+  /// In es, this message translates to:
+  /// **'{shown} de {total} filas'**
+  String exportRowsShown(int shown, int total);
+
+  /// No description provided for @exportPreviewEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna fila cumple los filtros.'**
+  String get exportPreviewEmpty;
+
+  /// No description provided for @exportPreviewError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido preparar la vista previa. Revisa los filtros.'**
+  String get exportPreviewError;
+
+  /// No description provided for @exportDownload.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar'**
+  String get exportDownload;
+
+  /// No description provided for @exportPersonalTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lleva datos personales'**
+  String get exportPersonalTitle;
+
+  /// No description provided for @exportPersonalBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluye {columns}. Guárdala solo donde haga falta y bórrala cuando ya no la necesites.'**
+  String exportPersonalBody(String columns);
+
+  /// No description provided for @exportChooseColumn.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una columna'**
+  String get exportChooseColumn;
+
+  /// No description provided for @legalVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String legalVersion(String version);
+
+  /// No description provided for @legalVersionOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión del {date}'**
+  String legalVersionOn(String date);
+
+  /// No description provided for @legalContents.
+  ///
+  /// In es, this message translates to:
+  /// **'En esta página'**
+  String get legalContents;
+
+  /// No description provided for @legalBackToContents.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver al índice'**
+  String get legalBackToContents;
+
+  /// No description provided for @legalOtherTexts.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros textos'**
+  String get legalOtherTexts;
+
+  /// No description provided for @legalUpdateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Ha cambiado un texto legal} other{Han cambiado {count} textos legales}}'**
+  String legalUpdateTitle(int count);
+
+  /// No description provided for @legalUpdateBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Para seguir usando Brackety, léelo y acéptalo.} other{Para seguir usando Brackety, léelos y acéptalos.}}'**
+  String legalUpdateBody(int count);
+
+  /// No description provided for @legalUpdateRead.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer'**
+  String get legalUpdateRead;
+
+  /// No description provided for @legalUpdateWasRead.
+  ///
+  /// In es, this message translates to:
+  /// **'Leído'**
+  String get legalUpdateWasRead;
+
+  /// No description provided for @legalUpdateAcceptDocuments.
+  ///
+  /// In es, this message translates to:
+  /// **'He leído y acepto {documents}.'**
+  String legalUpdateAcceptDocuments(String documents);
+
+  /// No description provided for @legalListAnd.
+  ///
+  /// In es, this message translates to:
+  /// **'{first} y {last}'**
+  String legalListAnd(String first, String last);
+
+  /// No description provided for @legalAcceptPrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'la política de privacidad'**
+  String get legalAcceptPrivacy;
+
+  /// No description provided for @legalAcceptTerms.
+  ///
+  /// In es, this message translates to:
+  /// **'los términos de uso'**
+  String get legalAcceptTerms;
+
+  /// No description provided for @legalAcceptCookies.
+  ///
+  /// In es, this message translates to:
+  /// **'la política de cookies'**
+  String get legalAcceptCookies;
+
+  /// No description provided for @legalAcceptNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'el aviso legal'**
+  String get legalAcceptNotice;
+
+  /// No description provided for @legalUpdateSubmit.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar y seguir'**
+  String get legalUpdateSubmit;
+
+  /// No description provided for @legalUpdateDisagree.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No estás de acuerdo?'**
+  String get legalUpdateDisagree;
+
+  /// No description provided for @legalUpdateSignOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get legalUpdateSignOut;
+
+  /// No description provided for @legalUpdateChangedAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Los textos han vuelto a cambiar mientras los leías. Revisa la versión nueva y acéptala.'**
+  String get legalUpdateChangedAgain;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Con tu email o con el usuario que te dio el club.'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginCreateAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear una cuenta'**
+  String get loginCreateAccount;
+
+  /// No description provided for @legalFooterLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Textos legales'**
+  String get legalFooterLabel;
+
+  /// No description provided for @errorAlreadyGrouped.
+  ///
+  /// In es, this message translates to:
+  /// **'Alguien ya está en un grupo o equipo: quítalo de ahí antes.'**
+  String get errorAlreadyGrouped;
+
+  /// No description provided for @errorCategoryAgesInverted.
+  ///
+  /// In es, this message translates to:
+  /// **'La edad mínima de una categoría es mayor que la máxima.'**
+  String get errorCategoryAgesInverted;
+
+  /// No description provided for @errorCategoryAgesOverlap.
+  ///
+  /// In es, this message translates to:
+  /// **'Dos categorías comparten edades: cada edad va a una sola.'**
+  String get errorCategoryAgesOverlap;
+
+  /// No description provided for @errorGroupNotOver.
+  ///
+  /// In es, this message translates to:
+  /// **'El árbitro desempata cuando el grupo ha acabado todos sus combates.'**
+  String get errorGroupNotOver;
+
+  /// No description provided for @errorNotTheTie.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordena exactamente a los empatados al primer o segundo puesto.'**
+  String get errorNotTheTie;
+
+  /// No description provided for @errorTestsInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Una categoría con grupos mantiene sus pruebas.'**
+  String get errorTestsInUse;
+
+  /// No description provided for @errorTestInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede quitar una prueba que usa alguna categoría.'**
+  String get errorTestInUse;
+
+  /// No description provided for @errorTestNameRepeated.
+  ///
+  /// In es, this message translates to:
+  /// **'Dos pruebas tienen el mismo nombre.'**
+  String get errorTestNameRepeated;
+
+  /// No description provided for @errorTestRulesLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Una prueba con combates ya empezados solo puede cambiar de nombre.'**
+  String get errorTestRulesLocked;
+
+  /// No description provided for @errorUnknownTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Las pruebas de una categoría deben ser del evento, cada una una vez.'**
+  String get errorUnknownTest;
+
+  /// No description provided for @errorCategoryInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa categoría ya tiene grupos o equipos: no se puede quitar.'**
+  String get errorCategoryInUse;
+
+  /// No description provided for @errorCategoryOnlyName.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa categoría ya tiene grupos o equipos: solo se puede cambiar su nombre.'**
+  String get errorCategoryOnlyName;
+
+  /// No description provided for @errorConsentRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepta las condiciones actuales de la importación para seguir.'**
+  String get errorConsentRequired;
+
+  /// No description provided for @errorDateLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay grupos o equipos: la fecha no puede cambiar, porque fija la edad y la categoría de cada uno.'**
+  String get errorDateLocked;
+
+  /// No description provided for @errorExportFilterNotANumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Un filtro de números tiene algo que no es un número.'**
+  String get errorExportFilterNotANumber;
+
+  /// No description provided for @errorExportRepeatedColumn.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una columna repetida.'**
+  String get errorExportRepeatedColumn;
+
+  /// No description provided for @errorExportUnknownColumn.
+  ///
+  /// In es, this message translates to:
+  /// **'Una columna ya no existe: vuelve a elegir las columnas.'**
+  String get errorExportUnknownColumn;
+
+  /// No description provided for @errorExportUnknownSheet.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa hoja ya no existe: elige otra.'**
+  String get errorExportUnknownSheet;
+
+  /// No description provided for @errorGroupSize.
+  ///
+  /// In es, this message translates to:
+  /// **'El grupo no tiene el tamaño de su categoría (comodines incluidos) o no tiene a nadie que no sea comodín.'**
+  String get errorGroupSize;
+
+  /// No description provided for @errorGroupSizeInverted.
+  ///
+  /// In es, this message translates to:
+  /// **'El grupo más pequeño de una categoría es mayor que el más grande.'**
+  String get errorGroupSizeInverted;
+
+  /// No description provided for @errorGuardianConsentRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el consentimiento del tutor legal de un menor.'**
+  String get errorGuardianConsentRequired;
+
+  /// No description provided for @errorImportFileCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Envía entre 1 y 10 archivos.'**
+  String get errorImportFileCount;
+
+  /// No description provided for @errorImportFileSize.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada archivo puede tener hasta 10 MB.'**
+  String get errorImportFileSize;
+
+  /// No description provided for @errorImportFileType.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo fotos (JPG, PNG, WebP), CSV, TXT o Excel.'**
+  String get errorImportFileType;
+
+  /// No description provided for @errorImportTooManyRows.
+  ///
+  /// In es, this message translates to:
+  /// **'Como mucho 200 personas por importación: divide la lista.'**
+  String get errorImportTooManyRows;
+
+  /// No description provided for @errorInvitationOtherEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta invitación es para otro email: entra con la cuenta que la recibió.'**
+  String get errorInvitationOtherEmail;
+
+  /// No description provided for @errorLengthLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay un combate en curso: la duración no puede cambiar hasta que acabe.'**
+  String get errorLengthLocked;
+
+  /// No description provided for @errorMatchNotInReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese combate ya no espera revisión: alguien la ha resuelto.'**
+  String get errorMatchNotInReview;
+
+  /// No description provided for @errorMatchStale.
+  ///
+  /// In es, this message translates to:
+  /// **'El combate ha cambiado en otro dispositivo: revisa el marcador y vuelve a intentarlo.'**
+  String get errorMatchStale;
+
+  /// No description provided for @errorMatHasIndividual.
+  ///
+  /// In es, this message translates to:
+  /// **'Este tapiz tiene antes combates individuales por jugar.'**
+  String get errorMatHasIndividual;
+
+  /// No description provided for @errorNoRefereeOnMats.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún tapiz tiene árbitro todavía: asigna uno en Configuración.'**
+  String get errorNoRefereeOnMats;
+
+  /// No description provided for @errorOrganizationDuplicate.
+  ///
+  /// In es, this message translates to:
+  /// **'Dos clubes tienen el mismo nombre.'**
+  String get errorOrganizationDuplicate;
+
+  /// No description provided for @errorOrganizationInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese club tiene inscritos: no se puede quitar.'**
+  String get errorOrganizationInUse;
+
+  /// No description provided for @errorParticipantInGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Está en un grupo o equipo: no se puede quitar.'**
+  String get errorParticipantInGroup;
+
+  /// No description provided for @errorParticipantLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya está en un grupo o equipo: su fecha de nacimiento y su categoría no pueden cambiar.'**
+  String get errorParticipantLocked;
+
+  /// No description provided for @errorPhaseAlreadyStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'La fase ya ha comenzado.'**
+  String get errorPhaseAlreadyStarted;
+
+  /// No description provided for @errorPhaseNotFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'La fase aún no está finalizada.'**
+  String get errorPhaseNotFinished;
+
+  /// No description provided for @errorPodiumTwice.
+  ///
+  /// In es, this message translates to:
+  /// **'Una categoría tiene dos podios.'**
+  String get errorPodiumTwice;
+
+  /// No description provided for @errorPointsLimitLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay combates empezados: el límite de puntos y la superioridad no pueden cambiar.'**
+  String get errorPointsLimitLocked;
+
+  /// No description provided for @errorReenrolInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Alguien no está en otra fase de la liga o ya está inscrito.'**
+  String get errorReenrolInvalid;
+
+  /// No description provided for @errorRefereeGone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese árbitro ya no está en el evento.'**
+  String get errorRefereeGone;
+
+  /// No description provided for @errorRefereeWithoutMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese árbitro ya no tiene tapiz.'**
+  String get errorRefereeWithoutMat;
+
+  /// No description provided for @errorRulebookNotPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'El reglamento tiene que ser un PDF.'**
+  String get errorRulebookNotPdf;
+
+  /// No description provided for @errorRulebookTooLarge.
+  ///
+  /// In es, this message translates to:
+  /// **'El reglamento puede tener hasta 10 MB.'**
+  String get errorRulebookTooLarge;
+
+  /// No description provided for @errorTeamAlreadyGrouped.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese equipo ya está en un grupo.'**
+  String get errorTeamAlreadyGrouped;
+
+  /// No description provided for @errorTeamInGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese equipo está en un grupo: no se puede deshacer.'**
+  String get errorTeamInGroup;
+
+  /// No description provided for @errorFighterResting.
+  ///
+  /// In es, this message translates to:
+  /// **'Alguien de este combate aún está descansando.'**
+  String get errorFighterResting;
+
+  /// No description provided for @clockUntimed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tiempo'**
+  String get clockUntimed;
+
+  /// No description provided for @positionReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Reiniciar posición'**
+  String get positionReset;
+
+  /// No description provided for @positionResetShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Reiniciar'**
+  String get positionResetShort;
+
+  /// No description provided for @refereeWins.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana por decisión'**
+  String get refereeWins;
+
+  /// No description provided for @refereeWinsFor.
+  ///
+  /// In es, this message translates to:
+  /// **'{corner} gana por decisión del árbitro'**
+  String refereeWinsFor(String corner);
+
+  /// No description provided for @chooseActionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'+{points} para {corner}: ¿qué ha hecho?'**
+  String chooseActionTitle(int points, String corner);
+
+  /// No description provided for @lockOnce.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo una vez por combate'**
+  String get lockOnce;
+
+  /// No description provided for @lockUntil.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta {actions} o reiniciar'**
+  String lockUntil(String actions);
+
+  /// No description provided for @lockRequires.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes: {actions}'**
+  String lockRequires(String actions);
+
+  /// No description provided for @lockedAction.
+  ///
+  /// In es, this message translates to:
+  /// **'{action} bloqueado: {why}'**
+  String lockedAction(String action, String why);
+
+  /// No description provided for @pointsCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'+{points}: {labels}'**
+  String pointsCaption(int points, String labels);
+
+  /// No description provided for @testsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas'**
+  String get testsTitle;
+
+  /// No description provided for @testsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada prueba tiene su tiempo, su límite y sus acciones. Cada categoría elige cuáles juega y en qué orden; sin pruebas, juega con las reglas del evento.'**
+  String get testsHint;
+
+  /// No description provided for @testsAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir prueba'**
+  String get testsAdd;
+
+  /// No description provided for @testNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva prueba'**
+  String get testNewTitle;
+
+  /// No description provided for @testEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar prueba'**
+  String get testEditTitle;
+
+  /// No description provided for @testName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la prueba'**
+  String get testName;
+
+  /// No description provided for @testNameRepeated.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay una prueba con ese nombre.'**
+  String get testNameRepeated;
+
+  /// No description provided for @testLength.
+  ///
+  /// In es, this message translates to:
+  /// **'Duración'**
+  String get testLength;
+
+  /// No description provided for @testLengthHint.
+  ///
+  /// In es, this message translates to:
+  /// **'m:ss, por ejemplo 1:30. 0: sin tiempo, acaba por puntos.'**
+  String get testLengthHint;
+
+  /// No description provided for @testLengthInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe 0 o una duración entre 0:30 y 20:00.'**
+  String get testLengthInvalid;
+
+  /// No description provided for @testLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana quien llega a'**
+  String get testLimit;
+
+  /// No description provided for @testLimitHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos. Vacío o 0: sin límite.'**
+  String get testLimitHint;
+
+  /// No description provided for @testPointsAfterTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Vale el punto de la última acción al llegar a 0:00'**
+  String get testPointsAfterTime;
+
+  /// No description provided for @testActions.
+  ///
+  /// In es, this message translates to:
+  /// **'Acciones que puntúan'**
+  String get testActions;
+
+  /// No description provided for @testActionsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada una con su valor. Si varias valen lo mismo, el árbitro elige cuál fue.'**
+  String get testActionsHint;
+
+  /// No description provided for @testAddAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir acción'**
+  String get testAddAction;
+
+  /// No description provided for @testTiebreaks.
+  ///
+  /// In es, this message translates to:
+  /// **'Desempates, en orden'**
+  String get testTiebreaks;
+
+  /// No description provided for @testTiebreaksNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguno: el empate se queda'**
+  String get testTiebreaksNone;
+
+  /// No description provided for @testSummaryLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'gana con {points}'**
+  String testSummaryLimit(int points);
+
+  /// No description provided for @testSummaryActions.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 acción} other{{count} acciones}}'**
+  String testSummaryActions(int count);
+
+  /// No description provided for @testRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar prueba'**
+  String get testRemove;
+
+  /// No description provided for @testRemoveConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Se quita «{name}». Si alguna categoría la juega, quítasela antes.'**
+  String testRemoveConfirm(String name);
+
+  /// No description provided for @testsByCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas de cada categoría'**
+  String get testsByCategory;
+
+  /// No description provided for @testsByCategoryHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca una categoría para elegir sus pruebas y su orden. Con grupos hechos ya no cambian.'**
+  String get testsByCategoryHint;
+
+  /// No description provided for @testsNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglas del evento'**
+  String get testsNone;
+
+  /// No description provided for @testsPickTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas de {category}'**
+  String testsPickTitle(String category);
+
+  /// No description provided for @moveUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir'**
+  String get moveUp;
+
+  /// No description provided for @moveDown.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar'**
+  String get moveDown;
+
+  /// No description provided for @actionNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva acción'**
+  String get actionNew;
+
+  /// No description provided for @actionEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar acción'**
+  String get actionEdit;
+
+  /// No description provided for @actionValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos'**
+  String get actionValue;
+
+  /// No description provided for @actionValueInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Entre 1 y 20.'**
+  String get actionValueInvalid;
+
+  /// No description provided for @actionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué es, por ejemplo Derribar'**
+  String get actionLabel;
+
+  /// No description provided for @actionLabelRepeated.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay una acción con ese nombre.'**
+  String get actionLabelRepeated;
+
+  /// No description provided for @actionRepeat.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuántas veces'**
+  String get actionRepeat;
+
+  /// No description provided for @repeatFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin límite'**
+  String get repeatFree;
+
+  /// No description provided for @repeatOnce.
+  ///
+  /// In es, this message translates to:
+  /// **'Una vez por combate'**
+  String get repeatOnce;
+
+  /// No description provided for @repeatUntil.
+  ///
+  /// In es, this message translates to:
+  /// **'No se repite hasta otra acción o reiniciar'**
+  String get repeatUntil;
+
+  /// No description provided for @actionUnlockedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'La vuelven a permitir (además de «Reiniciar posición»)'**
+  String get actionUnlockedBy;
+
+  /// No description provided for @actionRequires.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes hace falta'**
+  String get actionRequires;
+
+  /// No description provided for @actionRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar acción'**
+  String get actionRemove;
+
+  /// No description provided for @tiebreakBestAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Acción de más valor'**
+  String get tiebreakBestAction;
+
+  /// No description provided for @tiebreakFewerWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'Menos advertencias'**
+  String get tiebreakFewerWarnings;
+
+  /// No description provided for @tiebreakLastToScore.
+  ///
+  /// In es, this message translates to:
+  /// **'Último en puntuar'**
+  String get tiebreakLastToScore;
+
+  /// No description provided for @tiebreakExtraTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Prórroga'**
+  String get tiebreakExtraTime;
+
+  /// No description provided for @tiebreakReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'Decide el árbitro'**
+  String get tiebreakReferee;
+
+  /// No description provided for @groupStandingsAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Clasificación'**
+  String get groupStandingsAction;
+
+  /// No description provided for @groupStandingsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Clasificación del grupo {number}'**
+  String groupStandingsTitle(int number);
+
+  /// No description provided for @standingsProvisional.
+  ///
+  /// In es, this message translates to:
+  /// **'Provisional: quedan combates por jugar.'**
+  String get standingsProvisional;
+
+  /// No description provided for @standingsTieLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Provisional, con un empate: lo decidirá el árbitro cuando acabe el grupo.'**
+  String get standingsTieLater;
+
+  /// No description provided for @standingsPlace.
+  ///
+  /// In es, this message translates to:
+  /// **'{place}.º'**
+  String standingsPlace(int place);
+
+  /// No description provided for @standingsLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{wins, plural, =1{1 victoria} other{{wins} victorias}}, {points, plural, =1{1 punto} other{{points} puntos}}, {warnings, plural, =1{1 advertencia} other{{warnings} advertencias}}'**
+  String standingsLine(int wins, int points, int warnings);
+
+  /// No description provided for @standingsTied.
+  ///
+  /// In es, this message translates to:
+  /// **'Empatado'**
+  String get standingsTied;
+
+  /// No description provided for @standingsTieTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate: el árbitro decide el orden'**
+  String get standingsTieTitle;
+
+  /// No description provided for @standingsTieHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordena a los empatados del mejor al peor y guarda.'**
+  String get standingsTieHint;
+
+  /// No description provided for @standingsTieSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar el orden'**
+  String get standingsTieSave;
+
+  /// No description provided for @standingsTieSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden guardado'**
+  String get standingsTieSaved;
+
+  /// No description provided for @bandMatchOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Combate {match} de {matches}'**
+  String bandMatchOf(int match, int matches);
+
+  /// No description provided for @bandTestOf.
+  ///
+  /// In es, this message translates to:
+  /// **'prueba {test} de {tests}'**
+  String bandTestOf(int test, int tests);
+
+  /// No description provided for @bandMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapiz {number}'**
+  String bandMat(int number);
+
+  /// No description provided for @bandGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo {number}'**
+  String bandGroup(int number);
+
+  /// No description provided for @cornerOfClub.
+  ///
+  /// In es, this message translates to:
+  /// **'{corner} · {club}'**
+  String cornerOfClub(String corner, String club);
+
+  /// No description provided for @cornerReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede empezar'**
+  String get cornerReady;
+
+  /// No description provided for @cornerRested.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede empezar: descansó {time}'**
+  String cornerRested(String time);
+
+  /// No description provided for @winnerBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana'**
+  String get winnerBadge;
+
+  /// No description provided for @orList.
+  ///
+  /// In es, this message translates to:
+  /// **'{rest} o {last}'**
+  String orList(String rest, String last);
+
+  /// No description provided for @lockMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta: {actions}'**
+  String lockMissing(String actions);
+
+  /// No description provided for @lockedCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'+{points} {label}: {why}'**
+  String lockedCaption(int points, String label, String why);
+
+  /// No description provided for @decideWins.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana {name}'**
+  String decideWins(String name);
+
+  /// No description provided for @decideByReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'por decisión del árbitro'**
+  String get decideByReferee;
+
+  /// No description provided for @decideByExtraTime.
+  ///
+  /// In es, this message translates to:
+  /// **'con la prórroga'**
+  String get decideByExtraTime;
+
+  /// No description provided for @noteUntimed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tiempo: gana quien llega a {points}'**
+  String noteUntimed(int points);
+
+  /// No description provided for @noteLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana quien llega a {points}'**
+  String noteLimit(int points);
+
+  /// No description provided for @noteStopped.
+  ///
+  /// In es, this message translates to:
+  /// **'Reloj parado'**
+  String get noteStopped;
+
+  /// No description provided for @noteTimeUpLastPoint.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo acabado: aún puedes dar el último punto'**
+  String get noteTimeUpLastPoint;
+
+  /// No description provided for @noteTimeUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo acabado'**
+  String get noteTimeUp;
+
+  /// No description provided for @noteRefereeTie.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate: decide el árbitro'**
+  String get noteRefereeTie;
+
+  /// No description provided for @noteExtraTimeTie.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate: decide la prórroga'**
+  String get noteExtraTimeTie;
+
+  /// No description provided for @noteWins.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana {name} {how}, {red} a {blue}'**
+  String noteWins(String name, String how, int red, int blue);
+
+  /// No description provided for @noteDraw.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate, {red} a {blue}'**
+  String noteDraw(int red, int blue);
+
+  /// No description provided for @howPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'por puntos'**
+  String get howPoints;
+
+  /// No description provided for @howSuperiority.
+  ///
+  /// In es, this message translates to:
+  /// **'por superioridad'**
+  String get howSuperiority;
+
+  /// No description provided for @howDisqualification.
+  ///
+  /// In es, this message translates to:
+  /// **'por descalificación'**
+  String get howDisqualification;
+
+  /// No description provided for @howWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'por advertencias'**
+  String get howWarnings;
+
+  /// No description provided for @howFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'por {finish}'**
+  String howFinish(String finish);
+
+  /// No description provided for @howExtraTime.
+  ///
+  /// In es, this message translates to:
+  /// **'en la prórroga'**
+  String get howExtraTime;
+
+  /// No description provided for @howReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'por decisión del árbitro'**
+  String get howReferee;
+
+  /// No description provided for @clockFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Fin'**
+  String get clockFinished;
+
+  /// No description provided for @stripFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizar'**
+  String get stripFinish;
+
+  /// No description provided for @nextMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente combate'**
+  String get nextMatch;
+
+  /// No description provided for @adjustClock.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustar el reloj'**
+  String get adjustClock;
+
+  /// No description provided for @clockTapToAdjust.
+  ///
+  /// In es, this message translates to:
+  /// **'Reloj parado · toca para ajustar'**
+  String get clockTapToAdjust;
+
+  /// No description provided for @clockAdjustNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustar el reloj, ahora {clock}'**
+  String clockAdjustNow(String clock);
+
+  /// No description provided for @clockAdjustRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo con el reloj parado. Queda en el historial.'**
+  String get clockAdjustRules;
+
+  /// No description provided for @clockAdjustDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Hecho · {from} → {to}'**
+  String clockAdjustDone(String from, String to);
+
+  /// No description provided for @bandMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más: cancelar el combate'**
+  String get bandMore;
+
+  /// No description provided for @finishConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Finalizar el combate?'**
+  String get finishConfirmTitle;
+
+  /// No description provided for @finishConfirmNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Después solo se cambia con Corregir.'**
+  String get finishConfirmNote;
+
+  /// No description provided for @finishConfirmWins.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizar: gana {name}'**
+  String finishConfirmWins(String name);
+
+  /// No description provided for @finishConfirmBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver al marcador'**
+  String get finishConfirmBack;
+
+  /// No description provided for @footerCallFighters.
+  ///
+  /// In es, this message translates to:
+  /// **'Llama a los dos al tapiz'**
+  String get footerCallFighters;
+
+  /// No description provided for @footerLast.
+  ///
+  /// In es, this message translates to:
+  /// **'Último: {what}'**
+  String footerLast(String what);
+
+  /// No description provided for @footerLastPoint.
+  ///
+  /// In es, this message translates to:
+  /// **'+{points} {reason}, {name}'**
+  String footerLastPoint(int points, String reason, String name);
+
+  /// No description provided for @footerWinsIfFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana {name} {how} si finalizas'**
+  String footerWinsIfFinish(String name, String how);
+
+  /// No description provided for @footerMissingPoint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Falta un punto del final?'**
+  String get footerMissingPoint;
+
+  /// No description provided for @footerSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Combate guardado'**
+  String get footerSaved;
+
+  /// No description provided for @footerQueued.
+  ///
+  /// In es, this message translates to:
+  /// **'Se enviará al volver la conexión'**
+  String get footerQueued;
+
+  /// No description provided for @correct.
+  ///
+  /// In es, this message translates to:
+  /// **'Corregir'**
+  String get correct;
+
+  /// No description provided for @warnSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos para {name}'**
+  String warnSheetTitle(String name);
+
+  /// No description provided for @warnHintNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia: elige el motivo. No da puntos al rival.'**
+  String get warnHintNone;
+
+  /// No description provided for @warnHintPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia: elige el motivo. {points, plural, =1{Da 1 punto al rival.} other{Da {points} puntos al rival.}}'**
+  String warnHintPoints(int points);
+
+  /// No description provided for @warnHintDisqualifies.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia: elige el motivo. Esta descalifica.'**
+  String get warnHintDisqualifies;
+
+  /// No description provided for @warnOtherReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro motivo…'**
+  String get warnOtherReason;
+
+  /// No description provided for @warnOneHand.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso de una mano'**
+  String get warnOneHand;
+
+  /// No description provided for @warnDisqualify.
+  ///
+  /// In es, this message translates to:
+  /// **'Descalificar a {name}…'**
+  String warnDisqualify(String name);
+
+  /// No description provided for @flagWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de {corner}: {count, plural, =1{1 advertencia} other{{count} advertencias}}'**
+  String flagWarnings(String corner, int count);
 }
 
 class _AppLocalizationsDelegate

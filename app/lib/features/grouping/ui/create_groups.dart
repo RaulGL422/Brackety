@@ -5,12 +5,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/api_error.dart';
-import '../../auth/ui/widgets/confirm_dialog.dart';
-import '../../mat/ui/mat_label.dart';
+import '../../match/ui/mat_label.dart';
 import '../../phase/ui/phase_bar.dart';
 import '../data/grouping_repository.dart';
 import '../state/group_draft.dart';
+import '../state/grouping_providers.dart';
 import '../state/helper_queue.dart';
+
+/// The group sizes of a category (GR-5), from the categories list; 4 to 4 until it loads. Watching it
+/// rebuilds the screen when the club changes them.
+(int, int) watchGroupSizes(WidgetRef ref, String eventId, String categoryId) {
+  final category = ref
+      .watch(categoriesProvider(eventId))
+      .value
+      ?.where((c) => c.id == categoryId)
+      .firstOrNull;
+  return category == null
+      ? (4, 4)
+      : (category.minGroupSize, category.maxGroupSize);
+}
 
 /// Sends the group to [matId], or to the mat the server picks if null, and shows which one. Calls
 /// [refresh] after creating it or on a conflict (someone else took a participant or team, or the
@@ -32,51 +45,29 @@ Future<bool> createGroup(
         .read(groupingRepositoryProvider)
         .create(eventId, categoryId, group, matId: matId);
     refresh();
-    if (!context.mounted) return true;
-    final undo = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        actionsOverflowDirection: VerticalDirection.up,
-        actionsOverflowButtonSpacing: 8,
-        title: Text(l10n.groupsCreatedTitle(created.groupNumbers.length)),
-        // An icon, not "→": the display font has no arrow.
-        content: DefaultTextStyle.merge(
-          style: Theme.of(context).textTheme.headlineSmall,
-          child: Wrap(
-            spacing: AppSpacing.s,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(created.groupNumbers.map(l10n.draftGroup).join(', ')),
-              const Icon(Icons.arrow_forward),
-              Text(matLabel(l10n, created.matNumber)),
-            ],
-          ),
-        ),
-        actions: [
-          // Right after a mistake: the group goes back before anyone starts it.
-          if (created.groupIds.length == 1)
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.undoGroup),
-            ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.ok),
-          ),
-        ],
+    // A notice with «Deshacer», not a dialog: the helper goes on with the next group at once.
+    final groups = created.groupNumbers.map(l10n.draftGroup).join(', ');
+    toasts.show(
+      l10n.groupsCreatedOn(
+        l10n.groupsCreatedTitle(created.groupNumbers.length),
+        groups,
+        matLabel(l10n, created.matNumber),
       ),
+      kind: ToastKind.success,
+      action: created.groupIds.length != 1 || !context.mounted
+          ? null
+          : (
+              label: l10n.undo,
+              onPressed: () => undoGroup(
+                context,
+                ref,
+                eventId: eventId,
+                groupId: created.groupIds.single,
+                number: created.groupNumbers.single,
+                refresh: refresh,
+              ),
+            ),
     );
-    if (undo == true && context.mounted) {
-      await undoGroup(
-        context,
-        ref,
-        eventId: eventId,
-        groupId: created.groupIds.single,
-        number: created.groupNumbers.single,
-        refresh: refresh,
-      );
-    }
     return true;
   } on DioException catch (e) {
     // Without network it waits on the device and goes when the server answers again.
@@ -105,6 +96,7 @@ Future<bool> createGroup(
               'MEASURES_MISSING' => l10n.measuresMissingError,
               'PHASE_NOT_STARTED' => l10n.phaseNotStartedError,
               'PHASE_FINISHED' => l10n.phaseFinishedError,
+              'MAT_DISABLED' => l10n.groupsMatDisabled,
               _ => l10n.groupsConflict,
             }
           : l10n.groupsError,

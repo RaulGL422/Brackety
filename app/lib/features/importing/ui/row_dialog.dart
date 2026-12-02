@@ -1,9 +1,10 @@
+import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/ui/widgets/birth_date_field.dart';
-import '../../club/data/sex.dart';
-import '../../club/ui/measure_fields.dart';
+import '../../events/data/sex.dart';
+import '../../events/ui/measure_fields.dart';
 import '../data/import_models.dart';
 
 /// Edits a row of the list, or adds one when [row] is null. Returns the row, or null if cancelled.
@@ -110,7 +111,7 @@ class _RowDialogState extends State<_RowDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
+          child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(onPressed: _submit, child: Text(l10n.ok)),
       ],

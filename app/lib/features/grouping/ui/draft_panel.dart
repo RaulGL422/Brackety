@@ -20,7 +20,13 @@ class DraftPanel extends StatelessWidget {
     required this.labelOf,
     this.onPickGhostTeam,
     this.ghostTeamLabel,
+    this.minSize = 4,
+    this.maxSize = 4,
   });
+
+  /// The category's group sizes (GR-5): with a range the helper picks the size first.
+  final int minSize;
+  final int maxSize;
 
   final String eventId;
   final DraftGroup group;
@@ -59,18 +65,26 @@ class DraftPanel extends StatelessWidget {
       shape: Border(top: BorderSide(color: scheme.outlineVariant)),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.m),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.s,
-            children: [
-              Row(
-                spacing: AppSpacing.s,
-                children: [
-                  Expanded(
-                    child: Text.rich(
+        // Large text or many slots on a phone: the panel scrolls rather than hiding the list.
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.m),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.s,
+              children: [
+                // The size beside the title; under it when the text is large.
+                Wrap(
+                  spacing: AppSpacing.m,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  alignment: WrapAlignment.spaceBetween,
+                  children: [
+                    Text.rich(
                       TextSpan(
                         children: [
                           TextSpan(
@@ -86,24 +100,32 @@ class DraftPanel extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ),
-                  FilterChip(
-                    label: Text(
-                      group.ofTeams ? l10n.draftGhostTeam : l10n.draftGhost,
-                    ),
-                    selected: group.ghostMode,
-                    // With 4 picked there is no room for a ghost: turning it on would make the 4th one
-                    // the ghost, and off again would drop them.
-                    onSelected: group.canToggleGhost
-                        ? (on) => onChanged((g) => g.setGhostMode(on))
-                        : null,
-                  ),
-                ],
-              ),
-              if (group.ghostMode)
+                    if (minSize < maxSize) _sizes(l10n, text),
+                  ],
+                ),
+                DraftSlots(
+                  group: group,
+                  labelOf: labelOf,
+                  onChanged: onChanged,
+                  ghostTeamLabel: ghostTeamLabel,
+                ),
                 Row(
                   spacing: AppSpacing.s,
                   children: [
+                    Flexible(
+                      child: FilterChip(
+                        label: Text(
+                          group.ofTeams ? l10n.draftGhostTeam : l10n.draftGhost,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        selected: group.ghostMode,
+                        // With 4 picked there is no room for a ghost: turning it on would make the
+                        // 4th one the ghost, and off again would drop them.
+                        onSelected: group.canToggleGhost
+                            ? (on) => onChanged((g) => g.setGhostMode(on))
+                            : null,
+                      ),
+                    ),
                     Tooltip(
                       message: ghostHint,
                       triggerMode: TooltipTriggerMode.tap,
@@ -116,97 +138,121 @@ class DraftPanel extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Text(l10n.draftAddAs, style: text.bodyMedium),
-                    Expanded(
-                      child: SegmentedButton<bool>(
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(
-                            value: false,
-                            label: Text(l10n.draftAddAsReal),
-                          ),
-                          ButtonSegment(
-                            value: true,
-                            label: Text(l10n.draftAddAsGhost),
-                          ),
-                        ],
-                        selected: {group.addsAsGhost},
-                        onSelectionChanged: group.roleForced
-                            ? null
-                            : (picked) => onChanged(
-                                (g) => g.withPickGhost(picked.single),
-                              ),
-                      ),
-                    ),
-                  ],
-                ),
-              DraftSlots(
-                group: group,
-                labelOf: labelOf,
-                onChanged: onChanged,
-                ghostTeamLabel: ghostTeamLabel,
-              ),
-              if (hint != null)
-                Text(
-                  hint,
-                  style: text.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              if (group.canAddGhostTeam)
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(AppSizes.touchTarget),
-                  ),
-                  icon: const Icon(Icons.group_add_outlined),
-                  label: Text(l10n.formGhostTeam),
-                  onPressed: onPickGhostTeam,
-                ),
-              // A group of teams has no mat: its matches go to the free mats.
-              if (group.ofTeams)
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(56),
-                  ),
-                  onPressed: group.isComplete && !busy ? onCreate : null,
-                  child: Text(l10n.createGroup(1)),
-                )
-              else ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(56),
+                    if (group.ghostMode)
+                      Expanded(
+                        child: SegmentedButton<bool>(
+                          showSelectedIcon: false,
+                          segments: [
+                            ButtonSegment(
+                              value: false,
+                              label: Text(l10n.draftAddAsReal),
+                            ),
+                            ButtonSegment(
+                              value: true,
+                              label: Text(l10n.draftAddAsGhost),
+                            ),
+                          ],
+                          selected: {group.addsAsGhost},
+                          onSelectionChanged: group.roleForced
+                              ? null
+                              : (picked) => onChanged(
+                                  (g) => g.withPickGhost(picked.single),
+                                ),
                         ),
-                        onPressed: group.isComplete && !busy ? onCreate : null,
-                        child: Text(l10n.createGroup(1)),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.s),
-                    Expanded(
-                      child: MatPicker(
-                        eventId: eventId,
-                        matId: matId,
-                        onChanged: onMatChanged,
-                      ),
-                    ),
                   ],
                 ),
-                MatPickerHint(eventId: eventId, matId: matId),
+                if (hint != null)
+                  Text(
+                    hint,
+                    style: text.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                if (group.canAddGhostTeam)
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(AppSizes.touchTarget),
+                    ),
+                    icon: const Icon(Icons.group_add_outlined),
+                    label: Text(l10n.formGhostTeam),
+                    onPressed: onPickGhostTeam,
+                  ),
+                // A group of teams has no mat: its matches go to the free mats.
+                if (group.ofTeams)
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(56),
+                    ),
+                    onPressed: group.isComplete && !busy ? onCreate : null,
+                    child: Text(l10n.createGroup(1)),
+                  )
+                else ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: MatPicker(
+                          eventId: eventId,
+                          matId: matId,
+                          onChanged: onMatChanged,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.s),
+                      Expanded(
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(56),
+                          ),
+                          onPressed: group.isComplete && !busy
+                              ? onCreate
+                              : null,
+                          child: Text(l10n.createGroup(1)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
+  // A size below who is already picked stays off: they come out first, nobody is dropped unseen.
+  // One of a few sizes, as the role above it: the same control, so it reads the same way.
+  Widget _sizes(AppLocalizations l10n, TextTheme text) => Semantics(
+    label: l10n.draftSize,
+    child: SegmentedButton<int>(
+      showSelectedIcon: false,
+      segments: [
+        for (var n = minSize; n <= maxSize; n++)
+          ButtonSegment(
+            value: n,
+            enabled: group.canResize(n),
+            // Size and weight only: the colour is the segment's, light on the picked one.
+            label: Text(
+              '$n',
+              style: TextStyle(
+                fontSize: text.titleMedium?.fontSize,
+                fontWeight: FontWeight.w700,
+              ),
+              semanticsLabel: l10n.draftSizeOf(n),
+            ),
+          ),
+      ],
+      selected: {group.size},
+      onSelectionChanged: (picked) =>
+          onChanged((g) => g.withSize(picked.single)),
+    ),
+  );
+
   String _status(AppLocalizations l10n) {
     final ghosts = group.ofTeams
         ? (group.ghostMode ? group.ghostTeams.length : 0)
         : group.ghosts.length;
-    final missing = DraftGroup.size - group.members.length - ghosts;
+    final missing = group.size - group.members.length - ghosts;
     return missing == 0 ? l10n.draftReady : l10n.draftMissing(missing);
   }
 }

@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:brackety/features/mat/data/mat_board.dart';
+import 'package:brackety/features/match/data/mat_board.dart';
+import 'package:brackety/features/match/data/match_view.dart';
+import 'package:brackety/features/match/data/offline_op.dart';
+import 'package:brackety/features/match/data/scoreboard_repository.dart';
+import 'package:brackety/features/match/data/scoring.dart';
 import 'package:brackety/features/offline/data/local_match.dart';
-import 'package:brackety/features/offline/data/offline_op.dart';
-import 'package:brackety/features/scoreboard/data/match_view.dart';
-import 'package:brackety/features/scoreboard/data/scoreboard_repository.dart';
-import 'package:brackety/features/scoreboard/data/scoring.dart';
 import 'package:brackety/features/scoreboard/state/bell.dart';
 import 'package:dio/dio.dart';
 
@@ -64,18 +64,22 @@ MatchView matchView({
   List<String> warningReasons = const [],
   Scoring scoring = Scoring.tambo,
   bool needsExtraTime = false,
+  Duration length = const Duration(minutes: 2),
+  int pointsLimit = 15,
+  String? test,
 }) => MatchView(
   warningReasons: warningReasons,
   scoring: scoring,
   needsExtraTime: needsExtraTime,
+  test: test,
   id: 'm1',
   eventId: 'e1',
   matId: 'mat1',
   matNumber: 1,
   groupNumber: 3,
   status: status,
-  length: const Duration(minutes: 2),
-  pointsLimit: 15,
+  length: length,
+  pointsLimit: pointsLimit,
   remaining: remaining,
   running: running,
   endReason: endReason,
@@ -122,6 +126,9 @@ class FakeScoreboardRepository implements ScoreboardRepository {
 
   /// The points of each action sent (1 unless a point said more).
   final sentPoints = <int>[];
+
+  /// The time each clock adjustment added (negative: taken).
+  final sentDeltas = <Duration?>[];
   final knownSent = <int>[];
 
   /// Each answer waits for this, when set: the test decides when the server answers.
@@ -134,6 +141,7 @@ class FakeScoreboardRepository implements ScoreboardRepository {
   Future<MatchView> sendOp(OfflineOp op) async {
     sent.add((op.action, op.side, op.reason));
     sentPoints.add(op.points);
+    sentDeltas.add(op.delta);
     knownSent.add(op.knownEvents);
     await hold?.future;
     final refused = refusal;

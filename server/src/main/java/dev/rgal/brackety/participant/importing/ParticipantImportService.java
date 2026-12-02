@@ -3,7 +3,7 @@ package dev.rgal.brackety.participant.importing;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
-import dev.rgal.brackety.event.EventRole;
+import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.participant.Participant;
 import dev.rgal.brackety.participant.ParticipantRepository;
@@ -72,7 +72,7 @@ class ParticipantImportService {
     }
 
     boolean isAvailable(UUID eventId, UUID accountId) {
-        access.require(eventId, accountId, EventRole.CLUB);
+        access.require(eventId, accountId, EventPermission.PARTICIPANTS);
         return reader.isAvailable();
     }
 
@@ -81,7 +81,7 @@ class ParticipantImportService {
      * transaction: reading takes up to 90 s and must not hold a database connection.
      */
     List<CheckedRow> read(UUID eventId, UUID accountId, List<ListFile> files, String consentVersion) {
-        access.require(eventId, accountId, EventRole.CLUB);
+        access.require(eventId, accountId, EventPermission.PARTICIPANTS);
         requireConsent(consentVersion);
         if (!reader.isAvailable()) {
             throw ImportException.unavailable();
@@ -107,9 +107,9 @@ class ParticipantImportService {
 
     @Transactional(readOnly = true)
     public List<CheckedRow> check(UUID eventId, UUID accountId, List<ImportRow> rows) {
-        access.require(eventId, accountId, EventRole.CLUB);
+        access.require(eventId, accountId, EventPermission.PARTICIPANTS);
         if (rows.size() > MAX_ROWS) {
-            throw EventException.invalid("At most " + MAX_ROWS + " participants per import.");
+            throw EventException.invalid("IMPORT_TOO_MANY_ROWS", "At most " + MAX_ROWS + " participants per import.");
         }
         return ImportValidator.check(
                 events.get(eventId),
@@ -122,7 +122,7 @@ class ParticipantImportService {
     /** All or none: one row with an error and nothing is registered. */
     @Transactional
     public ImportResult register(UUID eventId, UUID accountId, ImportRequest request) {
-        access.require(eventId, accountId, EventRole.CLUB);
+        access.require(eventId, accountId, EventPermission.PARTICIPANTS);
         requireConsent(request.consentVersion());
         // Same lock as group creation, so nobody registers the same participant meanwhile.
         events.lock(eventId);
@@ -151,23 +151,23 @@ class ParticipantImportService {
 
     private static void requireConsent(String version) {
         if (!CONSENT_VERSION.equals(version)) {
-            throw EventException.invalid("The current consent must be accepted.");
+            throw EventException.invalid("CONSENT_REQUIRED", "The current consent must be accepted.");
         }
     }
 
     private static void checkFiles(List<ListFile> files) {
         if (files.isEmpty() || files.size() > MAX_FILES) {
-            throw EventException.invalid("Send between 1 and " + MAX_FILES + " files.");
+            throw EventException.invalid("IMPORT_FILE_COUNT", "Send between 1 and " + MAX_FILES + " files.");
         }
         for (var file : files) {
             var known = IMAGE_TYPES.contains(file.mediaType())
                     || file.mediaType().equals(XLSX)
                     || file.mediaType().startsWith("text/");
             if (!known) {
-                throw EventException.invalid("Photos (JPG, PNG, WebP), CSV, TXT or Excel only.");
+                throw EventException.invalid("IMPORT_FILE_TYPE", "Photos (JPG, PNG, WebP), CSV, TXT or Excel only.");
             }
             if (file.content().length == 0 || file.content().length > MAX_FILE_BYTES) {
-                throw EventException.invalid("Each file must be up to 10 MB.");
+                throw EventException.invalid("IMPORT_FILE_SIZE", "Each file must be up to 10 MB.");
             }
         }
     }

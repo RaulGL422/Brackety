@@ -1,7 +1,7 @@
 import 'package:brackety/features/auth/state/session_controller.dart';
 import 'package:brackety/features/mat/ui/mat_board_screen.dart';
-import 'package:brackety/features/offline/data/offline_op.dart';
-import 'package:brackety/features/scoreboard/data/match_view.dart';
+import 'package:brackety/features/match/data/match_view.dart';
+import 'package:brackety/features/match/data/offline_op.dart';
 import 'package:brackety/features/scoreboard/state/bell.dart';
 import 'package:brackety/features/scoreboard/ui/match_watch_screen.dart';
 import 'package:brackety/features/scoreboard/ui/scoreboard_screen.dart';
@@ -305,11 +305,9 @@ void main() {
     );
 
     expect(find.textContaining("Under the club's review:"), findsOneWidget);
-    final stop = tester.widget<FilledButton>(
-      find.ancestor(
-        of: find.text('Stop'),
-        matching: find.byWidgetPredicate((w) => w is FilledButton),
-      ),
+    // Stop is outlined (Raul's design); in review it is off.
+    final stop = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Stop'),
     );
     expect(stop.onPressed, isNull);
     expect(tester.takeException(), isNull);

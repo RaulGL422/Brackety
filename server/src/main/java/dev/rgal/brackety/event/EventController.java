@@ -7,12 +7,14 @@ import dev.rgal.brackety.event.dto.EventSettingsRequest;
 import dev.rgal.brackety.event.dto.EventSettingsResponse;
 import dev.rgal.brackety.event.dto.EventSettingsResponse.CategoryResponse;
 import dev.rgal.brackety.event.dto.EventSettingsResponse.OrganizationResponse;
+import dev.rgal.brackety.event.dto.EventSettingsResponse.TestResponse;
 import dev.rgal.brackety.event.dto.MeasureRules;
 import dev.rgal.brackety.event.dto.MeasureRulesRequest;
 import dev.rgal.brackety.event.dto.MyEventResponse;
 import dev.rgal.brackety.event.dto.OrganizationsRequest;
 import dev.rgal.brackety.event.dto.PhaseView;
 import dev.rgal.brackety.event.dto.ReopenPhaseRequest;
+import dev.rgal.brackety.event.dto.TestsRequest;
 import dev.rgal.brackety.event.dto.WarningReasons;
 import dev.rgal.brackety.event.dto.WarningReasonsRequest;
 import jakarta.validation.Valid;
@@ -38,6 +40,7 @@ class EventController {
 
     private final EventService events;
     private final EventCategoryService categories;
+    private final EventTestService tests;
     private final EventOrganizationService organizations;
     private final StaffNames staffNames;
     private final EventPhase phase;
@@ -45,6 +48,7 @@ class EventController {
     EventController(
             EventService events,
             EventCategoryService categories,
+            EventTestService tests,
             EventOrganizationService organizations,
             StaffNames staffNames,
             EventPhase phase) {
@@ -52,6 +56,7 @@ class EventController {
         this.phase = phase;
         this.events = events;
         this.categories = categories;
+        this.tests = tests;
         this.organizations = organizations;
     }
 
@@ -116,6 +121,13 @@ class EventController {
             @Valid @RequestBody CategoriesRequest request,
             @AuthenticationPrincipal Jwt jwt) {
         return categories.update(eventId, CurrentAccount.id(jwt), request);
+    }
+
+    /** The event's tests (Trofeo de Navidad), all of them; only the club. */
+    @PutMapping("/{eventId}/tests")
+    List<TestResponse> updateTests(
+            @PathVariable UUID eventId, @Valid @RequestBody TestsRequest request, @AuthenticationPrincipal Jwt jwt) {
+        return tests.update(eventId, CurrentAccount.id(jwt), request);
     }
 
     @PutMapping("/{eventId}/organizations")

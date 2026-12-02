@@ -112,10 +112,14 @@ void main() {
       expect(names, ['Bea Prueba', 'Cris Prueba', 'Ana Prueba']);
 
       // Picked, the group says whose age is whose.
+      await tester.ensureVisible(find.text('Ana Prueba'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Ana Prueba'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Ana P. · 8'), findsWidgets);
 
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 1000));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Split by age'));
       await tester.pumpAndSettle();
       expect(headings, findsNothing);
@@ -247,28 +251,24 @@ void main() {
       await tester.pumpAndSettle();
 
       // On a phone the list starts below the group's slots: Zoe is further down.
-      final list = find.byType(Scrollable).last;
+      final list = find.byType(Scrollable).first;
       Future<void> toTop() async {
         await tester.drag(list, const Offset(0, 2000));
         await tester.pumpAndSettle();
       }
 
-      await tester.scrollUntilVisible(
-        find.text('Zoe Prueba'),
-        200,
-        scrollable: list,
+      // Zoe already has a group: folded on top with its mat, not in the list.
+      expect(find.text('Group 3 · Mat 2'), findsOneWidget);
+      expect(find.text('Zoe Prueba'), findsNothing);
+      // By height from the start.
+      expect(
+        tester
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Height'))
+            .selected,
+        isTrue,
       );
-      expect(find.text('Zoe Prueba'), findsOneWidget);
-      expect(find.textContaining('Group 3 · Mat 2'), findsOneWidget);
-
-      await tester.tap(find.text('Height'));
+      await tester.tap(find.text('Name'));
       await tester.pumpAndSettle();
-      await toTop();
-      final names = tester
-          .widgetList<Text>(find.textContaining(' Prueba'))
-          .map((t) => t.data)
-          .toList();
-      expect(names.first, 'Zoe Prueba');
 
       for (final name in ['Ana', 'Bea', 'Carla', 'Diego']) {
         // On a phone the group's slots leave room for a few rows: scroll to each one.
@@ -287,15 +287,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repository.created.single.members, ['p0', 'p1', 'p2', 'p3']);
-      expect(find.text('Group 1'), findsWidgets);
-      expect(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.text('Mat 2'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+      // A notice, not a dialog: the helper goes on with the next group.
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Group created: Group 1 · Mat 2'), findsOneWidget);
+      expect(find.text('Undo'), findsWidgets);
       expect(repository.createdOnMat.single, isNull);
       expect(tester.takeException(), isNull);
     });
@@ -493,7 +488,7 @@ void main() {
         matching: find.text(label),
       );
       // On a phone the group's panel leaves room for a few rows: from the top, scroll to each one.
-      final list = find.byType(Scrollable).last;
+      final list = find.byType(Scrollable).first;
       Future<void> tapName(String name) async {
         await tester.drag(list, const Offset(0, 2000));
         await tester.pumpAndSettle();
@@ -524,6 +519,105 @@ void main() {
       expect(group.ghosts, ['p4']);
     });
   }
+
+  // GR-5: a category of 3 to 5 lets the helper pick the size first; it starts at the largest.
+  Future<FakeGroupingRepository> pumpRange(
+    WidgetTester tester,
+    Size size,
+  ) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = FakeGroupingRepository(
+      participants,
+      summaries: const [
+        CategorySummary(
+          id: 'c1',
+          name: '7-8',
+          participants: 6,
+          grouped: 1,
+          minGroupSize: 3,
+          maxGroupSize: 5,
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...sessionOverrides(FakeAuthApi(signedIn: true)),
+          groupingRepositoryProvider.overrideWithValue(repository),
+          fakeMatsOverride,
+          clubEventsOverride,
+        ],
+        child: const BracketyApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    pushRoute(tester, '/events/e1/categories/c1');
+    await tester.pumpAndSettle();
+    return repository;
+  }
+
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('a category with a size range picks the size on $device', (
+      tester,
+    ) async {
+      final repository = await pumpRange(tester, size);
+
+      expect(find.text('Slot 5'), findsOneWidget);
+      expect(
+        find.textContaining('5 to go', findRichText: true),
+        findsOneWidget,
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+      final list = find.byType(Scrollable).first;
+      for (final name in ['Ana', 'Bea', 'Carla', 'Diego']) {
+        await tester.scrollUntilVisible(
+          find.text('$name Prueba'),
+          100,
+          scrollable: list,
+        );
+        await tester.ensureVisible(find.text('$name Prueba'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('$name Prueba'));
+        await tester.pump();
+      }
+      // Four picked: a group of 3 would drop one, so it stays off until one comes out.
+      final three = find.descendant(
+        of: find.byType(SegmentedButton<int>),
+        matching: find.text('3'),
+      );
+      await tester.tap(three);
+      await tester.pump();
+      expect(find.text('Slot 5'), findsOneWidget);
+      await tester.tap(find.text('Diego P.'));
+      await tester.pump();
+      await tester.tap(three);
+      await tester.pump();
+
+      expect(find.text('Slot 4'), findsNothing);
+      expect(
+        find.textContaining('Complete', findRichText: true),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Create group'));
+      await tester.pumpAndSettle();
+      expect(repository.created.single.members, ['p0', 'p1', 'p2']);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a group of 5 fits a phone with text at 200 %', (tester) async {
+    await pumpRange(tester, sizes['phone']!);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Slot 5'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('the slots fill as the helper picks and a tap empties one', (
     tester,
@@ -571,66 +665,62 @@ void main() {
   });
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets('the helper can pick a mat with a referee on $device', (
-      tester,
-    ) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final repository = FakeGroupingRepository(participants);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            ...sessionOverrides(FakeAuthApi(signedIn: true)),
-            groupingRepositoryProvider.overrideWithValue(repository),
-            fakeMatsOverride,
-            clubEventsOverride,
-          ],
-          child: const BracketyApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      pushRoute(tester, '/events/e1/categories/c1');
-      await tester.pumpAndSettle();
+    testWidgets(
+      'the helper can pick any mat in use, not a disabled one, on $device',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final repository = FakeGroupingRepository(participants);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              ...sessionOverrides(FakeAuthApi(signedIn: true)),
+              groupingRepositoryProvider.overrideWithValue(repository),
+              fakeMatsOverride,
+              clubEventsOverride,
+            ],
+            child: const BracketyApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        pushRoute(tester, '/events/e1/categories/c1');
+        await tester.pumpAndSettle();
 
-      expect(find.text('Automatic'), findsWidgets);
-      expect(
-        find.text(
-          'It is assigned automatically to the mat that will be free first.',
-        ),
-        findsOneWidget,
-      );
+        expect(find.text('Automatic'), findsWidgets);
 
-      await tester.tap(find.byType(DropdownButtonFormField<String?>));
-      await tester.pumpAndSettle();
-      expect(find.text('No referee'), findsOneWidget);
-      // Mat 2 has no referee: tapping it leaves the menu open and nothing picked.
-      await tester.tap(find.text('Mat 2').last, warnIfMissed: false);
-      await tester.pumpAndSettle();
-      expect(find.text('No referee'), findsOneWidget);
-      await tester.tap(find.text('Mat 1').last);
-      await tester.pumpAndSettle();
-      expect(find.text('It goes to Mat 1, picked by hand.'), findsOneWidget);
+        await tester.tap(find.byType(DropdownButtonFormField<String?>));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('No referee'), findsOneWidget);
+        expect(find.text('Out of use'), findsOneWidget);
+        // Mat 3 is disabled: tapping it leaves the menu open and nothing picked.
+        await tester.tap(find.text('Mat 3').last, warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(find.text('Out of use'), findsOneWidget);
+        // Mat 2 has no referee yet but takes groups (Raul, 2026-11-22).
+        await tester.tap(find.text('Mat 2').last);
+        await tester.pumpAndSettle();
+        expect(find.text('Automatic'), findsNothing);
+        await tester.tap(find.byType(DropdownButtonFormField<String?>));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Mat 1').last);
+        await tester.pumpAndSettle();
 
-      for (final name in ['Ana', 'Bea', 'Carla', 'Diego']) {
-        await tester.tap(find.text('$name Prueba'));
-        await tester.pump();
-      }
-      await tester.tap(find.text('Create group'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
+        for (final name in ['Ana', 'Bea', 'Carla', 'Diego']) {
+          await tester.ensureVisible(find.text('$name Prueba'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('$name Prueba'));
+          await tester.pump();
+        }
+        await tester.tap(find.text('Create group'));
+        await tester.pumpAndSettle();
 
-      expect(repository.createdOnMat.single, 'm1');
-      // Back to automatic for the next group.
-      expect(
-        find.text(
-          'It is assigned automatically to the mat that will be free first.',
-        ),
-        findsOneWidget,
-      );
-      expect(tester.takeException(), isNull);
-    });
+        expect(repository.createdOnMat.single, 'm1');
+        // Back to automatic for the next group.
+        expect(find.text('Automatic'), findsWidgets);
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
   Future<FakeGroupingRepository> openBuilder(
@@ -658,7 +748,7 @@ void main() {
     return repository;
   }
 
-  testWidgets('a group just made can be undone from its dialog', (
+  testWidgets('a group just made can be undone from its notice', (
     tester,
   ) async {
     final repository = await openBuilder(tester, participants);
@@ -669,7 +759,8 @@ void main() {
     await tester.tap(find.text('Create group'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(TextButton, 'Undo group'));
+    // The notice's button, not the folded group's.
+    await tester.tap(find.widgetWithText(TextButton, 'Undo').first);
     await tester.pumpAndSettle();
     expect(find.textContaining('go back to the list'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Undo group'));
@@ -677,6 +768,29 @@ void main() {
 
     expect(repository.undoneGroups, ['g1']);
     expect(find.text('Group 1 undone'), findsOneWidget);
+  });
+
+  testWidgets('with everyone in a group the list says so and the panel goes', (
+    tester,
+  ) async {
+    await openBuilder(tester, [participants.last]);
+
+    expect(find.text('Everyone has a group'), findsOneWidget);
+    expect(find.text('Group 3 · Mat 2'), findsOneWidget);
+    expect(find.text('Create group'), findsNothing);
+  });
+
+  testWidgets('as a wildcard, someone with a group can be picked again', (
+    tester,
+  ) async {
+    await openBuilder(tester, participants);
+
+    expect(find.text('Zoe Prueba'), findsNothing);
+    await tester.tap(find.widgetWithText(FilterChip, 'Wildcard'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Zoe Prueba'), findsOneWidget);
+    expect(find.widgetWithText(Chip, 'Group 3'), findsOneWidget);
   });
 
   testWidgets('a group can be undone until one of its matches starts', (
@@ -703,8 +817,8 @@ void main() {
     );
     final repository = await openBuilder(tester, [open, started]);
 
-    expect(find.byTooltip('Undo Group 5'), findsNothing);
-    await tester.tap(find.byTooltip('Undo Group 4'));
+    expect(find.bySemanticsLabel('Undo Group 5'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Undo Group 4'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Undo group'));
     await tester.pumpAndSettle();
@@ -726,7 +840,7 @@ void main() {
     final repository = await openBuilder(tester, [open])
       ..undoRefusal = 409;
 
-    await tester.tap(find.byTooltip('Undo Group 4'));
+    await tester.tap(find.bySemanticsLabel('Undo Group 4'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Undo group'));
     await tester.pumpAndSettle();

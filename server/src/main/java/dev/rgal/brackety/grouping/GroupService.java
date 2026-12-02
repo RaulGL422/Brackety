@@ -19,6 +19,7 @@ import dev.rgal.brackety.grouping.dto.CreateGroupsResponse;
 import dev.rgal.brackety.participant.Participant;
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -32,8 +33,13 @@ import org.springframework.transaction.annotation.Transactional;
 class GroupService {
 
     /** Whoever groups, forms teams, measures or only looks reads the categories and who is in them. */
+    // Also who enters people: they choose each one's category (Raul, 2026-11-24).
     static final EventPermission[] READ_CATEGORIES = {
-        EventPermission.GROUPS, EventPermission.TEAMS, EventPermission.MEASURES, EventPermission.VIEW
+        EventPermission.GROUPS,
+        EventPermission.TEAMS,
+        EventPermission.MEASURES,
+        EventPermission.VIEW,
+        EventPermission.PARTICIPANTS
     };
 
     private final FightGroupRepository groups;
@@ -97,13 +103,14 @@ class GroupService {
         access.require(eventId, accountId, READ_CATEGORIES);
         var event = events.get(eventId);
         var grouped = roster.groupedIds(eventId);
+        var byCategory = roster.byCategory(event);
         var teamNumbers = directory.teamNumbers(eventId);
         var realTeams = teams.findByEventId(eventId).stream()
                 .filter(t -> !t.isGhost())
                 .collect(Collectors.groupingBy(Team::getCategoryId, Collectors.counting()));
         return categories.findByEventIdOrderByMinAge(eventId).stream()
                 .map(c -> {
-                    var ids = roster.inCategory(event, c).stream()
+                    var ids = byCategory.getOrDefault(c.getId(), List.<Participant>of()).stream()
                             .map(Participant::getId)
                             .toList();
                     return new CategorySummary(
@@ -116,7 +123,10 @@ class GroupService {
                             c.getFormat(),
                             c.getTeamSize(),
                             (int) ids.stream().filter(teamNumbers::containsKey).count(),
-                            realTeams.getOrDefault(c.getId(), 0L).intValue());
+                            realTeams.getOrDefault(c.getId(), 0L).intValue(),
+                            c.getMinGroupSize(),
+                            c.getMaxGroupSize(),
+                            c.isReturnLeg());
                 })
                 .filter(c -> c.participants() > 0)
                 .toList();
@@ -171,7 +181,8 @@ class GroupService {
                 ? null
                 : request.matId() == null
                         ? schedule.soonestFree(event, clock.instant())
-                                .orElseThrow(() -> EventException.conflict("No mat has a referee yet."))
+                                .orElseThrow(() ->
+                                        EventException.conflict("NO_REFEREE_ON_MATS", "No mat has a referee yet."))
                         : chosenMat(event, request.matId());
         var number = groups.maxNumber(eventId);
         var numbers = new ArrayList<Integer>();
@@ -210,8 +221,9 @@ class GroupService {
         var mat = mats.findById(matId)
                 .filter(m -> m.getEventId().equals(event.getId()))
                 .orElseThrow(() -> EventException.invalid("That mat is not in this event."));
-        if (mat.getRefereeAccountId() == null) {
-            throw EventException.conflict("That mat has no referee yet.");
+        // Without a referee yet it still takes groups (Raul, 2026-11-22): only a disabled mat does not.
+        if (mat.isDisabled()) {
+            throw EventException.conflict("MAT_DISABLED", "That mat is disabled.");
         }
         return mat;
     }
@@ -224,9 +236,7 @@ class GroupService {
             var ids = group.participantIds() == null ? List.<UUID>of() : group.participantIds();
             var all = new ArrayList<>(ids);
             all.addAll(group.ghosts());
-            if (ids.isEmpty() || all.size() != RoundRobin.GROUP_SIZE) {
-                throw EventException.invalid("A group is 4 participants; up to 3 of them can be ghosts.");
-            }
+            checkSize(category, ids.size(), group.ghosts().size());
             if (new HashSet<>(all).size() != all.size()) {
                 throw EventException.invalid("A participant appears twice in a group.");
             }
@@ -258,7 +268,10 @@ class GroupService {
                         TeamMember::getTeamId, Collectors.mapping(TeamMember::getParticipantId, Collectors.toSet())));
         for (var group : teamRequests) {
             var wildcards = group.wildcardTeams();
-            checkShape(group.teamIds(), wildcards.size(), "A group is 4 teams; up to 3 of them can be wildcard teams.");
+            checkSize(category, group.teamIds().size(), wildcards.size());
+            if (new HashSet<>(group.teamIds()).size() != group.teamIds().size()) {
+                throw EventException.invalid("A competitor appears twice in a group.");
+            }
             allTeams.addAll(group.teamIds());
             for (var wildcard : wildcards) {
                 TeamService.requireTeamShape(wildcard);
@@ -277,7 +290,7 @@ class GroupService {
             throw EventException.invalid("Every team must be from this category.");
         }
         if (!members.findByTeamIdIn(allTeams).isEmpty()) {
-            throw EventException.conflict("A team is already in a group.");
+            throw EventException.conflict("TEAM_ALREADY_GROUPED", "A team is already in a group.");
         }
     }
 
@@ -291,12 +304,14 @@ class GroupService {
         }
     }
 
-    private static void checkShape(List<UUID> ids, int ghosts, String message) {
-        if (ids.isEmpty() || ghosts > RoundRobin.GROUP_SIZE - 1 || ids.size() + ghosts != RoundRobin.GROUP_SIZE) {
-            throw EventException.invalid(message);
-        }
-        if (new HashSet<>(ids).size() != ids.size()) {
-            throw EventException.invalid("A competitor appears twice in a group.");
+    // Within the category's range, wildcards included; at least one member is not a wildcard (Raul, 2026-11-21).
+    private static void checkSize(EventCategory category, int real, int wildcards) {
+        var size = real + wildcards;
+        if (real == 0 || size < category.getMinGroupSize() || size > category.getMaxGroupSize()) {
+            throw EventException.invalid(
+                    "GROUP_SIZE",
+                    "A group of this category is of " + category.getMinGroupSize() + " to " + category.getMaxGroupSize()
+                            + ", wildcards included, with one non-wildcard at least.");
         }
     }
 
@@ -314,11 +329,22 @@ class GroupService {
             members.save(new GroupMember(group.getId(), ghost, ofTeams, order.size(), true));
             order.add(ghost);
         }
-        var pairs = RoundRobin.pairs();
-        for (int i = 0; i < pairs.size(); i++) {
-            var pair = pairs.get(i);
-            matches.save(new Match(
-                    event.getId(), group.getId(), matId, i, order.get(pair.red()), order.get(pair.blue()), ofTeams));
+        // Every test, one after the other, with the same pairs (Trofeo de Navidad); none: the event's own rules.
+        var tests = category.getTestIds().isEmpty() ? Collections.<UUID>singletonList(null) : category.getTestIds();
+        var pairs = RoundRobin.pairs(order.size(), category.isReturnLeg());
+        var index = 0;
+        for (var test : tests) {
+            for (var pair : pairs) {
+                matches.save(new Match(
+                        event.getId(),
+                        group.getId(),
+                        matId,
+                        index++,
+                        order.get(pair.red()),
+                        order.get(pair.blue()),
+                        ofTeams,
+                        test));
+            }
         }
         return group.getId();
     }

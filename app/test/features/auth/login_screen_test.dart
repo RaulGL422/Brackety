@@ -21,14 +21,119 @@ void main() {
       tester,
     ) async {
       useSize(tester, size);
+      final handle = tester.ensureSemantics();
       await pumpAuthApp(tester, FakeAuthApi());
 
       expect(find.text('Forgot your password?'), findsOneWidget);
-      expect(find.text('No account? Sign up'), findsOneWidget);
+      expect(find.text('Create an account'), findsOneWidget);
       expect(find.text('Test accounts (development only)'), findsOneWidget);
       expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      handle.dispose();
     });
   }
+
+  // Raul, 2026-11-25: no app bar; the name above, the title as the screen's heading, the legal
+  // texts and the app's version apart at the foot.
+  testWidgets('the sign-in has its heading, the legal texts and the version', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpAuthApp(tester, FakeAuthApi());
+
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.text('BRACKETY'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.text('Sign in').first),
+      matchesSemantics(label: 'Sign in', isHeader: true),
+    );
+    for (final link in ['Privacy', 'Terms', 'Cookies', 'Legal notice']) {
+      expect(find.text(link), findsOneWidget);
+    }
+    expect(find.text('Software licenses'), findsOneWidget);
+    handle.dispose();
+  });
+
+  // Raul, 2026-11-25: what failed shows as a notice under the heading, as in the design, not a
+  // line lost below the fields.
+  testWidgets('a failed sign-in shows its notice above the fields', (
+    tester,
+  ) async {
+    final api = FakeAuthApi()..loginError = networkError();
+    await pumpAuthApp(tester, api);
+
+    await signIn(tester, 'ana@example.com', 'whatever123');
+
+    expect(
+      tester.getBottomLeft(find.text('Cannot reach the server.')).dy,
+      lessThan(tester.getTopLeft(find.byType(TextField).first).dy),
+    );
+  });
+
+  testWidgets('text at 200 % fits the sign-in on a phone', (tester) async {
+    useSize(tester, screenSizes['phone']!);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpAuthApp(tester, FakeAuthApi());
+
+    await tester.scrollUntilVisible(
+      find.text('Software licenses'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  // GR-2: a referee let in by QR whose session dropped got an empty sign-in screen.
+  testWidgets('a lost QR session brings its sign-in back', (tester) async {
+    final store = FakeRefreshTokenStore(inCookie: true)..qrSignIn = 'qr-k3f9a2';
+    await pumpAuthApp(tester, FakeAuthApi(), store: store);
+
+    expect(find.text('Your session closed'), findsOneWidget);
+    expect(find.text('qr-k3f9a2'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Forgot your password?'), findsNothing);
+    expect(find.text('Create an account'), findsNothing);
+  });
+
+  testWidgets('the QR referee signs in with the password alone', (
+    tester,
+  ) async {
+    final api = FakeAuthApi()..accounts['qr-k3f9a2'] = 'club-pass';
+    final store = FakeRefreshTokenStore(inCookie: true)..qrSignIn = 'qr-k3f9a2';
+    await pumpAuthApp(tester, api, store: store);
+
+    await tester.enterText(find.byType(TextField), 'club-pass');
+    await tapText(tester, 'Sign in');
+
+    expect(api.logins, ['qr-k3f9a2']);
+  });
+
+  testWidgets('another account gets the full sign-in back', (tester) async {
+    final store = FakeRefreshTokenStore(inCookie: true)..qrSignIn = 'qr-k3f9a2';
+    await pumpAuthApp(tester, FakeAuthApi(), store: store);
+
+    await tapText(tester, 'Sign in with another account');
+
+    expect(find.text('Your session closed'), findsNothing);
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.text('Forgot your password?'), findsOneWidget);
+  });
+
+  testWidgets('without a QR account used here nothing is offered', (
+    tester,
+  ) async {
+    await pumpAuthApp(
+      tester,
+      FakeAuthApi(),
+      store: FakeRefreshTokenStore(inCookie: true),
+    );
+
+    expect(find.textContaining('the club gave you'), findsNothing);
+    expect(find.widgetWithText(TextField, 'qr-k3f9a2'), findsNothing);
+  });
 
   testWidgets('empty fields are not sent', (tester) async {
     final api = FakeAuthApi();
@@ -134,7 +239,34 @@ void main() {
     await tapText(tester, 'Cancel');
 
     expect(api.restores, isEmpty);
-    expect(find.text('No account? Sign up'), findsOneWidget);
+    expect(find.text('Create an account'), findsOneWidget);
+  });
+
+  // Raul, 2026-11-26: as in the design, the way to sign up is a compact button beside its question,
+  // not a second full-width button competing with «Sign in».
+  testWidgets('«Create an account» is a compact button beside its question', (
+    tester,
+  ) async {
+    useSize(tester, screenSizes['desktop']!);
+    await pumpAuthApp(tester, FakeAuthApi());
+
+    final button = find.widgetWithText(OutlinedButton, 'Create an account');
+    final question = find.text('No account yet?');
+    final signIn = find.widgetWithText(FilledButton, 'Sign in');
+    // The test font is wide: here the two do not fit on one row, so the button goes under.
+    final sameRow =
+        (tester.getCenter(button).dy - tester.getCenter(question).dy).abs() < 1;
+    expect(
+      sameRow
+          ? tester.getTopLeft(button).dx > tester.getTopRight(question).dx
+          : tester.getTopLeft(button).dy >= tester.getBottomLeft(question).dy,
+      isTrue,
+    );
+    expect(
+      tester.getSize(button).width,
+      lessThan(tester.getSize(signIn).width * 0.8),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the password can be shown', (tester) async {
@@ -160,6 +292,7 @@ void main() {
     expect(api.logins, ['club1']);
   });
 
+  // The focus follows what the eye sees: password, «Forgot…» right under it, then «Sign in».
   testWidgets('Tab goes from field to field and skips the eye button', (
     tester,
   ) async {
@@ -178,8 +311,13 @@ void main() {
 
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
-    final focused = FocusManager.instance.primaryFocus!.context!;
+    var focused = FocusManager.instance.primaryFocus!.context!;
     expect(focused.findAncestorWidgetOfExactType<IconButton>(), isNull);
+    expect(focused.findAncestorWidgetOfExactType<TextButton>(), isNotNull);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    focused = FocusManager.instance.primaryFocus!.context!;
     expect(focused.findAncestorWidgetOfExactType<FilledButton>(), isNotNull);
   });
 }

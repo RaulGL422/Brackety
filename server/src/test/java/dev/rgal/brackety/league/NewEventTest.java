@@ -32,7 +32,16 @@ class NewEventTest extends EventApiTest {
                 .andExpect(
                         jsonPath("$[?(@.id == '%s')].roles[0]".formatted(event)).value(hasItem("CLUB")))
                 .andExpect(jsonPath("$[?(@.id == '%s')].phaseNumber".formatted(event))
-                        .value(hasItem(1)));
+                        .value(hasItem(1)))
+                .andExpect(jsonPath("$[?(@.id == '%s')].kind".formatted(event)).value(hasItem("COMPETITION")));
+        call(get("/api/v1/events"), "club1")
+                .andExpect(
+                        jsonPath("$[?(@.id == '%s')].kind".formatted(eventId)).value(hasItem("LEAGUE")));
+        // A competition is a single event: it has no next phase.
+        call(post("/api/v1/events/" + event + "/league/phases").content("""
+                        {"name":"Fase 2","date":"2027-06-10","discipline":"GRAPPLING","attendancePoints":0}"""), "arbitro1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("COMPETITION_HAS_NO_PHASES"));
         call(get("/api/v1/events/" + event + "/settings"), "arbitro1")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.discipline").value("GRAPPLING"))

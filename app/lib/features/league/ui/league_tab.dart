@@ -5,14 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/async_view.dart';
 import '../../../core/medal.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../club/data/club_repository.dart';
-import '../../club/ui/export_download.dart';
-import '../../club/ui/participant_record_sheet.dart';
+import '../../events/data/club_repository.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
+import '../../events/ui/export_download.dart';
+import '../../events/ui/participant_record_sheet.dart';
 import '../data/league_models.dart';
 import '../state/league_providers.dart';
 import 'league_settings_dialog.dart';
@@ -132,7 +131,7 @@ class _Phases extends ConsumerWidget {
             subtitle: Text(
               [
                 DateFormat.yMMMMd(locale).format(phase.date),
-                disciplineName(l10n, phase.discipline),
+                sportName(league.sports, phase.sport, locale),
                 l10n.leaguePhaseEntries(phase.participants),
               ].join(' · '),
             ),
@@ -148,14 +147,6 @@ class _Phases extends ConsumerWidget {
     );
   }
 }
-
-String disciplineName(AppLocalizations l10n, Discipline d) => switch (d) {
-  Discipline.tambo => l10n.disciplineTambo,
-  Discipline.grappling => l10n.disciplineGrappling,
-  Discipline.ground => l10n.disciplineGround,
-  Discipline.throws => l10n.disciplineThrows,
-  Discipline.technicalExpression => l10n.disciplineTechnicalExpression,
-};
 
 /// Points per person added up over the phases, ranked by category, with the podium's medals.
 class _Standings extends ConsumerStatefulWidget {

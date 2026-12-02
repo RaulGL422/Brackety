@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
-import '../../club/ui/measure_fields.dart';
 import '../../events/data/measure_rules.dart';
 import '../../events/state/events_providers.dart';
+import '../../events/ui/measure_fields.dart';
 import '../data/grouping_models.dart';
 import '../data/grouping_repository.dart';
 
@@ -124,9 +124,12 @@ class _MeasuresDialogState extends ConsumerState<_MeasuresDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: Text(l10n.cancel),
+          child: Text(CoreLocalizations.of(context).cancel),
         ),
-        FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
+        FilledButton(
+          onPressed: _saving ? null : _save,
+          child: Text(CoreLocalizations.of(context).save),
+        ),
       ],
     );
   }

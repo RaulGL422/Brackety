@@ -32,7 +32,7 @@ class StandingsController {
 
     private final StandingsService standings;
     private final LeagueStandingsService leagueStandings;
-    private final EventSheets sheets;
+    private final Exports exports;
     private final FullExportService fullExport;
     private final ParticipantRecordService records;
     private final DownloadNames names;
@@ -40,7 +40,7 @@ class StandingsController {
     StandingsController(
             StandingsService standings,
             LeagueStandingsService leagueStandings,
-            EventSheets sheets,
+            Exports exports,
             FullExportService fullExport,
             ParticipantRecordService records,
             DownloadNames names) {
@@ -48,7 +48,7 @@ class StandingsController {
         this.names = names;
         this.standings = standings;
         this.leagueStandings = leagueStandings;
-        this.sheets = sheets;
+        this.exports = exports;
         this.fullExport = fullExport;
     }
 
@@ -78,20 +78,27 @@ class StandingsController {
 
     @GetMapping("/export/standings.csv")
     ResponseEntity<byte[]> standingsCsv(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
-        return file(eventId, "clasificacion-fase.csv", CSV, standings.standingsCsv(eventId, CurrentAccount.id(jwt)));
+        return file(
+                eventId,
+                "clasificacion-fase.csv",
+                CSV,
+                exports.builtIn(eventId, CurrentAccount.id(jwt), "standings").csv());
     }
 
     @GetMapping("/export/league-standings.csv")
     ResponseEntity<byte[]> leagueStandingsCsv(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
-        return file(eventId, "clasificacion-liga.csv", CSV, leagueStandings.csv(eventId, CurrentAccount.id(jwt)));
+        return file(
+                eventId,
+                "clasificacion-liga.csv",
+                CSV,
+                exports.builtIn(eventId, CurrentAccount.id(jwt), "league").csv());
     }
 
     /** One CSV of the league standings per category, in a .zip. */
     @GetMapping("/export/league-standings-by-category.zip")
     ResponseEntity<byte[]> categoryStandings(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
         var files = new LinkedHashMap<String, byte[]>();
-        leagueStandings
-                .categoryCsvs(eventId, CurrentAccount.id(jwt))
+        exports.leagueByCategory(eventId, CurrentAccount.id(jwt))
                 .forEach((name, csv) -> files.put(names.of(eventId, name), Zip.text(csv)));
         return file(eventId, "clasificacion-por-categoria.zip", ZIP, Zip.of(files));
     }
@@ -104,17 +111,29 @@ class StandingsController {
 
     @GetMapping("/export/matches.csv")
     ResponseEntity<byte[]> matchesCsv(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
-        return file(eventId, "combates.csv", CSV, sheets.matchesCsv(eventId, CurrentAccount.id(jwt)));
+        return file(
+                eventId,
+                "combates.csv",
+                CSV,
+                exports.builtIn(eventId, CurrentAccount.id(jwt), "matches").csv());
     }
 
     @GetMapping("/export/timeline.csv")
     ResponseEntity<byte[]> timelineCsv(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
-        return file(eventId, "linea-de-tiempo.csv", CSV, sheets.timelineCsv(eventId, CurrentAccount.id(jwt)));
+        return file(
+                eventId,
+                "linea-de-tiempo.csv",
+                CSV,
+                exports.builtIn(eventId, CurrentAccount.id(jwt), "timeline").csv());
     }
 
     @GetMapping("/export/participants.csv")
     ResponseEntity<byte[]> participantsCsv(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
-        return file(eventId, "participantes.csv", CSV, sheets.participantsCsv(eventId, CurrentAccount.id(jwt)));
+        return file(
+                eventId,
+                "participantes.csv",
+                CSV,
+                exports.builtIn(eventId, CurrentAccount.id(jwt), "participants").csv());
     }
 
     /** Every sheet, the event package and a LEEME.txt in one .zip. */

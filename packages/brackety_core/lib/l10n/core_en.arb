@@ -14,5 +14,21 @@
   "@debugSimulatedDate": {"placeholders": {"date": {"type": "String"}}},
   "retry": "Retry",
   "licenses": "Software licenses",
-  "closeNotice": "Close notice"
+  "closeNotice": "Close notice",
+  "cancel": "Cancel",
+  "saved": "Saved",
+  "save": "Save",
+  "close": "Close",
+  "loadError": "Could not load. Check the connection.",
+  "updateTitle": "A new version of Brackety is out",
+  "updateBody": "Update to keep going. It takes a few seconds.",
+  "updateButton": "Update",
+  "updateWaiting": "A new version is out: you can update as soon as the pending actions are sent.",
+  "changelogTitle": "Changes",
+  "changelogMenu": "Changes (debug)",
+  "changelogSearch": "Search the changes",
+  "changelogClear": "Clear the search",
+  "changelogCount": "{shown} of {total} changes",
+  "changelogNoMatch": "No change has all those words.",
+  "changelogMissing": "The list of changes only comes in the debug builds."
 }

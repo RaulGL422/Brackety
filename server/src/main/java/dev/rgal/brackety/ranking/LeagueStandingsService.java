@@ -8,7 +8,6 @@ import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventRepository;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.EventService;
-import dev.rgal.brackety.eventpackage.EventPackageService;
 import dev.rgal.brackety.grouping.CompetitorDirectory;
 import dev.rgal.brackety.grouping.Match;
 import dev.rgal.brackety.grouping.MatchRepository;
@@ -115,62 +114,65 @@ class LeagueStandingsService {
         var rows = new ArrayList<Row>();
         byCategory.entrySet().stream()
                 .sorted(Comparator.comparingInt(e -> order.getOrDefault(e.getKey(), Integer.MAX_VALUE)))
-                .forEach(e -> {
-                    var categoryPodium = podium.of(e.getKey());
-                    var people = e.getValue().stream()
-                            .map(r -> {
-                                var phasePoints = Arrays.asList(points.get(r.personId()));
-                                var total = phasePoints.stream()
-                                        .filter(p -> p != null)
-                                        .mapToInt(PhasePoints::total)
-                                        .sum();
-                                return new Row(
+                .forEach(e -> rows.addAll(ranked(
+                        e.getKey(),
+                        e.getValue().stream()
+                                .map(r -> unranked(
                                         e.getKey(),
-                                        0,
-                                        null,
-                                        r.personId(),
-                                        r.firstName(),
-                                        r.lastName(),
-                                        r.organizationName(),
-                                        phasePoints,
-                                        total,
-                                        discipline.warnings().getOrDefault(r.personId(), 0),
-                                        discipline.disqualifications().getOrDefault(r.personId(), 0),
-                                        latestPhase.get(r.personId()),
-                                        r.participantId());
-                            })
-                            .sorted(Comparator.comparingInt(Row::total)
-                                    .reversed()
-                                    .thenComparing(Row::firstName, Names.ORDER)
-                                    .thenComparing(Row::lastName, Names.ORDER))
-                            .toList();
-                    for (int i = 0; i < people.size(); i++) {
-                        var r = people.get(i);
-                        var position = i > 0 && people.get(i - 1).total() == r.total()
-                                ? rows.getLast().position()
-                                : i + 1;
-                        var medal = NO_CATEGORY.equals(e.getKey()) ? null : categoryPodium.medal(position, r.total());
-                        rows.add(new Row(
-                                r.categoryName(),
-                                position,
-                                medal,
-                                r.personId(),
-                                r.firstName(),
-                                r.lastName(),
-                                r.organizationName(),
-                                r.phases(),
-                                r.total(),
-                                r.warnings(),
-                                r.disqualifications(),
-                                r.eventId(),
-                                r.participantId()));
-                    }
-                });
+                                        r,
+                                        Arrays.asList(points.get(r.personId())),
+                                        discipline,
+                                        latestPhase.get(r.personId())))
+                                .toList(),
+                        podium.of(e.getKey()))));
         return new LeagueStandings(
                 phases.stream()
                         .map(p -> new LeagueStandings.Phase(p.getId(), p.getPhaseNumber(), p.getName()))
                         .toList(),
                 rows);
+    }
+
+    // A person with their points phase by phase (null where they did not take part), not yet placed.
+    private static Row unranked(
+            String category, StandingRow r, List<PhasePoints> phasePoints, Discipline discipline, UUID latestPhase) {
+        var total = phasePoints.stream()
+                .filter(p -> p != null)
+                .mapToInt(PhasePoints::total)
+                .sum();
+        return new Row(
+                category,
+                0,
+                null,
+                r.personId(),
+                r.firstName(),
+                r.lastName(),
+                r.organizationName(),
+                phasePoints,
+                total,
+                discipline.warnings().getOrDefault(r.personId(), 0),
+                discipline.disqualifications().getOrDefault(r.personId(), 0),
+                latestPhase,
+                r.participantId());
+    }
+
+    // Most points first, then by name; the same total shares the position and the medal.
+    private static List<Row> ranked(String category, List<Row> people, Podium podium) {
+        var sorted = people.stream()
+                .sorted(Comparator.comparingInt(Row::total)
+                        .reversed()
+                        .thenComparing(Row::firstName, Names.ORDER)
+                        .thenComparing(Row::lastName, Names.ORDER))
+                .toList();
+        var placed = new ArrayList<Row>();
+        for (int i = 0; i < sorted.size(); i++) {
+            var r = sorted.get(i);
+            var position = i > 0 && sorted.get(i - 1).total() == r.total()
+                    ? placed.getLast().position()
+                    : i + 1;
+            var medal = NO_CATEGORY.equals(category) ? null : podium.medal(position, r.total());
+            placed.add(r.placed(position, medal));
+        }
+        return placed;
     }
 
     private record Discipline(Map<UUID, Integer> warnings, Map<UUID, Integer> disqualifications) {}
@@ -226,42 +228,6 @@ class LeagueStandingsService {
         return order;
     }
 
-    @Transactional(readOnly = true)
-    String csv(UUID eventId, UUID accountId) {
-        var result = standings(eventId, accountId);
-        var header = new ArrayList<>(List.of("Categoría", "Posición", "Medalla", "Nombre", "Apellidos", "Club"));
-        for (var phase : result.phases()) {
-            header.add("Fase " + phase.number() + ": asistencia");
-            header.add("Fase " + phase.number() + ": puntos en combates");
-            header.add("Fase " + phase.number() + ": total");
-        }
-        header.add("Total liga");
-        header.add("Advertencias en la liga");
-        header.add("Descalificaciones en la liga");
-        var rows = result.rows().stream()
-                .map(r -> {
-                    var cells = new ArrayList<Object>();
-                    cells.add(r.categoryName());
-                    // With 0 points nobody has a place yet (the app shows a dash too).
-                    cells.add(r.total() > 0 ? r.position() : null);
-                    cells.add(SheetText.medal(r.medal()));
-                    cells.add(r.firstName());
-                    cells.add(r.lastName());
-                    cells.add(r.organizationName());
-                    for (var p : r.phases()) {
-                        cells.add(p == null ? "No inscrito" : p.attendancePoints());
-                        cells.add(p == null ? null : p.matchPoints());
-                        cells.add(p == null ? null : p.total());
-                    }
-                    cells.add(r.total());
-                    cells.add(r.warnings());
-                    cells.add(r.disqualifications());
-                    return cells;
-                })
-                .toList();
-        return Csv.of(header, rows);
-    }
-
     /** The league standings to print: each category on its own page. */
     @Transactional(readOnly = true)
     byte[] pdf(UUID eventId, UUID accountId) {
@@ -272,43 +238,5 @@ class LeagueStandingsService {
         var now = LocalDateTime.now(clock);
         var generated = SheetText.date(now.toLocalDate()) + " a las " + PDF_TIME.format(now);
         return StandingsPdf.of(result, heading, generated);
-    }
-
-    /**
-     * The league standings with one sheet per category, in the categories' order, keyed by file name
-     * ("clasificacion-9-10.csv"). Only the total of each phase: the full breakdown is in {@link #csv}.
-     */
-    @Transactional(readOnly = true)
-    Map<String, String> categoryCsvs(UUID eventId, UUID accountId) {
-        var result = standings(eventId, accountId);
-        var header = new ArrayList<>(List.of("Posición", "Medalla", "Nombre", "Apellidos", "Club"));
-        result.phases().forEach(phase -> header.add("Fase " + phase.number()));
-        header.addAll(List.of("Total liga", "Advertencias", "Descalificaciones"));
-        var sheets = new LinkedHashMap<String, String>();
-        result.rows().stream()
-                .collect(Collectors.groupingBy(Row::categoryName, LinkedHashMap::new, Collectors.toList()))
-                .forEach((category, rows) -> sheets.put(
-                        "clasificacion_" + EventPackageService.slug(category) + ".csv",
-                        Csv.of(
-                                header,
-                                rows.stream()
-                                        .map(LeagueStandingsService::categoryCells)
-                                        .toList())));
-        return sheets;
-    }
-
-    private static List<Object> categoryCells(Row r) {
-        var cells = new ArrayList<Object>();
-        // With 0 points nobody has a place yet (the app shows a dash too).
-        cells.add(r.total() > 0 ? r.position() : null);
-        cells.add(SheetText.medal(r.medal()));
-        cells.add(r.firstName());
-        cells.add(r.lastName());
-        cells.add(r.organizationName());
-        r.phases().forEach(p -> cells.add(p == null ? "No inscrito" : p.total()));
-        cells.add(r.total());
-        cells.add(r.warnings());
-        cells.add(r.disqualifications());
-        return cells;
     }
 }

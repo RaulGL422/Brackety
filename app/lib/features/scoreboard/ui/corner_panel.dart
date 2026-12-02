@@ -2,182 +2,191 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
-import '../../mat/ui/fighter_text.dart';
-import '../data/match_view.dart';
+import '../../match/data/match_view.dart';
+import '../../match/ui/corner.dart';
+import '../../match/ui/fighter_text.dart';
 
-CompetitorColor cornerColor(Side side) =>
-    side == Side.red ? CompetitorColor.red : CompetitorColor.blue;
-
-String cornerName(AppLocalizations l10n, Side side) =>
-    side == Side.red ? l10n.cornerRed : l10n.cornerBlue;
-
-/// One fighter: big score and the [buttons] below. Red and blue are fixed for this event.
-/// Every line but the score keeps to one line, so it fits with the text at 200 %.
+/// One fighter as in Raul's design (2026-11-30): a rounded card in the corner's colour with the
+/// name, "Rojo · club" and the score on top; under it a [note] (before the match: their rest)
+/// or the [buttons]. [winner] marks the winner once it is over.
 class CornerPanel extends StatelessWidget {
   const CornerPanel({
     super.key,
     required this.side,
     required this.corner,
-    required this.buttons,
+    this.buttons,
+    this.note,
+    this.winner = false,
   });
 
   final Side side;
   final Corner corner;
-
-  /// The corner's [CornerButtons].
-  final Widget buttons;
+  final Widget? buttons;
+  final String? note;
+  final bool winner;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final color = cornerColor(side);
     final onColor = TextStyle(color: color.onColor);
-    return Material(
-      color: color.color,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, area) {
-                  final details = [
-                    _Header(side: side, corner: corner, style: onColor),
-                    if (corner.membersLine != null)
-                      Text(
-                        corner.membersLine!,
-                        style: text.bodySmall?.merge(onColor),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ];
-                  final tally = _Tally(
-                    corner: corner,
-                    style: onColor.copyWith(fontSize: 14),
-                  );
-                  final score = FittedBox(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      '${corner.points}',
-                      style: text.displayLarge
-                          ?.merge(onColor)
-                          .copyWith(height: 1),
-                    ),
-                  );
-                  // A phone held upright leaves the corner wide and low: the score beside the name
-                  // takes the whole height, instead of the thin strip between the name and the warnings.
-                  if (area.maxWidth > area.maxHeight * 1.2) {
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: AppSpacing.s,
-                      children: [
-                        Expanded(
-                          flex: 3,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [...details, const Spacer(), tally],
-                          ),
-                        ),
-                        Expanded(flex: 2, child: score),
-                      ],
-                    );
-                  }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ...details,
-                      Expanded(
-                        child: FittedBox(
-                          child: Text(
-                            '${corner.points}',
-                            style: text.displayLarge?.merge(onColor),
-                          ),
-                        ),
-                      ),
-                      tally,
-                    ],
-                  );
-                },
+    final note = this.note;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
+      child: Material(
+        color: color.color,
+        borderRadius: BorderRadius.circular(AppRadius.l),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.m),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.s,
+            children: [
+              Expanded(
+                child: _Top(
+                  side: side,
+                  corner: corner,
+                  winner: winner,
+                  style: onColor,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.s),
-            buttons,
-          ],
+              if (note != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.m,
+                    vertical: AppSpacing.s,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: color.onColor, width: 2),
+                    borderRadius: BorderRadius.circular(AppRadius.m),
+                  ),
+                  child: Text(
+                    note,
+                    style: onColor.copyWith(fontSize: 15),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ?buttons,
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// "Rojo" over the name; the full name in the tooltip and to screen readers.
-class _Header extends StatelessWidget {
-  const _Header({
+/// Name and "Rojo · club" on the left, the score as big as the card allows on the right.
+class _Top extends StatelessWidget {
+  const _Top({
     required this.side,
     required this.corner,
+    required this.winner,
     required this.style,
   });
 
   final Side side;
   final Corner corner;
+  final bool winner;
   final TextStyle style;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final name = corner.label(l10n);
-    return Column(
+    final details = _details(AppLocalizations.of(context), text);
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.s,
       children: [
-        // Fixed at 14: the corner's height is shared with the score and the buttons.
-        Text(
-          cornerName(l10n, side),
-          style: text.labelLarge?.merge(style).copyWith(fontSize: 14),
+        Expanded(
+          flex: 3,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.topStart,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: details,
+            ),
+          ),
         ),
-        Tooltip(
-          message: name,
-          // The text already gives the name to screen readers; the tooltip would repeat it.
-          excludeFromSemantics: true,
-          child: Text(
-            name,
-            style: text.titleLarge?.merge(style),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+        Flexible(
+          flex: 2,
+          child: FittedBox(
+            alignment: AlignmentDirectional.topEnd,
+            child: Text(
+              '${corner.points}',
+              style: text.displayLarge?.merge(style).copyWith(height: 0.9),
+            ),
           ),
         ),
       ],
     );
   }
+
+  // The name (shrunk, never cut, with large text), "Rojo · club", a team's members, and the
+  // winner's or the disqualified fighter's badge.
+  List<Widget> _details(AppLocalizations l10n, TextTheme text) {
+    final name = corner.label(l10n);
+    final club = corner.club;
+    final members = corner.membersLine;
+    Widget small(String line) => Text(
+      line,
+      style: style.copyWith(fontSize: 13),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    return [
+      Tooltip(
+        message: name,
+        excludeFromSemantics: true,
+        child: Text(
+          name,
+          style: text.titleMedium?.merge(style),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+      small(
+        club == null
+            ? cornerName(l10n, side)
+            : l10n.cornerOfClub(cornerName(l10n, side), club),
+      ),
+      if (members != null) small(members),
+      if (winner) _Badge(text: l10n.winnerBadge, color: cornerColor(side)),
+      if (corner.disqualified)
+        _Badge(
+          text: l10n.disqualified,
+          color: cornerColor(side),
+          outlined: true,
+        ),
+    ];
+  }
 }
 
-/// Warnings on one line, shrunk rather than cut when it does not fit.
-class _Tally extends StatelessWidget {
-  const _Tally({required this.corner, required this.style});
+class _Badge extends StatelessWidget {
+  const _Badge({
+    required this.text,
+    required this.color,
+    this.outlined = false,
+  });
 
-  final Corner corner;
-  final TextStyle style;
+  final String text;
+  final CompetitorColor color;
+  final bool outlined;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: AlignmentDirectional.centerStart,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.m,
-        children: [
-          Text(l10n.warningsCount(corner.warnings), style: style),
-          if (corner.oneHandRule)
-            Text(l10n.oneHandCount(corner.oneHandWarnings), style: style),
-          if (corner.disqualified)
-            Text(
-              l10n.disqualified,
-              style: Theme.of(context).textTheme.titleMedium?.merge(style),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(top: AppSpacing.xs),
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s, vertical: 2),
+    decoration: BoxDecoration(
+      color: outlined ? null : color.onColor,
+      border: outlined ? Border.all(color: color.onColor, width: 2) : null,
+      borderRadius: BorderRadius.circular(AppRadius.s),
+    ),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.titleSmall
+          ?.copyWith(color: outlined ? color.onColor : color.color),
+    ),
+  );
 }

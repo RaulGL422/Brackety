@@ -68,23 +68,6 @@ public class Modality {
         rules.put(Format.TEAM, team);
     }
 
-    /**
-     * Liga Yoseikan tambo, Fase 1 (Raul, 2026-11-13): individual 1 min and 15 points end it; teams 3 min with no
-     * points limit; 30 s of rest at least between two matches of a fighter; 30 s to change over. The club can change
-     * all of it in the settings.
-     */
-    public static Modality tambo() {
-        return new Modality(1, new FormatRules(60, 15), new FormatRules(180, 0), 30, 30, ScoringRules.TAMBO);
-    }
-
-    /**
-     * FELODA grappling (docs/reglamentos/grappling-feloda-2025.md): 5 min with no points limit (a 15-point difference
-     * ends it); categories of 4 min set their own length. Rest and changeover as in tambo until the club says.
-     */
-    public static Modality grappling() {
-        return new Modality(1, new FormatRules(300, 0), new FormatRules(300, 0), 30, 30, ScoringRules.GRAPPLING);
-    }
-
     public static Modality of(
             int matchSeconds,
             int pointsLimit,
@@ -100,6 +83,34 @@ public class Modality {
                 minRestSeconds,
                 changeoverSeconds,
                 scoring);
+    }
+
+    /**
+     * Adds a test to {@code event}, after the others (Trofeo de Navidad): its name, length, limit and scoring; the
+     * rest, the changeover and the team rules are the event's.
+     */
+    public static Modality addTest(Event event, String name, FormatRules individual, ScoringRules scoring) {
+        var own = event.modality();
+        var test = new Modality(
+                event.modalities().stream()
+                                .mapToInt(Modality::getPosition)
+                                .max()
+                                .orElse(0)
+                        + 1,
+                individual,
+                own.team(),
+                own.getMinRestSeconds(),
+                own.getChangeoverSeconds(),
+                scoring);
+        test.name = name;
+        event.modalities().add(test);
+        return test;
+    }
+
+    void updateTest(String name, FormatRules individual, ScoringRules scoring) {
+        this.name = name;
+        rules.put(Format.INDIVIDUAL, individual);
+        this.scoring = scoring;
     }
 
     /** The same rules, for the next phase of a league. */

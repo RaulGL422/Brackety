@@ -1,8 +1,10 @@
-import 'package:brackety/features/club/data/club_models.dart';
-import 'package:brackety/features/club/state/club_providers.dart';
 import 'package:brackety/features/events/data/my_event.dart';
+import 'package:brackety/features/events/data/participant.dart';
+import 'package:brackety/features/events/data/participant_record.dart';
+import 'package:brackety/features/events/data/standing_row.dart';
+import 'package:brackety/features/events/state/club_providers.dart';
 import 'package:brackety/features/events/state/events_providers.dart';
-import 'package:brackety/features/events/ui/events_screen.dart';
+import 'package:brackety/features/home/ui/events_screen.dart';
 import 'package:brackety/features/league/data/league_models.dart';
 import 'package:brackety/features/league/data/league_repository.dart';
 import 'package:brackety/features/league/state/league_providers.dart';
@@ -10,7 +12,7 @@ import 'package:brackety/features/league/ui/league_settings_dialog.dart';
 import 'package:brackety/features/league/ui/league_tab.dart';
 import 'package:brackety/features/league/ui/phase_switcher.dart';
 import 'package:brackety/features/league/ui/reenrol_dialog.dart';
-import 'package:brackety/features/mat/data/mat_board.dart';
+import 'package:brackety/features/match/data/mat_board.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
@@ -85,7 +87,7 @@ void main() {
         number: 1,
         name: 'Liga Yoseikan · Fase 1',
         date: DateTime(2026, 11, 14),
-        discipline: Discipline.tambo,
+        sport: 'TAMBO',
         participants: 40,
       ),
       LeaguePhase(
@@ -93,12 +95,18 @@ void main() {
         number: 2,
         name: 'Liga Yoseikan · Fase 2',
         date: DateTime(2026, 12, 12),
-        discipline: Discipline.tambo,
+        sport: 'TAMBO',
         participants: 1,
       ),
     ],
     categoryNames: const ['4-7', '8-11'],
-    availableDisciplines: const {Discipline.tambo},
+    sports: const [
+      Sport(
+        code: 'TAMBO',
+        names: {'es': 'Tambo', 'en': 'Tambo'},
+        available: true,
+      ),
+    ],
     globalStandings: true,
   );
 
@@ -244,16 +252,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(Card), findsOneWidget);
+      // One card for the league, its phases in a row; the club prepares the next one.
       expect(find.text('Liga Yoseikan'), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text('Liga Yoseikan · Fase 1')).dy,
-        lessThan(tester.getTopLeft(find.text('Liga Yoseikan · Fase 2')).dy),
+        tester.getTopLeft(find.text('Phase 1')).dx,
+        lessThan(tester.getTopLeft(find.text('Phase 2')).dx),
       );
-      // The club enters the league, then its phases; a helper still sees their phase.
-      expect(find.text('Open the league'), findsOneWidget);
-      expect(find.text('Club panel'), findsNothing);
-      expect(find.text('Make groups'), findsOneWidget);
+      expect(find.text('Prepare phase 1'), findsOneWidget);
+      expect(find.text('Make groups'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -267,7 +273,7 @@ void main() {
         categoryPodiums: league.categoryPodiums,
         phases: league.phases,
         categoryNames: league.categoryNames,
-        availableDisciplines: league.availableDisciplines,
+        sports: league.sports,
       );
       await tester.pumpWidget(
         app(

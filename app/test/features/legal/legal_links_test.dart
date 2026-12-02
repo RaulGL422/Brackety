@@ -4,7 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fakes.dart';
 import '../auth/auth_app.dart';
 
-const _footer = ['Privacy', 'Terms', 'Cookies', 'Legal notice', 'Licenses'];
+const _footer = [
+  'Privacy',
+  'Terms',
+  'Cookies',
+  'Legal notice',
+  'Software licenses',
+];
 
 void main() {
   for (final location in ['/login', '/register']) {
@@ -25,33 +31,31 @@ void main() {
       await pumpAuthApp(tester, FakeAuthApi());
 
       await tapText(tester, 'Cookies');
-      expect(find.widgetWithText(AppBar, 'Cookie policy'), findsOneWidget);
+      expect(find.text('cookies (en)'), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.arrow_back));
       await tester.pumpAndSettle();
-      expect(find.text('No account? Sign up'), findsOneWidget);
+      expect(find.text('Create an account'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('"Licenses" opens the software licenses', (tester) async {
+  testWidgets('"Software licenses" opens the licenses page', (tester) async {
     await pumpAuthApp(tester, FakeAuthApi());
 
-    await tapText(tester, 'Licenses');
+    await tapText(tester, 'Software licenses');
 
     expect(find.byType(LicensePage), findsOneWidget);
   });
 
-  testWidgets('the settings list the legal documents and the licenses', (
-    tester,
-  ) async {
+  testWidgets('my account lists the legal documents', (tester) async {
     await pumpAuthApp(
       tester,
       FakeAuthApi(signedIn: true),
-      location: '/settings',
+      location: '/settings/legal',
     );
     await tester.scrollUntilVisible(
-      find.widgetWithText(ListTile, 'Software licenses'),
+      find.widgetWithText(ListTile, 'Legal notice'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
@@ -61,12 +65,28 @@ void main() {
       'Terms of use',
       'Cookie policy',
       'Legal notice',
-      'Software licenses',
     ]) {
       expect(find.widgetWithText(ListTile, title), findsOneWidget);
     }
 
     await tapText(tester, 'Terms of use');
     expect(find.text('terms (en)'), findsOneWidget);
+  });
+
+  // The licenses are the app's, not the account's: they moved to «Ajustes de la app».
+  testWidgets('app settings list the software licenses', (tester) async {
+    await pumpAuthApp(
+      tester,
+      FakeAuthApi(signedIn: true),
+      location: '/app-settings',
+    );
+    await tester.scrollUntilVisible(
+      find.widgetWithText(ListTile, 'Software licenses'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.widgetWithText(ListTile, 'Software licenses'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Privacy policy'), findsNothing);
   });
 }

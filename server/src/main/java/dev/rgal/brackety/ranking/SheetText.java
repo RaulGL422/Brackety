@@ -96,6 +96,8 @@ final class SheetText {
             case "REOPEN" -> "Reabrir combate";
             case "SUBMISSION" -> "Sumisión";
             case "EXTRA_TIME" -> "Ganador de la prórroga";
+            case "REFEREE_DECISION" -> "Decisión del árbitro";
+            case "POSITION_RESET" -> "Reiniciar posición";
             default -> type;
         };
     }

@@ -70,13 +70,25 @@ public class Mat {
     }
 
     /**
-     * Out of use: without a referee it gets no groups and takes no team matches until it is enabled again or gets a
-     * referee in the settings.
+     * Out of use: it gets no groups and takes no team matches until it is enabled again or gets a referee in the
+     * settings. A mat that just has no referee yet is still in use (Raul, 2026-11-22).
      */
     public void disable(Instant at) {
         this.disabledRefereeAccountId = refereeAccountId;
         this.disabledAt = at;
         this.refereeAccountId = null;
+    }
+
+    /** Without {@code accountId} as referee, also the one it would get back when enabled. */
+    public boolean release(UUID accountId) {
+        var held = accountId.equals(refereeAccountId) || accountId.equals(disabledRefereeAccountId);
+        if (accountId.equals(refereeAccountId)) {
+            refereeAccountId = null;
+        }
+        if (accountId.equals(disabledRefereeAccountId)) {
+            disabledRefereeAccountId = null;
+        }
+        return held;
     }
 
     /** Back in use with the referee it had. */

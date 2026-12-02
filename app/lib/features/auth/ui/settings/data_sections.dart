@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/gen/app_localizations.dart';
-import '../../../offline/ui/confirm_sign_out.dart';
 import '../../state/account_controller.dart';
-import '../widgets/confirm_dialog.dart';
+import '../confirm_sign_out.dart';
 import '../widgets/reauth_dialog.dart';
 import 'account_action.dart';
 import 'settings_section.dart';
@@ -17,7 +16,6 @@ class ExportSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return SettingsSection(
-      title: l10n.settingsData,
       children: [
         Text(l10n.settingsDataHint),
         const SizedBox(height: AppSpacing.m),
@@ -66,7 +64,6 @@ class DangerZoneSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return SettingsSection(
-      title: l10n.settingsDanger,
       danger: true,
       children: [
         Text(l10n.deleteAccountHint),
@@ -93,7 +90,13 @@ class LogoutButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final error = Theme.of(context).colorScheme.error;
+    // Danger-coloured like «Borrar la cuenta», as on Raul's canvas (2026-11-26).
     return OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: error,
+        side: BorderSide(color: error, width: 2),
+      ),
       icon: const Icon(Icons.logout),
       label: Text(AppLocalizations.of(context).settingsLogout),
       onPressed: () => confirmSignOut(context, ref),

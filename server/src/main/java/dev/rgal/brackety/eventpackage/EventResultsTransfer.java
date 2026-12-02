@@ -132,6 +132,12 @@ class EventResultsTransfer {
                                     rs.getObject("delta_ms", Long.class),
                                     rs.getInt("points")));
                 });
+        var testNames = new HashMap<UUID, String>();
+        jdbc.sql("select id, name from modality where event_id = ? and position > 1")
+                .param(eventId)
+                .query(rs -> {
+                    testNames.put(uuid(rs, "id"), rs.getString("name"));
+                });
         var matches = jdbc
                 .sql("select * from fight_match where event_id = ?")
                 .param(eventId)
@@ -152,7 +158,8 @@ class EventResultsTransfer {
                         rs.getString("review_reason"),
                         actions.getOrDefault(uuid(rs, "id"), List.of()),
                         rs.getString("winner_side"),
-                        rs.getString("end_reason")))
+                        rs.getString("end_reason"),
+                        testNames.get(uuid(rs, "modality_id"))))
                 .list()
                 .stream()
                 .sorted((a, b) -> a.groupNumber() != b.groupNumber()
@@ -214,6 +221,12 @@ class EventResultsTransfer {
                         .update();
             }
         }
+        var tests = new HashMap<String, UUID>();
+        jdbc.sql("select id, name from modality where event_id = ? and position > 1")
+                .param(eventId)
+                .query(rs -> {
+                    tests.put(rs.getString("name"), uuid(rs, "id"));
+                });
         var groups = new HashMap<Integer, UUID>();
         for (var g : results.groups()) {
             var id = UUID.randomUUID();
@@ -247,8 +260,8 @@ class EventResultsTransfer {
             jdbc.sql("insert into fight_match (id, event_id, group_id, mat_id, order_index, red_participant_id,"
                             + " blue_participant_id, red_team_id, blue_team_id, status, red_score, blue_score,"
                             + " started_at, finished_at, elapsed_ms, running_since, disqualified_side, review_reason,"
-                            + " winner_side, end_reason)"
-                            + " values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                            + " winner_side, end_reason, modality_id)"
+                            + " values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
                     .params(
                             id,
                             eventId,
@@ -269,7 +282,8 @@ class EventResultsTransfer {
                             m.disqualifiedSide(),
                             m.reviewReason(),
                             m.winnerSide(),
-                            m.endReason())
+                            m.endReason(),
+                            m.test() == null ? null : required(tests, m.test(), "match test"))
                     .update();
             var actionIds = new HashMap<Integer, UUID>();
             for (var a : m.actions()) {
