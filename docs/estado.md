@@ -4,7 +4,7 @@
 
 - **Momento**: Fase 1 de la liga jugada el 2026-11-14 con éxito. Pausa para organizarse y limpiar (`producto/roadmap.md`).
 - **Próximos hitos**: competición el 2026-12-20 y Fase 2 el 2027-01-24.
-- **Producción**: v0.8.2 en la Pi (`brackety.rgal.dev`); v0.9.0 en `release/v0.9.0`. Todo lo de abajo está fusionado en `development` salvo que diga otra cosa.
+- **Producción**: v0.9.0 en la Pi (`brackety.rgal.dev`, desplegada el 2026-12-02, #232). Todo lo de abajo está fusionado en `development` salvo que diga otra cosa.
 
 Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba a mano de Raul, lista en `pendientes.md`) · **cerrado**.
 
