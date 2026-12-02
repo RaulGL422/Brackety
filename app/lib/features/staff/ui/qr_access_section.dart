@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/state/events_providers.dart';
 import '../data/staff_repository.dart';
 import '../data/temporary_access.dart';
 import 'qr_access.dart';
@@ -36,7 +37,12 @@ class QrAccessSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l10n.qrAccessTitle, style: text.titleMedium),
-        Text(l10n.qrAccessSectionHint, style: text.bodySmall),
+        Text(
+          ref.watch(isCompetitionProvider(eventId))
+              ? l10n.qrAccessSectionHintCompetition
+              : l10n.qrAccessSectionHint,
+          style: text.bodySmall,
+        ),
         if (withoutReferee.isNotEmpty)
           _Warning(l10n.qrAccessMatsWithoutReferee(withoutReferee.join(', '))),
         if (!hasGrouper) _Warning(l10n.qrAccessNoGrouper),

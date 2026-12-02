@@ -872,7 +872,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeMatNote(String date) {
-    return 'Your mat opens on $date, when the club starts the phase.';
+    return 'Your mat opens on $date, once the club starts.';
   }
 
   @override
@@ -1599,6 +1599,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String standingsWinsDetail(int wins, int points, int matches) {
     return 'Wins $wins · Technical points $points ($matches)';
+  }
+
+  @override
+  String standingsMatchesDetail(int points, int matches) {
+    return 'Matches $points ($matches)';
   }
 
   @override
@@ -3370,6 +3375,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String recordTotalOnly(int total) {
+    return '$total points';
+  }
+
+  @override
   String get recordNoMatches => 'Not in a group yet.';
 
   @override
@@ -3420,7 +3430,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordDisqualified => 'Disqualified';
 
   @override
-  String get recordNoIncidents => 'No warnings in this phase.';
+  String get recordNoIncidents => 'No warnings in this event.';
 
   @override
   String get recordNoIncidentsLeague => 'No warnings in the league.';
@@ -3767,7 +3777,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionsHint =>
-      'The club may always do everything. Reopening a phase and managing the staff are the club\'s alone.';
+      'The club may always do everything. Reopening the event and managing the staff are the club\'s alone.';
 
   @override
   String get permissionsSaved => 'Permissions saved';
@@ -3785,7 +3795,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionOwnMat => 'Referee their mat';
 
   @override
-  String get permissionPhase => 'Start and finish the phase';
+  String get permissionPhase => 'Start and finish the event';
 
   @override
   String get permissionControl =>
@@ -3824,7 +3834,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrAccessHint =>
-      'For someone helping without a Brackety account: type their name and let them scan the QR with their phone. They get in without signing up, only to this event and while the phase lasts.';
+      'For someone helping without a Brackety account: type their name and let them scan the QR with their phone. They get in without signing up, only to this event and while it lasts.';
 
   @override
   String get qrAccessName => 'Full name';
@@ -3833,7 +3843,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qrAccessCreate => 'Create QR';
 
   @override
-  String get qrAccessPhaseFinished => 'The phase is over: no more QR access.';
+  String get qrAccessPhaseFinished => 'The event is over: no more QR access.';
 
   @override
   String get qrAccessTooMany => 'This event already has too many QR accesses.';
@@ -3861,6 +3871,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get qrAccessSectionHint =>
       'Helpers and referees without an account. Each QR works once; if their session closes, they sign in again with their sign-in and password. They stop working when the phase ends; a phase you create before it ends keeps them.';
+
+  @override
+  String get qrAccessSectionHintCompetition =>
+      'Helpers and referees without an account. Each QR works once; if their session closes, they sign in again with their sign-in and password. They stop working when the event ends.';
 
   @override
   String get qrAccessSignInLabel => 'Sign-in';

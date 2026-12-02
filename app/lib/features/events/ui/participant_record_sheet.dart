@@ -10,6 +10,7 @@ import '../../match/ui/mat_label.dart';
 import '../../match/ui/undo_text.dart';
 import '../data/participant_record.dart';
 import '../state/club_providers.dart';
+import '../state/events_providers.dart';
 
 /// A participant's day for the club: their place and points, their warnings (unfolding to each
 /// one: match, minute, reason, referee) and each match with the rival, the score and how it ended.
@@ -89,11 +90,13 @@ class _RecordView extends ConsumerWidget {
               ),
             ),
             Text(
-              l10n.recordTotals(
-                row.attendancePoints,
-                row.matchPoints,
-                row.total,
-              ),
+              ref.watch(isCompetitionProvider(eventId))
+                  ? l10n.recordTotalOnly(row.total)
+                  : l10n.recordTotals(
+                      row.attendancePoints,
+                      row.matchPoints,
+                      row.total,
+                    ),
               style: text.titleMedium,
             ),
             if (personId case final person?)

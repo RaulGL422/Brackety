@@ -187,6 +187,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final text = Theme.of(context).textTheme;
+    final competition = ref.watch(isCompetitionProvider(widget.eventId));
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.l),
       children: [
@@ -301,21 +302,24 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
           onChanged: (_) => _change(() {}),
           onFieldSubmitted: (_) => _save(),
         ),
-        const SizedBox(height: AppSpacing.m),
-        TextFormField(
-          controller: _attendance,
-          decoration: InputDecoration(
-            labelText: l10n.leagueAttendancePoints,
-            helperText: l10n.settingsAttendanceHint,
-            helperMaxLines: 3,
+        // Only a league's phases add attendance points; a competition has none (TN-1).
+        if (!competition) ...[
+          const SizedBox(height: AppSpacing.m),
+          TextFormField(
+            controller: _attendance,
+            decoration: InputDecoration(
+              labelText: l10n.leagueAttendancePoints,
+              helperText: l10n.settingsAttendanceHint,
+              helperMaxLines: 3,
+            ),
+            keyboardType: TextInputType.number,
+            validator: (v) => parseAttendancePoints(v ?? '') == null
+                ? l10n.leagueAttendanceInvalid
+                : null,
+            onChanged: (_) => _change(() {}),
+            onFieldSubmitted: (_) => _save(),
           ),
-          keyboardType: TextInputType.number,
-          validator: (v) => parseAttendancePoints(v ?? '') == null
-              ? l10n.leagueAttendanceInvalid
-              : null,
-          onChanged: (_) => _change(() {}),
-          onFieldSubmitted: (_) => _save(),
-        ),
+        ],
         const SizedBox(height: AppSpacing.xl),
         Text(l10n.clubMats, style: text.titleMedium),
         for (final (i, refereeId) in _matReferees.indexed)

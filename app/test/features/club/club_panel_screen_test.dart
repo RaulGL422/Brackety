@@ -781,7 +781,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(staff.calls.last, 'cancel old');
 
-      // The helper no longer groups but starts and finishes the phase.
+      // The helper no longer groups but starts and finishes the event.
       final permissions = find.byTooltip('Permissions of ayudante1');
       await tester.scrollUntilVisible(permissions, -200, scrollable: list);
       await centre(permissions);
@@ -789,7 +789,7 @@ void main() {
       await tester.pumpAndSettle();
       for (final name in [
         'Create and undo groups',
-        'Start and finish the phase',
+        'Start and finish the event',
       ]) {
         final box = find.descendant(
           of: find.widgetWithText(CheckboxListTile, name),
@@ -1305,6 +1305,26 @@ void main() {
     await tester.pumpAndSettle();
     await tapSave(tester);
     expect(repository.savedAttendance.last, 5);
+  });
+
+  testWidgets('a competition has no attendance points (TN-1)', (tester) async {
+    await pumpPanel(
+      tester,
+      const Size(360, 800),
+      me: MyEvent(
+        id: 'e1',
+        name: 'Open',
+        date: DateTime(2026, 11, 14),
+        roles: {EventRole.club},
+        permissions: {...EventPermission.values},
+        isCompetition: true,
+      ),
+    );
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await scrolledTo(tester, 'Mats');
+
+    expect(find.text('Attendance points', skipOffstage: false), findsNothing);
   });
 
   testWidgets('a match length refused by a started match says why', (
