@@ -593,12 +593,14 @@ class _FeaturedMatch extends ConsumerWidget {
               children: [
                 _CornerLine(
                   side: Side.red,
+                  here: board.matNumber,
                   fighter: match.red,
                   corner: inProgress ? null : match.redCorner,
                   large: true,
                 ),
                 _CornerLine(
                   side: Side.blue,
+                  here: board.matNumber,
                   fighter: match.blue,
                   corner: inProgress ? null : match.blueCorner,
                   large: true,
@@ -730,11 +732,13 @@ class _MatchRow extends StatelessWidget {
         children: [
           _CornerLine(
             side: Side.red,
+            here: board.matNumber,
             fighter: match.red,
             corner: pending ? match.redCorner : null,
           ),
           _CornerLine(
             side: Side.blue,
+            here: board.matNumber,
             fighter: match.blue,
             corner: pending ? match.blueCorner : null,
           ),
@@ -805,7 +809,9 @@ String waitText(BuildContext context, BoardMatch match) {
 }
 
 /// Where a pending fighter is now, in one short line; null when they are free with nothing else.
-String? cornerText(BuildContext context, CornerState? state) {
+/// Matches left only on [here], the mat on screen, do not name it again: two lines less per
+/// fighter on a phone.
+String? cornerText(BuildContext context, CornerState? state, int here) {
   if (state == null) return null;
   final l10n = AppLocalizations.of(context);
   final locale = Localizations.localeOf(context).toLanguageTag();
@@ -822,10 +828,12 @@ String? cornerText(BuildContext context, CornerState? state) {
     else if (freeAt != null)
       l10n.cornerResting(DateFormat.Hms(locale).format(freeAt)),
     if (state.pendingMats.isNotEmpty)
-      l10n.cornerPending(
-        state.pendingMats.length,
-        state.pendingMats.toSet().join(', '),
-      ),
+      state.pendingMats.every((m) => m == here)
+          ? l10n.cornerPendingHere(state.pendingMats.length)
+          : l10n.cornerPending(
+              state.pendingMats.length,
+              state.pendingMats.toSet().join(', '),
+            ),
   ];
   return parts.isEmpty ? null : parts.join(' · ');
 }
@@ -836,12 +844,16 @@ String? cornerText(BuildContext context, CornerState? state) {
 class _CornerLine extends StatelessWidget {
   const _CornerLine({
     required this.side,
+    required this.here,
     required this.fighter,
     this.corner,
     this.large = false,
   });
 
   final Side side;
+
+  /// The mat on screen.
+  final int here;
   final Fighter fighter;
   final CornerState? corner;
   final bool large;
@@ -854,7 +866,7 @@ class _CornerLine extends StatelessWidget {
     final corner = side == Side.red ? l10n.cornerRed : l10n.cornerBlue;
     final color = side == Side.red ? CompetitorColor.red : CompetitorColor.blue;
     final members = fighter.membersLine;
-    final where = cornerText(context, this.corner);
+    final where = cornerText(context, this.corner, here);
     final details = [
       if (members != null)
         Text(

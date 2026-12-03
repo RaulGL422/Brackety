@@ -910,6 +910,30 @@ void main() {
     expect(find.widgetWithText(Chip, 'Group 3'), findsOneWidget);
   });
 
+  // Rehearsal of the Trofeo: the folded group read «Alba, Alba, Julia».
+  testWidgets('a made group names twice a first name in full', (tester) async {
+    CategoryParticipant member(String id, String first, String last) =>
+        CategoryParticipant(
+          id: id,
+          firstName: first,
+          lastName: last,
+          age: 5,
+          groupNumber: 1,
+          matNumber: 1,
+          groupId: 'g1',
+        );
+    await openBuilder(tester, [
+      member('a1', 'Alba', 'Martín Díaz'),
+      member('a2', 'Alba', 'Martín Gómez'),
+      member('j', 'Julia', 'Pérez'),
+    ]);
+
+    expect(
+      find.text('Alba Martín Díaz, Alba Martín Gómez, Julia'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a group can be undone until one of its matches starts', (
     tester,
   ) async {

@@ -118,6 +118,8 @@
   "@cornerResting": {"placeholders": {"time": {"type": "String"}}},
   "cornerPending": "{count, plural, =1{Le queda otro combate} other{Le quedan {count} combates}} en tapiz {mats}",
   "@cornerPending": {"placeholders": {"count": {"type": "int"}, "mats": {"type": "String"}}},
+  "cornerPendingHere": "{count, plural, =1{Le queda otro combate} other{Le quedan {count} combates}}",
+  "@cornerPendingHere": {"placeholders": {"count": {"type": "int"}}},
   "rulebookTitle": "Reglamento de la fase",
   "rulebookTitleEvent": "Reglamento del evento",
   "rulebookHint": "El PDF con el reglamento completo. Los árbitros lo abren desde la pantalla de su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).",
