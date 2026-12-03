@@ -1,9 +1,10 @@
-import 'package:brackety/features/club/ui/mats_tab.dart';
+import 'package:brackety/features/club/ui/live_tab.dart';
 import 'package:brackety/features/control/control_repository.dart';
 import 'package:brackety/features/events/data/mat_overview.dart';
 import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/events/state/club_providers.dart';
 import 'package:brackety/features/events/state/events_providers.dart';
+import 'package:brackety/features/grouping/state/grouping_providers.dart';
 import 'package:brackety/features/mat/ui/mat_board_screen.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
 import 'package:brackety/features/offline/state/board_providers.dart';
@@ -300,6 +301,7 @@ void main() {
             myEventsProvider.overrideWith((ref) async => [me ?? clubEvent()]),
             matBoardProvider.overrideWith((ref, matId) async => withMats),
             controlRepositoryProvider.overrideWithValue(control),
+            categoriesProvider.overrideWith((ref, _) async => const []),
             matsOverviewProvider.overrideWith(
               (ref, eventId) async => [
                 mat('mat1', 1, 'arbitro1'),
@@ -326,7 +328,7 @@ void main() {
               ...coreLocalizationsDelegates,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const Scaffold(body: MatsTab(eventId: 'e1')),
+            home: const Scaffold(body: LiveTab(eventId: 'e1')),
           ),
         ),
       );
@@ -349,6 +351,7 @@ void main() {
         );
 
         await tester.ensureVisible(find.text('Enable mat'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Enable mat'));
         await tester.pumpAndSettle();
         expect(control.calls, ['enableMat e1 mat3']);

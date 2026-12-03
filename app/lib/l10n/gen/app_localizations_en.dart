@@ -290,7 +290,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String cornerPendingHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more matches',
+      one: 'One more match',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get rulebookTitle => 'Phase rulebook';
+
+  @override
+  String get rulebookTitleEvent => 'Event rulebook';
 
   @override
   String get rulebookHint =>
@@ -1422,7 +1436,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String undoDetail(String what, String clock) {
-    return '$what · $clock';
+    return 'Undo $what · $clock';
   }
 
   @override
@@ -3818,6 +3832,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'From here you can import a device\'s actions with the button above.';
 
   @override
+  String get staffPanelNothing =>
+      'With your permissions there is nothing to see in this panel.';
+
+  @override
   String get permissionView => 'See groups, mats and matches (read only)';
 
   @override
@@ -4955,4 +4973,328 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Warnings of $corner: $_temp0';
   }
+
+  @override
+  String get clubLive => 'Live';
+
+  @override
+  String get clubEntries => 'Entries';
+
+  @override
+  String get clubResults => 'Results';
+
+  @override
+  String get liveTitle => 'Live';
+
+  @override
+  String get livePlayed => 'Played';
+
+  @override
+  String liveOf(int done, int all) {
+    return '$done of $all';
+  }
+
+  @override
+  String get liveEnd => 'Expected end';
+
+  @override
+  String get liveMatsInUse => 'Mats in use';
+
+  @override
+  String get livePendingTitle => 'Waiting for you';
+
+  @override
+  String livePendingReview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matches in review',
+      one: '1 match in review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String livePendingReviewWhere(int mat) {
+    return 'On mat $mat';
+  }
+
+  @override
+  String livePendingNoReferee(int mat) {
+    return 'Mat $mat has no referee';
+  }
+
+  @override
+  String get livePendingNoRefereeHint => 'It gets no groups until it has one';
+
+  @override
+  String livePendingUngrouped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students without a group',
+      one: '1 student without a group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get livePendingUngroupedHint => 'Make them a group so they compete';
+
+  @override
+  String get liveReview => 'Review';
+
+  @override
+  String get liveAssign => 'Assign';
+
+  @override
+  String get liveMakeGroups => 'Make groups';
+
+  @override
+  String get liveTimelineTitle => 'The day ahead';
+
+  @override
+  String get liveTimelineHint =>
+      'Each stretch is a group. Grey: played; dark: under way; outlined: still to play.';
+
+  @override
+  String get liveTimelineEmpty => 'No groups on any mat yet.';
+
+  @override
+  String liveTimelineMat(int mat, String stretches) {
+    return 'Mat $mat: $stretches';
+  }
+
+  @override
+  String liveTimelineStretch(int group, String from, String to, String state) {
+    return 'group $group, $from to $to, $state';
+  }
+
+  @override
+  String get liveStretchDone => 'played';
+
+  @override
+  String get liveStretchLive => 'under way';
+
+  @override
+  String get liveStretchTodo => 'to play';
+
+  @override
+  String get liveStateLive => 'Under way';
+
+  @override
+  String get liveStateReview => 'In review';
+
+  @override
+  String get liveStateNoReferee => 'No referee';
+
+  @override
+  String get liveStateIdle => 'Free';
+
+  @override
+  String get liveStateDone => 'Done';
+
+  @override
+  String get liveNext => 'Next';
+
+  @override
+  String get liveGroup => 'Group';
+
+  @override
+  String liveGroupValue(int number, String category) {
+    return 'Group $number, $category';
+  }
+
+  @override
+  String liveGroupNumber(int number) {
+    return 'Group $number';
+  }
+
+  @override
+  String get liveTest => 'Test';
+
+  @override
+  String liveTestValue(String test, int number, int of) {
+    return '$test, $number of $of';
+  }
+
+  @override
+  String get liveProgress => 'Progress';
+
+  @override
+  String get liveReferee => 'Referee';
+
+  @override
+  String get liveEnds => 'Ends around';
+
+  @override
+  String liveVs(String red, String blue) {
+    return '$red against $blue';
+  }
+
+  @override
+  String get liveNothingQueued => 'Nothing queued';
+
+  @override
+  String get liveNoGroupsHint => 'No groups. The next group may come here.';
+
+  @override
+  String get liveNoRefereeHint => 'It gets no groups until it has a referee.';
+
+  @override
+  String get liveInReviewHint =>
+      'A phone sent a result that clashes with the server: decide which one stands.';
+
+  @override
+  String liveOpenBoard(int mat) {
+    return 'Open mat $mat board';
+  }
+
+  @override
+  String get resultsDownloads => 'Downloads';
+
+  @override
+  String get settingsMissingTitle => 'Still to do before the day';
+
+  @override
+  String get settingsMissingCategories => 'Create the categories';
+
+  @override
+  String get settingsMissingCategoriesHint => 'Groups need categories';
+
+  @override
+  String get settingsMissingTests => 'Each category\'s tests';
+
+  @override
+  String settingsMissingTestsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories without tests',
+      one: '1 category without tests',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsMissingReferees => 'Mats with a referee';
+
+  @override
+  String get settingsMissingParticipants => 'Enter students';
+
+  @override
+  String get settingsMissingParticipantsHint => 'Nobody entered yet';
+
+  @override
+  String get settingsSectionEvent => 'Event and rules';
+
+  @override
+  String get settingsSectionEventHint => 'Name, date, length and points';
+
+  @override
+  String get settingsSectionMats => 'Mats and referees';
+
+  @override
+  String settingsSectionMatsHint(int mats, int referees) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mats,
+      locale: localeName,
+      other: '$mats mats',
+      one: '1 mat',
+    );
+    return '$_temp0, $referees with a referee';
+  }
+
+  @override
+  String settingsSectionStaffHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+      zero: 'Nobody yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsSectionCategoriesHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories',
+      one: '1 category',
+      zero: 'None yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsSectionTestsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tests',
+      one: '1 test',
+      zero: 'No tests: one match per pair',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSectionMeasuresHint => 'Which measures entries ask for';
+
+  @override
+  String get settingsSectionWarningsHint =>
+      'What the referee picks when warning';
+
+  @override
+  String settingsSectionOrganizationsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clubs',
+      one: '1 club',
+      zero: 'None yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSectionRulebookHint => 'The PDF referees open';
+
+  @override
+  String get settingsBackToIndex => 'Settings';
+
+  @override
+  String get settingsMissingOpen => 'Open';
+
+  @override
+  String get permissionPodiums => 'See the podiums of finished groups';
+
+  @override
+  String get podiumsTitle => 'Podiums';
+
+  @override
+  String get podiumsEmpty =>
+      'No group has finished yet. They will show up here on their own, the latest on top.';
+
+  @override
+  String podiumGroup(String category, int number) {
+    return '$category, group $number';
+  }
+
+  @override
+  String podiumMatAt(int mat, String time) {
+    return 'Mat $mat, finished at $time';
+  }
+
+  @override
+  String podiumAt(String time) {
+    return 'Finished at $time';
+  }
+
+  @override
+  String get podiumAwaitsReferee =>
+      'The referee still has to break a tie: do not hand out yet.';
 }

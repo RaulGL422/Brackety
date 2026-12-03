@@ -57,6 +57,7 @@ String taskName(AppLocalizations l10n, MyEvent event, EventTask task) =>
     switch (task) {
       EventTask.groups => l10n.eventMakeGroups,
       EventTask.panel => l10n.eventStaffPanel,
+      EventTask.podiums => l10n.podiumsTitle,
       EventTask.mat => l10n.homeOpenMyMat(event.matNumber!),
     };
 

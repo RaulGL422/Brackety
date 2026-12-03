@@ -593,12 +593,14 @@ class _FeaturedMatch extends ConsumerWidget {
               children: [
                 _CornerLine(
                   side: Side.red,
+                  here: board.matNumber,
                   fighter: match.red,
                   corner: inProgress ? null : match.redCorner,
                   large: true,
                 ),
                 _CornerLine(
                   side: Side.blue,
+                  here: board.matNumber,
                   fighter: match.blue,
                   corner: inProgress ? null : match.blueCorner,
                   large: true,
@@ -723,17 +725,20 @@ class _MatchRow extends StatelessWidget {
     final locked = waiting && !readOnly;
     return ListTile(
       minTileHeight: AppSizes.scoreTouchTarget,
+      horizontalTitleGap: AppSpacing.s,
       leading: _GroupBadge(number: match.groupNumber),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _CornerLine(
             side: Side.red,
+            here: board.matNumber,
             fighter: match.red,
             corner: pending ? match.redCorner : null,
           ),
           _CornerLine(
             side: Side.blue,
+            here: board.matNumber,
             fighter: match.blue,
             corner: pending ? match.blueCorner : null,
           ),
@@ -754,20 +759,31 @@ class _MatchRow extends StatelessWidget {
               ),
             )
           : null,
-      trailing: finished
-          ? Text(
-              '${match.redScore} - ${match.blueScore}',
-              style: theme.textTheme.headlineSmall,
-            )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (pending && onControl != null)
-                  ?_matchMenu(board, match, readOnly, onControl!),
-                Icon(locked ? Icons.lock_outline : Icons.chevron_right),
-              ],
-            ),
+      trailing: _trailing(theme, finished: finished, locked: locked),
       onTap: locked ? null : () => _open(context, match, readOnly),
+    );
+  }
+
+  // On a phone the names and «Le quedan…» need the width: the menu already says the row
+  // does something, so no chevron beside it (the rehearsal of the Trofeo cut them off).
+  Widget _trailing(
+    ThemeData theme, {
+    required bool finished,
+    required bool locked,
+  }) {
+    if (finished) {
+      return Text(
+        '${match.redScore} - ${match.blueScore}',
+        style: theme.textTheme.headlineSmall,
+      );
+    }
+    final menu = match.status == MatchStatus.pending && onControl != null
+        ? _matchMenu(board, match, readOnly, onControl!)
+        : null;
+    if (!locked) return menu ?? const Icon(Icons.chevron_right);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [?menu, const Icon(Icons.lock_outline)],
     );
   }
 }
@@ -793,7 +809,9 @@ String waitText(BuildContext context, BoardMatch match) {
 }
 
 /// Where a pending fighter is now, in one short line; null when they are free with nothing else.
-String? cornerText(BuildContext context, CornerState? state) {
+/// Matches left only on [here], the mat on screen, do not name it again: two lines less per
+/// fighter on a phone.
+String? cornerText(BuildContext context, CornerState? state, int here) {
   if (state == null) return null;
   final l10n = AppLocalizations.of(context);
   final locale = Localizations.localeOf(context).toLanguageTag();
@@ -810,10 +828,12 @@ String? cornerText(BuildContext context, CornerState? state) {
     else if (freeAt != null)
       l10n.cornerResting(DateFormat.Hms(locale).format(freeAt)),
     if (state.pendingMats.isNotEmpty)
-      l10n.cornerPending(
-        state.pendingMats.length,
-        state.pendingMats.toSet().join(', '),
-      ),
+      state.pendingMats.every((m) => m == here)
+          ? l10n.cornerPendingHere(state.pendingMats.length)
+          : l10n.cornerPending(
+              state.pendingMats.length,
+              state.pendingMats.toSet().join(', '),
+            ),
   ];
   return parts.isEmpty ? null : parts.join(' · ');
 }
@@ -824,12 +844,16 @@ String? cornerText(BuildContext context, CornerState? state) {
 class _CornerLine extends StatelessWidget {
   const _CornerLine({
     required this.side,
+    required this.here,
     required this.fighter,
     this.corner,
     this.large = false,
   });
 
   final Side side;
+
+  /// The mat on screen.
+  final int here;
   final Fighter fighter;
   final CornerState? corner;
   final bool large;
@@ -842,7 +866,7 @@ class _CornerLine extends StatelessWidget {
     final corner = side == Side.red ? l10n.cornerRed : l10n.cornerBlue;
     final color = side == Side.red ? CompetitorColor.red : CompetitorColor.blue;
     final members = fighter.membersLine;
-    final where = cornerText(context, this.corner);
+    final where = cornerText(context, this.corner, here);
     final details = [
       if (members != null)
         Text(

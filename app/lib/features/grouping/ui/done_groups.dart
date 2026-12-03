@@ -52,8 +52,14 @@ class DoneGroups extends StatelessWidget {
     );
   }
 
-  static String _names(List<CategoryParticipant> people) =>
-      people.map((p) => p.firstName).join(', ');
+  /// First names; the full one for a name twice in the group («Alba, Alba» said nothing).
+  static String _names(List<CategoryParticipant> people) => people
+      .map(
+        (p) => people.where((q) => q.firstName == p.firstName).length > 1
+            ? '${p.firstName} ${p.lastName}'.trim()
+            : p.firstName,
+      )
+      .join(', ');
 }
 
 class _DoneRow extends StatelessWidget {

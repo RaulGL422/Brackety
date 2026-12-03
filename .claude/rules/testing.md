@@ -7,6 +7,12 @@
 - Front: widget test de cada pantalla crítica en 3 tamaños (móvil 360×800, tablet 800×1280, escritorio 1440×900).
 - Motor de puntuación, sorteos y calendarios: tests deterministas con semilla fija y casos límite (grupos de 3, 4, 5, impares, 0 participantes).
 - Front: unit de lógica, widget test por pantalla crítica. E2E solo en flujos críticos: login, inscripción, marcador, offline/sincronización.
+- **Presupuesto de tests en local (Raul, 2026-12-02: dos horas y cientos de miles de tokens en tests inútiles; no puede repetirse)**:
+  - Solo las clases de test del código tocado, nombradas una a una (`-Dtest=A,B`, `flutter test test/.../x_test.dart`). Nunca `flutter test` ni `./mvnw verify` enteros, ni los días completos (`*DayTest`, `-Dbattery.seeds`), salvo en la batería de release o si Raul lo pide.
+  - El CI de la PR ya ejecuta los tests de los componentes tocados: no se repiten en local para «asegurar». Abrir la PR y dejar que el CI pruebe.
+  - Un solo proceso de tests a la vez, nunca en segundo plano ni en paralelo con otro (el portátil se queda sin memoria y hay otras sesiones).
+  - Si una ejecución local pasa de 5 min, se para y se avisa a Raul antes de seguir.
+  - Un test que se rompe por un cambio de pantalla: arreglar y repetir solo ese test (`--plain-name`), no el archivo ni la suite.
 - En desarrollo y en las PR, solo los tests de los módulos tocados. Batería completa (todos los tests, E2E, despliegue y restauración) antes de cada release a `main` y al cerrar módulo. Tabla en `docs/04-testing.md`.
 - **Batería completa del servidor endurecida** (`docs/04-testing.md`, «Batería del servidor»): simulación del día completo por formato con varias semillas e incidentes, concurrencia, sesiones durante toda una fase, matriz de permisos de todos los endpoints y ataques de acceso. Una release no sale si falta alguna o falla.
 - Cada fallo visto en un evento real o por Raul empieza por un test que lo reproduce (rojo) y después el arreglo.

@@ -187,6 +187,21 @@ void main() {
       expect(tasksOf(referee(PhaseState.notStarted)), isEmpty);
       expect(tasksOf(referee(PhaseState.inProgress)), [EventTask.mat]);
     });
+
+    // The helper at the medal table: only the podiums, before and during the day.
+    test('a helper for the medals opens only the podiums', () {
+      final medals = _single(
+        'm',
+        'Trofeo',
+        DateTime(2026, 12, 20),
+        PhaseState.inProgress,
+        roles: {EventRole.grouper},
+        permissions: {EventPermission.podiums},
+      );
+
+      expect(tasksOf(medals), [EventTask.podiums]);
+      expect(taskRoute(medals, EventTask.podiums), '/events/m/podiums');
+    });
   });
 
   for (final MapEntry(key: device, value: size) in _sizes.entries) {

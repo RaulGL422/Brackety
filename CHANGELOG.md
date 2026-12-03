@@ -7,10 +7,18 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ## Sin publicar (en debug)
 
 ### Nuevo
+- Mesa de medallas: permiso «Ver los podios de los grupos acabados» en Personal. Quien lo tiene abre «Podios»: cada grupo acabado, el último arriba, con su 1.º, 2.º y terceros, el club o el equipo, y un aviso si falta el desempate del árbitro.
+- Panel del club rediseñado (TN-2, opción B): pestañas con icono Directo, Inscripciones, Resultados y Ajustes. Directo abre primero con el avance del día (jugados, fin previsto, tapices en uso), «Pendiente de ti» (combates en revisión, tapices sin árbitro, alumnos sin grupo), la previsión del día por tapiz y una tarjeta por tapiz con el combate y el marcador, la prueba, el grupo, el siguiente, la hora de fin, el árbitro y el avance. Las descargas pasan a Resultados. Ajustes es un índice de secciones, cada una en su página, con «Te falta para el día» arriba.
 - Cada descarga (Puntuaciones, Inscritos, Combates, Línea de tiempo y las de la Liga) abre «Exportar a medida» ya preparada: se descarga tal cual o tras ajustarla, y lo ajustado se recuerda en ese evento («Restablecer» vuelve al de serie). Vista previa como el archivo: página PDF o hoja de cálculo, con su nombre y una pestaña por categoría al separar.
 
 ### Cambiado
 - Competiciones sin nada de liga (TN-1): sin «fase» en Mis eventos, Personal, QR ni descargas; sin puntos por asistir ni clasificación de liga. Una liga con solo su primera fase ya se ve como liga, con «Ver la liga».
+- Invitaciones: abrir el enlace con la cuenta invitada ya entra en el evento, sin pantalla de aceptar.
+
+### Arreglado
+- Resultados: el desplegable de categoría ya no se sale con el texto al 200 % (GR-11).
+- Ensayo del Trofeo: Ajustes de una competición dice «Reglamento del evento»; Deshacer del marcador se anuncia como «Deshacer…» al lector de pantalla; en el móvil, los huecos de Crear grupos van en dos filas con el nombre entero (completo si dos se llaman igual) y los botones de tamaño y de Personal son de 48; «Tapices en uso» cuenta solo los que tienen combates; «Pendiente de ti» sin hueco a la izquierda; Categorías vuelve al panel del club; las filas de combates del árbitro dan más ancho a los nombres; quien no tiene nada en el panel lo lee así, no lo de importar.
+- Tapiz del árbitro: «Le quedan N combates» sin repetir el tapiz que se está viendo. Crear grupos: un grupo hecho con dos del mismo nombre los dice completos («Alba Martín Díaz, Alba Martín Gómez»).
 
 ## 0.9.0 (2026-12-02)
 

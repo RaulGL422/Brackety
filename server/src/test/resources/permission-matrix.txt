@@ -50,6 +50,7 @@ GET /api/v1/events/{eventId}/participants | club
 GET /api/v1/events/{eventId}/participants/import/available | club
 GET /api/v1/events/{eventId}/participants/{participantId}/record | club
 GET /api/v1/events/{eventId}/phase | temporary referee grouper club
+GET /api/v1/events/{eventId}/podiums | club
 GET /api/v1/events/{eventId}/rulebook | temporary referee grouper club
 GET /api/v1/events/{eventId}/rulebook/info | temporary referee grouper club
 GET /api/v1/events/{eventId}/settings | club

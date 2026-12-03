@@ -498,7 +498,14 @@ void main() {
           ),
         ],
         matches: [
-          match('m1', teams[0], teams[1], MatchStatus.pending),
+          // Team 2 has only this mat left: it is not named again.
+          match(
+            'm1',
+            teams[0],
+            teams[1],
+            MatchStatus.pending,
+            blueCorner: const CornerState(pendingMats: [1, 1]),
+          ),
           // Team 3 still has two matches on mat 2; team 1 is fighting on mat 3.
           match(
             'm2',
@@ -547,6 +554,12 @@ void main() {
       // Each team with its people, to call them: in the group and in every match.
       expect(find.text('A1, B1, C1'), findsNWidgets(3));
       expect(find.text('2 more matches on mat 2'), findsOneWidget);
+      expect(find.text('2 more matches'), findsOneWidget);
+      // Whole on screen, not cut at the edge (rehearsal of the Trofeo, phone).
+      expect(
+        tester.getRect(find.text('2 more matches on mat 2')).right,
+        lessThanOrEqualTo(tester.view.physicalSize.width),
+      );
       expect(
         find.textContaining('Fighting on mat 3 · free around'),
         findsOneWidget,

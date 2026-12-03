@@ -25,7 +25,9 @@ public enum EventPermission {
      * Exports the personal columns (birth date, age, measures) and the minors' ones (docs/producto/exportaciones.md);
      * without it they are not offered.
      */
-    PERSONAL_DATA;
+    PERSONAL_DATA,
+    /** Sees the finished groups and who gets each medal, nothing else: the helper at the medal table. */
+    PODIUMS;
 
     /** Sees every mat and match: the control panel, the reviews or plain viewing. */
     public static boolean watchesMats(Set<EventPermission> granted) {
