@@ -5222,4 +5222,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMissingOpen => 'Open';
+
+  @override
+  String get permissionPodiums => 'See the podiums of finished groups';
+
+  @override
+  String get podiumsTitle => 'Podiums';
+
+  @override
+  String get podiumsEmpty =>
+      'No group has finished yet. They will show up here on their own, the latest on top.';
+
+  @override
+  String podiumGroup(String category, int number) {
+    return '$category, group $number';
+  }
+
+  @override
+  String podiumMatAt(int mat, String time) {
+    return 'Mat $mat, finished at $time';
+  }
+
+  @override
+  String podiumAt(String time) {
+    return 'Finished at $time';
+  }
+
+  @override
+  String get podiumAwaitsReferee =>
+      'The referee still has to break a tie: do not hand out yet.';
 }

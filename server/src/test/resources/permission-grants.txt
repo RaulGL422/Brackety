@@ -32,9 +32,10 @@ GET /api/v1/events/{eventId}/mats | control groups reviews view
 GET /api/v1/events/{eventId}/participants | participants
 GET /api/v1/events/{eventId}/participants/import/available | participants
 GET /api/v1/events/{eventId}/participants/{participantId}/record | participants
-GET /api/v1/events/{eventId}/phase | control device_import groups measures move_groups own_mat participants personal_data phase reviews teams view
-GET /api/v1/events/{eventId}/rulebook | control device_import groups measures move_groups own_mat participants personal_data phase reviews teams view
-GET /api/v1/events/{eventId}/rulebook/info | control device_import groups measures move_groups own_mat participants personal_data phase reviews teams view
+GET /api/v1/events/{eventId}/phase | control device_import groups measures move_groups own_mat participants personal_data phase podiums reviews teams view
+GET /api/v1/events/{eventId}/podiums | control podiums reviews view
+GET /api/v1/events/{eventId}/rulebook | control device_import groups measures move_groups own_mat participants personal_data phase podiums reviews teams view
+GET /api/v1/events/{eventId}/rulebook/info | control device_import groups measures move_groups own_mat participants personal_data phase podiums reviews teams view
 GET /api/v1/events/{eventId}/settings | participants
 GET /api/v1/events/{eventId}/standings | -
 GET /api/v1/events/{eventId}/temporary-access | -

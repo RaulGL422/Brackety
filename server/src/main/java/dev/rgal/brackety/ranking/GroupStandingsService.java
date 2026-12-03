@@ -7,6 +7,7 @@ import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.grouping.CompetitorDirectory;
+import dev.rgal.brackety.grouping.Competitors;
 import dev.rgal.brackety.grouping.FightGroup;
 import dev.rgal.brackety.grouping.FightGroupRepository;
 import dev.rgal.brackety.grouping.GroupMember;
@@ -19,6 +20,7 @@ import dev.rgal.brackety.scoreboard.MatchWarnings;
 import dev.rgal.brackety.scoreboard.Side;
 import java.sql.Timestamp;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -27,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -109,6 +112,35 @@ class GroupStandingsService {
         return standings(events.get(eventId), group(eventId, groupId), true);
     }
 
+    /** Every group of the event whose matches are all over, with its final places, the latest finished first. */
+    @Transactional(readOnly = true)
+    List<FinishedGroup> finished(Event event) {
+        var byGroup = matches.findByEventId(event.getId()).stream().collect(Collectors.groupingBy(Match::getGroupId));
+        var competitors = directory.of(event.getId());
+        var result = new ArrayList<FinishedGroup>();
+        for (var group : groups.findByEventId(event.getId())) {
+            var groupMatches = byGroup.getOrDefault(group.getId(), List.of());
+            var over = !groupMatches.isEmpty()
+                    && groupMatches.stream().allMatch(m -> m.getStatus() == Match.Status.FINISHED);
+            if (over) {
+                var finishedAt = groupMatches.stream()
+                        .map(Match::getFinishedAt)
+                        .filter(Objects::nonNull)
+                        .max(Comparator.naturalOrder())
+                        .orElse(null);
+                result.add(new FinishedGroup(
+                        group,
+                        finishedAt,
+                        standings(event, group, groupMatches, decision(group.getId()), competitors)));
+            }
+        }
+        result.sort(Comparator.comparing(
+                FinishedGroup::finishedAt, Comparator.nullsLast(Comparator.<Instant>reverseOrder())));
+        return result;
+    }
+
+    record FinishedGroup(FightGroup group, Instant finishedAt, GroupStandings standings) {}
+
     /**
      * The referee orders the competitors of a tie for first or second that nothing else settles, once the group is
      * over. Only the club, the control panel or the referee of the group's mat.
@@ -161,6 +193,19 @@ class GroupStandingsService {
     }
 
     private GroupStandings standings(Event event, FightGroup group, boolean withDecision) {
+        var groupMatches = matches.findByEventId(event.getId()).stream()
+                .filter(m -> m.getGroupId().equals(group.getId()))
+                .toList();
+        var decision = withDecision ? decision(group.getId()) : Map.<UUID, Integer>of();
+        return standings(event, group, groupMatches, decision, directory.of(event.getId()));
+    }
+
+    private GroupStandings standings(
+            Event event,
+            FightGroup group,
+            List<Match> groupMatches,
+            Map<UUID, Integer> decision,
+            Competitors competitors) {
         var groupMembers = members.findByGroupIdInOrderByPosition(List.of(group.getId()));
         var ghosts = groupMembers.stream()
                 .filter(GroupMember::isGhost)
@@ -170,9 +215,6 @@ class GroupStandingsService {
         groupMembers.stream()
                 .filter(m -> !m.isGhost())
                 .forEach(m -> tallies.put(m.getCompetitorId(), new Tally(m.getCompetitorId())));
-        var groupMatches = matches.findByEventId(event.getId()).stream()
-                .filter(m -> m.getGroupId().equals(group.getId()))
-                .toList();
         var finished = groupMatches.stream()
                 .filter(m -> m.getStatus() == Match.Status.FINISHED)
                 .toList();
@@ -182,8 +224,7 @@ class GroupStandingsService {
             count(tallies.get(m.getBlueId()), m, Side.BLUE, m.getBlueScore(), counted.get(m.getId()));
         }
         var complete = finished.size() == groupMatches.size();
-        var decision = withDecision ? decision(group.getId()) : Map.<UUID, Integer>of();
-        var rows = rank(new ArrayList<>(tallies.values()), decision, complete, event.getId());
+        var rows = rank(new ArrayList<>(tallies.values()), decision, complete, competitors);
         return new GroupStandings(
                 group.getId(), group.getNumber(), complete, rows.stream().anyMatch(Row::tied) && complete, rows);
     }
@@ -208,9 +249,9 @@ class GroupStandingsService {
         return ranks;
     }
 
-    private List<Row> rank(List<Tally> tallies, Map<UUID, Integer> decision, boolean complete, UUID eventId) {
+    private List<Row> rank(
+            List<Tally> tallies, Map<UUID, Integer> decision, boolean complete, Competitors competitors) {
         tallies.sort(BEST_FIRST);
-        var competitors = directory.of(eventId);
         var rows = new ArrayList<Row>();
         for (int i = 0; i < tallies.size(); ) {
             var key = tallies.get(i).key();

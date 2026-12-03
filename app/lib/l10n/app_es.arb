@@ -2419,5 +2419,15 @@
   "@settingsSectionOrganizationsHint": {"placeholders": {"count": {"type": "int"}}},
   "settingsSectionRulebookHint": "El PDF que abren los árbitros",
   "settingsBackToIndex": "Ajustes",
-  "settingsMissingOpen": "Abrir"
+  "settingsMissingOpen": "Abrir",
+  "permissionPodiums": "Ver los podios de los grupos acabados",
+  "podiumsTitle": "Podios",
+  "podiumsEmpty": "Aún no ha acabado ningún grupo. Aparecerán aquí solos, el último arriba.",
+  "podiumGroup": "{category}, grupo {number}",
+  "@podiumGroup": {"placeholders": {"category": {"type": "String"}, "number": {"type": "int"}}},
+  "podiumMatAt": "Tapiz {mat}, acabó a las {time}",
+  "@podiumMatAt": {"placeholders": {"mat": {"type": "int"}, "time": {"type": "String"}}},
+  "podiumAt": "Acabó a las {time}",
+  "@podiumAt": {"placeholders": {"time": {"type": "String"}}},
+  "podiumAwaitsReferee": "Falta el desempate del árbitro: no entregues aún."
 }
