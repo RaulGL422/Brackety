@@ -9,6 +9,7 @@ import 'package:brackety/features/grouping/data/grouping_models.dart';
 import 'package:brackety/features/grouping/data/grouping_repository.dart';
 import 'package:brackety/features/grouping/state/group_draft.dart';
 import 'package:brackety/features/grouping/state/grouping_providers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -617,6 +618,21 @@ void main() {
 
     expect(find.text('Slot 5'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  // The web takes the compact density of a desktop: the sizes were 32 high in the rehearsal.
+  testWidgets('the sizes keep a full target with a desktop density', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    await pumpRange(tester, sizes['phone']!);
+
+    final four = find.ancestor(
+      of: find.text('4'),
+      matching: find.byType(SegmentedButton<int>),
+    );
+    expect(tester.getSize(four).height, greaterThanOrEqualTo(48));
+    debugDefaultTargetPlatformOverride = null;
   });
 
   // On a phone four slots of a quarter of the width cut the names: two rows of two instead.
