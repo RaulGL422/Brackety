@@ -69,11 +69,11 @@ POST /api/v1/events/{eventId}/temporary-access/{accessId}/renew | -
 POST /api/v1/matches/{matchId}/events | -
 POST /api/v1/matches/{matchId}/move | -
 POST /api/v1/matches/{matchId}/review | reviews
-PUT /api/v1/events/{eventId}/exports/presets/{preset} | participants
 PUT /api/v1/events/{eventId}/categories | -
 PUT /api/v1/events/{eventId}/control/groups/{groupId}/mat | control move_groups
 PUT /api/v1/events/{eventId}/control/groups/{groupId}/order | control
 PUT /api/v1/events/{eventId}/control/matches/{matchId}/mat | control
+PUT /api/v1/events/{eventId}/exports/presets/{preset} | participants
 PUT /api/v1/events/{eventId}/groups/{groupId}/tiebreak | control
 PUT /api/v1/events/{eventId}/league | -
 PUT /api/v1/events/{eventId}/measures | -
