@@ -156,7 +156,8 @@ class _DayProgress extends StatelessWidget {
               .map((m) => m.estimatedEnd)
               .reduce((a, b) => a.isAfter(b) ? a : b);
     final enabled = mats.where((m) => !m.isDisabled).length;
-    final inUse = mats.where((m) => !m.isDisabled && m.referee != null).length;
+    // In use: with a match on or waiting. A mat with a referee and no groups is free, not in use.
+    final inUse = busy.length;
     final stats = [
       (l10n.livePlayed, l10n.liveOf(played, total)),
       (l10n.liveEnd, end == null ? '–' : time.format(end)),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/state/events_providers.dart';
 import '../../phase/ui/phase_bar.dart';
 import '../state/grouping_providers.dart';
 
@@ -18,9 +19,16 @@ class CategoriesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final provider = categoriesProvider(eventId);
+    // The club comes from its panel («Crear grupos»); a helper, from Mis eventos.
+    final isClub = ref.watch(myEventProvider(eventId)).value?.isClub ?? false;
     return Scaffold(
       appBar: AppBar(
-        leading: UpButton(label: l10n.eventsTitle, fallback: '/'),
+        leading: isClub
+            ? UpButton(
+                label: l10n.eventClubPanel,
+                fallback: '/events/$eventId/club',
+              )
+            : UpButton(label: l10n.eventsTitle, fallback: '/'),
         leadingWidth: UpButton.leadingWidth(context),
         title: Text(l10n.categoriesTitle),
       ),

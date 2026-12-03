@@ -504,7 +504,8 @@ void main() {
       final undo = undoButton();
       expect(undo, findsOneWidget);
       expect(find.text('Last: +1, Ana'), findsOneWidget);
-      expect(find.bySemanticsLabel('+1 Red · 0:05'), findsOneWidget);
+      // Said as what it does, not as the point it takes back (a screen reader heard «+1 Red»).
+      expect(find.bySemanticsLabel('Undo +1 Red · 0:05'), findsOneWidget);
       expect(tester.getSize(undo).height, greaterThanOrEqualTo(48));
 
       repository.next = matchView(status: MatchStatus.inProgress);
@@ -559,7 +560,7 @@ void main() {
     );
 
     expect(find.text('Last: Blue warning'), findsOneWidget);
-    expect(find.bySemanticsLabel('Blue warning · 0:30'), findsOneWidget);
+    expect(find.bySemanticsLabel('Undo Blue warning · 0:30'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -751,7 +752,10 @@ void main() {
       expect(find.text('4'), findsWidgets);
       // The foot says what it was; undo, the value it takes back.
       expect(find.text('Last: +4 Montada o espalda, Ana'), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp(r'^\+4 Red · ')), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Undo \+4 Red · ')),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox());

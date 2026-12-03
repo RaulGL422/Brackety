@@ -58,10 +58,10 @@ class _PendingRow extends StatelessWidget {
         horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
-      // Side by side when it fits; the button under the text when not (phones, big text).
+      // Side by side when it fits; the button under the text when not (phones, big text), both
+      // from the left: aligned to the end, the text left a hole before it.
       child: OverflowBar(
         alignment: MainAxisAlignment.spaceBetween,
-        overflowAlignment: OverflowBarAlignment.end,
         spacing: AppSpacing.s,
         overflowSpacing: AppSpacing.xs,
         children: [

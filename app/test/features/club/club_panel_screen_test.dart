@@ -654,6 +654,9 @@ void main() {
       expect(find.text('Played'), findsOneWidget);
       expect(find.text('3 of 8'), findsWidgets);
       expect(find.text('Expected end'), findsOneWidget);
+      // In use: a match on or waiting (mats 1 and 3); mat 2 has nothing to play.
+      expect(find.text('Mats in use'), findsOneWidget);
+      expect(find.text('2 of 3'), findsOneWidget);
       expect(find.text('Waiting for you'), findsOneWidget);
       expect(find.text('1 match in review'), findsOneWidget);
       expect(find.text('Mat 2 has no referee'), findsOneWidget);
@@ -970,6 +973,22 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.text('Add student'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  // Rehearsal of the Trofeo: the medal table typing the panel's address read about importing.
+  testWidgets('a helper with nothing in the panel is told so', (tester) async {
+    await pumpPanel(
+      tester,
+      const Size(360, 800),
+      repository: FakeClubRepository(settings),
+      me: helperEvent({EventPermission.podiums}),
+    );
+
+    expect(
+      find.text('With your permissions there is nothing to see in this panel.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('import'), findsNothing);
   });
 
   testWidgets('the club adds the clubs taking part in Settings', (

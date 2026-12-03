@@ -151,11 +151,22 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
               mayLeave: _mayLeave,
               section: widget.section,
             ),
-            // Only a device's CSV: the button above.
+            // Only a device's CSV: the button above. Without it (the medal table typing the
+            // address), nothing here is theirs.
             null =>
               me == null
                   ? const SizedBox.shrink()
-                  : Center(child: Text(l10n.staffPanelOnlyImport)),
+                  : Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.l),
+                        child: Text(
+                          kIsWeb && me.can(EventPermission.deviceImport)
+                              ? l10n.staffPanelOnlyImport
+                              : l10n.staffPanelNothing,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
           },
         ),
       ],

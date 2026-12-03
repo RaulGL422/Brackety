@@ -294,6 +294,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rulebookTitle => 'Reglamento de la fase';
 
   @override
+  String get rulebookTitleEvent => 'Reglamento del evento';
+
+  @override
   String get rulebookHint =>
       'El PDF con el reglamento completo. Los árbitros lo abren desde la pantalla de su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).';
 
@@ -1434,7 +1437,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String undoDetail(String what, String clock) {
-    return '$what · $clock';
+    return 'Deshacer $what · $clock';
   }
 
   @override
@@ -3860,6 +3863,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get staffPanelOnlyImport =>
       'Desde aquí puedes importar las acciones de un dispositivo con el botón de arriba.';
+
+  @override
+  String get staffPanelNothing =>
+      'Con tus permisos no hay nada que ver en este panel.';
 
   @override
   String get permissionView => 'Ver grupos, tapices y combates (solo lectura)';

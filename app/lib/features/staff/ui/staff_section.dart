@@ -97,6 +97,11 @@ class StaffInvitations extends ConsumerWidget {
 }
 
 /// "Quitar" next to a helper or referee: one entry per role they have.
+/// A whole 48 target: on the web the theme shrinks icon buttons to 40, too small next to a name field.
+final _fullTarget = IconButton.styleFrom(
+  minimumSize: const Size(AppSizes.touchTarget, AppSizes.touchTarget),
+);
+
 class StaffRemoveButton extends ConsumerWidget {
   const StaffRemoveButton({
     super.key,
@@ -116,6 +121,7 @@ class StaffRemoveButton extends ConsumerWidget {
     ];
     return PopupMenuButton<StaffRole>(
       tooltip: l10n.staffRemoveTooltip(member.username),
+      style: _fullTarget,
       icon: const Icon(Icons.person_remove_outlined),
       itemBuilder: (_) => [
         for (final r in roles)
@@ -182,6 +188,7 @@ class StaffPermissionsButton extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return IconButton(
       tooltip: l10n.permissionsTooltip(member.username),
+      style: _fullTarget,
       icon: const Icon(Icons.admin_panel_settings_outlined),
       onPressed: () async {
         final toasts = Toasts.of(context);

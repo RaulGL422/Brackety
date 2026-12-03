@@ -54,7 +54,7 @@ Future<void> openRulebook(
   }
 }
 
-/// In the club's settings: upload, see, replace or remove the phase's rulebook.
+/// In the club's settings, under the page's title: upload, see, replace or remove the rulebook.
 class RulebookSection extends ConsumerStatefulWidget {
   const RulebookSection({super.key, required this.eventId});
 
@@ -76,7 +76,6 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.rulebookTitle, style: text.titleMedium),
         Text(l10n.rulebookHint, style: text.bodySmall),
         const SizedBox(height: AppSpacing.s),
         Text(
