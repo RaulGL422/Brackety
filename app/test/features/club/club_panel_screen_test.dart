@@ -573,6 +573,21 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // GR-11: the category picker overflowed with text at 200 %. A phone hides the bar's labels then.
+    testWidgets('scores fit text at 200 % on $device', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpPanel(tester, size);
+      router.go('/events/e1/club/standings');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Zoe Test'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Name'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('without the global standings one category shows on $device', (
       tester,
     ) async {
