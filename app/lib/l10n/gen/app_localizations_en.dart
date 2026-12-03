@@ -293,6 +293,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rulebookTitle => 'Phase rulebook';
 
   @override
+  String get rulebookTitleEvent => 'Event rulebook';
+
+  @override
   String get rulebookHint =>
       'The PDF with the full rulebook. Referees open it from their mat screen, also on the sports hall laptop (it travels in the event package).';
 
@@ -1422,7 +1425,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String undoDetail(String what, String clock) {
-    return '$what · $clock';
+    return 'Undo $what · $clock';
   }
 
   @override
@@ -3816,6 +3819,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get staffPanelOnlyImport =>
       'From here you can import a device\'s actions with the button above.';
+
+  @override
+  String get staffPanelNothing =>
+      'With your permissions there is nothing to see in this panel.';
 
   @override
   String get permissionView => 'See groups, mats and matches (read only)';

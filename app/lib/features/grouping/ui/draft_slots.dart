@@ -5,7 +5,8 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../state/group_draft.dart';
 
 /// The group as one slot per member that fill as the helper picks: what is missing at a glance.
-/// More than 4 go in two even rows, so names stay readable on a phone.
+/// Slots narrower than [_slotMin] go in two even rows, and a name takes two lines, so names stay
+/// readable on a phone (the rehearsal of the Trofeo cut them to «Julia P…»).
 /// [labelOf] names a member (first name, "Team N"). Tapping a filled slot takes it out.
 class DraftSlots extends StatelessWidget {
   const DraftSlots({
@@ -23,21 +24,34 @@ class DraftSlots extends StatelessWidget {
   final String Function(List<String> people)? ghostTeamLabel;
   final void Function(DraftGroup Function(DraftGroup group) change) onChanged;
 
+  static const _slotMin = 110.0;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final size = group.size;
+      final oneRow = constraints.maxWidth / size >= _slotMin;
+      return _rows(context, oneRow ? size : (size + 1) ~/ 2);
+    },
+  );
+
+  Widget _rows(BuildContext context, int perRow) {
     final l10n = AppLocalizations.of(context);
     final size = group.size;
-    final perRow = size <= 4 ? size : (size + 1) ~/ 2;
     return Column(
       spacing: AppSpacing.s,
       children: [
         for (var start = 0; start < size; start += perRow)
-          Row(
-            spacing: AppSpacing.s,
-            children: [
-              for (var i = start; i < start + perRow; i++)
-                Expanded(child: i < size ? _slot(l10n, i) : const SizedBox()),
-            ],
+          // One height per row: a name on two lines does not leave its neighbours short.
+          IntrinsicHeight(
+            child: Row(
+              spacing: AppSpacing.s,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = start; i < start + perRow; i++)
+                  Expanded(child: i < size ? _slot(l10n, i) : const SizedBox()),
+              ],
+            ),
           ),
       ],
     );
@@ -116,17 +130,18 @@ class _Slot extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: SizedBox(
-            height: AppSizes.touchTarget,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSizes.touchTarget),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+              padding: const EdgeInsets.all(AppSpacing.xs),
               child: Center(
                 child: Text(
                   label,
                   style: (empty ? text.bodySmall : text.titleSmall)?.copyWith(
                     color: onFill,
                   ),
-                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),

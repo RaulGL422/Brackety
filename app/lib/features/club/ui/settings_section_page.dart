@@ -1,8 +1,10 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_settings.dart';
+import '../../events/state/events_providers.dart';
 import '../../rulebook/rulebook_ui.dart';
 import 'categories_editor.dart';
 import 'measures_editor.dart';
@@ -29,7 +31,7 @@ class SettingsSectionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = _Title(section: section);
+    final title = _Title(eventId: eventId, section: section);
     final form = switch (section) {
       SettingsSection.event => EventFormPart.event,
       SettingsSection.mats => EventFormPart.mats,
@@ -99,13 +101,14 @@ class SettingsSectionPage extends StatelessWidget {
   }
 }
 
-class _Title extends StatelessWidget {
-  const _Title({required this.section});
+class _Title extends ConsumerWidget {
+  const _Title({required this.eventId, required this.section});
 
+  final String eventId;
   final SettingsSection section;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
     padding: const EdgeInsets.fromLTRB(
       AppSpacing.l,
       AppSpacing.l,
@@ -115,7 +118,11 @@ class _Title extends StatelessWidget {
     child: Semantics(
       header: true,
       child: Text(
-        sectionTitle(AppLocalizations.of(context), section),
+        sectionTitle(
+          AppLocalizations.of(context),
+          section,
+          competition: ref.watch(isCompetitionProvider(eventId)),
+        ),
         style: Theme.of(context).textTheme.headlineSmall,
       ),
     ),

@@ -131,7 +131,12 @@ class _BackToIndex extends StatelessWidget {
   );
 }
 
-String sectionTitle(AppLocalizations l10n, SettingsSection s) => switch (s) {
+/// [competition]: a single event has no phases, so its rulebook is the event's (TN-1).
+String sectionTitle(
+  AppLocalizations l10n,
+  SettingsSection s, {
+  required bool competition,
+}) => switch (s) {
   SettingsSection.event => l10n.settingsSectionEvent,
   SettingsSection.mats => l10n.settingsSectionMats,
   SettingsSection.staff => l10n.staffTitle,
@@ -140,7 +145,8 @@ String sectionTitle(AppLocalizations l10n, SettingsSection s) => switch (s) {
   SettingsSection.measures => l10n.measuresTitle,
   SettingsSection.warnings => l10n.warningReasonsTitle,
   SettingsSection.organizations => l10n.organizationsTitle,
-  SettingsSection.rulebook => l10n.rulebookTitle,
+  SettingsSection.rulebook =>
+    competition ? l10n.rulebookTitleEvent : l10n.rulebookTitle,
 };
 
 class _Index extends ConsumerWidget {
@@ -163,6 +169,7 @@ class _Index extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final missing = _missing(context, ref, l10n);
+    final competition = ref.watch(isCompetitionProvider(eventId));
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.l),
       children: [
@@ -183,7 +190,7 @@ class _Index extends ConsumerWidget {
                   selectedColor: theme.colorScheme.onSecondaryContainer,
                   minTileHeight: 64,
                   title: Text(
-                    sectionTitle(l10n, s),
+                    sectionTitle(l10n, s, competition: competition),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   subtitle: Text(_hint(l10n, s)),

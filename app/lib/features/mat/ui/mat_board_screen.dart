@@ -723,6 +723,7 @@ class _MatchRow extends StatelessWidget {
     final locked = waiting && !readOnly;
     return ListTile(
       minTileHeight: AppSizes.scoreTouchTarget,
+      horizontalTitleGap: AppSpacing.s,
       leading: _GroupBadge(number: match.groupNumber),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -754,20 +755,31 @@ class _MatchRow extends StatelessWidget {
               ),
             )
           : null,
-      trailing: finished
-          ? Text(
-              '${match.redScore} - ${match.blueScore}',
-              style: theme.textTheme.headlineSmall,
-            )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (pending && onControl != null)
-                  ?_matchMenu(board, match, readOnly, onControl!),
-                Icon(locked ? Icons.lock_outline : Icons.chevron_right),
-              ],
-            ),
+      trailing: _trailing(theme, finished: finished, locked: locked),
       onTap: locked ? null : () => _open(context, match, readOnly),
+    );
+  }
+
+  // On a phone the names and «Le quedan…» need the width: the menu already says the row
+  // does something, so no chevron beside it (the rehearsal of the Trofeo cut them off).
+  Widget _trailing(
+    ThemeData theme, {
+    required bool finished,
+    required bool locked,
+  }) {
+    if (finished) {
+      return Text(
+        '${match.redScore} - ${match.blueScore}',
+        style: theme.textTheme.headlineSmall,
+      );
+    }
+    final menu = match.status == MatchStatus.pending && onControl != null
+        ? _matchMenu(board, match, readOnly, onControl!)
+        : null;
+    if (!locked) return menu ?? const Icon(Icons.chevron_right);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [?menu, const Icon(Icons.lock_outline)],
     );
   }
 }

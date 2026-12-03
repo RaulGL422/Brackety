@@ -619,6 +619,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // On a phone four slots of a quarter of the width cut the names: two rows of two instead.
+  testWidgets('a group of 4 on a phone goes in two rows of two', (
+    tester,
+  ) async {
+    tester.view.physicalSize = sizes['phone']!;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...sessionOverrides(FakeAuthApi(signedIn: true)),
+          groupingRepositoryProvider.overrideWithValue(
+            FakeGroupingRepository(participants),
+          ),
+          fakeMatsOverride,
+          clubEventsOverride,
+        ],
+        child: const BracketyApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    pushRoute(tester, '/events/e1/categories/c1');
+    await tester.pumpAndSettle();
+
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Slot 1'), top('Slot 2'));
+    expect(top('Slot 3'), greaterThan(top('Slot 2')));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the slots fill as the helper picks and a tap empties one', (
     tester,
   ) async {
@@ -707,6 +738,11 @@ void main() {
         await tester.pumpAndSettle();
 
         for (final name in ['Ana', 'Bea', 'Carla', 'Diego']) {
+          await tester.scrollUntilVisible(
+            find.text('$name Prueba'),
+            100,
+            scrollable: find.byType(Scrollable).first,
+          );
           await tester.ensureVisible(find.text('$name Prueba'));
           await tester.pumpAndSettle();
           await tester.tap(find.text('$name Prueba'));
@@ -747,6 +783,71 @@ void main() {
     await tester.pumpAndSettle();
     return repository;
   }
+
+  // Rehearsal of the Trofeo: from «Crear grupos» in the panel, the way back said «Mis eventos».
+  for (final (who, events, back) in [
+    ('the club', [clubEvent()], 'Back to Club panel'),
+    (
+      'a helper',
+      [
+        helperEvent({EventPermission.groups}),
+      ],
+      'Back to My events',
+    ),
+  ]) {
+    testWidgets('$who goes back from the categories to where it came from', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...sessionOverrides(FakeAuthApi(signedIn: true)),
+            groupingRepositoryProvider.overrideWithValue(
+              FakeGroupingRepository(participants),
+            ),
+            fakeMatsOverride,
+            myEventsProvider.overrideWith((ref) async => events),
+          ],
+          child: const BracketyApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      pushRoute(tester, '/events/e1/categories');
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip(back), findsOneWidget);
+    });
+  }
+
+  // Rehearsal of the Trofeo: two «Alba M.» could not be told apart in the slots.
+  testWidgets('two with the same short name show their full names', (
+    tester,
+  ) async {
+    await openBuilder(tester, const [
+      CategoryParticipant(
+        id: 'a1',
+        firstName: 'Alba',
+        lastName: 'Martín Díaz',
+        age: 5,
+      ),
+      CategoryParticipant(
+        id: 'a2',
+        firstName: 'Alba',
+        lastName: 'Martín Gómez',
+        age: 5,
+      ),
+      CategoryParticipant(id: 'b', firstName: 'Bea', lastName: 'Ruiz', age: 5),
+    ]);
+
+    for (final name in ['Alba Martín Díaz', 'Alba Martín Gómez', 'Bea Ruiz']) {
+      await tester.tap(find.text(name).first);
+      await tester.pump();
+    }
+
+    expect(find.text('Alba Martín Díaz'), findsNWidgets(2));
+    expect(find.text('Alba Martín Gómez'), findsNWidgets(2));
+    expect(find.text('Bea R.'), findsOneWidget);
+  });
 
   testWidgets('a group just made can be undone from its notice', (
     tester,

@@ -494,6 +494,12 @@ abstract class AppLocalizations {
   /// **'Reglamento de la fase'**
   String get rulebookTitle;
 
+  /// No description provided for @rulebookTitleEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamento del evento'**
+  String get rulebookTitleEvent;
+
   /// No description provided for @rulebookHint.
   ///
   /// In es, this message translates to:
@@ -2339,7 +2345,7 @@ abstract class AppLocalizations {
   /// No description provided for @undoDetail.
   ///
   /// In es, this message translates to:
-  /// **'{what} · {clock}'**
+  /// **'Deshacer {what} · {clock}'**
   String undoDetail(String what, String clock);
 
   /// No description provided for @recentActions.
@@ -6161,6 +6167,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Desde aquí puedes importar las acciones de un dispositivo con el botón de arriba.'**
   String get staffPanelOnlyImport;
+
+  /// No description provided for @staffPanelNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'Con tus permisos no hay nada que ver en este panel.'**
+  String get staffPanelNothing;
 
   /// No description provided for @permissionView.
   ///

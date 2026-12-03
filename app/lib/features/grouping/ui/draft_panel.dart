@@ -226,6 +226,12 @@ class DraftPanel extends StatelessWidget {
     label: l10n.draftSize,
     child: SegmentedButton<int>(
       showSelectedIcon: false,
+      // The theme's segments are 32 high: a size is tapped in a hurry, so a full target.
+      style: const ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(
+          Size(AppSizes.touchTarget, AppSizes.touchTarget),
+        ),
+      ),
       segments: [
         for (var n = minSize; n <= maxSize; n++)
           ButtonSegment(
