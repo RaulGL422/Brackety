@@ -17,7 +17,6 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 - [ ] Grappling: una persona va a una sola categoría por evento. ¿Gi y sin gi como dos eventos, o varias categorías por persona?
 - [ ] Torneo ≠ liga (Raul, 2026-11-21, **muy importante**): un torneo (evento suelto, p. ej. grappling) hoy se ve con fases, podio de liga, puntos por asistir y demás conceptos de liga. No tiene nada que ver con una liga: cada tipo debe mostrar solo lo suyo, en Mis eventos, panel, ajustes y clasificaciones. Revisar todas las pantallas con esa diferencia. Mis eventos ya no habla de fases en un evento de una sola; para etiquetar «Liga» o «Competición» falta guardar el tipo al crearlo. Raul (2026-11-30): ni «Fase» en un torneo, y el tipo visible en BD (TN-1, `producto/competicion-2026-12-20.md`). Repaso de pantallas y descargas hecho (TN-1): probarlo con un torneo en debug.
 - [ ] Configuración del evento (Raul, 2026-11-21): da pereza configurar. Jugar con tamaños, subsecciones (desplegables) y mostrar según importancia; lo secundario, oculto tras interruptores. Rediseño en `producto/eventos-ux.md`.
-- [ ] Invitaciones (Raul, 2026-11-26): revisar el flujo entero; sobra la pantalla de aceptar (`/invitation`).
 - [ ] Foto de perfil (Raul, 2026-11-26): poder ponerla en la cuenta (hoy, iniciales). Las fotos nunca son públicas (`06-legal-rgpd.md`): ¿quién la ve? ¿y en perfiles de menores?
 - [ ] Gestión del club (`producto/gestion-club.md`): ¿se amplía el alcance? Si se cobra o factura: forma jurídica, asesor y contratos.
 
@@ -87,5 +86,4 @@ En `pendientes-tecnico.md`.
 - Sambo: confirmar con su reglamento oficial qué cabe ya en `ScoringRules` (escalera de amonestaciones, victoria total, último en puntuar) y qué falta (inmovilizaciones con cronómetro). Las hojas imprimen «Sumisión» para cualquier acción de victoria.
 - [ ] Otras plantillas de deporte (judo, karate, taekwondo, fútbol) al llegar a `puntuacion`.
 - [ ] Doble eliminación y repesca al llegar a `torneo`.
-- [ ] Previsión del día por tapiz (disputado, en curso, por disputar): duración media por categoría y hora estimada de fin de cada grupo.
 - [ ] Registro de tratamientos y plantilla de registro de brechas (RGPD).
