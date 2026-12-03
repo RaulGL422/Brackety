@@ -50,3 +50,4 @@ Anteriores:
 - 2026-12-02 · Presupuesto de tests en local: solo las clases tocadas, una ejecución a la vez, nunca suites enteras ni días completos fuera de la release; el resto lo prueba el CI de la PR · Raul: dos horas y cientos de miles de tokens en tests innecesarios en TN-2.
 - 2026-12-02 · Invitaciones sin pantalla de aceptar: abrir el enlace con la cuenta invitada entra en el evento; el botón solo queda para reintentar tras un fallo · Raul: sobraba ese paso.
 - 2026-12-02 · Toda descarga de tablas abre «Exportar a medida» ya preparada; lo ajustado se recuerda por evento, descarga y persona (`producto/exportaciones-descargas.md`). Motivo: Raul, para el 20-12.
+- 2026-12-03 · El Trofeo del 20-12 se juega contra la Pi por internet, no con el portátil del pabellón · Raul.

@@ -53,7 +53,7 @@ Todo está fusionado; falta comprobarlo en debug o en la Pi.
 - [ ] Campana del marcador con un iPhone en silencio.
 
 ## 3. Raul fuera del código (cuentas y servicios)
-- [ ] Cloudflare: túnel y hostnames `brackety`, `brackety-api` y `brackety-admin` (con Access); rate limiting de `/api/v1/auth/*`; comprobar desde datos móviles (`09-despliegue.md`, paso 8).
+- [ ] Cloudflare (túnel, hostnames, Access y WebSocket ya funcionan, 2026-12-03): crear la regla de límite de `/api/v1/auth/` (`09-despliegue.md`, paso 8) y entrar desde datos móviles en el iPhone y un Android (login, marcador y tablero en tiempo real).
 - [ ] Resend: API key y remitente verificado en `rgal.dev`.
 - [ ] Android: canal para descargar el APK; entonces la actualización obligatoria enlaza a él (`01-arquitectura.md`).
 - [ ] Google Cloud: OAuth client IDs (web y Android, SHA-1 de debug y release) en `GOOGLE_CLIENT_ID`.

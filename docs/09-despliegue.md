@@ -27,6 +27,7 @@ Imágenes y compose: `modulos/infra-deploy.md`. Variables: `05-seguridad-infra.m
    - Copiar el token a `CLOUDFLARE_TUNNEL_TOKEN`.
    - *Public hostnames*: `web` → `http://web:80`, `api` → `http://api:8080`, `admin` → `http://admin:80` (nombres de servicio del compose).
    - Access → Applications: proteger **solo** el hostname de `admin` (login con tu cuenta).
+   - Límite de peticiones (Security → WAF → Rate limiting rules, 1 regla gratis): si el host es `brackety-api` y la ruta empieza por `/api/v1/auth/` y no por `/api/v1/auth/refresh`, por IP, 10 peticiones en 10 s → Block 10 s. Es la primera barrera; la API tiene su propio límite (`RATE_LIMIT_*`). En el pabellón todo el staff sale por una IP: no bajarlo.
 9. **Desplegar**: `./deploy.sh pi`. Termina con `Deploy OK` cuando api, web y admin están sanos.
 10. **Comprobar**: `docker compose ps` (todo `healthy`) y abrir los tres hostnames desde fuera de casa.
 
