@@ -2072,20 +2072,14 @@
   "exportAutomatic": "Automática",
   "exportPortrait": "Vertical",
   "exportLandscape": "Horizontal",
-  "exportRowsShown": "{shown} de {total} filas",
-  "@exportRowsShown": {
-    "placeholders": {
-      "shown": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "exportPreviewEmpty": "Ninguna fila cumple los filtros.",
   "exportPreviewError": "No se ha podido preparar la vista previa. Revisa los filtros.",
   "exportDownload": "Descargar",
+  "exportReset": "Restablecer",
+  "exportRowsTotal": "{count, plural, =1{1 fila} other{{count} filas}}",
+  "exportMoreRows": "{count, plural, =1{y 1 fila más} other{y {count} filas más}}",
+  "@exportMoreRows": {"placeholders": {"count": {"type": "int"}}},
+  "@exportRowsTotal": {"placeholders": {"count": {"type": "int"}}},
   "exportPersonalTitle": "Lleva datos personales",
   "exportPersonalBody": "Incluye {columns}. Guárdala solo donde haga falta y bórrala cuando ya no la necesites.",
   "@exportPersonalBody": {
@@ -2142,6 +2136,8 @@
   "errorExportRepeatedColumn": "Hay una columna repetida.",
   "errorExportUnknownColumn": "Una columna ya no existe: vuelve a elegir las columnas.",
   "errorExportUnknownSheet": "Esa hoja ya no existe: elige otra.",
+  "errorExportUnknownPreset": "Esa descarga no existe en este evento.",
+  "errorExportPresetSheet": "Esa descarga es de otra hoja: restablécela.",
   "errorGroupSize": "El grupo no tiene el tamaño de su categoría (comodines incluidos) o no tiene a nadie que no sea comodín.",
   "errorGroupSizeInverted": "El grupo más pequeño de una categoría es mayor que el más grande.",
   "errorGuardianConsentRequired": "Falta el consentimiento del tutor legal de un menor.",

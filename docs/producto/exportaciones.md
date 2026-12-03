@@ -2,6 +2,8 @@
 
 Pedido de Raul (2026-11-19): una pantalla de exportación donde se eligen los campos, su orden y cómo se ordenan las filas, para sacar los documentos con tablas totalmente personalizadas. Propuesta con las respuestas de Raul del 2026-11-19 (`../decisiones.md`).
 
+Cada descarga de la app, a medida (2026-12-02): `exportaciones-descargas.md`.
+
 ## Hoy
 - 8 descargas fijas (`ranking/`): inscritos, categorías, tapices, grupos, combates, línea de tiempo, clasificación de fase y de liga (CSV, .zip por categoría, PDF) y la exportación completa.
 - Cada una con sus columnas y su orden escritos en Java (`EventSheets`, 498 líneas, 6 CSV a mano; `LeagueStandingsService`, `StandingsService`).

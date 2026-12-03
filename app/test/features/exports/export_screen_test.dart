@@ -2,6 +2,7 @@ import 'package:brackety/core/download/file_download.dart';
 import 'package:brackety/features/exports/data/export_models.dart';
 import 'package:brackety/features/exports/data/export_repository.dart';
 import 'package:brackety/features/exports/state/export_controller.dart';
+import 'package:brackety/features/exports/ui/export_preview_file.dart';
 import 'package:brackety/features/exports/ui/export_screen.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
@@ -52,7 +53,8 @@ class _FakeExports implements ExportRepository {
   @override
   Future<ExportPreview> preview(String eventId, ExportDraft draft) async {
     final sheet = sheetList.firstWhere((s) => s.key == draft.sheet);
-    return ExportPreview(
+    ExportPreviewTable table(String name, int total) => ExportPreviewTable(
+      name: name,
       headers: [
         for (final c in draft.columns) draft.titles[c] ?? sheet.field(c)!.title,
       ],
@@ -60,8 +62,49 @@ class _FakeExports implements ExportRepository {
         for (final name in ['Ana', 'Bea'])
           [for (final c in draft.columns) c == 'firstName' ? name : '–'],
       ],
-      totalRows: 37,
+      totalRows: total,
     );
+    return ExportPreview(
+      fileName: 'liga_participantes.${draft.format.name}',
+      title: draft.pdfTitle.isEmpty ? 'Participants' : draft.pdfTitle,
+      heading: 'Liga · 14/11/2026',
+      footer: 'Generado el 02/12/2026',
+      landscape: draft.landscape ?? false,
+      tables: draft.splitBy == null
+          ? [table('Participants', 37)]
+          : [table('4-7', 30), table('8-11', 7)],
+    );
+  }
+
+  final savedPresets = <String>[];
+  var presetSaved = false;
+
+  @override
+  Future<ExportPresetView> preset(String eventId, ExportPreset preset) async =>
+      ExportPresetView(
+        saved: presetSaved,
+        draft: const ExportDraft(
+          sheet: 'participants',
+          columns: ['firstName', 'category'],
+          format: ExportFormat.pdf,
+        ),
+      );
+
+  @override
+  Future<void> savePreset(
+    String eventId,
+    ExportPreset preset,
+    ExportDraft draft,
+  ) async => savedPresets.add('${preset.key} ${draft.columns.join(',')}');
+
+  @override
+  Future<ExportPresetView> resetPreset(
+    String eventId,
+    ExportPreset preset,
+  ) async {
+    savedPresets.add('reset ${preset.key}');
+    presetSaved = false;
+    return this.preset(eventId, preset);
   }
 
   @override
@@ -89,11 +132,13 @@ void main() {
     WidgetTester tester,
     Size size, {
     double textScale = 1,
+    ExportPreset? preset,
+    bool presetSaved = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final exports = _FakeExports();
+    final exports = _FakeExports()..presetSaved = presetSaved;
     final saved = <String>[];
     await tester.pumpWidget(
       ProviderScope(
@@ -115,7 +160,7 @@ void main() {
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const ExportScreen(eventId: 'e1'),
+          home: ExportScreen(eventId: 'e1', preset: preset),
         ),
       ),
     );
@@ -131,7 +176,7 @@ void main() {
       if (device == 'desktop') {
         expect(find.text('Which data'), findsOneWidget);
         expect(find.text('Preview'), findsOneWidget);
-        expect(find.text('2 of 37 rows'), findsOneWidget);
+        expect(find.text('liga_participantes.csv · 37 rows'), findsOneWidget);
       } else {
         expect(find.text('Step 1 of 5'), findsOneWidget);
       }
@@ -246,7 +291,7 @@ void main() {
       expect(find.text(step), findsWidgets);
     }
     expect(find.text('Next'), findsNothing);
-    expect(find.text('2 of 37 rows'), findsOneWidget);
+    expect(find.text('liga_participantes.csv · 37 rows'), findsOneWidget);
 
     await tester.tap(find.text('Download'));
     await settle(tester);
@@ -297,6 +342,70 @@ void main() {
     expect(exports.downloads.single, containsPair('splitBy', 'category'));
     expect(saved, ['liga_participantes.pdf application/pdf']);
   });
+
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('a download opens set up, on its PDF page, on $device', (
+      tester,
+    ) async {
+      await pump(tester, size, preset: ExportPreset.standings);
+
+      if (device != 'desktop') expect(find.text('Step 4 of 4'), findsOneWidget);
+      expect(find.text('liga_participantes.pdf · 37 rows'), findsOneWidget);
+      // The page as printed: its title, the event and the footer.
+      expect(find.text('Liga · 14/11/2026'), findsOneWidget);
+      expect(find.text('Generado el 02/12/2026'), findsOneWidget);
+      expect(find.text('and 35 more rows'), findsOneWidget);
+      // A download's sheet is fixed: no step to choose it.
+      expect(find.text('Which data'), findsNothing);
+    });
+  }
+
+  testWidgets('a download is kept as adjusted, and can go back', (
+    tester,
+  ) async {
+    final (:exports, :saved) = await pump(
+      tester,
+      sizes['phone']!,
+      preset: ExportPreset.standings,
+    );
+    expect(find.text('Reset'), findsNothing);
+
+    await tester.tap(find.text('Download'));
+    await settle(tester);
+
+    expect(saved, ['liga_participantes.pdf application/pdf']);
+    expect(exports.savedPresets, ['standings firstName,category']);
+    await tester.tap(find.text('Reset'));
+    await settle(tester);
+    expect(exports.savedPresets.last, 'reset standings');
+    expect(find.text('Reset'), findsNothing);
+  });
+
+  testWidgets('a CSV shows as a spreadsheet, one tab per split file', (
+    tester,
+  ) async {
+    await pump(tester, sizes['desktop']!);
+
+    expect(find.text('A'), findsOneWidget);
+    expect(find.text('First name'), findsWidgets);
+
+    await tester.scrollUntilVisible(
+      find.byType(DropdownButtonFormField<String?>),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.byType(DropdownButtonFormField<String?>));
+    await settle(tester);
+    await tester.tap(find.byType(DropdownButtonFormField<String?>));
+    await settle(tester);
+    await tester.tap(find.text('Category').last);
+    await settle(tester);
+
+    expect(find.text('4-7 (30)'), findsOneWidget);
+    await tester.tap(find.text('8-11 (7)'));
+    await settle(tester);
+    expect(find.text('and 5 more rows'), findsOneWidget);
+  });
 }
 
 /// Past the preview's wait.
@@ -306,7 +415,16 @@ Future<void> settle(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-List<String> headers(WidgetTester tester) => [
-  for (final column in tester.widget<DataTable>(find.byType(DataTable)).columns)
-    ((column.label as ConstrainedBox).child! as Text).data!,
-];
+/// Row 1 of the spreadsheet preview, after the row number.
+List<String> headers(WidgetTester tester) {
+  final table = tester.widget<Table>(
+    find.descendant(
+      of: find.byType(SpreadsheetPreview),
+      matching: find.byType(Table),
+    ),
+  );
+  return [
+    for (final cell in table.children[1].children.skip(1))
+      ((cell as Container).child! as Text).data!,
+  ];
+}

@@ -2,6 +2,7 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/download/file_download.dart';
 import '../../../core/up_button.dart';
@@ -14,12 +15,22 @@ import 'export_preview_pane.dart';
 import 'export_rows.dart';
 import 'export_sections.dart';
 
+/// The single way in to every download of the app (docs/producto/exportaciones-descargas.md): the custom export
+/// set up as [preset], ready to download as it is or after adjusting it.
+Future<void> openExport(
+  BuildContext context,
+  String eventId,
+  ExportPreset preset,
+) => context.push('/events/$eventId/club/export?preset=${preset.key}');
+
 /// Custom exports (docs/producto/exportaciones.md): the club builds the file and sees it as it goes. Wide, the
-/// settings on the left and the preview on the right; narrow, one step at a time.
+/// settings on the left and the preview on the right; narrow, one step at a time. With a [preset] (one of the
+/// app's downloads) its sheet is fixed, it opens on the preview, and what is downloaded is kept for next time.
 class ExportScreen extends ConsumerStatefulWidget {
-  const ExportScreen({super.key, required this.eventId});
+  const ExportScreen({super.key, required this.eventId, this.preset});
 
   final String eventId;
+  final ExportPreset? preset;
 
   @override
   ConsumerState<ExportScreen> createState() => _ExportScreenState();
@@ -28,8 +39,39 @@ class ExportScreen extends ConsumerStatefulWidget {
 class _ExportScreenState extends ConsumerState<ExportScreen> {
   static const _stepCount = 5;
 
-  var _step = 0;
+  /// A download's sheet is fixed: no first step.
+  late final _firstStep = widget.preset == null ? 0 : 1;
+
+  /// A download opens on its preview, ready to download.
+  late var _step = widget.preset == null ? 0 : _stepCount - 1;
   var _busy = false;
+
+  /// What this person adjusted last time, rather than the built-in one.
+  var _saved = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.preset case final preset?) _load(preset);
+  }
+
+  Future<void> _load(ExportPreset preset, {bool reset = false}) async {
+    final repository = ref.read(exportRepositoryProvider);
+    try {
+      final view = reset
+          ? await repository.resetPreset(widget.eventId, preset)
+          : await repository.preset(widget.eventId, preset);
+      if (!mounted) return;
+      ref.read(exportDraftProvider(widget.eventId).notifier).start(view.draft);
+      setState(() => _saved = view.saved);
+    } on DioException {
+      if (mounted) {
+        Toasts.of(
+          context,
+        ).show(AppLocalizations.of(context).exportError, kind: ToastKind.error);
+      }
+    }
+  }
 
   ({String eventId, String language}) get _sheetsKey => (
     eventId: widget.eventId,
@@ -53,6 +95,12 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
           .read(exportRepositoryProvider)
           .download(widget.eventId, draft);
       await ref.read(saveFileProvider)(file.name, file.bytes, file.mimeType);
+      if (widget.preset case final preset?) {
+        await ref
+            .read(exportRepositoryProvider)
+            .savePreset(widget.eventId, preset, draft);
+        if (mounted) setState(() => _saved = true);
+      }
     } on DioException {
       toasts.show(l10n.exportError, kind: ToastKind.error);
     } finally {
@@ -88,6 +136,8 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final key = _sheetsKey;
+    // Watched from the start, so a download's settings are kept while the sheets arrive.
+    final draft = ref.watch(exportDraftProvider(widget.eventId));
     return Scaffold(
       appBar: AppBar(
         leading: UpButton(
@@ -96,6 +146,13 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
         ),
         leadingWidth: UpButton.leadingWidth(context),
         title: Text(l10n.exportCustom),
+        actions: [
+          if (widget.preset case final preset? when _saved)
+            TextButton(
+              onPressed: _busy ? null : () => _load(preset, reset: true),
+              child: Text(l10n.exportReset),
+            ),
+        ],
         bottom: _busy
             ? const PreferredSize(
                 preferredSize: Size.fromHeight(AppSpacing.xs),
@@ -107,10 +164,9 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
         value: ref.watch(exportSheetsProvider(key)),
         onRetry: () => ref.invalidate(exportSheetsProvider(key)),
         data: (sheets) {
-          final draft = ref.watch(exportDraftProvider(widget.eventId));
           if (draft == null) {
-            // The first sheet to start with, once they arrive.
-            if (sheets.isNotEmpty) {
+            // The first sheet to start with, once they arrive; a download's comes with it.
+            if (sheets.isNotEmpty && widget.preset == null) {
               Future.microtask(
                 () => ref
                     .read(exportDraftProvider(widget.eventId).notifier)
@@ -171,7 +227,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   children: [
-                    for (var step = 0; step < _stepCount - 1; step++)
+                    for (var step = _firstStep; step < _stepCount - 1; step++)
                       _settings(sheets, sheet, draft, step),
                   ],
                 ),
@@ -213,7 +269,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
             0,
           ),
           child: Text(
-            l10n.exportStepOf(_step + 1, _stepCount),
+            l10n.exportStepOf(_step - _firstStep + 1, _stepCount - _firstStep),
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -244,14 +300,14 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
         padding: const EdgeInsets.all(AppSpacing.m),
         // With large text the buttons stack instead of overflowing.
         child: OverflowBar(
-          alignment: _step > 0
+          alignment: _step > _firstStep
               ? MainAxisAlignment.spaceBetween
               : MainAxisAlignment.end,
           overflowAlignment: OverflowBarAlignment.end,
           overflowSpacing: AppSpacing.s,
           spacing: AppSpacing.s,
           children: [
-            if (_step > 0)
+            if (_step > _firstStep)
               TextButton.icon(
                 onPressed: () => setState(() => _step--),
                 icon: const Icon(Icons.arrow_back),

@@ -123,10 +123,12 @@ class CustomExportTest extends EventApiTest {
         call(post("/api/v1/events/" + eventId + "/exports/preview").content("""
                                 {"sheet":"participants","columns":["firstName","birthDate"]}"""), "club1")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.headers").value(org.hamcrest.Matchers.contains("Nombre", "Fecha de nacimiento")))
-                .andExpect(jsonPath("$.rows.length()").value(20))
-                .andExpect(jsonPath("$.rows[0]").value(org.hamcrest.Matchers.contains("Alumno00", "01/03/2019")))
-                .andExpect(jsonPath("$.totalRows").value(25));
+                .andExpect(jsonPath("$.tables[0].headers")
+                        .value(org.hamcrest.Matchers.contains("Nombre", "Fecha de nacimiento")))
+                .andExpect(jsonPath("$.tables[0].rows.length()").value(20))
+                .andExpect(
+                        jsonPath("$.tables[0].rows[0]").value(org.hamcrest.Matchers.contains("Alumno00", "01/03/2019")))
+                .andExpect(jsonPath("$.tables[0].totalRows").value(25));
     }
 
     @Test
@@ -215,7 +217,7 @@ class CustomExportTest extends EventApiTest {
         assertThat(lines(csv).get(1)).startsWith("Ana;P.;");
         call(post("/api/v1/events/" + eventId + "/exports/preview").content("""
                                 {"sheet":"standings","columns":["firstName","lastName"],"forPublishing":true}"""), "club1")
-                .andExpect(jsonPath("$.rows[0]").value(org.hamcrest.Matchers.contains("Ana", "P.")));
+                .andExpect(jsonPath("$.tables[0].rows[0]").value(org.hamcrest.Matchers.contains("Ana", "P.")));
         refused("""
                 {"sheet":"participants","columns":["firstName","weightKg"],"forPublishing":true}""", "EXPORT_UNKNOWN_COLUMN");
     }

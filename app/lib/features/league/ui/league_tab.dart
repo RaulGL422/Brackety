@@ -7,11 +7,11 @@ import 'package:intl/intl.dart';
 
 import '../../../core/medal.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../events/data/club_repository.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
-import '../../events/ui/export_download.dart';
 import '../../events/ui/participant_record_sheet.dart';
+import '../../exports/data/export_models.dart';
+import '../../exports/ui/export_screen.dart';
 import '../data/league_models.dart';
 import '../state/league_providers.dart';
 import 'league_settings_dialog.dart';
@@ -202,33 +202,27 @@ class _StandingsState extends ConsumerState<_Standings> {
                 TextButton.icon(
                   icon: const Icon(Icons.download_outlined),
                   label: Text(l10n.leagueStandingsCsv),
-                  onPressed: () => downloadExport(
-                    context,
-                    ref,
-                    widget.eventId,
-                    EventExport.leagueStandings,
-                  ),
+                  onPressed: () =>
+                      openExport(context, widget.eventId, ExportPreset.league),
                 ),
               if (kIsWeb)
                 TextButton.icon(
                   icon: const Icon(Icons.folder_zip_outlined),
                   label: Text(l10n.leagueStandingsByCategory),
-                  onPressed: () => downloadExport(
+                  onPressed: () => openExport(
                     context,
-                    ref,
                     widget.eventId,
-                    EventExport.categoryStandings,
+                    ExportPreset.leagueByCategory,
                   ),
                 ),
               if (kIsWeb)
                 TextButton.icon(
                   icon: const Icon(Icons.picture_as_pdf_outlined),
                   label: Text(l10n.leagueStandingsPdf),
-                  onPressed: () => downloadExport(
+                  onPressed: () => openExport(
                     context,
-                    ref,
                     widget.eventId,
-                    EventExport.standingsPdf,
+                    ExportPreset.leaguePdf,
                   ),
                 ),
             ],

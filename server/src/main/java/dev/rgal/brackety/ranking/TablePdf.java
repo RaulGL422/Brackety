@@ -33,10 +33,15 @@ final class TablePdf {
 
     private TablePdf() {}
 
+    /** Landscape when asked, or by itself with many columns. */
+    static boolean wide(List<Table> tables, Boolean landscape) {
+        var columns = tables.isEmpty() ? 0 : tables.getFirst().headers().size();
+        return landscape != null ? landscape : columns > PORTRAIT_COLUMNS;
+    }
+
     /** {@code heading}: the event and its date; {@code footer}: when and with which version it was made. */
     static byte[] of(List<Table> tables, String title, String heading, String footer, Boolean landscape) {
-        var columns = tables.isEmpty() ? 0 : tables.getFirst().headers().size();
-        var wide = landscape != null ? landscape : columns > PORTRAIT_COLUMNS;
+        var wide = wide(tables, landscape);
         var document = new Document(wide ? PageSize.A4.rotate() : PageSize.A4, 36, 36, 36, 48);
         var out = new ByteArrayOutputStream();
         PdfWriter.getInstance(document, out).setPageEvent(new PdfStyle.Footer(footer));

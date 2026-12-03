@@ -9,6 +9,8 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/club_repository.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/ui/export_download.dart';
+import '../../exports/data/export_models.dart';
+import '../../exports/ui/export_screen.dart';
 
 /// Brings the hall's results into this event (the Pi after the phase): counts first, then confirms.
 const importResultsAction = 'import-results';
@@ -45,6 +47,7 @@ class ClubExportMenu extends ConsumerWidget {
               ),
             ),
       onSelected: (value) => switch (value) {
+        ExportPreset() => openExport(context, eventId, value),
         EventExport() => downloadExport(context, ref, eventId, value),
         customExportAction => context.push('/events/$eventId/club/export'),
         _ => _importResults(context, ref, eventId),
@@ -55,16 +58,16 @@ class ClubExportMenu extends ConsumerWidget {
 
   List<PopupMenuEntry<Object>> _items(AppLocalizations l10n) => [
     PopupMenuItem(
-      value: EventExport.standings,
+      value: ExportPreset.standings,
       child: Text(l10n.exportStandings),
     ),
     PopupMenuItem(
-      value: EventExport.participants,
+      value: ExportPreset.participants,
       child: Text(l10n.exportParticipants),
     ),
-    PopupMenuItem(value: EventExport.matches, child: Text(l10n.exportMatches)),
+    PopupMenuItem(value: ExportPreset.matches, child: Text(l10n.exportMatches)),
     PopupMenuItem(
-      value: EventExport.timeline,
+      value: ExportPreset.timeline,
       child: Text(l10n.exportTimeline),
     ),
     PopupMenuItem(

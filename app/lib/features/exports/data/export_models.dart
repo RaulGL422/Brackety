@@ -116,6 +116,13 @@ class ExportFilter {
   final num? min;
   final num? max;
 
+  factory ExportFilter.fromJson(Map<String, dynamic> json) => ExportFilter(
+    column: json['column'] as String,
+    anyOf: [for (final v in json['anyOf'] as List? ?? const []) v as String],
+    min: json['min'] as num?,
+    max: json['max'] as num?,
+  );
+
   bool get isEmpty => anyOf.isEmpty && min == null && max == null;
 
   Map<String, dynamic> toJson() => {
@@ -128,6 +135,11 @@ class ExportFilter {
 
 class ExportSort {
   const ExportSort({required this.column, this.descending = false});
+
+  factory ExportSort.fromJson(Map<String, dynamic> json) => ExportSort(
+    column: json['column'] as String,
+    descending: json['descending'] as bool? ?? false,
+  );
 
   final String column;
   final bool descending;
@@ -150,6 +162,30 @@ class ExportDraft {
     this.landscape,
     this.forPublishing = false,
   });
+
+  /// As the server keeps it (a download's settings): the inverse of [toJson].
+  factory ExportDraft.fromJson(Map<String, dynamic> json) => ExportDraft(
+    sheet: json['sheet'] as String,
+    columns: [for (final c in json['columns'] as List) c as String],
+    titles: {
+      for (final e in (json['titles'] as Map? ?? const {}).entries)
+        e.key as String: e.value as String,
+    },
+    filters: [
+      for (final f in json['filters'] as List? ?? const [])
+        ExportFilter.fromJson(f as Map<String, dynamic>),
+    ],
+    sort: [
+      for (final s in json['sort'] as List? ?? const [])
+        ExportSort.fromJson(s as Map<String, dynamic>),
+    ],
+    splitBy: json['splitBy'] as String?,
+    format: ExportFormat.values.byName(json['format'] as String? ?? 'csv'),
+    english: json['locale'] == 'en',
+    pdfTitle: json['title'] as String? ?? '',
+    landscape: json['landscape'] as bool?,
+    forPublishing: json['forPublishing'] as bool? ?? false,
+  );
 
   final String sheet;
   final List<String> columns;
@@ -213,24 +249,90 @@ class ExportDraft {
   };
 }
 
-/// The first rows as the file will write them, and how many there are.
+/// The file as it will come out: its name, a PDF's frame, and each of its tables (one per value when split).
 class ExportPreview {
   const ExportPreview({
+    required this.fileName,
+    required this.title,
+    required this.heading,
+    required this.footer,
+    required this.landscape,
+    required this.tables,
+  });
+
+  factory ExportPreview.fromJson(Map<String, dynamic> json) => ExportPreview(
+    fileName: json['fileName'] as String,
+    title: json['title'] as String,
+    heading: json['heading'] as String,
+    footer: json['footer'] as String,
+    landscape: json['landscape'] as bool,
+    tables: [
+      for (final t in json['tables'] as List)
+        ExportPreviewTable.fromJson(t as Map<String, dynamic>),
+    ],
+  );
+
+  final String fileName;
+  final String title;
+  final String heading;
+  final String footer;
+  final bool landscape;
+  final List<ExportPreviewTable> tables;
+
+  int get totalRows => tables.fold(0, (sum, t) => sum + t.totalRows);
+}
+
+/// One table of the file (a page, a worksheet or a CSV of the .zip): its first rows as written, and how many.
+class ExportPreviewTable {
+  const ExportPreviewTable({
+    required this.name,
     required this.headers,
     required this.rows,
     required this.totalRows,
   });
 
-  factory ExportPreview.fromJson(Map<String, dynamic> json) => ExportPreview(
-    headers: [for (final h in json['headers'] as List) h as String],
-    rows: [
-      for (final r in json['rows'] as List)
-        [for (final c in r as List) c as String?],
-    ],
-    totalRows: json['totalRows'] as int,
-  );
+  factory ExportPreviewTable.fromJson(Map<String, dynamic> json) =>
+      ExportPreviewTable(
+        name: json['name'] as String,
+        headers: [for (final h in json['headers'] as List) h as String],
+        rows: [
+          for (final r in json['rows'] as List)
+            [for (final c in r as List) c as String?],
+        ],
+        totalRows: json['totalRows'] as int,
+      );
 
+  final String name;
   final List<String> headers;
   final List<List<String?>> rows;
   final int totalRows;
+}
+
+/// The app's downloads (docs/producto/exportaciones-descargas.md); each opens the custom export with its settings.
+enum ExportPreset {
+  standings('standings'),
+  participants('participants'),
+  matches('matches'),
+  timeline('timeline'),
+  league('league'),
+  leagueByCategory('league-by-category'),
+  leaguePdf('league-pdf');
+
+  const ExportPreset(this.key);
+
+  final String key;
+}
+
+/// A download as this person starts it: what they adjusted last time ([saved]) or the built-in one.
+class ExportPresetView {
+  const ExportPresetView({required this.saved, required this.draft});
+
+  factory ExportPresetView.fromJson(Map<String, dynamic> json) =>
+      ExportPresetView(
+        saved: json['saved'] as bool,
+        draft: ExportDraft.fromJson(json['request'] as Map<String, dynamic>),
+      );
+
+  final bool saved;
+  final ExportDraft draft;
 }

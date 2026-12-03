@@ -120,24 +120,38 @@ class Exports {
     @Transactional
     Download export(UUID eventId, UUID accountId, ExportRequest request) {
         var tables = custom(eventId, accountId, request, true);
-        var sheet = sheets.get(request.sheet());
-        var event = events.get(eventId);
-        var file = sheet.fileName(event);
+        var file = fileName(eventId, request, tables);
         if ("pdf".equals(request.format())) {
-            var title = request.title() == null ? sheet.title(request.headersLocale(), event) : request.title();
-            var pdf = TablePdf.of(tables, title, heading(eventId), footer(), request.landscape());
-            return new Download(names.of(eventId, file + ".pdf"), pdf, TablePdf.CONTENT_TYPE);
+            var pdf = TablePdf.of(tables, title(eventId, request), heading(eventId), footer(), request.landscape());
+            return new Download(file, pdf, TablePdf.CONTENT_TYPE);
         }
         if ("xlsx".equals(request.format())) {
-            return new Download(names.of(eventId, file + ".xlsx"), Xlsx.of(tables), Xlsx.CONTENT_TYPE);
+            return new Download(file, Xlsx.of(tables), Xlsx.CONTENT_TYPE);
         }
         if (request.splitBy() == null) {
-            var table = tables.getFirst();
-            return new Download(names.of(eventId, table.fileName()), Zip.text(table.csv()), CSV);
+            return new Download(file, Zip.text(tables.getFirst().csv()), CSV);
         }
         var files = new LinkedHashMap<String, byte[]>();
         tables.forEach(table -> files.put(names.of(eventId, table.fileName()), Zip.text(table.csv())));
-        return new Download(names.of(eventId, file + ".zip"), Zip.of(files), ZIP);
+        return new Download(file, Zip.of(files), ZIP);
+    }
+
+    private String fileName(UUID eventId, ExportRequest request, List<ExportTable.Table> tables) {
+        var base = sheets.get(request.sheet()).fileName(events.get(eventId));
+        return switch (request.format() == null ? "csv" : request.format()) {
+            case "pdf" -> names.of(eventId, base + ".pdf");
+            case "xlsx" -> names.of(eventId, base + ".xlsx");
+            default ->
+                request.splitBy() == null
+                        ? names.of(eventId, tables.getFirst().fileName())
+                        : names.of(eventId, base + ".zip");
+        };
+    }
+
+    private String title(UUID eventId, ExportRequest request) {
+        return request.title() != null
+                ? request.title()
+                : sheets.get(request.sheet()).title(request.headersLocale(), events.get(eventId));
     }
 
     private String heading(UUID eventId) {
@@ -151,22 +165,33 @@ class Exports {
                 + version;
     }
 
-    /** The rows of the whole export, without splitting it. */
+    /** The file as it will come out: its name, its PDF frame and the first rows of each of its tables. */
     @Transactional(readOnly = true)
     ExportPreview preview(UUID eventId, UUID accountId, ExportRequest request) {
-        var table = custom(eventId, accountId, request, false).getFirst();
+        var tables = custom(eventId, accountId, request, false);
+        var parts = tables.stream()
+                .map(table -> new ExportPreview.Part(
+                        table.name(),
+                        table.headers(),
+                        table.rows().stream()
+                                .limit(PREVIEW_ROWS)
+                                .map(row -> row.stream()
+                                        .map(cell -> cell == null ? null : cell.toString())
+                                        .toList())
+                                .toList(),
+                        table.rows().size()))
+                .toList();
         return new ExportPreview(
-                table.headers(),
-                table.rows().stream()
-                        .limit(PREVIEW_ROWS)
-                        .map(row -> row.stream()
-                                .map(cell -> cell == null ? null : cell.toString())
-                                .toList())
-                        .toList(),
-                table.rows().size());
+                fileName(eventId, request, tables),
+                title(eventId, request),
+                heading(eventId),
+                footer(),
+                TablePdf.wide(tables, request.landscape()),
+                parts);
     }
 
-    private List<ExportTable.Table> custom(UUID eventId, UUID accountId, ExportRequest request, boolean split) {
+    /** {@code download}: the file itself, which the audit records; else its preview. */
+    private List<ExportTable.Table> custom(UUID eventId, UUID accountId, ExportRequest request, boolean download) {
         access.require(eventId, accountId, EventPermission.PARTICIPANTS);
         var sheet = sheets.get(request.sheet());
         if (sheet == null) {
@@ -182,12 +207,12 @@ class Exports {
                 request.titlesOrEmpty(),
                 request.filtersOrEmpty(),
                 request.sortOrEmpty(),
-                split ? request.splitBy() : null,
+                request.splitBy(),
                 request.headersLocale(),
                 access.has(eventId, accountId, EventPermission.PERSONAL_DATA),
                 request.publish());
         var tables = tables(sheet, data, spec);
-        if (split) {
+        if (download) {
             record(eventId, accountId, sheet, data, request);
         }
         return tables;
