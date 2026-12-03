@@ -17,6 +17,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ### Arreglado
 - Resultados: el desplegable de categoría ya no se sale con el texto al 200 % (GR-11).
 - Ensayo del Trofeo: Ajustes de una competición dice «Reglamento del evento»; Deshacer del marcador se anuncia como «Deshacer…» al lector de pantalla; en el móvil, los huecos de Crear grupos van en dos filas con el nombre entero (completo si dos se llaman igual) y los botones de tamaño y de Personal son de 48; «Tapices en uso» cuenta solo los que tienen combates; «Pendiente de ti» sin hueco a la izquierda; Categorías vuelve al panel del club; las filas de combates del árbitro dan más ancho a los nombres; quien no tiene nada en el panel lo lee así, no lo de importar.
+- Tapiz del árbitro: «Le quedan N combates» sin repetir el tapiz que se está viendo. Crear grupos: un grupo hecho con dos del mismo nombre los dice completos («Alba Martín Díaz, Alba Martín Gómez»).
 
 ## 0.9.0 (2026-12-02)
 

@@ -488,6 +488,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Le queda otro combate} other{Le quedan {count} combates}} en tapiz {mats}'**
   String cornerPending(int count, String mats);
 
+  /// No description provided for @cornerPendingHere.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Le queda otro combate} other{Le quedan {count} combates}}'**
+  String cornerPendingHere(int count);
+
   /// No description provided for @rulebookTitle.
   ///
   /// In es, this message translates to:

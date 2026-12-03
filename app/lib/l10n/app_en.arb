@@ -66,6 +66,7 @@
   "cornerFighting": "Fighting on mat {mat} · free around {time}",
   "cornerResting": "Resting until {time}",
   "cornerPending": "{count, plural, =1{One more match} other{{count} more matches}} on mat {mats}",
+  "cornerPendingHere": "{count, plural, =1{One more match} other{{count} more matches}}",
   "rulebookTitle": "Phase rulebook",
   "rulebookTitleEvent": "Event rulebook",
   "rulebookHint": "The PDF with the full rulebook. Referees open it from their mat screen, also on the sports hall laptop (it travels in the event package).",

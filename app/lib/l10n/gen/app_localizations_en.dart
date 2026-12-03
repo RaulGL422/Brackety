@@ -290,6 +290,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String cornerPendingHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more matches',
+      one: 'One more match',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get rulebookTitle => 'Phase rulebook';
 
   @override
