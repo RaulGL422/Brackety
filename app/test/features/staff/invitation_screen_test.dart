@@ -17,7 +17,10 @@ void main() {
   );
 
   for (final MapEntry(key: device, value: size) in screenSizes.entries) {
-    testWidgets('the invited account accepts on $device', (tester) async {
+    // Raul (2026-11-26): no screen to accept; opening the link with the invited account is enough.
+    testWidgets('the invited account joins on opening the link on $device', (
+      tester,
+    ) async {
       useSize(tester, size);
       final staff = FakeStaffRepository(offered: offer());
       await pumpAuthApp(
@@ -27,19 +30,28 @@ void main() {
         overrides: [staffRepositoryProvider.overrideWithValue(staff)],
       );
 
-      expect(
-        find.text('C.D. Artes Marciales Vejer invites you as a referee to:'),
-        findsOneWidget,
-      );
-      expect(find.text('Liga Yoseikan · Fase 2'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Accept'));
-      await tester.pumpAndSettle();
-
       expect(staff.calls, ['accept t1']);
       expect(find.text('You are in the event'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Accept'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a refused join says why and can be tried again', (tester) async {
+    final staff = FakeStaffRepository(offered: offer(), refuse: 403);
+    await pumpAuthApp(
+      tester,
+      FakeAuthApi(signedIn: true),
+      location: '/invitation?token=t1',
+      overrides: [staffRepositoryProvider.overrideWithValue(staff)],
+    );
+
+    expect(find.textContaining('Confirm your email first'), findsOneWidget);
+    staff.refuse = null;
+    await tester.tap(find.widgetWithText(FilledButton, 'Accept'));
+    await tester.pumpAndSettle();
+    expect(staff.calls, ['accept t1']);
+  });
 
   testWidgets('another account is told whose invitation it is', (tester) async {
     final staff = FakeStaffRepository(offered: offer(forYou: false));

@@ -4,6 +4,7 @@
 DELETE /api/v1/admin/auth/locks/{lockId} | -
 DELETE /api/v1/events/{eventId}/groups/{groupId} | grouper club
 DELETE /api/v1/events/{eventId}/invitations/{invitationId} | club
+DELETE /api/v1/events/{eventId}/exports/presets/{preset} | club
 DELETE /api/v1/events/{eventId}/participants/{participantId} | club
 DELETE /api/v1/events/{eventId}/rulebook | club
 DELETE /api/v1/events/{eventId}/staff/{accountId} | club | ?role=GROUPER
@@ -35,6 +36,7 @@ GET /api/v1/events/{eventId}/export/participants.csv | club
 GET /api/v1/events/{eventId}/export/standings.csv | club
 GET /api/v1/events/{eventId}/export/timeline.csv | club
 GET /api/v1/events/{eventId}/exports/audit | club
+GET /api/v1/events/{eventId}/exports/presets/{preset} | club
 GET /api/v1/events/{eventId}/exports/sheets | club
 GET /api/v1/events/{eventId}/groups/{groupId}/standings | temporary referee grouper club
 GET /api/v1/events/{eventId}/invitations | club
@@ -48,6 +50,7 @@ GET /api/v1/events/{eventId}/participants | club
 GET /api/v1/events/{eventId}/participants/import/available | club
 GET /api/v1/events/{eventId}/participants/{participantId}/record | club
 GET /api/v1/events/{eventId}/phase | temporary referee grouper club
+GET /api/v1/events/{eventId}/podiums | club
 GET /api/v1/events/{eventId}/rulebook | temporary referee grouper club
 GET /api/v1/events/{eventId}/rulebook/info | temporary referee grouper club
 GET /api/v1/events/{eventId}/settings | club
@@ -123,6 +126,7 @@ POST /api/v1/me/email | outsider referee grouper club
 POST /api/v1/me/identities/google | outsider referee grouper club
 POST /api/v1/me/profiles | outsider referee grouper club
 POST /api/v1/me/reauth | outsider referee grouper club
+PUT /api/v1/events/{eventId}/exports/presets/{preset} | club | {"sheet":"standings","columns":["firstName"]}
 PUT /api/v1/admin/events/{eventId}/control/groups/{groupId}/mat | superadmin
 PUT /api/v1/admin/events/{eventId}/control/groups/{groupId}/order | superadmin
 PUT /api/v1/admin/events/{eventId}/control/matches/{matchId}/mat | superadmin

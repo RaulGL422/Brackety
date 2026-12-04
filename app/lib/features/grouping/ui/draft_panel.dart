@@ -226,6 +226,12 @@ class DraftPanel extends StatelessWidget {
     label: l10n.draftSize,
     child: SegmentedButton<int>(
       showSelectedIcon: false,
+      // On the web the compact density leaves segments 32 high: a size is tapped in a hurry,
+      // so the standard 40 with its target padded to 48.
+      style: const ButtonStyle(
+        visualDensity: VisualDensity.standard,
+        tapTargetSize: MaterialTapTargetSize.padded,
+      ),
       segments: [
         for (var n = minSize; n <= maxSize; n++)
           ButtonSegment(

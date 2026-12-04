@@ -1,0 +1,146 @@
+import 'package:brackety_core/brackety_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../l10n/gen/app_localizations.dart';
+import '../../events/data/event_settings.dart';
+import '../../events/state/events_providers.dart';
+import '../../rulebook/rulebook_ui.dart';
+import 'categories_editor.dart';
+import 'measures_editor.dart';
+import 'organizations_editor.dart';
+import 'settings_area.dart';
+import 'settings_tab.dart';
+import 'tests_editor.dart';
+import 'warning_reasons_editor.dart';
+
+/// One page of Ajustes: its title and what it edits.
+class SettingsSectionPage extends StatelessWidget {
+  const SettingsSectionPage({
+    super.key,
+    required this.eventId,
+    required this.section,
+    required this.settings,
+    required this.unsaved,
+  });
+
+  final String eventId;
+  final SettingsSection section;
+  final EventSettings settings;
+  final ValueNotifier<bool> unsaved;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = _Title(eventId: eventId, section: section);
+    final form = switch (section) {
+      SettingsSection.event => EventFormPart.event,
+      SettingsSection.mats => EventFormPart.mats,
+      _ => null,
+    };
+    if (form != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          title,
+          Expanded(
+            child: _Readable(
+              child: EventSettingsForm(
+                eventId: eventId,
+                initial: settings,
+                unsaved: unsaved,
+                part: form,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        title,
+        _Readable(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.l),
+            child: _content(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The page of a section saved on its own.
+  Widget _content() {
+    return switch (section) {
+      SettingsSection.staff => StaffSettings(
+        eventId: eventId,
+        settings: settings,
+      ),
+      SettingsSection.categories => CategoriesEditor(
+        eventId: eventId,
+        categories: settings.categories,
+      ),
+      SettingsSection.tests => TestsEditor(
+        eventId: eventId,
+        settings: settings,
+      ),
+      SettingsSection.measures => MeasuresEditor(
+        eventId: eventId,
+        settings: settings,
+      ),
+      SettingsSection.warnings => WarningReasonsEditor(
+        eventId: eventId,
+        settings: settings,
+      ),
+      SettingsSection.organizations => OrganizationsEditor(
+        eventId: eventId,
+        organizations: settings.organizations,
+      ),
+      _ => RulebookSection(eventId: eventId),
+    };
+  }
+}
+
+class _Title extends ConsumerWidget {
+  const _Title({required this.eventId, required this.section});
+
+  final String eventId;
+  final SettingsSection section;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.l,
+      AppSpacing.l,
+      AppSpacing.l,
+      0,
+    ),
+    child: Semantics(
+      header: true,
+      child: Text(
+        sectionTitle(
+          AppLocalizations.of(context),
+          section,
+          competition: ref.watch(isCompetitionProvider(eventId)),
+        ),
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
+    ),
+  );
+}
+
+/// Forms keep a readable width on wide windows instead of stretching across them.
+class _Readable extends StatelessWidget {
+  const _Readable({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.topStart,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: AppSizes.readingMaxWidth),
+      child: child,
+    ),
+  );
+}

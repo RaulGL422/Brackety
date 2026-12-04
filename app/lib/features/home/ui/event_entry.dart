@@ -20,7 +20,7 @@ class EventEntry extends StatelessWidget {
     final event = league.featured;
     final live = event.phaseState == PhaseState.inProgress;
     if (event.isClub) {
-      final label = switch ((live, league.hasPhases)) {
+      final label = switch ((live, league.isLeague)) {
         (true, true) => l10n.homeOpenPhase(event.phaseNumber),
         (true, false) => l10n.homeOpenEvent,
         (false, true) => l10n.homePreparePhase(event.phaseNumber),
@@ -57,6 +57,7 @@ String taskName(AppLocalizations l10n, MyEvent event, EventTask task) =>
     switch (task) {
       EventTask.groups => l10n.eventMakeGroups,
       EventTask.panel => l10n.eventStaffPanel,
+      EventTask.podiums => l10n.podiumsTitle,
       EventTask.mat => l10n.homeOpenMyMat(event.matNumber!),
     };
 

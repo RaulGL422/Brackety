@@ -170,9 +170,14 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
               final all = participants.value ?? const <CategoryParticipant>[];
               final p = all.where((p) => p.id == id).firstOrNull;
               if (p == null) return '';
-              final name = p.lastName.isEmpty
-                  ? p.firstName
-                  : '${p.firstName} ${p.lastName.characters.first}.';
+              String short(CategoryParticipant q) => q.lastName.isEmpty
+                  ? q.firstName
+                  : '${q.firstName} ${q.lastName.characters.first}.';
+              // Two «Alba M.» in the category: the full name, or nobody knows which one is in.
+              final shared = all.any(
+                (q) => q.id != p.id && short(q) == short(p),
+              );
+              final name = shared ? '${p.firstName} ${p.lastName}' : short(p);
               // Ages mixed in the category: the group shows whose age is whose (F2-2).
               return mixesAges(all) ? '$name · ${p.age}' : name;
             },

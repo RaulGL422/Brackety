@@ -326,6 +326,50 @@ class TestMatchesTest extends EventApiTest {
                 .andExpect(jsonPath("$.rows[2].place").value(3));
     }
 
+    // The medal table: only finished groups, each with its category and who gets which medal.
+    @Test
+    void theMedalTableSeesFinishedGroupsWithTheirMedals() throws Exception {
+        var podiums = "/api/v1/events/" + eventId + "/podiums";
+        call(get(podiums), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        playGroup();
+
+        call(get(podiums), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].groupId").value(group().toString()))
+                .andExpect(jsonPath("$[0].categoryName").value("4-6"))
+                .andExpect(jsonPath("$[0].finishedAt").isNotEmpty())
+                .andExpect(jsonPath("$[0].awaitsReferee").value(true))
+                .andExpect(jsonPath("$[0].places[0].name").value("Peque0 Prueba"))
+                .andExpect(jsonPath("$[0].places[0].place").value(1))
+                .andExpect(jsonPath("$[0].places[1].tied").value(true))
+                .andExpect(jsonPath("$[0].places[3].place").value(3));
+    }
+
+    // A helper only for the medals sees them and nothing else of the event; a plain helper does not see them.
+    @Test
+    void onlyThePodiumsPermissionOpensTheMedalsToAHelper() throws Exception {
+        playGroup();
+        var podiums = "/api/v1/events/" + eventId + "/podiums";
+        call(get(podiums), "ayudante1").andExpect(status().isForbidden());
+
+        call(
+                        put("/api/v1/events/" + eventId + "/staff/" + accountId("ayudante1") + "/permissions")
+                                .content("{\"permissions\":[\"PODIUMS\"]}"),
+                        "club1")
+                .andExpect(status().is2xxSuccessful());
+
+        call(get(podiums), "ayudante1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].places.length()").value(4));
+        call(get("/api/v1/events/" + eventId + "/participants"), "ayudante1").andExpect(status().isForbidden());
+        call(get("/api/v1/events/" + eventId + "/groups/" + group() + "/standings"), "ayudante1")
+                .andExpect(status().isForbidden());
+    }
+
     // The strongest wins; between the second and third fighters, the duel goes to one and standing to the other.
     private void playGroup() {
         var rows = jdbc.sql("select id, red_participant_id, blue_participant_id, order_index from fight_match"

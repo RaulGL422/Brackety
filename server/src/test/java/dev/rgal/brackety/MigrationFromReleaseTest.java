@@ -94,6 +94,8 @@ class MigrationFromReleaseTest {
                 connection.createStatement().execute("set session_replication_role = replica");
                 var copy = connection.unwrap(PGConnection.class).getCopyAPI();
                 for (var table : snapshot.subList(2, snapshot.size())) {
+                    // The snapshot holds the whole table, rows a migration seeds (sport templates) included.
+                    connection.createStatement().execute("delete from " + table);
                     var csv = resource(table + ".csv");
                     var columns = csv.lines().findFirst().orElseThrow();
                     LOADED.put(

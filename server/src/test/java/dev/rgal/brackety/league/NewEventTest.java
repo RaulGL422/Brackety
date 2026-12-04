@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -47,6 +48,17 @@ class NewEventTest extends EventApiTest {
                 .andExpect(jsonPath("$.discipline").value("GRAPPLING"))
                 .andExpect(jsonPath("$.attendancePoints").value(0))
                 .andExpect(jsonPath("$.scoring.finishes[0]").value("Sumisión"));
+        // Nor attendance points, even if sent: they only add up across a league's phases.
+        call(put("/api/v1/events/" + event + "/settings").content("""
+                        {"name":"Open de grappling","date":"2027-05-08","matReferees":[null,null,null],
+                         "attendancePoints":10}"""), "arbitro1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attendancePoints").value(0));
+        assertThat(jdbc.sql("select attendance_points from event where id = ?")
+                        .param(event)
+                        .query(Integer.class)
+                        .single())
+                .isZero();
         assertThat(jdbc.sql("select count(*) from mat where event_id = ? and referee_account_id is null")
                         .param(event)
                         .query(Integer.class)

@@ -20,8 +20,8 @@ final _offerProvider = FutureProvider.autoDispose
       (ref, token) => ref.watch(staffRepositoryProvider).offer(token),
     );
 
-/// Opened from the invitation email (F1-5), once signed in: who invites, to what and as what. Only the invited
-/// email can accept; with another account it says so and offers to sign out.
+/// Opened from the invitation email (F1-5), once signed in. With the invited email it joins straight away, with
+/// no extra step (Raul, 2026-11-26); with another account it says whose it is and offers to sign out.
 class InvitationScreen extends ConsumerStatefulWidget {
   const InvitationScreen({super.key, this.token});
 
@@ -33,6 +33,21 @@ class InvitationScreen extends ConsumerStatefulWidget {
 
 class _InvitationScreenState extends ConsumerState<InvitationScreen> {
   var _accepting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final token = widget.token;
+    if (token == null || token.isEmpty) return;
+    ref.listenManual(_offerProvider(token), (_, next) {
+      if (next case AsyncData(value: InvitationOffer(forYou: true))) {
+        // After the frame: it may fire inside initState, where context lookups are not allowed yet.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_accepting) _accept(token);
+        });
+      }
+    }, fireImmediately: true);
+  }
 
   Future<void> _accept(String token) async {
     final l10n = AppLocalizations.of(context);
@@ -118,10 +133,13 @@ class _Offer extends ConsumerWidget {
         Text(DateFormat.yMMMMd(locale).format(offer.eventDate)),
         const SizedBox(height: AppSpacing.l),
         if (offer.forYou)
-          FilledButton(
-            onPressed: accepting ? null : onAccept,
-            child: Text(l10n.invitationAccept),
-          )
+          accepting
+              ? const Center(child: CircularProgressIndicator())
+              // Only after a refused try (no server, email not verified yet).
+              : FilledButton(
+                  onPressed: onAccept,
+                  child: Text(l10n.invitationAccept),
+                )
         else ...[
           FormMessage.error(l10n.invitationOtherEmail(offer.email)),
           const SizedBox(height: AppSpacing.m),

@@ -29,7 +29,8 @@ enum EventPermission {
   deviceImport('DEVICE_IMPORT'),
   participants('PARTICIPANTS'),
   moveGroups('MOVE_GROUPS'),
-  personalData('PERSONAL_DATA');
+  personalData('PERSONAL_DATA'),
+  podiums('PODIUMS');
 
   const EventPermission(this.wire);
 

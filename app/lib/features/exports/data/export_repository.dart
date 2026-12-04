@@ -28,6 +28,34 @@ class ExportRepository {
     ];
   }
 
+  String _preset(String eventId, ExportPreset preset) =>
+      '${_path(eventId)}/presets/${preset.key}';
+
+  Future<ExportPresetView> preset(String eventId, ExportPreset preset) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      _preset(eventId, preset),
+    );
+    return ExportPresetView.fromJson(response.data!);
+  }
+
+  /// Kept for this person and event, to start from it next time.
+  Future<void> savePreset(
+    String eventId,
+    ExportPreset preset,
+    ExportDraft draft,
+  ) => _dio.put<void>(_preset(eventId, preset), data: draft.toJson());
+
+  /// Back to the built-in one.
+  Future<ExportPresetView> resetPreset(
+    String eventId,
+    ExportPreset preset,
+  ) async {
+    final response = await _dio.delete<Map<String, dynamic>>(
+      _preset(eventId, preset),
+    );
+    return ExportPresetView.fromJson(response.data!);
+  }
+
   Future<ExportPreview> preview(String eventId, ExportDraft draft) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '${_path(eventId)}/preview',

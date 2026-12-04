@@ -116,7 +116,7 @@ competición del 2026-12-20 (`competicion-2026-12-20.md`); objetivo de prueba in
 ## GR-11 · Ajustes con botón Guardar
 - Un tapiz añadido no seguía al salir y entrar, sin mensaje: el guardado automático se saltaba todo si un
   campo no era válido. Ahora botón Guardar, campo nombrado y aviso al salir. Hecho.
-- Puntuaciones desborda en móvil con texto al 200 % (GR-9).
+- Puntuaciones se salía con texto al 200 %: el desplegable de categoría. Hecho.
 
 ## GR-12 · Asistente al crear un evento
 - Al crear un evento, además del deporte, configurarlo paso a paso. Pantalla nueva: los pasos, con Raul.

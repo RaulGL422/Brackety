@@ -110,7 +110,7 @@ class _LiveBand extends StatelessWidget {
     final event = league.featured;
     return [
       EventEntry(league: league),
-      if (event.isClub && league.hasPhases)
+      if (event.isClub && league.isLeague)
         TextButton(
           onPressed: () => context.push('/leagues/${event.id}'),
           child: Text(AppLocalizations.of(context).homeSeeLeague),

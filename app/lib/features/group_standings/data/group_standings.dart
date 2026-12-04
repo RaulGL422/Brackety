@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/state/session_controller.dart';
+import 'podium.dart';
 
 /// A group's places counting every test (Trofeo de Navidad). [complete]: every match is
 /// over. [awaitsReferee]: over, and a tie for first or second waits for the referee.
@@ -99,5 +100,16 @@ class GroupStandingsRepository {
       data: {'order': order},
     );
     return GroupStandings.fromJson(response.data!);
+  }
+
+  /// The finished groups of the event, the latest first.
+  Future<List<Podium>> podiums(String eventId) async {
+    final response = await _dio.get<List<dynamic>>(
+      '/api/v1/events/$eventId/podiums',
+    );
+    return [
+      for (final p in response.data!)
+        Podium.fromJson(p as Map<String, dynamic>),
+    ];
   }
 }
