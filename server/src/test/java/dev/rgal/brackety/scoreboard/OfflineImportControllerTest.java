@@ -53,6 +53,58 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
                 .andExpect(jsonPath("$.timeline[2].reason").value("Agarre; sin soltar"));
     }
 
+    // After a network cut a device re-sends part of its queue overlapping the last import: the overlap is deduped by
+    // opId and the match still ends with the whole set applied once, never double-counted (docs/modulos/offline.md).
+    @Test
+    void twoImportsThatOverlapCountTheOverlapOnceAndNeverTwice() throws Exception {
+        var ids = new UUID[8];
+        for (int i = 0; i < ids.length; i++) {
+            ids[i] = UUID.randomUUID();
+        }
+        var ops = new String[8];
+        ops[0] = row(ids[0], "START", "", "", "09:00:00", 0);
+        for (int i = 1; i < ops.length; i++) {
+            ops[i] = row(ids[i], "POINT", i % 2 == 1 ? "RED" : "BLUE", "", "09:00:0" + i, i);
+        }
+
+        importAs("club1", HEADER + ops[0] + ops[1] + ops[2] + ops[3] + ops[4])
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.applied").value(5))
+                .andExpect(jsonPath("$.duplicates").value(0));
+        // The second file repeats ops 2-4 (already imported) and adds 5-7.
+        importAs("club1", HEADER + ops[2] + ops[3] + ops[4] + ops[5] + ops[6] + ops[7])
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.applied").value(3))
+                .andExpect(jsonPath("$.duplicates").value(3))
+                .andExpect(jsonPath("$.inReview").value(0));
+
+        call(get(path(match)), "club1")
+                .andExpect(jsonPath("$.review").doesNotExist())
+                .andExpect(jsonPath("$.timeline.length()").value(8))
+                .andExpect(jsonPath("$.red.points").value(4))
+                .andExpect(jsonPath("$.blue.points").value(3));
+    }
+
+    // Rows out of order (knownEvents that no longer match the history) must not be applied silently: the first clash
+    // puts the match in review and the rest wait for the club. No wrong score slips through (docs/modulos/offline.md).
+    @Test
+    void anOutOfOrderFileSendsTheMatchToReviewInsteadOfScoringWrong() throws Exception {
+        var start = row(UUID.randomUUID(), "START", "", "", "09:00:00", 0);
+        var first = row(UUID.randomUUID(), "POINT", "RED", "", "09:00:10", 1);
+        var second = row(UUID.randomUUID(), "POINT", "RED", "", "09:00:20", 2);
+
+        // The point that expected one earlier event arrives before the start that was that event.
+        importAs("club1", HEADER + first + start + second)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.applied").value(0))
+                .andExpect(jsonPath("$.inReview").value(3));
+
+        call(get(path(match)), "club1")
+                .andExpect(jsonPath("$.review").exists())
+                .andExpect(jsonPath("$.red.points").value(0))
+                .andExpect(jsonPath("$.timeline.length()").value(0));
+    }
+
     @Test
     void aClockAdjustmentKeepsItsDeltaThroughTheFile() throws Exception {
         var v2 = "﻿brackety-offline-ops;2\r\nopId;matchId;type;side;reason;at;knownEvents;actor;deltaMs\r\n";
