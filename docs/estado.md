@@ -54,6 +54,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | CI por componentes | `producto/calidad.md` | cerrado (#124) |
 | Auditoría y plan de limpieza | `producto/auditoria-codigo.md` | L0 en curso |
 | Seguridad, rendimiento, BD y endpoints | `producto/auditoria-seguridad.md` | en curso (`chore/hardening`) |
+| Tests QA: inyección en descargas, fuzzing de la API, sincronización offline | `04-testing.md` | en pruebas (`chore/tests-qa`) |
 | M3: individual = entrada de 1 | `producto/m3-entradas.md` | diseño; migración tras el 20-12 |
 | Copias cada hora a Google Drive (rclone) | `09-despliegue-backups.md` | en pruebas: falta configurarlo en la Pi |
 | Servidor: banner y estado al arrancar | `09-despliegue.md` | en pruebas (#128) |

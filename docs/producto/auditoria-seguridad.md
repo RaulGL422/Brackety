@@ -47,3 +47,11 @@ Pedido de Raul: preparar la app para uso formal. Atacar la app como lo haría al
 
 ## Endpoints
 Ver `auditoria-endpoints.md`.
+
+## Revisión 2026-12-04 (rama `chore/tests-qa`)
+Pasada atacando los huecos aún no cubiertos; ninguno resultó explotable.
+- **Rate limit por IP**: no es falsificable con `X-Forwarded-For`. Cloudflare añade la IP real como último valor y Tomcat (`forward-headers-strategy=native`) toma el primer valor no interno por la derecha; el que inyecte el atacante queda a la izquierda. Depende de que el host público pase **siempre** por el túnel (puertos solo en `127.0.0.1`) y de **no** añadir `trustedProxies` a Tomcat: ambas cosas romperían la garantía.
+- **Importación `claude -p`**: inyección de prompt contenida (sin herramientas ni settings, carpeta vacía, salida por esquema y cada campo revalidado). Lo peor que logra: datos sucios en el import de ese club, que se revisan antes de aplicar.
+- **Descargas**: fórmulas CSV y XLSX neutralizadas, ahora con test (`ExportInjectionTest`).
+- **JWT**: `HS256` fijado con clave simétrica; `alg=none` y confusión RS/HS no aplican.
+- Nuevos tests de la batería «Ataques»: `ApiFuzzTest` (ningún endpoint da 5xx con entrada hostil) y sincronización offline solapada y desordenada (`OfflineImportControllerTest`).
