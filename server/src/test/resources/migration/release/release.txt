@@ -1,5 +1,5 @@
-v0.9.0
-20261130.1900
+v0.10.0
+20261202.1200
 account
 admin_audit
 consent
@@ -14,6 +14,7 @@ event_staff
 event_staff_name
 event_staff_permissions
 export_audit
+export_preset
 fight_group
 fight_match
 group_member
