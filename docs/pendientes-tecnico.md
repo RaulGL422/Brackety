@@ -2,7 +2,8 @@
 
 Lo técnico que espera, sin fecha. Parte de `pendientes.md` (sección 5). Lo hecho se borra.
 
-- [ ] Producción: IP real de `CF-Connecting-IP` confiando solo en el túnel; Content-Security-Policy en nginx probada contra el despliegue real.
+- [ ] Producción: IP real de `CF-Connecting-IP` confiando solo en el túnel; Content-Security-Policy en nginx probada contra el despliegue real. (Revisión 2026-12-04: el rate limit por IP no es falsificable hoy; no exponer `api` fuera del túnel ni añadir `trustedProxies` a Tomcat.)
+- [ ] `perfiles-menores`: las URLs de fotos nunca adivinables (id opaco, autorización por evento y permiso, nada servido como estático). Diseñarlo así desde el inicio por el RGPD; hoy no hay fotos en el servidor.
 - [ ] Emails de auth a la cola con reintentos de `notificaciones`; enlaces con token en `api.log` cuando no hay Resend.
 - [ ] Retirar `staffNames` (y `event_staff_name`, M6) ahora que el personal tiene cuenta propia.
 - [ ] Reparto no reproducible: con la misma entrada, los empates del reparto (tapiz libre para el bote, combate propuesto) se deciden por el orden de `HashMap<UUID, …>` (`MatFloor`, `MatPlanner`, `CategoryRoster`), que cambia con los ids. Desempatar por número de tapiz, grupo y orden del combate; cambia comportamiento, PR aparte. Hasta entonces una semilla de `EventDaySimulationTest` no repite el mismo día.
