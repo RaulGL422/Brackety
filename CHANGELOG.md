@@ -6,6 +6,8 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+## 0.10.0 (2026-12-03)
+
 ### Nuevo
 - Mesa de medallas: permiso «Ver los podios de los grupos acabados» en Personal. Quien lo tiene abre «Podios»: cada grupo acabado, el último arriba, con su 1.º, 2.º y terceros, el club o el equipo, y un aviso si falta el desempate del árbitro.
 - Panel del club rediseñado (TN-2, opción B): pestañas con icono Directo, Inscripciones, Resultados y Ajustes. Directo abre primero con el avance del día (jugados, fin previsto, tapices en uso), «Pendiente de ti» (combates en revisión, tapices sin árbitro, alumnos sin grupo), la previsión del día por tapiz y una tarjeta por tapiz con el combate y el marcador, la prueba, el grupo, el siguiente, la hora de fin, el árbitro y el avance. Las descargas pasan a Resultados. Ajustes es un índice de secciones, cada una en su página, con «Te falta para el día» arriba.
