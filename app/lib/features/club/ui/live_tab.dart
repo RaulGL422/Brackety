@@ -93,7 +93,7 @@ int? _ungrouped(WidgetRef ref, String eventId) {
   final categories = ref.watch(categoriesProvider(eventId)).value;
   if (categories == null) return null;
   final individual = categories.where((c) => !c.isTeam);
-  return individual.fold(0, (sum, c) => sum + c.participants - c.grouped);
+  return individual.fold<int>(0, (sum, c) => sum + c.participants - c.grouped);
 }
 
 class _GroupsButton extends StatelessWidget {
