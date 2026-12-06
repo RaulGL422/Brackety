@@ -932,7 +932,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get newEventHint =>
-      'Un evento suelto, con sus tapices. Las categorías, los inscritos y los árbitros se añaden después desde su panel.';
+      'Las categorías, los inscritos y los árbitros se añaden después desde su panel.';
 
   @override
   String get newEventName => 'Nombre del evento';
@@ -946,10 +946,54 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get newEventCreate => 'Crear evento';
+  String get newEventCreate => 'Crear torneo';
 
   @override
   String get newEventDone => 'Evento creado';
+
+  @override
+  String get newEventCreateLeague => 'Crear liga';
+
+  @override
+  String get newEventTournament => 'Torneo';
+
+  @override
+  String get newEventLeague => 'Liga';
+
+  @override
+  String get newEventTournamentHint => 'Un solo día.';
+
+  @override
+  String get newEventLeagueHint =>
+      'Varias jornadas que suman; esta es la primera.';
+
+  @override
+  String get advancedOptions => 'Opciones avanzadas';
+
+  @override
+  String get advancedOptionsSummary => 'Varias pruebas, equipos';
+
+  @override
+  String get optionMultipleTests => 'Varias pruebas por categoría';
+
+  @override
+  String get optionMultipleTestsHint =>
+      'Cada categoría juega sus pruebas en orden, como en el Trofeo de Navidad.';
+
+  @override
+  String get optionTeamCategories => 'Categorías por equipos';
+
+  @override
+  String get optionTeamCategoriesHint =>
+      'Añade la duración y los puntos de los combates por equipos.';
+
+  @override
+  String get optionMultipleTestsInUse =>
+      'No se puede apagar: una categoría con grupos juega sus pruebas.';
+
+  @override
+  String get optionTeamCategoriesInUse =>
+      'No se puede apagar: hay categorías por equipos. Pásalas a individuales o bórralas antes.';
 
   @override
   String get roleClub => 'Club';

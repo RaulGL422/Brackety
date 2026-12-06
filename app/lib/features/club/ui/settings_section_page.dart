@@ -79,6 +79,7 @@ class SettingsSectionPage extends StatelessWidget {
       SettingsSection.categories => CategoriesEditor(
         eventId: eventId,
         categories: settings.categories,
+        teams: settings.teamCategories,
       ),
       SettingsSection.tests => TestsEditor(
         eventId: eventId,

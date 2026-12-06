@@ -14,6 +14,7 @@ import '../../support/fakes.dart';
 /// Creates a standalone event and says what it was asked.
 class _FakeLeagueRepository extends Fake implements LeagueRepository {
   final created = <(String, String, int)>[];
+  final options = <({bool league, bool tests, bool teams, bool global})>[];
 
   @override
   Future<List<Sport>> sports() async => const [
@@ -40,8 +41,18 @@ class _FakeLeagueRepository extends Fake implements LeagueRepository {
     required DateTime date,
     required String sport,
     required int mats,
+    bool league = false,
+    bool multipleTests = false,
+    bool teamCategories = false,
+    bool globalStandings = false,
   }) async {
     created.add((name, sport, mats));
+    options.add((
+      league: league,
+      tests: multipleTests,
+      teams: teamCategories,
+      global: globalStandings,
+    ));
     return LeaguePhase.fromJson({
       'eventId': 'new',
       'number': 1,
@@ -117,9 +128,15 @@ void main() {
         await tester.tap(find.text('Grappling').last);
         await tester.pumpAndSettle();
         await tester.enterText(find.widgetWithText(TextFormField, 'Mats'), '3');
-        await tester.tap(find.text('Create event'));
+        await tester.tap(find.text('Create tournament'));
         await tester.pumpAndSettle();
 
+        expect(repository.options.single, (
+          league: false,
+          tests: false,
+          teams: false,
+          global: false,
+        ));
         expect(repository.created.single, (
           'Open de grappling',
           'GRAPPLING',
@@ -143,7 +160,7 @@ void main() {
       'Open',
     );
     await tester.enterText(find.widgetWithText(TextFormField, 'Mats'), '0');
-    await tester.tap(find.text('Create event'));
+    await tester.tap(find.text('Create tournament'));
     await tester.pumpAndSettle();
 
     // No sport picked.
@@ -151,4 +168,45 @@ void main() {
     expect(find.text('From 1 to 20'), findsOneWidget);
     expect(repository.created, isEmpty);
   });
+
+  testWidgets(
+    'a league with several tests: its options are folded until opened',
+    (tester) async {
+      final repository = await open(tester, sizes['desktop']!);
+
+      await tester.tap(find.text('Create your first event'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('League'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Several matchdays that add up; this is the first.'),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Event name'),
+        'Liga Tambo',
+      );
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tambo').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Several tests per category'), findsNothing);
+      await tester.tap(find.text('Advanced options'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Several tests per category'));
+      await tester.ensureVisible(find.text('Global standings'));
+      await tester.tap(find.text('Global standings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Create league'));
+      await tester.pumpAndSettle();
+
+      expect(repository.options.single, (
+        league: true,
+        tests: true,
+        teams: false,
+        global: true,
+      ));
+      expect(find.text('Panel new'), findsOneWidget);
+    },
+  );
 }

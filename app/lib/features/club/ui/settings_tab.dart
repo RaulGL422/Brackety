@@ -16,6 +16,7 @@ import '../../events/data/settings_input.dart';
 import '../../events/data/staff_member.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
+import '../../events/ui/advanced_options.dart';
 import '../../league/state/league_providers.dart';
 import '../../staff/data/staff_repository.dart';
 import '../../staff/ui/qr_access.dart';
@@ -76,6 +77,8 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
   late final _attendance = TextEditingController(
     text: '${_saved.attendancePoints}',
   );
+  late var _multipleTests = _saved.multipleTests;
+  late var _teamCategories = _saved.teamCategories;
   final _form = GlobalKey<FormState>();
   var _saving = false;
 
@@ -112,7 +115,9 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
       _teamLimit.text.trim() != _limitText(_saved.teamPointsLimit) ||
       _gap.text.trim() != _limitText(_saved.superiorityGap) ||
       _minRest.text.trim() != '${_saved.minRest.inSeconds}' ||
-      _attendance.text.trim() != '${_saved.attendancePoints}';
+      _attendance.text.trim() != '${_saved.attendancePoints}' ||
+      _multipleTests != _saved.multipleTests ||
+      _teamCategories != _saved.teamCategories;
 
   Widget _matReferee(EventSettings settings, int i, String? refereeId) {
     final l10n = AppLocalizations.of(context);
@@ -224,36 +229,38 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
             onChanged: (_) => _change(() {}),
             onFieldSubmitted: (_) => _save(),
           ),
-          const SizedBox(height: AppSpacing.m),
-          TextFormField(
-            controller: _teamLength,
-            decoration: InputDecoration(
-              labelText: l10n.settingsTeamMatchLength,
-              helperText: l10n.settingsMatchLengthHint,
-              helperMaxLines: 3,
+          if (_teamCategories) ...[
+            const SizedBox(height: AppSpacing.m),
+            TextFormField(
+              controller: _teamLength,
+              decoration: InputDecoration(
+                labelText: l10n.settingsTeamMatchLength,
+                helperText: l10n.settingsMatchLengthHint,
+                helperMaxLines: 3,
+              ),
+              keyboardType: TextInputType.datetime,
+              validator: (v) => parseMatchLength(v ?? '') == null
+                  ? l10n.settingsMatchLengthInvalid
+                  : null,
+              onChanged: (_) => _change(() {}),
+              onFieldSubmitted: (_) => _save(),
             ),
-            keyboardType: TextInputType.datetime,
-            validator: (v) => parseMatchLength(v ?? '') == null
-                ? l10n.settingsMatchLengthInvalid
-                : null,
-            onChanged: (_) => _change(() {}),
-            onFieldSubmitted: (_) => _save(),
-          ),
-          const SizedBox(height: AppSpacing.m),
-          TextFormField(
-            controller: _teamLimit,
-            decoration: InputDecoration(
-              labelText: l10n.settingsTeamPointsLimit,
-              helperText: l10n.settingsTeamPointsLimitHint,
-              helperMaxLines: 3,
+            const SizedBox(height: AppSpacing.m),
+            TextFormField(
+              controller: _teamLimit,
+              decoration: InputDecoration(
+                labelText: l10n.settingsTeamPointsLimit,
+                helperText: l10n.settingsTeamPointsLimitHint,
+                helperMaxLines: 3,
+              ),
+              keyboardType: TextInputType.number,
+              validator: (v) => parsePointsLimit(v ?? '') == null
+                  ? l10n.settingsPointsLimitInvalid
+                  : null,
+              onChanged: (_) => _change(() {}),
+              onFieldSubmitted: (_) => _save(),
             ),
-            keyboardType: TextInputType.number,
-            validator: (v) => parsePointsLimit(v ?? '') == null
-                ? l10n.settingsPointsLimitInvalid
-                : null,
-            onChanged: (_) => _change(() {}),
-            onFieldSubmitted: (_) => _save(),
-          ),
+          ],
           const SizedBox(height: AppSpacing.m),
           TextFormField(
             controller: _gap,
@@ -302,6 +309,18 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
               onFieldSubmitted: (_) => _save(),
             ),
           ],
+          const SizedBox(height: AppSpacing.l),
+          AdvancedOptions(
+            multipleTests: _multipleTests,
+            teamCategories: _teamCategories,
+            initiallyExpanded: _saved.multipleTests || _saved.teamCategories,
+            onChanged: _saving
+                ? null
+                : ({multipleTests, teamCategories}) => _change(() {
+                    _multipleTests = multipleTests ?? _multipleTests;
+                    _teamCategories = teamCategories ?? _teamCategories;
+                  }),
+          ),
         ] else ...[
           for (final (i, refereeId) in _matReferees.indexed)
             Padding(
@@ -419,6 +438,8 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
             teamPointsLimit: teamLimit,
             minRest: parseMinRest(_minRest.text)!,
             superiorityGap: gap,
+            multipleTests: _multipleTests,
+            teamCategories: _teamCategories,
           );
       if (!mounted) return;
       _saved = saved;
@@ -438,6 +459,8 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
       toasts.show(switch (ApiError.from(e).code) {
         'MAT_HAS_MATCHES' => l10n.settingsMatNeedsReferee,
         'MAT_HAS_GROUPS' => l10n.settingsMatHasGroups,
+        'TEAM_CATEGORIES_EXIST' => l10n.optionTeamCategoriesInUse,
+        'TESTS_IN_USE' => l10n.optionMultipleTestsInUse,
         _ when rulesChanged && e.response?.statusCode == 409 =>
           l10n.settingsMatchRulesConflict,
         _ => saveErrorMessage(l10n, e),
@@ -460,6 +483,8 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
     _gap.text = _limitText(_saved.superiorityGap);
     _minRest.text = '${_saved.minRest.inSeconds}';
     _attendance.text = '${_saved.attendancePoints}';
+    _multipleTests = _saved.multipleTests;
+    _teamCategories = _saved.teamCategories;
   }
 }
 

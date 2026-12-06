@@ -70,6 +70,8 @@ class ClubRepository {
     required int teamPointsLimit,
     required Duration minRest,
     required int superiorityGap,
+    required bool multipleTests,
+    required bool teamCategories,
   }) async {
     final response = await _dio.put<Map<String, dynamic>>(
       '/api/v1/events/$eventId/settings',
@@ -84,6 +86,8 @@ class ClubRepository {
         'teamPointsLimit': teamPointsLimit,
         'minRestSeconds': minRest.inSeconds,
         'superiorityGap': superiorityGap,
+        'multipleTests': multipleTests,
+        'teamCategories': teamCategories,
       },
     );
     return EventSettings.fromJson(response.data!);

@@ -67,6 +67,10 @@ class LeagueRepository {
     required DateTime date,
     required String sport,
     required int mats,
+    bool league = false,
+    bool multipleTests = false,
+    bool teamCategories = false,
+    bool globalStandings = false,
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/events',
@@ -75,6 +79,10 @@ class LeagueRepository {
         'date': DateFormat('yyyy-MM-dd').format(date),
         'discipline': sport,
         'mats': mats,
+        'kind': league ? 'LEAGUE' : 'COMPETITION',
+        'multipleTests': multipleTests,
+        'teamCategories': teamCategories,
+        'globalStandings': globalStandings,
       },
     );
     return LeaguePhase.fromJson(response.data!);

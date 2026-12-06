@@ -153,6 +153,8 @@ class FakeClubRepository extends Fake implements ClubRepository {
     required int teamPointsLimit,
     required Duration minRest,
     required int superiorityGap,
+    required bool multipleTests,
+    required bool teamCategories,
   }) async {
     _refuse();
     savedMatReferees.add(matReferees);
@@ -173,6 +175,9 @@ class FakeClubRepository extends Fake implements ClubRepository {
       teamPointsLimit: teamPointsLimit,
       minRest: minRest,
       superiorityGap: superiorityGap,
+      tests: current.tests,
+      multipleTests: multipleTests,
+      teamCategories: teamCategories,
     );
   }
 }
@@ -217,6 +222,7 @@ void main() {
   final settings = EventSettings(
     // Team matches of 4:00, so the individual 3:00 is the only one on screen.
     teamMatchLength: const Duration(minutes: 4),
+    teamCategories: true,
     name: 'Fase 1',
     date: DateTime(2026, 11, 14),
     matReferees: const ['r1', null],
@@ -680,7 +686,9 @@ void main() {
       // The mat without a referee says so and the club assigns one from its card.
       await scrolledTo(tester, 'It gets no groups until it has a referee.');
       expect(find.text('No referee'), findsWidgets);
-      await tester.tap(await scrolledTo(tester, 'Assign a referee'));
+      await tester.ensureVisible(find.text('Assign a referee'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Assign a referee'));
       await tester.pumpAndSettle();
       expect(location(), '/events/e1/club/settings/mats');
       expect(tester.takeException(), isNull);
@@ -1370,6 +1378,55 @@ void main() {
     expect(repository.savedRules.last.$2, 0);
     expect(repository.savedGaps.last, 15);
   });
+
+  // docs/producto/montar-evento.md: tests and teams stay hidden until their option is on.
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('the advanced options show tests and teams on $device', (
+      tester,
+    ) async {
+      final repository = FakeClubRepository(
+        EventSettings(
+          name: 'Open',
+          date: DateTime(2026, 11, 14),
+          matReferees: const ['r1'],
+          referees: const [],
+          categories: const [],
+          matchLength: const Duration(minutes: 1),
+          pointsLimit: 15,
+          attendancePoints: 0,
+        ),
+      );
+      await pumpPanel(tester, size, repository: repository);
+      await openSettings(tester, '');
+      expect(find.text('Tests'), findsNothing);
+      await openSettings(tester, 'event');
+      expect(find.text('Teams: match length (min:s)'), findsNothing);
+
+      for (final text in ['Advanced options', 'Team categories']) {
+        await scrolledTo(tester, text);
+        await tester.ensureVisible(find.text(text));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(text));
+        await tester.pumpAndSettle();
+      }
+      await tester.scrollUntilVisible(
+        find.text('Teams: match length (min:s)'),
+        -200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(find.text('Teams: match length (min:s)'), findsOneWidget);
+      await tapSave(tester);
+
+      expect(repository.current.teamCategories, isTrue);
+      expect(repository.current.multipleTests, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   // Raul, 2026-11-21: on the phone's web the QR access could not be found.
   testWidgets('the QR accesses show in the settings on a phone', (

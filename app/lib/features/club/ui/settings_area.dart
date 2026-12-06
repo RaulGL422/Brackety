@@ -182,7 +182,15 @@ class _Index extends ConsumerWidget {
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
-              for (final (i, s) in SettingsSection.values.indexed) ...[
+              // Tests only with «Varias pruebas por categoría» (docs/producto/montar-evento.md).
+              for (final (i, s)
+                  in SettingsSection.values
+                      .where(
+                        (s) =>
+                            s != SettingsSection.tests ||
+                            settings.multipleTests,
+                      )
+                      .indexed) ...[
                 if (i > 0) const Divider(height: 1),
                 ListTile(
                   selected: s == selected,
@@ -241,7 +249,7 @@ class _Index extends ConsumerWidget {
     final me = ref.watch(myEventProvider(eventId)).value;
     if (me == null || me.phaseState == PhaseState.finished) return const [];
     final participants = ref.watch(participantsProvider(eventId)).value;
-    final withoutTests = settings.tests.isEmpty
+    final withoutTests = !settings.multipleTests || settings.tests.isEmpty
         ? 0
         : settings.categories.where((c) => c.testIds.isEmpty).length;
     final withReferee = settings.matReferees.whereType<String>().length;

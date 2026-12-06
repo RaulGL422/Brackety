@@ -927,7 +927,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newEventHint =>
-      'A standalone event, with its mats. Categories, entries and referees are added later from its panel.';
+      'Categories, entries and referees are added afterwards from its panel.';
 
   @override
   String get newEventName => 'Event name';
@@ -941,10 +941,54 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get newEventCreate => 'Create event';
+  String get newEventCreate => 'Create tournament';
 
   @override
   String get newEventDone => 'Event created';
+
+  @override
+  String get newEventCreateLeague => 'Create league';
+
+  @override
+  String get newEventTournament => 'Tournament';
+
+  @override
+  String get newEventLeague => 'League';
+
+  @override
+  String get newEventTournamentHint => 'A single day.';
+
+  @override
+  String get newEventLeagueHint =>
+      'Several matchdays that add up; this is the first.';
+
+  @override
+  String get advancedOptions => 'Advanced options';
+
+  @override
+  String get advancedOptionsSummary => 'Several tests, teams';
+
+  @override
+  String get optionMultipleTests => 'Several tests per category';
+
+  @override
+  String get optionMultipleTestsHint =>
+      'Each category plays its tests in order, as in the Christmas Trophy.';
+
+  @override
+  String get optionTeamCategories => 'Team categories';
+
+  @override
+  String get optionTeamCategoriesHint =>
+      'Adds the length and points of team matches.';
+
+  @override
+  String get optionMultipleTestsInUse =>
+      'Cannot turn it off: a category with groups plays its tests.';
+
+  @override
+  String get optionTeamCategoriesInUse =>
+      'Cannot turn it off: there are team categories. Make them individual or delete them first.';
 
   @override
   String get roleClub => 'Club';

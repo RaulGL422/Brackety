@@ -1559,7 +1559,7 @@ abstract class AppLocalizations {
   /// No description provided for @newEventHint.
   ///
   /// In es, this message translates to:
-  /// **'Un evento suelto, con sus tapices. Las categorías, los inscritos y los árbitros se añaden después desde su panel.'**
+  /// **'Las categorías, los inscritos y los árbitros se añaden después desde su panel.'**
   String get newEventHint;
 
   /// No description provided for @newEventName.
@@ -1583,7 +1583,7 @@ abstract class AppLocalizations {
   /// No description provided for @newEventCreate.
   ///
   /// In es, this message translates to:
-  /// **'Crear evento'**
+  /// **'Crear torneo'**
   String get newEventCreate;
 
   /// No description provided for @newEventDone.
@@ -1591,6 +1591,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Evento creado'**
   String get newEventDone;
+
+  /// No description provided for @newEventCreateLeague.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear liga'**
+  String get newEventCreateLeague;
+
+  /// No description provided for @newEventTournament.
+  ///
+  /// In es, this message translates to:
+  /// **'Torneo'**
+  String get newEventTournament;
+
+  /// No description provided for @newEventLeague.
+  ///
+  /// In es, this message translates to:
+  /// **'Liga'**
+  String get newEventLeague;
+
+  /// No description provided for @newEventTournamentHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Un solo día.'**
+  String get newEventTournamentHint;
+
+  /// No description provided for @newEventLeagueHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Varias jornadas que suman; esta es la primera.'**
+  String get newEventLeagueHint;
+
+  /// No description provided for @advancedOptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Opciones avanzadas'**
+  String get advancedOptions;
+
+  /// No description provided for @advancedOptionsSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Varias pruebas, equipos'**
+  String get advancedOptionsSummary;
+
+  /// No description provided for @optionMultipleTests.
+  ///
+  /// In es, this message translates to:
+  /// **'Varias pruebas por categoría'**
+  String get optionMultipleTests;
+
+  /// No description provided for @optionMultipleTestsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada categoría juega sus pruebas en orden, como en el Trofeo de Navidad.'**
+  String get optionMultipleTestsHint;
+
+  /// No description provided for @optionTeamCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías por equipos'**
+  String get optionTeamCategories;
+
+  /// No description provided for @optionTeamCategoriesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade la duración y los puntos de los combates por equipos.'**
+  String get optionTeamCategoriesHint;
+
+  /// No description provided for @optionMultipleTestsInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede apagar: una categoría con grupos juega sus pruebas.'**
+  String get optionMultipleTestsInUse;
+
+  /// No description provided for @optionTeamCategoriesInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede apagar: hay categorías por equipos. Pásalas a individuales o bórralas antes.'**
+  String get optionTeamCategoriesInUse;
 
   /// No description provided for @roleClub.
   ///

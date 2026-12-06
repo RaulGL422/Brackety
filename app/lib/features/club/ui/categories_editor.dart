@@ -20,10 +20,14 @@ class CategoriesEditor extends ConsumerStatefulWidget {
     super.key,
     required this.eventId,
     required this.categories,
+    this.teams = false,
   });
 
   final String eventId;
   final List<EventCategory> categories;
+
+  /// «Categorías por equipos» is on: a category may be a team one.
+  final bool teams;
 
   @override
   ConsumerState<CategoriesEditor> createState() => _CategoriesEditorState();
@@ -71,8 +75,10 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
   Future<void> _edit(int? index) async {
     final edited = await showDialog<EventCategory>(
       context: context,
-      builder: (_) =>
-          _CategoryDialog(initial: index == null ? null : _categories[index]),
+      builder: (_) => _CategoryDialog(
+        initial: index == null ? null : _categories[index],
+        teams: widget.teams,
+      ),
     );
     if (edited == null) return;
     await _save(
@@ -127,9 +133,10 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
 }
 
 class _CategoryDialog extends StatefulWidget {
-  const _CategoryDialog({this.initial});
+  const _CategoryDialog({this.initial, required this.teams});
 
   final EventCategory? initial;
+  final bool teams;
 
   @override
   State<_CategoryDialog> createState() => _CategoryDialogState();
@@ -277,12 +284,15 @@ class _CategoryDialogState extends State<_CategoryDialog> {
                       ? null
                       : l10n.settingsMatchLengthInvalid,
                 ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.categoryByTeams),
-                  value: _teamSize != null,
-                  onChanged: (on) => setState(() => _teamSize = on ? 3 : null),
-                ),
+                // A team category stays editable as one even if the option went off.
+                if (widget.teams || _teamSize != null)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.categoryByTeams),
+                    value: _teamSize != null,
+                    onChanged: (on) =>
+                        setState(() => _teamSize = on ? 3 : null),
+                  ),
                 // Teams are always of 2 or 3 (Raul, 2026-11-13): nothing to choose.
                 CategoryGroupsField(
                   min: _minGroup,

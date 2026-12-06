@@ -8,6 +8,7 @@ import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/settings_input.dart';
 import '../../events/state/events_providers.dart';
+import '../../events/ui/advanced_options.dart';
 import '../data/league_models.dart';
 import '../data/league_repository.dart';
 import 'event_fields.dart';
@@ -17,8 +18,9 @@ final _sportsProvider = FutureProvider.autoDispose<List<Sport>>(
   (ref) => ref.watch(leagueRepositoryProvider).sports(),
 );
 
-/// Creates a standalone event (name, day, sport and mats) and opens its panel: the caller is
-/// its club, and adds categories, people and referees there.
+/// Creates a tournament or the first matchday of a league (name, day, sport and mats; the rare
+/// options folded away) and opens its panel: the caller is its club, and adds categories, people
+/// and referees there.
 Future<void> showNewEventDialog(BuildContext context) =>
     showDialog<void>(context: context, builder: (_) => const _NewEventDialog());
 
@@ -35,6 +37,10 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
   final _mats = TextEditingController(text: '1');
   var _date = DateUtils.dateOnly(DateTime.now());
   String? _sport;
+  var _league = false;
+  var _multipleTests = false;
+  var _teamCategories = false;
+  var _globalStandings = false;
   var _saving = false;
 
   @override
@@ -67,7 +73,9 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
         ),
         FilledButton(
           onPressed: _saving ? null : _create,
-          child: Text(l10n.newEventCreate),
+          child: Text(
+            _league ? l10n.newEventCreateLeague : l10n.newEventCreate,
+          ),
         ),
       ],
     );
@@ -83,6 +91,10 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
         spacing: AppSpacing.m,
         children: [
           Text(l10n.newEventHint),
+          _KindField(
+            league: _league,
+            onChanged: (league) => setState(() => _league = league),
+          ),
           TextFormField(
             controller: _name,
             autofocus: true,
@@ -105,6 +117,26 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
             validator: (v) => _parseMats(v ?? '') == null
                 ? l10n.newEventMatsInvalid(maxMats)
                 : null,
+          ),
+          AdvancedOptions(
+            multipleTests: _multipleTests,
+            teamCategories: _teamCategories,
+            onChanged: ({multipleTests, teamCategories}) => setState(() {
+              _multipleTests = multipleTests ?? _multipleTests;
+              _teamCategories = teamCategories ?? _teamCategories;
+            }),
+            extra: [
+              if (_league)
+                CheckboxListTile(
+                  value: _globalStandings,
+                  onChanged: (v) =>
+                      setState(() => _globalStandings = v ?? false),
+                  title: Text(l10n.leagueGlobalStandings),
+                  subtitle: Text(l10n.leagueGlobalStandingsHint),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                ),
+            ],
           ),
         ],
       ),
@@ -131,6 +163,10 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
             date: _date,
             sport: _sport!,
             mats: _parseMats(_mats.text)!,
+            league: _league,
+            multipleTests: _multipleTests,
+            teamCategories: _teamCategories,
+            globalStandings: _league && _globalStandings,
           );
       ref.invalidate(myEventsProvider);
       if (mounted) Navigator.pop(context);
@@ -147,5 +183,37 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
         kind: ToastKind.error,
       );
     }
+  }
+}
+
+/// A tournament is one day; a league, several matchdays that add up (this is its first).
+class _KindField extends StatelessWidget {
+  const _KindField({required this.league, required this.onChanged});
+
+  final bool league;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
+      children: [
+        SegmentedButton<bool>(
+          segments: [
+            ButtonSegment(value: false, label: Text(l10n.newEventTournament)),
+            ButtonSegment(value: true, label: Text(l10n.newEventLeague)),
+          ],
+          selected: {league},
+          showSelectedIcon: false,
+          onSelectionChanged: (s) => onChanged(s.single),
+        ),
+        Text(
+          league ? l10n.newEventLeagueHint : l10n.newEventTournamentHint,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
   }
 }
