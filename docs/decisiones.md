@@ -24,3 +24,5 @@ Anteriores:
 - 2026-12-06 · Varias pruebas por categoría, en «Opciones avanzadas» al crear y en Ajustes, no a la vista; el paso a paso tras crear, para más adelante · Raul: es un caso raro.
 - 2026-12-06 · «Opciones avanzadas» al crear solo con casillas (varias pruebas, equipos; en liga, puntos por asistir y clasificación global); descanso y diferencia, solo en Ajustes · Raul.
 - 2026-12-06 · Ayudantes y árbitros sin franja de comenzar: no entran al evento hasta que el club lo comience · Raul.
+- 2026-12-06 · Un evento nace con la categoría «Todas las edades»; la primera del club la sustituye si no tiene grupos · Raul.
+- 2026-12-06 · Antes de comenzar, quien inscribe, mide o hace equipos entra solo a eso; el resto del personal, nada · Raul.
