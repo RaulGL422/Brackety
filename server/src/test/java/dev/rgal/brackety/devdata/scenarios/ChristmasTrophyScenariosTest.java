@@ -1,0 +1,211 @@
+package dev.rgal.brackety.devdata.scenarios;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
+import com.jayway.jsonpath.JsonPath;
+import dev.rgal.brackety.auth.AuthIntegrationTest;
+import dev.rgal.brackety.auth.AuthService;
+import dev.rgal.brackety.auth.account.VerifiedAccounts;
+import dev.rgal.brackety.devdata.Scenario;
+import dev.rgal.brackety.devdata.ScenarioContext;
+import dev.rgal.brackety.event.EventCategoryRepository;
+import dev.rgal.brackety.event.EventOrganizationRepository;
+import dev.rgal.brackety.event.EventRepository;
+import dev.rgal.brackety.event.EventService;
+import dev.rgal.brackety.event.EventStaffRepository;
+import dev.rgal.brackety.event.MatRepository;
+import dev.rgal.brackety.event.OrganizationRepository;
+import dev.rgal.brackety.grouping.GroupService;
+import dev.rgal.brackety.grouping.MatchRepository;
+import dev.rgal.brackety.league.NewEventService;
+import dev.rgal.brackety.participant.ParticipantRepository;
+import dev.rgal.brackety.scoreboard.ScoreboardService;
+import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.support.TransactionOperations;
+
+/**
+ * The two Trofeo scenarios loaded as the loader does (one transaction), checked through what the club sees: the
+ * matches of each mat, the group standings with the tie for the referee, the review and who is left without a group.
+ */
+class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    AuthService auth;
+
+    @Autowired
+    TransactionOperations transactions;
+
+    @Autowired
+    VerifiedAccounts accounts;
+
+    @Autowired
+    NewEventService newEvents;
+
+    @Autowired
+    EventService events;
+
+    @Autowired
+    EventRepository eventRepository;
+
+    @Autowired
+    EventStaffRepository staff;
+
+    @Autowired
+    MatRepository mats;
+
+    @Autowired
+    EventCategoryRepository categories;
+
+    @Autowired
+    OrganizationRepository clubs;
+
+    @Autowired
+    EventOrganizationRepository eventClubs;
+
+    @Autowired
+    ParticipantRepository participants;
+
+    @Autowired
+    GroupService groups;
+
+    @Autowired
+    ScoreboardService scoreboard;
+
+    @Autowired
+    MatchRepository matches;
+
+    @Test
+    void halfwayEveryMatShowsADifferentMomentOfTheDay() throws Exception {
+        load(new ChristmasTrophyScenario(
+                accounts,
+                newEvents,
+                events,
+                eventRepository,
+                staff,
+                mats,
+                categories,
+                clubs,
+                eventClubs,
+                participants,
+                groups,
+                scoreboard,
+                matches,
+                jdbc));
+
+        assertThat(statuses(1)).containsEntry("FINISHED", 21).containsEntry("IN_PROGRESS", 1);
+        assertThat(statuses(2)).containsOnlyKeys("FINISHED").containsEntry("FINISHED", 24);
+        assertThat(jdbc.sql("select count(*) from fight_match m join mat t on t.id = m.mat_id"
+                                + " where t.number = 3 and m.review_reason is not null")
+                        .query(Integer.class)
+                        .single())
+                .isOne();
+        assertThat(jdbc.sql("select count(*) from fight_match where winner_side is not null and end_reason = ?")
+                        .param("REFEREE")
+                        .query(Integer.class)
+                        .single())
+                .isOne();
+        assertThat(count("match_event where type = 'WARNING'")).isOne();
+        assertThat(count("fight_match where disqualified_side is not null")).isOne();
+        // Mat 2: the cycle ties three for first, left to the referee; the other group has one winner.
+        var tied = standings(groupOn(2, 1));
+        assertThat((Boolean) JsonPath.read(tied, "$.awaitsReferee")).isTrue();
+        assertThat(JsonPath.<List<Integer>>read(tied, "$.rows[?(@.tied == true)].place"))
+                .containsExactly(1, 1, 1);
+        var ordered = standings(groupOn(2, 2));
+        assertThat((Boolean) JsonPath.read(ordered, "$.complete")).isTrue();
+        assertThat((Boolean) JsonPath.read(ordered, "$.awaitsReferee")).isFalse();
+        assertThat(JsonPath.<List<Integer>>read(ordered, "$.rows[*].place")).containsExactly(1, 2, 3, 3);
+        assertThat(withoutGroup()).containsExactly(8, 4, 4);
+        assertThat(count("fight_group where created_at >= (select started_at from event)"))
+                .isEqualTo(count("fight_group"));
+        assertThat(jdbc.sql("select started_at from event")
+                        .query(Timestamp.class)
+                        .single())
+                .isBefore(Timestamp.from(clock.instant()));
+    }
+
+    @Test
+    void justStartedEveryBandHasItsGroupsAndNothingPlayed() throws Exception {
+        load(new ChristmasTrophyGroupsScenario(
+                accounts,
+                newEvents,
+                events,
+                eventRepository,
+                staff,
+                mats,
+                categories,
+                clubs,
+                eventClubs,
+                participants,
+                groups,
+                scoreboard,
+                matches,
+                jdbc));
+
+        assertThat(count("fight_group")).isEqualTo(5);
+        assertThat(count("fight_match where status <> 'PENDING'")).isZero();
+        // Groups of 4: 6 pairs per test; 3, 2 and 1 tests.
+        assertThat(count("fight_match")).isEqualTo(2 * 6 * 3 + 2 * 6 * 2 + 6);
+        assertThat(withoutGroup()).containsExactly(8, 4, 4);
+        var standings = standings(groupOn(1, 1));
+        assertThat((Boolean) JsonPath.read(standings, "$.complete")).isFalse();
+        assertThat(JsonPath.<List<Integer>>read(standings, "$.rows[*].wins")).containsOnly(0);
+    }
+
+    private void load(Scenario scenario) {
+        transactions.executeWithoutResult(status -> scenario.seed(new ScenarioContext(clock)));
+    }
+
+    private Map<String, Integer> statuses(int mat) {
+        return jdbc
+                .sql("select m.status, count(*) from fight_match m join mat t on t.id = m.mat_id"
+                        + " where t.number = ? and m.status <> 'PENDING' group by m.status")
+                .param(mat)
+                .query((rs, i) -> Map.entry(rs.getString(1), rs.getInt(2)))
+                .list()
+                .stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    private UUID groupOn(int mat, int nth) {
+        return jdbc.sql("select g.id from fight_group g join mat t on t.id = g.mat_id where t.number = ?"
+                        + " order by g.number offset ? limit 1")
+                .params(mat, nth - 1)
+                .query(UUID.class)
+                .single();
+    }
+
+    // Per band, youngest first.
+    private List<Integer> withoutGroup() {
+        return jdbc.sql("select count(*) from participant p join event_category c on c.id = p.category_id"
+                        + " where not exists (select 1 from group_member m where m.participant_id = p.id)"
+                        + " group by c.min_age order by c.min_age")
+                .query(Integer.class)
+                .list();
+    }
+
+    private String standings(UUID groupId) throws Exception {
+        var eventId = jdbc.sql("select id from event").query(UUID.class).single();
+        var token = auth.login("club1", "club1", "127.0.0.1").accessToken();
+        var response = mvc.perform(get("/api/v1/events/" + eventId + "/groups/" + groupId + "/standings")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andReturn()
+                .getResponse();
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(200);
+        return response.getContentAsString();
+    }
+}

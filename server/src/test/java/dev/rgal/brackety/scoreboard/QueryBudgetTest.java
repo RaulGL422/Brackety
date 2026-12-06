@@ -36,7 +36,8 @@ class QueryBudgetTest extends ScoreboardApiTest {
             Map.entry("categories", 13),
             Map.entry("participants", 7),
             Map.entry("events", 9),
-            Map.entry("settings", 12),
+            // +1: the advanced options (docs/producto/montar-evento.md).
+            Map.entry("settings", 13),
             Map.entry("phase", 5),
             Map.entry("me", 5));
 

@@ -91,7 +91,7 @@ class ChristmasTrophyDayTest extends AuthIntegrationTest {
 
     @Test
     void theWholeTrophyIsPlayedTestAfterTestOnEveryMat() throws Exception {
-        new ChristmasTrophyScenario(
+        new ChristmasTrophy(
                         accounts,
                         newEvents,
                         events,
@@ -102,13 +102,13 @@ class ChristmasTrophyDayTest extends AuthIntegrationTest {
                         clubs,
                         eventClubs,
                         participants)
-                .seed(new ScenarioContext(clock));
+                .setUp(new ScenarioContext(clock), 0);
         eventId = jdbc.sql("select id from event").query(UUID.class).single();
         // Nobody waits to rest between matches here: the order of the tests is what is under test.
         jdbc.sql("update modality set min_rest_seconds = 0, changeover_seconds = 0")
                 .update();
         call("club1", post(events("/phase/start")));
-        for (var band : ChristmasTrophyScenario.BANDS) {
+        for (var band : ChristmasTrophy.BANDS) {
             makeGroups(band);
         }
 
@@ -116,7 +116,7 @@ class ChristmasTrophyDayTest extends AuthIntegrationTest {
         for (int round = 0; round < 500 && pending() > 0; round++) {
             // The clock runs on: sessions are signed in again, as the referees' phones renew them.
             tokens.clear();
-            for (var band : ChristmasTrophyScenario.BANDS) {
+            for (var band : ChristmasTrophy.BANDS) {
                 playNext(band)
                         .ifPresent(stage -> played.computeIfAbsent(band.mat(), m -> new ArrayList<>())
                                 .add(stage));
@@ -124,7 +124,7 @@ class ChristmasTrophyDayTest extends AuthIntegrationTest {
         }
 
         assertThat(pending()).as("matches left").isZero();
-        for (var band : ChristmasTrophyScenario.BANDS) {
+        for (var band : ChristmasTrophy.BANDS) {
             var stages = played.get(band.mat());
             assertThat(stages).as("tests played on mat %d", band.mat()).isSortedAccordingTo(Integer::compare);
             assertThat(stages.getLast()).isEqualTo(band.tests().size() - 1);
@@ -136,7 +136,7 @@ class ChristmasTrophyDayTest extends AuthIntegrationTest {
     }
 
     // Groups of 4 in each band, on the band's mat.
-    private void makeGroups(ChristmasTrophyScenario.Band band) throws Exception {
+    private void makeGroups(ChristmasTrophy.Band band) throws Exception {
         var category = jdbc.sql("select id from event_category where name = ?")
                 .param(band.name())
                 .query(UUID.class)
@@ -157,7 +157,7 @@ class ChristmasTrophyDayTest extends AuthIntegrationTest {
     }
 
     // The match the band's mat proposes, played to the end; its test's place in the band's tests.
-    private java.util.Optional<Integer> playNext(ChristmasTrophyScenario.Band band) throws Exception {
+    private java.util.Optional<Integer> playNext(ChristmasTrophy.Band band) throws Exception {
         var referee = "arbitro" + band.mat();
         String match = JsonPath.read(
                 call(referee, get("/api/v1/mats/" + matId(band.mat()) + "/board")), "$.recommendedMatchId");

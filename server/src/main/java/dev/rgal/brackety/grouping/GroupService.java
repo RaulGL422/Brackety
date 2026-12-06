@@ -30,7 +30,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class GroupService {
+public class GroupService {
 
     /** Whoever groups, forms teams, measures or only looks reads the categories and who is in them. */
     // Also who enters people: they choose each one's category (Raul, 2026-11-24).
@@ -165,7 +165,7 @@ class GroupService {
     }
 
     @Transactional
-    CreateGroupsResponse create(UUID eventId, UUID accountId, CreateGroupsRequest request) {
+    public CreateGroupsResponse create(UUID eventId, UUID accountId, CreateGroupsRequest request) {
         access.require(eventId, accountId, EventPermission.GROUPS);
         phase.requireInProgress(eventId);
         var event = events.lock(eventId);

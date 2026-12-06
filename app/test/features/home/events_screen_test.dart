@@ -362,12 +362,62 @@ void main() {
   testWidgets('a referee mat waits for the phase to start', (tester) async {
     await pump(tester, [referee(PhaseState.notStarted)], organizer: false);
 
-    expect(
-      find.text('Your mat opens on December 20, once the club starts.'),
-      findsOneWidget,
-    );
+    expect(find.text('Opens when the club starts it'), findsOneWidget);
     expect(find.byType(FilledButton), findsNothing);
   });
+
+  // Who may start the event enters to start it (the start bar is in groups and the panel).
+  testWidgets('before the start a helper who may start it is not locked', (
+    tester,
+  ) async {
+    await pump(tester, [
+      _single(
+        'h5',
+        'Open de Grappling',
+        DateTime(2026, 12, 20),
+        PhaseState.notStarted,
+        roles: {EventRole.grouper},
+        permissions: {EventPermission.phase, EventPermission.groups},
+      ),
+    ], organizer: false);
+
+    expect(find.text('Make groups'), findsOneWidget);
+    expect(find.text('Opens when the club starts it'), findsNothing);
+  });
+
+  // docs/producto/montar-evento.md: before the start only what prepares the day opens.
+  testWidgets(
+    'before the start a helper only opens entries, measures and teams',
+    (tester) async {
+      await pump(tester, [
+        _single(
+          'h3',
+          'Open de Grappling',
+          DateTime(2026, 12, 20),
+          PhaseState.notStarted,
+          roles: {EventRole.grouper},
+          permissions: {
+            EventPermission.groups,
+            EventPermission.control,
+            EventPermission.participants,
+          },
+        ),
+        _single(
+          'h4',
+          'Trofeo de Navidad',
+          DateTime(2026, 12, 21),
+          PhaseState.notStarted,
+          roles: {EventRole.grouper},
+          permissions: {EventPermission.groups, EventPermission.podiums},
+        ),
+      ], organizer: false);
+
+      // Entries open; groups, control and podiums wait for the club.
+      expect(find.text('Event panel'), findsOneWidget);
+      expect(find.text('Make groups'), findsNothing);
+      expect(find.text('Opens when the club starts it'), findsOneWidget);
+    },
+  );
 
   testWidgets('a referee opens the event, with their mat inside (TN-3)', (
     tester,

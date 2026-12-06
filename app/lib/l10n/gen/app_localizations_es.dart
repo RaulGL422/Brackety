@@ -932,7 +932,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get newEventHint =>
-      'Un evento suelto, con sus tapices. Las categorías, los inscritos y los árbitros se añaden después desde su panel.';
+      'Las categorías, los inscritos y los árbitros se añaden después desde su panel.';
 
   @override
   String get newEventName => 'Nombre del evento';
@@ -946,10 +946,209 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get newEventCreate => 'Crear evento';
+  String get newEventCreate => 'Crear torneo';
 
   @override
   String get newEventDone => 'Evento creado';
+
+  @override
+  String get newEventCreateLeague => 'Crear liga';
+
+  @override
+  String get newEventTournament => 'Torneo';
+
+  @override
+  String get newEventLeague => 'Liga';
+
+  @override
+  String get newEventTournamentHint => 'Un solo día.';
+
+  @override
+  String get newEventLeagueHint =>
+      'Varias jornadas que suman; esta es la primera.';
+
+  @override
+  String get advancedOptions => 'Opciones avanzadas';
+
+  @override
+  String get advancedOptionsSummary => 'Varias pruebas, equipos';
+
+  @override
+  String get optionMultipleTests => 'Varias pruebas por categoría';
+
+  @override
+  String get optionMultipleTestsHint =>
+      'Cada categoría juega sus pruebas en orden, como en el Trofeo de Navidad.';
+
+  @override
+  String get optionTeamCategories => 'Categorías por equipos';
+
+  @override
+  String get optionTeamCategoriesHint =>
+      'Añade la duración y los puntos de los combates por equipos.';
+
+  @override
+  String get optionMultipleTestsInUse =>
+      'No se puede apagar: una categoría con grupos juega sus pruebas.';
+
+  @override
+  String get optionTeamCategoriesInUse =>
+      'No se puede apagar: hay categorías por equipos. Pásalas a individuales o bórralas antes.';
+
+  @override
+  String get startReady => 'Todo listo para comenzar';
+
+  @override
+  String get startReview => 'Antes de comenzar, revisa';
+
+  @override
+  String get startBlocked => 'No se puede comenzar';
+
+  @override
+  String get startFootReady =>
+      'Hasta comenzarlo no se crean grupos ni se arbitra.';
+
+  @override
+  String get startFootWarnings => 'Puedes comenzar igualmente.';
+
+  @override
+  String get startFootBlocked => 'Avisa a quien administra el servidor.';
+
+  @override
+  String get checkDone => 'Hecho.';
+
+  @override
+  String get checkWarning => 'Aviso.';
+
+  @override
+  String get checkNote => 'Nota.';
+
+  @override
+  String get checkBlocked => 'Bloqueado.';
+
+  @override
+  String get checkNoPrivacy => 'El servidor no tiene contacto de privacidad.';
+
+  @override
+  String get checkNoEntries =>
+      'Nadie inscrito todavía: se puede inscribir el mismo día.';
+
+  @override
+  String checkEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inscritos',
+      one: '1 inscrito',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkEntriesInCategories(int count, int categories) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inscritos',
+      one: '1 inscrito',
+    );
+    return '$_temp0 en $categories categorías';
+  }
+
+  @override
+  String checkOutside(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count inscritos fuera de las categorías: no entrarán en ningún grupo',
+      one: '1 inscrito fuera de las categorías: no entrará en ningún grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkNoHeight(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sin estatura: no podrán entrar en un grupo',
+      one: '1 sin estatura: no podrá entrar en un grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkNoWeight(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sin peso: no podrán entrar en un grupo',
+      one: '1 sin peso: no podrá entrar en un grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkRules(String length, int points) {
+    return 'Combates de $length, a $points puntos';
+  }
+
+  @override
+  String checkRulesNoLimit(String length) {
+    return 'Combates de $length, sin límite de puntos';
+  }
+
+  @override
+  String checkRulesWithTeams(String rules, String length) {
+    return '$rules; equipos de $length';
+  }
+
+  @override
+  String get checkTests => 'Cada categoría con sus pruebas';
+
+  @override
+  String checkWithoutTests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categorías sin pruebas: jugarán con las reglas del evento',
+      one: '1 categoría sin pruebas: jugará con las reglas del evento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkMats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tapices con árbitro',
+      one: '1 tapiz con árbitro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkNoReferees =>
+      'Ningún tapiz tiene árbitro: no se pueden repartir grupos';
+
+  @override
+  String checkMatsWithoutReferee(int count, String mats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tapices $mats sin árbitro: no recibirán grupos',
+      one: 'Tapiz $mats sin árbitro: no recibirá grupos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkGroupsYou => 'Nadie más puede hacer grupos: los haces tú.';
+
+  @override
+  String get homeWaitsForStart => 'Se abre cuando el club lo comience';
 
   @override
   String get roleClub => 'Club';
@@ -3721,14 +3920,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ese tapiz ya tiene grupos y guarda dónde se jugaron: no se puede quitar. Si ha terminado, usa «Inhabilitar tapiz» en la pestaña de tapices.';
 
   @override
-  String get phaseNotStarted =>
-      'La fase aún no ha comenzado: el club tiene que pulsar «Comenzar fase».';
-
-  @override
-  String get phaseNotStartedClub =>
-      'La fase aún no ha comenzado: sin comenzarla no se crean grupos ni se arbitra.';
-
-  @override
   String get phaseInProgress => 'Fase en curso';
 
   @override
@@ -3765,14 +3956,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get phaseFinishedError =>
       'Ya está finalizado: el club tiene que pulsar «Reabrir» para cambiar algo.';
-
-  @override
-  String get competitionNotStarted =>
-      'El evento aún no ha comenzado: el club tiene que pulsar «Comenzar evento».';
-
-  @override
-  String get competitionNotStartedClub =>
-      'El evento aún no ha comenzado: sin comenzarlo no se crean grupos ni se arbitra.';
 
   @override
   String get competitionInProgress => 'Evento en curso';
@@ -5050,54 +5233,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get liveMatsInUse => 'Tapices en uso';
 
   @override
-  String get livePendingTitle => 'Pendiente de ti';
+  String get liveUngrouped => 'Sin grupo';
 
   @override
-  String livePendingReview(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count combates en revisión',
-      one: '1 combate en revisión',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String livePendingReviewWhere(int mat) {
-    return 'En el tapiz $mat';
-  }
-
-  @override
-  String livePendingNoReferee(int mat) {
-    return 'Tapiz $mat sin árbitro';
-  }
-
-  @override
-  String get livePendingNoRefereeHint => 'No recibe grupos hasta tenerlo';
-
-  @override
-  String livePendingUngrouped(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count alumnos sin grupo',
-      one: '1 alumno sin grupo',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get livePendingUngroupedHint => 'Hazles un grupo para que compitan';
+  String get liveAssignReferee => 'Asignar árbitro';
 
   @override
   String get liveReview => 'Revisar';
 
   @override
   String get liveAssign => 'Asignar';
-
-  @override
-  String get liveMakeGroups => 'Crear grupos';
 
   @override
   String get liveTimelineTitle => 'Previsión del día';

@@ -31,6 +31,8 @@ void main() {
             date: DateTime(2027, 3, 10),
             roles: const {EventRole.grouper},
             permissions: const {EventPermission.groups},
+            // Started: before it, making groups waits for the club.
+            phaseState: PhaseState.inProgress,
           ),
         ],
       ),

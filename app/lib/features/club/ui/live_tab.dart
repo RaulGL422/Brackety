@@ -14,10 +14,10 @@ import '../../grouping/state/grouping_providers.dart';
 import '../../offline/state/offline_sync.dart';
 import 'day_timeline.dart';
 import 'live_mat_card.dart';
-import 'pending_card.dart';
 
-/// «Directo» (TN-2, option B): how far the day is, what waits for the club, the day of every mat on
-/// one time axis and a card per mat. Wide windows lay the mats out in columns.
+/// «Directo» (TN-2, option B): how far the day is, the day of every mat on one time axis and a card
+/// per mat, which says itself what waits on it (a match in review, no referee). Wide windows lay
+/// the mats out in columns.
 class LiveTab extends ConsumerWidget {
   const LiveTab({super.key, required this.eventId});
 
@@ -47,8 +47,7 @@ class _Live extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(deviceClockProvider)();
     final inUse = mats.where((m) => !m.isDisabled).toList();
-    final pending = _Pending(eventId: eventId, mats: inUse);
-    final timeline = DayTimeline(mats: inUse, now: now);
+    final ungrouped = _ungrouped(ref, eventId);
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= 900;
@@ -60,21 +59,9 @@ class _Live extends ConsumerWidget {
         return ListView(
           padding: EdgeInsets.all(wide ? AppSpacing.xl : AppSpacing.l),
           children: [
-            _DayProgress(mats: mats),
+            _DayProgress(mats: mats, ungrouped: ungrouped),
             const SizedBox(height: AppSpacing.l),
-            if (wide)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(flex: 3, child: timeline),
-                  const SizedBox(width: AppSpacing.l),
-                  Expanded(flex: 2, child: pending),
-                ],
-              )
-            else ...[
-              pending,
-              timeline,
-            ],
+            DayTimeline(mats: inUse, now: now),
             const SizedBox(height: AppSpacing.l),
             // GR-4: who is in each group, and moving them by dragging.
             Align(
@@ -96,6 +83,17 @@ class _Live extends ConsumerWidget {
       },
     );
   }
+}
+
+/// Students without a group, only for who may make groups: a number, not a task for the club (Raul,
+/// 2026-12-06). Null for the rest.
+int? _ungrouped(WidgetRef ref, String eventId) {
+  final me = ref.watch(myEventProvider(eventId)).value;
+  if (!(me?.can(EventPermission.groups) ?? false)) return null;
+  final categories = ref.watch(categoriesProvider(eventId)).value;
+  if (categories == null) return null;
+  final individual = categories.where((c) => !c.isTeam);
+  return individual.fold<int>(0, (sum, c) => sum + c.participants - c.grouped);
 }
 
 class _GroupsButton extends StatelessWidget {
@@ -135,11 +133,13 @@ class _Grid extends StatelessWidget {
   );
 }
 
-/// Played of all, the expected end and the mats in use: the three numbers the club asks for first.
+/// Played of all, the expected end and the mats in use: the numbers the club asks for first. And,
+/// for who may make groups, how many are still without one.
 class _DayProgress extends StatelessWidget {
-  const _DayProgress({required this.mats});
+  const _DayProgress({required this.mats, required this.ungrouped});
 
   final List<MatOverview> mats;
+  final int? ungrouped;
 
   @override
   Widget build(BuildContext context) {
@@ -162,6 +162,7 @@ class _DayProgress extends StatelessWidget {
       (l10n.livePlayed, l10n.liveOf(played, total)),
       (l10n.liveEnd, end == null ? '–' : time.format(end)),
       (l10n.liveMatsInUse, l10n.liveOf(inUse, enabled)),
+      if (ungrouped case final count?) (l10n.liveUngrouped, '$count'),
     ];
     return Card(
       margin: EdgeInsets.zero,
@@ -217,57 +218,6 @@ class _Stat extends StatelessWidget {
           Text(value, style: theme.textTheme.headlineMedium),
         ],
       ),
-    );
-  }
-}
-
-/// What only the club can unblock: matches in review, mats without a referee and students
-/// without a group. Each with the button that goes there. Nothing waiting: nothing shown.
-class _Pending extends ConsumerWidget {
-  const _Pending({required this.eventId, required this.mats});
-
-  final String eventId;
-  final List<MatOverview> mats;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final me = ref.watch(myEventProvider(eventId)).value;
-    final ungrouped = (me?.can(EventPermission.groups) ?? false)
-        ? (ref.watch(categoriesProvider(eventId)).value ?? const [])
-              .where((c) => !c.isTeam)
-              .fold(0, (sum, c) => sum + c.participants - c.grouped)
-        : 0;
-    final items = [
-      for (final mat in mats)
-        if (mat.matchesInReview > 0)
-          (
-            title: l10n.livePendingReview(mat.matchesInReview),
-            hint: l10n.livePendingReviewWhere(mat.number),
-            action: l10n.liveReview,
-            go: () => context.push('/club/mats/${mat.id}?number=${mat.number}'),
-          ),
-      if (me?.isClub ?? false)
-        for (final mat in mats)
-          if (mat.referee == null)
-            (
-              title: l10n.livePendingNoReferee(mat.number),
-              hint: l10n.livePendingNoRefereeHint,
-              action: l10n.liveAssign,
-              go: () => context.replace('/events/$eventId/club/settings/mats'),
-            ),
-      if (ungrouped > 0)
-        (
-          title: l10n.livePendingUngrouped(ungrouped),
-          hint: l10n.livePendingUngroupedHint,
-          action: l10n.liveMakeGroups,
-          go: () => context.push('/events/$eventId/categories'),
-        ),
-    ];
-    if (items.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.l),
-      child: PendingCard(title: l10n.livePendingTitle, items: items),
     );
   }
 }

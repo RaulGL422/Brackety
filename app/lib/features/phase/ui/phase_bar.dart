@@ -8,11 +8,16 @@ import '../../../core/reason_dialog.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/api_error.dart';
 import '../../events/data/my_event.dart';
+import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
+import '../../offline/state/offline_sync.dart';
 import '../data/phase_repository.dart';
+import 'start_checklist.dart';
 
 /// The phase's state on top of the club panel, the helper's categories and the referee's mat (F1-7).
-/// The club and whoever it allows start and finish it here; only the club reopens it.
+/// The club and whoever it allows start and finish it here; only the club reopens it. Before the
+/// start only they see it, from the event's day on, as the list of what the day still needs
+/// (docs/producto/montar-evento.md).
 class PhaseBar extends ConsumerWidget {
   const PhaseBar({super.key, required this.eventId});
 
@@ -27,24 +32,21 @@ class PhaseBar extends ConsumerWidget {
     final canChange = me?.can(EventPermission.phase) ?? false;
     final canReopen = me?.roles.contains(EventRole.club) ?? false;
     final texts = _Texts(l10n, competition: me?.isCompetition ?? false);
+    if (phase.state == PhaseState.notStarted) {
+      if (me == null || !canChange || !_isEventDay(ref, me.date)) {
+        return const SizedBox.shrink();
+      }
+      return _beforeStart(context, ref, phase, texts, canOpen: canReopen);
+    }
     final scheme = Theme.of(context).colorScheme;
-    final (icon, text, background) = switch (phase.state) {
-      PhaseState.notStarted => (
-        Icons.hourglass_empty,
-        canChange ? texts.notStartedClub : texts.notStarted,
-        scheme.secondaryContainer,
-      ),
-      PhaseState.inProgress => (
-        Icons.play_circle_outline,
-        texts.inProgress,
-        scheme.surfaceContainerHigh,
-      ),
-      PhaseState.finished => (
-        Icons.lock_outline,
-        texts.finished,
-        scheme.tertiaryContainer,
-      ),
-    };
+    final finished = phase.state == PhaseState.finished;
+    final (icon, text, background) = finished
+        ? (Icons.lock_outline, texts.finished, scheme.tertiaryContainer)
+        : (
+            Icons.play_circle_outline,
+            texts.inProgress,
+            scheme.surfaceContainerHigh,
+          );
     return Material(
       color: background,
       child: Padding(
@@ -57,25 +59,45 @@ class PhaseBar extends ConsumerWidget {
             Icon(icon, size: 20),
             const SizedBox(width: AppSpacing.s),
             Expanded(child: Text(text)),
-            if (phase.state == PhaseState.finished ? canReopen : canChange)
-              switch (phase.state) {
-                PhaseState.notStarted => FilledButton(
-                  onPressed: () => _run(context, ref, (r) => r.start(eventId)),
-                  child: Text(texts.start),
-                ),
-                PhaseState.inProgress => OutlinedButton(
-                  onPressed: () => _finish(context, ref, phase, texts),
-                  child: Text(texts.finish),
-                ),
-                PhaseState.finished => TextButton(
-                  onPressed: () => _reopen(context, ref, texts),
-                  child: Text(texts.reopen),
-                ),
-              },
+            if (finished && canReopen)
+              TextButton(
+                onPressed: () => _reopen(context, ref, texts),
+                child: Text(texts.reopen),
+              )
+            else if (!finished && canChange)
+              OutlinedButton(
+                onPressed: () => _finish(context, ref, phase, texts),
+                child: Text(texts.finish),
+              ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _beforeStart(
+    BuildContext context,
+    WidgetRef ref,
+    Phase phase,
+    _Texts texts, {
+    required bool canOpen,
+  }) => StartChecklist(
+    checks: startChecks(
+      AppLocalizations.of(context),
+      eventId: eventId,
+      privacyContact: phase.privacyContact,
+      settings: ref.watch(eventSettingsProvider(eventId)).value,
+      participants: ref.watch(participantsProvider(eventId)).value,
+    ),
+    startLabel: texts.start,
+    canOpen: canOpen,
+    onStart: () => _run(context, ref, (r) => r.start(eventId)),
+  );
+
+  // The device's day: on the day or after it, if nobody started it.
+  static bool _isEventDay(WidgetRef ref, DateTime date) {
+    final today = DateUtils.dateOnly(ref.watch(deviceClockProvider)());
+    return !DateUtils.dateOnly(date).isAfter(today);
   }
 
   Future<void> _finish(
@@ -135,13 +157,7 @@ class PhaseBar extends ConsumerWidget {
 /// A league's phase or a competition (TN-1): the same states, its own words.
 class _Texts {
   _Texts(AppLocalizations l10n, {required bool competition})
-    : notStarted = competition
-          ? l10n.competitionNotStarted
-          : l10n.phaseNotStarted,
-      notStartedClub = competition
-          ? l10n.competitionNotStartedClub
-          : l10n.phaseNotStartedClub,
-      inProgress = competition
+    : inProgress = competition
           ? l10n.competitionInProgress
           : l10n.phaseInProgress,
       finished = competition ? l10n.competitionFinished : l10n.phaseFinished,
@@ -161,8 +177,6 @@ class _Texts {
           ? l10n.competitionReopenTitle
           : l10n.phaseReopenTitle;
 
-  final String notStarted;
-  final String notStartedClub;
   final String inProgress;
   final String finished;
   final String start;

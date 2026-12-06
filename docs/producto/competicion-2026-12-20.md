@@ -58,7 +58,7 @@ Fecha tope real: el ensayo con el staff hacia el **13-12**. Lo que no esté ento
 4. ~~TN-3 · Árbitro: «Abrir evento» y funciones en pestañas.~~ Hecho; el contenido de «Combates» lo rediseña TN-4.
 5. ~~Release con el Trofeo y despliegue en la Pi.~~ Hecho: v0.9.0 (#232), en la Pi el 2026-12-02.
 6. Pi con datos de menores: BD fuera de la SD (SSD) y copia cifrada fuera de la Pi; entrar desde datos móviles.
-7. Montar el evento real: categorías, pruebas, árbitros (QR, probar con un iPhone, GR-2) y la lista de `pendientes.md` §4.
+7. Montar el evento real (crear y comenzar: `montar-evento.md`): categorías, pruebas, árbitros (QR, probar con un iPhone, GR-2) y la lista de `pendientes.md` §4.
 8. Ensayo in situ con el staff (13-12).
 
 **P1 · Se usa con prisa el día; entra si da tiempo antes del 13-12**

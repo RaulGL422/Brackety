@@ -1,7 +1,9 @@
 package dev.rgal.brackety.league;
 
+import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategoryRepository;
+import dev.rgal.brackety.event.EventOptionsService;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventStaff;
@@ -14,7 +16,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * What a new phase inherits from the one it comes from: the staff who last and their permissions, the mats (with
- * their referee if they stay), the categories and the clubs. The entries do not pass: each person re-enrols.
+ * their referee if they stay), the categories, the clubs and the advanced options. The entries do not pass: each
+ * person re-enrols.
  */
 @Component
 class PhaseCarryOver {
@@ -24,13 +27,16 @@ class PhaseCarryOver {
     private final MatRepository mats;
     private final EventCategoryRepository categories;
     private final EventOrganizationRepository organizations;
+    private final EventOptionsService options;
 
     PhaseCarryOver(
             EventStaffRepository staff,
             EventAccess access,
             MatRepository mats,
             EventCategoryRepository categories,
-            EventOrganizationRepository organizations) {
+            EventOrganizationRepository organizations,
+            EventOptionsService options) {
+        this.options = options;
         this.staff = staff;
         this.access = access;
         this.mats = mats;
@@ -38,7 +44,9 @@ class PhaseCarryOver {
         this.organizations = organizations;
     }
 
-    void copy(UUID from, UUID to) {
+    void copy(Event source, UUID to) {
+        var from = source.getId();
+        options.set(to, options.of(source));
         var lasting = staff.findLastingByEventId(from);
         for (var member : lasting) {
             staff.save(new EventStaff(to, member.getAccountId(), member.getRole()));

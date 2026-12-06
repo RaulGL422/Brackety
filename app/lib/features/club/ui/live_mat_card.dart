@@ -115,7 +115,8 @@ class LiveMatCard extends ConsumerWidget {
   }
 }
 
-/// «Deshabilitar tapiz» for who controls the event, and «Revisar» while a match is in review.
+/// «Deshabilitar tapiz» for who controls the event, «Revisar» while a match is in review and, for the
+/// club, «Asignar árbitro» on a mat without one.
 class _Actions extends ConsumerWidget {
   const _Actions({
     required this.eventId,
@@ -135,7 +136,12 @@ class _Actions extends ConsumerWidget {
         ref
             .watch(myPermissionsProvider(eventId))
             .contains(EventPermission.control);
-    if (!disables && mat.matchesInReview == 0) return const SizedBox.shrink();
+    final assigns =
+        mat.referee == null &&
+        (ref.watch(myEventProvider(eventId)).value?.isClub ?? false);
+    if (!disables && !assigns && mat.matchesInReview == 0) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.m),
       child: Wrap(
@@ -162,18 +168,34 @@ class _Actions extends ConsumerWidget {
                 );
               },
             ),
-          if (mat.matchesInReview > 0)
-            FilledButton(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, AppSizes.touchTarget),
-              ),
-              onPressed: onReview,
-              child: Text(l10n.liveReview),
+          if (assigns)
+            _Filled(
+              label: l10n.liveAssignReferee,
+              onPressed: () =>
+                  context.replace('/events/$eventId/club/settings/mats'),
             ),
+          if (mat.matchesInReview > 0)
+            _Filled(label: l10n.liveReview, onPressed: onReview),
         ],
       ),
     );
   }
+}
+
+class _Filled extends StatelessWidget {
+  const _Filled({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => FilledButton(
+    style: FilledButton.styleFrom(
+      minimumSize: const Size(0, AppSizes.touchTarget),
+    ),
+    onPressed: onPressed,
+    child: Text(label),
+  );
 }
 
 enum _State { live, review, noReferee, done, idle }

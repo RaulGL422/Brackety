@@ -15,7 +15,8 @@ import java.util.UUID;
  * mats and each entry is the referee's account id, or null for a mat without referee yet.
  * {@code matchSeconds} (30 s to 20 min), {@code pointsLimit}, {@code attendancePoints}, {@code teamMatchSeconds},
  * {@code teamPointsLimit} (0 = no limit, both; grappling has none), {@code minRestSeconds} and {@code superiorityGap}
- * (the points difference that ends a match, 0 = none): null keeps the current value.
+ * (the points difference that ends a match, 0 = none), {@code multipleTests} and {@code teamCategories} (the advanced
+ * options, docs/producto/montar-evento.md): null keeps the current value.
  */
 public record EventSettingsRequest(
         @NotBlank @Size(max = 120) String name,
@@ -27,4 +28,6 @@ public record EventSettingsRequest(
         @Min(30) @Max(1200) Integer teamMatchSeconds,
         @Min(0) @Max(99) Integer teamPointsLimit,
         @Min(0) @Max(600) Integer minRestSeconds,
-        @Min(0) @Max(100) Integer superiorityGap) {}
+        @Min(0) @Max(100) Integer superiorityGap,
+        Boolean multipleTests,
+        Boolean teamCategories) {}

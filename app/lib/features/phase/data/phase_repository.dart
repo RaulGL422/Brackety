@@ -8,17 +8,25 @@ export '../../events/data/my_event.dart' show PhaseState;
 
 /// A phase is started, played and finished (F1-7); finished, nobody changes it until the club reopens it.
 class Phase {
-  const Phase({required this.state, this.pendingMatches = 0});
+  const Phase({
+    required this.state,
+    this.pendingMatches = 0,
+    this.privacyContact = true,
+  });
 
   factory Phase.fromJson(Map<String, dynamic> json) => Phase(
     state: PhaseState.fromWire(json['state']),
     pendingMatches: json['pendingMatches'] as int? ?? 0,
+    privacyContact: json['privacyContact'] as bool? ?? true,
   );
 
   final PhaseState state;
 
   /// What finishing now leaves unplayed.
   final int pendingMatches;
+
+  /// Without one on the server the phase cannot start (the legal gate).
+  final bool privacyContact;
 }
 
 final phaseRepositoryProvider = Provider<PhaseRepository>(

@@ -23,12 +23,15 @@ class EventTestService {
     private final EventRepository eventRepository;
     private final EventCategoryRepository categories;
     private final EventAccess access;
+    private final EventOptionsService options;
 
     EventTestService(
             EventService events,
             EventRepository eventRepository,
             EventCategoryRepository categories,
-            EventAccess access) {
+            EventAccess access,
+            EventOptionsService options) {
+        this.options = options;
         this.events = events;
         this.eventRepository = eventRepository;
         this.categories = categories;
@@ -59,6 +62,9 @@ class EventTestService {
             throw EventException.conflict("TEST_IN_USE", "A test some category fights cannot be removed.");
         }
         event.modalities().removeAll(removed);
+        if (!requested.isEmpty()) {
+            options.set(eventId, options.of(event).withMultipleTests());
+        }
         for (var t : requested) {
             var individual = new FormatRules(t.matchSeconds(), t.pointsLimit());
             if (t.id() == null) {

@@ -37,6 +37,7 @@ public class EventService {
     private final StaffNames staffNames;
     private final EventAccess access;
     private final MatSync matSync;
+    private final EventOptionsService options;
 
     EventService(
             EventRepository events,
@@ -47,8 +48,10 @@ public class EventService {
             AccountRepository accounts,
             EventAccess access,
             StaffNames staffNames,
-            MatSync matSync) {
+            MatSync matSync,
+            EventOptionsService options) {
         this.matSync = matSync;
+        this.options = options;
         this.staffNames = staffNames;
         this.events = events;
         this.staff = staff;
@@ -158,6 +161,7 @@ public class EventService {
                 rules.minRestSeconds(),
                 rules.superiorityGap());
         updateMats(eventId, current, referees);
+        options.update(event, request.multipleTests(), request.teamCategories());
         return settings(event);
     }
 
@@ -234,6 +238,7 @@ public class EventService {
     }
 
     private EventSettingsResponse settings(Event event) {
+        var eventCategories = categories.findByEventIdOrderByMinAge(event.getId());
         var names = staffNames.names(event.getId());
         var saved = access.savedPermissions(event.getId());
         var rolesByAccount = staff.findByEventId(event.getId()).stream()
@@ -263,7 +268,7 @@ public class EventService {
                         .toList(),
                 referees,
                 people,
-                categories.findByEventIdOrderByMinAge(event.getId()).stream()
+                eventCategories.stream()
                         .map(c -> event.tests().isEmpty() ? CategoryResponse.of(c, List.of()) : CategoryResponse.of(c))
                         .toList(),
                 EventOrganizationService.list(organizations, event.getId()),
@@ -276,7 +281,8 @@ public class EventService {
                 MeasureRules.of(event),
                 WarningReasons.of(event),
                 event.modality().scoring(),
-                event.tests().stream().map(TestResponse::of).toList());
+                event.tests().stream().map(TestResponse::of).toList(),
+                options.of(event, eventCategories));
     }
 
     private List<UUID> refereeIds(UUID eventId) {

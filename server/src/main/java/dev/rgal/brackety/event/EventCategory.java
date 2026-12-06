@@ -36,6 +36,9 @@ public class EventCategory {
 
     public static final int NEW_MAX_GROUP_SIZE = 5;
 
+    /** The oldest age a category takes (CategoryRequest). */
+    public static final int MAX_AGE = 120;
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -52,6 +55,9 @@ public class EventCategory {
     private int minGroupSize = GROUP_SIZE;
     private int maxGroupSize = GROUP_SIZE;
     private boolean returnLeg;
+
+    /** The one a new event is born with (docs/producto/montar-evento.md); renamed or re-aged, it is the club's. */
+    private boolean allAges;
 
     /** Its own match length; null follows its modality. */
     private Integer matchSeconds;
@@ -76,7 +82,18 @@ public class EventCategory {
         update(name, minAge, maxAge, teamSize);
     }
 
+    /** Everyone together, until the club makes its own categories. */
+    public static EventCategory forAllAges(UUID eventId, String name) {
+        var category = new EventCategory(eventId, name, 0, MAX_AGE);
+        category.setGroups(NEW_MIN_GROUP_SIZE, NEW_MAX_GROUP_SIZE, false);
+        category.allAges = true;
+        return category;
+    }
+
     public void update(String name, int minAge, int maxAge, Integer teamSize) {
+        if (!name.equals(this.name) || minAge != this.minAge || maxAge != this.maxAge || teamSize != null) {
+            allAges = false;
+        }
         this.name = name;
         this.minAge = minAge;
         this.maxAge = maxAge;
@@ -117,6 +134,10 @@ public class EventCategory {
 
     public UUID getId() {
         return id;
+    }
+
+    public boolean isAllAges() {
+        return allAges;
     }
 
     public UUID getEventId() {

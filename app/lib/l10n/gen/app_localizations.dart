@@ -1559,7 +1559,7 @@ abstract class AppLocalizations {
   /// No description provided for @newEventHint.
   ///
   /// In es, this message translates to:
-  /// **'Un evento suelto, con sus tapices. Las categorías, los inscritos y los árbitros se añaden después desde su panel.'**
+  /// **'Las categorías, los inscritos y los árbitros se añaden después desde su panel.'**
   String get newEventHint;
 
   /// No description provided for @newEventName.
@@ -1583,7 +1583,7 @@ abstract class AppLocalizations {
   /// No description provided for @newEventCreate.
   ///
   /// In es, this message translates to:
-  /// **'Crear evento'**
+  /// **'Crear torneo'**
   String get newEventCreate;
 
   /// No description provided for @newEventDone.
@@ -1591,6 +1591,246 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Evento creado'**
   String get newEventDone;
+
+  /// No description provided for @newEventCreateLeague.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear liga'**
+  String get newEventCreateLeague;
+
+  /// No description provided for @newEventTournament.
+  ///
+  /// In es, this message translates to:
+  /// **'Torneo'**
+  String get newEventTournament;
+
+  /// No description provided for @newEventLeague.
+  ///
+  /// In es, this message translates to:
+  /// **'Liga'**
+  String get newEventLeague;
+
+  /// No description provided for @newEventTournamentHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Un solo día.'**
+  String get newEventTournamentHint;
+
+  /// No description provided for @newEventLeagueHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Varias jornadas que suman; esta es la primera.'**
+  String get newEventLeagueHint;
+
+  /// No description provided for @advancedOptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Opciones avanzadas'**
+  String get advancedOptions;
+
+  /// No description provided for @advancedOptionsSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Varias pruebas, equipos'**
+  String get advancedOptionsSummary;
+
+  /// No description provided for @optionMultipleTests.
+  ///
+  /// In es, this message translates to:
+  /// **'Varias pruebas por categoría'**
+  String get optionMultipleTests;
+
+  /// No description provided for @optionMultipleTestsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada categoría juega sus pruebas en orden, como en el Trofeo de Navidad.'**
+  String get optionMultipleTestsHint;
+
+  /// No description provided for @optionTeamCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías por equipos'**
+  String get optionTeamCategories;
+
+  /// No description provided for @optionTeamCategoriesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade la duración y los puntos de los combates por equipos.'**
+  String get optionTeamCategoriesHint;
+
+  /// No description provided for @optionMultipleTestsInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede apagar: una categoría con grupos juega sus pruebas.'**
+  String get optionMultipleTestsInUse;
+
+  /// No description provided for @optionTeamCategoriesInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede apagar: hay categorías por equipos. Pásalas a individuales o bórralas antes.'**
+  String get optionTeamCategoriesInUse;
+
+  /// No description provided for @startReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo listo para comenzar'**
+  String get startReady;
+
+  /// No description provided for @startReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes de comenzar, revisa'**
+  String get startReview;
+
+  /// No description provided for @startBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede comenzar'**
+  String get startBlocked;
+
+  /// No description provided for @startFootReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta comenzarlo no se crean grupos ni se arbitra.'**
+  String get startFootReady;
+
+  /// No description provided for @startFootWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes comenzar igualmente.'**
+  String get startFootWarnings;
+
+  /// No description provided for @startFootBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisa a quien administra el servidor.'**
+  String get startFootBlocked;
+
+  /// No description provided for @checkDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Hecho.'**
+  String get checkDone;
+
+  /// No description provided for @checkWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso.'**
+  String get checkWarning;
+
+  /// No description provided for @checkNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota.'**
+  String get checkNote;
+
+  /// No description provided for @checkBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueado.'**
+  String get checkBlocked;
+
+  /// No description provided for @checkNoPrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'El servidor no tiene contacto de privacidad.'**
+  String get checkNoPrivacy;
+
+  /// No description provided for @checkNoEntries.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie inscrito todavía: se puede inscribir el mismo día.'**
+  String get checkNoEntries;
+
+  /// No description provided for @checkEntries.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 inscrito} other{{count} inscritos}}'**
+  String checkEntries(int count);
+
+  /// No description provided for @checkEntriesInCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 inscrito} other{{count} inscritos}} en {categories} categorías'**
+  String checkEntriesInCategories(int count, int categories);
+
+  /// No description provided for @checkOutside.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 inscrito fuera de las categorías: no entrará en ningún grupo} other{{count} inscritos fuera de las categorías: no entrarán en ningún grupo}}'**
+  String checkOutside(int count);
+
+  /// No description provided for @checkNoHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 sin estatura: no podrá entrar en un grupo} other{{count} sin estatura: no podrán entrar en un grupo}}'**
+  String checkNoHeight(int count);
+
+  /// No description provided for @checkNoWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 sin peso: no podrá entrar en un grupo} other{{count} sin peso: no podrán entrar en un grupo}}'**
+  String checkNoWeight(int count);
+
+  /// No description provided for @checkRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Combates de {length}, a {points} puntos'**
+  String checkRules(String length, int points);
+
+  /// No description provided for @checkRulesNoLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'Combates de {length}, sin límite de puntos'**
+  String checkRulesNoLimit(String length);
+
+  /// No description provided for @checkRulesWithTeams.
+  ///
+  /// In es, this message translates to:
+  /// **'{rules}; equipos de {length}'**
+  String checkRulesWithTeams(String rules, String length);
+
+  /// No description provided for @checkTests.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada categoría con sus pruebas'**
+  String get checkTests;
+
+  /// No description provided for @checkWithoutTests.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 categoría sin pruebas: jugará con las reglas del evento} other{{count} categorías sin pruebas: jugarán con las reglas del evento}}'**
+  String checkWithoutTests(int count);
+
+  /// No description provided for @checkMats.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 tapiz con árbitro} other{{count} tapices con árbitro}}'**
+  String checkMats(int count);
+
+  /// No description provided for @checkNoReferees.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún tapiz tiene árbitro: no se pueden repartir grupos'**
+  String get checkNoReferees;
+
+  /// No description provided for @checkMatsWithoutReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Tapiz {mats} sin árbitro: no recibirá grupos} other{Tapices {mats} sin árbitro: no recibirán grupos}}'**
+  String checkMatsWithoutReferee(int count, String mats);
+
+  /// No description provided for @checkGroupsYou.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie más puede hacer grupos: los haces tú.'**
+  String get checkGroupsYou;
+
+  /// No description provided for @homeWaitsForStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abre cuando el club lo comience'**
+  String get homeWaitsForStart;
 
   /// No description provided for @roleClub.
   ///
@@ -5910,18 +6150,6 @@ abstract class AppLocalizations {
   /// **'Ese tapiz ya tiene grupos y guarda dónde se jugaron: no se puede quitar. Si ha terminado, usa «Inhabilitar tapiz» en la pestaña de tapices.'**
   String get settingsMatHasGroups;
 
-  /// No description provided for @phaseNotStarted.
-  ///
-  /// In es, this message translates to:
-  /// **'La fase aún no ha comenzado: el club tiene que pulsar «Comenzar fase».'**
-  String get phaseNotStarted;
-
-  /// No description provided for @phaseNotStartedClub.
-  ///
-  /// In es, this message translates to:
-  /// **'La fase aún no ha comenzado: sin comenzarla no se crean grupos ni se arbitra.'**
-  String get phaseNotStartedClub;
-
   /// No description provided for @phaseInProgress.
   ///
   /// In es, this message translates to:
@@ -5987,18 +6215,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ya está finalizado: el club tiene que pulsar «Reabrir» para cambiar algo.'**
   String get phaseFinishedError;
-
-  /// No description provided for @competitionNotStarted.
-  ///
-  /// In es, this message translates to:
-  /// **'El evento aún no ha comenzado: el club tiene que pulsar «Comenzar evento».'**
-  String get competitionNotStarted;
-
-  /// No description provided for @competitionNotStartedClub.
-  ///
-  /// In es, this message translates to:
-  /// **'El evento aún no ha comenzado: sin comenzarlo no se crean grupos ni se arbitra.'**
-  String get competitionNotStartedClub;
 
   /// No description provided for @competitionInProgress.
   ///
@@ -8010,47 +8226,17 @@ abstract class AppLocalizations {
   /// **'Tapices en uso'**
   String get liveMatsInUse;
 
-  /// No description provided for @livePendingTitle.
+  /// No description provided for @liveUngrouped.
   ///
   /// In es, this message translates to:
-  /// **'Pendiente de ti'**
-  String get livePendingTitle;
+  /// **'Sin grupo'**
+  String get liveUngrouped;
 
-  /// No description provided for @livePendingReview.
+  /// No description provided for @liveAssignReferee.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{1 combate en revisión} other{{count} combates en revisión}}'**
-  String livePendingReview(int count);
-
-  /// No description provided for @livePendingReviewWhere.
-  ///
-  /// In es, this message translates to:
-  /// **'En el tapiz {mat}'**
-  String livePendingReviewWhere(int mat);
-
-  /// No description provided for @livePendingNoReferee.
-  ///
-  /// In es, this message translates to:
-  /// **'Tapiz {mat} sin árbitro'**
-  String livePendingNoReferee(int mat);
-
-  /// No description provided for @livePendingNoRefereeHint.
-  ///
-  /// In es, this message translates to:
-  /// **'No recibe grupos hasta tenerlo'**
-  String get livePendingNoRefereeHint;
-
-  /// No description provided for @livePendingUngrouped.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 alumno sin grupo} other{{count} alumnos sin grupo}}'**
-  String livePendingUngrouped(int count);
-
-  /// No description provided for @livePendingUngroupedHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Hazles un grupo para que compitan'**
-  String get livePendingUngroupedHint;
+  /// **'Asignar árbitro'**
+  String get liveAssignReferee;
 
   /// No description provided for @liveReview.
   ///
@@ -8063,12 +8249,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Asignar'**
   String get liveAssign;
-
-  /// No description provided for @liveMakeGroups.
-  ///
-  /// In es, this message translates to:
-  /// **'Crear grupos'**
-  String get liveMakeGroups;
 
   /// No description provided for @liveTimelineTitle.
   ///

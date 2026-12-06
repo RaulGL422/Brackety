@@ -28,6 +28,8 @@ class EventSettings {
     this.sportWarningReasons = const [],
     this.tests = const [],
     this.scoring = const {},
+    this.multipleTests = false,
+    this.teamCategories = false,
   });
 
   factory EventSettings.fromJson(Map<String, dynamic> json) {
@@ -85,6 +87,8 @@ class EventSettings {
       ],
       tests: _tests(json['tests'] as List?),
       scoring: json['scoring'] as Map<String, dynamic>? ?? const {},
+      multipleTests: json['multipleTests'] as bool? ?? false,
+      teamCategories: json['teamCategories'] as bool? ?? false,
     );
   }
 
@@ -141,6 +145,11 @@ class EventSettings {
 
   /// The event's own scoring rules, as the server sent them: a new test starts from them.
   final Map<String, dynamic> scoring;
+
+  /// The advanced options (docs/producto/montar-evento.md): off, the Tests section and everything
+  /// about teams stay hidden.
+  final bool multipleTests;
+  final bool teamCategories;
 }
 
 /// As the server allows (WarningReasonsRequest).

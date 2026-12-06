@@ -6,6 +6,16 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+### Nuevo
+- «Nuevo evento» pide si es liga o torneo y pliega en «Opciones avanzadas» las casillas «Varias pruebas por categoría» y «Categorías por equipos» (en liga, también la clasificación global). Las mismas casillas están en Ajustes, en Evento y reglas; apagadas, no se ven Pruebas ni los campos de equipos.
+- Un evento nuevo trae la categoría «Todas las edades»: la primera categoría que crees la sustituye.
+- Franja de comenzar con la lista de lo que falta: solo el día del evento y solo para quien puede comenzarlo. Lo correcto en tres líneas, todos los avisos y el bloqueo si el servidor no tiene contacto de privacidad.
+- Ayudantes y árbitros no entran al evento hasta que el club lo comienza; quien inscribe, mide o hace equipos sí, solo a eso.
+- Escenarios `trofeo-navidad` (a media mañana) y `trofeo-navidad-grupos`.
+
+### Cambiado
+- Directo ya no tiene «Pendiente de ti»: la revisión y el tapiz sin árbitro van en la tarjeta de su tapiz, y «Sin grupo» es un número del resumen.
+
 ## 0.10.0 (2026-12-03)
 
 ### Nuevo
