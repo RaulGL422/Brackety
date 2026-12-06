@@ -23,12 +23,15 @@ class EventTestService {
     private final EventRepository eventRepository;
     private final EventCategoryRepository categories;
     private final EventAccess access;
+    private final EventOptionsService options;
 
     EventTestService(
             EventService events,
             EventRepository eventRepository,
             EventCategoryRepository categories,
-            EventAccess access) {
+            EventAccess access,
+            EventOptionsService options) {
+        this.options = options;
         this.events = events;
         this.eventRepository = eventRepository;
         this.categories = categories;
@@ -60,7 +63,7 @@ class EventTestService {
         }
         event.modalities().removeAll(removed);
         if (!requested.isEmpty()) {
-            event.setOptions(true, event.hasTeamCategories());
+            options.set(eventId, options.of(event).withMultipleTests());
         }
         for (var t : requested) {
             var individual = new FormatRules(t.matchSeconds(), t.pointsLimit());

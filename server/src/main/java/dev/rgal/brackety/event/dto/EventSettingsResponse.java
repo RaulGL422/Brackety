@@ -1,7 +1,9 @@
 package dev.rgal.brackety.event.dto;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategory.Format;
+import dev.rgal.brackety.event.EventOptions;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRole;
@@ -32,8 +34,7 @@ public record EventSettingsResponse(
         WarningReasons warningReasons,
         ScoringRules scoring,
         List<TestResponse> tests,
-        boolean multipleTests,
-        boolean teamCategories) {
+        @JsonUnwrapped EventOptions options) {
 
     /** For a helper: everything but who the staff are and their sign-ins. */
     public EventSettingsResponse withoutStaff() {
@@ -57,8 +58,7 @@ public record EventSettingsResponse(
                 warningReasons,
                 scoring,
                 tests,
-                multipleTests,
-                teamCategories);
+                options);
     }
 
     /** A test of the event (Trofeo de Navidad): {@code matchSeconds} 0, no clock; {@code pointsLimit} 0, no limit. */

@@ -1,0 +1,73 @@
+package dev.rgal.brackety.event;
+
+import dev.rgal.brackety.event.EventCategory.Format;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+
+/**
+ * An event's advanced options (docs/producto/montar-evento.md). Until set, an event has on what it already uses: its
+ * tests, its team categories. Turning one off must leave nothing hidden behind: no team category, and no category
+ * with groups made for its tests; the rest lose their tests.
+ */
+@Service
+public class EventOptionsService {
+
+    private final EventOptionsRepository rows;
+    private final EventCategoryRepository categories;
+
+    EventOptionsService(EventOptionsRepository rows, EventCategoryRepository categories) {
+        this.rows = rows;
+        this.categories = categories;
+    }
+
+    public EventOptions of(Event event) {
+        return rows.findById(event.getId())
+                .map(EventOptionsRow::options)
+                .orElseGet(() -> unset(event, categories.findByEventIdOrderByMinAge(event.getId())));
+    }
+
+    /** With the event's categories already read. */
+    EventOptions of(Event event, List<EventCategory> eventCategories) {
+        return rows.findById(event.getId())
+                .map(EventOptionsRow::options)
+                .orElseGet(() -> unset(event, eventCategories));
+    }
+
+    private static EventOptions unset(Event event, List<EventCategory> eventCategories) {
+        return new EventOptions(
+                !event.tests().isEmpty(), eventCategories.stream().anyMatch(c -> c.getFormat() == Format.TEAM));
+    }
+
+    public void set(UUID eventId, EventOptions options) {
+        rows.findById(eventId)
+                .orElseGet(() -> rows.save(new EventOptionsRow(eventId)))
+                .set(options);
+    }
+
+    /** {@code multipleTests} and {@code teamCategories}: null keeps each. */
+    void update(Event event, Boolean multipleTests, Boolean teamCategories) {
+        var current = of(event);
+        var wanted = new EventOptions(
+                Objects.requireNonNullElse(multipleTests, current.multipleTests()),
+                Objects.requireNonNullElse(teamCategories, current.teamCategories()));
+        var all = categories.findByEventIdOrderByMinAge(event.getId());
+        if (current.teamCategories()
+                && !wanted.teamCategories()
+                && all.stream().anyMatch(c -> c.getFormat() == Format.TEAM)) {
+            throw EventException.conflict(
+                    "TEAM_CATEGORIES_EXIST", "Team categories stay on while a category is a team one.");
+        }
+        if (current.multipleTests() && !wanted.multipleTests()) {
+            var inUse = new HashSet<>(categories.findInUse(event.getId()));
+            if (all.stream()
+                    .anyMatch(c -> inUse.contains(c.getId()) && !c.getTestIds().isEmpty())) {
+                throw EventException.conflict("TESTS_IN_USE", "A category with groups keeps its tests.");
+            }
+            all.forEach(c -> c.setTestIds(List.of()));
+        }
+        set(event.getId(), wanted);
+    }
+}

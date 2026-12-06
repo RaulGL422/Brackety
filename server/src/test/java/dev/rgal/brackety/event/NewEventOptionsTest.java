@@ -130,6 +130,14 @@ class NewEventOptionsTest extends EventApiTest {
                 .isZero();
     }
 
+    // An older event, or one loaded from a package, has no options saved: on, what it already uses.
+    @Test
+    void anEventWithoutItsOptionsSetHasOnWhatItUses() throws Exception {
+        call(get("/api/v1/events/" + eventId + "/settings"), "club1")
+                .andExpect(jsonPath("$.teamCategories").value(true))
+                .andExpect(jsonPath("$.multipleTests").value(false));
+    }
+
     @Test
     void thePhaseSaysWhetherTheServerHasAPrivacyContact() throws Exception {
         var event = create("""

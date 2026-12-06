@@ -23,8 +23,11 @@ class EventCategoryService {
     private final EventCategoryRepository categories;
     private final EventService events;
     private final EventAccess access;
+    private final EventOptionsService options;
 
-    EventCategoryService(EventCategoryRepository categories, EventService events, EventAccess access) {
+    EventCategoryService(
+            EventCategoryRepository categories, EventService events, EventAccess access, EventOptionsService options) {
+        this.options = options;
         this.categories = categories;
         this.events = events;
         this.access = access;
@@ -45,7 +48,7 @@ class EventCategoryService {
         var tests = event.tests().stream().map(Modality::getId).toList();
         requested.forEach(c -> checkTests(c, tests));
         if (requested.stream().anyMatch(c -> c.format() == Format.TEAM)) {
-            event.setOptions(event.hasMultipleTests(), true);
+            options.set(eventId, options.of(event).withTeamCategories());
         }
 
         var kept = requested.stream()

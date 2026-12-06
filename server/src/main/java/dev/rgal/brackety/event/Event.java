@@ -66,8 +66,6 @@ public class Event {
 
     private Instant finishedAt;
     private Instant autoCloseWarnedAt;
-    private boolean multipleTests;
-    private boolean teamCategories;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "event_id", nullable = false)
@@ -118,8 +116,6 @@ public class Event {
                 attendancePoints,
                 same ? modality().copy() : sport.rules().modality(),
                 now);
-        next.multipleTests = multipleTests;
-        next.teamCategories = teamCategories;
         if (same) {
             next.setMeasureRequirements(weightRequirement, heightRequirement);
             next.warningReasons = warningReasons == null ? null : List.copyOf(warningReasons);
@@ -129,22 +125,6 @@ public class Event {
 
     public EventKind getKind() {
         return kind;
-    }
-
-    /** Each category fights its own tests (docs/producto/montar-evento.md); off, the Tests section is hidden. */
-    public boolean hasMultipleTests() {
-        return multipleTests;
-    }
-
-    /** There may be team categories; off, nothing about teams shows. */
-    public boolean hasTeamCategories() {
-        return teamCategories;
-    }
-
-    /** The services check first what turning one off would leave behind. */
-    public void setOptions(boolean multipleTests, boolean teamCategories) {
-        this.multipleTests = multipleTests;
-        this.teamCategories = teamCategories;
     }
 
     public PhaseState phaseState() {

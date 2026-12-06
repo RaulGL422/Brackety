@@ -132,7 +132,7 @@ public class LeagueService {
         var number = phases.getLast().getPhaseNumber() + 1;
         var phase = events.save(source.nextPhase(
                 number, sport, request.name().strip(), request.date(), request.attendancePoints(), clock.instant()));
-        carryOver.copy(eventId, phase.getId());
+        carryOver.copy(source, phase.getId());
         publisher.publishEvent(new PhaseCreated(eventId, phase.getId()));
         return new PhaseResponse(
                 phase.getId(),

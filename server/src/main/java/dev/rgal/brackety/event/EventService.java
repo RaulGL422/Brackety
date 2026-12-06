@@ -2,7 +2,6 @@ package dev.rgal.brackety.event;
 
 import dev.rgal.brackety.auth.account.Account;
 import dev.rgal.brackety.auth.account.AccountRepository;
-import dev.rgal.brackety.event.EventCategory.Format;
 import dev.rgal.brackety.event.dto.EventSettingsRequest;
 import dev.rgal.brackety.event.dto.EventSettingsResponse;
 import dev.rgal.brackety.event.dto.EventSettingsResponse.CategoryResponse;
@@ -38,6 +37,7 @@ public class EventService {
     private final StaffNames staffNames;
     private final EventAccess access;
     private final MatSync matSync;
+    private final EventOptionsService options;
 
     EventService(
             EventRepository events,
@@ -48,8 +48,10 @@ public class EventService {
             AccountRepository accounts,
             EventAccess access,
             StaffNames staffNames,
-            MatSync matSync) {
+            MatSync matSync,
+            EventOptionsService options) {
         this.matSync = matSync;
+        this.options = options;
         this.staffNames = staffNames;
         this.events = events;
         this.staff = staff;
@@ -159,32 +161,8 @@ public class EventService {
                 rules.minRestSeconds(),
                 rules.superiorityGap());
         updateMats(eventId, current, referees);
-        updateOptions(
-                event,
-                Objects.requireNonNullElse(request.multipleTests(), event.hasMultipleTests()),
-                Objects.requireNonNullElse(request.teamCategories(), event.hasTeamCategories()));
+        options.update(event, request.multipleTests(), request.teamCategories());
         return settings(event);
-    }
-
-    /**
-     * Turning an advanced option off hides what it shows (docs/producto/montar-evento.md), so it must leave nothing
-     * hidden behind: no team category, and no category with groups made for its tests; the rest lose their tests.
-     */
-    private void updateOptions(Event event, boolean multipleTests, boolean teamCategories) {
-        var all = categories.findByEventIdOrderByMinAge(event.getId());
-        if (!teamCategories && event.hasTeamCategories() && all.stream().anyMatch(c -> c.getFormat() == Format.TEAM)) {
-            throw EventException.conflict(
-                    "TEAM_CATEGORIES_EXIST", "Team categories stay on while a category is a team one.");
-        }
-        if (!multipleTests && event.hasMultipleTests()) {
-            var inUse = new HashSet<>(categories.findInUse(event.getId()));
-            if (all.stream()
-                    .anyMatch(c -> inUse.contains(c.getId()) && !c.getTestIds().isEmpty())) {
-                throw EventException.conflict("TESTS_IN_USE", "A category with groups keeps its tests.");
-            }
-            all.forEach(c -> c.setTestIds(List.of()));
-        }
-        event.setOptions(multipleTests, teamCategories);
     }
 
     private void requireEventReferees(UUID eventId, List<UUID> matReferees) {
@@ -260,6 +238,7 @@ public class EventService {
     }
 
     private EventSettingsResponse settings(Event event) {
+        var eventCategories = categories.findByEventIdOrderByMinAge(event.getId());
         var names = staffNames.names(event.getId());
         var saved = access.savedPermissions(event.getId());
         var rolesByAccount = staff.findByEventId(event.getId()).stream()
@@ -289,7 +268,7 @@ public class EventService {
                         .toList(),
                 referees,
                 people,
-                categories.findByEventIdOrderByMinAge(event.getId()).stream()
+                eventCategories.stream()
                         .map(c -> event.tests().isEmpty() ? CategoryResponse.of(c, List.of()) : CategoryResponse.of(c))
                         .toList(),
                 EventOrganizationService.list(organizations, event.getId()),
@@ -303,8 +282,7 @@ public class EventService {
                 WarningReasons.of(event),
                 event.modality().scoring(),
                 event.tests().stream().map(TestResponse::of).toList(),
-                event.hasMultipleTests(),
-                event.hasTeamCategories());
+                options.of(event, eventCategories));
     }
 
     private List<UUID> refereeIds(UUID eventId) {

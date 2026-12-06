@@ -4,6 +4,8 @@ import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventKind;
+import dev.rgal.brackety.event.EventOptions;
+import dev.rgal.brackety.event.EventOptionsService;
 import dev.rgal.brackety.event.EventRepository;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.EventStaff;
@@ -38,6 +40,7 @@ public class NewEventService {
     private final EventStaffRepository staff;
     private final MatRepository mats;
     private final EventCategoryRepository categories;
+    private final EventOptionsService options;
     private final SportCatalog sports;
     private final Clock clock;
 
@@ -47,6 +50,7 @@ public class NewEventService {
             EventStaffRepository staff,
             MatRepository mats,
             EventCategoryRepository categories,
+            EventOptionsService options,
             SportCatalog sports,
             Clock clock) {
         this.leagues = leagues;
@@ -54,6 +58,7 @@ public class NewEventService {
         this.staff = staff;
         this.mats = mats;
         this.categories = categories;
+        this.options = options;
         this.sports = sports;
         this.clock = clock;
     }
@@ -84,8 +89,11 @@ public class NewEventService {
                 attendance,
                 sport.rules().modality(),
                 now);
-        event.setOptions(Boolean.TRUE.equals(request.multipleTests()), Boolean.TRUE.equals(request.teamCategories()));
         event = events.save(event);
+        options.set(
+                event.getId(),
+                new EventOptions(
+                        Boolean.TRUE.equals(request.multipleTests()), Boolean.TRUE.equals(request.teamCategories())));
         staff.save(new EventStaff(event.getId(), accountId, EventRole.CLUB));
         for (int number = 1; number <= request.mats(); number++) {
             mats.save(new Mat(event.getId(), number, null));
