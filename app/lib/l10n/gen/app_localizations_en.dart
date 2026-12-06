@@ -5001,54 +5001,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveMatsInUse => 'Mats in use';
 
   @override
-  String get livePendingTitle => 'Waiting for you';
+  String get liveUngrouped => 'Without a group';
 
   @override
-  String livePendingReview(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count matches in review',
-      one: '1 match in review',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String livePendingReviewWhere(int mat) {
-    return 'On mat $mat';
-  }
-
-  @override
-  String livePendingNoReferee(int mat) {
-    return 'Mat $mat has no referee';
-  }
-
-  @override
-  String get livePendingNoRefereeHint => 'It gets no groups until it has one';
-
-  @override
-  String livePendingUngrouped(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count students without a group',
-      one: '1 student without a group',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get livePendingUngroupedHint => 'Make them a group so they compete';
+  String get liveAssignReferee => 'Assign a referee';
 
   @override
   String get liveReview => 'Review';
 
   @override
   String get liveAssign => 'Assign';
-
-  @override
-  String get liveMakeGroups => 'Make groups';
 
   @override
   String get liveTimelineTitle => 'The day ahead';

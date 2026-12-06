@@ -645,7 +645,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('live shows the day, what waits and each mat on $device', (
+    testWidgets('live shows the day and what waits on each mat on $device', (
       tester,
     ) async {
       await pumpPanel(tester, size);
@@ -657,10 +657,16 @@ void main() {
       // In use: a match on or waiting (mats 1 and 3); mat 2 has nothing to play.
       expect(find.text('Mats in use'), findsOneWidget);
       expect(find.text('2 of 3'), findsOneWidget);
-      expect(find.text('Waiting for you'), findsOneWidget);
-      expect(find.text('1 match in review'), findsOneWidget);
-      expect(find.text('Mat 2 has no referee'), findsOneWidget);
-      expect(find.text('2 students without a group'), findsOneWidget);
+      // Without a group: a number for the club, not a task (Raul, 2026-12-06).
+      final ungrouped = find.ancestor(
+        of: find.text('Without a group'),
+        matching: find.byType(Column),
+      );
+      expect(
+        find.descendant(of: ungrouped.first, matching: find.text('2')),
+        findsOneWidget,
+      );
+      expect(find.text('Waiting for you'), findsNothing);
       expect(await scrolledTo(tester, 'The day ahead'), findsOneWidget);
 
       final card = await scrolledTo(tester, 'Leo Test');
@@ -671,8 +677,12 @@ void main() {
       final review = tester.widget<Text>(find.text('In review'));
       final colors = BracketyColors.of(tester.element(find.text('In review')));
       expect(review.style?.color, colors.onWarningContainer);
+      // The mat without a referee says so and the club assigns one from its card.
       await scrolledTo(tester, 'It gets no groups until it has a referee.');
       expect(find.text('No referee'), findsWidgets);
+      await tester.tap(await scrolledTo(tester, 'Assign a referee'));
+      await tester.pumpAndSettle();
+      expect(location(), '/events/e1/club/settings/mats');
       expect(tester.takeException(), isNull);
     });
 

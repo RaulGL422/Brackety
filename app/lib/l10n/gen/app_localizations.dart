@@ -8010,47 +8010,17 @@ abstract class AppLocalizations {
   /// **'Tapices en uso'**
   String get liveMatsInUse;
 
-  /// No description provided for @livePendingTitle.
+  /// No description provided for @liveUngrouped.
   ///
   /// In es, this message translates to:
-  /// **'Pendiente de ti'**
-  String get livePendingTitle;
+  /// **'Sin grupo'**
+  String get liveUngrouped;
 
-  /// No description provided for @livePendingReview.
+  /// No description provided for @liveAssignReferee.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{1 combate en revisión} other{{count} combates en revisión}}'**
-  String livePendingReview(int count);
-
-  /// No description provided for @livePendingReviewWhere.
-  ///
-  /// In es, this message translates to:
-  /// **'En el tapiz {mat}'**
-  String livePendingReviewWhere(int mat);
-
-  /// No description provided for @livePendingNoReferee.
-  ///
-  /// In es, this message translates to:
-  /// **'Tapiz {mat} sin árbitro'**
-  String livePendingNoReferee(int mat);
-
-  /// No description provided for @livePendingNoRefereeHint.
-  ///
-  /// In es, this message translates to:
-  /// **'No recibe grupos hasta tenerlo'**
-  String get livePendingNoRefereeHint;
-
-  /// No description provided for @livePendingUngrouped.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 alumno sin grupo} other{{count} alumnos sin grupo}}'**
-  String livePendingUngrouped(int count);
-
-  /// No description provided for @livePendingUngroupedHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Hazles un grupo para que compitan'**
-  String get livePendingUngroupedHint;
+  /// **'Asignar árbitro'**
+  String get liveAssignReferee;
 
   /// No description provided for @liveReview.
   ///
@@ -8063,12 +8033,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Asignar'**
   String get liveAssign;
-
-  /// No description provided for @liveMakeGroups.
-  ///
-  /// In es, this message translates to:
-  /// **'Crear grupos'**
-  String get liveMakeGroups;
 
   /// No description provided for @liveTimelineTitle.
   ///

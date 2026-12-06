@@ -1,8 +1,7 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
-/// A warning card of things to do, each with its button: «Pendiente de ti» in Directo and «Te falta
-/// para el día» in Ajustes.
+/// A warning card of things to do, each with its button: «Te falta para el día» in Ajustes.
 class PendingCard extends StatelessWidget {
   const PendingCard({super.key, required this.title, required this.items});
 
