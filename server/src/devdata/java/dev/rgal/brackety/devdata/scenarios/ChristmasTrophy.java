@@ -182,8 +182,13 @@ final class ChristmasTrophy {
         var now = ctx.now().toInstant();
         var club = accounts.club("club1", CLUBS.getFirst(), "G12345674");
         var eventId = newEvents
-                .create(club, new NewEventRequest("XIV Trofeo de Navidad", ctx.today(), "TAMBO", 0))
+                .create(
+                        club,
+                        new NewEventRequest(
+                                "XIV Trofeo de Navidad", ctx.today(), "TAMBO", 0, null, true, null, null, null))
                 .eventId();
+        // Its own age bands below, in place of «Todas las edades».
+        categories.deleteAll(categories.findByEventIdOrderByMinAge(eventId));
         var testIds = addTests(eventId);
         var helper = accounts.helper("ayudante1");
         staff.save(new EventStaff(eventId, helper, EventRole.GROUPER));

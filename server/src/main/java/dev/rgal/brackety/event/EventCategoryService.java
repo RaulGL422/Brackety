@@ -7,7 +7,9 @@ import dev.rgal.brackety.event.dto.EventSettingsResponse.CategoryResponse;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -33,15 +35,19 @@ class EventCategoryService {
         access.require(eventId, accountId, EventRole.CLUB);
         // Same lock as group and team creation, so none is made for a category being changed.
         events.lock(eventId);
-        var requested = request.categories();
-        requested.forEach(EventCategoryService::check);
-        checkNoOverlap(requested);
-        var tests = events.get(eventId).tests().stream().map(Modality::getId).toList();
-        requested.forEach(c -> checkTests(c, tests));
-
         var current = categories.findByEventIdOrderByMinAge(eventId).stream()
                 .collect(Collectors.toMap(EventCategory::getId, Function.identity()));
         var inUse = new HashSet<>(categories.findInUse(eventId));
+        var requested = withoutReplacedAllAges(request.categories(), current, inUse);
+        requested.forEach(EventCategoryService::check);
+        checkNoOverlap(requested);
+        var event = events.get(eventId);
+        var tests = event.tests().stream().map(Modality::getId).toList();
+        requested.forEach(c -> checkTests(c, tests));
+        if (requested.stream().anyMatch(c -> c.format() == Format.TEAM)) {
+            event.setOptions(event.hasMultipleTests(), true);
+        }
+
         var kept = requested.stream()
                 .map(CategoryRequest::id)
                 .filter(Objects::nonNull)
@@ -70,6 +76,32 @@ class EventCategoryService {
         return categories.findByEventIdOrderByMinAge(eventId).stream()
                 .map(CategoryResponse::of)
                 .toList();
+    }
+
+    /**
+     * The club's first own category replaces «Todas las edades» (docs/producto/montar-evento.md) while that one has no
+     * groups and is sent as it was: it covers every age, so both could not be kept anyway.
+     */
+    private static List<CategoryRequest> withoutReplacedAllAges(
+            List<CategoryRequest> requested, Map<UUID, EventCategory> current, Set<UUID> inUse) {
+        var allAges = current.values().stream()
+                .filter(c -> c.isAllAges() && !inUse.contains(c.getId()))
+                .findFirst();
+        if (allAges.isEmpty() || requested.stream().noneMatch(c -> c.id() == null)) {
+            return requested;
+        }
+        var id = allAges.get().getId();
+        var kept = requested.stream()
+                .filter(c -> !(id.equals(c.id()) && unchanged(allAges.get(), c)))
+                .toList();
+        return kept.isEmpty() ? requested : kept;
+    }
+
+    private static boolean unchanged(EventCategory category, CategoryRequest c) {
+        return category.getName().equals(c.name().strip())
+                && category.getMinAge() == c.minAge()
+                && category.getMaxAge() == c.maxAge()
+                && c.format() == Format.INDIVIDUAL;
     }
 
     private static void check(CategoryRequest c) {

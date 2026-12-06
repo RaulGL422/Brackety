@@ -2,6 +2,7 @@ package dev.rgal.brackety.event;
 
 import dev.rgal.brackety.auth.account.Account;
 import dev.rgal.brackety.auth.account.AccountRepository;
+import dev.rgal.brackety.event.EventCategory.Format;
 import dev.rgal.brackety.event.dto.EventSettingsRequest;
 import dev.rgal.brackety.event.dto.EventSettingsResponse;
 import dev.rgal.brackety.event.dto.EventSettingsResponse.CategoryResponse;
@@ -158,7 +159,32 @@ public class EventService {
                 rules.minRestSeconds(),
                 rules.superiorityGap());
         updateMats(eventId, current, referees);
+        updateOptions(
+                event,
+                Objects.requireNonNullElse(request.multipleTests(), event.hasMultipleTests()),
+                Objects.requireNonNullElse(request.teamCategories(), event.hasTeamCategories()));
         return settings(event);
+    }
+
+    /**
+     * Turning an advanced option off hides what it shows (docs/producto/montar-evento.md), so it must leave nothing
+     * hidden behind: no team category, and no category with groups made for its tests; the rest lose their tests.
+     */
+    private void updateOptions(Event event, boolean multipleTests, boolean teamCategories) {
+        var all = categories.findByEventIdOrderByMinAge(event.getId());
+        if (!teamCategories && event.hasTeamCategories() && all.stream().anyMatch(c -> c.getFormat() == Format.TEAM)) {
+            throw EventException.conflict(
+                    "TEAM_CATEGORIES_EXIST", "Team categories stay on while a category is a team one.");
+        }
+        if (!multipleTests && event.hasMultipleTests()) {
+            var inUse = new HashSet<>(categories.findInUse(event.getId()));
+            if (all.stream()
+                    .anyMatch(c -> inUse.contains(c.getId()) && !c.getTestIds().isEmpty())) {
+                throw EventException.conflict("TESTS_IN_USE", "A category with groups keeps its tests.");
+            }
+            all.forEach(c -> c.setTestIds(List.of()));
+        }
+        event.setOptions(multipleTests, teamCategories);
     }
 
     private void requireEventReferees(UUID eventId, List<UUID> matReferees) {
@@ -276,7 +302,9 @@ public class EventService {
                 MeasureRules.of(event),
                 WarningReasons.of(event),
                 event.modality().scoring(),
-                event.tests().stream().map(TestResponse::of).toList());
+                event.tests().stream().map(TestResponse::of).toList(),
+                event.hasMultipleTests(),
+                event.hasTeamCategories());
     }
 
     private List<UUID> refereeIds(UUID eventId) {

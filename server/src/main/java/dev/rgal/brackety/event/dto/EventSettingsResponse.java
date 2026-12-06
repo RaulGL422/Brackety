@@ -31,7 +31,9 @@ public record EventSettingsResponse(
         MeasureRules measures,
         WarningReasons warningReasons,
         ScoringRules scoring,
-        List<TestResponse> tests) {
+        List<TestResponse> tests,
+        boolean multipleTests,
+        boolean teamCategories) {
 
     /** For a helper: everything but who the staff are and their sign-ins. */
     public EventSettingsResponse withoutStaff() {
@@ -54,7 +56,9 @@ public record EventSettingsResponse(
                 measures,
                 warningReasons,
                 scoring,
-                tests);
+                tests,
+                multipleTests,
+                teamCategories);
     }
 
     /** A test of the event (Trofeo de Navidad): {@code matchSeconds} 0, no clock; {@code pointsLimit} 0, no limit. */
@@ -86,7 +90,10 @@ public record EventSettingsResponse(
     public record StaffMember(
             UUID id, String username, String personName, List<EventRole> roles, Set<EventPermission> permissions) {}
 
-    /** {@code teamSize} is null in an individual category. */
+    /**
+     * {@code teamSize} is null in an individual category. {@code allAges}: the one the event was born with, which the
+     * club's first own category replaces.
+     */
     public record CategoryResponse(
             UUID id,
             String name,
@@ -98,7 +105,8 @@ public record EventSettingsResponse(
             int maxGroupSize,
             boolean returnLeg,
             Integer matchSeconds,
-            List<UUID> testIds) {
+            List<UUID> testIds,
+            boolean allAges) {
 
         public static CategoryResponse of(EventCategory c) {
             return of(c, c.getTestIds());
@@ -117,7 +125,8 @@ public record EventSettingsResponse(
                     c.getMaxGroupSize(),
                     c.isReturnLeg(),
                     c.getMatchSeconds(),
-                    testIds);
+                    testIds,
+                    c.isAllAges());
         }
     }
 }

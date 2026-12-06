@@ -80,7 +80,7 @@ public class EventPhase {
             throw EventException.notFound();
         }
         var event = events.findById(eventId).orElseThrow(EventException::notFound);
-        return PhaseView.of(event, events.countPendingMatches(eventId));
+        return PhaseView.of(event, events.countPendingMatches(eventId), legal.isPrivacyContactConfigured());
     }
 
     @Transactional
@@ -94,7 +94,7 @@ public class EventPhase {
         event.start(clock.instant());
         changes.save(new EventPhaseChange(eventId, Action.START, accountId, null, 0, clock.instant()));
         log.info("Phase {} started", eventId);
-        return PhaseView.of(event, events.countPendingMatches(eventId));
+        return PhaseView.of(event, events.countPendingMatches(eventId), legal.isPrivacyContactConfigured());
     }
 
     /** Pending matches stay unplayed (the app asks first); never with a match in progress or in review. */
@@ -108,7 +108,7 @@ public class EventPhase {
                     "MATCH_IN_PROGRESS", "A match is in progress or waits for the club's review: finish it first.");
         }
         close(event, Action.FINISH, accountId);
-        return PhaseView.of(event, events.countPendingMatches(eventId));
+        return PhaseView.of(event, events.countPendingMatches(eventId), legal.isPrivacyContactConfigured());
     }
 
     @Transactional
@@ -121,7 +121,7 @@ public class EventPhase {
         event.reopen();
         changes.save(new EventPhaseChange(eventId, Action.REOPEN, accountId, reason.strip(), 0, clock.instant()));
         log.info("Phase {} reopened", eventId);
-        return PhaseView.of(event, events.countPendingMatches(eventId));
+        return PhaseView.of(event, events.countPendingMatches(eventId), legal.isPrivacyContactConfigured());
     }
 
     /** {@code accountId} null: it finished by itself (PhaseAutoClose). */

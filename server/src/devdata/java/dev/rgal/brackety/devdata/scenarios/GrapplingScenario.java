@@ -102,6 +102,8 @@ class GrapplingScenario implements Scenario {
         var eventId = newEvents
                 .create(club, new NewEventRequest("Open de Grappling", ctx.today(), "GRAPPLING", 0))
                 .eventId();
+        // Its own age bands below, in place of «Todas las edades».
+        categories.deleteAll(categories.findByEventIdOrderByMinAge(eventId));
         staff.save(new EventStaff(eventId, accounts.helper("ayudante1"), EventRole.GROUPER));
         for (int number = 1; number <= MATS; number++) {
             var referee = accounts.helper("arbitro" + number);

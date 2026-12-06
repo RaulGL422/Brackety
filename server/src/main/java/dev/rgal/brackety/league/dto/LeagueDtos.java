@@ -1,5 +1,6 @@
 package dev.rgal.brackety.league.dto;
 
+import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.sport.SportVersion;
 import dev.rgal.brackety.league.Podium;
 import jakarta.validation.Valid;
@@ -37,12 +38,27 @@ public final class LeagueDtos {
     public record PhaseResponse(
             UUID eventId, int number, String name, LocalDate date, String discipline, int participants) {}
 
-    /** A standalone event: a league of one phase, with {@code mats} mats and no referee yet. */
+    /**
+     * A new event with {@code mats} mats and no referee yet. {@code kind}: a single-day competition (null) or the first
+     * phase of a league. The rest are the advanced options (docs/producto/montar-evento.md); null leaves them off, and
+     * {@code attendancePoints} and {@code globalStandings} only count in a league (null: 10 points, no global one).
+     */
     public record NewEventRequest(
             @NotBlank @Size(max = 120) String name,
             @NotNull LocalDate date,
             @NotBlank @Size(max = 40) String discipline,
-            @Min(1) @Max(20) int mats) {}
+            @Min(1) @Max(20) int mats,
+            EventKind kind,
+            Boolean multipleTests,
+            Boolean teamCategories,
+            @Min(0) @Max(100) Integer attendancePoints,
+            Boolean globalStandings) {
+
+        /** A competition with nothing advanced: the scenarios' and the tests' usual event. */
+        public NewEventRequest(String name, LocalDate date, String discipline, int mats) {
+            this(name, date, discipline, mats, null, null, null, null, null);
+        }
+    }
 
     /**
      * A sport to pick, by its code, with its name in each language. {@code available}: has a scoreboard today; the

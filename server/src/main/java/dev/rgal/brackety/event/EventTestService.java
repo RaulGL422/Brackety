@@ -59,6 +59,9 @@ class EventTestService {
             throw EventException.conflict("TEST_IN_USE", "A test some category fights cannot be removed.");
         }
         event.modalities().removeAll(removed);
+        if (!requested.isEmpty()) {
+            event.setOptions(true, event.hasTeamCategories());
+        }
         for (var t : requested) {
             var individual = new FormatRules(t.matchSeconds(), t.pointsLimit());
             if (t.id() == null) {
