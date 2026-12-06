@@ -22,3 +22,5 @@ Anteriores:
 - 2026-12-06 · «Pendiente de ti» fuera de Directo: la revisión y el tapiz sin árbitro van en la tarjeta de su tapiz y «Sin grupo» es un número del resumen · Raul (opción 1): hacer grupos es del ayudante, no una tarea del club.
 - 2026-12-06 · Franja de comenzar: opción B (lista de comprobación y botón), solo el día del evento o después sin comenzar; reglas en `producto/montar-evento.md` · Raul.
 - 2026-12-06 · Varias pruebas por categoría, en «Opciones avanzadas» al crear y en Ajustes, no a la vista; el paso a paso tras crear, para más adelante · Raul: es un caso raro.
+- 2026-12-06 · «Opciones avanzadas» al crear solo con casillas (varias pruebas, equipos; en liga, puntos por asistir y clasificación global); descanso y diferencia, solo en Ajustes · Raul.
+- 2026-12-06 · Ayudantes y árbitros sin franja de comenzar: no entran al evento hasta que el club lo comience · Raul.
