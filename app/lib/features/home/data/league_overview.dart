@@ -71,7 +71,10 @@ List<EventTask> tasksOf(MyEvent event) => [
       task,
 ];
 
+// Whoever may start it enters where its start bar is: groups or the panel.
 bool _prepares(MyEvent event, EventTask task) => switch (task) {
+  EventTask.groups ||
+  EventTask.panel when event.can(EventPermission.phase) => true,
   EventTask.groups =>
     event.can(EventPermission.teams) || event.can(EventPermission.measures),
   EventTask.panel => event.can(EventPermission.participants),

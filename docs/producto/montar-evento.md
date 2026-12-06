@@ -10,8 +10,8 @@ Decidido por Raul: lo raro va en casillas dentro de «Opciones avanzadas», no a
 **«Opciones avanzadas»** (plegado; el mismo bloque en Ajustes → Evento y reglas, para cambiarlo después):
 | Opción | Por defecto | Qué cambia | Restricción |
 |---|---|---|---|
-| Varias pruebas por categoría | apagada | Aparece la sección Pruebas en Ajustes y cada categoría elige las suyas y su orden | No se apaga si una categoría tiene pruebas con combates empezados |
-| Categorías por equipos | apagada | Aparecen la duración y los puntos de equipos en Evento y reglas y la casilla de equipo en cada categoría | No se apaga con equipos creados |
+| Varias pruebas por categoría | apagada | Aparece la sección Pruebas en Ajustes y cada categoría elige las suyas y su orden | No se apaga si una categoría con grupos tiene pruebas; al apagarla, las demás pierden las suyas |
+| Categorías por equipos | apagada | Aparecen la duración y los puntos de equipos en Evento y reglas y la casilla de equipo en cada categoría | No se apaga mientras haya una categoría por equipos |
 | Liga: clasificación global | apagada | Igual que hoy (al crear; después, en Liga) | — |
 
 - El deporte se sigue eligiendo con varias pruebas: da los motivos de advertencia, las medidas y el marcador base; cada prueba pone su tiempo, límite y acciones.

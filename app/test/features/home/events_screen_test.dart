@@ -366,6 +366,25 @@ void main() {
     expect(find.byType(FilledButton), findsNothing);
   });
 
+  // Who may start the event enters to start it (the start bar is in groups and the panel).
+  testWidgets('before the start a helper who may start it is not locked', (
+    tester,
+  ) async {
+    await pump(tester, [
+      _single(
+        'h5',
+        'Open de Grappling',
+        DateTime(2026, 12, 20),
+        PhaseState.notStarted,
+        roles: {EventRole.grouper},
+        permissions: {EventPermission.phase, EventPermission.groups},
+      ),
+    ], organizer: false);
+
+    expect(find.text('Make groups'), findsOneWidget);
+    expect(find.text('Opens when the club starts it'), findsNothing);
+  });
+
   // docs/producto/montar-evento.md: before the start only what prepares the day opens.
   testWidgets(
     'before the start a helper only opens entries, measures and teams',
