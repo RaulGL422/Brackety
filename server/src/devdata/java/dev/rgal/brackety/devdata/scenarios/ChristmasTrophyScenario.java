@@ -1,131 +1,57 @@
 package dev.rgal.brackety.devdata.scenarios;
 
+import static dev.rgal.brackety.devdata.scenarios.ChristmasTrophy.BANDS;
+import static dev.rgal.brackety.devdata.scenarios.ChristmasTrophy.action;
+
 import dev.rgal.brackety.auth.account.VerifiedAccounts;
 import dev.rgal.brackety.devdata.DevScenario;
 import dev.rgal.brackety.devdata.Scenario;
 import dev.rgal.brackety.devdata.ScenarioContext;
-import dev.rgal.brackety.event.EventCategory;
+import dev.rgal.brackety.devdata.scenarios.ChristmasTrophy.Trophy;
 import dev.rgal.brackety.event.EventCategoryRepository;
-import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventRepository;
-import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.EventService;
-import dev.rgal.brackety.event.EventStaff;
 import dev.rgal.brackety.event.EventStaffRepository;
-import dev.rgal.brackety.event.Mat;
 import dev.rgal.brackety.event.MatRepository;
-import dev.rgal.brackety.event.Modality;
-import dev.rgal.brackety.event.Modality.FormatRules;
 import dev.rgal.brackety.event.OrganizationRepository;
-import dev.rgal.brackety.event.ScoringRules;
-import dev.rgal.brackety.event.ScoringRules.Action;
-import dev.rgal.brackety.event.ScoringRules.Repeat;
-import dev.rgal.brackety.event.ScoringRules.Tiebreak;
+import dev.rgal.brackety.grouping.GroupService;
+import dev.rgal.brackety.grouping.Match;
+import dev.rgal.brackety.grouping.MatchRepository;
 import dev.rgal.brackety.league.NewEventService;
-import dev.rgal.brackety.league.dto.LeagueDtos.NewEventRequest;
-import dev.rgal.brackety.participant.Participant;
 import dev.rgal.brackety.participant.ParticipantRepository;
-import dev.rgal.brackety.participant.Sex;
-import java.util.HashMap;
+import dev.rgal.brackety.scoreboard.MatchEventType;
+import dev.rgal.brackety.scoreboard.ScoreboardService;
+import dev.rgal.brackety.scoreboard.Side;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
+import java.util.function.IntBinaryOperator;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
- * The XIV Trofeo de Navidad of 2026-12-20 (docs/producto/competicion-2026-12-20.md): a standalone event whose three
- * age bands each fight their own tests in order, with the same groups of 4, a band per mat. Warnings give nothing
- * and the referee disqualifies by hand; a tie nothing settles is the referee's to decide.
+ * The Trofeo de Navidad halfway through the morning, so every screen has something to show from the start: mat 1
+ * (4-7) on its second test with a match in progress, a tie the referee decided and a warning; mat 2 (8-10) finished,
+ * one group with a three-way tie for the referee to break and the other with a disqualification; mat 3 (11-13) with a
+ * group just made and its first match in the club's review. Each band keeps children without a group, to make more by
+ * hand.
  */
 @DevScenario
 class ChristmasTrophyScenario implements Scenario {
 
-    /** A test of the rulebook: {@code seconds} 0 has no clock; {@code limit}, the points that win it. */
-    record Test(String name, int seconds, int limit, ScoringRules scoring) {}
+    /** More children per band than the groups below take, to make groups by hand. */
+    static final int EXTRA = 4;
 
-    /** An age band, its children and its tests in order (by name). */
-    record Band(String name, int minAge, int maxAge, int size, int mat, List<String> tests) {}
+    private static final String WARNING = "Conducta antideportiva";
 
-    static final List<Test> TESTS = List.of(
-            new Test("Suelo (pañuelo)", 45, 1, rules(false, List.of(new Action(1, "Quitar el pañuelo")))),
-            new Test("El duelo (kombo)", 0, 1, rules(false, List.of(new Action(1, "Atrapar el kombo")))),
-            new Test(
-                    "Lucha pie",
-                    45,
-                    3,
-                    rules(
-                            false,
-                            List.of(
-                                    new Action(1, "Sacar del cuadrado"),
-                                    new Action(1, "Llegar a la espalda"),
-                                    new Action(1, "Derribar")))),
-            new Test(
-                    "Defensa y contraataque de pie",
-                    90,
-                    5,
-                    rules(
-                            false,
-                            List.of(
-                                    new Action(1, "Agarre de espalda"),
-                                    new Action(1, "Proyectar"),
-                                    new Action(2, "Proyección completa")))),
-            new Test(
-                    "Defensa y contraataque en suelo",
-                    90,
-                    16,
-                    rules(
-                            true,
-                            List.of(
-                                    new Action(2, "Inversión"),
-                                    new Action(3, "Inmovilización lateral"),
-                                    new Action(4, "Montada"),
-                                    new Action(4, "Montada trasera"),
-                                    new Action(
-                                            5,
-                                            "Juji gatame",
-                                            Repeat.FREE,
-                                            List.of(),
-                                            List.of("Inmovilización lateral", "Montada", "Montada trasera"))))),
-            new Test(
-                    "Proyección y suelo",
-                    120,
-                    8,
-                    rules(
-                            true,
-                            List.of(
-                                    new Action(2, "Proyección completa"),
-                                    new Action(1, "Proyección incompleta"),
-                                    new Action(2, "Inmovilización 5 s")))));
-
-    static final List<Band> BANDS = List.of(
-            new Band("4-7 años", 4, 7, 12, 1, List.of("Suelo (pañuelo)", "El duelo (kombo)", "Lucha pie")),
-            new Band(
-                    "8-10 años",
-                    8,
-                    10,
-                    8,
-                    2,
-                    List.of("Defensa y contraataque de pie", "Defensa y contraataque en suelo")),
-            new Band("11-13 años", 11, 13, 4, 3, List.of("Proyección y suelo")));
-
-    static final int MATS = 3;
-    static final List<String> CLUBS = List.of("C.D. Ejemplo Navidad", "Escuela Marcial Norte", "Club Budo Sur");
-
-    private static final List<String> NAMES = List.of(
-            "Lucía", "Hugo", "Martina", "Mateo", "Sofía", "Leo", "Julia", "Pablo", "Alba", "Daniel", "Noa", "Mario");
-    private static final List<String> LAST_NAMES =
-            List.of("García", "Martín", "López", "Sánchez", "Pérez", "Gómez", "Ruiz", "Díaz", "Moreno", "Romero");
-
-    private final VerifiedAccounts accounts;
-    private final NewEventService newEvents;
+    private final ChristmasTrophy trophy;
     private final EventService events;
-    private final EventRepository eventRepository;
-    private final EventStaffRepository staff;
-    private final MatRepository mats;
-    private final EventCategoryRepository categories;
-    private final OrganizationRepository clubs;
-    private final EventOrganizationRepository eventClubs;
-    private final ParticipantRepository participants;
+    private final GroupService groups;
+    private final ScoreboardService scoreboard;
+    private final MatchRepository matches;
+    private final JdbcClient jdbc;
 
     ChristmasTrophyScenario(
             VerifiedAccounts accounts,
@@ -137,17 +63,18 @@ class ChristmasTrophyScenario implements Scenario {
             EventCategoryRepository categories,
             OrganizationRepository clubs,
             EventOrganizationRepository eventClubs,
-            ParticipantRepository participants) {
-        this.accounts = accounts;
-        this.newEvents = newEvents;
+            ParticipantRepository participants,
+            GroupService groups,
+            ScoreboardService scoreboard,
+            MatchRepository matches,
+            JdbcClient jdbc) {
+        this.trophy = new ChristmasTrophy(
+                accounts, newEvents, events, eventRepository, staff, mats, categories, clubs, eventClubs, participants);
         this.events = events;
-        this.eventRepository = eventRepository;
-        this.staff = staff;
-        this.mats = mats;
-        this.categories = categories;
-        this.clubs = clubs;
-        this.eventClubs = eventClubs;
-        this.participants = participants;
+        this.groups = groups;
+        this.scoreboard = scoreboard;
+        this.matches = matches;
+        this.jdbc = jdbc;
     }
 
     @Override
@@ -157,83 +84,132 @@ class ChristmasTrophyScenario implements Scenario {
 
     @Override
     public String description() {
-        return "XIV Trofeo de Navidad today: club1, ayudante1, arbitro1-" + MATS + " (password = username), "
-                + TESTS.size() + " tests, " + BANDS.size() + " age bands with their tests in order, "
-                + BANDS.stream().mapToInt(Band::size).sum() + " fictitious children";
+        return "XIV Trofeo de Navidad today, halfway: " + ChristmasTrophy.accounts()
+                + "; mat 1 on its second test with a match in progress, mat 2 finished with a three-way tie for the"
+                + " referee, mat 3 with a match in review; children without a group in every band";
     }
 
     @Override
     public void seed(ScenarioContext ctx) {
+        var set = trophy.setUp(ctx, EXTRA);
+        var day = new TrophyDay(set, events, groups, scoreboard, matches, jdbc);
         var now = ctx.now().toInstant();
-        var club = accounts.club("club1", CLUBS.getFirst(), "G12345674");
-        var eventId = newEvents
-                .create(club, new NewEventRequest("XIV Trofeo de Navidad", ctx.today(), "TAMBO", 0))
-                .eventId();
-        var testIds = addTests(eventId);
-        staff.save(new EventStaff(eventId, accounts.helper("ayudante1"), EventRole.GROUPER));
-        for (int number = 1; number <= MATS; number++) {
-            var referee = accounts.helper("arbitro" + number);
-            staff.save(new EventStaff(eventId, referee, EventRole.REFEREE));
-            mats.save(new Mat(eventId, number, referee));
-        }
-        var clubIds = CLUBS.stream()
-                .map(name -> eventClubs
-                        .save(new EventOrganization(eventId, clubs.named(club, name, null, now)))
-                        .getId())
-                .toList();
-        var random = new Random(2026);
-        for (var band : BANDS) {
-            var category = new EventCategory(eventId, band.name(), band.minAge(), band.maxAge());
-            category.setTestIds(band.tests().stream().map(testIds::get).toList());
-            category.setGroups(EventCategory.NEW_MIN_GROUP_SIZE, EventCategory.NEW_MAX_GROUP_SIZE, false);
-            var categoryId = categories.save(category).getId();
-            for (int i = 0; i < band.size(); i++) {
-                participants.save(child(ctx, eventId, categoryId, band, clubIds, random));
+        var start = now.minus(Duration.ofMinutes(95));
+        day.start(start);
+        youngest(day, set, start, now, new Random(2026));
+        middle(day, set, start);
+        oldest(day, set, now);
+    }
+
+    // Mat 1: two groups; the first test played by both, the second by one and a half, the next match running.
+    private void youngest(TrophyDay day, Trophy set, Instant start, Instant now, Random random) {
+        var band = BANDS.get(0);
+        var made = start.plus(Duration.ofMinutes(5));
+        var people = set.people().get(band.name());
+        var queue = day.queue(
+                band,
+                List.of(day.group(band, people.subList(0, 4), made), day.group(band, people.subList(4, 8), made)));
+        var at = start.plus(Duration.ofMinutes(10));
+        for (int i = 0; i < 21; i++, at = at.plus(Duration.ofMinutes(2))) {
+            var match = queue.get(i);
+            var winner = random.nextBoolean() ? Side.RED : Side.BLUE;
+            switch (day.testOf(match)) {
+                case "Suelo (pañuelo)" -> {
+                    day.send(band, match, MatchEventType.START, null, null, at);
+                    if (i == 2) {
+                        // Nobody took the handkerchief: the referee chose.
+                        day.send(band, match, MatchEventType.REFEREE_DECISION, winner, null, at.plusSeconds(47));
+                    } else {
+                        day.point(
+                                band,
+                                match,
+                                winner,
+                                action("Suelo (pañuelo)", "Quitar el pañuelo"),
+                                at.plusSeconds(15));
+                    }
+                    day.send(band, match, MatchEventType.FINISH, null, null, at.plusSeconds(50));
+                }
+                case "El duelo (kombo)" -> {
+                    day.send(band, match, MatchEventType.START, null, null, at);
+                    if (i == 13) {
+                        day.send(band, match, MatchEventType.WARNING, loser(winner), WARNING, at.plusSeconds(5));
+                    }
+                    day.point(band, match, winner, action("El duelo (kombo)", "Atrapar el kombo"), at.plusSeconds(10));
+                    day.send(band, match, MatchEventType.FINISH, null, null, at.plusSeconds(12));
+                }
+                default -> throw new IllegalStateException("Mat 1 plays only its first two tests here");
             }
         }
+        day.send(band, queue.get(21), MatchEventType.START, null, null, now.minusSeconds(40));
     }
 
-    // Test name → its id in the event.
-    private HashMap<String, UUID> addTests(UUID eventId) {
-        var event = events.get(eventId);
-        for (var test : TESTS) {
-            Modality.addTest(event, test.name(), new FormatRules(test.seconds(), test.limit()), test.scoring());
+    // Mat 2: both groups played to the end. The first, a cycle among three (each beats one and loses to another)
+    // with the same points: a three-way tie only the referee breaks. The second, in order, one disqualified.
+    private void middle(TrophyDay day, Trophy set, Instant start) {
+        var band = BANDS.get(1);
+        var made = start.plus(Duration.ofMinutes(5));
+        var people = set.people().get(band.name());
+        var tied = people.subList(0, 4);
+        var ordered = people.subList(4, 8);
+        var queue = day.queue(band, List.of(day.group(band, tied, made), day.group(band, ordered, made)));
+        var disqualified = false;
+        var at = start.plus(Duration.ofMinutes(10));
+        for (var match : queue) {
+            var cycle = tied.contains(match.getRedId());
+            var winner = winner(match, cycle ? tied : ordered, cycle ? ChristmasTrophyScenario::cycle : Math::min);
+            day.send(band, match, MatchEventType.START, null, null, at);
+            if (day.testOf(match).equals("Defensa y contraataque de pie")) {
+                var test = "Defensa y contraataque de pie";
+                day.point(band, match, winner, action(test, "Proyección completa"), at.plusSeconds(10));
+                day.point(band, match, winner, action(test, "Proyección completa"), at.plusSeconds(20));
+                day.point(band, match, winner, action(test, "Proyectar"), at.plusSeconds(30));
+                day.send(band, match, MatchEventType.FINISH, null, null, at.plusSeconds(35));
+            } else if (!cycle && !disqualified) {
+                disqualified = true;
+                day.send(band, match, MatchEventType.DISQUALIFICATION, loser(winner), WARNING, at.plusSeconds(30));
+                day.send(band, match, MatchEventType.FINISH, null, null, at.plusSeconds(35));
+            } else {
+                day.point(
+                        band, match, winner, action("Defensa y contraataque en suelo", "Montada"), at.plusSeconds(20));
+                // Won on points when the 90 seconds ran out.
+                day.send(band, match, MatchEventType.FINISH, null, null, at.plusSeconds(95));
+            }
+            at = at.plus(Duration.ofMinutes(3));
         }
-        var saved = eventRepository.saveAndFlush(event);
-        var ids = new HashMap<String, UUID>();
-        saved.tests().forEach(t -> ids.put(t.getName(), t.getId()));
-        return ids;
     }
 
-    private static Participant child(
-            ScenarioContext ctx, UUID eventId, UUID categoryId, Band band, List<UUID> clubIds, Random random) {
-        var age = band.minAge() + random.nextInt(band.maxAge() - band.minAge() + 1);
-        var participant = new Participant(eventId, ctx.now().toInstant());
-        participant.update(
-                NAMES.get(random.nextInt(NAMES.size())),
-                LAST_NAMES.get(random.nextInt(LAST_NAMES.size())) + " "
-                        + LAST_NAMES.get(random.nextInt(LAST_NAMES.size())),
-                ctx.today().minusYears(age).minusDays(random.nextInt(360)),
-                null,
-                true,
-                categoryId);
-        participant.setSex(random.nextBoolean() ? Sex.FEMALE : Sex.MALE);
-        participant.setOrganizationId(clubIds.get(random.nextInt(clubIds.size())));
-        return participant;
+    // Mat 3: a group made a quarter of an hour ago; its first match started and a second device sent a point that
+    // had not seen the start, so it waits for the club.
+    private void oldest(TrophyDay day, Trophy set, Instant now) {
+        var band = BANDS.get(2);
+        var people = set.people().get(band.name());
+        var group = day.group(band, people.subList(0, 4), now.minus(Duration.ofMinutes(15)));
+        var first = day.matchesOf(group, band).getFirst();
+        day.send(band, first, MatchEventType.START, null, null, now.minus(Duration.ofMinutes(6)));
+        day.pointStale(
+                band,
+                first,
+                Side.RED,
+                action("Proyección y suelo", "Proyección completa"),
+                now.minus(Duration.ofMinutes(5)));
     }
 
-    /** Warnings give nothing and nobody is disqualified by them; the last to score first where the rulebook says. */
-    private static ScoringRules rules(boolean lastToScore, List<Action> actions) {
-        return new ScoringRules(
-                actions,
-                List.of(0),
-                0,
-                0,
-                true,
-                false,
-                false,
-                List.of(),
-                lastToScore ? List.of(Tiebreak.LAST_TO_SCORE, Tiebreak.REFEREE) : List.of(Tiebreak.REFEREE),
-                List.of());
+    // The side of whoever {@code beats} picks between the two, by their place in the group.
+    private static Side winner(Match match, List<UUID> group, IntBinaryOperator beats) {
+        var red = group.indexOf(match.getRedId());
+        var blue = group.indexOf(match.getBlueId());
+        return beats.applyAsInt(red, blue) == red ? Side.RED : Side.BLUE;
+    }
+
+    private static Side loser(Side winner) {
+        return winner == Side.RED ? Side.BLUE : Side.RED;
+    }
+
+    // 0 beats 1, 1 beats 2, 2 beats 0, and all three beat 3.
+    private static int cycle(int a, int b) {
+        if (a == 3 || b == 3) {
+            return Math.min(a, b);
+        }
+        return (b - a + 3) % 3 == 1 ? a : b;
     }
 }

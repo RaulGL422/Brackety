@@ -43,7 +43,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class ScoreboardService {
+public class ScoreboardService {
 
     static final String MATCH_CONFLICT = "MATCH_CONFLICT";
     static final String MATCH_IN_REVIEW = "MATCH_IN_REVIEW";
@@ -72,7 +72,7 @@ class ScoreboardService {
             EnumSet.of(MatchEventType.SUBMISSION, MatchEventType.POINT, MatchEventType.POINT_REMOVED);
 
     /** {@code conflictCode}: null when the action is applied (now or before), else the code of the 409. */
-    record Recorded(MatchView view, String conflictCode) {}
+    public record Recorded(MatchView view, String conflictCode) {}
 
     private final MatchRepository matches;
     private final EventPhase phase;
@@ -174,11 +174,11 @@ class ScoreboardService {
     }
 
     /**
-     * An action rescued from a device's CSV (OfflineImportService): the club already checked, {@code actorId} is
-     * the referee who made it. Same path as the queue, so a known {@code opId} changes nothing.
+     * An action rescued from a device's CSV (OfflineImportService), or played back by a test scenario: the caller
+     * already checked, {@code actorId} is the referee who made it. Same path as the queue, so a known {@code opId} changes nothing.
      */
     @Transactional
-    Recorded recordImported(UUID matchId, UUID actorId, MatchEventRequest request) {
+    public Recorded recordImported(UUID matchId, UUID actorId, MatchEventRequest request) {
         var match = matches.lockById(matchId).orElseThrow(EventException::notFound);
         phase.requireInProgress(match.getEventId());
         var mat = match.getMatId() == null
