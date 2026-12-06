@@ -118,30 +118,32 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
                 ? l10n.newEventMatsInvalid(maxMats)
                 : null,
           ),
-          AdvancedOptions(
-            multipleTests: _multipleTests,
-            teamCategories: _teamCategories,
-            onChanged: ({multipleTests, teamCategories}) => setState(() {
-              _multipleTests = multipleTests ?? _multipleTests;
-              _teamCategories = teamCategories ?? _teamCategories;
-            }),
-            extra: [
-              if (_league)
-                CheckboxListTile(
-                  value: _globalStandings,
-                  onChanged: (v) =>
-                      setState(() => _globalStandings = v ?? false),
-                  title: Text(l10n.leagueGlobalStandings),
-                  subtitle: Text(l10n.leagueGlobalStandingsHint),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                ),
-            ],
-          ),
+          _advanced(l10n),
         ],
       ),
     );
   }
+
+  /// A league adds its global standings to the folded options.
+  Widget _advanced(AppLocalizations l10n) => AdvancedOptions(
+    multipleTests: _multipleTests,
+    teamCategories: _teamCategories,
+    onChanged: ({multipleTests, teamCategories}) => setState(() {
+      _multipleTests = multipleTests ?? _multipleTests;
+      _teamCategories = teamCategories ?? _teamCategories;
+    }),
+    extra: [
+      if (_league)
+        CheckboxListTile(
+          value: _globalStandings,
+          onChanged: (v) => setState(() => _globalStandings = v ?? false),
+          title: Text(l10n.leagueGlobalStandings),
+          subtitle: Text(l10n.leagueGlobalStandingsHint),
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: EdgeInsets.zero,
+        ),
+    ],
+  );
 
   static int? _parseMats(String text) {
     final mats = int.tryParse(text.trim());

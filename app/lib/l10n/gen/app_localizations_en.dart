@@ -991,6 +991,161 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cannot turn it off: there are team categories. Make them individual or delete them first.';
 
   @override
+  String get startReady => 'All set to start';
+
+  @override
+  String get startReview => 'Before starting, check';
+
+  @override
+  String get startBlocked => 'It cannot start';
+
+  @override
+  String get startFootReady =>
+      'Until it starts, no groups are made and nobody referees.';
+
+  @override
+  String get startFootWarnings => 'You can start anyway.';
+
+  @override
+  String get startFootBlocked => 'Tell whoever runs the server.';
+
+  @override
+  String get checkDone => 'Done.';
+
+  @override
+  String get checkWarning => 'Warning.';
+
+  @override
+  String get checkNote => 'Note.';
+
+  @override
+  String get checkBlocked => 'Blocked.';
+
+  @override
+  String get checkNoPrivacy => 'The server has no privacy contact.';
+
+  @override
+  String get checkNoEntries =>
+      'Nobody entered yet: entries can be made on the day.';
+
+  @override
+  String checkEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkEntriesInCategories(int count, int categories) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0 in $categories categories';
+  }
+
+  @override
+  String checkOutside(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries outside the categories: will not join any group',
+      one: '1 entry outside the categories: will not join any group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkNoHeight(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count without height: cannot join a group',
+      one: '1 without height: cannot join a group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkNoWeight(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count without weight: cannot join a group',
+      one: '1 without weight: cannot join a group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkRules(String length, int points) {
+    return 'Matches of $length, to $points points';
+  }
+
+  @override
+  String checkRulesNoLimit(String length) {
+    return 'Matches of $length, no points limit';
+  }
+
+  @override
+  String checkRulesWithTeams(String rules, String length) {
+    return '$rules; teams of $length';
+  }
+
+  @override
+  String get checkTests => 'Each category with its tests';
+
+  @override
+  String checkWithoutTests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count categories without tests: will fight on the event\'s rules',
+      one: '1 category without tests: will fight on the event\'s rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkMats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mats with a referee',
+      one: '1 mat with a referee',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkNoReferees =>
+      'No mat has a referee: groups cannot be handed out';
+
+  @override
+  String checkMatsWithoutReferee(int count, String mats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mats $mats without a referee: will get no groups',
+      one: 'Mat $mats without a referee: will get no groups',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkGroupsYou => 'Nobody else can make groups: you make them.';
+
+  @override
+  String get homeWaitsForStart => 'Opens when the club starts it';
+
+  @override
   String get roleClub => 'Club';
 
   @override
@@ -3722,14 +3877,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'That mat already has groups and keeps where they were played: it cannot be removed. If it is done, use \"Disable mat\" in the mats tab.';
 
   @override
-  String get phaseNotStarted =>
-      'The phase has not started yet: the club has to press \"Start phase\".';
-
-  @override
-  String get phaseNotStartedClub =>
-      'The phase has not started yet: without it, no groups are created and nothing is refereed.';
-
-  @override
   String get phaseInProgress => 'Phase in progress';
 
   @override
@@ -3766,14 +3913,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get phaseFinishedError =>
       'It is already finished: the club has to press \"Reopen\" to change anything.';
-
-  @override
-  String get competitionNotStarted =>
-      'The event has not started yet: the club has to press \"Start event\".';
-
-  @override
-  String get competitionNotStartedClub =>
-      'The event has not started yet: without it, no groups are created and nothing is refereed.';
 
   @override
   String get competitionInProgress => 'Event in progress';

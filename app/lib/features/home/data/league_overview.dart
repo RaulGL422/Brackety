@@ -62,8 +62,30 @@ overviewOf(List<MyEvent> events) {
   );
 }
 
-/// What a helper or referee can open in [event] now. A referee's mat opens once the phase starts.
+/// What a helper or referee can open in [event] now. Before the club starts it only what prepares
+/// the day: entries, measures and teams (docs/producto/montar-evento.md); a referee's mat, once it
+/// starts.
 List<EventTask> tasksOf(MyEvent event) => [
+  for (final task in _tasks(event))
+    if (event.phaseState != PhaseState.notStarted || _prepares(event, task))
+      task,
+];
+
+bool _prepares(MyEvent event, EventTask task) => switch (task) {
+  EventTask.groups =>
+    event.can(EventPermission.teams) || event.can(EventPermission.measures),
+  EventTask.panel => event.can(EventPermission.participants),
+  EventTask.podiums || EventTask.mat => false,
+};
+
+/// A helper or referee with something to do once the club starts the event, and nothing before.
+bool waitsForStart(MyEvent event) =>
+    !event.isClub &&
+    event.phaseState == PhaseState.notStarted &&
+    event.permissions.isNotEmpty &&
+    tasksOf(event).isEmpty;
+
+List<EventTask> _tasks(MyEvent event) => [
   if (event.buildsGroups &&
       (event.roles.contains(EventRole.grouper) || !event.isClub))
     EventTask.groups,

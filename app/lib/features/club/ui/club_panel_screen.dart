@@ -104,7 +104,10 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
     final me = ref.watch(myEventProvider(widget.eventId)).value;
     final isClub = me?.isClub ?? false;
     final tabs = [
-      if (me?.watchesMats ?? false) _PanelTab.mats,
+      // Before the start a helper only prepares the day (docs/producto/montar-evento.md).
+      if ((me?.watchesMats ?? false) &&
+          (isClub || me?.phaseState != PhaseState.notStarted))
+        _PanelTab.mats,
       if (me?.can(EventPermission.participants) ?? false)
         _PanelTab.participants,
       if (isClub) _PanelTab.standings,

@@ -422,13 +422,15 @@ final clubEventsOverride = myEventsProvider.overrideWith(
   (ref) async => [clubEvent()],
 );
 
-/// A helper of event e1 who may do only [permissions].
+/// A helper of event e1, already started, who may do only [permissions]: before the start a helper
+/// only prepares the day (docs/producto/montar-evento.md).
 MyEvent helperEvent(Set<EventPermission> permissions) => MyEvent(
   id: 'e1',
   name: 'Fase 1',
   date: DateTime(2026, 11, 14),
   roles: const {EventRole.grouper},
   permissions: permissions,
+  phaseState: PhaseState.inProgress,
 );
 
 /// The signed-in account is [account], without asking the server.

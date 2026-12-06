@@ -32,6 +32,7 @@ class EventEntry extends StatelessWidget {
       );
     }
     final tasks = tasksOf(event);
+    if (waitsForStart(event)) return const _WaitsForStart();
     if (tasks.isEmpty) return const _PendingTask();
     // Their mat and the rest inside, in tabs (TN-3).
     if (tasks.contains(EventTask.mat)) {
@@ -182,6 +183,34 @@ String roleLine(AppLocalizations l10n, MyEvent event) {
     return mat == null ? l10n.homeRoleReferee : l10n.homeRoleRefereeMat(mat);
   }
   return l10n.homeRoleHelper;
+}
+
+/// Locked until the club starts the event (docs/producto/montar-evento.md).
+class _WaitsForStart extends StatelessWidget {
+  const _WaitsForStart();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      spacing: AppSpacing.s,
+      children: [
+        Icon(
+          Icons.lock_outline,
+          size: 20,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        Flexible(
+          child: Text(
+            AppLocalizations.of(context).homeWaitsForStart,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// A helper added to the event whose task the club has not chosen yet.

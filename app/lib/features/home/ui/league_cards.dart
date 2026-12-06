@@ -136,6 +136,9 @@ class UpcomingCard extends ConsumerWidget {
         ? DateUtils.isSameDay(event.date, today)
               ? l10n.homeClubNoteToday
               : l10n.homeClubNote(date)
+        // Locked until the start, the entry already says so (docs/producto/montar-evento.md).
+        : waitsForStart(event)
+        ? null
         : event.matNumber != null && event.can(EventPermission.ownMat)
         ? l10n.homeMatNote(date)
         : null;
