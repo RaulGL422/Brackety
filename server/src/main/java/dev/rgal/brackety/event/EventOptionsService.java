@@ -1,9 +1,11 @@
 package dev.rgal.brackety.event;
 
 import dev.rgal.brackety.event.EventCategory.Format;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -74,6 +76,17 @@ public class EventOptionsService {
             all.forEach(c -> c.setTestIds(List.of()));
         }
         set(event.getId(), wanted);
+    }
+
+    /** Of these events, those without wildcards; one read for all (an event without a row has them). */
+    Set<UUID> withoutWildcards(Collection<UUID> eventIds) {
+        var off = new HashSet<UUID>();
+        rows.findAllById(eventIds).forEach(row -> {
+            if (!row.options().wildcards()) {
+                off.add(row.eventId());
+            }
+        });
+        return off;
     }
 
     public void requireWildcards(Event event) {

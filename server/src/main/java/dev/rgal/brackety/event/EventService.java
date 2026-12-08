@@ -83,6 +83,7 @@ public class EventService {
         // Their first mat in each event, by number.
         var matByEvent = new HashMap<UUID, Mat>();
         mats.findByRefereeAccountIdOrderByNumber(accountId).forEach(m -> matByEvent.putIfAbsent(m.getEventId(), m));
+        var noWildcards = options.withoutWildcards(rolesByEvent.keySet());
         return events.findAllById(rolesByEvent.keySet()).stream()
                 .sorted(Comparator.comparing(Event::getEventDate).reversed())
                 .map(event -> {
@@ -102,7 +103,7 @@ public class EventService {
                             event.weightRequirement(),
                             event.heightRequirement(),
                             event.phaseState(),
-                            options.of(event).wildcards());
+                            !noWildcards.contains(event.getId()));
                 })
                 .toList();
     }

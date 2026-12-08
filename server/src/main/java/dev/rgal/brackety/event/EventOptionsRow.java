@@ -23,6 +23,10 @@ class EventOptionsRow {
         this.eventId = eventId;
     }
 
+    UUID eventId() {
+        return eventId;
+    }
+
     EventOptions options() {
         return new EventOptions(multipleTests, teamCategories, wildcards);
     }
