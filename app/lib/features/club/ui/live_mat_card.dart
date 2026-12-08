@@ -5,14 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
-import '../../control/control_ui.dart';
 import '../../events/data/mat_overview.dart';
-import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
-import '../../offline/state/board_providers.dart';
 
 /// One mat in «Directo» (TN-2): its state on top, the match on it now with the score, then its test,
-/// group, next match, end, referee and progress as labelled values. A tap opens its board.
+/// group, next match, since when it runs, end, referee and progress as labelled values. A tap opens
+/// its board.
 class LiveMatCard extends ConsumerWidget {
   const LiveMatCard({super.key, required this.eventId, required this.mat});
 
@@ -48,6 +46,8 @@ class LiveMatCard extends ConsumerWidget {
               ? l10n.liveNothingQueued
               : l10n.liveVs(next.red, next.blue),
         ),
+      if (mat.current?.startedAt case final started?)
+        (l10n.liveSince, time.format(started)),
       if (mat.matchInProgress || mat.pendingMatches > 0)
         (l10n.liveEnds, time.format(mat.estimatedEnd)),
       (l10n.liveReferee, mat.referee ?? l10n.matNoReferee),
@@ -115,8 +115,8 @@ class LiveMatCard extends ConsumerWidget {
   }
 }
 
-/// «Deshabilitar tapiz» for who controls the event, «Revisar» while a match is in review and, for the
-/// club, «Asignar árbitro» on a mat without one.
+/// «Revisar» while a match is in review and, for the club, «Asignar árbitro» on a mat without one
+/// (in «Tapices»). Disabling a mat is there too: «Directo» is only to watch.
 class _Actions extends ConsumerWidget {
   const _Actions({
     required this.eventId,
@@ -131,15 +131,10 @@ class _Actions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final disables =
-        mat.referee != null &&
-        ref
-            .watch(myPermissionsProvider(eventId))
-            .contains(EventPermission.control);
     final assigns =
         mat.referee == null &&
         (ref.watch(myEventProvider(eventId)).value?.isClub ?? false);
-    if (!disables && !assigns && mat.matchesInReview == 0) {
+    if (!assigns && mat.matchesInReview == 0) {
       return const SizedBox.shrink();
     }
     return Padding(
@@ -149,30 +144,10 @@ class _Actions extends ConsumerWidget {
         runSpacing: AppSpacing.s,
         alignment: WrapAlignment.end,
         children: [
-          if (disables)
-            TextButton.icon(
-              style: TextButton.styleFrom(
-                minimumSize: const Size(0, AppSizes.touchTarget),
-              ),
-              icon: const Icon(Icons.block),
-              label: Text(l10n.controlDisableMat),
-              onPressed: () async {
-                final board = await ref.read(matBoardProvider(mat.id).future);
-                if (!context.mounted) return;
-                await disableMat(
-                  context,
-                  ref,
-                  eventId: eventId,
-                  matId: mat.id,
-                  board: board,
-                );
-              },
-            ),
           if (assigns)
             _Filled(
               label: l10n.liveAssignReferee,
-              onPressed: () =>
-                  context.replace('/events/$eventId/club/settings/mats'),
+              onPressed: () => context.replace('/events/$eventId/club/control'),
             ),
           if (mat.matchesInReview > 0)
             _Filled(label: l10n.liveReview, onPressed: onReview),

@@ -7,6 +7,7 @@ import '../../events/data/event_settings.dart';
 import '../../events/state/events_providers.dart';
 import '../../rulebook/rulebook_ui.dart';
 import 'categories_editor.dart';
+import 'downloads_section.dart';
 import 'measures_editor.dart';
 import 'organizations_editor.dart';
 import 'settings_area.dart';
@@ -32,12 +33,7 @@ class SettingsSectionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = _Title(eventId: eventId, section: section);
-    final form = switch (section) {
-      SettingsSection.event => EventFormPart.event,
-      SettingsSection.mats => EventFormPart.mats,
-      _ => null,
-    };
-    if (form != null) {
+    if (section == SettingsSection.event) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -48,7 +44,6 @@ class SettingsSectionPage extends StatelessWidget {
                 eventId: eventId,
                 initial: settings,
                 unsaved: unsaved,
-                part: form,
               ),
             ),
           ),
@@ -97,11 +92,13 @@ class SettingsSectionPage extends StatelessWidget {
         eventId: eventId,
         organizations: settings.organizations,
       ),
+      SettingsSection.downloads => DownloadsSection(eventId: eventId),
       _ => RulebookSection(eventId: eventId),
     };
   }
 }
 
+/// The page's icon and name, and a line on what it is for.
 class _Title extends ConsumerWidget {
   const _Title({required this.eventId, required this.section});
 
@@ -109,25 +106,74 @@ class _Title extends ConsumerWidget {
   final SettingsSection section;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      AppSpacing.l,
-      AppSpacing.l,
-      AppSpacing.l,
-      0,
-    ),
-    child: Semantics(
-      header: true,
-      child: Text(
-        sectionTitle(
-          AppLocalizations.of(context),
-          section,
-          competition: ref.watch(isCompetitionProvider(eventId)),
-        ),
-        style: Theme.of(context).textTheme.headlineSmall,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.l,
+        AppSpacing.l,
+        AppSpacing.l,
+        0,
       ),
-    ),
-  );
+      child: _Readable(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: BracketyColors.of(context).actionContainer,
+                borderRadius: BorderRadius.circular(AppRadius.l),
+              ),
+              child: Icon(
+                sectionIcon(section),
+                color: BracketyColors.of(context).onActionContainer,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      sectionTitle(
+                        l10n,
+                        section,
+                        competition: ref.watch(isCompetitionProvider(eventId)),
+                      ),
+                      style: theme.textTheme.headlineSmall,
+                    ),
+                  ),
+                  Text(
+                    _about(l10n, section),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _about(AppLocalizations l10n, SettingsSection s) => switch (s) {
+    SettingsSection.event => l10n.settingsAboutEvent,
+    SettingsSection.rulebook => l10n.settingsAboutRulebook,
+    SettingsSection.categories => l10n.settingsAboutCategories,
+    SettingsSection.tests => l10n.settingsAboutTests,
+    SettingsSection.measures => l10n.settingsAboutMeasures,
+    SettingsSection.warnings => l10n.settingsAboutWarnings,
+    SettingsSection.staff => l10n.settingsAboutStaff,
+    SettingsSection.organizations => l10n.settingsAboutOrganizations,
+    SettingsSection.downloads => l10n.settingsAboutDownloads,
+  };
 }
 
 /// Forms keep a readable width on wide windows instead of stretching across them.

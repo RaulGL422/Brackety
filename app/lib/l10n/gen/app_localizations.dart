@@ -98,6 +98,366 @@ abstract class AppLocalizations {
     Locale('es'),
   ];
 
+  /// No description provided for @liveNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora'**
+  String get liveNow;
+
+  /// No description provided for @liveLegendDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Disputado'**
+  String get liveLegendDone;
+
+  /// No description provided for @liveLegendLive.
+  ///
+  /// In es, this message translates to:
+  /// **'En curso'**
+  String get liveLegendLive;
+
+  /// No description provided for @liveLegendTodo.
+  ///
+  /// In es, this message translates to:
+  /// **'Por disputar'**
+  String get liveLegendTodo;
+
+  /// No description provided for @liveAgendaEnds.
+  ///
+  /// In es, this message translates to:
+  /// **'Acaba hacia las {time}'**
+  String liveAgendaEnds(String time);
+
+  /// No description provided for @liveAgendaDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 grupo disputado} other{{count} grupos disputados}}'**
+  String liveAgendaDone(int count);
+
+  /// No description provided for @liveAgendaTimes.
+  ///
+  /// In es, this message translates to:
+  /// **'de {from} a {to}'**
+  String liveAgendaTimes(String from, String to);
+
+  /// No description provided for @liveNotStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'El evento aún no ha comenzado. El día del evento verás aquí lo que falta para comenzarlo.'**
+  String get liveNotStarted;
+
+  /// No description provided for @liveFinishedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizado a las {time}'**
+  String liveFinishedAt(String time);
+
+  /// No description provided for @liveStartedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'En curso desde las {time}'**
+  String liveStartedAt(String time);
+
+  /// No description provided for @liveRecentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos resultados'**
+  String get liveRecentTitle;
+
+  /// No description provided for @liveRecentEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no ha acabado ningún combate.'**
+  String get liveRecentEmpty;
+
+  /// No description provided for @matShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapiz {mat}'**
+  String matShort(int mat);
+
+  /// No description provided for @liveResultDraw.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate: {red} y {blue}'**
+  String liveResultDraw(String red, String blue);
+
+  /// No description provided for @liveResultBeat.
+  ///
+  /// In es, this message translates to:
+  /// **'gana a {loser}'**
+  String liveResultBeat(String loser);
+
+  /// No description provided for @liveResultLength.
+  ///
+  /// In es, this message translates to:
+  /// **'Duró {length}'**
+  String liveResultLength(String length);
+
+  /// No description provided for @liveSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezó a las'**
+  String get liveSince;
+
+  /// No description provided for @matsMoveGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'Mover grupos entre tapices'**
+  String get matsMoveGroups;
+
+  /// No description provided for @matsInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'En uso'**
+  String get matsInUse;
+
+  /// No description provided for @matsChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get matsChange;
+
+  /// No description provided for @matsChooseReferee.
+  ///
+  /// In es, this message translates to:
+  /// **'Árbitro del tapiz {mat}'**
+  String matsChooseReferee(int mat);
+
+  /// No description provided for @matsGroupsProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{groups, plural, =1{1 grupo} other{{groups} grupos}}, {progress} combates'**
+  String matsGroupsProgress(int groups, String progress);
+
+  /// No description provided for @importOpsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el móvil o la tableta de un árbitro perdió la conexión, guarda sus acciones en un archivo desde el icono de la nube. Súbelo aquí tal cual, sin abrirlo ni editarlo: va firmado por ese dispositivo.'**
+  String get importOpsHint;
+
+  /// No description provided for @importOpsPick.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir archivo del dispositivo'**
+  String get importOpsPick;
+
+  /// No description provided for @importOpsUnsigned.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo no lleva firma: es de una versión anterior. Actualiza la app del dispositivo y guárdalo otra vez.'**
+  String get importOpsUnsigned;
+
+  /// No description provided for @importOpsBadSignature.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo se ha cambiado después de guardarlo, o no es de un dispositivo. No se ha importado nada.'**
+  String get importOpsBadSignature;
+
+  /// No description provided for @importOpsOtherMat.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo tiene combates de un tapiz que no es de ese árbitro. No se ha importado nada.'**
+  String get importOpsOtherMat;
+
+  /// No description provided for @importOpsNotStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Quien firmó el archivo no puede puntuar en este evento. No se ha importado nada.'**
+  String get importOpsNotStaff;
+
+  /// No description provided for @importOpsOutOfTime.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo tiene acciones de antes de comenzar el evento o de más tarde que ahora. No se ha importado nada.'**
+  String get importOpsOutOfTime;
+
+  /// No description provided for @resultsByGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Por grupos'**
+  String get resultsByGroup;
+
+  /// No description provided for @resultsByCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Por categoría'**
+  String get resultsByCategory;
+
+  /// No description provided for @resultsGlobal.
+  ///
+  /// In es, this message translates to:
+  /// **'Global'**
+  String get resultsGlobal;
+
+  /// No description provided for @resultsSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre'**
+  String get resultsSearch;
+
+  /// No description provided for @resultsExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar clasificaciones'**
+  String get resultsExport;
+
+  /// No description provided for @resultsNoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie con ese nombre.'**
+  String get resultsNoMatch;
+
+  /// No description provided for @resultsPeople.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 persona} other{{count} personas}}'**
+  String resultsPeople(int count);
+
+  /// No description provided for @resultsShowLess.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver menos'**
+  String get resultsShowLess;
+
+  /// No description provided for @resultsShowAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver los {count}'**
+  String resultsShowAll(int count);
+
+  /// No description provided for @settingsSectionDownloads.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargas y copias'**
+  String get settingsSectionDownloads;
+
+  /// No description provided for @settingsSectionDownloadsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivos del evento y copia completa'**
+  String get settingsSectionDownloadsHint;
+
+  /// No description provided for @settingsGroupEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento'**
+  String get settingsGroupEvent;
+
+  /// No description provided for @settingsGroupCompetition.
+  ///
+  /// In es, this message translates to:
+  /// **'Competición'**
+  String get settingsGroupCompetition;
+
+  /// No description provided for @settingsGroupPeople.
+  ///
+  /// In es, this message translates to:
+  /// **'Personas'**
+  String get settingsGroupPeople;
+
+  /// No description provided for @settingsGroupData.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos'**
+  String get settingsGroupData;
+
+  /// No description provided for @settingsAboutEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se llama, cuándo es y las reglas de cada combate.'**
+  String get settingsAboutEvent;
+
+  /// No description provided for @settingsAboutRulebook.
+  ///
+  /// In es, this message translates to:
+  /// **'El reglamento que consultan los árbitros desde su tapiz.'**
+  String get settingsAboutRulebook;
+
+  /// No description provided for @settingsAboutCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Por edades y, si hace falta, por sexo, peso o estatura.'**
+  String get settingsAboutCategories;
+
+  /// No description provided for @settingsAboutTests.
+  ///
+  /// In es, this message translates to:
+  /// **'Las pruebas que disputa cada categoría, en orden.'**
+  String get settingsAboutTests;
+
+  /// No description provided for @settingsAboutMeasures.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se pide al inscribir: peso, estatura o nada.'**
+  String get settingsAboutMeasures;
+
+  /// No description provided for @settingsAboutWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'Los motivos entre los que elige el árbitro al advertir.'**
+  String get settingsAboutWarnings;
+
+  /// No description provided for @settingsAboutStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién te ayuda y qué puede hacer cada uno.'**
+  String get settingsAboutStaff;
+
+  /// No description provided for @settingsAboutOrganizations.
+  ///
+  /// In es, this message translates to:
+  /// **'Los clubes de los inscritos, para listados y podios.'**
+  String get settingsAboutOrganizations;
+
+  /// No description provided for @settingsAboutDownloads.
+  ///
+  /// In es, this message translates to:
+  /// **'Los archivos del evento, su copia completa y quién descargó datos personales.'**
+  String get settingsAboutDownloads;
+
+  /// No description provided for @downloadsWebOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Las descargas se hacen desde la web, en un ordenador.'**
+  String get downloadsWebOnly;
+
+  /// No description provided for @downloadsFiles.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivos'**
+  String get downloadsFiles;
+
+  /// No description provided for @downloadsCustomHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige columnas, filtros y orden'**
+  String get downloadsCustomHint;
+
+  /// No description provided for @downloadsCopies.
+  ///
+  /// In es, this message translates to:
+  /// **'Copias'**
+  String get downloadsCopies;
+
+  /// No description provided for @downloadsFullHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo el evento en un archivo .zip'**
+  String get downloadsFullHint;
+
+  /// No description provided for @downloadsImportResultsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Los resultados del servidor del pabellón'**
+  String get downloadsImportResultsHint;
+
+  /// No description provided for @syncExportUnsigned.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 acción no se ha guardado: este dispositivo nunca abrió su tapiz con conexión} other{{count} acciones no se han guardado: este dispositivo nunca abrió su tapiz con conexión}}'**
+  String syncExportUnsigned(int count);
+
   /// No description provided for @draftGhostTeamPanelHint.
   ///
   /// In es, this message translates to:
@@ -4852,7 +5212,7 @@ abstract class AppLocalizations {
   /// No description provided for @importOps.
   ///
   /// In es, this message translates to:
-  /// **'Importar acciones de un dispositivo'**
+  /// **'Recuperar un dispositivo sin conexión'**
   String get importOps;
 
   /// No description provided for @importOpsResult.
@@ -6383,12 +6743,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Panel del evento'**
   String get eventStaffPanel;
-
-  /// No description provided for @staffPanelOnlyImport.
-  ///
-  /// In es, this message translates to:
-  /// **'Desde aquí puedes importar las acciones de un dispositivo con el botón de arriba.'**
-  String get staffPanelOnlyImport;
 
   /// No description provided for @staffPanelNothing.
   ///
@@ -8205,7 +8559,7 @@ abstract class AppLocalizations {
   /// No description provided for @livePlayed.
   ///
   /// In es, this message translates to:
-  /// **'Jugados'**
+  /// **'Disputados'**
   String get livePlayed;
 
   /// No description provided for @liveOf.
@@ -8256,12 +8610,6 @@ abstract class AppLocalizations {
   /// **'Previsión del día'**
   String get liveTimelineTitle;
 
-  /// No description provided for @liveTimelineHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Cada tramo es un grupo. Gris: jugado; oscuro: en curso; con borde: por jugar.'**
-  String get liveTimelineHint;
-
   /// No description provided for @liveTimelineEmpty.
   ///
   /// In es, this message translates to:
@@ -8283,7 +8631,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveStretchDone.
   ///
   /// In es, this message translates to:
-  /// **'jugado'**
+  /// **'disputado'**
   String get liveStretchDone;
 
   /// No description provided for @liveStretchLive.
@@ -8295,7 +8643,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveStretchTodo.
   ///
   /// In es, this message translates to:
-  /// **'por jugar'**
+  /// **'por disputar'**
   String get liveStretchTodo;
 
   /// No description provided for @liveStateLive.
@@ -8418,12 +8766,6 @@ abstract class AppLocalizations {
   /// **'Ver el tablero del tapiz {mat}'**
   String liveOpenBoard(int mat);
 
-  /// No description provided for @resultsDownloads.
-  ///
-  /// In es, this message translates to:
-  /// **'Descargas'**
-  String get resultsDownloads;
-
   /// No description provided for @settingsMissingTitle.
   ///
   /// In es, this message translates to:
@@ -8483,18 +8825,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Nombre, fecha, duración y puntos'**
   String get settingsSectionEventHint;
-
-  /// No description provided for @settingsSectionMats.
-  ///
-  /// In es, this message translates to:
-  /// **'Tapices y árbitros'**
-  String get settingsSectionMats;
-
-  /// No description provided for @settingsSectionMatsHint.
-  ///
-  /// In es, this message translates to:
-  /// **'{mats, plural, =1{1 tapiz} other{{mats} tapices}}, {referees} con árbitro'**
-  String settingsSectionMatsHint(int mats, int referees);
 
   /// No description provided for @settingsSectionStaffHint.
   ///

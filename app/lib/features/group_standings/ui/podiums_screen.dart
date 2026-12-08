@@ -64,7 +64,7 @@ class _Grid extends StatelessWidget {
             for (final p in podiums)
               SizedBox(
                 width: width,
-                child: _PodiumCard(podium: p),
+                child: PodiumCard(podium: p),
               ),
           ],
         ),
@@ -73,8 +73,9 @@ class _Grid extends StatelessWidget {
   );
 }
 
-class _PodiumCard extends StatelessWidget {
-  const _PodiumCard({required this.podium});
+/// A finished group: where and when it ended and its places; outlined in amber while a tie waits.
+class PodiumCard extends StatelessWidget {
+  const PodiumCard({super.key, required this.podium});
 
   final Podium podium;
 

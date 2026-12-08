@@ -262,6 +262,12 @@ class GroupControllerTest extends EventApiTest {
         var next = call(get(event() + "/mats"), "club1")
                 .andExpect(jsonPath("$[0].played").value(1))
                 .andExpect(jsonPath("$[0].timeline[0].state").value("LIVE"))
+                .andExpect(jsonPath("$[0].timeline[0].played").value(1))
+                .andExpect(jsonPath("$[0].timeline[0].matches").value(6))
+                .andExpect(jsonPath("$[0].recent", hasSize(1)))
+                .andExpect(jsonPath("$[0].recent[0].match.group").value(1))
+                .andExpect(jsonPath("$[0].recent[0].finishedAt").isNotEmpty())
+                .andExpect(jsonPath("$[1].recent", hasSize(0)))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();

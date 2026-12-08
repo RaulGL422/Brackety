@@ -8,6 +8,7 @@ environment:
 
 dependencies:
   audioplayers: 6.8.1
+  crypto: 3.0.8
   brackety_core:
     path: ../packages/brackety_core
   dio: 5.11.1

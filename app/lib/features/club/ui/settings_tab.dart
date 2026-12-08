@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:brackety_core/brackety_core.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -18,26 +17,19 @@ import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import '../../events/ui/advanced_options.dart';
 import '../../league/state/league_providers.dart';
-import '../../staff/data/staff_repository.dart';
-import '../../staff/ui/qr_access.dart';
 import '../../staff/ui/qr_access_section.dart';
 import '../../staff/ui/staff_section.dart';
 import 'club_panel_screen.dart';
-import 'export_audit_section.dart';
 
-/// Which fields of the event a page of Ajustes shows: its data and rules, or its mats.
-enum EventFormPart { event, mats }
-
-/// The event's fields: on [EventFormPart.event] name, date, match rules and attendance points; on
-/// [EventFormPart.mats] the mats with their referee. They save with a button (an autosave that
-/// silently skipped an invalid field lost a new mat, Raul 2026-11-23).
+/// The event's fields: name, date, match rules and attendance points. They save with a button (an
+/// autosave that silently skipped an invalid field lost a new mat, Raul 2026-11-23). The mats and
+/// their referees are in «Tapices».
 class EventSettingsForm extends ConsumerStatefulWidget {
   const EventSettingsForm({
     super.key,
     required this.eventId,
     required this.initial,
     required this.unsaved,
-    required this.part,
   });
 
   final String eventId;
@@ -45,7 +37,6 @@ class EventSettingsForm extends ConsumerStatefulWidget {
 
   /// True while the fields have changes not saved, for the panel to ask before leaving.
   final ValueNotifier<bool> unsaved;
-  final EventFormPart part;
 
   @override
   ConsumerState<EventSettingsForm> createState() => _SettingsFormState();
@@ -55,7 +46,6 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
   late var _saved = widget.initial;
   late final _name = TextEditingController(text: _saved.name);
   late var _date = _saved.date;
-  late var _matReferees = [..._saved.matReferees];
   late final _length = TextEditingController(
     text: formatMatchLength(_saved.matchLength),
   );
@@ -108,7 +98,6 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
   bool get _dirty =>
       _name.text.trim() != _saved.name ||
       _date != _saved.date ||
-      !listEquals(_matReferees, _saved.matReferees) ||
       _length.text.trim() != formatMatchLength(_saved.matchLength) ||
       _limit.text.trim() != _limitText(_saved.pointsLimit) ||
       _teamLength.text.trim() != formatMatchLength(_saved.teamMatchLength) ||
@@ -118,35 +107,6 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
       _attendance.text.trim() != '${_saved.attendancePoints}' ||
       _multipleTests != _saved.multipleTests ||
       _teamCategories != _saved.teamCategories;
-
-  Widget _matReferee(EventSettings settings, int i, String? refereeId) {
-    final l10n = AppLocalizations.of(context);
-    return DropdownButtonFormField<String?>(
-      // A new key when the value changes, so a refused change shows the saved referee again.
-      key: ValueKey('$i:$refereeId'),
-      initialValue: refereeId,
-      // A person's name next to the sign-in can be long: it is cut, never overflows a phone.
-      isExpanded: true,
-      decoration: InputDecoration(
-        labelText: '${l10n.matTitle(i + 1)} · ${l10n.settingsReferee}',
-      ),
-      items: [
-        DropdownMenuItem(child: Text(l10n.matNoReferee)),
-        for (final r in settings.referees)
-          DropdownMenuItem(
-            value: r.id,
-            child: Text(r.label, overflow: TextOverflow.ellipsis),
-          ),
-      ],
-      onChanged: (id) => _change(() => _matReferees[i] = id),
-    );
-  }
-
-  /// Who has mat [i] on the server now (the QR changes the saved mats, not the edited ones).
-  String? _refereeName(EventSettings settings, int i) {
-    final id = _saved.matReferees.elementAtOrNull(i);
-    return settings.referees.where((r) => r.id == id).firstOrNull?.label;
-  }
 
   void _change(VoidCallback update) {
     setState(update);
@@ -177,7 +137,6 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.l),
       children: [
-        if (widget.part == EventFormPart.event) ...[
           TextFormField(
             controller: _name,
             decoration: InputDecoration(labelText: l10n.settingsName),
@@ -321,55 +280,8 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
                     _teamCategories = teamCategories ?? _teamCategories;
                   }),
           ),
-        ] else ...[
-          for (final (i, refereeId) in _matReferees.indexed)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.s),
-              child: Row(
-                children: [
-                  Expanded(child: _matReferee(settings, i, refereeId)),
-                  // A referee without an account of their own: a QR for this mat.
-                  QrAccessButton(
-                    eventId: widget.eventId,
-                    role: StaffRole.referee,
-                    mat: i + 1,
-                    replaces: _refereeName(settings, i),
-                  ),
-                ],
-              ),
-            ),
-          const SizedBox(height: AppSpacing.s),
-          Wrap(
-            spacing: AppSpacing.s,
-            children: [
-              TextButton.icon(
-                icon: const Icon(Icons.add),
-                label: Text(l10n.settingsAddMat),
-                onPressed: _matReferees.length >= maxMats
-                    ? null
-                    : () => _change(() => _matReferees.add(null)),
-              ),
-              TextButton.icon(
-                icon: const Icon(Icons.remove),
-                label: Text(l10n.settingsRemoveMat),
-                onPressed: _matReferees.length <= 1 ? null : _removeLastMat,
-              ),
-            ],
-          ),
-        ],
       ],
     );
-  }
-
-  Future<void> _removeLastMat() async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await confirmAction(
-      context,
-      body: l10n.settingsRemoveMatConfirm(_matReferees.length),
-      confirmLabel: l10n.settingsRemoveMat,
-      destructive: true,
-    );
-    if (confirmed && mounted) _change(() => _matReferees.removeLast());
   }
 
   Future<void> _pickDate() async {
@@ -430,7 +342,8 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
             widget.eventId,
             name: _name.text.trim(),
             date: _date,
-            matReferees: [..._matReferees],
+            // The latest mats, as «Tapices» left them: this page does not change them.
+            matReferees: widget.initial.matReferees,
             matchLength: length,
             pointsLimit: limit,
             attendancePoints: parseAttendancePoints(_attendance.text)!,
@@ -475,7 +388,6 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
   void _fillFromSaved() {
     _name.text = _saved.name;
     _date = _saved.date;
-    _matReferees = [..._saved.matReferees];
     _length.text = formatMatchLength(_saved.matchLength);
     _limit.text = _limitText(_saved.pointsLimit);
     _teamLength.text = formatMatchLength(_saved.teamMatchLength);
@@ -668,8 +580,6 @@ class StaffSettings extends StatelessWidget {
             (m) => m.permissions.contains(EventPermission.groups),
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
-        ExportAuditSection(eventId: eventId),
       ],
     );
   }

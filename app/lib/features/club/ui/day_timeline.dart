@@ -5,16 +5,17 @@ import 'package:intl/intl.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/mat_overview.dart';
 
-/// The day of every mat on one time axis (TN-2): a stretch per group, played, under way or to play,
-/// from what was played and what the planner expects. Phones and computers alike.
+/// «Previsión del día» (docs/producto/panel-club-rediseno.md, 3): when each group plays on each mat.
+/// Wide, one time axis whose step follows how long the day is (5 minutes to 2 hours); narrow, a
+/// list per mat, since an axis on a phone squeezed every group into a few pixels.
 class DayTimeline extends StatelessWidget {
   const DayTimeline({super.key, required this.mats, required this.now});
 
   final List<MatOverview> mats;
   final DateTime now;
 
-  static const _rowHeight = 32.0;
-  static const _labelWidth = 72.0;
+  /// The axis needs room for a readable label per step; below it, the list.
+  static const axisMinWidth = 640.0;
 
   @override
   Widget build(BuildContext context) {
@@ -22,36 +23,73 @@ class DayTimeline extends StatelessWidget {
     final theme = Theme.of(context);
     final stretches = [for (final m in mats) ...m.timeline];
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.l),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.liveTimelineTitle,
-                style: theme.textTheme.titleMedium,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              stretches.isEmpty
-                  ? l10n.liveTimelineEmpty
-                  : l10n.liveTimelineHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            if (stretches.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.m),
-              _Axis(mats: mats, stretches: stretches, now: now),
-            ],
-          ],
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final wide = box.maxWidth >= axisMinWidth;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.l,
+                  runSpacing: AppSpacing.s,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.liveTimelineTitle,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (wide && stretches.isNotEmpty) const _Legend(),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.m),
+                if (stretches.isEmpty)
+                  Text(
+                    l10n.liveTimelineEmpty,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  )
+                else if (wide)
+                  _Axis(mats: mats, stretches: stretches, now: now)
+                else
+                  _Agenda(mats: mats),
+              ],
+            );
+          },
         ),
       ),
     );
   }
+}
+
+/// The minutes between two marks: the shortest that leaves [minGap] pixels for each label.
+int timelineStep(Duration span, double width, {double minGap = 72}) {
+  const steps = [5, 10, 15, 20, 30, 60, 120];
+  for (final step in steps) {
+    final marks = (span.inSeconds / (step * 60)).ceil().clamp(1, 1 << 20);
+    if (width / marks >= minGap) return step;
+  }
+  return steps.last;
+}
+
+DateTime _floorTo(DateTime t, int minutes) {
+  final day = DateTime(t.year, t.month, t.day);
+  final m = t.difference(day).inMinutes;
+  return day.add(Duration(minutes: m - m % minutes));
+}
+
+DateTime _ceilTo(DateTime t, int minutes) {
+  final floor = _floorTo(t, minutes);
+  return floor == t ? t : floor.add(Duration(minutes: minutes));
 }
 
 class _Axis extends StatelessWidget {
@@ -61,178 +99,180 @@ class _Axis extends StatelessWidget {
   final List<Stretch> stretches;
   final DateTime now;
 
+  static const _rowHeight = 40.0;
+  static const _labelWidth = 80.0;
+  static const _headHeight = 24.0;
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
     final first = stretches
         .map((s) => s.from)
         .reduce((a, b) => a.isBefore(b) ? a : b);
     final last = stretches
         .map((s) => s.to)
         .reduce((a, b) => a.isAfter(b) ? a : b);
-    final start = DateTime(first.year, first.month, first.day, first.hour);
-    var end = DateTime(last.year, last.month, last.day, last.hour + 1);
-    if (!end.isAfter(start)) end = start.add(const Duration(hours: 1));
-    final hours = end.difference(start).inHours;
     return LayoutBuilder(
       builder: (context, box) {
-        final width = box.maxWidth - DayTimeline._labelWidth;
+        final width = box.maxWidth - _labelWidth;
+        final step = timelineStep(last.difference(first), width);
+        final start = _floorTo(first, step);
+        var end = _ceilTo(last, step);
+        if (!end.isAfter(start)) end = start.add(Duration(minutes: step));
+        final total = end.difference(start).inSeconds;
         double x(DateTime t) =>
-            width *
-            t.difference(start).inSeconds /
-            end.difference(start).inSeconds;
-        // A label every hour, or every two when they would touch.
-        final step = width / hours < 56 ? 2 : 1;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final mat in mats)
-              _MatRow(
-                mat: mat,
-                x: x,
-                now: now,
-                showNow: !now.isBefore(start) && now.isBefore(end),
-              ),
-            _Hours(start: start, hours: hours, step: step, x: x),
-          ],
+            width * t.difference(start).inSeconds.clamp(0, total) / total;
+        final marks = [
+          for (
+            var t = start;
+            !t.isAfter(end);
+            t = t.add(Duration(minutes: step))
+          )
+            t,
+        ];
+        final showNow = !now.isBefore(start) && now.isBefore(end);
+        final rows = mats.where((m) => m.timeline.isNotEmpty).toList();
+        final height = _headHeight + rows.length * _rowHeight;
+        final muted = TextStyle(fontSize: 12, color: scheme.onSurfaceVariant);
+        return SizedBox(
+          height: height + (showNow ? 20 : 0),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              for (final t in marks) ...[
+                Positioned(
+                  left: _labelWidth + x(t),
+                  top: _headHeight - 4,
+                  height: height - _headHeight + 4,
+                  width: 1,
+                  child: ColoredBox(color: scheme.outlineVariant),
+                ),
+                Positioned(
+                  left: _labelWidth + x(t) - (t == end ? 36 : 0),
+                  top: 0,
+                  child: ExcludeSemantics(
+                    child: Text(time.format(t), style: muted),
+                  ),
+                ),
+              ],
+              for (final (i, mat) in rows.indexed)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: _headHeight + i * _rowHeight,
+                  height: _rowHeight,
+                  child: _MatRow(mat: mat, x: x, labelWidth: _labelWidth),
+                ),
+              if (showNow) ...[
+                Positioned(
+                  left: _labelWidth + x(now) - 1,
+                  top: _headHeight - 4,
+                  height: height - _headHeight + 8,
+                  width: 2,
+                  child: ColoredBox(color: BracketyColors.of(context).action),
+                ),
+                Positioned(
+                  left: _labelWidth + x(now) - 28,
+                  top: height + 4,
+                  child: ExcludeSemantics(
+                    child: Text(
+                      '${l10n.liveNow} ${time.format(now)}',
+                      style: muted.copyWith(
+                        color: BracketyColors.of(context).action,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
         );
       },
     );
   }
 }
 
-/// The hours under the axis; each row already says its times to a screen reader.
-class _Hours extends StatelessWidget {
-  const _Hours({
-    required this.start,
-    required this.hours,
-    required this.step,
-    required this.x,
-  });
-
-  final DateTime start;
-  final int hours;
-  final int step;
-  final double Function(DateTime) x;
-
-  @override
-  Widget build(BuildContext context) {
-    final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    return SizedBox(
-      height: 20,
-      child: Stack(
-        children: [
-          for (var h = 0; h <= hours; h += step)
-            Positioned(
-              left:
-                  DayTimeline._labelWidth +
-                  x(start.add(Duration(hours: h))) -
-                  (h == hours
-                      ? 34
-                      : h == 0
-                      ? 0
-                      : 17),
-              child: ExcludeSemantics(
-                child: Text(
-                  time.format(start.add(Duration(hours: h))),
-                  style: TextStyle(fontSize: 12, color: muted),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 class _MatRow extends StatelessWidget {
-  const _MatRow({
-    required this.mat,
-    required this.x,
-    required this.now,
-    required this.showNow,
-  });
+  const _MatRow({required this.mat, required this.x, required this.labelWidth});
 
   final MatOverview mat;
   final double Function(DateTime) x;
-  final DateTime now;
-  final bool showNow;
-
-  /// «Mat 1: group 1, 10:00 to 10:40, played; …» for a screen reader.
-  String _described(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
-    final described = mat.timeline
-        .map(
-          (s) => l10n.liveTimelineStretch(
-            s.group,
-            time.format(s.from),
-            time.format(s.to),
-            switch (s.state) {
-              StretchState.done => l10n.liveStretchDone,
-              StretchState.live => l10n.liveStretchLive,
-              StretchState.todo => l10n.liveStretchTodo,
-            },
-          ),
-        )
-        .join('; ');
-    return l10n.liveTimelineMat(
-      mat.number,
-      described.isEmpty ? l10n.liveNothingQueued : described,
-    );
-  }
+  final double labelWidth;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Semantics(
-      label: _described(context),
+      label: describeMatDay(context, mat),
       excludeSemantics: true,
-      child: SizedBox(
-        height: DayTimeline._rowHeight,
-        child: Row(
-          children: [
-            SizedBox(
-              width: DayTimeline._labelWidth,
-              child: Text(
-                l10n.matTitle(mat.number),
-                style: theme.textTheme.labelLarge,
-                overflow: TextOverflow.ellipsis,
+      child: Row(
+        children: [
+          SizedBox(
+            width: labelWidth,
+            child: Text(
+              l10n.matTitle(mat.number),
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w700,
               ),
+              overflow: TextOverflow.ellipsis,
             ),
-            Expanded(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  for (final s in mat.timeline)
-                    Positioned(
-                      left: x(s.from),
-                      width: (x(s.to) - x(s.from)).clamp(4, double.infinity),
-                      top: 4,
-                      bottom: 4,
-                      child: _Bar(stretch: s),
-                    ),
-                  if (showNow)
-                    Positioned(
-                      left: x(now) - 1,
-                      top: 0,
-                      bottom: 0,
-                      width: 2,
-                      child: ColoredBox(
-                        color: BracketyColors.of(context).action,
-                      ),
-                    ),
-                ],
-              ),
+          ),
+          Expanded(
+            child: Stack(
+              children: [
+                for (final s in mat.timeline)
+                  Positioned(
+                    left: x(s.from),
+                    width: (x(s.to) - x(s.from)).clamp(6, double.infinity),
+                    top: 6,
+                    bottom: 6,
+                    child: _Bar(stretch: s),
+                  ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
+/// «Mat 1: group 1, 10:00 to 10:40, played; …» for a screen reader.
+String describeMatDay(BuildContext context, MatOverview mat) {
+  final l10n = AppLocalizations.of(context);
+  final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
+  final described = mat.timeline
+      .map(
+        (s) => l10n.liveTimelineStretch(
+          s.group,
+          time.format(s.from),
+          time.format(s.to),
+          stretchStateText(l10n, s.state),
+        ),
+      )
+      .join('; ');
+  return l10n.liveTimelineMat(
+    mat.number,
+    described.isEmpty ? l10n.liveNothingQueued : described,
+  );
+}
+
+String stretchStateText(AppLocalizations l10n, StretchState state) =>
+    switch (state) {
+      StretchState.done => l10n.liveStretchDone,
+      StretchState.live => l10n.liveStretchLive,
+      StretchState.todo => l10n.liveStretchTodo,
+    };
+
+String _stretchName(AppLocalizations l10n, Stretch s) => s.category == null
+    ? l10n.liveGroupNumber(s.group)
+    : l10n.liveGroupValue(s.group, s.category!);
+
+/// Played: grey; under way: ink with how much of it is done; to play: an outline.
 class _Bar extends StatelessWidget {
   const _Bar({required this.stretch});
 
@@ -240,41 +280,254 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
+    final colors = BracketyColors.of(context);
     final (fill, ink, border) = switch (stretch.state) {
       StretchState.done => (
         scheme.surfaceContainerHighest,
-        scheme.onSurface,
+        scheme.onSurfaceVariant,
         null,
       ),
       StretchState.live => (scheme.onSurface, scheme.surface, null),
       StretchState.todo => (
-        Colors.transparent,
-        scheme.onSurfaceVariant,
+        scheme.surface,
+        scheme.onSurface,
         scheme.onSurfaceVariant,
       ),
     };
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: fill,
+    final progress = stretch.matches == 0
+        ? 0.0
+        : stretch.played / stretch.matches;
+    return Tooltip(
+      message:
+          '${_stretchName(l10n, stretch)}\n${stretchStateText(l10n, stretch.state)}, ${l10n.liveOf(stretch.played, stretch.matches)}',
+      child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.s),
-        border: border == null ? null : Border.all(color: border, width: 1.5),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            stretch.category ?? '${stretch.group}',
-            maxLines: 1,
-            overflow: TextOverflow.clip,
-            softWrap: false,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: ink,
-            ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(AppRadius.s),
+            border: border == null
+                ? null
+                : Border.all(color: border, width: 1.5),
           ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (stretch.state == StretchState.live)
+                Align(
+                  alignment: AlignmentDirectional.bottomStart,
+                  child: FractionallySizedBox(
+                    widthFactor: progress,
+                    heightFactor: 0.18,
+                    child: ColoredBox(color: colors.actionContainer),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    _stretchName(l10n, stretch),
+                    maxLines: 1,
+                    overflow: TextOverflow.clip,
+                    softWrap: false,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: ink,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    Widget swatch(Color fill, Color? border, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 20,
+          height: 12,
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(AppRadius.s),
+            border: border == null ? null : Border.all(color: border, width: 1.5),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
+    return ExcludeSemantics(
+      child: Wrap(
+        spacing: AppSpacing.l,
+        runSpacing: AppSpacing.xs,
+        children: [
+          swatch(
+            scheme.surfaceContainerHighest,
+            null,
+            l10n.liveLegendDone,
+          ),
+          swatch(scheme.onSurface, null, l10n.liveLegendLive),
+          swatch(scheme.surface, scheme.onSurfaceVariant, l10n.liveLegendTodo),
+        ],
+      ),
+    );
+  }
+}
+
+/// On a phone: each mat with its end and its groups in order; the played ones folded into a line.
+class _Agenda extends StatelessWidget {
+  const _Agenda({required this.mats});
+
+  final List<MatOverview> mats;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = mats.where((m) => m.timeline.isNotEmpty).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, mat) in rows.indexed) ...[
+          if (i > 0) const Divider(height: AppSpacing.xl),
+          _AgendaMat(mat: mat),
+        ],
+      ],
+    );
+  }
+}
+
+class _AgendaMat extends StatelessWidget {
+  const _AgendaMat({required this.mat});
+
+  final MatOverview mat;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
+    final done = mat.timeline.where((s) => s.state == StretchState.done);
+    final ahead = mat.timeline.where((s) => s.state != StretchState.done);
+    final busy = mat.matchInProgress || mat.pendingMatches > 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MergeSemantics(
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.matTitle(mat.number),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                busy
+                    ? l10n.liveAgendaEnds(time.format(mat.estimatedEnd))
+                    : l10n.liveStateDone,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (done.isNotEmpty)
+          _AgendaLine(
+            icon: Icons.check_circle_outline,
+            title: l10n.liveAgendaDone(done.length),
+            muted: true,
+          ),
+        for (final s in ahead)
+          _AgendaLine(
+            icon: s.state == StretchState.live
+                ? Icons.play_circle
+                : Icons.schedule,
+            title: _stretchName(l10n, s),
+            detail:
+                '${stretchStateText(l10n, s.state)}, ${l10n.liveAgendaTimes(time.format(s.from), time.format(s.to))}',
+            trailing: l10n.liveOf(s.played, s.matches),
+            strong: s.state == StretchState.live,
+          ),
+      ],
+    );
+  }
+}
+
+class _AgendaLine extends StatelessWidget {
+  const _AgendaLine({
+    required this.icon,
+    required this.title,
+    this.detail,
+    this.trailing,
+    this.muted = false,
+    this.strong = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? detail;
+  final String? trailing;
+  final bool muted;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = muted
+        ? theme.colorScheme.onSurfaceVariant
+        : theme.colorScheme.onSurface;
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.s),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 20, color: color),
+            const SizedBox(width: AppSpacing.s),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: color,
+                      fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                  if (detail != null)
+                    Text(
+                      detail!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (trailing != null) ...[
+              const SizedBox(width: AppSpacing.s),
+              Text(trailing!, style: theme.textTheme.bodySmall),
+            ],
+          ],
         ),
       ),
     );

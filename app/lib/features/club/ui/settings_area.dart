@@ -11,18 +11,48 @@ import '../../events/state/events_providers.dart';
 import 'pending_card.dart';
 import 'settings_section_page.dart';
 
-/// The pages of Ajustes, each at `/events/:eventId/club/settings/<name>`.
+/// The pages of Ajustes, each at `/events/:eventId/club/settings/<name>`. The mats are in their own
+/// tab, «Tapices» (docs/producto/panel-club-rediseno.md, 9).
 enum SettingsSection {
   event,
-  mats,
-  staff,
+  rulebook,
   categories,
   tests,
   measures,
   warnings,
+  staff,
   organizations,
-  rulebook,
+  downloads,
 }
+
+/// The index's themes, in order, each with its pages.
+enum SettingsGroup {
+  event([SettingsSection.event, SettingsSection.rulebook]),
+  competition([
+    SettingsSection.categories,
+    SettingsSection.tests,
+    SettingsSection.measures,
+    SettingsSection.warnings,
+  ]),
+  people([SettingsSection.staff, SettingsSection.organizations]),
+  data([SettingsSection.downloads]);
+
+  const SettingsGroup(this.sections);
+
+  final List<SettingsSection> sections;
+}
+
+IconData sectionIcon(SettingsSection s) => switch (s) {
+  SettingsSection.event => Icons.event_note_outlined,
+  SettingsSection.rulebook => Icons.menu_book_outlined,
+  SettingsSection.categories => Icons.category_outlined,
+  SettingsSection.tests => Icons.format_list_numbered,
+  SettingsSection.measures => Icons.straighten,
+  SettingsSection.warnings => Icons.flag_outlined,
+  SettingsSection.staff => Icons.badge_outlined,
+  SettingsSection.organizations => Icons.groups_outlined,
+  SettingsSection.downloads => Icons.download_outlined,
+};
 
 /// «Ajustes» (TN-2, option B): what is still missing for the day, then an index of sections, each
 /// its own page. On a phone the index and the page take turns; on a wide window they stand side by
@@ -68,7 +98,7 @@ class SettingsTab extends ConsumerWidget {
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(width: 340, child: index),
+                SizedBox(width: 320, child: index),
                 const VerticalDivider(width: 1),
                 Expanded(child: _page(open ?? SettingsSection.event, settings)),
               ],
@@ -138,7 +168,6 @@ String sectionTitle(
   required bool competition,
 }) => switch (s) {
   SettingsSection.event => l10n.settingsSectionEvent,
-  SettingsSection.mats => l10n.settingsSectionMats,
   SettingsSection.staff => l10n.staffTitle,
   SettingsSection.categories => l10n.categoriesTitle,
   SettingsSection.tests => l10n.testsTitle,
@@ -147,6 +176,14 @@ String sectionTitle(
   SettingsSection.organizations => l10n.organizationsTitle,
   SettingsSection.rulebook =>
     competition ? l10n.rulebookTitleEvent : l10n.rulebookTitle,
+  SettingsSection.downloads => l10n.settingsSectionDownloads,
+};
+
+String groupTitle(AppLocalizations l10n, SettingsGroup g) => switch (g) {
+  SettingsGroup.event => l10n.settingsGroupEvent,
+  SettingsGroup.competition => l10n.settingsGroupCompetition,
+  SettingsGroup.people => l10n.settingsGroupPeople,
+  SettingsGroup.data => l10n.settingsGroupData,
 };
 
 class _Index extends ConsumerWidget {
@@ -177,50 +214,59 @@ class _Index extends ConsumerWidget {
           PendingCard(title: l10n.settingsMissingTitle, items: missing),
           const SizedBox(height: AppSpacing.l),
         ],
-        Card(
-          margin: EdgeInsets.zero,
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              // Tests only with «Varias pruebas por categoría» (docs/producto/montar-evento.md).
-              for (final (i, s)
-                  in SettingsSection.values
-                      .where(
-                        (s) =>
-                            s != SettingsSection.tests ||
-                            settings.multipleTests,
-                      )
-                      .indexed) ...[
-                if (i > 0) const Divider(height: 1),
-                ListTile(
-                  selected: s == selected,
-                  selectedTileColor: theme.colorScheme.secondaryContainer,
-                  selectedColor: theme.colorScheme.onSecondaryContainer,
-                  minTileHeight: 64,
-                  title: Text(
-                    sectionTitle(l10n, s, competition: competition),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(_hint(l10n, s)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => onOpen(s),
+        for (final g in SettingsGroup.values) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xs,
+              AppSpacing.s,
+              AppSpacing.xs,
+              AppSpacing.s,
+            ),
+            child: Semantics(
+              header: true,
+              child: Text(
+                groupTitle(l10n, g),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
                 ),
-              ],
-            ],
+              ),
+            ),
           ),
-        ),
+          Card(
+            margin: const EdgeInsets.only(bottom: AppSpacing.l),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                // Tests only with «Varias pruebas por categoría» (docs/producto/montar-evento.md).
+                for (final (i, s)
+                    in g.sections
+                        .where(
+                          (s) =>
+                              s != SettingsSection.tests ||
+                              settings.multipleTests,
+                        )
+                        .indexed) ...[
+                  if (i > 0) const Divider(height: 1, indent: 72),
+                  _SectionTile(
+                    section: s,
+                    title: sectionTitle(l10n, s, competition: competition),
+                    hint: _hint(l10n, s),
+                    selected: s == selected,
+                    onTap: () => onOpen(s),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
 
   String _hint(AppLocalizations l10n, SettingsSection s) {
-    final withReferee = settings.matReferees.whereType<String>().length;
     return switch (s) {
       SettingsSection.event => l10n.settingsSectionEventHint,
-      SettingsSection.mats => l10n.settingsSectionMatsHint(
-        settings.matReferees.length,
-        withReferee,
-      ),
       SettingsSection.staff => l10n.settingsSectionStaffHint(
         settings.staff.length,
       ),
@@ -236,6 +282,7 @@ class _Index extends ConsumerWidget {
         settings.organizations.length,
       ),
       SettingsSection.rulebook => l10n.settingsSectionRulebookHint,
+      SettingsSection.downloads => l10n.settingsSectionDownloadsHint,
     };
   }
 
@@ -274,7 +321,7 @@ class _Index extends ConsumerWidget {
           title: l10n.settingsMissingReferees,
           hint: l10n.liveOf(withReferee, settings.matReferees.length),
           action: l10n.liveAssign,
-          go: () => onOpen(SettingsSection.mats),
+          go: () => context.replace('/events/$eventId/club/control'),
         ),
       if (participants != null && participants.isEmpty)
         (
@@ -284,5 +331,105 @@ class _Index extends ConsumerWidget {
           go: () => context.replace('/events/$eventId/club/participants'),
         ),
     ];
+  }
+}
+
+/// A page of the index: its icon in a square, its name and what it holds now. Selected (wide
+/// windows), an action-coloured bar on its edge as well as the fill.
+class _SectionTile extends StatelessWidget {
+  const _SectionTile({
+    required this.section,
+    required this.title,
+    required this.hint,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final SettingsSection section;
+  final String title;
+  final String hint;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = BracketyColors.of(context);
+    return Material(
+      color: selected ? colors.actionContainer : Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Semantics(
+          selected: selected,
+          button: true,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 64),
+            decoration: BoxDecoration(
+              border: BorderDirectional(
+                start: BorderSide(
+                  color: selected ? colors.action : Colors.transparent,
+                  width: 4,
+                ),
+              ),
+            ),
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.m,
+              AppSpacing.m,
+              AppSpacing.m,
+              AppSpacing.m,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? colors.action
+                        : scheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(AppRadius.l),
+                  ),
+                  child: Icon(
+                    sectionIcon(section),
+                    size: 22,
+                    color: selected ? colors.onAction : scheme.onSurface,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: selected ? colors.onActionContainer : null,
+                        ),
+                      ),
+                      Text(
+                        hint,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: selected
+                              ? colors.onActionContainer
+                              : scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  color: selected
+                      ? colors.onActionContainer
+                      : scheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

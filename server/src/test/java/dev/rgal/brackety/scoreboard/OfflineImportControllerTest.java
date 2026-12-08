@@ -5,19 +5,24 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import dev.rgal.brackety.common.OfflineOpsKeys;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** The club imports the CSV of a referee's device that could not send its queue (docs/modulos/offline.md). */
+/**
+ * The club imports the CSV of a referee's device that could not send its queue (docs/modulos/offline.md), signed by
+ * that device (docs/producto/panel-club-rediseno.md, 5).
+ */
 class OfflineImportControllerTest extends ScoreboardApiTest {
 
-    private static final String HEADER =
-            "﻿brackety-offline-ops;1\r\nopId;matchId;type;side;reason;at;knownEvents;actor\r\n";
+    @Autowired
+    OfflineOpsKeys keys;
 
     UUID match;
     UUID referee;
@@ -30,10 +35,9 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
 
     @Test
     void importsInOrderAsTheRefereeAndASecondImportChangesNothing() throws Exception {
-        var csv = HEADER
-                + row(UUID.randomUUID(), "START", "", "", "09:00:00", 0)
+        var csv = signed(row(UUID.randomUUID(), "START", "", "", "09:00:00", 0)
                 + row(UUID.randomUUID(), "POINT", "RED", "", "09:00:10", 1)
-                + row(UUID.randomUUID(), "WARNING", "BLUE", "\"Agarre; sin soltar\"", "09:00:20", 2);
+                + row(UUID.randomUUID(), "WARNING", "BLUE", "\"Agarre; sin soltar\"", "09:00:20", 2));
 
         importAs("club1", csv)
                 .andExpect(status().isOk())
@@ -67,12 +71,12 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
             ops[i] = row(ids[i], "POINT", i % 2 == 1 ? "RED" : "BLUE", "", "09:00:0" + i, i);
         }
 
-        importAs("club1", HEADER + ops[0] + ops[1] + ops[2] + ops[3] + ops[4])
+        importAs("club1", signed(ops[0] + ops[1] + ops[2] + ops[3] + ops[4]))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.applied").value(5))
                 .andExpect(jsonPath("$.duplicates").value(0));
         // The second file repeats ops 2-4 (already imported) and adds 5-7.
-        importAs("club1", HEADER + ops[2] + ops[3] + ops[4] + ops[5] + ops[6] + ops[7])
+        importAs("club1", signed(ops[2] + ops[3] + ops[4] + ops[5] + ops[6] + ops[7]))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.applied").value(3))
                 .andExpect(jsonPath("$.duplicates").value(3))
@@ -94,7 +98,7 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
         var second = row(UUID.randomUUID(), "POINT", "RED", "", "09:00:20", 2);
 
         // The point that expected one earlier event arrives before the start that was that event.
-        importAs("club1", HEADER + first + start + second)
+        importAs("club1", signed(first + start + second))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.applied").value(0))
                 .andExpect(jsonPath("$.inReview").value(3));
@@ -107,11 +111,9 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
 
     @Test
     void aClockAdjustmentKeepsItsDeltaThroughTheFile() throws Exception {
-        var v2 = "﻿brackety-offline-ops;2\r\nopId;matchId;type;side;reason;at;knownEvents;actor;deltaMs\r\n";
-        var csv = v2
-                + v2Row(row(UUID.randomUUID(), "START", "", "", "09:00:00", 0), "")
-                + v2Row(row(UUID.randomUUID(), "STOP", "", "", "09:00:20", 1), "")
-                + v2Row(row(UUID.randomUUID(), "CLOCK_ADJUST", "", "", "09:00:25", 2), "-10000");
+        var csv = signed(row(UUID.randomUUID(), "START", "", "", "09:00:00", 0)
+                + row(UUID.randomUUID(), "STOP", "", "", "09:00:20", 1)
+                + row(UUID.randomUUID(), "CLOCK_ADJUST", "", "", "09:00:25", 2).replace(";;\r\n", ";-10000;\r\n"));
 
         importAs("club1", csv)
                 .andExpect(status().isOk())
@@ -131,9 +133,8 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
 
         importAs(
                         "club1",
-                        HEADER
-                                + row(sent, "START", "", "", "09:00:00", 0)
-                                + row(UUID.randomUUID(), "POINT", "BLUE", "", "09:00:05", 1))
+                        signed(row(sent, "START", "", "", "09:00:00", 0)
+                                + row(UUID.randomUUID(), "POINT", "BLUE", "", "09:00:05", 1)))
                 .andExpect(jsonPath("$.duplicates").value(1))
                 .andExpect(jsonPath("$.applied").value(1));
         call(get(path(match)), "club1").andExpect(jsonPath("$.blue.points").value(1));
@@ -141,7 +142,7 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
 
     @Test
     void aClashGoesToTheClubsReview() throws Exception {
-        importAs("club1", HEADER + row(UUID.randomUUID(), "START", "", "", "09:00:00", 4))
+        importAs("club1", signed(row(UUID.randomUUID(), "START", "", "", "09:00:00", 4)))
                 .andExpect(jsonPath("$.inReview").value(1));
 
         call(get(path(match)), "club1").andExpect(jsonPath("$.review.reason").value("KNOWN_EVENTS"));
@@ -149,13 +150,12 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
 
     @Test
     void aWrongFileChangesNothing() throws Exception {
-        var foreign = HEADER
-                + row(UUID.randomUUID(), "START", "", "", "09:00:00", 0)
-                + "%s;%s;POINT;RED;;2027-03-10T09:00:01Z;1;\r\n".formatted(UUID.randomUUID(), UUID.randomUUID());
+        var foreign = signed(row(UUID.randomUUID(), "START", "", "", "09:00:00", 0)
+                + "%s;%s;POINT;RED;;2027-03-10T09:00:01Z;1;;;\r\n".formatted(UUID.randomUUID(), UUID.randomUUID()));
 
         importAs("club1", foreign).andExpect(status().isBadRequest());
         importAs("club1", "opId;matchId\r\n").andExpect(status().isBadRequest());
-        importAs("club1", HEADER + "x;y;z\r\n").andExpect(status().isBadRequest());
+        importAs("club1", signed("x;y;z\r\n")).andExpect(status().isBadRequest());
 
         call(get(path(match)), "club1")
                 .andExpect(jsonPath("$.timeline.length()").value(0));
@@ -163,7 +163,7 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
 
     @Test
     void onlyTheClubImports() throws Exception {
-        var csv = HEADER + row(UUID.randomUUID(), "START", "", "", "09:00:00", 0);
+        var csv = signed(row(UUID.randomUUID(), "START", "", "", "09:00:00", 0));
 
         importAs("arbitro1", csv).andExpect(status().isForbidden());
         importAs("ayudante1", csv).andExpect(status().isForbidden());
@@ -172,9 +172,82 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
     }
 
     @Test
+    void aFileEditedAfterExportIsRefusedAndChangesNothing() throws Exception {
+        var csv = signed(row(UUID.randomUUID(), "START", "", "", "09:00:00", 0)
+                + row(UUID.randomUUID(), "POINT", "RED", "", "09:00:10", 1));
+
+        importAs("club1", csv.replace(";POINT;RED;", ";POINT;BLUE;"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("OPS_BAD_SIGNATURE"));
+        importAs("club1", csv.replace(referee.toString() + ";", accountId("arbitro2") + ";"))
+                .andExpect(status().isBadRequest());
+
+        call(get(path(match)), "club1")
+                .andExpect(jsonPath("$.timeline.length()").value(0));
+    }
+
+    @Test
+    void theBoardHandsEachDeviceTheKeyOfItsAccount() throws Exception {
+        call(get("/api/v1/mats/" + matOf(match) + "/board"), "arbitro1")
+                .andExpect(jsonPath("$.offlineKey").value(keys.keyOf(referee)));
+        call(get("/api/v1/mats/" + matOf(match) + "/board"), "club1")
+                .andExpect(jsonPath("$.offlineKey").value(keys.keyOf(accountId("club1"))));
+    }
+
+    @Test
+    void aFileWithoutSignatureIsRefused() throws Exception {
+        var v3 = "\uFEFFbrackety-offline-ops;3\r\n" + SignedOpsFile.COLUMNS
+                + row(UUID.randomUUID(), "START", "", "", "09:00:00", 0);
+
+        importAs("club1", v3)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("OPS_UNSIGNED"));
+    }
+
+    @Test
+    void theActorColumnCannotNameAnotherReferee() throws Exception {
+        var club = accountId("club1");
+        var csv = signed(
+                row(UUID.randomUUID(), "START", "", "", "09:00:00", 0).replace(referee.toString(), club.toString()));
+
+        importAs("club1", csv).andExpect(jsonPath("$.applied").value(1));
+
+        call(get(path(match)), "club1")
+                .andExpect(jsonPath("$.timeline[0].actor").value("arbitro1"));
+    }
+
+    @Test
+    void aRefereeSignsOnlyTheMatchesOfTheirMat() throws Exception {
+        var csv = signedBy(accountId("arbitro2"), row(UUID.randomUUID(), "START", "", "", "09:00:00", 0));
+
+        importAs("club1", csv)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("OPS_OTHER_MAT"));
+    }
+
+    @Test
+    void someoneWhoCannotScoreCannotSign() throws Exception {
+        var csv = signedBy(accountId("ayudante1"), row(UUID.randomUUID(), "START", "", "", "09:00:00", 0));
+
+        importAs("club1", csv)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("OPS_NOT_STAFF"));
+    }
+
+    @Test
+    void anActionInTheFutureIsRefused() throws Exception {
+        var csv = signed(row(UUID.randomUUID(), "START", "", "", "11:00:00", 0));
+
+        importAs("club1", csv)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("OPS_OUT_OF_TIME"));
+    }
+
+    @Test
     void aHugeBodyIsRefusedBeforeItIsRead() throws Exception {
-        var huge =
-                HEADER + row(UUID.randomUUID(), "START", "", "", "09:00:00", 0).repeat(120_000);
+        var huge = "brackety-offline-ops;4;%s;00\r\n".formatted(referee)
+                + SignedOpsFile.COLUMNS
+                + row(UUID.randomUUID(), "START", "", "", "09:00:00", 0).repeat(120_000);
 
         importAs(outsider(), PASSWORD, huge)
                 .andExpect(status().isContentTooLarge())
@@ -185,14 +258,18 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
                 .andExpect(jsonPath("$.timeline.length()").value(0));
     }
 
-    // A version 1 row with the deltaMs cell of version 2 at the end.
-    private static String v2Row(String v1Row, String deltaMs) {
-        return v1Row.replace("\r\n", ";" + deltaMs + "\r\n");
+    private String row(UUID opId, String type, String side, String reason, String time, int knownEvents) {
+        return "%s;%s;%s;%s;%s;2027-03-10T%sZ;%d;%s;;\r\n"
+                .formatted(opId, match, type, side, reason, time, knownEvents, referee);
     }
 
-    private String row(UUID opId, String type, String side, String reason, String time, int knownEvents) {
-        return "%s;%s;%s;%s;%s;2027-03-10T%sZ;%d;%s\r\n"
-                .formatted(opId, match, type, side, reason, time, knownEvents, referee);
+    /** The file arbitro1's device exports: signed with its key. */
+    private String signed(String rows) {
+        return signedBy(referee, rows);
+    }
+
+    private String signedBy(UUID account, String rows) {
+        return SignedOpsFile.of(keys, account, rows);
     }
 
     private String importPath() {
