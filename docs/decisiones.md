@@ -26,3 +26,4 @@ Anteriores:
 - 2026-12-06 · Ayudantes y árbitros sin franja de comenzar: no entran al evento hasta que el club lo comience · Raul.
 - 2026-12-06 · Un evento nace con la categoría «Todas las edades»; la primera del club la sustituye si no tiene grupos · Raul.
 - 2026-12-06 · Antes de comenzar, quien inscribe, mide o hace equipos entra solo a eso; el resto del personal, nada · Raul.
+- 2026-12-07 · Pantalla del árbitro: «Tapiz N» con el reglamento en la cabecera; pestañas Combates y Clasificación en móvil, panel lateral de clasificación en escritorio; lo que frena un combate en una etiqueta con tooltip; hora prevista en el encabezado de la prueba y en la fila al mantener pulsado o con el ratón · lienzo aprobado por Raul.
