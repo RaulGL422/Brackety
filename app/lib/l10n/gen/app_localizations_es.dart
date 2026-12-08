@@ -1054,9 +1054,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventSections => 'Secciones del evento';
 
   @override
-  String get eventTabMat => 'Mi tapiz';
-
-  @override
   String get eventTabMatches => 'Combates';
 
   @override
@@ -1069,21 +1066,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventTabMore => 'Más';
 
   @override
-  String get eventMoreIntro =>
-      'Lo que el club te deja hacer además de tu tapiz';
-
-  @override
-  String get rulebookTabIntro => 'El reglamento del evento, en PDF.';
-
-  @override
-  String get rulebookTabNone => 'El club no ha subido el reglamento.';
-
-  @override
-  String standingsOfMat(int number) {
-    return 'Grupos del tapiz $number';
-  }
-
-  @override
   String get standingsOffline => 'Sin conexión: la clasificación necesita red.';
 
   @override
@@ -1091,14 +1073,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get standingsDone => 'Acabado';
-
-  @override
-  String standingsWins(int count) {
-    return '$count V';
-  }
-
-  @override
-  String get standingsTieToOrder => 'Empate: ordénalo antes de las medallas.';
 
   @override
   String get homeMat => 'Tapiz';
@@ -1570,31 +1544,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get matPending => 'Otros combates disponibles';
 
   @override
-  String get matYours => 'Tu tapiz';
-
-  @override
-  String matToPlayChip(int count) {
-    return 'Por jugar · $count';
-  }
-
-  @override
-  String matPlayedChip(int count) {
-    return 'Jugados · $count';
-  }
-
-  @override
-  String get matQueueTitle => 'Después, en este orden';
-
-  @override
-  String get matPlayedTitle => 'Disputados, el último primero';
-
-  @override
   String matAfterTest(String test) {
     return 'Cuando acabe $test';
   }
 
   @override
-  String get matReady => 'Listos';
+  String matAroundTime(String time) {
+    return 'Hacia las $time';
+  }
 
   @override
   String get matNothingToPlay => 'Nada por jugar';
@@ -1604,19 +1561,42 @@ class AppLocalizationsEs extends AppLocalizations {
       'Todos los combates de este tapiz están disputados. Si llega otro grupo, saldrá aquí.';
 
   @override
-  String matSeePlayed(int count) {
-    return 'Ver los $count disputados';
+  String matTestNumber(int number, int tests) {
+    return 'Prueba $number de $tests';
   }
 
   @override
-  String matTestOf(String test, int number, int tests) {
-    return '$test · prueba $number de $tests';
-  }
+  String get matToPlayTitle => 'Por disputar';
 
   @override
-  String matTestShort(String test, int number, int tests) {
-    return '$test · $number/$tests';
-  }
+  String get matInReviewShort => 'En revisión';
+
+  @override
+  String get matNoticeShort => 'Aviso';
+
+  @override
+  String get standingsColPlace => 'Puesto';
+
+  @override
+  String get standingsColName => 'Nombre';
+
+  @override
+  String get standingsColWins => 'V';
+
+  @override
+  String get standingsColWinsFull => 'Victorias';
+
+  @override
+  String get standingsColPoints => 'Pts';
+
+  @override
+  String get standingsColPointsFull => 'Puntos';
+
+  @override
+  String get standingsColWarnings => 'Adv';
+
+  @override
+  String get standingsColWarningsFull => 'Advertencias';
 
   @override
   String matToPlay(int count) {
@@ -4988,11 +4968,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String pointsCaption(int points, String labels) {
-    return '+$points: $labels';
-  }
-
-  @override
   String get testsTitle => 'Pruebas';
 
   @override
@@ -5273,11 +5248,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get decideByExtraTime => 'con la prórroga';
 
   @override
-  String noteUntimed(int points) {
-    return 'Sin tiempo: gana quien llega a $points';
-  }
-
-  @override
   String noteLimit(int points) {
     return 'Gana quien llega a $points';
   }
@@ -5441,6 +5411,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String warnDisqualify(String name) {
     return 'Descalificar a $name…';
   }
+
+  @override
+  String get flagShort => 'Avisos';
 
   @override
   String flagWarnings(String corner, int count) {
@@ -5719,4 +5692,162 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get podiumAwaitsReferee =>
       'Falta el desempate del árbitro: no entregues aún.';
+
+  @override
+  String get optionWildcards => 'Comodines';
+
+  @override
+  String get optionWildcardsHint =>
+      'Completar un grupo con alguien que ya tiene grupo. Sus combates no le puntúan.';
+
+  @override
+  String get errorWildcardsOff =>
+      'Este evento no usa comodines: el club puede activarlos en Ajustes.';
+
+  @override
+  String get groupingTabFree => 'Sin grupo';
+
+  @override
+  String get groupingTabDone => 'Grupos hechos';
+
+  @override
+  String groupingFreeCount(int count) {
+    return '$count sin grupo';
+  }
+
+  @override
+  String groupingDoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grupos hechos',
+      one: '1 grupo hecho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupingByAge => 'Por edad';
+
+  @override
+  String get columnStudent => 'Alumno';
+
+  @override
+  String get columnWeight => 'Peso';
+
+  @override
+  String get columnAge => 'Edad';
+
+  @override
+  String sortedAscending(String column) {
+    return '$column, de menor a mayor. Toca para invertir';
+  }
+
+  @override
+  String sortedDescending(String column) {
+    return '$column, de mayor a menor. Toca para invertir';
+  }
+
+  @override
+  String sortedAz(String column) {
+    return '$column, de la A a la Z. Toca para invertir';
+  }
+
+  @override
+  String sortedZa(String column) {
+    return '$column, de la Z a la A. Toca para invertir';
+  }
+
+  @override
+  String sortBy(String column) {
+    return 'Ordenar por $column';
+  }
+
+  @override
+  String get measureMissingShort => 'Falta';
+
+  @override
+  String participantInSlot(String name, int slot) {
+    return '$name, en el hueco $slot';
+  }
+
+  @override
+  String get draftOptions => 'Opciones';
+
+  @override
+  String get draftOptionsOpen => 'Opciones del grupo nuevo';
+
+  @override
+  String get draftFold => 'Plegar el grupo nuevo';
+
+  @override
+  String draftOfSize(int size) {
+    return 'de $size';
+  }
+
+  @override
+  String get draftHowMany => 'Cuántos por grupo';
+
+  @override
+  String get matLoad => 'por disputar';
+
+  @override
+  String get matNoGroups => 'Inhabilitado: no admite grupos';
+
+  @override
+  String matRefereeGroups(String referee, int groups) {
+    String _temp0 = intl.Intl.pluralLogic(
+      groups,
+      locale: localeName,
+      other: '$groups grupos',
+      one: '1 grupo',
+    );
+    return '$referee · $_temp0';
+  }
+
+  @override
+  String createGroupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltan $count para crear',
+      one: 'Falta 1 para crear',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String createGroupOnMat(int number) {
+    return 'Crear grupo en el tapiz $number';
+  }
+
+  @override
+  String get createGroupAuto => 'Crear grupo en el tapiz automático';
+
+  @override
+  String get doneGroupNotStarted => 'Sin empezar';
+
+  @override
+  String get doneGroupStarted => 'Combates empezados';
+
+  @override
+  String get doneGroupsNote =>
+      'Un grupo con combates empezados ya no se deshace aquí.';
+
+  @override
+  String get doneGroupsEmpty => 'Aún no hay grupos en esta categoría.';
+
+  @override
+  String get chooseActionHint =>
+      'Queda guardado con el punto: se ve en «Último», en Últimas acciones y en la línea de tiempo.';
+
+  @override
+  String bandMatchShort(int match, int matches) {
+    return 'Combate $match/$matches';
+  }
+
+  @override
+  String whatPointWhy(int points, String reason, String corner) {
+    return '+$points $reason, $corner';
+  }
 }

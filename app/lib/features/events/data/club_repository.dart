@@ -72,6 +72,7 @@ class ClubRepository {
     required int superiorityGap,
     required bool multipleTests,
     required bool teamCategories,
+    required bool wildcards,
   }) async {
     final response = await _dio.put<Map<String, dynamic>>(
       '/api/v1/events/$eventId/settings',
@@ -88,6 +89,7 @@ class ClubRepository {
         'superiorityGap': superiorityGap,
         'multipleTests': multipleTests,
         'teamCategories': teamCategories,
+        'wildcards': wildcards,
       },
     );
     return EventSettings.fromJson(response.data!);

@@ -19,9 +19,17 @@ import 'start_checklist.dart';
 /// start only they see it, from the event's day on, as the list of what the day still needs
 /// (docs/producto/montar-evento.md).
 class PhaseBar extends ConsumerWidget {
-  const PhaseBar({super.key, required this.eventId});
+  const PhaseBar({
+    super.key,
+    required this.eventId,
+    this.quietInProgress = false,
+  });
 
   final String eventId;
+
+  /// The event under way goes without saying where only those working in it arrive (the helper's
+  /// categories, Raul 2026-12-08): the band shows only for whoever may finish it.
+  final bool quietInProgress;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,6 +48,9 @@ class PhaseBar extends ConsumerWidget {
     }
     final scheme = Theme.of(context).colorScheme;
     final finished = phase.state == PhaseState.finished;
+    if (!finished && quietInProgress && !canChange) {
+      return const SizedBox.shrink();
+    }
     final (icon, text, background) = finished
         ? (Icons.lock_outline, texts.finished, scheme.tertiaryContainer)
         : (

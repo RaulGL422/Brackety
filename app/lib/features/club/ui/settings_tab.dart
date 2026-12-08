@@ -69,6 +69,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
   );
   late var _multipleTests = _saved.multipleTests;
   late var _teamCategories = _saved.teamCategories;
+  late var _wildcards = _saved.wildcards;
   final _form = GlobalKey<FormState>();
   var _saving = false;
 
@@ -106,7 +107,8 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
       _minRest.text.trim() != '${_saved.minRest.inSeconds}' ||
       _attendance.text.trim() != '${_saved.attendancePoints}' ||
       _multipleTests != _saved.multipleTests ||
-      _teamCategories != _saved.teamCategories;
+      _teamCategories != _saved.teamCategories ||
+      _wildcards != _saved.wildcards;
 
   void _change(VoidCallback update) {
     setState(update);
@@ -272,12 +274,15 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
           AdvancedOptions(
             multipleTests: _multipleTests,
             teamCategories: _teamCategories,
+            wildcards: _wildcards,
+            // Wildcards on is what every older event has: it alone leaves them folded.
             initiallyExpanded: _saved.multipleTests || _saved.teamCategories,
             onChanged: _saving
                 ? null
-                : ({multipleTests, teamCategories}) => _change(() {
+                : ({multipleTests, teamCategories, wildcards}) => _change(() {
                     _multipleTests = multipleTests ?? _multipleTests;
                     _teamCategories = teamCategories ?? _teamCategories;
+                    _wildcards = wildcards ?? _wildcards;
                   }),
           ),
       ],
@@ -353,6 +358,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
             superiorityGap: gap,
             multipleTests: _multipleTests,
             teamCategories: _teamCategories,
+            wildcards: _wildcards,
           );
       if (!mounted) return;
       _saved = saved;
@@ -397,6 +403,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
     _attendance.text = '${_saved.attendancePoints}';
     _multipleTests = _saved.multipleTests;
     _teamCategories = _saved.teamCategories;
+    _wildcards = _saved.wildcards;
   }
 }
 

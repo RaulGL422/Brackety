@@ -43,10 +43,26 @@ class SportTemplatesTest extends EventApiTest {
     }
 
     @Test
-    void grapplingStartsWithTheRulesItAlwaysHad() {
+    void grapplingStartsWithTheRulesItAlwaysHadAndOneActionPerThingSeen() {
         var grappling = sports.latest("GRAPPLING").rules();
 
-        assertThat(grappling.scoring()).isEqualTo(TestSports.GRAPPLING);
+        assertThat(grappling.scoring())
+                .usingRecursiveComparison()
+                .ignoringFields("actions")
+                .isEqualTo(TestSports.GRAPPLING);
+        assertThat(grappling.scoring().actions().stream()
+                        .map(a -> a.value() + " " + a.label())
+                        .toList())
+                .containsExactly(
+                        "1 Salida",
+                        "1 Ataque",
+                        "2 Derribo",
+                        "2 Inversión",
+                        "2 Derribo rápido",
+                        "3 Montada lateral",
+                        "3 Derribo de amplitud",
+                        "4 Montada",
+                        "4 Espalda");
         assertThat(grappling.warningReasons()).isEqualTo(TestSports.GRAPPLING_WARNINGS);
         assertThat(grappling.weight()).isEqualTo(MeasureRequirement.OPTIONAL);
         assertThat(grappling.height()).isEqualTo(MeasureRequirement.OFF);

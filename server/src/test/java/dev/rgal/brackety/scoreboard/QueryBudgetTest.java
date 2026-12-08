@@ -35,7 +35,8 @@ class QueryBudgetTest extends ScoreboardApiTest {
             Map.entry("standings", 14),
             Map.entry("categories", 13),
             Map.entry("participants", 7),
-            Map.entry("events", 9),
+            // +1: whether each event uses wildcards, one read for all of them.
+            Map.entry("events", 10),
             // +1: the advanced options (docs/producto/montar-evento.md).
             Map.entry("settings", 13),
             Map.entry("phase", 5),

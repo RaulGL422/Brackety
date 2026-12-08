@@ -117,6 +117,9 @@ class MigrationFromReleaseTest {
         postgres.close();
     }
 
+    /** Tables the migrations after the release add rows to on purpose. */
+    private static final java.util.Set<String> SEEDED = java.util.Set.of("sport_template_version");
+
     @Test
     void everyRowOfTheReleaseIsStillThere() {
         assertThat(LOADED).isNotEmpty();
@@ -125,11 +128,14 @@ class MigrationFromReleaseTest {
                 .list();
         LOADED.forEach((table, rows) -> {
             assertThat(tables).as("table %s", table).contains(table);
-            assertThat(jdbc.sql("select count(*) from " + table)
-                            .query(Long.class)
-                            .single())
-                    .as("rows of %s", table)
-                    .isEqualTo(rows);
+            var now =
+                    jdbc.sql("select count(*) from " + table).query(Long.class).single();
+            // A later migration may seed a table (a new version of a sport), never take rows away.
+            if (SEEDED.contains(table)) {
+                assertThat(now).as("rows of %s", table).isGreaterThanOrEqualTo(rows);
+            } else {
+                assertThat(now).as("rows of %s", table).isEqualTo(rows);
+            }
         });
         assertThat(LOADED.get("fight_match")).isPositive();
     }

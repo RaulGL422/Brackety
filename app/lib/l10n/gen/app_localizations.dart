@@ -1700,12 +1700,6 @@ abstract class AppLocalizations {
   /// **'Secciones del evento'**
   String get eventSections;
 
-  /// No description provided for @eventTabMat.
-  ///
-  /// In es, this message translates to:
-  /// **'Mi tapiz'**
-  String get eventTabMat;
-
   /// No description provided for @eventTabMatches.
   ///
   /// In es, this message translates to:
@@ -1730,30 +1724,6 @@ abstract class AppLocalizations {
   /// **'Más'**
   String get eventTabMore;
 
-  /// No description provided for @eventMoreIntro.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo que el club te deja hacer además de tu tapiz'**
-  String get eventMoreIntro;
-
-  /// No description provided for @rulebookTabIntro.
-  ///
-  /// In es, this message translates to:
-  /// **'El reglamento del evento, en PDF.'**
-  String get rulebookTabIntro;
-
-  /// No description provided for @rulebookTabNone.
-  ///
-  /// In es, this message translates to:
-  /// **'El club no ha subido el reglamento.'**
-  String get rulebookTabNone;
-
-  /// No description provided for @standingsOfMat.
-  ///
-  /// In es, this message translates to:
-  /// **'Grupos del tapiz {number}'**
-  String standingsOfMat(int number);
-
   /// No description provided for @standingsOffline.
   ///
   /// In es, this message translates to:
@@ -1771,18 +1741,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Acabado'**
   String get standingsDone;
-
-  /// No description provided for @standingsWins.
-  ///
-  /// In es, this message translates to:
-  /// **'{count} V'**
-  String standingsWins(int count);
-
-  /// No description provided for @standingsTieToOrder.
-  ///
-  /// In es, this message translates to:
-  /// **'Empate: ordénalo antes de las medallas.'**
-  String get standingsTieToOrder;
 
   /// No description provided for @homeMat.
   ///
@@ -2438,47 +2396,17 @@ abstract class AppLocalizations {
   /// **'Otros combates disponibles'**
   String get matPending;
 
-  /// No description provided for @matYours.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu tapiz'**
-  String get matYours;
-
-  /// No description provided for @matToPlayChip.
-  ///
-  /// In es, this message translates to:
-  /// **'Por jugar · {count}'**
-  String matToPlayChip(int count);
-
-  /// No description provided for @matPlayedChip.
-  ///
-  /// In es, this message translates to:
-  /// **'Jugados · {count}'**
-  String matPlayedChip(int count);
-
-  /// No description provided for @matQueueTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Después, en este orden'**
-  String get matQueueTitle;
-
-  /// No description provided for @matPlayedTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Disputados, el último primero'**
-  String get matPlayedTitle;
-
   /// No description provided for @matAfterTest.
   ///
   /// In es, this message translates to:
   /// **'Cuando acabe {test}'**
   String matAfterTest(String test);
 
-  /// No description provided for @matReady.
+  /// No description provided for @matAroundTime.
   ///
   /// In es, this message translates to:
-  /// **'Listos'**
-  String get matReady;
+  /// **'Hacia las {time}'**
+  String matAroundTime(String time);
 
   /// No description provided for @matNothingToPlay.
   ///
@@ -2492,23 +2420,77 @@ abstract class AppLocalizations {
   /// **'Todos los combates de este tapiz están disputados. Si llega otro grupo, saldrá aquí.'**
   String get matNothingToPlayBody;
 
-  /// No description provided for @matSeePlayed.
+  /// No description provided for @matTestNumber.
   ///
   /// In es, this message translates to:
-  /// **'Ver los {count} disputados'**
-  String matSeePlayed(int count);
+  /// **'Prueba {number} de {tests}'**
+  String matTestNumber(int number, int tests);
 
-  /// No description provided for @matTestOf.
+  /// No description provided for @matToPlayTitle.
   ///
   /// In es, this message translates to:
-  /// **'{test} · prueba {number} de {tests}'**
-  String matTestOf(String test, int number, int tests);
+  /// **'Por disputar'**
+  String get matToPlayTitle;
 
-  /// No description provided for @matTestShort.
+  /// No description provided for @matInReviewShort.
   ///
   /// In es, this message translates to:
-  /// **'{test} · {number}/{tests}'**
-  String matTestShort(String test, int number, int tests);
+  /// **'En revisión'**
+  String get matInReviewShort;
+
+  /// No description provided for @matNoticeShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso'**
+  String get matNoticeShort;
+
+  /// No description provided for @standingsColPlace.
+  ///
+  /// In es, this message translates to:
+  /// **'Puesto'**
+  String get standingsColPlace;
+
+  /// No description provided for @standingsColName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get standingsColName;
+
+  /// No description provided for @standingsColWins.
+  ///
+  /// In es, this message translates to:
+  /// **'V'**
+  String get standingsColWins;
+
+  /// No description provided for @standingsColWinsFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Victorias'**
+  String get standingsColWinsFull;
+
+  /// No description provided for @standingsColPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'Pts'**
+  String get standingsColPoints;
+
+  /// No description provided for @standingsColPointsFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos'**
+  String get standingsColPointsFull;
+
+  /// No description provided for @standingsColWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'Adv'**
+  String get standingsColWarnings;
+
+  /// No description provided for @standingsColWarningsFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencias'**
+  String get standingsColWarningsFull;
 
   /// No description provided for @matToPlay.
   ///
@@ -7830,12 +7812,6 @@ abstract class AppLocalizations {
   /// **'{action} bloqueado: {why}'**
   String lockedAction(String action, String why);
 
-  /// No description provided for @pointsCaption.
-  ///
-  /// In es, this message translates to:
-  /// **'+{points}: {labels}'**
-  String pointsCaption(int points, String labels);
-
   /// No description provided for @testsTitle.
   ///
   /// In es, this message translates to:
@@ -8262,12 +8238,6 @@ abstract class AppLocalizations {
   /// **'con la prórroga'**
   String get decideByExtraTime;
 
-  /// No description provided for @noteUntimed.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin tiempo: gana quien llega a {points}'**
-  String noteUntimed(int points);
-
   /// No description provided for @noteLimit.
   ///
   /// In es, this message translates to:
@@ -8525,6 +8495,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Descalificar a {name}…'**
   String warnDisqualify(String name);
+
+  /// Palabra junto a la bandera del marcador: abre las advertencias de una esquina.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos'**
+  String get flagShort;
 
   /// No description provided for @flagWarnings.
   ///
@@ -8921,6 +8897,222 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Falta el desempate del árbitro: no entregues aún.'**
   String get podiumAwaitsReferee;
+
+  /// No description provided for @optionWildcards.
+  ///
+  /// In es, this message translates to:
+  /// **'Comodines'**
+  String get optionWildcards;
+
+  /// No description provided for @optionWildcardsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Completar un grupo con alguien que ya tiene grupo. Sus combates no le puntúan.'**
+  String get optionWildcardsHint;
+
+  /// No description provided for @errorWildcardsOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Este evento no usa comodines: el club puede activarlos en Ajustes.'**
+  String get errorWildcardsOff;
+
+  /// No description provided for @groupingTabFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin grupo'**
+  String get groupingTabFree;
+
+  /// No description provided for @groupingTabDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos hechos'**
+  String get groupingTabDone;
+
+  /// No description provided for @groupingFreeCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} sin grupo'**
+  String groupingFreeCount(int count);
+
+  /// No description provided for @groupingDoneCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 grupo hecho} other{{count} grupos hechos}}'**
+  String groupingDoneCount(int count);
+
+  /// No description provided for @groupingByAge.
+  ///
+  /// In es, this message translates to:
+  /// **'Por edad'**
+  String get groupingByAge;
+
+  /// No description provided for @columnStudent.
+  ///
+  /// In es, this message translates to:
+  /// **'Alumno'**
+  String get columnStudent;
+
+  /// No description provided for @columnWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso'**
+  String get columnWeight;
+
+  /// No description provided for @columnAge.
+  ///
+  /// In es, this message translates to:
+  /// **'Edad'**
+  String get columnAge;
+
+  /// No description provided for @sortedAscending.
+  ///
+  /// In es, this message translates to:
+  /// **'{column}, de menor a mayor. Toca para invertir'**
+  String sortedAscending(String column);
+
+  /// No description provided for @sortedDescending.
+  ///
+  /// In es, this message translates to:
+  /// **'{column}, de mayor a menor. Toca para invertir'**
+  String sortedDescending(String column);
+
+  /// No description provided for @sortedAz.
+  ///
+  /// In es, this message translates to:
+  /// **'{column}, de la A a la Z. Toca para invertir'**
+  String sortedAz(String column);
+
+  /// No description provided for @sortedZa.
+  ///
+  /// In es, this message translates to:
+  /// **'{column}, de la Z a la A. Toca para invertir'**
+  String sortedZa(String column);
+
+  /// No description provided for @sortBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar por {column}'**
+  String sortBy(String column);
+
+  /// No description provided for @measureMissingShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta'**
+  String get measureMissingShort;
+
+  /// No description provided for @participantInSlot.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}, en el hueco {slot}'**
+  String participantInSlot(String name, int slot);
+
+  /// No description provided for @draftOptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Opciones'**
+  String get draftOptions;
+
+  /// No description provided for @draftOptionsOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Opciones del grupo nuevo'**
+  String get draftOptionsOpen;
+
+  /// No description provided for @draftFold.
+  ///
+  /// In es, this message translates to:
+  /// **'Plegar el grupo nuevo'**
+  String get draftFold;
+
+  /// No description provided for @draftOfSize.
+  ///
+  /// In es, this message translates to:
+  /// **'de {size}'**
+  String draftOfSize(int size);
+
+  /// No description provided for @draftHowMany.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuántos por grupo'**
+  String get draftHowMany;
+
+  /// No description provided for @matLoad.
+  ///
+  /// In es, this message translates to:
+  /// **'por disputar'**
+  String get matLoad;
+
+  /// No description provided for @matNoGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'Inhabilitado: no admite grupos'**
+  String get matNoGroups;
+
+  /// No description provided for @matRefereeGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'{referee} · {groups, plural, =1{1 grupo} other{{groups} grupos}}'**
+  String matRefereeGroups(String referee, int groups);
+
+  /// No description provided for @createGroupMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Falta 1 para crear} other{Faltan {count} para crear}}'**
+  String createGroupMissing(int count);
+
+  /// No description provided for @createGroupOnMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear grupo en el tapiz {number}'**
+  String createGroupOnMat(int number);
+
+  /// No description provided for @createGroupAuto.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear grupo en el tapiz automático'**
+  String get createGroupAuto;
+
+  /// No description provided for @doneGroupNotStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin empezar'**
+  String get doneGroupNotStarted;
+
+  /// No description provided for @doneGroupStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'Combates empezados'**
+  String get doneGroupStarted;
+
+  /// No description provided for @doneGroupsNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Un grupo con combates empezados ya no se deshace aquí.'**
+  String get doneGroupsNote;
+
+  /// No description provided for @doneGroupsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay grupos en esta categoría.'**
+  String get doneGroupsEmpty;
+
+  /// Bajo la pregunta de qué acción ha puntuado: dónde se verá luego.
+  ///
+  /// In es, this message translates to:
+  /// **'Queda guardado con el punto: se ve en «Último», en Últimas acciones y en la línea de tiempo.'**
+  String get chooseActionHint;
+
+  /// Cabecera del marcador en el móvil: el combate y cuántos hay, corto.
+  ///
+  /// In es, this message translates to:
+  /// **'Combate {match}/{matches}'**
+  String bandMatchShort(int match, int matches);
+
+  /// Un punto con su motivo, en Deshacer, Últimas acciones y la línea de tiempo: «+4 Espalda, Rojo».
+  ///
+  /// In es, this message translates to:
+  /// **'+{points} {reason}, {corner}'**
+  String whatPointWhy(int points, String reason, String corner);
 }
 
 class _AppLocalizationsDelegate

@@ -14,7 +14,8 @@ import '../../support/fakes.dart';
 /// Creates a standalone event and says what it was asked.
 class _FakeLeagueRepository extends Fake implements LeagueRepository {
   final created = <(String, String, int)>[];
-  final options = <({bool league, bool tests, bool teams, bool global})>[];
+  final options =
+      <({bool league, bool tests, bool teams, bool wildcards, bool global})>[];
 
   @override
   Future<List<Sport>> sports() async => const [
@@ -44,6 +45,7 @@ class _FakeLeagueRepository extends Fake implements LeagueRepository {
     bool league = false,
     bool multipleTests = false,
     bool teamCategories = false,
+    bool wildcards = false,
     bool globalStandings = false,
   }) async {
     created.add((name, sport, mats));
@@ -51,6 +53,7 @@ class _FakeLeagueRepository extends Fake implements LeagueRepository {
       league: league,
       tests: multipleTests,
       teams: teamCategories,
+      wildcards: wildcards,
       global: globalStandings,
     ));
     return LeaguePhase.fromJson({
@@ -135,6 +138,7 @@ void main() {
           league: false,
           tests: false,
           teams: false,
+          wildcards: false,
           global: false,
         ));
         expect(repository.created.single, (
@@ -194,6 +198,9 @@ void main() {
       await tester.tap(find.text('Advanced options'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Several tests per category'));
+      await tester.ensureVisible(find.text('Wildcards'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Wildcards'));
       await tester.ensureVisible(find.text('Global standings'));
       await tester.tap(find.text('Global standings'));
       await tester.pumpAndSettle();
@@ -204,6 +211,7 @@ void main() {
         league: true,
         tests: true,
         teams: false,
+        wildcards: true,
         global: true,
       ));
       expect(find.text('Panel new'), findsOneWidget);

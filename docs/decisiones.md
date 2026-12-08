@@ -26,3 +26,8 @@ Anteriores:
 - 2026-12-06 · Ayudantes y árbitros sin franja de comenzar: no entran al evento hasta que el club lo comience · Raul.
 - 2026-12-06 · Un evento nace con la categoría «Todas las edades»; la primera del club la sustituye si no tiene grupos · Raul.
 - 2026-12-06 · Antes de comenzar, quien inscribe, mide o hace equipos entra solo a eso; el resto del personal, nada · Raul.
+- 2026-12-07 · Pantalla del árbitro: «Tapiz N» con el reglamento en la cabecera; pestañas Combates y Clasificación en móvil, panel lateral de clasificación en escritorio; lo que frena un combate en una etiqueta con tooltip; hora prevista en el encabezado de la prueba y en la fila al mantener pulsado o con el ratón · lienzo aprobado por Raul.
+- 2026-12-08 · Comodines, opción avanzada apagada por defecto en un evento nuevo; los eventos anteriores la conservan encendida · Raul.
+- 2026-12-08 · Crear grupos del ayudante: «Entrar al evento» en su tarjeta; sin la franja «En curso» (salvo quien puede finalizar); pestañas Sin grupo/Grupos hechos; columnas que ordenan al tocar su título; «Por edad» junto al título; bandeja plegable con tamaño, comodín y tapices en lista con su carga · Raul (lienzo de propuesta).
+- 2026-12-08 · Marcador del árbitro: un +N por valor y, si tiene varias acciones, siempre un diálogo para elegir cuál; con una, directo. Nunca un botón por acción en pantalla · Raul: no llenar la pantalla; no se sabe cuántas tendrá cada deporte.
+- 2026-12-08 · Grappling: una acción por cosa vista (+1 Salida, Ataque; +2 Derribo, Inversión, Derribo rápido; +3 Montada lateral, Derribo de amplitud; +4 Montada, Espalda), plantilla v2; los eventos ya creados pasan a ella salvo si el club cambió sus acciones · Raul: saber luego por qué fue cada punto.

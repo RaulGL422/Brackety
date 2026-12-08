@@ -67,7 +67,7 @@ void main() {
     recommendedMatchId: 'm3',
   );
 
-  testWidgets('each group opens its standings when the event is known', (
+  testWidgets('on the club board each group opens its standings', (
     tester,
   ) async {
     tester.view.physicalSize = sizes['phone']!;
@@ -85,7 +85,7 @@ void main() {
         overrides: [
           clubEventsOverride,
           ...quietQueueOverrides(),
-          cachedBoardProvider.overrideWith((ref, matId) async => online),
+          matBoardProvider.overrideWith((ref, matId) async => online),
         ],
         child: MaterialApp(
           theme: lightTheme(),
@@ -94,7 +94,7 @@ void main() {
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const MatBoardScreen(matId: 'mat2'),
+          home: const MatBoardScreen(matId: 'mat2', readOnly: true),
         ),
       ),
     );
@@ -176,7 +176,7 @@ void main() {
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
     testWidgets(
-      'the mat shows its group, the recommended match and why one waits on $device',
+      'the referee sees the match to play and what holds another on $device',
       (tester) async {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
@@ -213,136 +213,113 @@ void main() {
             isFalse,
           ),
         );
-        expect(
-          find.text('Group 3 · 7-8', skipOffstage: false),
-          findsNWidgets(2),
-        );
+        // The count of what is left is the club's: the referee sees the queue itself.
+        expect(find.text('2 to play'), findsNothing);
         expect(find.text('Recommended match'), findsOneWidget);
-        expect(
-          find.text('by Ana López (ayudante1)', skipOffstage: false),
-          findsOneWidget,
-        );
-        expect(find.text('2 to play'), findsOneWidget);
-        expect(matchTile('Ana', 'Carla'), findsOneWidget);
-        // Only the button opens the recommended match, not its names.
-        expect(
-          tester.widget<ListTile>(matchTile('Ana', 'Carla')).onTap,
-          isNull,
-        );
-        expect(find.text('A fighter is in a match right now'), findsOneWidget);
-        expect(find.text('4 - 15'), findsOneWidget);
-        // Nothing in progress: one big action and why this one.
         expect(
           find.widgetWithText(FilledButton, 'Start this match'),
           findsOneWidget,
         );
         expect(find.textContaining('rested the longest'), findsOneWidget);
-        // The one that cannot start has its own section, apart from the others.
-        expect(find.text('Waiting'), findsOneWidget);
-        expect(find.text('Other available matches'), findsNothing);
-        expect(tester.takeException(), isNull);
-      },
-    );
+        expect(find.text('To be fought'), findsOneWidget);
+        // The facts of the match in labelled columns, not in a sentence.
+        expect(find.text('Category'), findsOneWidget);
 
-    testWidgets(
-      'with a match in progress nothing is recommended and a waiting match is locked on $device',
-      (tester) async {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final live = MatBoard(
-          matNumber: 2,
-          groups: board.groups,
-          matches: [
-            match('m0', bea, carla, MatchStatus.inProgress),
-            ...board.matches,
-          ],
-          recommendedMatchId: 'm3',
+        // What holds a match is a tag; the reason only when it is tapped.
+        final waiting = queueRow('Carla', 'Diego · Wildcard');
+        await tester.scrollUntilVisible(
+          waiting,
+          200,
+          scrollable: find.byType(Scrollable).last,
         );
-
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              clubEventsOverride,
-              ...quietQueueOverrides(),
-              cachedBoardProvider.overrideWith((ref, matId) async => live),
-            ],
-            child: MaterialApp(
-              builder: (_, child) => ToastHost(child: child!),
-              theme: lightTheme(),
-              localizationsDelegates: const [
-                AppLocalizations.delegate,
-                ...coreLocalizationsDelegates,
-              ],
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: const MatBoardScreen(matId: 'mat2'),
-            ),
-          ),
-        );
+        expect(tester.widget<InkWell>(waiting).onTap, isNull);
+        expect(find.text('A fighter is in a match right now'), findsNothing);
+        await tester.tap(find.text('Waiting'));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('A fighter is in a match right now'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 10));
         await tester.pumpAndSettle();
 
-        final scheme = Theme.of(tester.element(find.byType(ListView)))
-            .colorScheme;
-        Finder card(Finder tile) =>
-            find.ancestor(of: tile, matching: find.byType(Card)).first;
-        ListTile tile(Finder tile) => tester.widget<ListTile>(tile);
-
-        expect(tile(matchTile('Bea', 'Carla')).onTap, isNull);
-        final inProgress = card(matchTile('Bea', 'Carla'));
-        expect(
-          find.descendant(of: inProgress, matching: find.text('In progress')),
-          findsOneWidget,
+        // The played ones, folded at the end.
+        await tester.scrollUntilVisible(
+          find.text('Fought'),
+          200,
+          scrollable: find.byType(Scrollable).last,
         );
-        expect(
-          find.descendant(
-            of: inProgress,
-            matching: find.text('Back to the scoreboard'),
-          ),
-          findsOneWidget,
-        );
-
-        expect(
-          find.descendant(of: inProgress, matching: find.text('Cancel match')),
-          findsOneWidget,
-        );
-        // One match at a time: nothing is put forward while it lasts; the next one is just listed.
-        expect(find.text('Recommended match'), findsNothing);
-        expect(
-          find.text(
-            'A match is in progress: the next one can start when it ends.',
-          ),
-          findsOneWidget,
-        );
-        expect(matchTile('Ana', 'Carla'), findsOneWidget);
-        expect(scheme, isNotNull);
-
-        final waiting = matchTile('Carla', 'Diego · Wildcard');
-        await tester.scrollUntilVisible(waiting, 200);
-        expect(tile(waiting).onTap, isNull);
-        expect(tile(waiting).enabled, isTrue);
-        expect(
-          find.descendant(
-            of: waiting,
-            matching: find.byIcon(Icons.lock_outline),
-          ),
-          findsOneWidget,
-        );
-        // The group is its number in ink: a colour could be taken for a competitor's.
-        final badge = tester.widget<Container>(
-          find
-              .ancestor(
-                of: find.descendant(of: waiting, matching: find.text('3')),
-                matching: find.byType(Container),
-              )
-              .first,
-        );
-        expect(
-          (badge.decoration! as BoxDecoration).color,
-          scheme.inverseSurface,
-        );
+        expect(find.text('4 – 15'), findsNothing);
+        await tester.tap(find.text('Fought'));
+        await tester.pumpAndSettle();
+        expect(find.text('4 – 15'), findsOneWidget);
         expect(tester.takeException(), isNull);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
       },
     );
+
+    testWidgets('with a match in progress nothing is recommended on $device', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final live = MatBoard(
+        matNumber: 2,
+        groups: board.groups,
+        matches: [
+          match('m0', bea, carla, MatchStatus.inProgress),
+          ...board.matches,
+        ],
+        recommendedMatchId: 'm3',
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            clubEventsOverride,
+            ...quietQueueOverrides(),
+            cachedBoardProvider.overrideWith((ref, matId) async => live),
+          ],
+          child: MaterialApp(
+            builder: (_, child) => ToastHost(child: child!),
+            theme: lightTheme(),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...coreLocalizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const MatBoardScreen(matId: 'mat2'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final inProgress = find
+          .ancestor(of: find.text('In progress'), matching: find.byType(Card))
+          .first;
+      for (final text in ['Back to the scoreboard', 'Cancel match', 'Bea']) {
+        expect(
+          find.descendant(of: inProgress, matching: find.text(text)),
+          findsOneWidget,
+        );
+      }
+      // One match at a time: nothing is put forward while it lasts; the next one is just listed.
+      expect(find.text('Recommended match'), findsNothing);
+      expect(
+        find.text(
+          'A match is in progress: the next one can start when it ends.',
+        ),
+        findsOneWidget,
+      );
+      final next = queueRow('Ana', 'Carla');
+      await tester.scrollUntilVisible(
+        next,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(tester.widget<InkWell>(next).onTap, isNotNull);
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets('the title says the mat while the board fails to load', (
@@ -544,26 +521,23 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(matchTile('Team 1', 'Team 2'), findsOneWidget);
+      expect(find.text('Recommended match'), findsOneWidget);
+      expect(find.text('Team 1'), findsWidgets);
+      // Each team with its people, to call them.
+      expect(find.text('A1, B1, C1'), findsWidgets);
+      // How many matches a team has left is the club's business, not the referee's.
+      expect(find.textContaining('more matches'), findsNothing);
+      // Where a team is, in the tag of the match it holds.
       await tester.scrollUntilVisible(
-        find.text('Team 4 · Wildcard'),
+        find.text('Waiting'),
         200,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find.byType(Scrollable).last,
       );
-      expect(find.text('Team 4 · Wildcard'), findsOneWidget);
-      // Each team with its people, to call them: in the group and in every match.
-      expect(find.text('A1, B1, C1'), findsNWidgets(3));
-      expect(find.text('2 more matches on mat 2'), findsOneWidget);
-      expect(find.text('2 more matches'), findsOneWidget);
-      // Whole on screen, not cut at the edge (rehearsal of the Trofeo, phone).
-      expect(
-        tester.getRect(find.text('2 more matches on mat 2')).right,
-        lessThanOrEqualTo(tester.view.physicalSize.width),
-      );
-      expect(
-        find.textContaining('Fighting on mat 3 · free around'),
-        findsOneWidget,
-      );
+      await tester.tap(find.text('Waiting'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.textContaining('Fighting on mat 3'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
   }

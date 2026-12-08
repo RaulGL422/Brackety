@@ -83,6 +83,7 @@ public class EventService {
         // Their first mat in each event, by number.
         var matByEvent = new HashMap<UUID, Mat>();
         mats.findByRefereeAccountIdOrderByNumber(accountId).forEach(m -> matByEvent.putIfAbsent(m.getEventId(), m));
+        var noWildcards = options.withoutWildcards(rolesByEvent.keySet());
         return events.findAllById(rolesByEvent.keySet()).stream()
                 .sorted(Comparator.comparing(Event::getEventDate).reversed())
                 .map(event -> {
@@ -101,7 +102,8 @@ public class EventService {
                             event.getPhaseNumber(),
                             event.weightRequirement(),
                             event.heightRequirement(),
-                            event.phaseState());
+                            event.phaseState(),
+                            !noWildcards.contains(event.getId()));
                 })
                 .toList();
     }
@@ -161,7 +163,7 @@ public class EventService {
                 rules.minRestSeconds(),
                 rules.superiorityGap());
         updateMats(eventId, current, referees);
-        options.update(event, request.multipleTests(), request.teamCategories());
+        options.update(event, request.multipleTests(), request.teamCategories(), request.wildcards());
         return settings(event);
     }
 

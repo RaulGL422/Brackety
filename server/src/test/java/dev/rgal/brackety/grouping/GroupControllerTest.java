@@ -122,6 +122,20 @@ class GroupControllerTest extends EventApiTest {
     }
 
     @Test
+    void withoutWildcardsInTheEventAGhostIsRefused() throws Exception {
+        createGroups(group(0, 1, 2, 3)).andExpect(status().isCreated());
+        jdbc.sql("insert into event_options (event_id, multiple_tests, team_categories, wildcards)"
+                        + " values (?, false, true, false)")
+                .param(eventId)
+                .update();
+
+        createGroups(ghostGroup(sevens.get(0), 4, 5, 6))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("WILDCARDS_OFF"));
+        assertThat(count("fight_group")).isEqualTo(1);
+    }
+
+    @Test
     void aGroupTakesUpToThreeGhostsButNeedsARealParticipant() throws Exception {
         createGroups(group(0, 1, 2, 3)).andExpect(status().isCreated());
 

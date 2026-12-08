@@ -7,18 +7,20 @@ import '../../match/data/match_view.dart';
 import '../../match/ui/corner.dart';
 import '../../match/ui/fighter_text.dart';
 import 'action_sheet.dart';
+import 'board_scale.dart';
 import 'corner_cells.dart';
-import 'point_pair.dart';
+import 'point_buttons.dart';
 import 'scoreboard_text.dart';
 
 /// What a corner's win button does: a sport's [finish] (a submission, by name), the extra time
 /// or the referee's decision.
 typedef CornerChoice = ({MatchAction action, String? finish});
 
-/// The corner's buttons as in Raul's design, option B (2026-11-30): each value as [+N|−N], two
-/// equal white buttons, and the flag at the end of the first row; under them, what each +N with
-/// several actions can be, and why a locked one is off. A +N with several actions asks which one
-/// scored. [canPoint]: the points, also when the clock already shows 0:00 (F1-3).
+/// The corner's buttons as in the design Raul approved (2026-12-08): one big +N per value, filled
+/// white, on its own row (more rows when they do not fit); the −N, outlined, on the row under it;
+/// then Avisos and the sport's finishes. On a phone the flag closes the +N row and the finishes the
+/// −N one, as trophies. A +N with several actions asks which one scored; with one, it is saved
+/// with it at once. [canPoint]: the points, also when the clock already shows 0:00 (F1-3).
 /// [canSanction]: the flag and the wins. [canRemove]: taking points back is a correction, also
 /// once the time or the points ended the match. [extraTimeDue], [refereeDue]: a tie no tiebreak
 /// settled; the referee says who won, and only that. [locks]: what this corner cannot score now.
@@ -51,7 +53,7 @@ class CornerButtons extends StatelessWidget {
   final bool refereeDue;
   final Map<String, ActionBlock> locks;
 
-  /// Little height for the corner (a phone): lower rows, the wins as squares.
+  /// Little height for the corner (a phone): lower rows, the flag and the finishes at the ends.
   final bool short;
 
   /// [reason]: the action's label; null for a sport with a single action (tambo).
@@ -60,178 +62,269 @@ class CornerButtons extends StatelessWidget {
   final void Function(CornerChoice choice) onChoice;
   final VoidCallback onFlag;
 
-  /// A single row, as in the design; several rows keep to 56, still over 48.
-  static const _oneRow = AppSizes.scoreTouchTarget;
-  static const _rows = 56.0;
+  /// The narrowest a button may get before the row wraps.
+  static const _minCell = AppSizes.touchTarget;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cornerLabel = cornerName(l10n, side);
     final color = cornerColor(side);
-    if (extraTimeDue || refereeDue) {
-      return DecideButton(
-        color: color,
-        name: corner.label(l10n),
-        how: refereeDue ? l10n.decideByReferee : l10n.decideByExtraTime,
-        semantics: refereeDue
-            ? l10n.refereeWinsFor(cornerLabel)
-            : l10n.extraTimeWonBy(cornerLabel),
-        onPressed: () => onChoice((
-          action: refereeDue
-              ? MatchAction.refereeDecision
-              : MatchAction.extraTime,
-          finish: null,
-        )),
-      );
-    }
+    if (extraTimeDue || refereeDue) return _decide(l10n, color, cornerLabel);
+    final k = BoardScale.of(context);
     final values = {for (final a in scoring.actions) a.value}.toList()..sort();
+    final primary = (short ? 64.0 : 84.0) * k;
+    final secondary = (short ? 52.0 : 60.0) * k;
+    final gap = AppSpacing.s * k;
     return LayoutBuilder(
       builder: (context, size) {
-        // Two pairs a row when each button keeps 48 wide next to the flag; else one.
-        final perRow = (size.maxWidth - _rows - 3 * AppSpacing.s) / 4 >= 48
-            ? 2
-            : 1;
-        final lines = _lines(context, l10n, values, color, cornerLabel, perRow);
-        final height = lines.length > 2 && perRow == 1
-            ? AppSizes.touchTarget
-            : lines.length > 1 || short
-            ? _rows
-            : _oneRow;
-        // A narrow, short corner (a phone on its side) keeps the room for the buttons; the
-        // buttons still say what each value is for.
-        final caption = perRow == 1 && lines.length > 2
-            ? const <String>[]
-            : _caption(l10n, values);
-        return _grid(lines, height, caption, color);
+        final rows = values.length == 1
+            ? _singleValue(context, l10n, values.single, color, cornerLabel)
+            : _severalValues(context, l10n, values, color, cornerLabel, (
+                size.maxWidth,
+                gap,
+                k,
+              ));
+        final caption = _caption(l10n, values);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: gap,
+          children: [
+            // Fixed: with large text the labels shrink, the rows do not grow over the score.
+            for (final (adds, row) in rows)
+              SizedBox(
+                height: adds ? primary : secondary,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: gap,
+                  children: row,
+                ),
+              ),
+            if (caption.isNotEmpty)
+              Text(
+                caption.join('\n'),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: color.onColor, fontSize: 15 * k),
+                maxLines: short ? 2 : 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+          ],
+        );
       },
     );
   }
 
-  Widget _grid(
-    List<List<Widget Function(double)>> lines,
-    double height,
-    List<String> caption,
+  // A tie no tiebreak settled: the referee says who won, and only that.
+  Widget _decide(
+    AppLocalizations l10n,
     CompetitorColor color,
+    String cornerLabel,
+  ) => DecideButton(
+    color: color,
+    name: corner.label(l10n),
+    how: refereeDue ? l10n.decideByReferee : l10n.decideByExtraTime,
+    semantics: refereeDue
+        ? l10n.refereeWinsFor(cornerLabel)
+        : l10n.extraTimeWonBy(cornerLabel),
+    onPressed: () => onChoice((
+      action: refereeDue ? MatchAction.refereeDecision : MatchAction.extraTime,
+      finish: null,
+    )),
+  );
+
+  // Tambo: one row, the +1 wide on the left; the −1 and the flag set apart on the right. Each
+  // row says whether it is a row of +N (the tall one).
+  List<(bool, List<Widget>)> _singleValue(
+    BuildContext context,
+    AppLocalizations l10n,
+    int value,
+    CompetitorColor color,
+    String cornerLabel,
   ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.xs,
-      children: [
-        // Fixed: with large text the labels shrink, the rows do not grow over the score.
-        for (final line in lines)
-          SizedBox(
-            height: height,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.s,
-              children: [for (final cell in line) cell(height)],
+    final k = BoardScale.of(context);
+    final height = (short ? 64.0 : 84.0) * k;
+    return [
+      (
+        true,
+        [
+          Expanded(
+            flex: 3,
+            child: _add(
+              context,
+              l10n,
+              value,
+              color,
+              cornerLabel,
+              scoring.actions.length > 1,
+              height,
             ),
           ),
-        if (caption.isNotEmpty)
-          Text(
-            caption.join('\n'),
-            style: TextStyle(color: color.onColor, fontSize: 13),
-            maxLines: short ? 2 : 3,
-            overflow: TextOverflow.ellipsis,
-          ),
-      ],
-    );
+          SizedBox(width: AppSpacing.m * k),
+          Expanded(child: _remove(value, color, cornerLabel, height)),
+          Expanded(child: _flag(l10n, color, cornerLabel)),
+        ],
+      ),
+      if (scoring.finishes.isNotEmpty)
+        (
+          false,
+          [
+            for (final finish in scoring.finishes)
+              Expanded(child: _win(l10n, finish, color, cornerLabel, false)),
+          ],
+        ),
+    ];
   }
 
-  // Rows of cells, each built for the row's height: two pairs a row, the flag closing the first,
-  // the wins the last.
-  List<List<Widget Function(double)>> _lines(
+  // Several values (grappling): the +N, as many to a row as fit, the −N under them, then the
+  // flag and the finishes. On a phone with room for all in one row, the flag closes the +N row
+  // and the finishes the −N one, as trophies.
+  List<(bool, List<Widget>)> _severalValues(
     BuildContext context,
     AppLocalizations l10n,
     List<int> values,
     CompetitorColor color,
     String cornerLabel,
-    int perRow,
+    (double, double, double) room,
   ) {
+    final k = room.$3;
     final named = scoring.actions.length > 1;
-    Widget Function(double) pair(int value) =>
-        (height) => Expanded(
-          flex: 2,
-          child: PointPair(
-            value: value,
-            labels: named
-                ? orList(l10n, [
-                    for (final a in scoring.actionsWorth(value)) a.label,
-                  ])
-                : null,
-            lock: _lockOf(l10n, value),
-            cornerLabel: cornerLabel,
-            color: color,
-            height: height,
-            onAdd: canPoint ? () => _score(context, value, named, color) : null,
-            onRemove: canRemove && corner.points >= value
-                ? () => onRemovePoint(value)
-                : null,
-          ),
-        );
-    final lines = <List<Widget Function(double)>>[
+    final wins = scoring.finishes;
+    final primary = (short ? 64.0 : 84.0) * k;
+    final secondary = (short ? 52.0 : 60.0) * k;
+    final atEnds = short && _fits(values.length + 1, room);
+    final perRow = _perRow(values.length, room);
+    final chunks = [
       for (var i = 0; i < values.length; i += perRow)
-        [for (final v in values.skip(i).take(perRow)) pair(v)],
+        values.sublist(i, (i + perRow).clamp(0, values.length)),
     ];
-    lines.first.add(
-      (height) => FlagButton(
-        corner: corner,
-        color: color,
-        size: height,
-        label: l10n.flagWarnings(
-          cornerLabel,
-          corner.warnings + corner.oneHandWarnings,
+    Widget cell(Widget child) => Expanded(child: child);
+    return [
+      for (final (i, chunk) in chunks.indexed)
+        (
+          true,
+          [
+            for (final v in chunk)
+              cell(_add(context, l10n, v, color, cornerLabel, named, primary)),
+            // The last row as wide as the others.
+            for (var n = chunk.length; n < perRow; n++)
+              const Expanded(child: SizedBox.shrink()),
+            if (atEnds && i == 0) cell(_flag(l10n, color, cornerLabel)),
+          ],
         ),
-        onPressed: canSanction ? onFlag : null,
-      ),
-    );
-    final wins = [
-      for (final finish in scoring.finishes)
-        (double height) => _win(l10n, finish, color, cornerLabel, height),
+      for (final (i, chunk) in chunks.indexed)
+        (
+          false,
+          [
+            for (final v in chunk)
+              cell(_remove(v, color, cornerLabel, secondary)),
+            for (var n = chunk.length; n < perRow; n++)
+              const Expanded(child: SizedBox.shrink()),
+            if (atEnds && i == 0) ...[
+              for (final finish in wins)
+                cell(_win(l10n, finish, color, cornerLabel, true)),
+              // Under the flag, so the −N stay under their +N.
+              if (wins.isEmpty) const Expanded(child: SizedBox.shrink()),
+            ],
+          ],
+        ),
+      if (!atEnds)
+        (
+          false,
+          [
+            cell(_flag(l10n, color, cornerLabel)),
+            for (final finish in wins)
+              cell(_win(l10n, finish, color, cornerLabel, false)),
+          ],
+        ),
     ];
-    if (wins.isNotEmpty) {
-      short || (perRow == 2 && lines.last.length == 1)
-          ? lines.last.addAll(wins)
-          : lines.add(wins);
-    }
-    return lines;
   }
 
-  // A short corner (a phone) has no room for a row of its own: the wins close the last row as
-  // squares, named in their tooltip.
+  // Whether [count] buttons fit side by side, none narrower than a touch.
+  static bool _fits(int count, (double, double, double) room) {
+    final (width, gap, k) = room;
+    return (width - gap * (count - 1)) / count >= _minCell * k;
+  }
+
+  // As many to a row as fit.
+  static int _perRow(int count, (double, double, double) room) {
+    var perRow = count;
+    while (perRow > 1 && !_fits(perRow, room)) {
+      perRow--;
+    }
+    return perRow;
+  }
+
+  Widget _add(
+    BuildContext context,
+    AppLocalizations l10n,
+    int value,
+    CompetitorColor color,
+    String cornerLabel,
+    bool named,
+    double height,
+  ) => AddPointButton(
+    value: value,
+    labels: named
+        ? orList(l10n, [for (final a in scoring.actionsWorth(value)) a.label])
+        : null,
+    lock: _lockOf(l10n, value),
+    cornerLabel: cornerLabel,
+    color: color,
+    height: height,
+    onPressed: canPoint ? () => _score(context, value, named, color) : null,
+  );
+
+  Widget _remove(
+    int value,
+    CompetitorColor color,
+    String cornerLabel,
+    double height,
+  ) => RemovePointButton(
+    value: value,
+    cornerLabel: cornerLabel,
+    color: color,
+    height: height,
+    onPressed: canRemove && corner.points >= value
+        ? () => onRemovePoint(value)
+        : null,
+  );
+
+  Widget _flag(
+    AppLocalizations l10n,
+    CompetitorColor color,
+    String cornerLabel,
+  ) => FlagButton(
+    corner: corner,
+    color: color,
+    label: l10n.flagWarnings(
+      cornerLabel,
+      corner.warnings + corner.oneHandWarnings,
+    ),
+    onPressed: canSanction ? onFlag : null,
+  );
+
+  // A narrow cell has no room for the name: a trophy, named in its tooltip.
   Widget _win(
     AppLocalizations l10n,
     String finish,
     CompetitorColor color,
     String cornerLabel,
-    double height,
-  ) {
-    final button = WinButton(
-      color: color,
-      text: finish,
-      square: short,
-      semantics: l10n.finishFor(finish, cornerLabel),
-      onPressed: canSanction
-          ? () => onChoice((action: MatchAction.submission, finish: finish))
-          : null,
-    );
-    return short
-        ? SizedBox(width: height, child: button)
-        : Expanded(child: button);
-  }
+    bool square,
+  ) => WinButton(
+    color: color,
+    text: finish,
+    square: square,
+    semantics: l10n.finishFor(finish, cornerLabel),
+    onPressed: canSanction
+        ? () => onChoice((action: MatchAction.submission, finish: finish))
+        : null,
+  );
 
-  // "+1: sacar del cuadrado, llegar a la espalda o derribar", and each locked value's reason.
+  // Why each locked value is off, under the buttons.
   List<String> _caption(AppLocalizations l10n, List<int> values) => [
     for (final value in values)
       if (_lockOf(l10n, value) case final why?)
-        l10n.lockedCaption(value, scoring.actionsWorth(value).first.label, why)
-      else if (scoring.actionsWorth(value) case final worth
-          when worth.length > 1)
-        l10n.pointsCaption(
-          value,
-          orList(l10n, [for (final a in worth) a.label]),
-        ),
+        l10n.lockedCaption(value, scoring.actionsWorth(value).first.label, why),
   ];
 
   // Why the + of [value] is off: only when every action of that value is locked.
