@@ -107,34 +107,54 @@ class GroupStandingsService {
         return standings(events.get(eventId), group(eventId, groupId), true);
     }
 
-    /** Every group of the event whose matches are all over, with its final places, the latest finished first. */
+    /** Every group of the event with its places so far: final once all its matches are over. */
     @Transactional(readOnly = true)
-    List<FinishedGroup> finished(Event event) {
+    List<GroupState> all(Event event) {
         var byGroup = matches.findByEventId(event.getId()).stream().collect(Collectors.groupingBy(Match::getGroupId));
         var competitors = directory.of(event.getId());
-        var result = new ArrayList<FinishedGroup>();
+        var result = new ArrayList<GroupState>();
         for (var group : groups.findByEventId(event.getId())) {
             var groupMatches = byGroup.getOrDefault(group.getId(), List.of());
-            var over = !groupMatches.isEmpty()
-                    && groupMatches.stream().allMatch(m -> m.getStatus() == Match.Status.FINISHED);
-            if (over) {
-                var finishedAt = groupMatches.stream()
-                        .map(Match::getFinishedAt)
-                        .filter(Objects::nonNull)
-                        .max(Comparator.naturalOrder())
-                        .orElse(null);
-                result.add(new FinishedGroup(
-                        group,
-                        finishedAt,
-                        standings(event, group, groupMatches, decision(group.getId()), competitors)));
-            }
+            var played = (int) groupMatches.stream()
+                    .filter(m -> m.getStatus() == Match.Status.FINISHED)
+                    .count();
+            var started = groupMatches.stream().anyMatch(m -> m.getStatus() != Match.Status.PENDING);
+            var finishedAt = played == groupMatches.size()
+                    ? groupMatches.stream()
+                            .map(Match::getFinishedAt)
+                            .filter(Objects::nonNull)
+                            .max(Comparator.naturalOrder())
+                            .orElse(null)
+                    : null;
+            result.add(new GroupState(
+                    group,
+                    played,
+                    groupMatches.size(),
+                    started,
+                    finishedAt,
+                    standings(event, group, groupMatches, decision(group.getId()), competitors)));
         }
-        result.sort(Comparator.comparing(
-                FinishedGroup::finishedAt, Comparator.nullsLast(Comparator.<Instant>reverseOrder())));
         return result;
     }
 
-    record FinishedGroup(FightGroup group, Instant finishedAt, GroupStandings standings) {}
+    /** Every group of the event whose matches are all over, with its final places, the latest finished first. */
+    @Transactional(readOnly = true)
+    List<GroupState> finished(Event event) {
+        return all(event).stream()
+                .filter(GroupState::over)
+                .sorted(Comparator.comparing(
+                        GroupState::finishedAt, Comparator.nullsLast(Comparator.<Instant>reverseOrder())))
+                .toList();
+    }
+
+    /** {@code played} of its {@code matches}, tiebreak ones included; {@code started}: one at least begun. */
+    record GroupState(
+            FightGroup group, int played, int matches, boolean started, Instant finishedAt, GroupStandings standings) {
+
+        boolean over() {
+            return matches > 0 && played == matches;
+        }
+    }
 
     /**
      * The referee orders the competitors of a tie nothing else settles, once the group is over. Only the club, the

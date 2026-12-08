@@ -421,6 +421,42 @@ class TestMatchesTest extends EventApiTest {
                 .andExpect(jsonPath("$[0].places[3].place").value(3));
     }
 
+    // «Resultados» lists every group, not begun ones too, with how far it is and the tie that waits.
+    @Test
+    void theClubSeesEveryGroupWithItsStateAndTheTieThatWaits() throws Exception {
+        var results = "/api/v1/events/" + eventId + "/group-results";
+        call(get(results), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].groupId").value(group().toString()))
+                .andExpect(jsonPath("$[0].categoryName").value("4-6"))
+                .andExpect(jsonPath("$[0].state").value("TODO"))
+                .andExpect(jsonPath("$[0].played").value(0))
+                .andExpect(jsonPath("$[0].pendingTie").doesNotExist())
+                .andExpect(jsonPath("$[0].rows.length()").value(4));
+
+        playGroup();
+
+        call(get(results), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].state").value("DONE"))
+                .andExpect(jsonPath("$[0].played").value(matchCount()))
+                .andExpect(jsonPath("$[0].finishedAt").isNotEmpty())
+                .andExpect(jsonPath("$[0].pendingTie").value("DECIDE"))
+                .andExpect(jsonPath("$[0].rows[0].name").value("Peque0 Prueba"))
+                .andExpect(jsonPath("$[0].rows[0].position").value(1))
+                .andExpect(jsonPath("$[0].rows[1].tied").value(true))
+                .andExpect(jsonPath("$[0].rows[1].competitorId").isNotEmpty());
+        call(get(results), "ayudante1").andExpect(status().isForbidden());
+    }
+
+    private int matchCount() {
+        return jdbc.sql("select count(*) from fight_match where event_id = ?")
+                .param(eventId)
+                .query(Integer.class)
+                .single();
+    }
+
     // A helper only for the medals sees them and nothing else of the event; a plain helper does not see them.
     @Test
     void onlyThePodiumsPermissionOpensTheMedalsToAHelper() throws Exception {
