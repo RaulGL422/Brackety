@@ -1340,12 +1340,6 @@ abstract class AppLocalizations {
   /// **'Secciones del evento'**
   String get eventSections;
 
-  /// No description provided for @eventTabMat.
-  ///
-  /// In es, this message translates to:
-  /// **'Mi tapiz'**
-  String get eventTabMat;
-
   /// No description provided for @eventTabMatches.
   ///
   /// In es, this message translates to:
@@ -1370,30 +1364,6 @@ abstract class AppLocalizations {
   /// **'Más'**
   String get eventTabMore;
 
-  /// No description provided for @eventMoreIntro.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo que el club te deja hacer además de tu tapiz'**
-  String get eventMoreIntro;
-
-  /// No description provided for @rulebookTabIntro.
-  ///
-  /// In es, this message translates to:
-  /// **'El reglamento del evento, en PDF.'**
-  String get rulebookTabIntro;
-
-  /// No description provided for @rulebookTabNone.
-  ///
-  /// In es, this message translates to:
-  /// **'El club no ha subido el reglamento.'**
-  String get rulebookTabNone;
-
-  /// No description provided for @standingsOfMat.
-  ///
-  /// In es, this message translates to:
-  /// **'Grupos del tapiz {number}'**
-  String standingsOfMat(int number);
-
   /// No description provided for @standingsOffline.
   ///
   /// In es, this message translates to:
@@ -1411,18 +1381,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Acabado'**
   String get standingsDone;
-
-  /// No description provided for @standingsWins.
-  ///
-  /// In es, this message translates to:
-  /// **'{count} V'**
-  String standingsWins(int count);
-
-  /// No description provided for @standingsTieToOrder.
-  ///
-  /// In es, this message translates to:
-  /// **'Empate: ordénalo antes de las medallas.'**
-  String get standingsTieToOrder;
 
   /// No description provided for @homeMat.
   ///
@@ -2078,47 +2036,17 @@ abstract class AppLocalizations {
   /// **'Otros combates disponibles'**
   String get matPending;
 
-  /// No description provided for @matYours.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu tapiz'**
-  String get matYours;
-
-  /// No description provided for @matToPlayChip.
-  ///
-  /// In es, this message translates to:
-  /// **'Por jugar · {count}'**
-  String matToPlayChip(int count);
-
-  /// No description provided for @matPlayedChip.
-  ///
-  /// In es, this message translates to:
-  /// **'Jugados · {count}'**
-  String matPlayedChip(int count);
-
-  /// No description provided for @matQueueTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Después, en este orden'**
-  String get matQueueTitle;
-
-  /// No description provided for @matPlayedTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Disputados, el último primero'**
-  String get matPlayedTitle;
-
   /// No description provided for @matAfterTest.
   ///
   /// In es, this message translates to:
   /// **'Cuando acabe {test}'**
   String matAfterTest(String test);
 
-  /// No description provided for @matReady.
+  /// No description provided for @matAroundTime.
   ///
   /// In es, this message translates to:
-  /// **'Listos'**
-  String get matReady;
+  /// **'Hacia las {time}'**
+  String matAroundTime(String time);
 
   /// No description provided for @matNothingToPlay.
   ///
@@ -2132,23 +2060,77 @@ abstract class AppLocalizations {
   /// **'Todos los combates de este tapiz están disputados. Si llega otro grupo, saldrá aquí.'**
   String get matNothingToPlayBody;
 
-  /// No description provided for @matSeePlayed.
+  /// No description provided for @matTestNumber.
   ///
   /// In es, this message translates to:
-  /// **'Ver los {count} disputados'**
-  String matSeePlayed(int count);
+  /// **'Prueba {number} de {tests}'**
+  String matTestNumber(int number, int tests);
 
-  /// No description provided for @matTestOf.
+  /// No description provided for @matToPlayTitle.
   ///
   /// In es, this message translates to:
-  /// **'{test} · prueba {number} de {tests}'**
-  String matTestOf(String test, int number, int tests);
+  /// **'Por disputar'**
+  String get matToPlayTitle;
 
-  /// No description provided for @matTestShort.
+  /// No description provided for @matInReviewShort.
   ///
   /// In es, this message translates to:
-  /// **'{test} · {number}/{tests}'**
-  String matTestShort(String test, int number, int tests);
+  /// **'En revisión'**
+  String get matInReviewShort;
+
+  /// No description provided for @matNoticeShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso'**
+  String get matNoticeShort;
+
+  /// No description provided for @standingsColPlace.
+  ///
+  /// In es, this message translates to:
+  /// **'Puesto'**
+  String get standingsColPlace;
+
+  /// No description provided for @standingsColName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get standingsColName;
+
+  /// No description provided for @standingsColWins.
+  ///
+  /// In es, this message translates to:
+  /// **'V'**
+  String get standingsColWins;
+
+  /// No description provided for @standingsColWinsFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Victorias'**
+  String get standingsColWinsFull;
+
+  /// No description provided for @standingsColPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'Pts'**
+  String get standingsColPoints;
+
+  /// No description provided for @standingsColPointsFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos'**
+  String get standingsColPointsFull;
+
+  /// No description provided for @standingsColWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'Adv'**
+  String get standingsColWarnings;
+
+  /// No description provided for @standingsColWarningsFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencias'**
+  String get standingsColWarningsFull;
 
   /// No description provided for @matToPlay.
   ///

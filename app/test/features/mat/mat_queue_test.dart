@@ -10,8 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fakes.dart';
 import '../../support/offline_fakes.dart';
 
-/// «Combates» of the referee's event (TN-4, option B): the match to play on top, then the queue
-/// in order with each match's test, or the played ones latest first.
+/// «Combates» of the referee's event (Raul, 2026-12-07): the match to play on top, then the queue
+/// under a heading per test, a tag on what holds a match, and the played ones folded at the end.
 void main() {
   const sizes = {
     'phone': Size(360, 800),
@@ -38,10 +38,13 @@ void main() {
     DateTime? finishedAt,
     int redScore = 0,
     int blueScore = 0,
+    int group = 1,
+    DateTime? plannedAt,
+    bool inReview = false,
   }) => BoardMatch(
     id: id,
-    groupId: 'g1',
-    groupNumber: 1,
+    groupId: 'g$group',
+    groupNumber: group,
     red: red,
     blue: blue,
     status: status,
@@ -53,9 +56,15 @@ void main() {
     testNumber: testNumber,
     tests: test == null ? null : 2,
     finishedAt: finishedAt,
+    plannedAt: plannedAt,
+    inReview: inReview,
   );
 
-  MatBoard board(List<BoardMatch> matches, {String? recommended}) => MatBoard(
+  MatBoard board(
+    List<BoardMatch> matches, {
+    String? recommended,
+    bool twoGroups = false,
+  }) => MatBoard(
     eventId: 'e1',
     matNumber: 1,
     groups: [
@@ -65,6 +74,13 @@ void main() {
         categoryName: '4-7 años',
         members: [ana, bea, carla, dora],
       ),
+      if (twoGroups)
+        BoardGroup(
+          id: 'g2',
+          number: 2,
+          categoryName: '4-7 años',
+          members: [ana, bea],
+        ),
     ],
     matches: matches,
     recommendedMatchId: recommended,
@@ -88,62 +104,80 @@ void main() {
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const MatBoardScreen(matId: 'mat1', part: MatBoardPart.matches),
+          home: const MatBoardScreen(matId: 'mat1'),
         ),
       ),
     );
     await tester.pumpAndSettle();
   }
 
-  final withTests = board([
-    match('m1', ana, bea, test: 'Suelo', testNumber: 1),
-    match('m2', carla, dora, test: 'Suelo', testNumber: 1),
-    match(
-      'm3',
-      ana,
-      carla,
-      test: 'Lucha pie',
-      testNumber: 2,
-      wait: WaitReason.laterTest,
-    ),
-    match(
-      'm0',
-      bea,
-      dora,
-      status: MatchStatus.finished,
-      test: 'Suelo',
-      testNumber: 1,
-      finishedAt: DateTime(2026, 12, 20, 10),
-      redScore: 1,
-    ),
-  ], recommended: 'm1');
+  final withTests = board(
+    [
+      match('m1', ana, bea, test: 'Suelo', testNumber: 1),
+      match('m2', carla, dora, test: 'Suelo', testNumber: 1, group: 2),
+      match(
+        'm3',
+        ana,
+        carla,
+        test: 'Lucha pie',
+        testNumber: 2,
+        wait: WaitReason.laterTest,
+        available: false,
+        plannedAt: DateTime(2026, 12, 20, 11, 40),
+      ),
+      match(
+        'm0',
+        bea,
+        dora,
+        status: MatchStatus.finished,
+        test: 'Suelo',
+        testNumber: 1,
+        finishedAt: DateTime(2026, 12, 20, 10),
+        redScore: 1,
+      ),
+    ],
+    recommended: 'm1',
+    twoGroups: true,
+  );
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets('the recommended match leads the queue, each with its test, '
-        'on $device', (tester) async {
+    testWidgets('the recommended match leads, then the queue under a heading '
+        'per test, on $device', (tester) async {
       await open(tester, withTests, size: size);
 
-      expect(find.text('To play · 3'), findsOneWidget);
-      expect(find.text('Played · 1'), findsOneWidget);
       expect(find.text('Recommended match'), findsOneWidget);
-      expect(find.text('Suelo · test 1 of 2'), findsOneWidget);
       expect(find.text('Start this match'), findsOneWidget);
-      expect(find.text('Then, in this order'), findsOneWidget);
-      // The queue: in order, the test in each row and a line where it changes.
-      expect(find.text('Suelo · 1/2'), findsOneWidget);
+      expect(find.text('To be fought'), findsOneWidget);
+      expect(find.text('Suelo'), findsWidgets);
+      expect(find.text('Test 1 of 2'), findsWidgets);
+      // A later test says what it waits for and when it should start; its rows have no tag.
+      expect(find.text('Lucha pie'), findsOneWidget);
       expect(find.text('When Suelo is over'), findsOneWidget);
-      expect(find.text('Lucha pie · 2/2'), findsOneWidget);
-      expect(
-        find.textContaining('Group 1 · Ready', findRichText: true),
-        findsOneWidget,
-      );
-      expect(
-        find.textContaining('Group 1 · Later', findRichText: true),
-        findsNothing,
-      );
+      expect(find.text('Around 11:40'), findsOneWidget);
+      expect(find.text('Waiting'), findsNothing);
+      // The group in words, never «Le quedan…».
+      expect(find.text('Group 2'), findsWidgets);
       expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
     });
   }
+
+  testWidgets('a long press on a row shows when it is planned', (tester) async {
+    await open(
+      tester,
+      board([
+        match('m1', ana, bea),
+        match('m2', carla, dora, plannedAt: DateTime(2026, 12, 20, 10, 30)),
+      ], recommended: 'm1'),
+    );
+
+    expect(find.text('Expected around 10:30'), findsNothing);
+    await tester.longPress(find.text('Carla'));
+    await tester.pumpAndSettle();
+    expect(find.text('Expected around 10:30'), findsOneWidget);
+  });
 
   testWidgets('with one in progress, it leads and nothing is put forward', (
     tester,
@@ -164,27 +198,35 @@ void main() {
     );
   });
 
-  testWidgets('when none can start, every one says why', (tester) async {
+  testWidgets('what holds a match is a tag that says why when tapped', (
+    tester,
+  ) async {
     await open(
       tester,
       board([
         match('m1', ana, bea, available: false, wait: WaitReason.busy),
-        match('m2', carla, dora, available: false, wait: WaitReason.review),
+        match(
+          'm2',
+          carla,
+          dora,
+          available: false,
+          wait: WaitReason.review,
+          inReview: true,
+        ),
       ]),
     );
 
     expect(find.text('No match can start right now.'), findsOneWidget);
     expect(find.text('Waiting'), findsOneWidget);
-    expect(
-      find.textContaining("Under the club's review", findRichText: true),
-      findsOneWidget,
-    );
-    expect(find.byIcon(Icons.lock_outline), findsNWidgets(2));
-    // No test anywhere: an event on its own rules has no tags.
-    expect(find.textContaining('/2'), findsNothing);
+    expect(find.text('In review'), findsOneWidget);
+    expect(find.text('A fighter is in a match right now'), findsNothing);
+
+    await tester.tap(find.text('Waiting'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('A fighter is in a match right now'), findsOneWidget);
   });
 
-  testWidgets('the played ones show their score, the latest first', (
+  testWidgets('the played ones are folded at the end, the latest first', (
     tester,
   ) async {
     await open(
@@ -210,19 +252,17 @@ void main() {
       ], recommended: 'm3'),
     );
 
-    await tester.tap(find.text('Played · 2'));
+    expect(find.text('1 – 0'), findsNothing);
+    await tester.tap(find.text('Fought'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Played, latest first'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('0 – 2')).dy,
       lessThan(tester.getTopLeft(find.text('1 – 0')).dy),
     );
   });
 
-  testWidgets('all played: says so and leads to the played ones', (
-    tester,
-  ) async {
+  testWidgets('all played: says so and shows the played ones', (tester) async {
     await open(
       tester,
       board([
@@ -238,8 +278,6 @@ void main() {
     );
 
     expect(find.text('Nothing to play'), findsOneWidget);
-    await tester.tap(find.text('See the 1 played'));
-    await tester.pumpAndSettle();
     expect(find.text('1 – 0'), findsOneWidget);
   });
 }

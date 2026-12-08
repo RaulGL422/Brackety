@@ -1,21 +1,24 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../../core/status_tag.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../group_standings/data/group_standings.dart';
 import '../../group_standings/state/group_standings_providers.dart';
+import '../../group_standings/ui/standings_table.dart';
 import '../../match/data/mat_board.dart';
 import '../../offline/state/board_providers.dart';
 
-/// «Clasificación» inside the referee's event (TN-3): each group on the mat with its places;
-/// a tap opens the group's standings, where a tie is ordered.
+/// «Clasificación» inside the referee's event: every group on the mat with its whole table and,
+/// when a tie waits for the referee, its order right there. Two columns on wide windows.
 class MatStandings extends ConsumerWidget {
   const MatStandings({super.key, required this.eventId, required this.matId});
 
   final String eventId;
   final String matId;
+
+  /// From here two groups go side by side.
+  static const _twoColumnsFrom = 840.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,26 +27,46 @@ class MatStandings extends ConsumerWidget {
     return AsyncView(
       value: board,
       onRetry: () => ref.invalidate(cachedBoardProvider(matId)),
-      data: (board) => Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppSizes.readingMaxWidth),
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.l),
-            children: [
-              if (board.matNumber case final number)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.s),
-                  child: Text(
-                    l10n.standingsOfMat(number),
-                    style: Theme.of(context).textTheme.titleMedium,
+      data: (board) => LayoutBuilder(
+        builder: (context, constraints) {
+          final two = constraints.maxWidth >= _twoColumnsFrom;
+          final width = two
+              ? (constraints.maxWidth.clamp(
+                          0,
+                          AdaptiveScaffold.maxContentWidth,
+                        ) -
+                        2 * AppSpacing.xl -
+                        AppSpacing.l) /
+                    2
+              : double.infinity;
+          return Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: two
+                    ? AdaptiveScaffold.maxContentWidth
+                    : AppSizes.readingMaxWidth,
+              ),
+              child: ListView(
+                padding: EdgeInsets.all(two ? AppSpacing.xl : AppSpacing.l),
+                children: [
+                  if (board.groups.isEmpty) Text(l10n.matEmpty),
+                  Wrap(
+                    spacing: AppSpacing.l,
+                    runSpacing: AppSpacing.l,
+                    children: [
+                      for (final group in board.groups)
+                        SizedBox(
+                          width: width,
+                          child: _GroupCard(eventId: eventId, group: group),
+                        ),
+                    ],
                   ),
-                ),
-              if (board.groups.isEmpty) Text(l10n.matEmpty),
-              for (final group in board.groups)
-                _GroupCard(eventId: eventId, group: group),
-            ],
-          ),
-        ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -58,80 +81,81 @@ class _GroupCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final standings = ref.watch(
-      groupStandingsProvider((eventId: eventId, groupId: group.id)),
-    );
+    final theme = Theme.of(context);
+    final groupRef = (eventId: eventId, groupId: group.id);
+    final standings = ref.watch(groupStandingsProvider(groupRef));
     final s = standings.value;
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.m),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () =>
-            context.push('/events/$eventId/groups/${group.id}/standings'),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.m),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.xs,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${l10n.bandGroup(group.number)} · '
-                      '${group.categoryName}',
-                      style: text.titleSmall,
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.l),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.m,
+          children: [
+            Row(
+              spacing: AppSpacing.m,
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.bandGroup(group.number),
+                          style: theme.textTheme.titleLarge,
+                        ),
+                        Text(group.categoryName, style: muted),
+                      ],
                     ),
                   ),
-                  if (s != null)
-                    Text(
-                      s.complete ? l10n.standingsDone : l10n.standingsDraft,
-                      style: text.bodySmall,
-                    ),
-                ],
-              ),
-              if (s == null && standings.hasError)
-                Text(l10n.standingsOffline, style: text.bodySmall),
-              if (s != null) ...[
-                for (final row in s.rows) _Row(row: row),
-                if (s.awaitsReferee)
-                  Text(l10n.standingsTieToOrder, style: text.bodyMedium),
+                ),
+                if (s != null) _State(done: s.complete),
+              ],
+            ),
+            if (s == null && standings.hasError)
+              Text(l10n.standingsOffline, style: muted),
+            if (s == null && standings.isLoading)
+              const Center(child: CircularProgressIndicator()),
+            if (s != null) ...[
+              if (!s.complete && s.tied.isNotEmpty)
+                Text(l10n.standingsTieLater, style: muted),
+              StandingsTable(rows: s.rows),
+              if (s.awaitsReferee) ...[
+                const Divider(),
+                TieOrder(group: groupRef, tied: s.tied),
               ],
             ],
-          ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _Row extends StatelessWidget {
-  const _Row({required this.row});
+/// Provisional or final, with its icon and word.
+class _State extends StatelessWidget {
+  const _State({required this.done});
 
-  final StandingsRow row;
+  final bool done;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final name = row.teamNumber == null
-        ? row.name
-        : l10n.teamName(row.teamNumber!);
-    return Row(
-      spacing: AppSpacing.s,
-      children: [
-        SizedBox(
-          width: 36,
-          child: Text(
-            l10n.standingsPlace(row.place),
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-        ),
-        Expanded(
-          child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        ),
-        Text(l10n.standingsWins(row.wins)),
-      ],
+    final theme = Theme.of(context);
+    final colors = BracketyColors.of(context);
+    final (fill, ink) = done
+        ? (colors.successContainer, colors.onSuccessContainer)
+        : (theme.colorScheme.surfaceContainerHigh, theme.colorScheme.onSurface);
+    return StatusTag(
+      icon: done ? Icons.check_circle_outline : Icons.hourglass_bottom,
+      label: done ? l10n.standingsDone : l10n.standingsDraft,
+      fill: fill,
+      ink: ink,
     );
   }
 }

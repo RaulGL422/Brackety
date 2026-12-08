@@ -799,9 +799,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventSections => 'Event sections';
 
   @override
-  String get eventTabMat => 'My mat';
-
-  @override
   String get eventTabMatches => 'Matches';
 
   @override
@@ -814,20 +811,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventTabMore => 'More';
 
   @override
-  String get eventMoreIntro => 'What the club lets you do besides your mat';
-
-  @override
-  String get rulebookTabIntro => 'The event\'s rulebook, as a PDF.';
-
-  @override
-  String get rulebookTabNone => 'The club has not uploaded the rulebook.';
-
-  @override
-  String standingsOfMat(int number) {
-    return 'Groups on mat $number';
-  }
-
-  @override
   String get standingsOffline => 'Offline: the standings need the network.';
 
   @override
@@ -835,14 +818,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get standingsDone => 'Finished';
-
-  @override
-  String standingsWins(int count) {
-    return '$count W';
-  }
-
-  @override
-  String get standingsTieToOrder => 'Tie: order it before the medals.';
 
   @override
   String get homeMat => 'Mat';
@@ -1314,31 +1289,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matPending => 'Other available matches';
 
   @override
-  String get matYours => 'Your mat';
-
-  @override
-  String matToPlayChip(int count) {
-    return 'To play · $count';
-  }
-
-  @override
-  String matPlayedChip(int count) {
-    return 'Played · $count';
-  }
-
-  @override
-  String get matQueueTitle => 'Then, in this order';
-
-  @override
-  String get matPlayedTitle => 'Played, latest first';
-
-  @override
   String matAfterTest(String test) {
     return 'When $test is over';
   }
 
   @override
-  String get matReady => 'Ready';
+  String matAroundTime(String time) {
+    return 'Around $time';
+  }
 
   @override
   String get matNothingToPlay => 'Nothing to play';
@@ -1348,19 +1306,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'Every match on this mat has been fought. If another group comes, it will show here.';
 
   @override
-  String matSeePlayed(int count) {
-    return 'See the $count played';
+  String matTestNumber(int number, int tests) {
+    return 'Test $number of $tests';
   }
 
   @override
-  String matTestOf(String test, int number, int tests) {
-    return '$test · test $number of $tests';
-  }
+  String get matToPlayTitle => 'To be fought';
 
   @override
-  String matTestShort(String test, int number, int tests) {
-    return '$test · $number/$tests';
-  }
+  String get matInReviewShort => 'In review';
+
+  @override
+  String get matNoticeShort => 'Note';
+
+  @override
+  String get standingsColPlace => 'Place';
+
+  @override
+  String get standingsColName => 'Name';
+
+  @override
+  String get standingsColWins => 'W';
+
+  @override
+  String get standingsColWinsFull => 'Wins';
+
+  @override
+  String get standingsColPoints => 'Pts';
+
+  @override
+  String get standingsColPointsFull => 'Points';
+
+  @override
+  String get standingsColWarnings => 'Warn';
+
+  @override
+  String get standingsColWarningsFull => 'Warnings';
 
   @override
   String matToPlay(int count) {
