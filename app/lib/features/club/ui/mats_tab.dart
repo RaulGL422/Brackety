@@ -20,8 +20,10 @@ import '../../events/state/events_providers.dart';
 import '../../offline/state/board_providers.dart';
 import '../../offline/ui/device_recovery_card.dart';
 import '../../staff/data/staff_repository.dart';
+import '../../staff/data/temporary_access.dart';
 import '../../staff/ui/qr_access.dart';
 import 'club_panel_screen.dart';
+import 'mat_referee_dialog.dart';
 
 /// «Tapices» (docs/producto/panel-club-rediseno.md, 4): everything to set the mats up, together.
 /// Who referees each one (saved on choosing), putting one out of use or back, moving groups between
@@ -140,6 +142,13 @@ class _MatCard extends ConsumerWidget {
     final referee = settings?.referees
         .where((r) => r.id == refereeId)
         .firstOrNull;
+    final qr = refereeId == null || settings == null
+        ? null
+        : ref
+              .watch(temporaryAccessesProvider(eventId))
+              .value
+              ?.where((a) => a.accountId == refereeId && !a.ended)
+              .firstOrNull;
     final disabled = mat?.isDisabled ?? false;
     final hasReferee = refereeId != null || mat?.referee != null;
     final (icon, state) = disabled
@@ -197,12 +206,17 @@ class _MatCard extends ConsumerWidget {
                   ),
                 ),
                 if (settings != null && !disabled) ...[
-                  QrAccessButton(
-                    eventId: eventId,
-                    role: StaffRole.referee,
-                    mat: number,
-                    replaces: referee?.label,
-                  ),
+                  // Only who came in by QR has a code to show again.
+                  if (qr != null)
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, AppSizes.touchTarget),
+                      ),
+                      icon: const Icon(Icons.qr_code_2),
+                      label: Text(l10n.matQrShort),
+                      onPressed: () => renewQrAccess(context, ref, eventId, qr),
+                    ),
+                  const SizedBox(width: AppSpacing.s),
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, AppSizes.touchTarget),
@@ -279,50 +293,37 @@ class _MatCard extends ConsumerWidget {
     String? current,
   ) async {
     final settings = this.settings!;
-    final l10n = AppLocalizations.of(context);
-    final picked = await showDialog<_Pick>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(l10n.matsChooseReferee(number)),
-        children: [
-          for (final r in [null, ...settings.referees])
-            SimpleDialogOption(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xl,
-                vertical: AppSpacing.m,
-              ),
-              onPressed: () => Navigator.pop(context, _Pick(r?.id)),
-              child: Row(
-                children: [
-                  Icon(
-                    r?.id == current
-                        ? Icons.radio_button_checked
-                        : Icons.radio_button_unchecked,
-                  ),
-                  const SizedBox(width: AppSpacing.m),
-                  Expanded(
-                    child: r == null
-                        ? Text(l10n.matNoReferee)
-                        : _RefereeName(member: r),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
+    final choice = await chooseMatReferee(
+      context,
+      mat: number,
+      adding: false,
+      referees: settings.referees,
+      matReferees: settings.matReferees,
     );
-    if (picked == null || picked.id == current || !context.mounted) return;
-    await saveMatReferees(context, ref, eventId, settings, [
-      for (final (i, id) in settings.matReferees.indexed)
-        i == number - 1 ? picked.id : id,
-    ]);
+    if (choice == null || !context.mounted) return;
+    switch (choice) {
+      case RefereeByQr(:final name):
+        await createQrAccess(
+          context,
+          ref,
+          eventId,
+          StaffRole.referee,
+          number,
+          name: name,
+        );
+      case RefereePicked(:final id) when id != current:
+        // A referee leads one mat: taking this one leaves their other one free.
+        await saveMatReferees(context, ref, eventId, settings, [
+          for (final (i, r) in settings.matReferees.indexed)
+            i == number - 1
+                ? id
+                : r == id
+                ? null
+                : r,
+        ]);
+      case RefereePicked():
+    }
   }
-}
-
-class _Pick {
-  const _Pick(this.id);
-
-  final String? id;
 }
 
 /// The person's name, with the sign-in under it; just the sign-in when the club gave no name.
@@ -365,6 +366,36 @@ class _AddRemove extends ConsumerWidget {
   final String eventId;
   final EventSettings settings;
 
+  /// A new mat at the end, with its referee now or later.
+  Future<void> _add(BuildContext context, WidgetRef ref, int count) async {
+    final choice = await chooseMatReferee(
+      context,
+      mat: count + 1,
+      adding: true,
+      referees: settings.referees,
+      matReferees: settings.matReferees,
+    );
+    if (choice == null || !context.mounted) return;
+    final id = switch (choice) {
+      RefereePicked(:final id) => id,
+      RefereeByQr() => null,
+    };
+    await saveMatReferees(context, ref, eventId, settings, [
+      ...settings.matReferees,
+      id,
+    ]);
+    if (choice case RefereeByQr(:final name) when context.mounted) {
+      await createQrAccess(
+        context,
+        ref,
+        eventId,
+        StaffRole.referee,
+        count + 1,
+        name: name,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -379,12 +410,7 @@ class _AddRemove extends ConsumerWidget {
           ),
           icon: const Icon(Icons.add),
           label: Text(l10n.settingsAddMat),
-          onPressed: count >= maxMats
-              ? null
-              : () => saveMatReferees(context, ref, eventId, settings, [
-                  ...settings.matReferees,
-                  null,
-                ]),
+          onPressed: count >= maxMats ? null : () => _add(context, ref, count),
         ),
         TextButton.icon(
           style: TextButton.styleFrom(

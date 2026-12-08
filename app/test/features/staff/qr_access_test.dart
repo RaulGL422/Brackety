@@ -93,7 +93,7 @@ void main() {
         final accesses = await open(
           tester,
           size,
-          const QrAccessButton(eventId: 'e1', role: StaffRole.referee, mat: 2),
+          const _CreateQr(role: StaffRole.referee, mat: 2),
         );
 
         await tester.tap(find.byIcon(Icons.qr_code_2));
@@ -125,44 +125,11 @@ void main() {
     );
   }
 
-  testWidgets('a QR for a mat with a referee says who leaves it', (
-    tester,
-  ) async {
-    final accesses = await open(
-      tester,
-      sizes['phone']!,
-      const QrAccessButton(
-        eventId: 'e1',
-        role: StaffRole.referee,
-        mat: 2,
-        replaces: 'Ana (arbitro1)',
-      ),
-    );
-    await tester.tap(find.byIcon(Icons.qr_code_2));
-    await tester.pumpAndSettle();
-    expect(
-      find.text(
-        'Mat 2 has Ana (arbitro1). With a new QR, Ana (arbitro1) leaves the mat.',
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(find.byType(TextFormField), findsNothing);
-    expect(accesses.created, isEmpty);
-
-    await tester.tap(find.byIcon(Icons.qr_code_2));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Create QR'));
-    await tester.pumpAndSettle();
-    expect(find.byType(TextFormField), findsOneWidget);
-  });
-
   testWidgets('a name is needed before the QR', (tester) async {
     final accesses = await open(
       tester,
       sizes['phone']!,
-      const QrAccessButton(eventId: 'e1', role: StaffRole.grouper),
+      const _CreateQr(role: StaffRole.grouper),
     );
     await tester.tap(find.byIcon(Icons.qr_code_2));
     await tester.pumpAndSettle();
@@ -204,4 +171,18 @@ void main() {
     );
     expect(qrLink('/qr?code=x'), endsWith('/qr?code=x'));
   });
+}
+
+/// What opens a QR access in the app: the mat's lead dialog and the staff settings.
+class _CreateQr extends ConsumerWidget {
+  const _CreateQr({required this.role, this.mat});
+
+  final StaffRole role;
+  final int? mat;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => IconButton(
+    icon: const Icon(Icons.qr_code_2),
+    onPressed: () => createQrAccess(context, ref, 'e1', role, mat),
+  );
 }

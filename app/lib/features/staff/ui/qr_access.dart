@@ -13,59 +13,17 @@ import '../../events/state/club_providers.dart';
 import '../data/staff_repository.dart';
 import '../data/temporary_access.dart';
 
-/// Opens the QR access for someone without an account: their name, then the QR to scan.
-class QrAccessButton extends ConsumerWidget {
-  const QrAccessButton({
-    super.key,
-    required this.eventId,
-    required this.role,
-    this.mat,
-    this.replaces,
-  });
-
-  final String eventId;
-  final StaffRole role;
-
-  /// For a referee: the mat they take.
-  final int? mat;
-
-  /// Who has [mat] now, if anyone: they leave it with the new QR.
-  final String? replaces;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    return IconButton(
-      icon: const Icon(Icons.qr_code_2),
-      tooltip: mat == null
-          ? l10n.qrAccessCreateHelper
-          : l10n.qrAccessCreateReferee(mat!),
-      onPressed: () async {
-        if (replaces case final name? when mat != null) {
-          final l10n = AppLocalizations.of(context);
-          final go = await confirmAction(
-            context,
-            body: l10n.qrAccessReplacesReferee(mat!, name),
-            confirmLabel: l10n.qrAccessCreate,
-          );
-          if (!go || !context.mounted) return;
-        }
-        await createQrAccess(context, ref, eventId, role, mat);
-      },
-    );
-  }
-}
-
 Future<void> createQrAccess(
   BuildContext context,
   WidgetRef ref,
   String eventId,
   StaffRole role,
-  int? mat,
-) async {
+  int? mat, {
+  String? name,
+}) async {
   final l10n = AppLocalizations.of(context);
   final toasts = Toasts.of(context);
-  final name = await showDialog<String>(
+  name ??= await showDialog<String>(
     context: context,
     builder: (_) => _NameDialog(role: role, mat: mat),
   );

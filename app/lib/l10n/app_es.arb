@@ -2034,17 +2034,6 @@
   "qrAccessSignInLabel": "Usuario",
   "qrAccessPasswordLabel": "Contraseña",
   "qrAccessCredentialsHint": "Si se le cierra la sesión, que entre con estos datos en «Iniciar sesión». Apúntalos: la contraseña solo se ve ahora.",
-  "qrAccessReplacesReferee": "El tapiz {mat} lo tiene {name}. Con un QR nuevo, {name} deja el tapiz.",
-  "@qrAccessReplacesReferee": {
-    "placeholders": {
-      "mat": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "qrAccessMatsWithoutReferee": "Tapices sin árbitro: {mats}. Usa el QR junto a cada tapiz.",
   "@qrAccessMatsWithoutReferee": {"placeholders": {"mats": {"type": "String"}}},
   "qrAccessNoGrouper": "Nadie más que el club puede crear grupos.",
@@ -2669,5 +2658,28 @@
   "@resultsTieDecideAction": {"placeholders": {"place": {"type": "int"}}},
   "resultsNoGroupsTitle": "Todavía no hay grupos",
   "resultsNoGroupsBody": "Los resultados salen aquí en cuanto se crean los grupos y se disputa el primer combate.",
-  "resultsNoGroupsAction": "Crear grupos"
+  "resultsNoGroupsAction": "Crear grupos",
+  "matRefereeTitle": "Encargado del tapiz {mat}",
+  "@matRefereeTitle": {"placeholders": {"mat": {"type": "int"}}},
+  "matRefereeHint": "Quien lo lleve entra en la pantalla del tapiz y puntúa sus combates.",
+  "matRefereeHere": "Lleva este tapiz ahora",
+  "matRefereeFree": "{user}. Sin tapiz",
+  "@matRefereeFree": {"placeholders": {"user": {"type": "String"}}},
+  "matRefereeUser": "Usuario: {user}",
+  "@matRefereeUser": {"placeholders": {"user": {"type": "String"}}},
+  "matRefereeNoName": "Sin nombre puesto",
+  "matRefereeElsewhere": "Lleva el tapiz {mat}: se quedaría sin encargado",
+  "@matRefereeElsewhere": {"placeholders": {"mat": {"type": "int"}}},
+  "matRefereeNoneHint": "Nadie puede puntuar en este tapiz hasta que elijas a alguien",
+  "addMatTitle": "Añadir el tapiz {mat}",
+  "@addMatTitle": {"placeholders": {"mat": {"type": "int"}}},
+  "addMatHint": "Se añade al final. ¿Quién lo llevará?",
+  "addMatLater": "Lo decido después",
+  "addMatLaterHint": "El tapiz se añade sin encargado",
+  "matQrTitle": "¿No tiene cuenta en Brackety?",
+  "matQrHint": "Escribe su nombre y que escanee el QR con su móvil. Entra solo en este evento.",
+  "matQrNameExample": "Por ejemplo, Marta Gil",
+  "matQrCreate": "Crear acceso por QR",
+  "matQrShort": "QR",
+  "matRefereeNone": "Sin encargado"
 }

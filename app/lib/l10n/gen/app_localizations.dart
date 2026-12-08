@@ -6846,12 +6846,6 @@ abstract class AppLocalizations {
   /// **'Si se le cierra la sesión, que entre con estos datos en «Iniciar sesión». Apúntalos: la contraseña solo se ve ahora.'**
   String get qrAccessCredentialsHint;
 
-  /// No description provided for @qrAccessReplacesReferee.
-  ///
-  /// In es, this message translates to:
-  /// **'El tapiz {mat} lo tiene {name}. Con un QR nuevo, {name} deja el tapiz.'**
-  String qrAccessReplacesReferee(int mat, String name);
-
   /// No description provided for @qrAccessMatsWithoutReferee.
   ///
   /// In es, this message translates to:
@@ -9539,6 +9533,114 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Crear grupos'**
   String get resultsNoGroupsAction;
+
+  /// No description provided for @matRefereeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Encargado del tapiz {mat}'**
+  String matRefereeTitle(int mat);
+
+  /// No description provided for @matRefereeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Quien lo lleve entra en la pantalla del tapiz y puntúa sus combates.'**
+  String get matRefereeHint;
+
+  /// No description provided for @matRefereeHere.
+  ///
+  /// In es, this message translates to:
+  /// **'Lleva este tapiz ahora'**
+  String get matRefereeHere;
+
+  /// No description provided for @matRefereeFree.
+  ///
+  /// In es, this message translates to:
+  /// **'{user}. Sin tapiz'**
+  String matRefereeFree(String user);
+
+  /// No description provided for @matRefereeUser.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuario: {user}'**
+  String matRefereeUser(String user);
+
+  /// No description provided for @matRefereeNoName.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin nombre puesto'**
+  String get matRefereeNoName;
+
+  /// No description provided for @matRefereeElsewhere.
+  ///
+  /// In es, this message translates to:
+  /// **'Lleva el tapiz {mat}: se quedaría sin encargado'**
+  String matRefereeElsewhere(int mat);
+
+  /// No description provided for @matRefereeNoneHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie puede puntuar en este tapiz hasta que elijas a alguien'**
+  String get matRefereeNoneHint;
+
+  /// No description provided for @addMatTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir el tapiz {mat}'**
+  String addMatTitle(int mat);
+
+  /// No description provided for @addMatHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se añade al final. ¿Quién lo llevará?'**
+  String get addMatHint;
+
+  /// No description provided for @addMatLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo decido después'**
+  String get addMatLater;
+
+  /// No description provided for @addMatLaterHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El tapiz se añade sin encargado'**
+  String get addMatLaterHint;
+
+  /// No description provided for @matQrTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No tiene cuenta en Brackety?'**
+  String get matQrTitle;
+
+  /// No description provided for @matQrHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe su nombre y que escanee el QR con su móvil. Entra solo en este evento.'**
+  String get matQrHint;
+
+  /// No description provided for @matQrNameExample.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo, Marta Gil'**
+  String get matQrNameExample;
+
+  /// No description provided for @matQrCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear acceso por QR'**
+  String get matQrCreate;
+
+  /// No description provided for @matQrShort.
+  ///
+  /// In es, this message translates to:
+  /// **'QR'**
+  String get matQrShort;
+
+  /// No description provided for @matRefereeNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin encargado'**
+  String get matRefereeNone;
 }
 
 class _AppLocalizationsDelegate

@@ -4361,11 +4361,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Si se le cierra la sesión, que entre con estos datos en «Iniciar sesión». Apúntalos: la contraseña solo se ve ahora.';
 
   @override
-  String qrAccessReplacesReferee(int mat, String name) {
-    return 'El tapiz $mat lo tiene $name. Con un QR nuevo, $name deja el tapiz.';
-  }
-
-  @override
   String qrAccessMatsWithoutReferee(String mats) {
     return 'Tapices sin árbitro: $mats. Usa el QR junto a cada tapiz.';
   }
@@ -6137,4 +6132,71 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get resultsNoGroupsAction => 'Crear grupos';
+
+  @override
+  String matRefereeTitle(int mat) {
+    return 'Encargado del tapiz $mat';
+  }
+
+  @override
+  String get matRefereeHint =>
+      'Quien lo lleve entra en la pantalla del tapiz y puntúa sus combates.';
+
+  @override
+  String get matRefereeHere => 'Lleva este tapiz ahora';
+
+  @override
+  String matRefereeFree(String user) {
+    return '$user. Sin tapiz';
+  }
+
+  @override
+  String matRefereeUser(String user) {
+    return 'Usuario: $user';
+  }
+
+  @override
+  String get matRefereeNoName => 'Sin nombre puesto';
+
+  @override
+  String matRefereeElsewhere(int mat) {
+    return 'Lleva el tapiz $mat: se quedaría sin encargado';
+  }
+
+  @override
+  String get matRefereeNoneHint =>
+      'Nadie puede puntuar en este tapiz hasta que elijas a alguien';
+
+  @override
+  String addMatTitle(int mat) {
+    return 'Añadir el tapiz $mat';
+  }
+
+  @override
+  String get addMatHint => 'Se añade al final. ¿Quién lo llevará?';
+
+  @override
+  String get addMatLater => 'Lo decido después';
+
+  @override
+  String get addMatLaterHint => 'El tapiz se añade sin encargado';
+
+  @override
+  String get matQrTitle => '¿No tiene cuenta en Brackety?';
+
+  @override
+  String get matQrHint =>
+      'Escribe su nombre y que escanee el QR con su móvil. Entra solo en este evento.';
+
+  @override
+  String get matQrNameExample => 'Por ejemplo, Marta Gil';
+
+  @override
+  String get matQrCreate => 'Crear acceso por QR';
+
+  @override
+  String get matQrShort => 'QR';
+
+  @override
+  String get matRefereeNone => 'Sin encargado';
 }

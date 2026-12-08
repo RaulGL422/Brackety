@@ -4315,11 +4315,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'If their session closes, they sign in with these in “Sign in”. Write them down: the password only shows now.';
 
   @override
-  String qrAccessReplacesReferee(int mat, String name) {
-    return 'Mat $mat has $name. With a new QR, $name leaves the mat.';
-  }
-
-  @override
   String qrAccessMatsWithoutReferee(String mats) {
     return 'Mats without a referee: $mats. Use the QR next to each mat.';
   }
@@ -6085,4 +6080,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultsNoGroupsAction => 'Make groups';
+
+  @override
+  String matRefereeTitle(int mat) {
+    return 'Lead of mat $mat';
+  }
+
+  @override
+  String get matRefereeHint =>
+      'Whoever leads it opens the mat\'s screen and scores its matches.';
+
+  @override
+  String get matRefereeHere => 'Leads this mat now';
+
+  @override
+  String matRefereeFree(String user) {
+    return '$user. No mat';
+  }
+
+  @override
+  String matRefereeUser(String user) {
+    return 'Sign-in: $user';
+  }
+
+  @override
+  String get matRefereeNoName => 'No name given';
+
+  @override
+  String matRefereeElsewhere(int mat) {
+    return 'Leads mat $mat: it would be left without a lead';
+  }
+
+  @override
+  String get matRefereeNoneHint =>
+      'Nobody can score on this mat until you choose someone';
+
+  @override
+  String addMatTitle(int mat) {
+    return 'Add mat $mat';
+  }
+
+  @override
+  String get addMatHint => 'It is added at the end. Who will lead it?';
+
+  @override
+  String get addMatLater => 'I\'ll decide later';
+
+  @override
+  String get addMatLaterHint => 'The mat is added without a lead';
+
+  @override
+  String get matQrTitle => 'No Brackety account?';
+
+  @override
+  String get matQrHint =>
+      'Type their name and have them scan the QR with their phone. It only opens this event.';
+
+  @override
+  String get matQrNameExample => 'For example, Marta Gil';
+
+  @override
+  String get matQrCreate => 'Create QR access';
+
+  @override
+  String get matQrShort => 'QR';
+
+  @override
+  String get matRefereeNone => 'No lead';
 }
