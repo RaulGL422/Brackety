@@ -8,10 +8,12 @@ import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/club_repository.dart';
 import '../../events/data/event_category.dart';
+import '../../events/data/podium_rules.dart';
 import '../../events/data/settings_input.dart';
 import '../../events/state/club_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
 import 'category_groups_field.dart';
+import 'podium_fields.dart';
 
 /// The event's categories (docs/modulos/prototipo-f1-equipos.md): age band and whether they
 /// compete individually or as teams. Every change is saved at once, as the rest of the settings.
@@ -21,6 +23,8 @@ class CategoriesEditor extends ConsumerStatefulWidget {
     required this.eventId,
     required this.categories,
     this.teams = false,
+    this.sharedMats = false,
+    this.eventPodium = PodiumRules.standard,
   });
 
   final String eventId;
@@ -28,6 +32,12 @@ class CategoriesEditor extends ConsumerStatefulWidget {
 
   /// «Categorías por equipos» is on: a category may be a team one.
   final bool teams;
+
+  /// «Elegir por categoría cómo van a los tapices» is on: a category may spread its matches.
+  final bool sharedMats;
+
+  /// What a category without its own follows, and where its own starts from.
+  final PodiumRules eventPodium;
 
   @override
   ConsumerState<CategoriesEditor> createState() => _CategoriesEditorState();
@@ -78,6 +88,8 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
       builder: (_) => _CategoryDialog(
         initial: index == null ? null : _categories[index],
         teams: widget.teams,
+        sharedMats: widget.sharedMats,
+        eventPodium: widget.eventPodium,
       ),
     );
     if (edited == null) return;
@@ -98,6 +110,19 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
     return c.returnLeg ?? false ? '$sizes · ${l10n.categoryReturnLeg}' : sizes;
   }
 
+  // Its mats only while categories may choose them.
+  String _matsAndPodium(AppLocalizations l10n, EventCategory c) {
+    final podium = switch (c.podium) {
+      final own? => l10n.categoryRowPodiumOwn(podiumSummary(l10n, own)),
+      null => l10n.categoryRowPodiumEvent,
+    };
+    if (!widget.sharedMats) return podium;
+    final mats = c.matMode == MatMode.shared
+        ? l10n.categoryRowMatsShared
+        : l10n.categoryMatsOwn;
+    return '$mats · $podium';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -111,7 +136,8 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
             subtitle: Text(
               '${c.isTeam ? l10n.categoryTeams : l10n.categoryIndividual}'
               ' · ${_groups(l10n, c)}'
-              '${c.matchLength == null ? '' : ' · ${l10n.categoryOwnLength(formatMatchLength(c.matchLength!))}'}',
+              '${c.matchLength == null ? '' : ' · ${l10n.categoryOwnLength(formatMatchLength(c.matchLength!))}'}'
+              '\n${_matsAndPodium(l10n, c)}',
             ),
             onTap: _saving ? null : () => _edit(i),
             trailing: IconButton(
@@ -133,10 +159,17 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
 }
 
 class _CategoryDialog extends StatefulWidget {
-  const _CategoryDialog({this.initial, required this.teams});
+  const _CategoryDialog({
+    this.initial,
+    required this.teams,
+    required this.sharedMats,
+    required this.eventPodium,
+  });
 
   final EventCategory? initial;
   final bool teams;
+  final bool sharedMats;
+  final PodiumRules eventPodium;
 
   @override
   State<_CategoryDialog> createState() => _CategoryDialogState();
@@ -156,6 +189,8 @@ class _CategoryDialogState extends State<_CategoryDialog> {
   late var _minGroup = widget.initial?.minGroupSize ?? 3;
   late var _maxGroup = widget.initial?.maxGroupSize ?? 5;
   late var _returnLeg = widget.initial?.returnLeg ?? false;
+  late var _matMode = widget.initial?.matMode ?? MatMode.own;
+  late var _podium = widget.initial?.podium;
   late final _length = TextEditingController(
     text: switch (widget.initial?.matchLength) {
       final Duration length => formatMatchLength(length),
@@ -188,6 +223,8 @@ class _CategoryDialogState extends State<_CategoryDialog> {
             ? null
             : parseMatchLength(_length.text),
         testIds: widget.initial?.testIds ?? const [],
+        matMode: _matMode,
+        podium: _podium,
       ),
     );
   }
@@ -211,7 +248,7 @@ class _CategoryDialogState extends State<_CategoryDialog> {
       ),
       // Wide enough for the age labels; narrower screens shrink it to fit.
       content: SizedBox(
-        width: 360,
+        width: 520,
         child: Form(
           key: _form,
           child: SingleChildScrollView(
@@ -304,6 +341,41 @@ class _CategoryDialogState extends State<_CategoryDialog> {
                     _returnLeg = returnLeg;
                   }),
                 ),
+                // A spread category kept its choice if the option went off: still shown to undo it.
+                if (widget.sharedMats || _matMode == MatMode.shared) ...[
+                  const Divider(height: AppSpacing.xl),
+                  _Choice<MatMode>(
+                    label: l10n.categoryMats,
+                    value: _matMode,
+                    options: {
+                      MatMode.own: l10n.categoryMatsOwn,
+                      MatMode.shared: l10n.categoryMatsShared,
+                    },
+                    hint:
+                        '${_matMode == MatMode.shared ? l10n.categoryMatsSharedHint : l10n.categoryMatsOwnHint} '
+                        '${l10n.categoryMatsLater}',
+                    onChanged: (m) => setState(() => _matMode = m),
+                  ),
+                ],
+                const Divider(height: AppSpacing.xl),
+                _Choice<bool>(
+                  label: l10n.categoryPodium,
+                  value: _podium != null,
+                  options: {
+                    false: l10n.categoryPodiumEvent,
+                    true: l10n.categoryPodiumOwn,
+                  },
+                  onChanged: (own) =>
+                      setState(() => _podium = own ? widget.eventPodium : null),
+                ),
+                if (_podium case final podium?) ...[
+                  const SizedBox(height: AppSpacing.m),
+                  PodiumFields(
+                    framed: false,
+                    value: podium,
+                    onChanged: (p) => setState(() => _podium = p),
+                  ),
+                ],
               ],
             ),
           ),
@@ -315,6 +387,55 @@ class _CategoryDialogState extends State<_CategoryDialog> {
           child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(onPressed: _submit, child: Text(l10n.ok)),
+      ],
+    );
+  }
+}
+
+/// A titled choice of two, as segments; [hint] says what the chosen one does.
+class _Choice<T> extends StatelessWidget {
+  const _Choice({
+    required this.label,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+    this.hint,
+  });
+
+  final String label;
+  final T value;
+  final Map<T, String> options;
+  final ValueChanged<T> onChanged;
+  final String? hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.s,
+      children: [
+        Text(
+          label,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        SegmentedButton<T>(
+          segments: [
+            for (final MapEntry(:key, :value) in options.entries)
+              ButtonSegment(value: key, label: Text(value)),
+          ],
+          selected: {value},
+          onSelectionChanged: (s) => onChanged(s.single),
+        ),
+        if (hint case final hint?)
+          Text(
+            hint,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
       ],
     );
   }

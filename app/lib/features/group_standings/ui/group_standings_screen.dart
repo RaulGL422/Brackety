@@ -49,12 +49,12 @@ class GroupStandingsScreen extends ConsumerWidget {
                         : l10n.standingsTieLater,
                   ),
                 StandingsTable(rows: s.rows),
-                if (s.awaitsReferee) ...[
+                if (s.pendingTie != null) ...[
                   const SizedBox(height: AppSpacing.l),
                   Card.outlined(
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.m),
-                      child: TieOrder(group: group, tied: s.tied),
+                      child: PendingTieBlock(group: group, standings: s),
                     ),
                   ),
                 ],

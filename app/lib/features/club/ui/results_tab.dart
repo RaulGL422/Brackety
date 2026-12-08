@@ -12,10 +12,8 @@ import '../../events/state/events_providers.dart';
 import '../../events/ui/participant_record_sheet.dart';
 import '../../exports/data/export_models.dart';
 import '../../exports/ui/export_screen.dart';
-import '../../group_standings/data/podium.dart';
-import '../../group_standings/state/group_standings_providers.dart';
-import '../../group_standings/ui/podiums_screen.dart';
 import '../../league/state/league_providers.dart';
+import 'group_results_view.dart';
 
 /// How «Resultados» reads: the podium of each finished group (a competition by groups, like the
 /// Trofeo), each category's ranking, or the league's global one.
@@ -117,7 +115,7 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
             ),
             Expanded(
               child: switch (view) {
-                ResultsView.groups => _Groups(
+                ResultsView.groups => GroupResultsView(
                   eventId: widget.eventId,
                   query: _query,
                   pad: pad,
@@ -175,45 +173,6 @@ class _Empty extends StatelessWidget {
       child: Text(text, textAlign: TextAlign.center),
     ),
   );
-}
-
-/// Each finished group's podium, the latest first; a search keeps the groups with that name.
-class _Groups extends ConsumerWidget {
-  const _Groups({
-    required this.eventId,
-    required this.query,
-    required this.pad,
-  });
-
-  final String eventId;
-  final String query;
-  final double pad;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final provider = podiumsProvider(eventId);
-    return AsyncView(
-      value: ref.watch(provider),
-      onRetry: () => ref.invalidate(provider),
-      data: (podiums) {
-        final shown = [
-          for (final p in podiums)
-            if (query.isEmpty || p.places.any((x) => _matches(x, query))) p,
-        ];
-        if (podiums.isEmpty) return _Empty(text: l10n.podiumsEmpty);
-        if (shown.isEmpty) return _Empty(text: l10n.resultsNoMatch);
-        return _Cards(
-          pad: pad,
-          children: [for (final p in shown) PodiumCard(podium: p)],
-        );
-      },
-    );
-  }
-
-  static bool _matches(PodiumPlace place, String query) =>
-      place.name.toLowerCase().contains(query) ||
-      place.members.any((m) => m.toLowerCase().contains(query));
 }
 
 /// One card per category with its first three and the rest on demand; [global], every category in

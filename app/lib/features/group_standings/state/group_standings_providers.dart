@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/polling.dart';
 import '../../events/state/club_providers.dart';
+import '../data/group_result.dart';
 import '../data/group_standings.dart';
 import '../data/podium.dart';
 
@@ -18,3 +19,13 @@ final podiumsProvider = FutureProvider.autoDispose.family<List<Podium>, String>(
     () => ref.watch(groupStandingsRepositoryProvider).podiums(eventId),
   ),
 );
+
+/// Live, as the podiums: every group of the event for the club's «Resultados».
+final groupResultsProvider = FutureProvider.autoDispose
+    .family<List<GroupResult>, String>(
+      (ref, eventId) => liveReload(
+        ref,
+        eventTopics(eventId),
+        () => ref.watch(groupStandingsRepositoryProvider).results(eventId),
+      ),
+    );

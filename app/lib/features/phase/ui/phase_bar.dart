@@ -110,7 +110,6 @@ class PhaseBar extends ConsumerWidget {
     final today = DateUtils.dateOnly(ref.watch(deviceClockProvider)());
     return !DateUtils.dateOnly(date).isAfter(today);
   }
-
 }
 
 /// Asks before finishing: with matches still to play, as a warning.
@@ -147,7 +146,12 @@ Future<void> reopenPhase(
     confirmLabel: texts.reopen,
   );
   if (reason == null || reason.trim().isEmpty || !context.mounted) return;
-  await _runPhase(context, ref, eventId, (r) => r.reopen(eventId, reason.trim()));
+  await _runPhase(
+    context,
+    ref,
+    eventId,
+    (r) => r.reopen(eventId, reason.trim()),
+  );
 }
 
 Future<void> _runPhase(

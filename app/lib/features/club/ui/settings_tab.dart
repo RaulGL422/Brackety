@@ -70,6 +70,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
   late var _multipleTests = _saved.multipleTests;
   late var _teamCategories = _saved.teamCategories;
   late var _wildcards = _saved.wildcards;
+  late var _sharedMats = _saved.sharedMats;
   final _form = GlobalKey<FormState>();
   var _saving = false;
 
@@ -108,7 +109,8 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
       _attendance.text.trim() != '${_saved.attendancePoints}' ||
       _multipleTests != _saved.multipleTests ||
       _teamCategories != _saved.teamCategories ||
-      _wildcards != _saved.wildcards;
+      _wildcards != _saved.wildcards ||
+      _sharedMats != _saved.sharedMats;
 
   void _change(VoidCallback update) {
     setState(update);
@@ -275,15 +277,21 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
           multipleTests: _multipleTests,
           teamCategories: _teamCategories,
           wildcards: _wildcards,
+          sharedMats: _sharedMats,
           // Wildcards on is what every older event has: it alone leaves them folded.
-          initiallyExpanded: _saved.multipleTests || _saved.teamCategories,
+          initiallyExpanded:
+              _saved.multipleTests ||
+              _saved.teamCategories ||
+              _saved.sharedMats,
           onChanged: _saving
               ? null
-              : ({multipleTests, teamCategories, wildcards}) => _change(() {
-                  _multipleTests = multipleTests ?? _multipleTests;
-                  _teamCategories = teamCategories ?? _teamCategories;
-                  _wildcards = wildcards ?? _wildcards;
-                }),
+              : ({multipleTests, teamCategories, wildcards, sharedMats}) =>
+                    _change(() {
+                      _multipleTests = multipleTests ?? _multipleTests;
+                      _teamCategories = teamCategories ?? _teamCategories;
+                      _wildcards = wildcards ?? _wildcards;
+                      _sharedMats = sharedMats ?? _sharedMats;
+                    }),
         ),
       ],
     );
@@ -359,6 +367,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
             multipleTests: _multipleTests,
             teamCategories: _teamCategories,
             wildcards: _wildcards,
+            sharedMats: _sharedMats,
           );
       if (!mounted) return;
       _saved = saved;
@@ -404,6 +413,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
     _multipleTests = _saved.multipleTests;
     _teamCategories = _saved.teamCategories;
     _wildcards = _saved.wildcards;
+    _sharedMats = _saved.sharedMats;
   }
 }
 

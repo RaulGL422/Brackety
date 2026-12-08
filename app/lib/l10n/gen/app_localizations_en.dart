@@ -1191,7 +1191,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get advancedOptions => 'Advanced options';
 
   @override
-  String get advancedOptionsSummary => 'Several tests, teams';
+  String get advancedOptionsSummary => 'Several tests, teams, mats';
 
   @override
   String get optionMultipleTests => 'Several tests per category';
@@ -5799,4 +5799,290 @@ class AppLocalizationsEn extends AppLocalizations {
   String whatPointWhy(int points, String reason, String corner) {
     return '+$points $reason, $corner';
   }
+
+  @override
+  String get settingsSectionPodiums => 'Podiums and ties';
+
+  @override
+  String get settingsAboutPodiums =>
+      'Who gets each medal and what happens when wins are level.';
+
+  @override
+  String podiumFirsts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count firsts',
+      one: '1 first',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String podiumSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seconds',
+      one: '1 second',
+      zero: 'no second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String podiumThirds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count thirds',
+      one: '1 third',
+      zero: 'no third',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listTwo(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String get podiumMedalsTitle => 'Medals in each group';
+
+  @override
+  String get podiumMedalsHint =>
+      'Given in the order of the group\'s standings.';
+
+  @override
+  String get podiumFirstsLabel => 'Firsts';
+
+  @override
+  String get podiumSecondsLabel => 'Seconds';
+
+  @override
+  String get podiumThirdsLabel => 'Thirds';
+
+  @override
+  String podiumNobody(String metal) {
+    return '$metal: nobody';
+  }
+
+  @override
+  String podiumPlaces(String metal, String places) {
+    return '$metal: $places in the standings';
+  }
+
+  @override
+  String podiumPlaceRange(int from, int to) {
+    return '$from to $to';
+  }
+
+  @override
+  String podiumPlaceThe(int place) {
+    return '$place';
+  }
+
+  @override
+  String get podiumNoMedal => 'no medal';
+
+  @override
+  String podiumExample(String four, String three) {
+    return 'A group of 4 ends as: $four. A group of 3: $three.';
+  }
+
+  @override
+  String get podiumTieTitle => 'If wins are level';
+
+  @override
+  String get tieShare => 'They share the place';
+
+  @override
+  String get tieShareHint => 'Both end 2nd and the next one is 3rd.';
+
+  @override
+  String get tieCriteria => 'Break it with these criteria';
+
+  @override
+  String get tieCriteriaHint => 'Applied in order until one is ahead.';
+
+  @override
+  String get tieMatch => 'Tiebreak match';
+
+  @override
+  String get tieMatchHint =>
+      'A match between the tied is added on the same mat.';
+
+  @override
+  String get tieClub => 'The club decides';
+
+  @override
+  String get tieClubHint =>
+      'Results flags the tie and the club picks the order.';
+
+  @override
+  String get criterionHeadToHead => 'Who won the match between them';
+
+  @override
+  String get criterionPoints => 'More points scored';
+
+  @override
+  String get criterionPointDiff => 'Better point difference';
+
+  @override
+  String get criterionFewerWarnings => 'Fewer warnings';
+
+  @override
+  String criterionUp(String name) {
+    return 'Move up: $name';
+  }
+
+  @override
+  String criterionRemove(String name) {
+    return 'Remove: $name';
+  }
+
+  @override
+  String get criterionAdd => 'Add criterion';
+
+  @override
+  String get tieStillTied => 'If still tied';
+
+  @override
+  String get podiumPerCategoryTitle => 'Per category';
+
+  @override
+  String get podiumPerCategoryBody =>
+      'These apply to every category. A category can have its own: change it when editing it, in Categories.';
+
+  @override
+  String get podiumInvalid =>
+      'Check the podium: it needs at least one first and at most 16 medals.';
+
+  @override
+  String get optionSharedMats => 'Choose per category how it uses the mats';
+
+  @override
+  String get optionSharedMatsHint =>
+      'A category can spread its matches over the free mats instead of giving each group its own. Off, each group goes to its mat.';
+
+  @override
+  String get categoryMats => 'Mats';
+
+  @override
+  String get categoryMatsOwn => 'Each group on its mat';
+
+  @override
+  String get categoryMatsShared => 'Spread out';
+
+  @override
+  String get categoryMatsOwnHint =>
+      'Each group fights all its matches on the mat it gets.';
+
+  @override
+  String get categoryMatsSharedHint =>
+      'Spread out: its matches have no fixed mat and the first free mat takes them.';
+
+  @override
+  String get categoryMatsLater =>
+      'A change only affects the groups made after it.';
+
+  @override
+  String get categoryPodium => 'Podium and ties';
+
+  @override
+  String get categoryPodiumEvent => 'The event\'s';
+
+  @override
+  String get categoryPodiumOwn => 'Its own';
+
+  @override
+  String get categoryRowMatsShared => 'Spread over the mats';
+
+  @override
+  String get categoryRowPodiumEvent => 'Event\'s podium';
+
+  @override
+  String categoryRowPodiumOwn(String summary) {
+    return 'Own podium: $summary';
+  }
+
+  @override
+  String get tiebreakMatchAdd => 'Add tiebreak match';
+
+  @override
+  String get tiebreakMatchAdded => 'Tiebreak match added to the mat';
+
+  @override
+  String get tiebreakMatchDue =>
+      'There is a tie for a medal. It is broken by a match between them on the same mat.';
+
+  @override
+  String get tiebreakMatchRunning =>
+      'The tiebreak match is on the mat: the place is settled when it ends.';
+
+  @override
+  String resultsGroup(int number) {
+    return 'Group $number';
+  }
+
+  @override
+  String resultsGroupOf(int number, String category) {
+    return '$category, group $number';
+  }
+
+  @override
+  String resultsGroupsDone(int done, int total) {
+    return '$done of $total groups over';
+  }
+
+  @override
+  String resultsGroupsDonePodium(int done, int total, String podium) {
+    return '$done of $total groups over. Podium: $podium';
+  }
+
+  @override
+  String get resultsStateDone => 'Over';
+
+  @override
+  String get resultsStateTie => 'Tie to settle';
+
+  @override
+  String resultsStateLive(int played, int matches) {
+    return 'Under way: $played of $matches matches';
+  }
+
+  @override
+  String get resultsStateTodo => 'Not started';
+
+  @override
+  String get resultsProvisional => 'Provisional: it may change';
+
+  @override
+  String get resultsNotStarted => 'No match fought yet.';
+
+  @override
+  String resultsTieDecide(String names, int place) {
+    return '$names are still level after the tiebreaks. Choose who ends $place.';
+  }
+
+  @override
+  String resultsTieMatch(String names, int place) {
+    return '$names are level for place $place. A match between them on the same mat breaks it.';
+  }
+
+  @override
+  String resultsTieDecideAction(int place) {
+    return 'Settle place $place';
+  }
+
+  @override
+  String get resultsNoGroupsTitle => 'No groups yet';
+
+  @override
+  String get resultsNoGroupsBody =>
+      'Results show here once the groups are made and the first match is fought.';
+
+  @override
+  String get resultsNoGroupsAction => 'Make groups';
 }

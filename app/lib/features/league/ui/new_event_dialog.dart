@@ -130,11 +130,12 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
     multipleTests: _multipleTests,
     teamCategories: _teamCategories,
     wildcards: _wildcards,
-    onChanged: ({multipleTests, teamCategories, wildcards}) => setState(() {
-      _multipleTests = multipleTests ?? _multipleTests;
-      _teamCategories = teamCategories ?? _teamCategories;
-      _wildcards = wildcards ?? _wildcards;
-    }),
+    onChanged: ({multipleTests, teamCategories, wildcards, sharedMats}) =>
+        setState(() {
+          _multipleTests = multipleTests ?? _multipleTests;
+          _teamCategories = teamCategories ?? _teamCategories;
+          _wildcards = wildcards ?? _wildcards;
+        }),
     extra: [
       if (_league)
         CheckboxListTile(

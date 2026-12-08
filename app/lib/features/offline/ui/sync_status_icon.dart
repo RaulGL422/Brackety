@@ -162,9 +162,8 @@ Future<void> _export(BuildContext context, WidgetRef ref) async {
   for (final op in sync.unsent) {
     (byAccount[op.account] ??= []).add(op);
   }
-  final stamp = DateFormat(
-    'yyyyMMdd-HHmmss',
-  ).format(ref.read(deviceClockProvider)());
+  final stamp = DateFormat('yyyyMMdd-HHmmss')
+      .format(ref.read(deviceClockProvider)());
   var unsigned = 0;
   for (final MapEntry(key: account, value: ops) in byAccount.entries) {
     final key = account == null ? null : keys[account];

@@ -8,7 +8,11 @@ import '../../match/data/offline_op.dart';
 /// The actions of [account] its device could not send, as a file the club imports (docs/modulos/
 /// offline.md, "Rescate"). Read by the server's `OfflineOpsCsv`: same header, version and columns.
 /// Signed with the account's [key] (docs/producto/panel-club-rediseno.md, 5): an edited file is refused.
-String offlineOpsCsv(List<OfflineOp> ops, {required String account, required String key}) {
+String offlineOpsCsv(
+  List<OfflineOp> ops, {
+  required String account,
+  required String key,
+}) {
   final lines = [
     'opId;matchId;type;side;reason;at;knownEvents;actor;deltaMs;points',
     for (final op in ops)

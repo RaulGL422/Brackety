@@ -95,8 +95,7 @@ class EventSettings {
       teamCategories: json['teamCategories'] as bool? ?? false,
       wildcards: json['wildcards'] as bool? ?? true,
       sharedMats: json['sharedMats'] as bool? ?? false,
-      podium:
-          PodiumRules.maybeFromJson(json['podium']) ?? PodiumRules.standard,
+      podium: PodiumRules.maybeFromJson(json['podium']) ?? PodiumRules.standard,
     );
   }
 

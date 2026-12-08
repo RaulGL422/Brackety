@@ -9,6 +9,7 @@ import '../../events/data/my_event.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import 'pending_card.dart';
+import 'podium_fields.dart';
 import 'settings_section_page.dart';
 
 /// The pages of Ajustes, each at `/events/:eventId/club/settings/<name>`. The mats are in their own
@@ -18,6 +19,7 @@ enum SettingsSection {
   rulebook,
   categories,
   tests,
+  podiums,
   measures,
   warnings,
   staff,
@@ -31,6 +33,7 @@ enum SettingsGroup {
   competition([
     SettingsSection.categories,
     SettingsSection.tests,
+    SettingsSection.podiums,
     SettingsSection.measures,
     SettingsSection.warnings,
   ]),
@@ -47,6 +50,7 @@ IconData sectionIcon(SettingsSection s) => switch (s) {
   SettingsSection.rulebook => Icons.menu_book_outlined,
   SettingsSection.categories => Icons.category_outlined,
   SettingsSection.tests => Icons.format_list_numbered,
+  SettingsSection.podiums => Icons.emoji_events_outlined,
   SettingsSection.measures => Icons.straighten,
   SettingsSection.warnings => Icons.flag_outlined,
   SettingsSection.staff => Icons.badge_outlined,
@@ -171,6 +175,7 @@ String sectionTitle(
   SettingsSection.staff => l10n.staffTitle,
   SettingsSection.categories => l10n.categoriesTitle,
   SettingsSection.tests => l10n.testsTitle,
+  SettingsSection.podiums => l10n.settingsSectionPodiums,
   SettingsSection.measures => l10n.measuresTitle,
   SettingsSection.warnings => l10n.warningReasonsTitle,
   SettingsSection.organizations => l10n.organizationsTitle,
@@ -276,6 +281,7 @@ class _Index extends ConsumerWidget {
       SettingsSection.tests => l10n.settingsSectionTestsHint(
         settings.tests.length,
       ),
+      SettingsSection.podiums => podiumSummary(l10n, settings.podium),
       SettingsSection.measures => l10n.settingsSectionMeasuresHint,
       SettingsSection.warnings => l10n.settingsSectionWarningsHint,
       SettingsSection.organizations => l10n.settingsSectionOrganizationsHint(

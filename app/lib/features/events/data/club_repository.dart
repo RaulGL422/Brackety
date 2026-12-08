@@ -59,6 +59,28 @@ class ClubRepository {
     return EventSettings.fromJson(response.data!);
   }
 
+  /// Changes only the event's advanced options, the rest of [current] sent as it is.
+  Future<EventSettings> saveOptions(
+    String eventId,
+    EventSettings current, {
+    bool? sharedMats,
+    PodiumRules? podium,
+  }) => saveSettings(
+    eventId,
+    name: current.name,
+    date: current.date,
+    matReferees: current.matReferees,
+    matchLength: current.matchLength,
+    pointsLimit: current.pointsLimit,
+    attendancePoints: current.attendancePoints,
+    teamMatchLength: current.teamMatchLength,
+    teamPointsLimit: current.teamPointsLimit,
+    minRest: current.minRest,
+    superiorityGap: current.superiorityGap,
+    sharedMats: sharedMats,
+    podium: podium,
+  );
+
   Future<EventSettings> saveSettings(
     String eventId, {
     required String name,

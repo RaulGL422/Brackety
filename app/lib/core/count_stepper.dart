@@ -13,6 +13,8 @@ class CountStepper extends StatelessWidget {
     required this.lessTooltip,
     required this.moreTooltip,
     required this.onChanged,
+    this.leading,
+    this.hint,
   });
 
   final String label;
@@ -22,6 +24,12 @@ class CountStepper extends StatelessWidget {
   final String lessTooltip;
   final String moreTooltip;
   final ValueChanged<int> onChanged;
+
+  /// Before the label, such as the medal's disc.
+  final Widget? leading;
+
+  /// A line under the label.
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -39,32 +47,62 @@ class CountStepper extends StatelessWidget {
           ),
           onPressed: onPressed,
         );
+    final title = Expanded(
+      child: hint == null
+          ? Text(label, style: text.bodyLarge)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                Text(hint!, style: text.bodySmall),
+              ],
+            ),
+    );
+    final buttons = [
+      button(
+        lessTooltip,
+        Icons.remove,
+        value > min ? () => onChanged(value - 1) : null,
+      ),
+      SizedBox(
+        width: 40,
+        child: Text(
+          '$value',
+          textAlign: TextAlign.center,
+          style: text.headlineSmall,
+          semanticsLabel: '$label $value',
+        ),
+      ),
+      button(
+        moreTooltip,
+        Icons.add,
+        value < max ? () => onChanged(value + 1) : null,
+      ),
+    ];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Row(
-        spacing: AppSpacing.s,
-        children: [
-          Expanded(child: Text(label, style: text.bodyLarge)),
-          button(
-            lessTooltip,
-            Icons.remove,
-            value > min ? () => onChanged(value - 1) : null,
-          ),
-          SizedBox(
-            width: 40,
-            child: Text(
-              '$value',
-              textAlign: TextAlign.center,
-              style: text.headlineSmall,
-              semanticsLabel: '$label $value',
-            ),
-          ),
-          button(
-            moreTooltip,
-            Icons.add,
-            value < max ? () => onChanged(value + 1) : null,
-          ),
-        ],
+      // Too narrow for the label beside the buttons: the buttons go under it.
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth >= 340
+            ? Row(
+                spacing: AppSpacing.s,
+                children: [?leading, title, ...buttons],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.xs,
+                children: [
+                  Row(spacing: AppSpacing.s, children: [?leading, title]),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    spacing: AppSpacing.s,
+                    children: buttons,
+                  ),
+                ],
+              ),
       ),
     );
   }

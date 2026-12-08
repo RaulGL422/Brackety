@@ -11,6 +11,7 @@ import 'categories_editor.dart';
 import 'downloads_section.dart';
 import 'measures_editor.dart';
 import 'organizations_editor.dart';
+import 'podium_editor.dart';
 import 'settings_area.dart';
 import 'settings_tab.dart';
 import 'tests_editor.dart';
@@ -76,8 +77,14 @@ class SettingsSectionPage extends StatelessWidget {
         eventId: eventId,
         categories: settings.categories,
         teams: settings.teamCategories,
+        sharedMats: settings.sharedMats,
+        eventPodium: settings.podium,
       ),
       SettingsSection.tests => TestsEditor(
+        eventId: eventId,
+        settings: settings,
+      ),
+      SettingsSection.podiums => PodiumEditor(
         eventId: eventId,
         settings: settings,
       ),
@@ -173,6 +180,7 @@ class _Title extends ConsumerWidget {
     SettingsSection.rulebook => l10n.settingsAboutRulebook,
     SettingsSection.categories => l10n.settingsAboutCategories,
     SettingsSection.tests => l10n.settingsAboutTests,
+    SettingsSection.podiums => l10n.settingsAboutPodiums,
     SettingsSection.measures => l10n.settingsAboutMeasures,
     SettingsSection.warnings => l10n.settingsAboutWarnings,
     SettingsSection.staff => l10n.settingsAboutStaff,

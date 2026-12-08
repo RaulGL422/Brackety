@@ -87,6 +87,15 @@ class PodiumRules {
 
   int get medals => firsts + seconds + thirds;
 
+  /// The medal of the [index]-th in a group's order, counted from 0: 1 gold, 2 silver, 3 bronze, 0 none.
+  int medal(int index) => index < firsts
+      ? 1
+      : index < firsts + seconds
+      ? 2
+      : index < medals
+      ? 3
+      : 0;
+
   /// What still-level competitors do once the criteria are spent.
   TieRule get last => tie == TieRule.criteria ? fallback ?? TieRule.club : tie;
 
