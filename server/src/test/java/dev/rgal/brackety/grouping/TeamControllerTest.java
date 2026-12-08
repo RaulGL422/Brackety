@@ -337,6 +337,20 @@ class TeamControllerTest extends EventApiTest {
     }
 
     @Test
+    void withoutWildcardsInTheEventNoTeamHasAGhost() throws Exception {
+        teams(1);
+        jdbc.sql("insert into event_options (event_id, multiple_tests, team_categories, wildcards)"
+                        + " values (?, false, true, false)")
+                .param(eventId)
+                .update();
+
+        createTeam(new int[] {9, 10, 0}, 0)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("WILDCARDS_OFF"));
+        createTeam(9, 10, 11).andExpect(status().isCreated());
+    }
+
+    @Test
     void aGhostMemberFillsATeamInWithoutScoringForIt() throws Exception {
         var full = teams(3);
         // 9 and 10 are only two: 0, already in team 1, fills the third place as a ghost.

@@ -93,7 +93,9 @@ public class NewEventService {
         options.set(
                 event.getId(),
                 new EventOptions(
-                        Boolean.TRUE.equals(request.multipleTests()), Boolean.TRUE.equals(request.teamCategories())));
+                        Boolean.TRUE.equals(request.multipleTests()),
+                        Boolean.TRUE.equals(request.teamCategories()),
+                        Boolean.TRUE.equals(request.wildcards())));
         staff.save(new EventStaff(event.getId(), accountId, EventRole.CLUB));
         for (int number = 1; number <= request.mats(); number++) {
             mats.save(new Mat(event.getId(), number, null));

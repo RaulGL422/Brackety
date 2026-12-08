@@ -185,7 +185,7 @@ final class ChristmasTrophy {
                 .create(
                         club,
                         new NewEventRequest(
-                                "XIV Trofeo de Navidad", ctx.today(), "TAMBO", 0, null, true, null, null, null))
+                                "XIV Trofeo de Navidad", ctx.today(), "TAMBO", 0, null, true, null, null, null, null))
                 .eventId();
         // Its own age bands below, in place of «Todas las edades».
         categories.deleteAll(categories.findByEventIdOrderByMinAge(eventId));

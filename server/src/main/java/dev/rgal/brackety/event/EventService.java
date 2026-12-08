@@ -101,7 +101,8 @@ public class EventService {
                             event.getPhaseNumber(),
                             event.weightRequirement(),
                             event.heightRequirement(),
-                            event.phaseState());
+                            event.phaseState(),
+                            options.of(event).wildcards());
                 })
                 .toList();
     }
@@ -161,7 +162,7 @@ public class EventService {
                 rules.minRestSeconds(),
                 rules.superiorityGap());
         updateMats(eventId, current, referees);
-        options.update(event, request.multipleTests(), request.teamCategories());
+        options.update(event, request.multipleTests(), request.teamCategories(), request.wildcards());
         return settings(event);
     }
 
