@@ -803,9 +803,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventSections => 'Secciones del evento';
 
   @override
-  String get eventTabMat => 'Mi tapiz';
-
-  @override
   String get eventTabMatches => 'Combates';
 
   @override
@@ -818,21 +815,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventTabMore => 'Más';
 
   @override
-  String get eventMoreIntro =>
-      'Lo que el club te deja hacer además de tu tapiz';
-
-  @override
-  String get rulebookTabIntro => 'El reglamento del evento, en PDF.';
-
-  @override
-  String get rulebookTabNone => 'El club no ha subido el reglamento.';
-
-  @override
-  String standingsOfMat(int number) {
-    return 'Grupos del tapiz $number';
-  }
-
-  @override
   String get standingsOffline => 'Sin conexión: la clasificación necesita red.';
 
   @override
@@ -840,14 +822,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get standingsDone => 'Acabado';
-
-  @override
-  String standingsWins(int count) {
-    return '$count V';
-  }
-
-  @override
-  String get standingsTieToOrder => 'Empate: ordénalo antes de las medallas.';
 
   @override
   String get homeMat => 'Tapiz';
@@ -1319,31 +1293,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get matPending => 'Otros combates disponibles';
 
   @override
-  String get matYours => 'Tu tapiz';
-
-  @override
-  String matToPlayChip(int count) {
-    return 'Por jugar · $count';
-  }
-
-  @override
-  String matPlayedChip(int count) {
-    return 'Jugados · $count';
-  }
-
-  @override
-  String get matQueueTitle => 'Después, en este orden';
-
-  @override
-  String get matPlayedTitle => 'Disputados, el último primero';
-
-  @override
   String matAfterTest(String test) {
     return 'Cuando acabe $test';
   }
 
   @override
-  String get matReady => 'Listos';
+  String matAroundTime(String time) {
+    return 'Hacia las $time';
+  }
 
   @override
   String get matNothingToPlay => 'Nada por jugar';
@@ -1353,19 +1310,39 @@ class AppLocalizationsEs extends AppLocalizations {
       'Todos los combates de este tapiz están disputados. Si llega otro grupo, saldrá aquí.';
 
   @override
-  String matSeePlayed(int count) {
-    return 'Ver los $count disputados';
+  String matTestNumber(int number, int tests) {
+    return 'Prueba $number de $tests';
   }
 
   @override
-  String matTestOf(String test, int number, int tests) {
-    return '$test · prueba $number de $tests';
-  }
+  String get matToPlayTitle => 'Por disputar';
 
   @override
-  String matTestShort(String test, int number, int tests) {
-    return '$test · $number/$tests';
-  }
+  String get matInReviewShort => 'En revisión';
+
+  @override
+  String get matNoticeShort => 'Aviso';
+
+  @override
+  String get standingsColPlace => 'Puesto';
+
+  @override
+  String get standingsColWins => 'V';
+
+  @override
+  String get standingsColWinsFull => 'Victorias';
+
+  @override
+  String get standingsColPoints => 'Pts';
+
+  @override
+  String get standingsColPointsFull => 'Puntos';
+
+  @override
+  String get standingsColWarnings => 'Adv';
+
+  @override
+  String get standingsColWarningsFull => 'Advertencias';
 
   @override
   String matToPlay(int count) {

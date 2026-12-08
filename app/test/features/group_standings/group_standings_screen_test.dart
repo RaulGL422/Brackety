@@ -114,7 +114,17 @@ void main() {
         final repository = await open(tester, tie(), size: size, scale: scale);
 
         expect(find.text('Group 2 standings'), findsOneWidget);
-        expect(find.text('2 wins, 7 points, 1 warning'), findsNWidgets(2));
+        // A table with its columns; each row read whole, in words.
+        expect(find.text('Pts'), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                (w.properties.label?.contains('2 wins, 7 points, 1 warning') ??
+                    false),
+          ),
+          findsNWidgets(2),
+        );
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
