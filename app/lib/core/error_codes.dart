@@ -81,6 +81,7 @@ String? errorCodeMessage(AppLocalizations l10n, String? code) => switch (code) {
   'TEAM_IN_GROUP' => l10n.errorTeamInGroup,
   'TEAM_SIZE' => l10n.controlTeamSize,
   'TEAM_CATEGORIES_EXIST' => l10n.optionTeamCategoriesInUse,
+  'WILDCARDS_OFF' => l10n.errorWildcardsOff,
   'TESTS_IN_USE' => l10n.errorTestsInUse,
   'TEST_IN_USE' => l10n.errorTestInUse,
   'TEST_NAME_REPEATED' => l10n.errorTestNameRepeated,
