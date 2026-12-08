@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:brackety/core/download/file_download.dart';
 import 'package:brackety/core/upload/file_upload.dart';
 import 'package:brackety/features/club/ui/club_panel_screen.dart';
+import 'package:brackety/features/club/ui/downloads_section.dart';
 import 'package:brackety/features/club/ui/participant_form.dart';
 import 'package:brackety/features/events/data/club_repository.dart';
 import 'package:brackety/features/events/data/event_category.dart';
@@ -12,6 +13,7 @@ import 'package:brackety/features/events/data/mat_overview.dart';
 import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/events/data/participant.dart';
 import 'package:brackety/features/events/data/participant_record.dart';
+import 'package:brackety/features/events/data/podium_rules.dart';
 import 'package:brackety/features/events/data/settings_input.dart';
 import 'package:brackety/features/events/data/sex.dart';
 import 'package:brackety/features/events/data/staff_member.dart';
@@ -153,9 +155,11 @@ class FakeClubRepository extends Fake implements ClubRepository {
     required int teamPointsLimit,
     required Duration minRest,
     required int superiorityGap,
-    required bool multipleTests,
-    required bool teamCategories,
-    required bool wildcards,
+    bool? multipleTests,
+    bool? teamCategories,
+    bool? wildcards,
+    bool? sharedMats,
+    PodiumRules? podium,
   }) async {
     _refuse();
     savedMatReferees.add(matReferees);
@@ -177,9 +181,11 @@ class FakeClubRepository extends Fake implements ClubRepository {
       minRest: minRest,
       superiorityGap: superiorityGap,
       tests: current.tests,
-      multipleTests: multipleTests,
-      teamCategories: teamCategories,
-      wildcards: wildcards,
+      multipleTests: multipleTests ?? current.multipleTests,
+      teamCategories: teamCategories ?? current.teamCategories,
+      wildcards: wildcards ?? current.wildcards,
+      sharedMats: sharedMats ?? current.sharedMats,
+      podium: podium ?? current.podium,
     );
   }
 }
@@ -1878,20 +1884,19 @@ void main() {
                 ...coreLocalizationsDelegates,
               ],
               supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(
-                appBar: AppBar(actions: const [ClubExportMenu(eventId: 'e1')]),
+              home: const Scaffold(
+                body: SingleChildScrollView(
+                  child: DownloadsSection(eventId: 'e1'),
+                ),
               ),
             ),
           ),
         );
 
-        await tester.tap(find.byTooltip('Export'));
-        await tester.pumpAndSettle();
-        expect(find.text('Standings (CSV)'), findsOneWidget);
         await tester.tap(find.text('The whole event (.zip)'));
         await tester.pumpAndSettle();
 
-        expect(server.paths, ['/api/v1/events/e1/export/full']);
+        expect(server.paths, contains('/api/v1/events/e1/export/full'));
         expect(saved, [('fase-1-2026-11-14.zip', 'application/zip')]);
       },
     );
@@ -1924,14 +1929,12 @@ void main() {
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            appBar: AppBar(actions: const [ClubExportMenu(eventId: 'e1')]),
+          home: const Scaffold(
+            body: SingleChildScrollView(child: DownloadsSection(eventId: 'e1')),
           ),
         ),
       ),
     );
-    await tester.tap(find.byTooltip('Export'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Import results from the sports hall'));
     await tester.pumpAndSettle();
     return server;

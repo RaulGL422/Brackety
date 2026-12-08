@@ -2,6 +2,7 @@ import 'event_category.dart';
 import 'event_test.dart';
 import 'measure_rules.dart';
 import 'participant.dart';
+import 'podium_rules.dart';
 import 'staff_member.dart';
 
 class EventSettings {
@@ -31,6 +32,8 @@ class EventSettings {
     this.multipleTests = false,
     this.teamCategories = false,
     this.wildcards = true,
+    this.sharedMats = false,
+    this.podium = PodiumRules.standard,
   });
 
   factory EventSettings.fromJson(Map<String, dynamic> json) {
@@ -91,6 +94,9 @@ class EventSettings {
       multipleTests: json['multipleTests'] as bool? ?? false,
       teamCategories: json['teamCategories'] as bool? ?? false,
       wildcards: json['wildcards'] as bool? ?? true,
+      sharedMats: json['sharedMats'] as bool? ?? false,
+      podium:
+          PodiumRules.maybeFromJson(json['podium']) ?? PodiumRules.standard,
     );
   }
 
@@ -155,6 +161,12 @@ class EventSettings {
 
   /// Off, the helper never sees «Comodín»; an older server always had them.
   final bool wildcards;
+
+  /// Each category chooses whether its matches go to the free mats; off, every group gets a mat.
+  final bool sharedMats;
+
+  /// The event's medals and ties; a category may have its own.
+  final PodiumRules podium;
 }
 
 /// As the server allows (WarningReasonsRequest).

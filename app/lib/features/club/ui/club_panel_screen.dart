@@ -18,7 +18,6 @@ import 'participants_tab.dart';
 import 'results_tab.dart';
 import 'settings_area.dart';
 
-
 /// The panel's addresses: the tab goes in the path, so a reload or a shared link opens it again
 /// (`/events/:eventId/club/mats`). Without one, the first tab the user has.
 List<GoRoute> clubPanelRoutes() {

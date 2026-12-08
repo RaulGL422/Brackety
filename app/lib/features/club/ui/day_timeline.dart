@@ -365,7 +365,9 @@ class _Legend extends StatelessWidget {
           decoration: BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(AppRadius.s),
-            border: border == null ? null : Border.all(color: border, width: 1.5),
+            border: border == null
+                ? null
+                : Border.all(color: border, width: 1.5),
           ),
         ),
         const SizedBox(width: AppSpacing.xs),
@@ -377,11 +379,7 @@ class _Legend extends StatelessWidget {
         spacing: AppSpacing.l,
         runSpacing: AppSpacing.xs,
         children: [
-          swatch(
-            scheme.surfaceContainerHighest,
-            null,
-            l10n.liveLegendDone,
-          ),
+          swatch(scheme.surfaceContainerHighest, null, l10n.liveLegendDone),
           swatch(scheme.onSurface, null, l10n.liveLegendLive),
           swatch(scheme.surface, scheme.onSurfaceVariant, l10n.liveLegendTodo),
         ],

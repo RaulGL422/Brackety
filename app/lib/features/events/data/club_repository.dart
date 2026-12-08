@@ -11,6 +11,7 @@ import 'mat_overview.dart';
 import 'measure_rules.dart';
 import 'participant.dart';
 import 'participant_record.dart';
+import 'podium_rules.dart';
 import 'results_import.dart';
 import 'sex.dart';
 import 'standing_row.dart';
@@ -70,9 +71,11 @@ class ClubRepository {
     required int teamPointsLimit,
     required Duration minRest,
     required int superiorityGap,
-    required bool multipleTests,
-    required bool teamCategories,
-    required bool wildcards,
+    bool? multipleTests,
+    bool? teamCategories,
+    bool? wildcards,
+    bool? sharedMats,
+    PodiumRules? podium,
   }) async {
     final response = await _dio.put<Map<String, dynamic>>(
       '/api/v1/events/$eventId/settings',
@@ -87,9 +90,12 @@ class ClubRepository {
         'teamPointsLimit': teamPointsLimit,
         'minRestSeconds': minRest.inSeconds,
         'superiorityGap': superiorityGap,
-        'multipleTests': multipleTests,
-        'teamCategories': teamCategories,
-        'wildcards': wildcards,
+        // Null keeps what the event has.
+        'multipleTests': ?multipleTests,
+        'teamCategories': ?teamCategories,
+        'wildcards': ?wildcards,
+        'sharedMats': ?sharedMats,
+        'podium': ?podium?.sendable.toJson(),
       },
     );
     return EventSettings.fromJson(response.data!);

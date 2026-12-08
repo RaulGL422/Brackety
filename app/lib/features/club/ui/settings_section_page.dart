@@ -1,4 +1,5 @@
 import 'package:brackety_core/brackety_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -57,7 +58,7 @@ class SettingsSectionPage extends StatelessWidget {
         _Readable(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.l),
-            child: _content(),
+            child: _content(context),
           ),
         ),
       ],
@@ -65,7 +66,7 @@ class SettingsSectionPage extends StatelessWidget {
   }
 
   /// The page of a section saved on its own.
-  Widget _content() {
+  Widget _content(BuildContext context) {
     return switch (section) {
       SettingsSection.staff => StaffSettings(
         eventId: eventId,
@@ -92,7 +93,11 @@ class SettingsSectionPage extends StatelessWidget {
         eventId: eventId,
         organizations: settings.organizations,
       ),
-      SettingsSection.downloads => DownloadsSection(eventId: eventId),
+      // Files are saved from the web, on a computer.
+      SettingsSection.downloads =>
+        kIsWeb
+            ? DownloadsSection(eventId: eventId)
+            : Text(AppLocalizations.of(context).downloadsWebOnly),
       _ => RulebookSection(eventId: eventId),
     };
   }

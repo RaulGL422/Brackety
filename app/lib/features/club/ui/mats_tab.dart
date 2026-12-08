@@ -137,7 +137,9 @@ class _MatCard extends ConsumerWidget {
         .watch(myPermissionsProvider(eventId))
         .contains(EventPermission.control);
     final refereeId = settings?.matReferees.elementAtOrNull(number - 1);
-    final referee = settings?.referees.where((r) => r.id == refereeId).firstOrNull;
+    final referee = settings?.referees
+        .where((r) => r.id == refereeId)
+        .firstOrNull;
     final disabled = mat?.isDisabled ?? false;
     final hasReferee = refereeId != null || mat?.referee != null;
     final (icon, state) = disabled
@@ -239,12 +241,8 @@ class _MatCard extends ConsumerWidget {
                         ),
                         icon: const Icon(Icons.play_arrow),
                         label: Text(l10n.controlEnableMat),
-                        onPressed: () => enableMat(
-                          context,
-                          ref,
-                          eventId: eventId,
-                          mat: mat,
-                        ),
+                        onPressed: () =>
+                            enableMat(context, ref, eventId: eventId, mat: mat),
                       )
                     : TextButton.icon(
                         style: TextButton.styleFrom(

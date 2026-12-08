@@ -77,8 +77,7 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
                             }),
                             label: Text(switch (v) {
                               ResultsView.groups => l10n.resultsByGroup,
-                              ResultsView.categories =>
-                                l10n.resultsByCategory,
+                              ResultsView.categories => l10n.resultsByCategory,
                               ResultsView.global => l10n.resultsGlobal,
                             }),
                           ),
@@ -157,9 +156,7 @@ class _Cards extends StatelessWidget {
         child: Wrap(
           spacing: AppSpacing.l,
           runSpacing: AppSpacing.l,
-          children: [
-            for (final c in children) SizedBox(width: each, child: c),
-          ],
+          children: [for (final c in children) SizedBox(width: each, child: c)],
         ),
       );
     },
@@ -182,7 +179,11 @@ class _Empty extends StatelessWidget {
 
 /// Each finished group's podium, the latest first; a search keeps the groups with that name.
 class _Groups extends ConsumerWidget {
-  const _Groups({required this.eventId, required this.query, required this.pad});
+  const _Groups({
+    required this.eventId,
+    required this.query,
+    required this.pad,
+  });
 
   final String eventId;
   final String query;
@@ -412,7 +413,9 @@ class _CategoryCardState extends State<_CategoryCard> {
                   ),
                   icon: Icon(_all ? Icons.expand_less : Icons.expand_more),
                   label: Text(
-                    _all ? l10n.resultsShowLess : l10n.resultsShowAll(rows.length),
+                    _all
+                        ? l10n.resultsShowLess
+                        : l10n.resultsShowAll(rows.length),
                   ),
                   onPressed: () => setState(() => _all = !_all),
                 ),
@@ -451,7 +454,11 @@ class _Row extends ConsumerWidget {
       if (showCategory) row.categoryName ?? l10n.noCategory,
       if (row.teamNumber case final team?) l10n.teamName(team),
       classification != null
-          ? l10n.standingsWinsDetail(row.wins ?? 0, row.matchPoints, row.matches)
+          ? l10n.standingsWinsDetail(
+              row.wins ?? 0,
+              row.matchPoints,
+              row.matches,
+            )
           : ref.watch(isCompetitionProvider(eventId))
           ? l10n.standingsMatchesDetail(row.matchPoints, row.matches)
           : l10n.standingsDetail(

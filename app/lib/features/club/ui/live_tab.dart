@@ -400,7 +400,10 @@ class _ResultRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(time.format(result.finishedAt), style: theme.textTheme.labelLarge),
+                  Text(
+                    time.format(result.finishedAt),
+                    style: theme.textTheme.labelLarge,
+                  ),
                   Text(l10n.matShort(mat), style: muted),
                 ],
               ),
@@ -410,7 +413,9 @@ class _ResultRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    result.winner == null ? l10n.liveResultDraw(winner, loser) : winner,
+                    result.winner == null
+                        ? l10n.liveResultDraw(winner, loser)
+                        : winner,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
