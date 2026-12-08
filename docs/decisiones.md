@@ -26,3 +26,5 @@ Anteriores:
 - 2026-12-06 · Ayudantes y árbitros sin franja de comenzar: no entran al evento hasta que el club lo comience · Raul.
 - 2026-12-06 · Un evento nace con la categoría «Todas las edades»; la primera del club la sustituye si no tiene grupos · Raul.
 - 2026-12-06 · Antes de comenzar, quien inscribe, mide o hace equipos entra solo a eso; el resto del personal, nada · Raul.
+- 2026-12-08 · Comodines, opción avanzada apagada por defecto en un evento nuevo; los eventos anteriores la conservan encendida · Raul.
+- 2026-12-08 · Crear grupos del ayudante: «Entrar al evento» en su tarjeta; sin la franja «En curso» (salvo quien puede finalizar); pestañas Sin grupo/Grupos hechos; columnas que ordenan al tocar su título; «Por edad» junto al título; bandeja plegable con tamaño, comodín y tapices en lista con su carga · Raul (lienzo de propuesta).

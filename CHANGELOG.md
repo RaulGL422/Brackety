@@ -12,8 +12,10 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Franja de comenzar con la lista de lo que falta: solo el día del evento y solo para quien puede comenzarlo. Lo correcto en tres líneas, todos los avisos y el bloqueo si el servidor no tiene contacto de privacidad.
 - Ayudantes y árbitros no entran al evento hasta que el club lo comienza; quien inscribe, mide o hace equipos sí, solo a eso.
 - Escenarios `trofeo-navidad` (a media mañana) y `trofeo-navidad-grupos`.
+- «Comodines» en Opciones avanzadas (al crear y en Ajustes), apagada en los eventos nuevos: sin ella el ayudante no ve la opción de comodín.
 
 ### Cambiado
+- Crear grupos (ayudante): la tarjeta dice «Entrar al evento»; sin la franja «Evento en curso»; pestañas «Sin grupo» y «Grupos hechos» (en escritorio, al lado); tabla con Estatura y Peso que ordena tocando el título; «Por edad» arriba; el grupo nuevo se pliega y sus opciones muestran los tapices con los combates por disputar.
 - Directo ya no tiene «Pendiente de ti»: la revisión y el tapiz sin árbitro van en la tarjeta de su tapiz, y «Sin grupo» es un número del resumen.
 
 ## 0.10.0 (2026-12-03)
