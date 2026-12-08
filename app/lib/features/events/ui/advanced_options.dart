@@ -9,6 +9,7 @@ class AdvancedOptions extends StatelessWidget {
     super.key,
     required this.multipleTests,
     required this.teamCategories,
+    required this.wildcards,
     required this.onChanged,
     this.extra = const [],
     this.initiallyExpanded = false,
@@ -16,9 +17,15 @@ class AdvancedOptions extends StatelessWidget {
 
   final bool multipleTests;
   final bool teamCategories;
+  final bool wildcards;
 
-  /// With the new pair of values; null while saving.
-  final void Function({bool? multipleTests, bool? teamCategories})? onChanged;
+  /// With the value that changed; null while saving.
+  final void Function({
+    bool? multipleTests,
+    bool? teamCategories,
+    bool? wildcards,
+  })?
+  onChanged;
   final List<Widget> extra;
   final bool initiallyExpanded;
 
@@ -46,6 +53,12 @@ class AdvancedOptions extends StatelessWidget {
           title: l10n.optionTeamCategories,
           hint: l10n.optionTeamCategoriesHint,
           onChanged: change == null ? null : (v) => change(teamCategories: v),
+        ),
+        _Option(
+          value: wildcards,
+          title: l10n.optionWildcards,
+          hint: l10n.optionWildcardsHint,
+          onChanged: change == null ? null : (v) => change(wildcards: v),
         ),
         ...extra,
       ],

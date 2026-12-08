@@ -12,9 +12,11 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Franja de comenzar con la lista de lo que falta: solo el día del evento y solo para quien puede comenzarlo. Lo correcto en tres líneas, todos los avisos y el bloqueo si el servidor no tiene contacto de privacidad.
 - Ayudantes y árbitros no entran al evento hasta que el club lo comienza; quien inscribe, mide o hace equipos sí, solo a eso.
 - Escenarios `trofeo-navidad` (a media mañana) y `trofeo-navidad-grupos`.
+- «Comodines» en Opciones avanzadas (al crear y en Ajustes), apagada en los eventos nuevos: sin ella el ayudante no ve la opción de comodín.
 - Marcador del árbitro rehecho para escritorio, tablet y móvil: textos y botones más grandes, «Sin tiempo» en vez de una raya, Deshacer con su palabra. Cada punto guarda por qué fue: con varias acciones, +N pregunta cuál («+4 Espalda») y se ve en el pie, Últimas acciones y Deshacer. Grappling ya separa cada acción (Montada, Espalda…), también en los eventos creados.
 
 ### Cambiado
+- Crear grupos (ayudante): la tarjeta dice «Entrar al evento»; sin la franja «Evento en curso»; pestañas «Sin grupo» y «Grupos hechos» (en escritorio, al lado); tabla con Estatura y Peso que ordena tocando el título; «Por edad» arriba; el grupo nuevo se pliega y sus opciones muestran los tapices con los combates por disputar.
 - Directo ya no tiene «Pendiente de ti»: la revisión y el tapiz sin árbitro van en la tarjeta de su tapiz, y «Sin grupo» es un número del resumen.
 - Pantalla del árbitro rediseñada: «Tapiz N» grande con el reglamento en la cabecera; en el móvil, pestañas Combates y Clasificación; en escritorio, la clasificación en un panel lateral. La cola, por prueba con su hora aproximada; lo que frena un combate, en una etiqueta que explica el porqué al pulsarla; la hora prevista de un combate, manteniendo pulsada su fila o pasando el ratón. Clasificación en tabla, con el desempate dentro.
 

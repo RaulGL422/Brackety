@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/app_bar_action.dart';
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../events/data/measure_rules.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
 import '../data/grouping_models.dart';
@@ -15,9 +14,11 @@ import '../state/grouping_providers.dart';
 import 'age_sections.dart';
 import 'create_groups.dart';
 import 'done_groups.dart';
-import 'draft_panel.dart';
+import 'grouping_parts.dart';
 import 'measures.dart';
-import 'pick_mark.dart';
+import 'new_group_panel.dart';
+import 'participant_header.dart';
+import 'participant_table.dart';
 import 'read_only_notice.dart';
 
 /// A category's participants: pick 4 (or 3 and a ghost) and send them to a mat.
@@ -42,9 +43,6 @@ class GroupBuilderScreen extends ConsumerStatefulWidget {
   ConsumerState<GroupBuilderScreen> createState() => _GroupBuilderScreenState();
 }
 
-/// The list's rows besides the participants and the age headings.
-enum _Row { chips, done, allGrouped }
-
 class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
   /// Only matters when the category mixes ages (F2-2).
   var _byAge = true;
@@ -57,7 +55,12 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
   String? _matId;
   // By height first: on the day groups are made by size (Raul's mock A, TN-7).
   var _sort = ParticipantSort.height;
+  var _descending = false;
   var _busy = false;
+
+  /// On a phone: the new group's options unfolded, and the made groups' tab instead of the list.
+  var _open = false;
+  var _showDone = false;
 
   CategoryKey get _key =>
       (eventId: widget.eventId, categoryId: widget.categoryId);
@@ -89,6 +92,7 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
         // The next group keeps the size: a helper usually makes several alike.
         _group = DraftGroup(size: _group.size);
         _matId = null;
+        _open = false;
       }
     });
   }
@@ -98,42 +102,13 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
     ref.invalidate(categoriesProvider(widget.eventId));
   }
 
-  // By height or by name and, when ages mix, one heading per age: chips over the list.
-  Widget _sortChips(AppLocalizations l10n, bool mixed) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      AppSpacing.m,
-      AppSpacing.s,
-      AppSpacing.m,
-      AppSpacing.s,
-    ),
-    child: Wrap(
-      spacing: AppSpacing.s,
-      runSpacing: AppSpacing.xs,
-      children: [
-        for (final (sort, label) in [
-          (ParticipantSort.height, l10n.sortByHeight),
-          (ParticipantSort.name, l10n.sortByName),
-        ])
-          ChoiceChip(
-            label: Text(label),
-            selected: _sort == sort,
-            onSelected: (_) => setState(() => _sort = sort),
-          ),
-        if (mixed)
-          FilterChip(
-            label: Text(l10n.splitByAge),
-            selected: _byAge,
-            onSelected: (on) => setState(() => _byAge = on),
-          ),
-      ],
-    ),
-  );
+  // The sorted column again turns the order round; another one starts from the lowest.
+  void _sortBy(ParticipantSort column) => setState(() {
+    _descending = column == _sort && !_descending;
+    _sort = column;
+  });
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    listenHelperQueue(context, ref);
-    _sizes = watchGroupSizes(ref, widget.eventId, widget.categoryId);
+  void _dropTakenFromDraft(AppLocalizations l10n) {
     // Another helper (or the superadmin) changed the groups: whoever got a group meanwhile leaves the
     // draft now, not with a refusal on "Create". Not while this helper's own group is being sent.
     ref.listen(categoryParticipantsProvider(_key), (_, next) {
@@ -148,249 +123,264 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
         context,
       ).show(l10n.draftTakenElsewhere(taken.length, taken.values.join(', ')));
     });
+  }
+
+  String _labelOf(List<CategoryParticipant> all, String id) {
+    final p = all.where((p) => p.id == id).firstOrNull;
+    if (p == null) return '';
+    String short(CategoryParticipant q) => q.lastName.isEmpty
+        ? q.firstName
+        : '${q.firstName} ${q.lastName.characters.first}.';
+    // Two «Alba M.» in the category: the full name, or nobody knows which one is in.
+    final shared = all.any((q) => q.id != p.id && short(q) == short(p));
+    final name = shared ? '${p.firstName} ${p.lastName}' : short(p);
+    // Ages mixed in the category: the group shows whose age is whose (F2-2).
+    return mixesAges(all) ? '$name · ${p.age}' : name;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    listenHelperQueue(context, ref);
+    _sizes = watchGroupSizes(ref, widget.eventId, widget.categoryId);
+    _dropTakenFromDraft(l10n);
     final participants = ref.watch(categoryParticipantsProvider(_key));
     final can = ref.watch(myPermissionsProvider(widget.eventId));
     final groups = can.contains(EventPermission.groups);
     final measures = can.contains(EventPermission.measures);
     final all = participants.value ?? const <CategoryParticipant>[];
-    final left = all.any((p) => !p.isTaken);
-    final panel = !groups || (!left && !_group.ghostMode)
-        ? null
-        : DraftPanel(
-            eventId: widget.eventId,
-            group: _group,
-            matId: _matId,
-            busy: _busy,
-            onChanged: (change) => setState(() => _group = change(_group)),
-            onMatChanged: (id) => setState(() => _matId = id),
-            onCreate: _create,
-            minSize: _sizes.$1,
-            maxSize: _sizes.$2,
-            labelOf: (id) {
-              final all = participants.value ?? const <CategoryParticipant>[];
-              final p = all.where((p) => p.id == id).firstOrNull;
-              if (p == null) return '';
-              String short(CategoryParticipant q) => q.lastName.isEmpty
-                  ? q.firstName
-                  : '${q.firstName} ${q.lastName.characters.first}.';
-              // Two «Alba M.» in the category: the full name, or nobody knows which one is in.
-              final shared = all.any(
-                (q) => q.id != p.id && short(q) == short(p),
-              );
-              final name = shared ? '${p.firstName} ${p.lastName}' : short(p);
-              // Ages mixed in the category: the group shows whose age is whose (F2-2).
-              return mixesAges(all) ? '$name · ${p.age}' : name;
-            },
-          );
+    final freeCount = all.where((p) => !p.isTaken).length;
+    final doneCount = all.map((p) => p.groupNumber).nonNulls.toSet().length;
+    final wide = WindowSize.of(context) == WindowSize.expanded;
+    final showDone = !wide && _showDone;
+    // Nobody left to group, and no wildcard to pick among those grouped: no new group.
+    final canBuild = groups && (freeCount > 0 || _group.ghostMode);
+    NewGroupPanel? panel({required bool foldable}) =>
+        canBuild ? _panel(all, foldable: foldable) : null;
+    final done = _done(all, canUndo: groups);
     final list = AsyncView(
       value: participants,
       onRetry: _refresh,
-      data: (all) {
-        final rules = measureRulesOf(ref, widget.eventId);
-        final sorted = sortParticipants(all, _sort);
-        final mixed = mixesAges(all);
-        // Who already has a group is in the folded list on top; as a wildcard, they can be picked.
-        final free = sorted
-            .where((p) => !p.isTaken || (_group.ghostMode && !p.queued))
-            .toList();
-        final rows = <Object>[
-          _Row.chips,
-          if (all.any((p) => p.isTaken)) _Row.done,
-          if (free.isEmpty) _Row.allGrouped,
-          ...(mixed && _byAge ? withAgeHeadings(free) : free),
-        ];
-        return RefreshIndicator(
-          onRefresh: () =>
-              ref.refresh(categoryParticipantsProvider(_key).future),
-          child: ListView.builder(
-            itemCount: rows.length,
-            itemBuilder: (context, i) {
-              final row = rows[i];
-              if (row is AgeHeading) return AgeHeadingTile(heading: row);
-              if (row == _Row.chips) return _sortChips(l10n, mixed);
-              if (row == _Row.allGrouped) return const AllGrouped();
-              if (row == _Row.done) {
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.m,
-                    0,
-                    AppSpacing.m,
-                    AppSpacing.s,
-                  ),
-                  child: DoneGroups(
-                    participants: all,
-                    onUndo: !groups
-                        ? null
-                        : (p) => undoGroup(
-                            context,
-                            ref,
-                            eventId: widget.eventId,
-                            groupId: p.groupId!,
-                            number: p.groupNumber!,
-                            refresh: _refresh,
-                          ),
-                  ),
-                );
-              }
-              row as CategoryParticipant;
-              final p = row;
-              return _ParticipantTile(
-                participant: p,
-                group: _group,
-                rules: rules,
-                onTap: blockedByMeasures(rules, p)
-                    ? !measures
-                          ? null
-                          : () async {
-                              if (await showMeasuresDialog(
-                                context,
-                                widget.eventId,
-                                p,
-                              )) {
-                                _refresh();
-                              }
-                            }
-                    : !groups
-                    ? null
-                    : () => setState(
-                        () => _group = _group.toggle(p.id, grouped: p.isTaken),
-                      ),
-              );
-            },
-          ),
-        );
-      },
+      data: (all) => _list(all, wide: wide, groups: groups, measures: measures),
     );
-    final wide = WindowSize.of(context) == WindowSize.expanded;
+    final content = wide
+        ? _wide(list, panel(foldable: false), done, doneCount)
+        : showDone
+        ? _doneTab(done)
+        : Column(
+            children: [
+              Expanded(child: list),
+              ?panel(foldable: true),
+            ],
+          );
     return Scaffold(
-      appBar: AppBar(
-        leading: UpButton(
-          label: l10n.categoriesTitle,
-          fallback: '/events/${widget.eventId}/categories',
-        ),
-        leadingWidth: UpButton.leadingWidth(context),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.categoryName == null
-                  ? l10n.categoriesTitle
-                  : widget.categoryName!,
-            ),
-            if (participants.value case final all?)
-              Text(
-                l10n.groupingCounts(
-                  all.where((p) => !p.isTaken).length,
-                  all.map((p) => p.groupNumber).nonNulls.toSet().length,
-                ),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-          ],
-        ),
-        actions: [
-          if (widget.teamSize != null)
-            AppBarAction(
-              icon: Icons.groups_outlined,
-              label: l10n.teamGroup,
-              // Replaces this screen, so back goes to the categories.
-              onPressed: () => context.pushReplacement(
-                Uri(
-                  path:
-                      '/events/${widget.eventId}/categories/${widget.categoryId}/teams',
-                  queryParameters: {
-                    'name': widget.categoryName ?? '',
-                    'size': '${widget.teamSize}',
-                  },
-                ).toString(),
-              ),
-            ),
-        ],
+      appBar: _appBar(
+        l10n,
+        subtitle: participants.hasValue
+            ? _subtitle(
+                l10n,
+                freeCount,
+                doneCount,
+                wide: wide,
+                doneTab: showDone,
+              )
+            : null,
+        byAge: mixesAges(all) && !showDone,
       ),
       body: Column(
         children: [
           if (!groups && !measures) const ReadOnlyNotice(),
-          Expanded(
-            child: wide && panel != null
-                ? Row(
-                    children: [
-                      Expanded(flex: 3, child: list),
-                      Expanded(
-                        flex: 2,
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          child: panel,
-                        ),
-                      ),
-                    ],
-                  )
-                : Column(
-                    children: [
-                      Expanded(child: list),
-                      ?panel,
-                    ],
-                  ),
-          ),
+          if (!wide) _tabs(freeCount, doneCount),
+          Expanded(child: content),
         ],
       ),
     );
   }
-}
 
-class _ParticipantTile extends StatelessWidget {
-  const _ParticipantTile({
-    required this.participant,
-    required this.group,
-    required this.rules,
-    required this.onTap,
-  });
+  // A wide screen shows both lists; a phone, the one of its tab.
+  static String _subtitle(
+    AppLocalizations l10n,
+    int free,
+    int done, {
+    required bool wide,
+    required bool doneTab,
+  }) => wide
+      ? l10n.groupingCounts(free, done)
+      : doneTab
+      ? l10n.groupingDoneCount(done)
+      : l10n.groupingFreeCount(free);
 
-  final CategoryParticipant participant;
-  final DraftGroup group;
+  Widget _tabs(int free, int done) => GroupingTabs(
+    showDone: _showDone,
+    free: free,
+    done: done,
+    onChanged: (on) => setState(() => _showDone = on),
+  );
 
-  /// A required measure missing: tapping asks for it instead of picking.
-  final MeasureRules rules;
+  Widget _doneTab(Widget done) =>
+      ListView(padding: const EdgeInsets.all(AppSpacing.m), children: [done]);
 
-  /// Null for whoever may not pick (nor measure, when blocked).
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final p = participant;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final blocked = blockedByMeasures(rules, p);
-    final state = group.stateOf(p.id, grouped: p.isTaken);
-    final picked = state == PickState.member || state == PickState.ghost;
-    return ListTile(
-      // Picked: tinted, as in the mock, so the group reads in the list too.
-      selected: picked,
-      selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
-      selectedColor: Theme.of(context).colorScheme.onSecondaryContainer,
-      enabled: blocked || state != PickState.unavailable,
-      onTap: onTap,
-      leading: blocked
-          ? Icon(
-              Icons.monitor_weight_outlined,
-              color: Theme.of(context).colorScheme.error,
-              semanticLabel: l10n.measuresWrite,
-            )
-          : onTap == null
-          ? null
-          : PickMark(state: state, onTap: onTap!, label: p.fullName),
-      title: Text(p.fullName),
-      subtitle: Text(
-        [
-          participantSummary(l10n, locale, rules, p),
-          if (p.teamNumber != null) l10n.teamName(p.teamNumber!),
-        ].join(' · '),
+  Widget _wide(Widget list, Widget? panel, Widget done, int doneCount) => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Expanded(flex: 3, child: list),
+      Expanded(
+        flex: 2,
+        child: GroupingSide(panel: panel, done: done, doneCount: doneCount),
       ),
-      trailing: state == PickState.ghost
-          ? Chip(label: Text(l10n.ghostBadge))
-          : blocked
-          ? Chip(label: Text(l10n.measuresWriteShort))
-          : p.isGrouped
-          ? Chip(label: Text(l10n.draftGroup(p.groupNumber!)))
-          : null,
+    ],
+  );
+
+  NewGroupPanel _panel(
+    List<CategoryParticipant> all, {
+    required bool foldable,
+  }) => NewGroupPanel(
+    eventId: widget.eventId,
+    group: _group,
+    matId: _matId,
+    busy: _busy,
+    wildcards:
+        ref.watch(myEventProvider(widget.eventId)).value?.wildcards ?? true,
+    open: foldable ? _open : null,
+    onToggle: () => setState(() => _open = !_open),
+    onChanged: (change) => setState(() => _group = change(_group)),
+    onMatChanged: (id) => setState(() => _matId = id),
+    onCreate: _create,
+    minSize: _sizes.$1,
+    maxSize: _sizes.$2,
+    labelOf: (id) => _labelOf(all, id),
+  );
+
+  DoneGroups _done(List<CategoryParticipant> all, {required bool canUndo}) =>
+      DoneGroups(
+        participants: all,
+        onUndo: !canUndo
+            ? null
+            : (p) => undoGroup(
+                context,
+                ref,
+                eventId: widget.eventId,
+                groupId: p.groupId!,
+                number: p.groupNumber!,
+                refresh: _refresh,
+              ),
+      );
+
+  PreferredSizeWidget _appBar(
+    AppLocalizations l10n, {
+    required String? subtitle,
+    required bool byAge,
+  }) => AppBar(
+    leading: UpButton(
+      label: l10n.categoriesTitle,
+      fallback: '/events/${widget.eventId}/categories',
+    ),
+    leadingWidth: UpButton.leadingWidth(context),
+    title: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.categoryName == null
+              ? l10n.categoriesTitle
+              : widget.categoryName!,
+        ),
+        if (subtitle != null)
+          Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    ),
+    actions: [
+      if (byAge)
+        ByAgeButton(on: _byAge, onChanged: (on) => setState(() => _byAge = on)),
+      if (widget.teamSize != null)
+        AppBarAction(
+          icon: Icons.groups_outlined,
+          label: l10n.teamGroup,
+          // Replaces this screen, so back goes to the categories.
+          onPressed: () => context.pushReplacement(
+            Uri(
+              path:
+                  '/events/${widget.eventId}/categories/${widget.categoryId}/teams',
+              queryParameters: {
+                'name': widget.categoryName ?? '',
+                'size': '${widget.teamSize}',
+              },
+            ).toString(),
+          ),
+        ),
+      const SizedBox(width: AppSpacing.s),
+    ],
+  );
+
+  Widget _list(
+    List<CategoryParticipant> all, {
+    required bool wide,
+    required bool groups,
+    required bool measures,
+  }) {
+    final rules = measureRulesOf(ref, widget.eventId);
+    final columns = ParticipantColumns.of(rules, wide: wide);
+    final sorted = sortParticipants(all, _sort, descending: _descending);
+    // Who already has a group is under «Grupos hechos»; as a wildcard, they can be picked here.
+    final free = sorted
+        .where((p) => !p.isTaken || (_group.ghostMode && !p.queued))
+        .toList();
+    final rows = <Object>[
+      ...(mixesAges(all) && _byAge ? withAgeHeadings(free) : free),
+    ];
+    return Column(
+      children: [
+        ParticipantHeader(
+          columns: columns,
+          sort: _sort,
+          descending: _descending,
+          onSort: _sortBy,
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () =>
+                ref.refresh(categoryParticipantsProvider(_key).future),
+            child: ListView.builder(
+              itemCount: free.isEmpty ? 1 : rows.length,
+              itemBuilder: (context, i) {
+                if (free.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.all(AppSpacing.m),
+                    child: AllGrouped(),
+                  );
+                }
+                final row = rows[i];
+                if (row is AgeHeading) return AgeHeadingTile(heading: row);
+                final p = row as CategoryParticipant;
+                return ParticipantRow(
+                  participant: p,
+                  group: _group,
+                  rules: rules,
+                  columns: columns,
+                  sort: _sort,
+                  onTap: blockedByMeasures(rules, p)
+                      ? !measures
+                            ? null
+                            : () async {
+                                if (await showMeasuresDialog(
+                                  context,
+                                  widget.eventId,
+                                  p,
+                                )) {
+                                  _refresh();
+                                }
+                              }
+                      : !groups
+                      ? null
+                      : () => setState(
+                          () =>
+                              _group = _group.toggle(p.id, grouped: p.isTaken),
+                        ),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

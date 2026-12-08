@@ -5,6 +5,7 @@ import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
+import dev.rgal.brackety.event.EventOptionsService;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.event.EventService;
@@ -59,6 +60,7 @@ public class GroupService {
     private final CompetitionCleanup cleanup;
     private final Clock clock;
     private final StaffNames staffNames;
+    private final EventOptionsService options;
 
     GroupService(
             FightGroupRepository groups,
@@ -77,7 +79,8 @@ public class GroupService {
             CompetitionCleanup cleanup,
             Clock clock,
             StaffNames staffNames,
-            EventPhase phase) {
+            EventPhase phase,
+            EventOptionsService options) {
         this.phase = phase;
         this.groups = groups;
         this.members = members;
@@ -95,6 +98,7 @@ public class GroupService {
         this.cleanup = cleanup;
         this.clock = clock;
         this.staffNames = staffNames;
+        this.options = options;
     }
 
     /** Categories with participants, youngest first. */
@@ -172,6 +176,10 @@ public class GroupService {
         var category = roster.category(eventId, request.categoryId());
         checkParticipantGroups(event, category, request.groups());
         checkTeamGroups(event, category, request.groups());
+        if (request.groups().stream()
+                .anyMatch(g -> !g.ghosts().isEmpty() || !g.wildcardTeams().isEmpty())) {
+            options.requireWildcards(event);
+        }
         var individual = request.groups().stream().anyMatch(g -> !g.isOfTeams());
         if (!individual && request.matId() != null) {
             throw EventException.invalid("Groups of teams have no mat: their matches go to the free mats.");

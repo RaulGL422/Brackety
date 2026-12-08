@@ -381,7 +381,8 @@ void main() {
       ),
     ], organizer: false);
 
-    expect(find.text('Make groups'), findsOneWidget);
+    // One task: the same words as any event, straight into it.
+    expect(find.text('Enter the event'), findsOneWidget);
     expect(find.text('Opens when the club starts it'), findsNothing);
   });
 
@@ -413,7 +414,7 @@ void main() {
       ], organizer: false);
 
       // Entries open; groups, control and podiums wait for the club.
-      expect(find.text('Event panel'), findsOneWidget);
+      expect(find.text('Enter the event'), findsOneWidget);
       expect(find.text('Make groups'), findsNothing);
       expect(find.text('Opens when the club starts it'), findsOneWidget);
     },

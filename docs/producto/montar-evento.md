@@ -12,11 +12,12 @@ Decidido por Raul: lo raro va en casillas dentro de «Opciones avanzadas», no a
 |---|---|---|---|
 | Varias pruebas por categoría | apagada | Aparece la sección Pruebas en Ajustes y cada categoría elige las suyas y su orden | No se apaga si una categoría con grupos tiene pruebas; al apagarla, las demás pierden las suyas |
 | Categorías por equipos | apagada | Aparecen la duración y los puntos de equipos en Evento y reglas y la casilla de equipo en cada categoría | No se apaga mientras haya una categoría por equipos |
+| Comodines | apagada | El ayudante puede completar un grupo o un equipo con alguien que ya tiene grupo; sus combates no le puntúan. Apagada, no ve la opción y el servidor los rechaza (`WILDCARDS_OFF`) | Los comodines ya puestos se quedan al apagarla |
 | Liga: clasificación global | apagada | Igual que hoy (al crear; después, en Liga) | — |
 
 - El deporte se sigue eligiendo con varias pruebas: da los motivos de advertencia, las medidas y el marcador base; cada prueba pone su tiempo, límite y acciones.
 - Pruebas y los campos de equipos se ocultan hasta encender su casilla. Crear una prueba o una categoría por equipos enciende la suya.
-- Se guardan en `event_options`. Un evento sin fila (anterior o cargado de un paquete) tiene encendido lo que ya usa.
+- Se guardan en `event_options`. Un evento sin fila (anterior o cargado de un paquete) tiene encendido lo que ya usa, y los comodines siempre (los tenía todos).
 
 ## 2. Franja de comenzar (opción B)
 Decidido por Raul: opción B, la lista de comprobación con el botón, solo para quien puede comenzar.

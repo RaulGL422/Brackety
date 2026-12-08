@@ -62,7 +62,7 @@ void main() {
 
       expect(api.logins, ['ayudante1']);
       expect(find.text('Liga Yoseikan · Fase 1'), findsOneWidget);
-      expect(find.text('Make groups'), findsOneWidget);
+      expect(find.text('Enter the event'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

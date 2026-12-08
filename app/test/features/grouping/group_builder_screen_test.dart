@@ -9,6 +9,7 @@ import 'package:brackety/features/grouping/data/grouping_models.dart';
 import 'package:brackety/features/grouping/data/grouping_repository.dart';
 import 'package:brackety/features/grouping/state/group_draft.dart';
 import 'package:brackety/features/grouping/state/grouping_providers.dart';
+import 'package:brackety/features/grouping/ui/mat_list.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +24,32 @@ void main() {
     'tablet': Size(800, 1280),
     'desktop': Size(1440, 900),
   };
+
+  // Below a desktop's width the new group is a tray: its options unfold.
+  Future<void> openOptions(WidgetTester tester) async {
+    final options = find.text('Options');
+    if (options.evaluate().isEmpty) return;
+    await tester.tap(options);
+    await tester.pumpAndSettle();
+  }
+
+  // On a phone the open tray covers most of the list: folded again to pick.
+  Future<void> foldOptions(WidgetTester tester) async {
+    final fold = find.byTooltip('Fold the new group');
+    if (fold.evaluate().isEmpty) return;
+    await tester.tap(fold);
+    await tester.pumpAndSettle();
+  }
+
+  // The groups made: a tab below a desktop's width, beside the list on a desktop.
+  Future<void> showDone(WidgetTester tester) async {
+    final tab = find.bySemanticsLabel(RegExp(r'^Groups made, \d+$'));
+    if (tab.evaluate().isEmpty) return;
+    await tester.tap(tab);
+    await tester.pumpAndSettle();
+  }
+
+  final createButton = find.textContaining('Create group');
 
   final participants = [
     for (final (i, name) in ['Ana', 'Bea', 'Carla', 'Diego', 'Eva'].indexed)
@@ -119,9 +146,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Ana P. · 8'), findsWidgets);
 
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, 1000));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Split by age'));
+      await tester.tap(find.text('By age'));
       await tester.pumpAndSettle();
       expect(headings, findsNothing);
     });
@@ -187,7 +212,7 @@ void main() {
 
         // Height is not asked; Ana has her weight, Bea still lacks it.
         expect(find.textContaining('25 kg'), findsOneWidget);
-        expect(find.textContaining('weight missing'), findsOneWidget);
+        expect(find.text('Missing'), findsOneWidget);
         expect(find.textContaining('cm'), findsNothing);
 
         await tester.ensureVisible(find.text('Bea Prueba'));
@@ -258,17 +283,22 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      // Zoe already has a group: folded on top with its mat, not in the list.
-      expect(find.text('Group 3 · Mat 2'), findsOneWidget);
+      // Zoe already has a group: among the groups made, not in the list.
       expect(find.text('Zoe Prueba'), findsNothing);
-      // By height from the start.
+      await showDone(tester);
+      expect(find.text('Zoe'), findsOneWidget);
+      expect(find.text('Not started'), findsOneWidget);
+      final back = find.bySemanticsLabel(RegExp(r'^No group, \d+$'));
+      if (back.evaluate().isNotEmpty) {
+        await tester.tap(back);
+        await tester.pumpAndSettle();
+      }
+      // By height from the start; the student's title sorts by name.
       expect(
-        tester
-            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Height'))
-            .selected,
-        isTrue,
+        find.bySemanticsLabel(RegExp(r'^Height, lowest first')),
+        findsOneWidget,
       );
-      await tester.tap(find.text('Name'));
+      await tester.tap(find.text('Student'));
       await tester.pumpAndSettle();
 
       for (final name in ['Ana', 'Bea', 'Carla', 'Diego']) {
@@ -284,7 +314,7 @@ void main() {
         await tester.tap(find.text('$name Prueba'));
         await tester.pump();
       }
-      await tester.tap(find.text('Create group'));
+      await tester.tap(createButton);
       await tester.pumpAndSettle();
 
       expect(repository.created.single.members, ['p0', 'p1', 'p2', 'p3']);
@@ -328,7 +358,7 @@ void main() {
         expect(find.textContaining('You can only look'), findsOneWidget);
         expect(find.text('Ana Prueba'), findsOneWidget);
         expect(find.byType(Checkbox), findsNothing);
-        expect(find.text('Create group'), findsNothing);
+        expect(createButton, findsNothing);
         expect(find.byIcon(Icons.undo), findsNothing);
         expect(tester.takeException(), isNull);
       },
@@ -420,8 +450,9 @@ void main() {
       await tester.pump();
     }
 
-    final ghostBox = find.widgetWithText(FilterChip, 'Wildcard');
-    expect(tester.widget<FilterChip>(ghostBox).onSelected, isNull);
+    await openOptions(tester);
+    final ghostBox = find.widgetWithText(CheckboxListTile, 'Wildcard');
+    expect(tester.widget<CheckboxListTile>(ghostBox).onChanged, isNull);
     await tester.tap(ghostBox, warnIfMissed: false);
     await tester.tap(ghostBox, warnIfMissed: false);
     await tester.pump();
@@ -449,12 +480,16 @@ void main() {
     pushRoute(tester, '/events/e1/categories/c1');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Wildcard'));
+    await openOptions(tester);
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Wildcard'));
+    await tester.pumpAndSettle();
     for (final name in ['Ana', 'Bea', 'Carla', 'Zoe']) {
+      await tester.ensureVisible(find.text('$name Prueba'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('$name Prueba'));
       await tester.pump();
     }
-    await tester.tap(find.text('Create group'));
+    await tester.tap(createButton);
     await tester.pumpAndSettle();
 
     final DraftGroup group = repository.created.single;
@@ -502,17 +537,21 @@ void main() {
         await tester.pump();
       }
 
-      await tester.tap(find.widgetWithText(FilterChip, 'Wildcard'));
+      await openOptions(tester);
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Wildcard'));
       await tester.pumpAndSettle();
       await tester.tap(addAs('Wildcard'));
       await tester.pump();
+      await foldOptions(tester);
       await tapName('Eva Prueba');
+      await openOptions(tester);
       await tester.tap(addAs('Normal'));
       await tester.pump();
+      await foldOptions(tester);
       for (final name in ['Ana', 'Bea', 'Carla']) {
         await tapName('$name Prueba');
       }
-      await tester.tap(find.text('Create group'));
+      await tester.tap(createButton);
       await tester.pumpAndSettle();
 
       final DraftGroup group = repository.created.single;
@@ -564,6 +603,7 @@ void main() {
       tester,
     ) async {
       final repository = await pumpRange(tester, size);
+      await openOptions(tester);
 
       expect(find.text('Slot 5'), findsOneWidget);
       expect(
@@ -572,6 +612,7 @@ void main() {
       );
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await foldOptions(tester);
 
       final list = find.byType(Scrollable).first;
       for (final name in ['Ana', 'Bea', 'Carla', 'Diego']) {
@@ -586,6 +627,7 @@ void main() {
         await tester.pump();
       }
       // Four picked: a group of 3 would drop one, so it stays off until one comes out.
+      await openOptions(tester);
       final three = find.descendant(
         of: find.byType(SegmentedButton<int>),
         matching: find.text('3'),
@@ -603,7 +645,10 @@ void main() {
         find.textContaining('Complete', findRichText: true),
         findsOneWidget,
       );
-      await tester.tap(find.text('Create group'));
+      // On a phone the open tray scrolls down to its button.
+      await tester.ensureVisible(createButton);
+      await tester.pumpAndSettle();
+      await tester.tap(createButton);
       await tester.pumpAndSettle();
       expect(repository.created.single.members, ['p0', 'p1', 'p2']);
       expect(tester.takeException(), isNull);
@@ -626,6 +671,7 @@ void main() {
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     await pumpRange(tester, sizes['phone']!);
+    await openOptions(tester);
 
     final four = find.ancestor(
       of: find.text('4'),
@@ -635,10 +681,8 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  // On a phone four slots of a quarter of the width cut the names: two rows of two instead.
-  testWidgets('a group of 4 on a phone goes in two rows of two', (
-    tester,
-  ) async {
+  // The tray shows short names («Ana P.»): a group of 4 or 5 fits one row of a phone.
+  testWidgets('a group of 4 on a phone fits one row', (tester) async {
     tester.view.physicalSize = sizes['phone']!;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -660,8 +704,7 @@ void main() {
     await tester.pumpAndSettle();
 
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(top('Slot 1'), top('Slot 2'));
-    expect(top('Slot 3'), greaterThan(top('Slot 2')));
+    expect(top('Slot 1'), top('Slot 4'));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     expect(tester.takeException(), isNull);
   });
@@ -734,24 +777,25 @@ void main() {
         pushRoute(tester, '/events/e1/categories/c1');
         await tester.pumpAndSettle();
 
-        expect(find.text('Automatic'), findsWidgets);
-
-        await tester.tap(find.byType(DropdownButtonFormField<String?>));
-        await tester.pumpAndSettle();
+        await openOptions(tester);
+        expect(find.text('Automatic'), findsOneWidget);
         expect(find.textContaining('No referee'), findsOneWidget);
-        expect(find.text('Out of use'), findsOneWidget);
-        // Mat 3 is disabled: tapping it leaves the menu open and nothing picked.
+        expect(find.text('Out of use: takes no groups'), findsOneWidget);
+        // Mat 3 is disabled: tapping it picks nothing.
         await tester.tap(find.text('Mat 3').last, warnIfMissed: false);
         await tester.pumpAndSettle();
-        expect(find.text('Out of use'), findsOneWidget);
+        expect(tester.widget<MatList>(find.byType(MatList)).matId, isNull);
+        Finder mat(int n) => find.descendant(
+          of: find.byType(MatList),
+          matching: find.text('Mat $n'),
+        );
         // Mat 2 has no referee yet but takes groups (Raul, 2026-11-22).
-        await tester.tap(find.text('Mat 2').last);
+        await tester.tap(mat(2));
         await tester.pumpAndSettle();
-        expect(find.text('Automatic'), findsNothing);
-        await tester.tap(find.byType(DropdownButtonFormField<String?>));
+        expect(tester.widget<MatList>(find.byType(MatList)).matId, 'm2');
+        await tester.tap(mat(1));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Mat 1').last);
-        await tester.pumpAndSettle();
+        await foldOptions(tester);
 
         for (final name in ['Ana', 'Bea', 'Carla', 'Diego']) {
           await tester.scrollUntilVisible(
@@ -764,12 +808,13 @@ void main() {
           await tester.tap(find.text('$name Prueba'));
           await tester.pump();
         }
-        await tester.tap(find.text('Create group'));
+        await tester.tap(createButton);
         await tester.pumpAndSettle();
 
         expect(repository.createdOnMat.single, 'm1');
         // Back to automatic for the next group.
-        expect(find.text('Automatic'), findsWidgets);
+        await openOptions(tester);
+        expect(tester.widget<MatList>(find.byType(MatList)).matId, isNull);
         expect(tester.takeException(), isNull);
       },
     );
@@ -873,7 +918,7 @@ void main() {
       await tester.tap(find.text('$name Prueba'));
       await tester.pump();
     }
-    await tester.tap(find.text('Create group'));
+    await tester.tap(createButton);
     await tester.pumpAndSettle();
 
     // The notice's button, not the folded group's.
@@ -893,8 +938,47 @@ void main() {
     await openBuilder(tester, [participants.last]);
 
     expect(find.text('Everyone has a group'), findsOneWidget);
-    expect(find.text('Group 3 · Mat 2'), findsOneWidget);
-    expect(find.text('Create group'), findsNothing);
+    expect(createButton, findsNothing);
+    await showDone(tester);
+    expect(find.text('Mat 2'), findsOneWidget);
+    expect(find.text('Zoe'), findsOneWidget);
+  });
+
+  testWidgets('an event without wildcards never offers them', (tester) async {
+    tester.view.physicalSize = sizes['tablet']!;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...sessionOverrides(FakeAuthApi(signedIn: true)),
+          groupingRepositoryProvider.overrideWithValue(
+            FakeGroupingRepository(participants),
+          ),
+          fakeMatsOverride,
+          myEventsProvider.overrideWith(
+            (ref) async => [
+              MyEvent(
+                id: 'e1',
+                name: 'Fase 1',
+                date: DateTime(2027, 3, 10),
+                roles: const {EventRole.grouper},
+                permissions: const {EventPermission.groups},
+                wildcards: false,
+              ),
+            ],
+          ),
+        ],
+        child: const BracketyApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    pushRoute(tester, '/events/e1/categories/c1');
+    await tester.pumpAndSettle();
+    await openOptions(tester);
+
+    expect(find.text('Automatic'), findsOneWidget);
+    expect(find.text('Wildcard'), findsNothing);
   });
 
   testWidgets('as a wildcard, someone with a group can be picked again', (
@@ -903,11 +987,12 @@ void main() {
     await openBuilder(tester, participants);
 
     expect(find.text('Zoe Prueba'), findsNothing);
-    await tester.tap(find.widgetWithText(FilterChip, 'Wildcard'));
+    await openOptions(tester);
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Wildcard'));
     await tester.pumpAndSettle();
 
     expect(find.text('Zoe Prueba'), findsOneWidget);
-    expect(find.widgetWithText(Chip, 'Group 3'), findsOneWidget);
+    expect(find.text('Group 3'), findsOneWidget);
   });
 
   // Rehearsal of the Trofeo: the folded group read «Alba, Alba, Julia».
@@ -927,6 +1012,7 @@ void main() {
       member('a2', 'Alba', 'Martín Gómez'),
       member('j', 'Julia', 'Pérez'),
     ]);
+    await showDone(tester);
 
     expect(
       find.text('Alba Martín Díaz, Alba Martín Gómez, Julia'),
@@ -957,6 +1043,7 @@ void main() {
       groupStarted: true,
     );
     final repository = await openBuilder(tester, [open, started]);
+    await showDone(tester);
 
     expect(find.bySemanticsLabel('Undo Group 5'), findsNothing);
     await tester.tap(find.bySemanticsLabel('Undo Group 4'));
@@ -980,6 +1067,7 @@ void main() {
     );
     final repository = await openBuilder(tester, [open])
       ..undoRefusal = 409;
+    await showDone(tester);
 
     await tester.tap(find.bySemanticsLabel('Undo Group 4'));
     await tester.pumpAndSettle();

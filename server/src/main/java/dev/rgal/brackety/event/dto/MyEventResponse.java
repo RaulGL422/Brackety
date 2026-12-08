@@ -15,6 +15,7 @@ import java.util.UUID;
  * competition is a single event, a league of one phase only on the inside.
  * {@code weightRequirement} and {@code heightRequirement}: whether the event asks for them (its own or its sport's).
  * {@code phaseState}: whether the club has started or finished this phase, so the app can sort the events.
+ * {@code wildcards}: whether a group may be filled in with wildcards, so the helper only sees the option then.
  */
 public record MyEventResponse(
         UUID id,
@@ -30,4 +31,5 @@ public record MyEventResponse(
         int phaseNumber,
         MeasureRequirement weightRequirement,
         MeasureRequirement heightRequirement,
-        PhaseState phaseState) {}
+        PhaseState phaseState,
+        boolean wildcards) {}

@@ -5418,6 +5418,150 @@ class AppLocalizationsEn extends AppLocalizations {
       'The referee still has to break a tie: do not hand out yet.';
 
   @override
+  String get optionWildcards => 'Wildcards';
+
+  @override
+  String get optionWildcardsHint =>
+      'Fill a group in with someone who already has one. Their matches do not score for them.';
+
+  @override
+  String get errorWildcardsOff =>
+      'This event does not use wildcards: the club can turn them on in Settings.';
+
+  @override
+  String get groupingTabFree => 'No group';
+
+  @override
+  String get groupingTabDone => 'Groups made';
+
+  @override
+  String groupingFreeCount(int count) {
+    return '$count without a group';
+  }
+
+  @override
+  String groupingDoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups made',
+      one: '1 group made',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupingByAge => 'By age';
+
+  @override
+  String get columnStudent => 'Student';
+
+  @override
+  String get columnWeight => 'Weight';
+
+  @override
+  String get columnAge => 'Age';
+
+  @override
+  String sortedAscending(String column) {
+    return '$column, lowest first. Tap to reverse';
+  }
+
+  @override
+  String sortedDescending(String column) {
+    return '$column, highest first. Tap to reverse';
+  }
+
+  @override
+  String sortedAz(String column) {
+    return '$column, A to Z. Tap to reverse';
+  }
+
+  @override
+  String sortedZa(String column) {
+    return '$column, Z to A. Tap to reverse';
+  }
+
+  @override
+  String sortBy(String column) {
+    return 'Sort by $column';
+  }
+
+  @override
+  String get measureMissingShort => 'Missing';
+
+  @override
+  String participantInSlot(String name, int slot) {
+    return '$name, in slot $slot';
+  }
+
+  @override
+  String get draftOptions => 'Options';
+
+  @override
+  String get draftOptionsOpen => 'New group options';
+
+  @override
+  String get draftFold => 'Fold the new group';
+
+  @override
+  String draftOfSize(int size) {
+    return 'of $size';
+  }
+
+  @override
+  String get draftHowMany => 'How many per group';
+
+  @override
+  String get matLoad => 'to fight';
+
+  @override
+  String get matNoGroups => 'Out of use: takes no groups';
+
+  @override
+  String matRefereeGroups(String referee, int groups) {
+    String _temp0 = intl.Intl.pluralLogic(
+      groups,
+      locale: localeName,
+      other: '$groups groups',
+      one: '1 group',
+    );
+    return '$referee · $_temp0';
+  }
+
+  @override
+  String createGroupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more to create',
+      one: '1 more to create',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String createGroupOnMat(int number) {
+    return 'Create group on mat $number';
+  }
+
+  @override
+  String get createGroupAuto => 'Create group on the automatic mat';
+
+  @override
+  String get doneGroupNotStarted => 'Not started';
+
+  @override
+  String get doneGroupStarted => 'Matches started';
+
+  @override
+  String get doneGroupsNote =>
+      'A group with matches started can no longer be undone here.';
+
+  @override
+  String get doneGroupsEmpty => 'This category has no groups yet.';
+
+  @override
   String get chooseActionHint =>
       'Saved with the point: you will see it in «Last», in Recent actions and in the timeline.';
 
