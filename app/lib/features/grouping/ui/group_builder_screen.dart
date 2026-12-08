@@ -490,6 +490,11 @@ class _ByAgeButton extends StatelessWidget {
       toggled: on,
       child: on
           ? FilledButton.icon(
+              // Ink, not the action colour: it is a state, like a ticked box.
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.onSurface,
+                foregroundColor: Theme.of(context).colorScheme.surface,
+              ),
               onPressed: () => onChanged(false),
               icon: const Icon(Icons.check, size: 18),
               label: label,

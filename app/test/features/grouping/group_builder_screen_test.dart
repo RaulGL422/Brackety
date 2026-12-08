@@ -681,7 +681,7 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  // The tray shows short names («Ana P.»): four fit one row of a phone, five go in two rows.
+  // The tray shows short names («Ana P.»): a group of 4 or 5 fits one row of a phone.
   testWidgets('a group of 4 on a phone fits one row', (tester) async {
     tester.view.physicalSize = sizes['phone']!;
     tester.view.devicePixelRatio = 1;

@@ -76,7 +76,7 @@ class NewGroupPanel extends ConsumerWidget {
           group: group,
           labelOf: labelOf,
           onChanged: onChanged,
-          slotMin: _foldable ? 72 : 110,
+          slotMin: _foldable ? 60 : 110,
         ),
         if (_unfolded)
           _Labelled(

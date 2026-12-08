@@ -167,8 +167,7 @@ class _HeaderButton extends StatelessWidget {
                 size: active ? 16 : 14,
                 color: color,
               ),
-              // Clear of the numbers' right edge, which sits under it.
-              if (end) const SizedBox(width: AppSpacing.l),
+              if (end) const SizedBox(width: AppSpacing.xs),
             ],
           ),
         ),
