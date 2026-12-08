@@ -1,8 +1,10 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/keep_screen_on.dart';
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
@@ -10,19 +12,17 @@ import '../../events/state/events_providers.dart';
 import '../../home/data/league_overview.dart';
 import '../../home/ui/event_entry.dart';
 import '../../mat/ui/mat_board_screen.dart';
+import '../../offline/ui/sync_status_icon.dart';
 import '../../rulebook/rulebook.dart';
 import '../../rulebook/rulebook_ui.dart';
 import 'mat_standings.dart';
 
-enum EventSection { mat, matches, standings, rulebook, more }
-
-/// Wider than this, the sections go in a rail on the left (a tablet), as in the mock.
-const _railFrom = 600.0;
-
-/// The referee's event (TN-3, Raul's mock of 2026-11-30): «Mi tapiz», «Combates»,
-/// «Clasificación» and «Reglamento» as tabs. What else the club lets them do (make groups,
-/// the panel, every mat's groups) goes under «Más», which then also holds the rulebook.
-/// The mat comes in the route, so «Mi tapiz» opens without network from the device's cache.
+/// The referee's event (Raul, 2026-12-07): the event's name over the mat's and the rulebook at
+/// hand in the header. On a phone or tablet, two tabs: «Combates» (what to play now and the
+/// queue) and «Clasificación» (every group's table, ties ordered there). On a desktop the matches
+/// fill the screen and «Clasificación» opens in a panel over the queue, leaving the match to play
+/// at hand. What else the club lets them do goes in the header's «Más». The mat comes in the
+/// route, so it opens without network.
 class StaffEventScreen extends ConsumerStatefulWidget {
   const StaffEventScreen({
     super.key,
@@ -40,96 +40,68 @@ class StaffEventScreen extends ConsumerStatefulWidget {
 }
 
 class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
-  var _section = EventSection.mat;
+  bool _standingsOpen = false;
+
+  void _toggleStandings() => setState(() => _standingsOpen = !_standingsOpen);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = BracketyColors.of(context);
     final event = ref.watch(myEventProvider(widget.eventId)).value;
     final extras = event == null ? const <_Extra>[] : _extras(l10n, event);
-    final sections = [
-      EventSection.mat,
-      EventSection.matches,
-      EventSection.standings,
-      extras.isEmpty ? EventSection.rulebook : EventSection.more,
-    ];
-    final section = sections.contains(_section) ? _section : sections.first;
-    final index = sections.indexOf(section);
-    void go(int i) => setState(() => _section = sections[i]);
-    final body = _body(l10n, section, event, extras);
-    final labels = [for (final s in sections) _label(l10n, s)];
-    final nav = Semantics(
-      container: true,
-      label: l10n.eventSections,
-      child: MediaQuery.sizeOf(context).width >= _railFrom
-          ? NavigationRail(
-              selectedIndex: index,
-              onDestinationSelected: go,
-              labelType: NavigationRailLabelType.all,
-              destinations: [
-                for (final (i, s) in sections.indexed)
-                  NavigationRailDestination(
-                    icon: Icon(_icon(s)),
-                    label: Text(labels[i]),
-                  ),
+    final size = WindowSize.of(context);
+    final wide = size != WindowSize.compact;
+    final desktop = size == WindowSize.expanded;
+    final standings = MatStandings(
+      eventId: widget.eventId,
+      matId: widget.matId,
+    );
+    final scaffold = Scaffold(
+      appBar: AppBar(
+        leading: UpButton(label: l10n.eventsTitle, fallback: '/'),
+        leadingWidth: UpButton.leadingWidth(context),
+        backgroundColor: colors.band,
+        foregroundColor: colors.onBand,
+        shape: const Border(),
+        toolbarHeight: 80,
+        title: _Title(event: event?.name, mat: widget.matNumber),
+        actions: [
+          const SyncStatusIcon(),
+          if (desktop)
+            _StandingsAction(open: _standingsOpen, onPressed: _toggleStandings),
+          _RulebookAction(eventId: widget.eventId, labelled: wide),
+          if (extras.isNotEmpty) _MoreMenu(extras: extras),
+          const SizedBox(width: AppSpacing.s),
+        ],
+        bottom: desktop
+            ? null
+            : _Tabs(
+                labels: [l10n.eventTabMatches, l10n.eventTabStandings],
+                wide: wide,
+              ),
+      ),
+      body: desktop
+          ? Stack(
+              children: [
+                Positioned.fill(child: MatBoardBody(matId: widget.matId)),
+                if (_standingsOpen)
+                  _StandingsPanel(onClose: _toggleStandings, child: standings),
               ],
             )
-          : NavigationBar(
-              selectedIndex: index,
-              onDestinationSelected: go,
-              destinations: [
-                for (final (i, s) in sections.indexed)
-                  NavigationDestination(icon: Icon(_icon(s)), label: labels[i]),
+          : TabBarView(
+              children: [
+                MatBoardBody(matId: widget.matId),
+                standings,
               ],
             ),
     );
-    if (MediaQuery.sizeOf(context).width < _railFrom) {
-      return Scaffold(body: body, bottomNavigationBar: nav);
-    }
-    return Scaffold(
-      body: SafeArea(
-        right: false,
-        child: Row(
-          children: [
-            nav,
-            const VerticalDivider(width: 1),
-            Expanded(child: body),
-          ],
-        ),
-      ),
+    return KeepScreenOn(
+      child: desktop
+          ? scaffold
+          : DefaultTabController(length: 2, child: scaffold),
     );
   }
-
-  Widget _body(
-    AppLocalizations l10n,
-    EventSection section,
-    MyEvent? event,
-    List<_Extra> extras,
-  ) => switch (section) {
-    EventSection.mat || EventSection.matches => MatBoardScreen(
-      key: ValueKey(section),
-      matId: widget.matId,
-      matNumber: widget.matNumber,
-      part: section == EventSection.mat
-          ? MatBoardPart.now
-          : MatBoardPart.matches,
-    ),
-    EventSection.standings => _Page(
-      event: event,
-      title: l10n.eventTabStandings,
-      child: MatStandings(eventId: widget.eventId, matId: widget.matId),
-    ),
-    EventSection.rulebook => _Page(
-      event: event,
-      title: l10n.eventTabRulebook,
-      child: _Rulebook(eventId: widget.eventId),
-    ),
-    EventSection.more => _Page(
-      event: event,
-      title: l10n.eventTabMore,
-      child: _More(eventId: widget.eventId, extras: extras),
-    ),
-  };
 
   List<_Extra> _extras(AppLocalizations l10n, MyEvent event) => [
     if (event.can(EventPermission.moveGroups) ||
@@ -139,125 +111,219 @@ class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
       if (task != EventTask.mat)
         (taskName(l10n, event, task), taskRoute(event, task)),
   ];
+}
 
-  static String _label(AppLocalizations l10n, EventSection s) => switch (s) {
-    EventSection.mat => l10n.eventTabMat,
-    EventSection.matches => l10n.eventTabMatches,
-    EventSection.standings => l10n.eventTabStandings,
-    EventSection.rulebook => l10n.eventTabRulebook,
-    EventSection.more => l10n.eventTabMore,
-  };
+/// The event's name, small, over the mat's, large: the mat is what the referee checks.
+class _Title extends StatelessWidget {
+  const _Title({required this.event, required this.mat});
 
-  static IconData _icon(EventSection s) => switch (s) {
-    EventSection.mat => Icons.sports_kabaddi_outlined,
-    EventSection.matches => Icons.format_list_bulleted,
-    EventSection.standings => Icons.leaderboard_outlined,
-    EventSection.rulebook => Icons.menu_book_outlined,
-    EventSection.more => Icons.more_horiz,
-  };
+  final String? event;
+  final int? mat;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final onBand = TextStyle(color: BracketyColors.of(context).onBand);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (event case final event?)
+          Text(
+            event,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: text.bodySmall?.merge(onBand),
+          ),
+        // On a narrow phone the number shrinks, never is cut.
+        if (mat case final number?)
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              AppLocalizations.of(context).matTitle(number),
+              style: text.displaySmall?.merge(onBand),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// Something else the club lets the referee do, and where it opens.
 typedef _Extra = (String label, String route);
 
-/// A tab other than the mat's: the event's name over the section's, on the band.
-class _Page extends StatelessWidget {
-  const _Page({required this.event, required this.title, required this.child});
+/// The two tabs on the band: full width on a phone, to the left on wider windows.
+class _Tabs extends StatelessWidget implements PreferredSizeWidget {
+  const _Tabs({required this.labels, required this.wide});
 
-  final MyEvent? event;
-  final String title;
-  final Widget child;
+  final List<String> labels;
+  final bool wide;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(AppSizes.touchTarget);
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final colors = BracketyColors.of(context);
-    final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(
-        leading: UpButton(label: l10n.eventsTitle, fallback: '/'),
-        leadingWidth: UpButton.leadingWidth(context),
-        backgroundColor: colors.band,
-        foregroundColor: colors.onBand,
-        toolbarHeight: 72,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (event case final event?)
-              Text(
-                event.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.bodyMedium?.copyWith(color: colors.onBand),
-              ),
-            Text(title, style: text.titleLarge?.copyWith(color: colors.onBand)),
-          ],
-        ),
+    return Semantics(
+      container: true,
+      label: AppLocalizations.of(context).eventSections,
+      child: TabBar(
+        isScrollable: wide,
+        tabAlignment: wide ? TabAlignment.start : TabAlignment.fill,
+        labelColor: colors.onBand,
+        unselectedLabelColor: colors.onBand.withValues(alpha: 0.78),
+        indicatorColor: colors.onBand,
+        indicatorWeight: 3,
+        indicatorSize: TabBarIndicatorSize.label,
+        dividerHeight: 0,
+        labelStyle: Theme.of(context).textTheme.titleSmall,
+        unselectedLabelStyle: Theme.of(context).textTheme.titleSmall,
+        tabs: [for (final l in labels) Tab(text: l)],
       ),
-      body: child,
     );
   }
 }
 
-class _Rulebook extends ConsumerWidget {
-  const _Rulebook({required this.eventId});
+/// «Clasificación» on a desktop: a button in the header that shows whether its panel is open.
+class _StandingsAction extends StatelessWidget {
+  const _StandingsAction({required this.open, required this.onPressed});
+
+  final bool open;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = BracketyColors.of(context);
+    final label = Text(AppLocalizations.of(context).eventTabStandings);
+    const icon = Icon(Icons.leaderboard_outlined);
+    // Open, a light shade of the band behind it, as in the mock-up.
+    return Semantics(
+      toggled: open,
+      child: TextButton.icon(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(0, AppSizes.touchTarget),
+          foregroundColor: colors.onBand,
+          backgroundColor: open ? colors.onBand.withValues(alpha: 0.16) : null,
+        ),
+        icon: icon,
+        label: label,
+        onPressed: onPressed,
+      ),
+    );
+  }
+}
+
+/// The standings beside the queue, over it: its own heading stays on top while the groups
+/// scroll, and it closes with its cross or Esc. It does not block the rest of the screen.
+class _StandingsPanel extends StatelessWidget {
+  const _StandingsPanel({required this.onClose, required this.child});
+
+  final VoidCallback onClose;
+  final Widget child;
+
+  static const _maxWidth = 560.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final width = (MediaQuery.sizeOf(context).width * 0.45).clamp(
+      0.0,
+      _maxWidth,
+    );
+    return PositionedDirectional(
+      top: 0,
+      bottom: 0,
+      end: 0,
+      width: width,
+      child: CallbackShortcuts(
+        bindings: {const SingleActivator(LogicalKeyboardKey.escape): onClose},
+        child: FocusScope(
+          autofocus: true,
+          child: Material(
+            elevation: 8,
+            color: theme.scaffoldBackgroundColor,
+            // In the dark the shadow hardly shows: a line marks the edge.
+            shape: BorderDirectional(
+              start: BorderSide(color: theme.colorScheme.outline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.l,
+                    AppSpacing.s,
+                    AppSpacing.s,
+                    AppSpacing.s,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            AppLocalizations.of(context).eventTabStandings,
+                            style: theme.textTheme.titleLarge,
+                          ),
+                        ),
+                      ),
+                      CloseButton(onPressed: onClose),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(child: child),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The rulebook, where the referee looks first: with its word on wider windows, its icon on a
+/// phone. Nothing when the club has not uploaded one.
+class _RulebookAction extends ConsumerWidget {
+  const _RulebookAction({required this.eventId, required this.labelled});
 
   final String eventId;
+  final bool labelled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
+    final colors = BracketyColors.of(context);
+    if (!labelled) {
+      return RulebookButton(eventId: eventId, color: colors.onBand);
+    }
     final pdf = ref.watch(rulebookPdfProvider(eventId));
-    final none = pdf.hasValue && pdf.value == null;
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.l),
-      children: [
-        Text(none ? l10n.rulebookTabNone : l10n.rulebookTabIntro),
-        if (!none) ...[
-          const SizedBox(height: AppSpacing.m),
-          FilledButton.icon(
-            icon: const Icon(Icons.menu_book_outlined),
-            label: Text(l10n.rulebookOpen),
-            onPressed: () => openRulebook(context, ref, eventId),
-          ),
-        ],
-      ],
+    if (pdf case AsyncData(value: null)) return const SizedBox.shrink();
+    return TextButton.icon(
+      style: TextButton.styleFrom(
+        foregroundColor: colors.onBand,
+        minimumSize: const Size(0, AppSizes.touchTarget),
+      ),
+      icon: const Icon(Icons.menu_book_outlined),
+      label: Text(AppLocalizations.of(context).eventTabRulebook),
+      onPressed: () => openRulebook(context, ref, eventId),
     );
   }
 }
 
-class _More extends ConsumerWidget {
-  const _More({required this.eventId, required this.extras});
+class _MoreMenu extends StatelessWidget {
+  const _MoreMenu({required this.extras});
 
-  final String eventId;
   final List<_Extra> extras;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final pdf = ref.watch(rulebookPdfProvider(eventId));
-    final none = pdf.hasValue && pdf.value == null;
-    return ListView(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-          child: Text(l10n.eventMoreIntro),
-        ),
-        const SizedBox(height: AppSpacing.s),
-        for (final (label, route) in extras)
-          ListTile(
-            title: Text(label),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(route),
-          ),
-        if (!none)
-          ListTile(
-            title: Text(l10n.eventTabRulebook),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => openRulebook(context, ref, eventId),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => PopupMenuButton<String>(
+    tooltip: AppLocalizations.of(context).eventTabMore,
+    icon: Icon(Icons.more_vert, color: BracketyColors.of(context).onBand),
+    onSelected: context.push,
+    itemBuilder: (_) => [
+      for (final (label, route) in extras)
+        PopupMenuItem(value: route, child: Text(label)),
+    ],
+  );
 }

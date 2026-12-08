@@ -174,9 +174,8 @@ void main() {
       expect(find.textContaining('board saved on this device'), findsOneWidget);
       expect(find.text('Next match'), findsNothing);
       expect(find.text('In progress'), findsOneWidget);
-      expect(find.text("Under the club's review"), findsOneWidget);
-      ListTile tile(String red, String blue) =>
-          tester.widget<ListTile>(matchTile(red, blue));
+      InkWell row(String red, String blue) =>
+          tester.widget<InkWell>(queueRow(red, blue));
       expect(
         tester
             .widget<FilledButton>(
@@ -186,8 +185,14 @@ void main() {
         isNotNull,
       );
       // One match at a time on the mat, and none in review.
-      expect(tile('Carla', 'Diana').onTap, isNull);
-      expect(tile('Ana', 'Carla').onTap, isNull);
+      await tester.scrollUntilVisible(
+        queueRow('Ana', 'Carla'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('In review'), findsOneWidget);
+      expect(row('Carla', 'Diana').onTap, isNull);
+      expect(row('Ana', 'Carla').onTap, isNull);
       expect(tester.takeException(), isNull);
     });
 

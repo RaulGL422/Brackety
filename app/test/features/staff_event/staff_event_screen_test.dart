@@ -14,8 +14,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/offline_fakes.dart';
 
-/// The referee's event in tabs (TN-3): «Mi tapiz», «Combates», «Clasificación» and
-/// «Reglamento», or «Más» when the club lets them do more.
+/// The referee's event (Raul, 2026-12-07): «Combates» and «Clasificación» as tabs on a phone
+/// or tablet, «Clasificación» as a side panel on a desktop; the rulebook in the header and the
+/// rest of what the club allows under «Más».
 void main() {
   const sizes = {
     'phone': Size(360, 800),
@@ -119,53 +120,64 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets('a referee moves between the four tabs on $device', (
+  for (final device in ['phone', 'tablet']) {
+    testWidgets('a referee moves between the two tabs on $device', (
       tester,
     ) async {
       await open(
         tester,
-        size,
+        sizes[device]!,
         referee({EventPermission.ownMat}, {EventRole.referee}),
       );
 
-      // Below on a phone, on the left from a tablet up.
-      final bar = find.byType(
-        size.width < 600 ? NavigationBar : NavigationRail,
-      );
-      expect(bar, findsOneWidget);
-      Finder tab(String name) =>
-          find.descendant(of: bar, matching: find.text(name));
-      for (final tab in ['My mat', 'Matches', 'Standings', 'Rulebook']) {
-        expect(find.text(tab), findsWidgets);
-      }
-      expect(find.text('More'), findsNothing);
-      // «Mi tapiz»: the match to play, not the finished ones.
-      expect(find.text('Fought'), findsNothing);
-
-      await tester.tap(tab('Matches'));
-      await tester.pumpAndSettle();
-      expect(find.text('To play · 2'), findsOneWidget);
-      expect(find.text('Played · 1'), findsOneWidget);
-
-      await tester.tap(tab('Standings'));
-      await tester.pumpAndSettle();
-      expect(find.text('Groups on mat 2'), findsOneWidget);
-      expect(find.text('Group 3 · 7-8 años'), findsOneWidget);
-      expect(find.text('2 W'), findsOneWidget);
-      expect(find.text('Provisional'), findsOneWidget);
-
-      await tester.tap(tab('Rulebook'));
-      await tester.pumpAndSettle();
       expect(find.text('XIV Trofeo de Navidad'), findsOneWidget);
-      expect(find.text('Open rulebook'), findsOneWidget);
+      expect(find.text('Mat 2'), findsOneWidget);
+      expect(find.byType(TabBar), findsOneWidget);
+      expect(find.byTooltip('More'), findsNothing);
+      expect(find.text('Recommended match'), findsOneWidget);
+
+      await tester.tap(find.text('Standings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Group 3'), findsOneWidget);
+      expect(find.text('7-8 años'), findsOneWidget);
+      expect(find.text('Provisional'), findsOneWidget);
+      expect(find.text('Place'), findsOneWidget);
       expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
     });
   }
 
-  testWidgets('what else the club allows goes under «Más», rulebook too', (
+  testWidgets('on a desktop the standings open beside the match to play', (
     tester,
   ) async {
+    await open(
+      tester,
+      sizes['desktop']!,
+      referee({EventPermission.ownMat}, {EventRole.referee}),
+    );
+
+    expect(find.byType(TabBar), findsNothing);
+    expect(find.text('Rulebook'), findsOneWidget);
+    expect(find.text('Group 3'), findsNothing);
+
+    await tester.tap(find.text('Standings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Group 3'), findsOneWidget);
+    // The match to play stays at hand.
+    expect(find.text('Start this match').hitTestable(), findsOneWidget);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Group 3'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('what else the club allows goes under «Más»', (tester) async {
     await open(
       tester,
       sizes['phone']!,
@@ -175,12 +187,9 @@ void main() {
       ),
     );
 
-    expect(find.text('Rulebook'), findsNothing);
-    await tester.tap(find.text('More'));
+    await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
 
-    expect(find.text('What the club lets you do besides your mat'), findsOne);
     expect(find.text('Make groups'), findsOneWidget);
-    expect(find.text('Rulebook'), findsOneWidget);
   });
 }
