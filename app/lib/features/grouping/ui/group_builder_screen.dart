@@ -14,8 +14,10 @@ import '../state/grouping_providers.dart';
 import 'age_sections.dart';
 import 'create_groups.dart';
 import 'done_groups.dart';
+import 'grouping_parts.dart';
 import 'measures.dart';
 import 'new_group_panel.dart';
+import 'participant_header.dart';
 import 'participant_table.dart';
 import 'read_only_notice.dart';
 
@@ -106,6 +108,23 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
     _sort = column;
   });
 
+  void _dropTakenFromDraft(AppLocalizations l10n) {
+    // Another helper (or the superadmin) changed the groups: whoever got a group meanwhile leaves the
+    // draft now, not with a refusal on "Create". Not while this helper's own group is being sent.
+    ref.listen(categoryParticipantsProvider(_key), (_, next) {
+      if (_busy) return;
+      final taken = {
+        for (final p in next.value ?? const <CategoryParticipant>[])
+          if (p.isTaken && _group.members.contains(p.id)) p.id: p.fullName,
+      };
+      if (taken.isEmpty) return;
+      setState(() => _group = _group.without(taken.keys.toSet()));
+      Toasts.of(
+        context,
+      ).show(l10n.draftTakenElsewhere(taken.length, taken.values.join(', ')));
+    });
+  }
+
   String _labelOf(List<CategoryParticipant> all, String id) {
     final p = all.where((p) => p.id == id).firstOrNull;
     if (p == null) return '';
@@ -124,192 +143,173 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
     final l10n = AppLocalizations.of(context);
     listenHelperQueue(context, ref);
     _sizes = watchGroupSizes(ref, widget.eventId, widget.categoryId);
-    // Another helper (or the superadmin) changed the groups: whoever got a group meanwhile leaves the
-    // draft now, not with a refusal on "Create". Not while this helper's own group is being sent.
-    ref.listen(categoryParticipantsProvider(_key), (_, next) {
-      if (_busy) return;
-      final taken = {
-        for (final p in next.value ?? const <CategoryParticipant>[])
-          if (p.isTaken && _group.members.contains(p.id)) p.id: p.fullName,
-      };
-      if (taken.isEmpty) return;
-      setState(() => _group = _group.without(taken.keys.toSet()));
-      Toasts.of(
-        context,
-      ).show(l10n.draftTakenElsewhere(taken.length, taken.values.join(', ')));
-    });
+    _dropTakenFromDraft(l10n);
     final participants = ref.watch(categoryParticipantsProvider(_key));
     final can = ref.watch(myPermissionsProvider(widget.eventId));
     final groups = can.contains(EventPermission.groups);
     final measures = can.contains(EventPermission.measures);
-    final wildcards =
-        ref.watch(myEventProvider(widget.eventId)).value?.wildcards ?? true;
     final all = participants.value ?? const <CategoryParticipant>[];
     final freeCount = all.where((p) => !p.isTaken).length;
     final doneCount = all.map((p) => p.groupNumber).nonNulls.toSet().length;
     final wide = WindowSize.of(context) == WindowSize.expanded;
     final showDone = !wide && _showDone;
-    final left = freeCount > 0;
+    // Nobody left to group, and no wildcard to pick among those grouped: no new group.
+    final canBuild = groups && (freeCount > 0 || _group.ghostMode);
     NewGroupPanel? panel({required bool foldable}) =>
-        !groups || (!left && !_group.ghostMode)
-        ? null
-        : NewGroupPanel(
-            eventId: widget.eventId,
-            group: _group,
-            matId: _matId,
-            busy: _busy,
-            wildcards: wildcards,
-            open: foldable ? _open : null,
-            onToggle: () => setState(() => _open = !_open),
-            onChanged: (change) => setState(() => _group = change(_group)),
-            onMatChanged: (id) => setState(() => _matId = id),
-            onCreate: _create,
-            minSize: _sizes.$1,
-            maxSize: _sizes.$2,
-            labelOf: (id) => _labelOf(all, id),
-          );
-    final done = DoneGroups(
-      participants: all,
-      onUndo: !groups
-          ? null
-          : (p) => undoGroup(
-              context,
-              ref,
-              eventId: widget.eventId,
-              groupId: p.groupId!,
-              number: p.groupNumber!,
-              refresh: _refresh,
-            ),
-    );
+        canBuild ? _panel(all, foldable: foldable) : null;
+    final done = _done(all, canUndo: groups);
     final list = AsyncView(
       value: participants,
       onRetry: _refresh,
       data: (all) => _list(all, wide: wide, groups: groups, measures: measures),
     );
-    final Widget content;
-    if (wide) {
-      final side = panel(foldable: false);
-      content = Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(flex: 3, child: list),
-          Expanded(
-            flex: 2,
-            child: Material(
-              color: Theme.of(context).colorScheme.surfaceContainerLowest,
-              shape: Border(
-                left: BorderSide(
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                ),
-              ),
-              child: ListView(
-                children: [
-                  ?side,
-                  if (side != null) const Divider(),
-                  Padding(
-                    padding: const EdgeInsets.all(AppSpacing.l),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: AppSpacing.s,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            '${l10n.groupingTabDone} · $doneCount',
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w800),
-                          ),
-                        ),
-                        done,
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
-    } else if (showDone) {
-      content = ListView(
-        padding: const EdgeInsets.all(AppSpacing.m),
-        children: [done],
-      );
-    } else {
-      content = Column(
-        children: [
-          Expanded(child: list),
-          ?panel(foldable: true),
-        ],
-      );
-    }
-    final mixed = mixesAges(all);
+    final content = wide
+        ? _wide(list, panel(foldable: false), done, doneCount)
+        : showDone
+        ? _doneTab(done)
+        : Column(
+            children: [
+              Expanded(child: list),
+              ?panel(foldable: true),
+            ],
+          );
     return Scaffold(
-      appBar: AppBar(
-        leading: UpButton(
-          label: l10n.categoriesTitle,
-          fallback: '/events/${widget.eventId}/categories',
-        ),
-        leadingWidth: UpButton.leadingWidth(context),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.categoryName == null
-                  ? l10n.categoriesTitle
-                  : widget.categoryName!,
-            ),
-            if (participants.hasValue)
-              Text(
-                wide
-                    ? l10n.groupingCounts(freeCount, doneCount)
-                    : showDone
-                    ? l10n.groupingDoneCount(doneCount)
-                    : l10n.groupingFreeCount(freeCount),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-          ],
-        ),
-        actions: [
-          if (mixed && !showDone)
-            _ByAgeButton(
-              on: _byAge,
-              onChanged: (on) => setState(() => _byAge = on),
-            ),
-          if (widget.teamSize != null)
-            AppBarAction(
-              icon: Icons.groups_outlined,
-              label: l10n.teamGroup,
-              // Replaces this screen, so back goes to the categories.
-              onPressed: () => context.pushReplacement(
-                Uri(
-                  path:
-                      '/events/${widget.eventId}/categories/${widget.categoryId}/teams',
-                  queryParameters: {
-                    'name': widget.categoryName ?? '',
-                    'size': '${widget.teamSize}',
-                  },
-                ).toString(),
-              ),
-            ),
-          const SizedBox(width: AppSpacing.s),
-        ],
+      appBar: _appBar(
+        l10n,
+        subtitle: participants.hasValue
+            ? _subtitle(
+                l10n,
+                freeCount,
+                doneCount,
+                wide: wide,
+                doneTab: showDone,
+              )
+            : null,
+        byAge: mixesAges(all) && !showDone,
       ),
       body: Column(
         children: [
           if (!groups && !measures) const ReadOnlyNotice(),
-          if (!wide)
-            _Tabs(
-              showDone: _showDone,
-              free: freeCount,
-              done: doneCount,
-              onChanged: (done) => setState(() => _showDone = done),
-            ),
+          if (!wide) _tabs(freeCount, doneCount),
           Expanded(child: content),
         ],
       ),
     );
   }
+
+  // A wide screen shows both lists; a phone, the one of its tab.
+  static String _subtitle(
+    AppLocalizations l10n,
+    int free,
+    int done, {
+    required bool wide,
+    required bool doneTab,
+  }) => wide
+      ? l10n.groupingCounts(free, done)
+      : doneTab
+      ? l10n.groupingDoneCount(done)
+      : l10n.groupingFreeCount(free);
+
+  Widget _tabs(int free, int done) => GroupingTabs(
+    showDone: _showDone,
+    free: free,
+    done: done,
+    onChanged: (on) => setState(() => _showDone = on),
+  );
+
+  Widget _doneTab(Widget done) =>
+      ListView(padding: const EdgeInsets.all(AppSpacing.m), children: [done]);
+
+  Widget _wide(Widget list, Widget? panel, Widget done, int doneCount) => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Expanded(flex: 3, child: list),
+      Expanded(
+        flex: 2,
+        child: GroupingSide(panel: panel, done: done, doneCount: doneCount),
+      ),
+    ],
+  );
+
+  NewGroupPanel _panel(
+    List<CategoryParticipant> all, {
+    required bool foldable,
+  }) => NewGroupPanel(
+    eventId: widget.eventId,
+    group: _group,
+    matId: _matId,
+    busy: _busy,
+    wildcards:
+        ref.watch(myEventProvider(widget.eventId)).value?.wildcards ?? true,
+    open: foldable ? _open : null,
+    onToggle: () => setState(() => _open = !_open),
+    onChanged: (change) => setState(() => _group = change(_group)),
+    onMatChanged: (id) => setState(() => _matId = id),
+    onCreate: _create,
+    minSize: _sizes.$1,
+    maxSize: _sizes.$2,
+    labelOf: (id) => _labelOf(all, id),
+  );
+
+  DoneGroups _done(List<CategoryParticipant> all, {required bool canUndo}) =>
+      DoneGroups(
+        participants: all,
+        onUndo: !canUndo
+            ? null
+            : (p) => undoGroup(
+                context,
+                ref,
+                eventId: widget.eventId,
+                groupId: p.groupId!,
+                number: p.groupNumber!,
+                refresh: _refresh,
+              ),
+      );
+
+  PreferredSizeWidget _appBar(
+    AppLocalizations l10n, {
+    required String? subtitle,
+    required bool byAge,
+  }) => AppBar(
+    leading: UpButton(
+      label: l10n.categoriesTitle,
+      fallback: '/events/${widget.eventId}/categories',
+    ),
+    leadingWidth: UpButton.leadingWidth(context),
+    title: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.categoryName == null
+              ? l10n.categoriesTitle
+              : widget.categoryName!,
+        ),
+        if (subtitle != null)
+          Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    ),
+    actions: [
+      if (byAge)
+        ByAgeButton(on: _byAge, onChanged: (on) => setState(() => _byAge = on)),
+      if (widget.teamSize != null)
+        AppBarAction(
+          icon: Icons.groups_outlined,
+          label: l10n.teamGroup,
+          // Replaces this screen, so back goes to the categories.
+          onPressed: () => context.pushReplacement(
+            Uri(
+              path:
+                  '/events/${widget.eventId}/categories/${widget.categoryId}/teams',
+              queryParameters: {
+                'name': widget.categoryName ?? '',
+                'size': '${widget.teamSize}',
+              },
+            ).toString(),
+          ),
+        ),
+      const SizedBox(width: AppSpacing.s),
+    ],
+  );
 
   Widget _list(
     List<CategoryParticipant> all, {
@@ -381,125 +381,6 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// On a phone, who still has no group and the groups made are two tabs: one list at a time.
-class _Tabs extends StatelessWidget {
-  const _Tabs({
-    required this.showDone,
-    required this.free,
-    required this.done,
-    required this.onChanged,
-  });
-
-  final bool showDone;
-  final int free;
-  final int done;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    Widget tab(bool isDone, String label, int count) {
-      final on = showDone == isDone;
-      final color = on ? scheme.onSurface : scheme.onSurfaceVariant;
-      return Expanded(
-        child: Semantics(
-          selected: on,
-          button: true,
-          label: '$label, $count',
-          excludeSemantics: true,
-          child: InkWell(
-            onTap: () => onChanged(isDone),
-            child: Container(
-              height: 52,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: on ? scheme.onSurface : Colors.transparent,
-                    width: 3,
-                  ),
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: AppSpacing.s,
-                children: [
-                  Flexible(
-                    child: Text(
-                      label,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.titleSmall?.copyWith(
-                        color: color,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Container(
-                    constraints: const BoxConstraints(minWidth: 24),
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: color, width: 1.5),
-                      borderRadius: BorderRadius.circular(AppRadius.s),
-                    ),
-                    child: Text(
-                      '$count',
-                      textAlign: TextAlign.center,
-                      style: text.labelMedium?.copyWith(color: color),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
-      ),
-      child: Row(
-        children: [
-          tab(false, l10n.groupingTabFree, free),
-          tab(true, l10n.groupingTabDone, done),
-        ],
-      ),
-    );
-  }
-}
-
-/// «Por edad» beside the title: on, it is filled and ticked; off, only outlined.
-class _ByAgeButton extends StatelessWidget {
-  const _ByAgeButton({required this.on, required this.onChanged});
-
-  final bool on;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final label = Text(l10n.groupingByAge, semanticsLabel: l10n.splitByAge);
-    return Semantics(
-      toggled: on,
-      child: on
-          ? FilledButton.icon(
-              // Ink, not the action colour: it is a state, like a ticked box.
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.onSurface,
-                foregroundColor: Theme.of(context).colorScheme.surface,
-              ),
-              onPressed: () => onChanged(false),
-              icon: const Icon(Icons.check, size: 18),
-              label: label,
-            )
-          : OutlinedButton(onPressed: () => onChanged(true), child: label),
     );
   }
 }

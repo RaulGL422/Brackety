@@ -6,6 +6,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../events/state/club_providers.dart';
 import '../state/group_draft.dart';
 import 'draft_slots.dart';
+import 'group_size_picker.dart';
 import 'mat_list.dart';
 
 /// The group of participants being built. On a phone a tray under the list ([open] set): folded it
@@ -70,7 +71,16 @@ class NewGroupPanel extends ConsumerWidget {
       children: [
         _header(l10n, text, scheme),
         if (_unfolded && minSize < maxSize)
-          _Labelled(label: l10n.draftHowMany, child: _sizes(l10n, text)),
+          _Labelled(
+            label: l10n.draftHowMany,
+            child: GroupSizePicker(
+              group: group,
+              minSize: minSize,
+              maxSize: maxSize,
+              onChanged: onChanged,
+              expanded: true,
+            ),
+          ),
         if (_unfolded && wildcards) _wildcards(l10n),
         DraftSlots(
           group: group,
@@ -104,34 +114,7 @@ class NewGroupPanel extends ConsumerWidget {
         child: content,
       );
     }
-    return Material(
-      color: scheme.surfaceContainerLowest,
-      elevation: 6,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppRadius.l),
-        ),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
-      child: SafeArea(
-        top: false,
-        // Large text or the options open on a phone: the tray scrolls rather than hiding the list.
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * 0.7,
-          ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.l,
-              AppSpacing.xs,
-              AppSpacing.l,
-              AppSpacing.l,
-            ),
-            child: content,
-          ),
-        ),
-      ),
-    );
+    return _Tray(child: content);
   }
 
   Widget _header(AppLocalizations l10n, TextTheme text, ColorScheme scheme) {
@@ -175,35 +158,6 @@ class NewGroupPanel extends ConsumerWidget {
       ],
     );
   }
-
-  // A size below who is already picked stays off: they come out first, nobody is dropped unseen.
-  Widget _sizes(AppLocalizations l10n, TextTheme text) => SegmentedButton<int>(
-    showSelectedIcon: false,
-    expandedInsets: EdgeInsets.zero,
-    // On the web the compact density leaves segments 32 high: a size is tapped in a hurry,
-    // so the standard 40 with its target padded to 48.
-    style: const ButtonStyle(
-      visualDensity: VisualDensity.standard,
-      tapTargetSize: MaterialTapTargetSize.padded,
-    ),
-    segments: [
-      for (var n = minSize; n <= maxSize; n++)
-        ButtonSegment(
-          value: n,
-          enabled: group.canResize(n),
-          label: Text(
-            '$n',
-            style: TextStyle(
-              fontSize: text.titleMedium?.fontSize,
-              fontWeight: FontWeight.w700,
-            ),
-            semanticsLabel: l10n.draftSizeOf(n),
-          ),
-        ),
-    ],
-    selected: {group.size},
-    onSelectionChanged: (picked) => onChanged((g) => g.withSize(picked.single)),
-  );
 
   Widget _wildcards(AppLocalizations l10n) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -278,6 +232,46 @@ class _Labelled extends StatelessWidget {
         ),
         child,
       ],
+    );
+  }
+}
+
+/// The phone's tray under the list: raised, rounded on top, and scrolling rather than hiding the
+/// list with large text or the options open.
+class _Tray extends StatelessWidget {
+  const _Tray({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerLowest,
+      elevation: 6,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.l),
+        ),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.l,
+              AppSpacing.xs,
+              AppSpacing.l,
+              AppSpacing.l,
+            ),
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }

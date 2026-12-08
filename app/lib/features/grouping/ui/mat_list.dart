@@ -97,7 +97,6 @@ class _MatRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final colors = BracketyColors.of(context);
-    final text = Theme.of(context).textTheme;
     final off = onTap == null;
     final ink = off
         ? scheme.onSurfaceVariant
@@ -129,41 +128,21 @@ class _MatRow extends StatelessWidget {
                 children: [
                   _Radio(selected: selected, off: off, color: ink),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: text.titleSmall?.copyWith(
-                            color: ink,
-                            fontWeight: FontWeight.w800,
-                            decoration: off ? TextDecoration.lineThrough : null,
-                          ),
-                        ),
-                        Text(
-                          detail,
-                          style: text.bodySmall?.copyWith(color: sub),
-                        ),
-                      ],
+                    child: _TwoLines(
+                      top: title,
+                      bottom: detail,
+                      ink: ink,
+                      sub: sub,
+                      struck: off,
                     ),
                   ),
                   if (load != null)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '$load',
-                          style: text.titleSmall?.copyWith(
-                            color: ink,
-                            fontWeight: FontWeight.w800,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                        Text(
-                          l10n.matLoad,
-                          style: text.labelSmall?.copyWith(color: sub),
-                        ),
-                      ],
+                    _TwoLines(
+                      top: '$load',
+                      bottom: l10n.matLoad,
+                      ink: ink,
+                      sub: sub,
+                      end: true,
                     ),
                 ],
               ),
@@ -202,4 +181,48 @@ class _Radio extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// A bold line over a small one: a mat and its referee, or its load and what it counts.
+class _TwoLines extends StatelessWidget {
+  const _TwoLines({
+    required this.top,
+    required this.bottom,
+    required this.ink,
+    required this.sub,
+    this.struck = false,
+    this.end = false,
+  });
+
+  final String top;
+  final String bottom;
+  final Color ink;
+  final Color sub;
+  final bool struck;
+  final bool end;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: end
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      children: [
+        Text(
+          top,
+          style: text.titleSmall?.copyWith(
+            color: ink,
+            fontWeight: FontWeight.w800,
+            decoration: struck ? TextDecoration.lineThrough : null,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        Text(
+          bottom,
+          style: (end ? text.labelSmall : text.bodySmall)?.copyWith(color: sub),
+        ),
+      ],
+    );
+  }
 }

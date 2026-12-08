@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../state/group_draft.dart';
 import 'draft_slots.dart';
+import 'group_size_picker.dart';
 
 /// The group of teams being built (team categories): its slots, the wildcard box and the create
 /// button. Its matches go to whichever mat is free, so it has no mat.
@@ -96,7 +97,13 @@ class DraftPanel extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (minSize < maxSize) _sizes(l10n, text),
+                    if (minSize < maxSize)
+                      GroupSizePicker(
+                        group: group,
+                        minSize: minSize,
+                        maxSize: maxSize,
+                        onChanged: onChanged,
+                      ),
                   ],
                 ),
                 DraftSlots(
@@ -191,40 +198,6 @@ class DraftPanel extends StatelessWidget {
       ),
     );
   }
-
-  // A size below who is already picked stays off: they come out first, nobody is dropped unseen.
-  // One of a few sizes, as the role above it: the same control, so it reads the same way.
-  Widget _sizes(AppLocalizations l10n, TextTheme text) => Semantics(
-    label: l10n.draftSize,
-    child: SegmentedButton<int>(
-      showSelectedIcon: false,
-      // On the web the compact density leaves segments 32 high: a size is tapped in a hurry,
-      // so the standard 40 with its target padded to 48.
-      style: const ButtonStyle(
-        visualDensity: VisualDensity.standard,
-        tapTargetSize: MaterialTapTargetSize.padded,
-      ),
-      segments: [
-        for (var n = minSize; n <= maxSize; n++)
-          ButtonSegment(
-            value: n,
-            enabled: group.canResize(n),
-            // Size and weight only: the colour is the segment's, light on the picked one.
-            label: Text(
-              '$n',
-              style: TextStyle(
-                fontSize: text.titleMedium?.fontSize,
-                fontWeight: FontWeight.w700,
-              ),
-              semanticsLabel: l10n.draftSizeOf(n),
-            ),
-          ),
-      ],
-      selected: {group.size},
-      onSelectionChanged: (picked) =>
-          onChanged((g) => g.withSize(picked.single)),
-    ),
-  );
 
   String _status(AppLocalizations l10n) {
     final ghosts = group.ofTeams
