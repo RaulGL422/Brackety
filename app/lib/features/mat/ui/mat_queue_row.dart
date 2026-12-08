@@ -1,35 +1,50 @@
 part of 'mat_board_screen.dart';
 
-/// A match of «Combates»: its place in the queue, red – blue, its test and group (and «Listos»
-/// after it, so the names keep the width), why it waits; or the score once played.
+/// A match of the referee's queue: its place, red over blue with their full names, its group
+/// when the mat has more than one, and a tag when something holds it (tapped, it says what); or
+/// the score once played. Everything else (where a fighter is, the planned time) is in the tag.
 class _QueueRow extends StatelessWidget {
   const _QueueRow({
     required this.board,
     required this.match,
     required this.number,
-    required this.readOnly,
     this.onControl,
+    this.showTest = false,
   });
 
   final MatBoard board;
   final BoardMatch match;
   final int? number;
-  final bool readOnly;
   final VoidCallback? onControl;
+
+  /// The played ones have no heading per test: each says its own.
+  final bool showTest;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final finished = match.status == MatchStatus.finished;
     final pending = match.status == MatchStatus.pending;
-    final locked = pending && !match.available && !readOnly;
-    final why = _whyText(context, l10n, pending);
+    final locked = pending && !match.available;
+    final tag = pending ? _NoticeTag.of(context, match, board.matNumber) : null;
     final menu = pending && onControl != null
-        ? _matchMenu(board, match, readOnly, onControl!)
+        ? _matchMenu(board, match, false, onControl!)
         : null;
-    return InkWell(
-      onTap: locked || finished ? null : () => _open(context, match, readOnly),
+    final group = board.groups.length > 1
+        ? l10n.bandGroup(match.groupNumber)
+        : null;
+    // With a tag, the planned time is in it: two tooltips one inside the other cancel out.
+    final planned = match.plannedAt == null || finished || tag != null
+        ? null
+        : l10n.matPlannedAt(_hourOf(context, match.plannedAt!));
+    final side = [if (group != null) Text(group, style: muted), ?tag];
+    final names = _Pair(match: match, winner: _winner(match));
+    final row = InkWell(
+      onTap: locked || finished ? null : () => _open(context, match, false),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: AppSizes.scoreTouchTarget),
         child: Padding(
@@ -39,54 +54,26 @@ class _QueueRow extends StatelessWidget {
             top: AppSpacing.s,
             bottom: AppSpacing.s,
           ),
-          child: Row(
-            spacing: AppSpacing.s,
-            children: [
-              if (number != null)
-                SizedBox(
-                  width: 22,
-                  child: Text(
-                    '$number',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 3,
-                  children: [
-                    _Pair(match: match, winner: _winner(match)),
-                    _Details(match: match),
-                    if (why != null) _Why(text: why, locked: locked),
-                  ],
-                ),
-              ),
-              if (finished)
-                Text(
-                  '${match.redScore} – ${match.blueScore}',
-                  style: theme.textTheme.headlineSmall,
-                ),
-              ?menu,
-            ],
+          child: _RowContent(
+            number: number,
+            names: names,
+            test: showTest ? match.test : null,
+            side: side,
+            score: finished ? '${match.redScore} – ${match.blueScore}' : null,
+            menu: menu,
           ),
         ),
       ),
     );
+    // The planned time is rarely wanted: a long press or the mouse over the row shows it, and a
+    // screen reader hears it last.
+    if (planned == null) return row;
+    return Tooltip(
+      message: planned,
+      excludeFromSemantics: true,
+      child: Semantics(hint: planned, child: row),
+    );
   }
-
-  // A later test needs no line of its own: the line where the test changes says it.
-  String? _whyText(BuildContext context, AppLocalizations l10n, bool pending) =>
-      match.inReview
-      ? l10n.matInReview
-      : pending &&
-            (!match.available ||
-                match.waitReason == WaitReason.otherMat ||
-                match.waitReason == WaitReason.reserved)
-      ? waitText(context, match)
-      : null;
 
   static Side? _winner(BoardMatch m) =>
       m.status != MatchStatus.finished || m.redScore == m.blueScore
@@ -96,128 +83,196 @@ class _QueueRow extends StatelessWidget {
       : Side.blue;
 }
 
-/// "Suelo (pañuelo) · 1/3  Grupo 1 · Listos".
-class _Details extends StatelessWidget {
-  const _Details({required this.match});
+/// The parts of a queue row in place: on a phone the names keep the whole width and the group
+/// and the tag go underneath; wider, they go to the right.
+class _RowContent extends StatelessWidget {
+  const _RowContent({
+    required this.number,
+    required this.names,
+    required this.test,
+    required this.side,
+    required this.score,
+    required this.menu,
+  });
 
-  final BoardMatch match;
+  final int? number;
+  final Widget names;
+  final String? test;
+  final List<Widget> side;
+  final String? score;
+  final Widget? menu;
+
+  /// Under this width the group and the tag go under the names.
+  static const _sideBySideFrom = 480.0;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final narrow = constraints.maxWidth < _sideBySideFrom;
+        return Row(
+          spacing: AppSpacing.m,
+          children: [
+            if (number != null)
+              SizedBox(
+                width: 24,
+                child: Text(
+                  '$number',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  names,
+                  if (test != null) Text(test!, style: muted),
+                  if (narrow && side.isNotEmpty)
+                    Row(spacing: AppSpacing.m, children: side),
+                ],
+              ),
+            ),
+            if (!narrow && side.isNotEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: side,
+              ),
+            if (score != null)
+              Text(score!, style: theme.textTheme.headlineSmall),
+            ?menu,
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// What holds a match, as a small tag with its icon and word; a tap (or hover) opens the detail:
+/// why, where each fighter is and when it was planned. Waiting for the test before needs no tag:
+/// the test's heading says it.
+class _NoticeTag extends StatelessWidget {
+  const _NoticeTag({
+    required this.label,
+    required this.icon,
+    required this.details,
+    required this.warning,
+  });
+
+  final String label;
+  final IconData icon;
+  final List<String> details;
+
+  /// Amber when the match cannot start; plain when it only informs.
+  final bool warning;
+
+  static _NoticeTag? of(BuildContext context, BoardMatch match, int here) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final test = match.test;
-    final ready =
-        match.status == MatchStatus.pending &&
-        match.available &&
-        match.waitReason == null;
-    return Text.rich(
-      TextSpan(
-        children: [
-          if (test != null) ...[
-            WidgetSpan(
-              alignment: PlaceholderAlignment.middle,
-              child: _TestTag(
-                text: match.testNumber == null || match.tests == null
-                    ? test
-                    : l10n.matTestShort(test, match.testNumber!, match.tests!),
-              ),
-            ),
-            const TextSpan(text: '  '),
-          ],
-          TextSpan(text: l10n.bandGroup(match.groupNumber)),
-          if (ready) ...[
-            const TextSpan(text: ' · '),
-            TextSpan(
-              text: l10n.matReady,
-              style: TextStyle(
-                color: theme.colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ],
-      ),
-      style: theme.textTheme.bodySmall?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
+    final waits = !match.available && match.waitReason != WaitReason.laterTest;
+    final elsewhere =
+        match.waitReason == WaitReason.otherMat ||
+        match.waitReason == WaitReason.reserved;
+    if (!match.inReview && !waits && !elsewhere) return null;
+    String? corner(Fighter f, CornerState? state) =>
+        switch (cornerText(context, state, here, withPending: false)) {
+          final where? => '${f.label(l10n)}: $where',
+          null => null,
+        };
+    final details = {
+      waitText(context, match),
+      ?corner(match.red, match.redCorner),
+      ?corner(match.blue, match.blueCorner),
+      if (match.plannedAt case final at?)
+        l10n.matPlannedAt(_hourOf(context, at)),
+    }.toList();
+    return _NoticeTag(
+      label: match.inReview
+          ? l10n.matInReviewShort
+          : waits
+          ? l10n.matWaitingTitle
+          : l10n.matNoticeShort,
+      icon: match.inReview
+          ? Icons.rate_review_outlined
+          : waits
+          ? Icons.hourglass_bottom
+          : Icons.info_outline,
+      details: details,
+      warning: match.inReview || waits,
     );
   }
-}
-
-/// Why it waits, with a padlock when the referee cannot start it.
-class _Why extends StatelessWidget {
-  const _Why({required this.text, required this.locked});
-
-  final String text;
-  final bool locked;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = theme.colorScheme.onSurfaceVariant;
-    return Text.rich(
-      TextSpan(
-        children: [
-          if (locked)
-            WidgetSpan(
-              alignment: PlaceholderAlignment.middle,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-                child: Icon(Icons.lock_outline, size: 14, color: color),
-              ),
-            ),
-          TextSpan(text: text),
-        ],
+    final colors = BracketyColors.of(context);
+    final (fill, ink) = warning
+        ? (colors.warningContainer, colors.onWarningContainer)
+        : (theme.colorScheme.surfaceContainerHigh, theme.colorScheme.onSurface);
+    return Tooltip(
+      message: details.join('\n'),
+      triggerMode: TooltipTriggerMode.tap,
+      showDuration: const Duration(seconds: 8),
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        label: [label, ...details].join('. '),
+        excludeSemantics: true,
+        // The tag is small; the place to tap is not.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppSizes.touchTarget,
+            minWidth: AppSizes.touchTarget,
+          ),
+          child: Center(
+            widthFactor: 1,
+            child: StatusTag(icon: icon, label: label, fill: fill, ink: ink),
+          ),
+        ),
       ),
-      style: theme.textTheme.bodySmall?.copyWith(color: color),
     );
   }
 }
 
-/// "Daniel M. – Julia P." with their corners' marks, on one line; a team's people under it; the
-/// winner of a played match in bold.
+/// Red over blue, each with their corner's mark and full name (a team: its title and its
+/// people); the winner of a played match in bold.
 class _Pair extends StatelessWidget {
   const _Pair({required this.match, required this.winner});
 
   final BoardMatch match;
   final Side? winner;
 
-  // "Alba Martín Díaz" → "Alba M."; a team keeps its title.
-  static String _short(AppLocalizations l10n, Fighter f) {
-    if (f.teamNumber != null) return f.label(l10n);
-    final words = f.name.trim().split(RegExp(r'\s+'));
-    return words.length < 2 ? f.name : '${words[0]} ${words[1][0]}.';
-  }
-
-  InlineSpan _name(AppLocalizations l10n, Side side, Fighter f) => TextSpan(
-    children: [
-      WidgetSpan(
-        alignment: PlaceholderAlignment.middle,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-          child: _Mark(
-            color:
-                (side == Side.red ? CompetitorColor.red : CompetitorColor.blue)
-                    .color,
-            width: 10,
-            height: 10,
-          ),
-        ),
-      ),
-      TextSpan(
-        text: _short(l10n, f),
-        style: TextStyle(
-          fontWeight: winner == side ? FontWeight.w800 : FontWeight.w600,
-        ),
-      ),
-    ],
-  );
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    Widget line(Side side, Fighter f) => Row(
+      spacing: AppSpacing.s,
+      children: [
+        _Mark(
+          color: (side == Side.red ? CompetitorColor.red : CompetitorColor.blue)
+              .color,
+          width: 10,
+          height: 10,
+        ),
+        Flexible(
+          child: Text(
+            f.label(l10n),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontWeight: winner == side ? FontWeight.w800 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    );
     final members = [
       ?match.red.membersLine,
       ?match.blue.membersLine,
@@ -230,22 +285,10 @@ class _Pair extends StatelessWidget {
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 2,
         children: [
-          Text.rich(
-            TextSpan(
-              children: [
-                _name(l10n, Side.red, match.red),
-                TextSpan(
-                  text: ' – ',
-                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-                ),
-                _name(l10n, Side.blue, match.blue),
-              ],
-            ),
-            style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          line(Side.red, match.red),
+          line(Side.blue, match.blue),
           if (members.isNotEmpty)
             Text(
               members,
@@ -259,30 +302,7 @@ class _Pair extends StatelessWidget {
   }
 }
 
-/// "Suelo (pañuelo) · 1/3", tinted so it reads apart from the group.
-class _TestTag extends StatelessWidget {
-  const _TestTag({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(AppRadius.s),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: scheme.onSecondaryContainer,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-}
+/// A time of the day as the referee's language writes it.
+String _hourOf(BuildContext context, DateTime at) =>
+    DateFormat.Hm(Localizations.localeOf(context).toLanguageTag())
+        .format(at.toLocal());

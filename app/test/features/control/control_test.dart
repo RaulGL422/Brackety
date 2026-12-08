@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/board_finders.dart';
 import '../../support/fakes.dart';
 import '../../support/offline_fakes.dart';
 
@@ -246,7 +247,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Change').at(1));
+      await tester.tap(
+        find.descendant(
+          of: queueRow('Ana', 'Carla'),
+          matching: find.byTooltip('Change'),
+        ),
+      );
       await tester.pumpAndSettle();
       // Only moving: the rest and the groups are the club's.
       expect(
