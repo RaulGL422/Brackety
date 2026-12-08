@@ -147,9 +147,9 @@ void main() {
               .didExceedMaxLines,
           isFalse,
         );
-        // Under the buttons, what +1 can be (Raul's design, option B).
+        // What +1 can be, in its tooltip; the chooser asks which (Raul, 2026-12-08).
         expect(
-          find.text('+1: Sacar del cuadrado, Llegar a la espalda or Derribar'),
+          find.byTooltip('Sacar del cuadrado, Llegar a la espalda or Derribar'),
           findsNWidgets(2),
         );
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -272,7 +272,7 @@ void main() {
       );
 
       expect(find.bySemanticsLabel('No clock'), findsOneWidget);
-      expect(find.text('No clock: first to 1 wins'), findsOneWidget);
+      expect(find.text('First to 1 wins'), findsOneWidget);
       await tester.tap(find.text('Start'));
       await settle(tester);
       // Running with nothing on the clock is not over: the referee still scores.

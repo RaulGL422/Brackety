@@ -116,8 +116,8 @@ void main() {
       'rest', (tester) async {
     await open(tester, withDetails(matchView()));
 
-    expect(find.text('Match 4 of 6'), findsOneWidget);
-    expect(find.text('Mat 1   Group 3'), findsOneWidget);
+    // A phone: one short line, so it is not cut (Raul, 2026-12-08).
+    expect(find.text('Mat 1 · Group 3 · Match 4/6'), findsOneWidget);
     expect(find.textContaining('test 3 of 3'), findsOneWidget);
     expect(find.text('Red · C.D. Ejemplo'), findsOneWidget);
     expect(find.text('Blue'), findsOneWidget);

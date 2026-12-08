@@ -65,7 +65,7 @@ String? stripNote(AppLocalizations l10n, MatchView view, {required bool over}) {
   // Over, not finished yet: the foot says who wins if the referee finishes.
   if (over) return endLabel(l10n, view.endReason);
   if (!view.timed) {
-    return view.pointsLimit > 0 ? l10n.noteUntimed(view.pointsLimit) : null;
+    return view.pointsLimit > 0 ? l10n.noteLimit(view.pointsLimit) : null;
   }
   if (view.started && !view.running) return l10n.noteStopped;
   return view.pointsLimit > 0 ? l10n.noteLimit(view.pointsLimit) : null;
@@ -101,6 +101,24 @@ String lastAction(AppLocalizations l10n, MatchView view, TimelineEntry e) {
       )
       .replaceAll('  ', ' ')
       .replaceAll(' ,', ',');
+}
+
+/// Why each point of [side] still standing was scored, oldest first: "+2 Derribo". A −N takes
+/// back the newest of its value.
+List<String> pointReasons(MatchView view, Side side) {
+  final points = <TimelineEntry>[];
+  for (final e in view.timeline) {
+    if (e.undone || e.side != side) continue;
+    if (e.action == MatchAction.point) points.add(e);
+    if (e.action == MatchAction.pointRemoved) {
+      final taken = points.lastIndexWhere((p) => p.points == e.points);
+      if (taken >= 0) points.removeAt(taken);
+    }
+  }
+  return [
+    for (final p in points)
+      if (p.reason case final reason?) '+${p.points} $reason',
+  ];
 }
 
 /// Before the match: "Puede empezar: descansó 1:20", or until when they rest.

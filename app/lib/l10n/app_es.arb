@@ -2321,8 +2321,6 @@
   "@decideWins": {"placeholders": {"name": {"type": "String"}}},
   "decideByReferee": "por decisión del árbitro",
   "decideByExtraTime": "con la prórroga",
-  "noteUntimed": "Sin tiempo: gana quien llega a {points}",
-  "@noteUntimed": {"placeholders": {"points": {"type": "int"}}},
   "noteLimit": "Gana quien llega a {points}",
   "@noteLimit": {"placeholders": {"points": {"type": "int"}}},
   "noteStopped": "Reloj parado",
@@ -2379,6 +2377,10 @@
   "warnOneHand": "Aviso de una mano",
   "warnDisqualify": "Descalificar a {name}…",
   "@warnDisqualify": {"placeholders": {"name": {"type": "String"}}},
+  "flagShort": "Avisos",
+  "@flagShort": {
+    "description": "Palabra junto a la bandera del marcador: abre las advertencias de una esquina."
+  },
   "flagWarnings": "Avisos de {corner}: {count, plural, =1{1 advertencia} other{{count} advertencias}}",
   "@flagWarnings": {"placeholders": {"corner": {"type": "String"}, "count": {"type": "int"}}},
   "clubLive": "Directo",
@@ -2466,5 +2468,11 @@
   "@podiumMatAt": {"placeholders": {"mat": {"type": "int"}, "time": {"type": "String"}}},
   "podiumAt": "Acabó a las {time}",
   "@podiumAt": {"placeholders": {"time": {"type": "String"}}},
-  "podiumAwaitsReferee": "Falta el desempate del árbitro: no entregues aún."
+  "podiumAwaitsReferee": "Falta el desempate del árbitro: no entregues aún.",
+  "chooseActionHint": "Queda guardado con el punto: se ve en «Último», en Últimas acciones y en la línea de tiempo.",
+  "@chooseActionHint": {"description": "Bajo la pregunta de qué acción ha puntuado: dónde se verá luego."},
+  "bandMatchShort": "Combate {match}/{matches}",
+  "@bandMatchShort": {"description": "Cabecera del marcador en el móvil: el combate y cuántos hay, corto.", "placeholders": {"match": {"type": "int"}, "matches": {"type": "int"}}},
+  "whatPointWhy": "+{points} {reason}, {corner}",
+  "@whatPointWhy": {"description": "Un punto con su motivo, en Deshacer, Últimas acciones y la línea de tiempo: «+4 Espalda, Rojo».", "placeholders": {"points": {"type": "int"}, "reason": {"type": "String"}, "corner": {"type": "String"}}}
 }

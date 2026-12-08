@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../match/data/match_state.dart';
 import '../../match/data/match_view.dart';
+import 'board_scale.dart';
 import 'clock_bar.dart';
 import 'corner_buttons.dart';
 import 'corner_panel.dart';
@@ -54,17 +55,25 @@ class _LiveBoardState extends State<LiveBoard> {
   /// On a tie waiting for the referee, "Corregir" brings the points back: one was missing.
   var _correcting = false;
 
-  /// Below this a corner cannot take two rows of buttons and still show the score (GR-1).
-  static const _shortCorner = 300.0;
+  /// Below this a corner side by side (a phone on its side) has no height for tall buttons and
+  /// the score (GR-1).
+  static const _shortCorner = 420.0;
+
+  /// Below this the corner keeps its height for the score, not why each point was scored.
+  static const _reasonsFrom = 400.0;
+
+  /// From this height the landscape column stacks the foot's buttons, big.
+  static const _stackedFootFrom = 520.0;
 
   @override
   Widget build(BuildContext context) {
     final view = widget.view;
     final locked = view.review != null;
     final over = view.endReason != null;
-    final footer = ScoreFooter(
+    ScoreFooter footer({required bool stacked}) => ScoreFooter(
       view: view,
       over: over,
+      stacked: stacked,
       onAction: _foot,
       onNext: widget.onNext,
       onCorrect: () => setState(() => _correcting = !_correcting),
@@ -75,7 +84,15 @@ class _LiveBoardState extends State<LiveBoard> {
         if (locked) const _ReviewBanner(),
         Expanded(
           child: LayoutBuilder(
-            builder: (context, size) => _layout(size, footer),
+            builder: (context, size) => _layout(
+              size,
+              // A phone on its side has no height for the stacked foot.
+              footer(
+                stacked:
+                    size.maxWidth > size.maxHeight &&
+                    size.maxHeight >= _stackedFootFrom,
+              ),
+            ),
           ),
         ),
       ],
@@ -92,11 +109,16 @@ class _LiveBoardState extends State<LiveBoard> {
 
   Widget _layout(BoxConstraints size, Widget footer) {
     final landscape = size.maxWidth > size.maxHeight;
+    final k = BoardScale.of(context);
     final cornerHeight = landscape
         ? size.maxHeight
-        : (size.maxHeight - stripHeight - ScoreFooter.height) / 2;
-    final short = cornerHeight < _shortCorner;
-    Widget corner(Side side) => Expanded(child: _corner(side, short));
+        : (size.maxHeight - (stripHeight + ScoreFooter.height) * k) / 2;
+    // Upright, a corner is wider than tall: the buttons in two rows, Avisos and the finishes at
+    // their ends; a phone on its side has little height too.
+    final short = !landscape || cornerHeight < _shortCorner;
+    final reasons = cornerHeight >= _reasonsFrom;
+    Widget corner(Side side) =>
+        Expanded(child: _corner(side, short, reasons, landscape && short));
     Widget strip({required bool portrait}) => ClockBar(
       view: widget.view,
       portrait: portrait,
@@ -112,7 +134,7 @@ class _LiveBoardState extends State<LiveBoard> {
           children: [
             corner(Side.red),
             SizedBox(
-              width: (size.maxWidth * 0.32).clamp(280, 440),
+              width: (size.maxWidth * 0.3).clamp(280, 460),
               child: strip(portrait: false),
             ),
             corner(Side.blue),
@@ -134,7 +156,7 @@ class _LiveBoardState extends State<LiveBoard> {
     );
   }
 
-  Widget _corner(Side side, bool short) {
+  Widget _corner(Side side, bool short, bool reasons, bool scoreBeside) {
     final view = widget.view;
     final corner = view.corner(side);
     final locked = view.review != null;
@@ -148,6 +170,8 @@ class _LiveBoardState extends State<LiveBoard> {
       side: side,
       corner: corner,
       winner: view.finished && view.winner == side,
+      reasons: reasons ? pointReasons(view, side) : const [],
+      scoreBeside: scoreBeside,
       note: pending
           ? restNote(AppLocalizations.of(context), corner, DateTime.now())
           : null,

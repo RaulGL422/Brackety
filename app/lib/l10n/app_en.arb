@@ -1526,8 +1526,6 @@
   "@decideWins": {"placeholders": {"name": {"type": "String"}}},
   "decideByReferee": "by the referee's decision",
   "decideByExtraTime": "with the extra time",
-  "noteUntimed": "No clock: first to {points} wins",
-  "@noteUntimed": {"placeholders": {"points": {"type": "int"}}},
   "noteLimit": "First to {points} wins",
   "@noteLimit": {"placeholders": {"points": {"type": "int"}}},
   "noteStopped": "Clock stopped",
@@ -1581,6 +1579,7 @@
   "warnOneHand": "One-hand warning",
   "warnDisqualify": "Disqualify {name}…",
   "@warnDisqualify": {"placeholders": {"name": {"type": "String"}}},
+  "flagShort": "Warnings",
   "flagWarnings": "Warnings of {corner}: {count, plural, =1{1 warning} other{{count} warnings}}",
   "@flagWarnings": {"placeholders": {"corner": {"type": "String"}, "count": {"type": "int"}}},
   "clubLive": "Live",
@@ -1651,5 +1650,10 @@
   "podiumGroup": "{category}, group {number}",
   "podiumMatAt": "Mat {mat}, finished at {time}",
   "podiumAt": "Finished at {time}",
-  "podiumAwaitsReferee": "The referee still has to break a tie: do not hand out yet."
+  "podiumAwaitsReferee": "The referee still has to break a tie: do not hand out yet.",
+  "chooseActionHint": "Saved with the point: you will see it in «Last», in Recent actions and in the timeline.",
+  "bandMatchShort": "Match {match}/{matches}",
+  "@bandMatchShort": {"placeholders": {"match": {"type": "int"}, "matches": {"type": "int"}}},
+  "whatPointWhy": "+{points} {reason}, {corner}",
+  "@whatPointWhy": {"placeholders": {"points": {"type": "int"}, "reason": {"type": "String"}, "corner": {"type": "String"}}}
 }

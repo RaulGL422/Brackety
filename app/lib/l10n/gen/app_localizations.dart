@@ -7908,12 +7908,6 @@ abstract class AppLocalizations {
   /// **'con la prórroga'**
   String get decideByExtraTime;
 
-  /// No description provided for @noteUntimed.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin tiempo: gana quien llega a {points}'**
-  String noteUntimed(int points);
-
   /// No description provided for @noteLimit.
   ///
   /// In es, this message translates to:
@@ -8171,6 +8165,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Descalificar a {name}…'**
   String warnDisqualify(String name);
+
+  /// Palabra junto a la bandera del marcador: abre las advertencias de una esquina.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos'**
+  String get flagShort;
 
   /// No description provided for @flagWarnings.
   ///
@@ -8591,6 +8591,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Falta el desempate del árbitro: no entregues aún.'**
   String get podiumAwaitsReferee;
+
+  /// Bajo la pregunta de qué acción ha puntuado: dónde se verá luego.
+  ///
+  /// In es, this message translates to:
+  /// **'Queda guardado con el punto: se ve en «Último», en Últimas acciones y en la línea de tiempo.'**
+  String get chooseActionHint;
+
+  /// Cabecera del marcador en el móvil: el combate y cuántos hay, corto.
+  ///
+  /// In es, this message translates to:
+  /// **'Combate {match}/{matches}'**
+  String bandMatchShort(int match, int matches);
+
+  /// Un punto con su motivo, en Deshacer, Últimas acciones y la línea de tiempo: «+4 Espalda, Rojo».
+  ///
+  /// In es, this message translates to:
+  /// **'+{points} {reason}, {corner}'**
+  String whatPointWhy(int points, String reason, String corner);
 }
 
 class _AppLocalizationsDelegate

@@ -18,11 +18,20 @@ class MainButton extends StatelessWidget {
     required this.label,
     required this.filled,
     required this.onPressed,
+    this.height = footButtonHeight,
   });
 
   final String Function(AppLocalizations l10n) label;
   final bool filled;
   final VoidCallback? onPressed;
+  final double height;
+
+  MainButton withHeight(double height) => MainButton(
+    label: label,
+    filled: filled,
+    onPressed: onPressed,
+    height: height,
+  );
 
   static MainButton? of(
     MatchView view,
@@ -70,12 +79,13 @@ class MainButton extends StatelessWidget {
       child: Text(label(AppLocalizations.of(context)), maxLines: 1),
     );
     final style = ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(Size(88, footButtonHeight)),
+      minimumSize: WidgetStatePropertyAll(Size(88, height)),
       padding: const WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: AppSpacing.l),
       ),
       textStyle: WidgetStatePropertyAll(
-        Theme.of(context).textTheme.titleMedium,
+        Theme.of(context).textTheme.titleLarge
+            ?.copyWith(fontSize: height * 0.3, fontWeight: FontWeight.w700),
       ),
     );
     if (filled) {

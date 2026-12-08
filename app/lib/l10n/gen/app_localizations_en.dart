@@ -4977,11 +4977,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get decideByExtraTime => 'with the extra time';
 
   @override
-  String noteUntimed(int points) {
-    return 'No clock: first to $points wins';
-  }
-
-  @override
   String noteLimit(int points) {
     return 'First to $points wins';
   }
@@ -5145,6 +5140,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String warnDisqualify(String name) {
     return 'Disqualify $name…';
   }
+
+  @override
+  String get flagShort => 'Warnings';
 
   @override
   String flagWarnings(String corner, int count) {
@@ -5442,4 +5440,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get podiumAwaitsReferee =>
       'The referee still has to break a tie: do not hand out yet.';
+
+  @override
+  String get chooseActionHint =>
+      'Saved with the point: you will see it in «Last», in Recent actions and in the timeline.';
+
+  @override
+  String bandMatchShort(int match, int matches) {
+    return 'Match $match/$matches';
+  }
+
+  @override
+  String whatPointWhy(int points, String reason, String corner) {
+    return '+$points $reason, $corner';
+  }
 }

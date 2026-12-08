@@ -12,6 +12,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Franja de comenzar con la lista de lo que falta: solo el día del evento y solo para quien puede comenzarlo. Lo correcto en tres líneas, todos los avisos y el bloqueo si el servidor no tiene contacto de privacidad.
 - Ayudantes y árbitros no entran al evento hasta que el club lo comienza; quien inscribe, mide o hace equipos sí, solo a eso.
 - Escenarios `trofeo-navidad` (a media mañana) y `trofeo-navidad-grupos`.
+- Marcador del árbitro rehecho para escritorio, tablet y móvil: textos y botones más grandes, «Sin tiempo» en vez de una raya, Deshacer con su palabra. Cada punto guarda por qué fue: con varias acciones, +N pregunta cuál («+4 Espalda») y se ve en el pie, Últimas acciones y Deshacer. Grappling ya separa cada acción (Montada, Espalda…), también en los eventos creados.
 
 ### Cambiado
 - Directo ya no tiene «Pendiente de ti»: la revisión y el tapiz sin árbitro van en la tarjeta de su tapiz, y «Sin grupo» es un número del resumen.

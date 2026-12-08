@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../match/data/match_view.dart';
 import '../../match/ui/undo_text.dart';
+import 'board_scale.dart';
 
 /// The last referee actions, newest first; the one Undo takes back is marked.
 class RecentActions extends StatelessWidget {
@@ -15,6 +16,8 @@ class RecentActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final k = BoardScale.of(context);
+    final row = text.bodyLarge?.copyWith(fontSize: 15 * k);
     final target = view.lastUndoable;
     final recent = view.timeline.reversed
         .where((e) => !e.automatic && e.action != MatchAction.undo)
@@ -23,21 +26,34 @@ class RecentActions extends StatelessWidget {
     if (recent.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs * k,
       children: [
-        Text(l10n.recentActions, style: text.labelMedium),
+        Text(
+          l10n.recentActions,
+          style: text.labelLarge?.copyWith(
+            fontSize: 14 * k,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
         for (final e in recent)
           Row(
-            spacing: AppSpacing.s,
+            spacing: AppSpacing.m * k,
             children: [
-              Text(clockText(e.clock), style: text.bodySmall),
+              Text(
+                clockText(e.clock),
+                style: row?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
               Expanded(
                 child: Text(
                   _label(l10n, e),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: e.id != null && e.id == target?.id
-                      ? text.bodyMedium?.copyWith(fontWeight: FontWeight.bold)
-                      : text.bodyMedium?.copyWith(
+                      ? row?.copyWith(fontWeight: FontWeight.bold)
+                      : row?.copyWith(
                           decoration: e.undone
                               ? TextDecoration.lineThrough
                               : null,
@@ -45,7 +61,7 @@ class RecentActions extends StatelessWidget {
                 ),
               ),
               if (e.id != null && e.id == target?.id)
-                const Icon(Icons.undo, size: 18),
+                Icon(Icons.undo, size: 20 * k),
             ],
           ),
       ],

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../match/data/match_view.dart';
 import '../../match/ui/undo_text.dart';
+import 'board_scale.dart';
 import 'scoreboard_text.dart';
 import 'strip_buttons.dart';
 
@@ -11,7 +12,9 @@ import 'strip_buttons.dart';
 /// Derribar, Lucía", "Llama a los dos al tapiz"…) and, under it, the moment's action on the
 /// left and the correction always on the right, where the thumb goes by habit: Deshacer while
 /// it goes on (off before the start); Corregir on a tie waiting for the referee ([onCorrect]:
-/// the points again) and once finished ([onReopen]).
+/// the points again) and once finished ([onReopen]). [stacked]: the column beside the corners
+/// with height to spare: the action big and the correction under it, both full width (Raul,
+/// 2026-12-08).
 class ScoreFooter extends StatelessWidget {
   const ScoreFooter({
     super.key,
@@ -21,6 +24,7 @@ class ScoreFooter extends StatelessWidget {
     required this.onNext,
     required this.onCorrect,
     required this.onReopen,
+    this.stacked = false,
   });
 
   final MatchView view;
@@ -29,6 +33,7 @@ class ScoreFooter extends StatelessWidget {
   final VoidCallback onNext;
   final VoidCallback onCorrect;
   final VoidCallback onReopen;
+  final bool stacked;
 
   /// The foot's height in portrait: two lines of text and the buttons.
   static const height = 108.0;
@@ -58,15 +63,22 @@ class ScoreFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final k = BoardScale.of(context);
     final text = footerText(l10n, view, over: over);
     final main = MainButton.of(view, over, onAction, onNext);
     final (label, icon, onPressed, semantics) = _correction(l10n);
+    final correction = _Correction(
+      label: label,
+      icon: icon,
+      semantics: semantics,
+      onPressed: onPressed,
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
+      padding: EdgeInsets.symmetric(horizontal: stacked ? 0 : AppSpacing.s),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.xs,
+        spacing: (stacked ? AppSpacing.s : AppSpacing.xs) * k,
         children: [
           if (text.isNotEmpty)
             Padding(
@@ -77,37 +89,38 @@ class ScoreFooter extends StatelessWidget {
                     ? 1
                     : 2,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontSize: (stacked ? 16 : 14) * k,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
-          SizedBox(
-            height: footButtonHeight,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.s,
-              children: [
-                Expanded(child: main ?? const SizedBox.shrink()),
-                SizedBox(
-                  width: 120,
-                  child: _Correction(
-                    label: label,
-                    icon: icon,
-                    semantics: semantics,
-                    onPressed: onPressed,
+          if (stacked) ...[
+            ?main?.withHeight(80 * k),
+            SizedBox(height: 60 * k, child: correction),
+          ] else
+            SizedBox(
+              height: footButtonHeight * k,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.s,
+                children: [
+                  Expanded(
+                    child:
+                        main?.withHeight(footButtonHeight * k) ??
+                        const SizedBox.shrink(),
                   ),
-                ),
-              ],
+                  SizedBox(width: 140 * k, child: correction),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 }
 
-/// Deshacer or Corregir: an icon over its word, outlined on the card's colour.
+/// Deshacer or Corregir: an icon before its word, outlined.
 class _Correction extends StatelessWidget {
   const _Correction({
     required this.label,
@@ -124,6 +137,7 @@ class _Correction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final k = BoardScale.of(context);
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
         backgroundColor: scheme.surfaceContainerLow,
@@ -139,11 +153,16 @@ class _Correction extends StatelessWidget {
       onPressed: onPressed,
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Column(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.s,
           children: [
-            Icon(icon),
-            Text(label, semanticsLabel: semantics),
+            Icon(icon, size: 24 * k),
+            Text(
+              label,
+              semanticsLabel: semantics,
+              style: TextStyle(fontSize: 17 * k, fontWeight: FontWeight.w700),
+            ),
           ],
         ),
       ),

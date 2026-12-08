@@ -42,6 +42,7 @@ Lo público necesita: denunciar, ocultar desde el superadmin, nombre del autor (
 
 ## Qué implica en el código
 - Es la fase L7 de `plan-limpieza.md`: el **motor de reglas por datos**. Hecho el motor (G2a-G2d de `grappling.md`): `ScoringRules` guarda botones, escalera de amonestaciones, superioridad, acciones de victoria, desempates y puntos de clasificación; `MatchState` (Java y Dart) solo lee esos datos. Paso 1 hecho: `sport_template` y `sport_template_version` (reglas en JSON, versión inmutable); el evento guarda `sport_version_id`. Fuera del código: `Discipline`, `Modality.tambo()/grappling()`, `ScoringRules.TAMBO/GRAPPLING` (quedan como datos de prueba, `TestSports`). Falta: editor, y `Scoring.tambo` de la app (respaldo de caché antigua).
+- Grappling v2 (2026-12-08): una acción por cosa vista (`V20261208_1000`); los eventos de la v1 pasan a la v2, salvo modalidades con acciones cambiadas por el club.
 - Datos (propuesta): `sport_template` (dueño, visibilidad, origen si es un duplicado) y `sport_template_version` (inmutable, JSON con `schemaVersion`). La `modality` del evento apunta a una versión y guarda solo lo que el evento cambia.
 - El JSON se valida en el servidor con un esquema; la app usa el mismo esquema para el editor. Sin lenguaje propio ni fórmulas libres (decisión de `puntuacion.md`): solo piezas fijas que se combinan.
 - Offline: el paquete del pabellón y la caché de la app llevan la versión entera.
