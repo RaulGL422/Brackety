@@ -5,14 +5,23 @@ import java.util.UUID;
 
 /**
  * A group's places counting every test (Trofeo de Navidad). {@code complete}: every match is over, so the places are
- * final. {@code awaitsReferee}: over, and a tie for first or second waits for the referee.
+ * final. {@code pendingTie}: over, and a tie for a medal still waits: for the referee's order (DECIDE), for a tiebreak
+ * match to be added (MATCH) or for one to be fought (MATCH_RUNNING); null when nothing waits. {@code awaitsReferee}:
+ * whether one does, for older apps.
  */
-public record GroupStandings(UUID groupId, int groupNumber, boolean complete, boolean awaitsReferee, List<Row> rows) {
+public record GroupStandings(
+        UUID groupId, int groupNumber, boolean complete, boolean awaitsReferee, PendingTie pendingTie, List<Row> rows) {
+
+    public enum PendingTie {
+        DECIDE,
+        MATCH,
+        MATCH_RUNNING
+    }
 
     /**
-     * Best first. {@code competitorId}: a participant or a team ({@code teamNumber}). {@code place}: 1, 2 or 3 (every
-     * place below is third); tied competitors share it. {@code tied}: in a tie for first or second the referee must
-     * break, once the group is over.
+     * Best first. {@code competitorId}: a participant or a team ({@code teamNumber}). {@code position}: 1 for the best,
+     * shared by those level. {@code place}: the medal, 1, 2 or 3, or 0 for none; tied competitors share it.
+     * {@code tied}: in a tie for a medal that still waits, once the group is over.
      */
     public record Row(
             UUID competitorId,
@@ -21,6 +30,7 @@ public record GroupStandings(UUID groupId, int groupNumber, boolean complete, bo
             int wins,
             int points,
             int warnings,
+            int position,
             int place,
             boolean tied) {}
 }

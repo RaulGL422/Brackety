@@ -6,6 +6,7 @@ import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.MeasureRequirement;
+import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.ScoringRules;
 import dev.rgal.brackety.league.Podium;
 import dev.rgal.brackety.participant.Sex;
@@ -110,7 +111,11 @@ public record EventPackage(
             @Valid ScoringRules scoring,
 
             @JsonInclude(JsonInclude.Include.NON_EMPTY) @Size(max = 20)
-            List<@NotNull @Valid TestEntry> tests) {
+            List<@NotNull @Valid TestEntry> tests,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean sharedMats,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL) PodiumRules podium) {
 
         public List<TestEntry> testsOrEmpty() {
             return tests == null ? List.of() : tests;
@@ -149,7 +154,8 @@ public record EventPackage(
 
     /**
      * {@code teamSize}: null for an individual category. {@code matchSeconds}: null follows the modality. Group sizes
-     * and return leg: absent in files from before GR-5 (groups of 4, one leg).
+     * and return leg: absent in files from before GR-5 (groups of 4, one leg). {@code matMode}: absent for OWN;
+     * {@code podium}: absent when it follows the event's.
      */
     public record Category(
             @NotBlank @Size(max = 40) String name,
@@ -163,7 +169,11 @@ public record EventPackage(
             Boolean returnLeg,
 
             @JsonInclude(JsonInclude.Include.NON_EMPTY) @Size(max = 10)
-            List<@NotBlank @Size(max = 60) String> tests) {
+            List<@NotBlank @Size(max = 60) String> tests,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL) EventCategory.MatMode matMode,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL) PodiumRules podium) {
 
         public List<String> testsOrEmpty() {
             return tests == null ? List.of() : tests;
@@ -172,6 +182,10 @@ public record EventPackage(
         EventCategory toCategory(UUID eventId) {
             var category = new EventCategory(eventId, name.strip(), minAge, maxAge, teamSize);
             category.setMatchSeconds(matchSeconds);
+            if (matMode != null) {
+                category.setMatMode(matMode);
+            }
+            category.setPodium(podium);
             category.setGroups(
                     minGroupSize == null ? EventCategory.GROUP_SIZE : minGroupSize,
                     maxGroupSize == null ? EventCategory.GROUP_SIZE : maxGroupSize,

@@ -90,7 +90,8 @@ class StandingsService {
         var scoring = event.modality().scoring();
         var classified = scoring.ranksByClassification() ? new ClassificationStandings(scoring) : null;
         for (var m : matches.findByEventId(eventId)) {
-            if (m.getStatus() != Match.Status.FINISHED) {
+            // A tiebreak match only orders its group's tied ones.
+            if (m.getStatus() != Match.Status.FINISHED || m.isTiebreak()) {
                 continue;
             }
             var red = competitors.get(m.getRedId());

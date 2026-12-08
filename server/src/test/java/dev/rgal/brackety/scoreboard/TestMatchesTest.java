@@ -305,6 +305,78 @@ class TestMatchesTest extends EventApiTest {
                 .isEqualTo(2);
     }
 
+    // A category whose ties go to a tiebreak match (Ajustes, «Podios y empates»): the referee adds it, it is fought on
+    // the group's mat and it only orders the tied ones.
+    @Test
+    void aTieOfACategoryWithTiebreakMatchesIsFoughtOnTheGroupsMat() throws Exception {
+        call(
+                        put("/api/v1/events/" + eventId + "/categories")
+                                .content("""
+                        {"categories":[{"id":"%s","name":"4-6","minAge":4,"maxAge":6,"format":"INDIVIDUAL",
+                         "testIds":["%s","%s"],
+                         "podium":{"firsts":1,"seconds":1,"thirds":2,"tie":"MATCH"}}]}""".formatted(category, tests.get(0), tests.get(1))),
+                        "club1")
+                .andExpect(status().isOk());
+        playGroup();
+        var group = "/api/v1/events/" + eventId + "/groups/" + group();
+
+        call(get(group + "/standings"), "club1")
+                .andExpect(jsonPath("$.pendingTie").value("MATCH"))
+                .andExpect(jsonPath("$.awaitsReferee").value(true))
+                .andExpect(jsonPath("$.rows[1].tied").value(true))
+                .andExpect(jsonPath("$.rows[3].place").value(3));
+        call(
+                        put(group + "/tiebreak")
+                                .content("{\"order\":[\"%s\",\"%s\"]}".formatted(fighters.get(2), fighters.get(1))),
+                        "club1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("NOT_THE_TIE"));
+        call(post(group + "/tiebreak-matches"), "ayudante1").andExpect(status().isForbidden());
+        call(post(group + "/tiebreak-matches"), "arbitro1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pendingTie").value("MATCH_RUNNING"));
+        call(post(group + "/tiebreak-matches"), "arbitro1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("NO_TIEBREAK_DUE"));
+
+        var tiebreak = jdbc.sql("select id, red_participant_id, mat_id, modality_id, order_index from fight_match"
+                        + " where event_id = ? and tiebreak")
+                .param(eventId)
+                .query((rs, i) -> new Object[] {
+                    rs.getObject(1, UUID.class),
+                    rs.getObject(2, UUID.class),
+                    rs.getObject(3, UUID.class),
+                    rs.getObject(4, UUID.class),
+                    rs.getInt(5)
+                })
+                .single();
+        assertThat(tiebreak[2])
+                .isEqualTo(jdbc.sql("select mat_id from fight_group where id = ?")
+                        .param(group())
+                        .query(UUID.class)
+                        .single());
+        assertThat(tiebreak[3]).isEqualTo(tests.get(0));
+        assertThat(tiebreak[4]).isEqualTo(12);
+        var thirdWins = fighters.get(2).equals(tiebreak[1]) ? "RED" : "BLUE";
+        jdbc.sql("update fight_match set status = 'FINISHED', started_at = now(), finished_at = now(), winner_side = ?,"
+                        + " end_reason = 'POINTS' where id = ?")
+                .params(thirdWins, tiebreak[0])
+                .update();
+
+        call(get(group + "/standings"), "club1")
+                .andExpect(jsonPath("$.pendingTie").doesNotExist())
+                .andExpect(
+                        jsonPath("$.rows[1].competitorId").value(fighters.get(2).toString()))
+                .andExpect(jsonPath("$.rows[1].place").value(2))
+                .andExpect(jsonPath("$.rows[1].wins").value(3))
+                .andExpect(jsonPath("$.rows[2].place").value(3));
+        assertThat(jdbc.sql("select count(*) from fight_match where event_id = ? and tiebreak and status = 'FINISHED'")
+                        .param(eventId)
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(1);
+    }
+
     @Test
     void fewerWarningsBreakTheTieBeforeTheReferee() throws Exception {
         playGroup();

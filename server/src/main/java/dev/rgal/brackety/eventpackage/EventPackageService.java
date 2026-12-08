@@ -13,6 +13,8 @@ import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
 import dev.rgal.brackety.event.EventKind;
+import dev.rgal.brackety.event.EventOptions;
+import dev.rgal.brackety.event.EventOptionsService;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventRepository;
@@ -25,6 +27,7 @@ import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.event.Modality;
 import dev.rgal.brackety.event.Modality.FormatRules;
 import dev.rgal.brackety.event.OrganizationRepository;
+import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.RulebookService;
 import dev.rgal.brackety.event.StaffNames;
 import dev.rgal.brackety.event.sport.SportCatalog;
@@ -109,6 +112,7 @@ public class EventPackageService {
     private final Clock clock;
     private final StaffNames staffNames;
     private final RulebookService rulebooks;
+    private final EventOptionsService options;
 
     EventPackageService(
             EventService eventService,
@@ -132,7 +136,8 @@ public class EventPackageService {
             SportCatalog sports,
             Clock clock,
             StaffNames staffNames,
-            RulebookService rulebooks) {
+            RulebookService rulebooks,
+            EventOptionsService options) {
         this.eventService = eventService;
         this.access = access;
         this.events = events;
@@ -155,6 +160,7 @@ public class EventPackageService {
         this.clock = clock;
         this.staffNames = staffNames;
         this.rulebooks = rulebooks;
+        this.options = options;
     }
 
     /** "liga-yoseikan-fase-1-2027-03-10": a file name for the event's exports. */
@@ -187,7 +193,7 @@ public class EventPackageService {
         var eventOrganizations = organizations.findByEventIdOrderByName(eventId);
         var organizationNames = eventOrganizations.stream()
                 .collect(Collectors.toMap(EventOrganization::getId, EventOrganization::getName));
-        var settings = settings(event);
+        var settings = settings(event, options.of(event, eventCategories));
         var testNames = event.tests().stream().collect(Collectors.toMap(Modality::getId, Modality::getName));
         var result = new EventPackage(
                 EventPackage.versionFor(settings),
@@ -210,7 +216,9 @@ public class EventPackageService {
                                 c.getMinGroupSize(),
                                 c.getMaxGroupSize(),
                                 c.isReturnLeg(),
-                                c.getTestIds().stream().map(testNames::get).toList()))
+                                c.getTestIds().stream().map(testNames::get).toList(),
+                                c.getMatMode() == EventCategory.MatMode.OWN ? null : c.getMatMode(),
+                                c.getPodium()))
                         .toList(),
                 eventOrganizations.stream()
                         .map(o -> new OrganizationEntry(o.getName(), o.getShortName()))
@@ -340,6 +348,17 @@ public class EventPackageService {
             category.setTestIds(testIds(event, c));
             category = categories.save(category);
             categoryIds.put(category.getName(), category.getId());
+        }
+        if (settings.sharedMats() != null || settings.podium() != null) {
+            var unset = options.of(event);
+            options.set(
+                    event.getId(),
+                    new EventOptions(
+                            unset.multipleTests(),
+                            unset.teamCategories(),
+                            unset.wildcards(),
+                            Boolean.TRUE.equals(settings.sharedMats()),
+                            settings.podium()));
         }
         var organizationIds = new HashMap<String, UUID>();
         for (var o : p.organizationsOrEmpty()) {
@@ -669,7 +688,8 @@ public class EventPackageService {
         return value == null || value.isBlank() ? null : value.strip();
     }
 
-    private static Settings settings(Event event) {
+    // The mats' and podium choices only when not the defaults, so packages without them stay as they were.
+    private static Settings settings(Event event, EventOptions eventOptions) {
         return new Settings(
                 event.getName(),
                 event.getEventDate(),
@@ -691,7 +711,9 @@ public class EventPackageService {
                                 t.individual().matchSeconds(),
                                 t.individual().pointsLimit(),
                                 t.scoring()))
-                        .toList());
+                        .toList(),
+                eventOptions.sharedMats() ? Boolean.TRUE : null,
+                eventOptions.podium().equals(PodiumRules.DEFAULT) ? null : eventOptions.podium());
     }
 
     // A category names its tests; they must be the event's.

@@ -192,6 +192,67 @@ class TeamControllerTest extends EventApiTest {
         call(delete(event() + "/teams/" + teams.get(0)), "ayudante1").andExpect(status().isConflict());
     }
 
+    // Raul, 2026-12-08: with «Elegir por categoría cómo van a los tapices» off, nothing goes to the free mats.
+    @Test
+    void withoutSharedMatsATeamGroupGetsAMatLikeAnyOther() throws Exception {
+        jdbc.sql("insert into event_options (event_id, multiple_tests, team_categories, wildcards, shared_mats)"
+                        + " values (?, false, true, true, false)"
+                        + " on conflict (event_id) do update set shared_mats = false")
+                .param(eventId)
+                .update();
+        var teams = teams(4);
+
+        createGroups(teamGroup(teams, null))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.matNumber").isNumber());
+
+        var mat = jdbc.sql("select mat_id from fight_group where event_id = ?")
+                .param(eventId)
+                .query(UUID.class)
+                .single();
+        assertThat(mat).isNotNull();
+        assertThat(jdbc.sql("select count(*) from fight_match where event_id = ? and mat_id = ?")
+                        .params(eventId, mat)
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(6);
+        call(get(event() + "/categories/" + category() + "/teams"), "ayudante2")
+                .andExpect(jsonPath("$[0].matNumber").isNumber());
+    }
+
+    @Test
+    void anIndividualCategoryCanShareTheMatsTooAndThenNoMatIsChosen() throws Exception {
+        var individual = jdbc.sql("select id from event_category where event_id = ? and format = 'INDIVIDUAL'"
+                        + " order by min_age limit 1")
+                .param(eventId)
+                .query(UUID.class)
+                .single();
+        jdbc.sql("update event_category set mat_mode = 'SHARED' where id = ?")
+                .param(individual)
+                .update();
+        var people = jdbc.sql("select id from participant where event_id = ? order by first_name limit 4")
+                .param(eventId)
+                .query(UUID.class)
+                .list();
+        jdbc.sql("update participant set category_id = ? where id in (?, ?, ?, ?)")
+                .params(individual, people.get(0), people.get(1), people.get(2), people.get(3))
+                .update();
+        var ids = people.stream().map(id -> "\"" + id + "\"").collect(Collectors.joining(","));
+        var body = "{\"categoryId\":\"%s\",\"matId\":\"%s\",\"groups\":[{\"participantIds\":[%s]}]}";
+
+        call(post(event() + "/groups").content(body.formatted(individual, matId(1), ids)), "ayudante1")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("MATS_SHARED"));
+        call(
+                        post(event() + "/groups")
+                                .content(body.replace(",\"matId\":\"%s\"", "").formatted(individual, ids)),
+                        "ayudante1")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.matNumber").doesNotExist());
+        call(get("/api/v1/mats/" + matId(1) + "/board"), "arbitro1")
+                .andExpect(jsonPath("$.matches[0].pool").value(true));
+    }
+
     @Test
     void aGhostTeamIsAnyThreeOfTheCategoryButNotFromTheGroupsOwnTeams() throws Exception {
         var teams = teams(4);
@@ -225,7 +286,11 @@ class TeamControllerTest extends EventApiTest {
     @Test
     void aTeamIsBusyWhenAnyMemberFightsAndOnlyItsMatchesWait() throws Exception {
         var teams = teams(3);
+        // The individual group on a mat of its own, then the category's matches to the free mats: the mode only
+        // applies to the groups made after it.
+        matMode("OWN");
         createGroups(individualGroup(12, 13, 9, 10)).andExpect(status().isCreated());
+        matMode("SHARED");
         createGroups(teamGroup(teams, quoted(12, 9, 11))).andExpect(status().isCreated());
         // Participant 12 is fighting on mat 1, so the ghost team (12, 9, 11) on mat 2 must wait.
         jdbc.sql("update fight_match set status = 'IN_PROGRESS', started_at = ? where id = ?")
@@ -255,6 +320,12 @@ class TeamControllerTest extends EventApiTest {
                     .isEqualTo(clock.instant().plusSeconds(90).toString());
             assertThat(c.get("pendingMats")).isEqualTo(List.of(1, 1, 1, 1));
         });
+    }
+
+    private void matMode(String mode) {
+        jdbc.sql("update event_category set mat_mode = ? where id = ?")
+                .params(mode, category())
+                .update();
     }
 
     // The pool matches the boards of mats from..to show, each once.

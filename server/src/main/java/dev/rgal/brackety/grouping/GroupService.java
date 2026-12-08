@@ -180,12 +180,13 @@ public class GroupService {
                 .anyMatch(g -> !g.ghosts().isEmpty() || !g.wildcardTeams().isEmpty())) {
             options.requireWildcards(event);
         }
-        var individual = request.groups().stream().anyMatch(g -> !g.isOfTeams());
-        if (!individual && request.matId() != null) {
-            throw EventException.invalid("Groups of teams have no mat: their matches go to the free mats.");
+        // A category whose matches go to the free mats (MatchPool) gives its groups no mat; any other, one each.
+        var shared = options.sharesMats(event, category);
+        if (shared && request.matId() != null) {
+            throw EventException.invalid(
+                    "MATS_SHARED", "This category's matches go to the free mats: no mat to choose.");
         }
-        // Team matches go to whichever mat is free of individual ones (MatchPool): only individual groups get a mat.
-        var mat = !individual
+        var mat = shared
                 ? null
                 : request.matId() == null
                         ? schedule.soonestFree(event, clock.instant())
@@ -197,7 +198,7 @@ public class GroupService {
         var ids = new ArrayList<UUID>();
         for (var group : request.groups()) {
             number++;
-            ids.add(save(event, category, group.isOfTeams() ? null : mat, number, accountId, group));
+            ids.add(save(event, category, mat, number, accountId, group));
             numbers.add(number);
         }
         return new CreateGroupsResponse(

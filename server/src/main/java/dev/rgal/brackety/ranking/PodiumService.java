@@ -77,7 +77,9 @@ class PodiumService {
             Map<UUID, Integer> matNumbers,
             Map<UUID, String> clubs) {
         var group = finished.group();
+        // Only who gets a medal goes to the medal table.
         var places = finished.standings().rows().stream()
+                .filter(row -> row.place() > 0)
                 .map(row -> {
                     var c = competitors.get(row.competitorId());
                     var members = c != null && c.isTeam() ? c.memberNames() : List.<String>of();

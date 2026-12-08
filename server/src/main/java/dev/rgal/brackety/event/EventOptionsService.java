@@ -33,15 +33,16 @@ public class EventOptionsService {
     }
 
     /** With the event's categories already read. */
-    EventOptions of(Event event, List<EventCategory> eventCategories) {
+    public EventOptions of(Event event, List<EventCategory> eventCategories) {
         return rows.findById(event.getId())
                 .map(EventOptionsRow::options)
                 .orElseGet(() -> unset(event, eventCategories));
     }
 
     private static EventOptions unset(Event event, List<EventCategory> eventCategories) {
-        return new EventOptions(
-                !event.tests().isEmpty(), eventCategories.stream().anyMatch(c -> c.getFormat() == Format.TEAM), true);
+        var teams = eventCategories.stream().anyMatch(c -> c.getFormat() == Format.TEAM);
+        // Team groups always went to the free mats: such an event keeps choosing per category.
+        return new EventOptions(!event.tests().isEmpty(), teams, true, teams, null);
     }
 
     public void set(UUID eventId, EventOptions options) {
@@ -51,15 +52,27 @@ public class EventOptionsService {
     }
 
     /**
-     * {@code multipleTests}, {@code teamCategories} and {@code wildcards}: null keeps each. Wildcards already in a
-     * group stay when they are turned off: only new ones are refused.
+     * Each null keeps what it was. Wildcards already in a group stay when they are turned off: only new ones are
+     * refused. Turning {@code sharedMats} off sends every new group to a mat; groups already waiting for the free mats
+     * keep doing so.
      */
-    void update(Event event, Boolean multipleTests, Boolean teamCategories, Boolean wildcards) {
+    void update(
+            Event event,
+            Boolean multipleTests,
+            Boolean teamCategories,
+            Boolean wildcards,
+            Boolean sharedMats,
+            PodiumRules podium) {
         var current = of(event);
+        if (podium != null && podium.problem() != null) {
+            throw EventException.invalid("PODIUM_INVALID", podium.problem());
+        }
         var wanted = new EventOptions(
                 Objects.requireNonNullElse(multipleTests, current.multipleTests()),
                 Objects.requireNonNullElse(teamCategories, current.teamCategories()),
-                Objects.requireNonNullElse(wildcards, current.wildcards()));
+                Objects.requireNonNullElse(wildcards, current.wildcards()),
+                Objects.requireNonNullElse(sharedMats, current.sharedMats()),
+                Objects.requireNonNullElse(podium, current.podium()));
         var all = categories.findByEventIdOrderByMinAge(event.getId());
         if (current.teamCategories()
                 && !wanted.teamCategories()
@@ -87,6 +100,17 @@ public class EventOptionsService {
             }
         });
         return off;
+    }
+
+    /** Whether a new group of this category goes without a mat, its matches to the first free one. */
+    public boolean sharesMats(Event event, EventCategory category) {
+        return category.getMatMode() == EventCategory.MatMode.SHARED
+                && of(event).sharedMats();
+    }
+
+    /** The medals and ties of this category's groups: its own, else the event's. */
+    public PodiumRules podium(Event event, EventCategory category) {
+        return category.getPodium() != null ? category.getPodium() : of(event).podium();
     }
 
     public void requireWildcards(Event event) {

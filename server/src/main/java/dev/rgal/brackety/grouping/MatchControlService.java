@@ -90,7 +90,7 @@ public class MatchControlService {
         access.require(eventId, accountId, EventPermission.CONTROL, EventPermission.MOVE_GROUPS);
     }
 
-    /** An individual group and its pending matches go to another mat; the played ones stay where they were. */
+    /** A group with a mat and its pending matches go to another mat; the played ones stay where they were. */
     @Transactional
     public void moveGroup(UUID eventId, UUID groupId, UUID matId, UUID by) {
         phase.requireInProgress(eventId);
@@ -98,7 +98,7 @@ public class MatchControlService {
         var group = group(eventId, groupId);
         events.lock(eventId);
         if (group.getMatId() == null) {
-            throw EventException.invalid("A group of teams has no mat: its matches go to the free mats.");
+            throw EventException.invalid("This group has no mat: its matches go to the free mats.");
         }
         if (groupMatches.stream().anyMatch(m -> m.getStatus() == Match.Status.IN_PROGRESS)) {
             throw EventException.conflict("MATCH_IN_PROGRESS", "A match of this group is in progress.");
@@ -237,8 +237,8 @@ public class MatchControlService {
     /**
      * The mat goes out of use (Raul, 2026-11-14): it loses its referee, each of its individual groups with matches to
      * play goes with them to the mat {@code chosen} for it (group id → mat id) or else to the mat that will be free
-     * first (as "Automatic" on creating a group); the pool's dispatch and plan leave it out. Team matches sent
-     * to it by hand go back to the pool and individual ones go back to their group's mat. Assigning a referee in the
+     * first (as "Automatic" on creating a group); the pool's dispatch and plan leave it out. Matches sent to it
+     * by hand go back to their group's mat, or to the pool if their group has none. Assigning a referee in the
      * settings puts it back in use. Not while a match on it is in progress or in review.
      */
     @Transactional
@@ -287,11 +287,12 @@ public class MatchControlService {
         var toPool = 0;
         for (var m :
                 toPlay.stream().filter(m -> !moved.contains(m.getGroupId())).toList()) {
-            if (m.isTeamMatch()) {
+            var groupMat = group(eventId, m.getGroupId()).getMatId();
+            if (groupMat == null) {
                 m.backToPool();
                 toPool++;
             } else {
-                m.moveTo(group(eventId, m.getGroupId()).getMatId());
+                m.moveTo(groupMat);
             }
         }
         log.info("Mat {} disabled by {}: {} groups moved", mat.getNumber(), who(by), moved.size());

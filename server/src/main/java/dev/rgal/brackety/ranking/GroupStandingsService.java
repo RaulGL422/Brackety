@@ -2,18 +2,23 @@ package dev.rgal.brackety.ranking;
 
 import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventAccess;
+import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
+import dev.rgal.brackety.event.EventOptionsService;
 import dev.rgal.brackety.event.EventPermission;
+import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.MatRepository;
+import dev.rgal.brackety.event.MatSync;
 import dev.rgal.brackety.grouping.CompetitorDirectory;
 import dev.rgal.brackety.grouping.Competitors;
 import dev.rgal.brackety.grouping.FightGroup;
 import dev.rgal.brackety.grouping.FightGroupRepository;
-import dev.rgal.brackety.grouping.GroupMember;
 import dev.rgal.brackety.grouping.GroupMemberRepository;
 import dev.rgal.brackety.grouping.Match;
 import dev.rgal.brackety.grouping.MatchRepository;
+import dev.rgal.brackety.grouping.RoundRobin;
+import dev.rgal.brackety.ranking.GroupRanking.Tally;
 import dev.rgal.brackety.ranking.dto.GroupStandings;
 import dev.rgal.brackety.ranking.dto.GroupStandings.Row;
 import dev.rgal.brackety.scoreboard.MatchWarnings;
@@ -35,66 +40,56 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Who is first, second and third in a group (Trofeo de Navidad, docs/producto/competicion-2026-12-20.md), counting
- * every test: most wins, then most points, then fewest warnings; still tied for first or second, the referee chooses.
- * Everyone from the third place down is third. A wildcard is not ranked, but its matches count for its rivals.
+ * Who gets which medal in a group (Trofeo de Navidad, docs/producto/competicion-2026-12-20.md), counting every test:
+ * most wins first; equal wins go through the category's podium rules, or the event's (Ajustes, «Podios y empates"):
+ * criteria in order, a shared place, a tiebreak match or the referee's choice. A wildcard is not ranked, but its
+ * matches count for its rivals.
  */
 @Service
 class GroupStandingsService {
 
-    /** Places beyond this one are all this one: one first, one second and the rest third. */
-    private static final int LAST_PLACE = 3;
-
-    private static final Comparator<Tally> BEST_FIRST = Comparator.<Tally>comparingInt(t -> t.wins)
-            .reversed()
-            .thenComparing(Comparator.<Tally>comparingInt(t -> t.points).reversed())
-            .thenComparingInt(t -> t.warnings);
-
-    private static final class Tally {
-        final UUID id;
-        int wins;
-        int points;
-        int warnings;
-
-        Tally(UUID id) {
-            this.id = id;
-        }
-
-        private List<Integer> key() {
-            return List.of(wins, points, warnings);
-        }
-    }
-
     private final EventService events;
     private final EventAccess access;
+    private final EventOptionsService options;
+    private final EventCategoryRepository categories;
     private final FightGroupRepository groups;
     private final GroupMemberRepository members;
     private final MatchRepository matches;
     private final MatRepository mats;
     private final CompetitorDirectory directory;
     private final MatchWarnings warnings;
+    private final EventPhase phase;
+    private final MatSync matSync;
     private final JdbcClient jdbc;
     private final Clock clock;
 
     GroupStandingsService(
             EventService events,
             EventAccess access,
+            EventOptionsService options,
+            EventCategoryRepository categories,
             FightGroupRepository groups,
             GroupMemberRepository members,
             MatchRepository matches,
             MatRepository mats,
             CompetitorDirectory directory,
             MatchWarnings warnings,
+            EventPhase phase,
+            MatSync matSync,
             JdbcClient jdbc,
             Clock clock) {
         this.events = events;
         this.access = access;
+        this.options = options;
+        this.categories = categories;
         this.groups = groups;
         this.members = members;
         this.matches = matches;
         this.mats = mats;
         this.directory = directory;
         this.warnings = warnings;
+        this.phase = phase;
+        this.matSync = matSync;
         this.jdbc = jdbc;
         this.clock = clock;
     }
@@ -142,8 +137,8 @@ class GroupStandingsService {
     record FinishedGroup(FightGroup group, Instant finishedAt, GroupStandings standings) {}
 
     /**
-     * The referee orders the competitors of a tie for first or second that nothing else settles, once the group is
-     * over. Only the club, the control panel or the referee of the group's mat.
+     * The referee orders the competitors of a tie nothing else settles, once the group is over. Only the club, the
+     * control panel or the referee of the group's mat.
      */
     @Transactional
     GroupStandings decide(UUID eventId, UUID groupId, UUID accountId, List<UUID> order) {
@@ -158,8 +153,10 @@ class GroupStandingsService {
                 .filter(Row::tied)
                 .map(Row::competitorId)
                 .toList();
-        if (tied.isEmpty() || !new HashSet<>(tied).equals(new HashSet<>(order)) || order.size() != tied.size()) {
-            throw EventException.conflict("NOT_THE_TIE", "Order exactly the competitors tied for first or second.");
+        if (undecided.pendingTie() != GroupStandings.PendingTie.DECIDE
+                || !new HashSet<>(tied).equals(new HashSet<>(order))
+                || order.size() != tied.size()) {
+            throw EventException.conflict("NOT_THE_TIE", "Order exactly the competitors tied for a medal.");
         }
         jdbc.sql("delete from group_tiebreak where group_id = ?").param(groupId).update();
         var now = Timestamp.from(clock.instant());
@@ -169,6 +166,35 @@ class GroupStandingsService {
                     .params(groupId, order.get(i), i, accountId, now)
                     .update();
         }
+        return standings(event, group, true);
+    }
+
+    /**
+     * With «Combate de desempate», the tied ones of a finished group fight each other once more, on the group's mat (or
+     * the free ones): those matches only order them. Who may decide a tie may add them.
+     */
+    @Transactional
+    GroupStandings addTiebreak(UUID eventId, UUID groupId, UUID accountId) {
+        phase.requireInProgress(eventId);
+        var groupMatches = matches.lockByGroupId(groupId);
+        var group = group(eventId, groupId);
+        requireRefereeOf(eventId, group, accountId);
+        var event = events.lock(eventId);
+        var current = standings(event, group, true);
+        if (current.pendingTie() != GroupStandings.PendingTie.MATCH) {
+            throw EventException.conflict("NO_TIEBREAK_DUE", "No tie of this group waits for a tiebreak match.");
+        }
+        var tied =
+                current.rows().stream().filter(Row::tied).map(Row::competitorId).toList();
+        var category = categories.findById(group.getCategoryId()).orElseThrow();
+        var test =
+                category.getTestIds().isEmpty() ? null : category.getTestIds().getFirst();
+        var order = groupMatches.stream().mapToInt(Match::getOrderIndex).max().orElse(-1);
+        for (var pair : RoundRobin.pairs(tied.size(), false)) {
+            matches.save(Match.tiebreak(
+                    group, ++order, tied.get(pair.red()), tied.get(pair.blue()), category.isTeam(), test));
+        }
+        matSync.changed(eventId);
         return standings(event, group, true);
     }
 
@@ -207,35 +233,61 @@ class GroupStandingsService {
             Map<UUID, Integer> decision,
             Competitors competitors) {
         var groupMembers = members.findByGroupIdInOrderByPosition(List.of(group.getId()));
-        var ghosts = groupMembers.stream()
-                .filter(GroupMember::isGhost)
-                .map(GroupMember::getCompetitorId)
-                .toList();
         var tallies = new HashMap<UUID, Tally>();
         groupMembers.stream()
                 .filter(m -> !m.isGhost())
                 .forEach(m -> tallies.put(m.getCompetitorId(), new Tally(m.getCompetitorId())));
-        var finished = groupMatches.stream()
+        var regular = groupMatches.stream().filter(m -> !m.isTiebreak()).toList();
+        var finished = regular.stream()
                 .filter(m -> m.getStatus() == Match.Status.FINISHED)
                 .toList();
         var counted = warnings.of(event, finished);
         for (var m : finished) {
-            count(tallies.get(m.getRedId()), m, Side.RED, m.getRedScore(), counted.get(m.getId()));
-            count(tallies.get(m.getBlueId()), m, Side.BLUE, m.getBlueScore(), counted.get(m.getId()));
+            count(tallies.get(m.getRedId()), m, Side.RED, m.getRedScore(), m.getBlueScore(), counted.get(m.getId()));
+            count(tallies.get(m.getBlueId()), m, Side.BLUE, m.getBlueScore(), m.getRedScore(), counted.get(m.getId()));
         }
-        var complete = finished.size() == groupMatches.size();
-        var rows = rank(new ArrayList<>(tallies.values()), decision, complete, competitors);
-        return new GroupStandings(
-                group.getId(), group.getNumber(), complete, rows.stream().anyMatch(Row::tied) && complete, rows);
+        var complete = finished.size() == regular.size();
+        var results = groupMatches.stream().map(GroupStandingsService::result).toList();
+        var category = categories.findById(group.getCategoryId()).orElseThrow();
+        var outcome = GroupRanking.rank(
+                new ArrayList<>(tallies.values()), results, options.podium(event, category), decision, complete);
+        var rows = outcome.rows().stream()
+                .map(r -> {
+                    var c = competitors.get(r.tally().id);
+                    return new Row(
+                            r.tally().id,
+                            c == null ? null : c.name(),
+                            c == null ? null : c.teamNumber(),
+                            r.tally().wins,
+                            r.tally().points,
+                            r.tally().warnings,
+                            r.position(),
+                            r.medal(),
+                            r.tied());
+                })
+                .toList();
+        var pending = outcome.pending() == null
+                ? null
+                : GroupStandings.PendingTie.valueOf(outcome.pending().name());
+        return new GroupStandings(group.getId(), group.getNumber(), complete, pending != null, pending, rows);
+    }
+
+    private static GroupRanking.Result result(Match m) {
+        var winner = Side.RED.name().equals(m.getWinnerSide())
+                ? m.getRedId()
+                : Side.BLUE.name().equals(m.getWinnerSide()) ? m.getBlueId() : null;
+        return new GroupRanking.Result(
+                m.getRedId(), m.getBlueId(), winner, m.isTiebreak(), m.getStatus() == Match.Status.FINISHED);
     }
 
     // A wildcard is no tally: only its rival's side counts.
-    private static void count(Tally tally, Match m, Side side, int score, MatchWarnings.Count warned) {
+    private static void count(Tally tally, Match m, Side side, int score, int against, MatchWarnings.Count warned) {
         if (tally == null) {
             return;
         }
         tally.wins += side.name().equals(m.getWinnerSide()) ? 1 : 0;
         tally.points += score;
+        tally.against += against;
         tally.warnings += warned.of(side);
     }
 
@@ -247,46 +299,5 @@ class GroupStandingsService {
                     ranks.put(rs.getObject("competitor_id", UUID.class), rs.getInt("rank"));
                 });
         return ranks;
-    }
-
-    private List<Row> rank(
-            List<Tally> tallies, Map<UUID, Integer> decision, boolean complete, Competitors competitors) {
-        tallies.sort(BEST_FIRST);
-        var rows = new ArrayList<Row>();
-        for (int i = 0; i < tallies.size(); ) {
-            var key = tallies.get(i).key();
-            var block = new ArrayList<Tally>();
-            while (i < tallies.size() && tallies.get(i).key().equals(key)) {
-                block.add(tallies.get(i++));
-            }
-            var position = rows.size() + 1;
-            // Only a tie for first or second matters: everyone below is third anyway.
-            var matters = block.size() > 1 && position < LAST_PLACE;
-            var decided = matters && decision.keySet().equals(ids(block));
-            if (decided) {
-                block.sort(Comparator.comparingInt(t -> decision.get(t.id)));
-            }
-            for (int j = 0; j < block.size(); j++) {
-                var t = block.get(j);
-                var place = Math.min(decided ? position + j : position, LAST_PLACE);
-                var c = competitors.get(t.id);
-                rows.add(new Row(
-                        t.id,
-                        c == null ? null : c.name(),
-                        c == null ? null : c.teamNumber(),
-                        t.wins,
-                        t.points,
-                        t.warnings,
-                        place,
-                        matters && !decided && complete));
-            }
-        }
-        return rows;
-    }
-
-    private static HashSet<UUID> ids(List<Tally> block) {
-        var ids = new HashSet<UUID>();
-        block.stream().map(t -> t.id).filter(Objects::nonNull).forEach(ids::add);
-        return ids;
     }
 }
