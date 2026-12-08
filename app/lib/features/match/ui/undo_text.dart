@@ -23,6 +23,12 @@ String undoTarget(AppLocalizations l10n, TimelineEntry entry) {
       corner,
     ),
     MatchAction.positionReset => l10n.tlPositionReset,
+    // Why it was scored, when the sport says it (Raul, 2026-12-08): "+4 Espalda, Rojo".
+    MatchAction.point when entry.reason != null => l10n.whatPointWhy(
+      entry.points,
+      entry.reason!,
+      corner,
+    ),
     _ => l10n.whatPoint(entry.points, corner),
   };
 }

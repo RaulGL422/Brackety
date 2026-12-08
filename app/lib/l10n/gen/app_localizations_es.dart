@@ -4721,11 +4721,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String pointsCaption(int points, String labels) {
-    return '+$points: $labels';
-  }
-
-  @override
   String get testsTitle => 'Pruebas';
 
   @override
@@ -5006,11 +5001,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get decideByExtraTime => 'con la prórroga';
 
   @override
-  String noteUntimed(int points) {
-    return 'Sin tiempo: gana quien llega a $points';
-  }
-
-  @override
   String noteLimit(int points) {
     return 'Gana quien llega a $points';
   }
@@ -5174,6 +5164,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String warnDisqualify(String name) {
     return 'Descalificar a $name…';
   }
+
+  @override
+  String get flagShort => 'Avisos';
 
   @override
   String flagWarnings(String corner, int count) {
@@ -5617,4 +5610,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get doneGroupsEmpty => 'Aún no hay grupos en esta categoría.';
+
+  @override
+  String get chooseActionHint =>
+      'Queda guardado con el punto: se ve en «Último», en Últimas acciones y en la línea de tiempo.';
+
+  @override
+  String bandMatchShort(int match, int matches) {
+    return 'Combate $match/$matches';
+  }
+
+  @override
+  String whatPointWhy(int points, String reason, String corner) {
+    return '+$points $reason, $corner';
+  }
 }

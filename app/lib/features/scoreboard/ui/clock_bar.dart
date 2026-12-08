@@ -8,6 +8,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../match/data/match_view.dart';
 import '../state/bell.dart';
 import '../state/match_controller.dart';
+import 'board_scale.dart';
 import 'clock_adjust_sheet.dart';
 import 'dashed_border.dart';
 import 'recent_actions.dart';
@@ -109,7 +110,11 @@ class _ClockBarState extends ConsumerState<ClockBar> {
       fill: !widget.portrait,
     );
     final reset = view.scoring.hasPositionReset && !view.finished
-        ? ResetButton(view: view, onAction: widget.onAction)
+        ? ResetButton(
+            view: view,
+            onAction: widget.onAction,
+            wide: !widget.portrait,
+          )
         : null;
     final clockArea = _ClockAndNote(
       clock: clock,
@@ -125,15 +130,17 @@ class _ClockBarState extends ConsumerState<ClockBar> {
           : null,
     );
     if (widget.portrait) {
+      final k = BoardScale.of(context);
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
         child: SizedBox(
-          height: stripHeight,
+          height: stripHeight * k,
           child: Row(
             spacing: AppSpacing.s,
             children: [
               Expanded(child: clockArea),
-              if (reset != null) SizedBox(width: 56, height: 56, child: reset),
+              if (reset != null)
+                SizedBox(width: 84 * k, height: 56 * k, child: reset),
             ],
           ),
         ),
@@ -142,24 +149,34 @@ class _ClockBarState extends ConsumerState<ClockBar> {
     return _column(clockArea, reset);
   }
 
-  // Landscape: the clock as big as the column allows, Reset and the foot under it, and the
-  // last actions when there is room.
-  Widget _column(Widget clockArea, Widget? reset) => Padding(
-    padding: const EdgeInsets.all(AppSpacing.m),
-    child: LayoutBuilder(
-      builder: (context, size) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.s,
-        children: [
-          Expanded(child: clockArea),
-          if (reset != null) SizedBox(height: 56, child: reset),
-          ?widget.footer,
-          if (size.maxHeight >= _recentMinHeight)
-            RecentActions(view: widget.view),
-        ],
+  // Landscape: the clock on top, no taller than it reads well from afar; Reset under it, the
+  // foot at the bottom and the last actions under it when there is room.
+  Widget _column(Widget clockArea, Widget? reset) {
+    final k = BoardScale.of(context);
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.m * k),
+      child: LayoutBuilder(
+        builder: (context, size) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.m * k,
+          children: [
+            Flexible(
+              flex: 3,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: 200 * k),
+                child: clockArea,
+              ),
+            ),
+            if (reset != null) SizedBox(height: 56 * k, child: reset),
+            const Spacer(),
+            ?widget.footer,
+            if (size.maxHeight >= _recentMinHeight)
+              RecentActions(view: widget.view),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   // Only on a stopped clock of a match still open that the points or a disqualification did
   // not end.
@@ -205,7 +222,8 @@ class _ClockAndNote extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Flexible(child: clock),
-        if (note != null) _note(context, note, scheme),
+        // Both give way when the column is short (large text): no overflow.
+        if (note != null) Flexible(child: _note(context, note, scheme)),
       ],
     );
     if (onTap == null) return content;
@@ -239,8 +257,10 @@ class _ClockAndNote extends StatelessWidget {
       // Two lines fit the strip only with the text at its normal size.
       maxLines: MediaQuery.textScalerOf(context).scale(13) > 18 ? 1 : 2,
       overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.bodySmall
-          ?.copyWith(color: scheme.onSurfaceVariant),
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        color: scheme.onSurfaceVariant,
+        fontSize: (centred ? 15 : 13) * BoardScale.of(context),
+      ),
     );
     if (onTap == null) return text;
     return Row(
@@ -250,7 +270,11 @@ class _ClockAndNote extends StatelessWidget {
           : MainAxisAlignment.start,
       spacing: AppSpacing.xs,
       children: [
-        Icon(Icons.edit_outlined, size: 16, color: scheme.onSurfaceVariant),
+        Icon(
+          Icons.edit_outlined,
+          size: 16 * BoardScale.of(context),
+          color: scheme.onSurfaceVariant,
+        ),
         Flexible(child: text),
       ],
     );
@@ -277,17 +301,26 @@ class _Clock extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final ending = view.timed && !over && left <= clockWarningFrom;
-    final label = view.finished
-        ? l10n.clockFinished
-        : view.timed
-        ? clockLabel(left)
-        : '—';
+    // No clock (a duel to N points): said in words, not a dash that reads as a missing time.
+    if (!view.timed && !view.finished) {
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: fill ? Alignment.center : AlignmentDirectional.centerStart,
+        child: Text(
+          l10n.clockUntimed,
+          style: text.headlineLarge?.copyWith(
+            height: 1.1,
+            fontSize: (fill ? 40 : 32) * BoardScale.of(context),
+          ),
+        ),
+      );
+    }
+    final label = view.finished ? l10n.clockFinished : clockLabel(left);
     return FittedBox(
       fit: fill ? BoxFit.contain : BoxFit.scaleDown,
       alignment: fill ? Alignment.center : AlignmentDirectional.centerStart,
       child: Text(
         label,
-        semanticsLabel: view.timed || view.finished ? null : l10n.clockUntimed,
         style: text.displayMedium?.copyWith(
           height: 1,
           color: ending ? BracketyColors.of(context).warning : null,

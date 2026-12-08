@@ -750,10 +750,10 @@ void main() {
       ));
       expect(repository.sentPoints.last, 4);
       expect(find.text('4'), findsWidgets);
-      // The foot says what it was; undo, the value it takes back.
+      // The foot says what it was; undo, the value it takes back and why it was scored.
       expect(find.text('Last: +4 Montada o espalda, Ana'), findsOneWidget);
       expect(
-        find.bySemanticsLabel(RegExp(r'^Undo \+4 Red · ')),
+        find.bySemanticsLabel(RegExp(r'^Undo \+4 Montada o espalda, Red · ')),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -845,6 +845,61 @@ void main() {
     }
   }
 
+  // Each point says why (Raul, 2026-12-08): a value with several actions always asks which,
+  // centred on a wide screen and from the bottom on a phone; what was chosen shows under the name.
+  for (final (device, size, asked) in [
+    ('phone', sizes['phone']!, BottomSheet),
+    ('desktop', sizes['desktop']!, Dialog),
+  ]) {
+    testWidgets('the referee says why each point was scored on $device', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final split = Scoring(
+        actions: const [
+          ScoringAction(value: 1, label: 'Salida'),
+          ScoringAction(value: 4, label: 'Montada'),
+          ScoringAction(value: 4, label: 'Espalda'),
+        ],
+        warningPoints: grappling.warningPoints,
+        warningsToDisqualify: grappling.warningsToDisqualify,
+        superiorityGap: grappling.superiorityGap,
+        pointsAfterTime: false,
+        disqualificationScores: false,
+        oneHandWarnings: false,
+        finishes: grappling.finishes,
+        tiebreaks: grappling.tiebreaks,
+      );
+      final (repository, _) = await open(
+        tester,
+        matchView(status: MatchStatus.inProgress, scoring: split),
+      );
+
+      await tester.tap(find.text('+4').first);
+      await settle(tester);
+      expect(find.byType(asked), findsOneWidget);
+      expect(find.textContaining(': what did they do?'), findsOneWidget);
+      await tester.tap(find.text('Espalda'));
+      await settle(tester);
+
+      expect(repository.sent.last, (MatchAction.point, Side.red, 'Espalda'));
+      expect(find.text('Last: +4 Espalda, Ana'), findsOneWidget);
+      // A value with one action is saved with it at once.
+      await tester.tap(find.text('+1').first);
+      await settle(tester);
+      expect(find.byType(asked), findsNothing);
+      expect(repository.sent.last, (MatchAction.point, Side.red, 'Salida'));
+      if (device == 'desktop') {
+        expect(find.text('+4 Espalda'), findsOneWidget);
+        expect(find.text('+1 Salida'), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('a value is taken back with its own −N', (tester) async {
     final (repository, _) = await open(
       tester,
@@ -853,17 +908,17 @@ void main() {
     await tester.tap(find.text('+3').first);
     await settle(tester);
 
-    // Only what Red has can be taken back.
+    // Only what Red has can be taken back; a correction, so outlined, quieter than +N.
     Finder minus(String label) => find.ancestor(
       of: find.bySemanticsLabel(label),
-      matching: find.byType(FilledButton),
+      matching: find.byType(OutlinedButton),
     );
     expect(
-      tester.widget<FilledButton>(minus('Take 4 points from Red')).enabled,
+      tester.widget<OutlinedButton>(minus('Take 4 points from Red')).enabled,
       isFalse,
     );
     expect(
-      tester.widget<FilledButton>(minus('Take 3 points from Blue')).enabled,
+      tester.widget<OutlinedButton>(minus('Take 3 points from Blue')).enabled,
       isFalse,
     );
     await tester.tap(minus('Take 3 points from Red'));

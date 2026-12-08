@@ -50,8 +50,10 @@ class SportRulesTest extends EventApiTest {
                 .andExpect(jsonPath("$.discipline").value("GRAPPLING"))
                 .andExpect(jsonPath("$.matchSeconds").value(300))
                 .andExpect(jsonPath("$.pointsLimit").value(0))
-                .andExpect(jsonPath("$.scoring.actions", hasSize(4)))
-                .andExpect(jsonPath("$.scoring.actions[3].value").value(4))
+                // One action per thing the referee saw, so each point says why (Raul, 2026-12-08).
+                .andExpect(jsonPath("$.scoring.actions", hasSize(9)))
+                .andExpect(jsonPath("$.scoring.actions[8].value").value(4))
+                .andExpect(jsonPath("$.scoring.actions[8].label").value("Espalda"))
                 .andExpect(jsonPath("$.scoring.warningsToDisqualify").value(4))
                 .andExpect(jsonPath("$.scoring.superiorityGap").value(15))
                 .andExpect(jsonPath("$.scoring.finishes[0]").value("Sumisión"))

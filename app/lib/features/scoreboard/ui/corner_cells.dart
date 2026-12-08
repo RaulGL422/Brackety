@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../match/data/match_view.dart';
+import 'board_scale.dart';
+import 'dashed_border.dart';
+import 'point_buttons.dart';
 
 /// "Gana Paula · por decisión del árbitro": the only button of a tie the referee settles.
 class DecideButton extends StatelessWidget {
@@ -54,7 +57,8 @@ class DecideButton extends StatelessWidget {
   }
 }
 
-/// A sport's finish that wins at once (grappling: Sumisión), white like the points.
+/// A sport's finish that wins at once (grappling: Sumisión): a trophy and its name on a dashed
+/// outline, apart from the solid +N, as the match's way out rather than a point.
 class WinButton extends StatelessWidget {
   const WinButton({
     super.key,
@@ -74,105 +78,45 @@ class WinButton extends StatelessWidget {
   final bool square;
 
   @override
-  Widget build(BuildContext context) => square
-      ? Tooltip(
-          message: text,
-          excludeFromSemantics: true,
-          child: Semantics(
-            label: semantics,
-            button: true,
-            excludeSemantics: true,
-            child: _button(
-              context,
-              const Icon(Icons.emoji_events_outlined, size: 28),
-            ),
-          ),
-        )
-      : _button(
-          context,
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(text, maxLines: 1, semanticsLabel: semantics),
-          ),
-        );
-
-  Widget _button(BuildContext context, Widget child) => FilledButton(
-    style: FilledButton.styleFrom(
-      backgroundColor: color.onColor,
-      foregroundColor: color.color,
-      disabledBackgroundColor: color.onColor.withValues(alpha: 0.38),
-      disabledForegroundColor: color.color.withValues(alpha: 0.6),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.m),
-      ),
-      textStyle: Theme.of(context).textTheme.headlineSmall,
-    ),
-    onPressed: onPressed,
-    child: child,
-  );
-}
-
-/// The flag: opens the warnings; how many the fighter has, under it.
-class FlagButton extends StatelessWidget {
-  const FlagButton({
-    super.key,
-    required this.corner,
-    required this.color,
-    required this.size,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final Corner corner;
-  final CompetitorColor color;
-  final double size;
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
   Widget build(BuildContext context) {
-    final count = corner.warnings + corner.oneHandWarnings;
-    return SizedBox(
-      width: size,
-      child: Tooltip(
-        message: label,
-        excludeFromSemantics: true,
-        child: Semantics(
-          label: label,
-          button: true,
-          excludeSemantics: true,
-          child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: color.onColor,
-              disabledForegroundColor: color.onColor.withValues(alpha: 0.38),
-              side: BorderSide(
-                color: color.onColor.withValues(
-                  alpha: onPressed == null ? 0.38 : 1,
+    final k = BoardScale.of(context);
+    final ink = color.onColor.withValues(alpha: onPressed == null ? 0.45 : 1);
+    final icon = Icon(Icons.emoji_events_outlined, size: 26 * k, color: ink);
+    final style = Theme.of(context).textTheme.titleMedium
+        ?.copyWith(color: ink, fontSize: 17 * k, fontWeight: FontWeight.w700);
+    return Tooltip(
+      message: text,
+      excludeFromSemantics: true,
+      child: Semantics(
+        label: semantics,
+        button: true,
+        enabled: onPressed != null,
+        excludeSemantics: true,
+        child: DashedBorder(
+          color: ink,
+          radius: AppRadius.m,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.m),
+              onTap: onPressed,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xs),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: square
+                        ? icon
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: AppSpacing.s * k,
+                            children: [
+                              icon,
+                              Text(text, style: style),
+                            ],
+                          ),
+                  ),
                 ),
-                width: 2,
-              ),
-              padding: EdgeInsets.zero,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.m),
-              ),
-            ),
-            onPressed: onPressed,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.flag_outlined, size: 26),
-                  if (count > 0)
-                    Text(
-                      '$count',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                ],
               ),
             ),
           ),
@@ -180,4 +124,84 @@ class FlagButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The flag: opens the warnings. Always says "Avisos" and how many the fighter has: beside the
+/// flag with room, under it on a narrow cell.
+class FlagButton extends StatelessWidget {
+  const FlagButton({
+    super.key,
+    required this.corner,
+    required this.color,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final Corner corner;
+  final CompetitorColor color;
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: label,
+    excludeFromSemantics: true,
+    child: Semantics(
+      label: label,
+      button: true,
+      excludeSemantics: true,
+      child: OutlinedButton(
+        style: cornerOutline(color, enabled: onPressed != null),
+        onPressed: onPressed,
+        child: LayoutBuilder(builder: _content),
+      ),
+    ),
+  );
+
+  // The flag, "Avisos" and the count: in a row with room, stacked on a narrow cell.
+  Widget _content(BuildContext context, BoxConstraints size) {
+    final count = corner.warnings + corner.oneHandWarnings;
+    final k = BoardScale.of(context);
+    final ink = color.onColor.withValues(alpha: onPressed == null ? 0.45 : 1);
+    final style = Theme.of(context).textTheme.titleMedium
+        ?.copyWith(color: ink, fontSize: 17 * k, fontWeight: FontWeight.w700);
+    final children = [
+      Icon(Icons.flag_outlined, size: 28 * k, color: ink),
+      Text(AppLocalizations.of(context).flagShort, style: style),
+      if (count > 0) _Count(count: count, color: color, style: style),
+    ];
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: size.maxWidth >= 96 * k
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.s * k,
+              children: children,
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 2 * k,
+              children: children,
+            ),
+    );
+  }
+}
+
+/// How many warnings: white on the corner's colour, so it reads as a number, not a word.
+class _Count extends StatelessWidget {
+  const _Count({required this.count, required this.color, this.style});
+
+  final int count;
+  final CompetitorColor color;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+    decoration: BoxDecoration(
+      color: color.onColor,
+      borderRadius: BorderRadius.circular(AppRadius.s),
+    ),
+    child: Text('$count', style: style?.copyWith(color: color.color)),
+  );
 }

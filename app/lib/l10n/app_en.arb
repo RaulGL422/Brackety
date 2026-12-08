@@ -1431,8 +1431,6 @@
   "@lockRequires": {"placeholders": {"actions": {"type": "String"}}},
   "lockedAction": "{action} locked: {why}",
   "@lockedAction": {"placeholders": {"action": {"type": "String"}, "why": {"type": "String"}}},
-  "pointsCaption": "+{points}: {labels}",
-  "@pointsCaption": {"placeholders": {"points": {"type": "int"}, "labels": {"type": "String"}}},
   "testsTitle": "Tests",
   "testsHint": "Each test has its own time, limit and actions. Each category picks which it plays and in what order; with none, it plays on the event's rules.",
   "testsAdd": "Add test",
@@ -1523,8 +1521,6 @@
   "@decideWins": {"placeholders": {"name": {"type": "String"}}},
   "decideByReferee": "by the referee's decision",
   "decideByExtraTime": "with the extra time",
-  "noteUntimed": "No clock: first to {points} wins",
-  "@noteUntimed": {"placeholders": {"points": {"type": "int"}}},
   "noteLimit": "First to {points} wins",
   "@noteLimit": {"placeholders": {"points": {"type": "int"}}},
   "noteStopped": "Clock stopped",
@@ -1578,6 +1574,7 @@
   "warnOneHand": "One-hand warning",
   "warnDisqualify": "Disqualify {name}…",
   "@warnDisqualify": {"placeholders": {"name": {"type": "String"}}},
+  "flagShort": "Warnings",
   "flagWarnings": "Warnings of {corner}: {count, plural, =1{1 warning} other{{count} warnings}}",
   "@flagWarnings": {"placeholders": {"corner": {"type": "String"}, "count": {"type": "int"}}},
   "clubLive": "Live",
@@ -1681,5 +1678,10 @@
   "doneGroupNotStarted": "Not started",
   "doneGroupStarted": "Matches started",
   "doneGroupsNote": "A group with matches started can no longer be undone here.",
-  "doneGroupsEmpty": "This category has no groups yet."
+  "doneGroupsEmpty": "This category has no groups yet.",
+  "chooseActionHint": "Saved with the point: you will see it in «Last», in Recent actions and in the timeline.",
+  "bandMatchShort": "Match {match}/{matches}",
+  "@bandMatchShort": {"placeholders": {"match": {"type": "int"}, "matches": {"type": "int"}}},
+  "whatPointWhy": "+{points} {reason}, {corner}",
+  "@whatPointWhy": {"placeholders": {"points": {"type": "int"}, "reason": {"type": "String"}, "corner": {"type": "String"}}}
 }
