@@ -40,6 +40,7 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
   var _league = false;
   var _multipleTests = false;
   var _teamCategories = false;
+  var _wildcards = false;
   var _globalStandings = false;
   var _saving = false;
 
@@ -128,9 +129,11 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
   Widget _advanced(AppLocalizations l10n) => AdvancedOptions(
     multipleTests: _multipleTests,
     teamCategories: _teamCategories,
-    onChanged: ({multipleTests, teamCategories}) => setState(() {
+    wildcards: _wildcards,
+    onChanged: ({multipleTests, teamCategories, wildcards}) => setState(() {
       _multipleTests = multipleTests ?? _multipleTests;
       _teamCategories = teamCategories ?? _teamCategories;
+      _wildcards = wildcards ?? _wildcards;
     }),
     extra: [
       if (_league)
@@ -168,6 +171,7 @@ class _NewEventDialogState extends ConsumerState<_NewEventDialog> {
             league: _league,
             multipleTests: _multipleTests,
             teamCategories: _teamCategories,
+            wildcards: _wildcards,
             globalStandings: _league && _globalStandings,
           );
       ref.invalidate(myEventsProvider);

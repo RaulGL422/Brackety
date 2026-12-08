@@ -52,11 +52,12 @@ public final class LeagueDtos {
             Boolean multipleTests,
             Boolean teamCategories,
             @Min(0) @Max(100) Integer attendancePoints,
-            Boolean globalStandings) {
+            Boolean globalStandings,
+            Boolean wildcards) {
 
         /** A competition with nothing advanced: the scenarios' and the tests' usual event. */
         public NewEventRequest(String name, LocalDate date, String discipline, int mats) {
-            this(name, date, discipline, mats, null, null, null, null, null);
+            this(name, date, discipline, mats, null, null, null, null, null, null);
         }
     }
 

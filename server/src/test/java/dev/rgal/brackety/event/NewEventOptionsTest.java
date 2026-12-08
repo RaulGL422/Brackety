@@ -24,6 +24,7 @@ class NewEventOptionsTest extends EventApiTest {
                 .andExpect(jsonPath("$.attendancePoints").value(10))
                 .andExpect(jsonPath("$.multipleTests").value(true))
                 .andExpect(jsonPath("$.teamCategories").value(false))
+                .andExpect(jsonPath("$.wildcards").value(false))
                 .andExpect(jsonPath("$.categories.length()").value(1))
                 .andExpect(jsonPath("$.categories[0].name").value("Todas las edades"))
                 .andExpect(jsonPath("$.categories[0].minAge").value(0))
@@ -136,6 +137,31 @@ class NewEventOptionsTest extends EventApiTest {
         call(get("/api/v1/events/" + eventId + "/settings"), "club1")
                 .andExpect(jsonPath("$.teamCategories").value(true))
                 .andExpect(jsonPath("$.multipleTests").value(false));
+    }
+
+    @Test
+    void wildcardsAreOffInANewEventAndTheClubTurnsThemOn() throws Exception {
+        var event = create("""
+                {"name":"Open","date":"2027-01-24","discipline":"TAMBO","mats":1}""");
+        call(get("/api/v1/events"), "arbitro1")
+                .andExpect(jsonPath("$[?(@.id == '%s')].wildcards".formatted(event))
+                        .value(false));
+
+        call(put("/api/v1/events/" + event + "/settings").content("""
+                        {"name":"Open","date":"2027-01-24","matReferees":[null],"wildcards":true}"""), "arbitro1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.wildcards").value(true))
+                .andExpect(jsonPath("$.multipleTests").value(false));
+        call(get("/api/v1/events"), "arbitro1")
+                .andExpect(jsonPath("$[?(@.id == '%s')].wildcards".formatted(event))
+                        .value(true));
+    }
+
+    // Older events always had wildcards: without options saved they keep them.
+    @Test
+    void anEventWithoutItsOptionsSetKeepsItsWildcards() throws Exception {
+        call(get("/api/v1/events/" + eventId + "/settings"), "club1")
+                .andExpect(jsonPath("$.wildcards").value(true));
     }
 
     @Test

@@ -8573,6 +8573,204 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Falta el desempate del árbitro: no entregues aún.'**
   String get podiumAwaitsReferee;
+
+  /// No description provided for @optionWildcards.
+  ///
+  /// In es, this message translates to:
+  /// **'Comodines'**
+  String get optionWildcards;
+
+  /// No description provided for @optionWildcardsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Completar un grupo con alguien que ya tiene grupo. Sus combates no le puntúan.'**
+  String get optionWildcardsHint;
+
+  /// No description provided for @errorWildcardsOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Este evento no usa comodines: el club puede activarlos en Ajustes.'**
+  String get errorWildcardsOff;
+
+  /// No description provided for @groupingTabFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin grupo'**
+  String get groupingTabFree;
+
+  /// No description provided for @groupingTabDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos hechos'**
+  String get groupingTabDone;
+
+  /// No description provided for @groupingFreeCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} sin grupo'**
+  String groupingFreeCount(int count);
+
+  /// No description provided for @groupingDoneCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 grupo hecho} other{{count} grupos hechos}}'**
+  String groupingDoneCount(int count);
+
+  /// No description provided for @groupingByAge.
+  ///
+  /// In es, this message translates to:
+  /// **'Por edad'**
+  String get groupingByAge;
+
+  /// No description provided for @columnStudent.
+  ///
+  /// In es, this message translates to:
+  /// **'Alumno'**
+  String get columnStudent;
+
+  /// No description provided for @columnWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso'**
+  String get columnWeight;
+
+  /// No description provided for @columnAge.
+  ///
+  /// In es, this message translates to:
+  /// **'Edad'**
+  String get columnAge;
+
+  /// No description provided for @sortedAscending.
+  ///
+  /// In es, this message translates to:
+  /// **'{column}, de menor a mayor. Toca para invertir'**
+  String sortedAscending(String column);
+
+  /// No description provided for @sortedDescending.
+  ///
+  /// In es, this message translates to:
+  /// **'{column}, de mayor a menor. Toca para invertir'**
+  String sortedDescending(String column);
+
+  /// No description provided for @sortedAz.
+  ///
+  /// In es, this message translates to:
+  /// **'{column}, de la A a la Z. Toca para invertir'**
+  String sortedAz(String column);
+
+  /// No description provided for @sortedZa.
+  ///
+  /// In es, this message translates to:
+  /// **'{column}, de la Z a la A. Toca para invertir'**
+  String sortedZa(String column);
+
+  /// No description provided for @sortBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar por {column}'**
+  String sortBy(String column);
+
+  /// No description provided for @measureMissingShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta'**
+  String get measureMissingShort;
+
+  /// No description provided for @participantInSlot.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}, en el hueco {slot}'**
+  String participantInSlot(String name, int slot);
+
+  /// No description provided for @draftOptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Opciones'**
+  String get draftOptions;
+
+  /// No description provided for @draftOptionsOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Opciones del grupo nuevo'**
+  String get draftOptionsOpen;
+
+  /// No description provided for @draftFold.
+  ///
+  /// In es, this message translates to:
+  /// **'Plegar el grupo nuevo'**
+  String get draftFold;
+
+  /// No description provided for @draftOfSize.
+  ///
+  /// In es, this message translates to:
+  /// **'de {size}'**
+  String draftOfSize(int size);
+
+  /// No description provided for @draftHowMany.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuántos por grupo'**
+  String get draftHowMany;
+
+  /// No description provided for @matLoad.
+  ///
+  /// In es, this message translates to:
+  /// **'por disputar'**
+  String get matLoad;
+
+  /// No description provided for @matNoGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'Inhabilitado: no admite grupos'**
+  String get matNoGroups;
+
+  /// No description provided for @matRefereeGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'{referee} · {groups, plural, =1{1 grupo} other{{groups} grupos}}'**
+  String matRefereeGroups(String referee, int groups);
+
+  /// No description provided for @createGroupMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Falta 1 para crear} other{Faltan {count} para crear}}'**
+  String createGroupMissing(int count);
+
+  /// No description provided for @createGroupOnMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear grupo en el tapiz {number}'**
+  String createGroupOnMat(int number);
+
+  /// No description provided for @createGroupAuto.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear grupo en el tapiz automático'**
+  String get createGroupAuto;
+
+  /// No description provided for @doneGroupNotStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin empezar'**
+  String get doneGroupNotStarted;
+
+  /// No description provided for @doneGroupStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'Combates empezados'**
+  String get doneGroupStarted;
+
+  /// No description provided for @doneGroupsNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Un grupo con combates empezados ya no se deshace aquí.'**
+  String get doneGroupsNote;
+
+  /// No description provided for @doneGroupsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay grupos en esta categoría.'**
+  String get doneGroupsEmpty;
 }
 
 class _AppLocalizationsDelegate

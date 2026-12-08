@@ -15,6 +15,7 @@ class EventOptionsRow {
 
     private boolean multipleTests;
     private boolean teamCategories;
+    private boolean wildcards;
 
     protected EventOptionsRow() {}
 
@@ -22,12 +23,17 @@ class EventOptionsRow {
         this.eventId = eventId;
     }
 
+    UUID eventId() {
+        return eventId;
+    }
+
     EventOptions options() {
-        return new EventOptions(multipleTests, teamCategories);
+        return new EventOptions(multipleTests, teamCategories, wildcards);
     }
 
     void set(EventOptions options) {
         multipleTests = options.multipleTests();
         teamCategories = options.teamCategories();
+        wildcards = options.wildcards();
     }
 }

@@ -70,6 +70,7 @@ class LeagueRepository {
     bool league = false,
     bool multipleTests = false,
     bool teamCategories = false,
+    bool wildcards = false,
     bool globalStandings = false,
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
@@ -82,6 +83,7 @@ class LeagueRepository {
         'kind': league ? 'LEAGUE' : 'COMPETITION',
         'multipleTests': multipleTests,
         'teamCategories': teamCategories,
+        'wildcards': wildcards,
         'globalStandings': globalStandings,
       },
     );

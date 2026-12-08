@@ -99,6 +99,7 @@ Future<void> pumpBar(
   DateTime? today,
   EventSettings? settings,
   List<Participant>? participants,
+  bool quietInProgress = false,
 }) async {
   final me = MyEvent(
     id: 'e1',
@@ -135,7 +136,9 @@ Future<void> pumpBar(
           ...coreLocalizationsDelegates,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const Scaffold(body: PhaseBar(eventId: 'e1')),
+        home: Scaffold(
+          body: PhaseBar(eventId: 'e1', quietInProgress: quietInProgress),
+        ),
       ),
     ),
   );
@@ -196,6 +199,34 @@ void main() {
       expect(find.textContaining('phase', findRichText: true), findsNothing);
     },
   );
+
+  // The helper's categories (Raul, 2026-12-08): «in progress» goes without saying there.
+  testWidgets('a quiet bar hides the event under way from who cannot end it', (
+    tester,
+  ) async {
+    await pumpBar(
+      tester,
+      FakePhaseRepository(const Phase(state: PhaseState.inProgress)),
+      roles: const {EventRole.grouper},
+      permissions: const {EventPermission.groups},
+      quietInProgress: true,
+    );
+    expect(find.text('Phase in progress'), findsNothing);
+  });
+
+  testWidgets('a quiet bar still lets who may end the event end it', (
+    tester,
+  ) async {
+    await pumpBar(
+      tester,
+      FakePhaseRepository(const Phase(state: PhaseState.inProgress)),
+      roles: const {EventRole.grouper},
+      permissions: const {EventPermission.groups, EventPermission.phase},
+      quietInProgress: true,
+    );
+    expect(find.text('Phase in progress'), findsOneWidget);
+    expect(find.text('Finish phase'), findsOneWidget);
+  });
 
   testWidgets('starting the phase reloads my events, which sort by it', (
     tester,

@@ -2,6 +2,7 @@ package dev.rgal.brackety.grouping;
 
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventException;
+import dev.rgal.brackety.event.EventOptionsService;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.event.EventService;
@@ -39,6 +40,7 @@ class TeamService {
     private final EventAccess access;
     private final Clock clock;
     private final StaffNames staffNames;
+    private final EventOptionsService options;
 
     TeamService(
             TeamRepository teams,
@@ -52,8 +54,10 @@ class TeamService {
             EventAccess access,
             Clock clock,
             StaffNames staffNames,
-            EventPhase phase) {
+            EventPhase phase,
+            EventOptionsService options) {
         this.phase = phase;
+        this.options = options;
         this.teams = teams;
         this.teamMembers = teamMembers;
         this.groupMembers = groupMembers;
@@ -126,6 +130,9 @@ class TeamService {
         var ghosts = request.ghostIds() == null ? Set.<UUID>of() : Set.copyOf(request.ghostIds());
         if (!ids.containsAll(ghosts)) {
             throw EventException.invalid("Ghost members are members of the team.");
+        }
+        if (!ghosts.isEmpty()) {
+            options.requireWildcards(event);
         }
         roster.requireAllIn(event, category, ids);
         roster.requireMeasures(event, ids);

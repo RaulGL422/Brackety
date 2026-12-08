@@ -155,6 +155,7 @@ class FakeClubRepository extends Fake implements ClubRepository {
     required int superiorityGap,
     required bool multipleTests,
     required bool teamCategories,
+    required bool wildcards,
   }) async {
     _refuse();
     savedMatReferees.add(matReferees);
@@ -178,6 +179,7 @@ class FakeClubRepository extends Fake implements ClubRepository {
       tests: current.tests,
       multipleTests: multipleTests,
       teamCategories: teamCategories,
+      wildcards: wildcards,
     );
   }
 }
@@ -1402,13 +1404,18 @@ void main() {
       await openSettings(tester, 'event');
       expect(find.text('Teams: match length (min:s)'), findsNothing);
 
-      for (final text in ['Advanced options', 'Team categories']) {
+      for (final text in ['Advanced options', 'Wildcards']) {
         await scrolledTo(tester, text);
         await tester.ensureVisible(find.text(text));
         await tester.pumpAndSettle();
         await tester.tap(find.text(text));
         await tester.pumpAndSettle();
       }
+      // Just above, already built: the save bar now sits under the list.
+      await tester.ensureVisible(find.text('Team categories'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Team categories'));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Teams: match length (min:s)'),
         -200,
@@ -1424,6 +1431,8 @@ void main() {
 
       expect(repository.current.teamCategories, isTrue);
       expect(repository.current.multipleTests, isFalse);
+      // An older event has them on: unticked, the club turns them off.
+      expect(repository.current.wildcards, isFalse);
       expect(tester.takeException(), isNull);
     });
   }

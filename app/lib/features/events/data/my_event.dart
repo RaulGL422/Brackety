@@ -61,6 +61,7 @@ class MyEvent {
     this.isCompetition = false,
     this.measures = const MeasureRules(),
     this.phaseState = PhaseState.notStarted,
+    this.wildcards = true,
   }) : leagueId = leagueId ?? id,
        leagueName = leagueName ?? name;
 
@@ -88,6 +89,7 @@ class MyEvent {
           MeasureRequirement.optional,
     ),
     phaseState: PhaseState.fromWire(json['phaseState']),
+    wildcards: json['wildcards'] as bool? ?? true,
   );
 
   final String id;
@@ -135,4 +137,7 @@ class MyEvent {
   final MeasureRules measures;
 
   final PhaseState phaseState;
+
+  /// Whether a group or a team may be filled in with wildcards; an older server always allowed them.
+  final bool wildcards;
 }

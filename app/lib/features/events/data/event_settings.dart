@@ -30,6 +30,7 @@ class EventSettings {
     this.scoring = const {},
     this.multipleTests = false,
     this.teamCategories = false,
+    this.wildcards = true,
   });
 
   factory EventSettings.fromJson(Map<String, dynamic> json) {
@@ -89,6 +90,7 @@ class EventSettings {
       scoring: json['scoring'] as Map<String, dynamic>? ?? const {},
       multipleTests: json['multipleTests'] as bool? ?? false,
       teamCategories: json['teamCategories'] as bool? ?? false,
+      wildcards: json['wildcards'] as bool? ?? true,
     );
   }
 
@@ -150,6 +152,9 @@ class EventSettings {
   /// about teams stay hidden.
   final bool multipleTests;
   final bool teamCategories;
+
+  /// Off, the helper never sees «Comodín»; an older server always had them.
+  final bool wildcards;
 }
 
 /// As the server allows (WarningReasonsRequest).

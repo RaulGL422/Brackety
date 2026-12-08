@@ -1,16 +1,19 @@
 package dev.rgal.brackety.event;
 
 import dev.rgal.brackety.event.EventCategory.Format;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
  * An event's advanced options (docs/producto/montar-evento.md). Until set, an event has on what it already uses: its
  * tests, its team categories. Turning one off must leave nothing hidden behind: no team category, and no category
- * with groups made for its tests; the rest lose their tests.
+ * with groups made for its tests; the rest lose their tests. Wildcards were always there: an event without a row
+ * keeps them on, a new one is born with them off.
  */
 @Service
 public class EventOptionsService {
@@ -38,7 +41,7 @@ public class EventOptionsService {
 
     private static EventOptions unset(Event event, List<EventCategory> eventCategories) {
         return new EventOptions(
-                !event.tests().isEmpty(), eventCategories.stream().anyMatch(c -> c.getFormat() == Format.TEAM));
+                !event.tests().isEmpty(), eventCategories.stream().anyMatch(c -> c.getFormat() == Format.TEAM), true);
     }
 
     public void set(UUID eventId, EventOptions options) {
@@ -47,12 +50,16 @@ public class EventOptionsService {
                 .set(options);
     }
 
-    /** {@code multipleTests} and {@code teamCategories}: null keeps each. */
-    void update(Event event, Boolean multipleTests, Boolean teamCategories) {
+    /**
+     * {@code multipleTests}, {@code teamCategories} and {@code wildcards}: null keeps each. Wildcards already in a
+     * group stay when they are turned off: only new ones are refused.
+     */
+    void update(Event event, Boolean multipleTests, Boolean teamCategories, Boolean wildcards) {
         var current = of(event);
         var wanted = new EventOptions(
                 Objects.requireNonNullElse(multipleTests, current.multipleTests()),
-                Objects.requireNonNullElse(teamCategories, current.teamCategories()));
+                Objects.requireNonNullElse(teamCategories, current.teamCategories()),
+                Objects.requireNonNullElse(wildcards, current.wildcards()));
         var all = categories.findByEventIdOrderByMinAge(event.getId());
         if (current.teamCategories()
                 && !wanted.teamCategories()
@@ -69,5 +76,22 @@ public class EventOptionsService {
             all.forEach(c -> c.setTestIds(List.of()));
         }
         set(event.getId(), wanted);
+    }
+
+    /** Of these events, those without wildcards; one read for all (an event without a row has them). */
+    Set<UUID> withoutWildcards(Collection<UUID> eventIds) {
+        var off = new HashSet<UUID>();
+        rows.findAllById(eventIds).forEach(row -> {
+            if (!row.options().wildcards()) {
+                off.add(row.eventId());
+            }
+        });
+        return off;
+    }
+
+    public void requireWildcards(Event event) {
+        if (!of(event).wildcards()) {
+            throw EventException.conflict("WILDCARDS_OFF", "This event does not use wildcards.");
+        }
     }
 }

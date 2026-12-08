@@ -41,10 +41,11 @@ class EventEntry extends StatelessWidget {
         child: Text(l10n.homeOpenEvent),
       );
     }
+    // One task: straight to it, under the same words as the rest (the card already says which).
     if (tasks.length == 1) {
       return FilledButton(
         onPressed: () => context.push(taskRoute(event, tasks.single)),
-        child: Text(taskName(l10n, event, tasks.single)),
+        child: Text(l10n.homeEnterEvent),
       );
     }
     return FilledButton(

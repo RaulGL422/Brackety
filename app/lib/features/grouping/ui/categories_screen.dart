@@ -34,7 +34,7 @@ class CategoriesScreen extends ConsumerWidget {
       ),
       body: Column(
         children: [
-          PhaseBar(eventId: eventId),
+          PhaseBar(eventId: eventId, quietInProgress: true),
           Expanded(
             child: AsyncView(
               value: ref.watch(provider),
