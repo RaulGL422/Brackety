@@ -283,19 +283,24 @@ class _TestHeader extends StatelessWidget {
                   Text(match.test!, style: theme.textTheme.titleSmall),
                   if (after != null)
                     Text(l10n.matAfterTest(after!), style: muted),
-                  if (after != null && match.plannedAt != null)
-                    Text(
-                      l10n.matAroundTime(_hourOf(context, match.plannedAt!)),
-                      style: muted,
-                    ),
                 ],
               ),
             ),
-            if (match.testNumber != null && match.tests != null)
-              Text(
-                l10n.matTestNumber(match.testNumber!, match.tests!),
-                style: muted,
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                if (match.testNumber != null && match.tests != null)
+                  Text(
+                    l10n.matTestNumber(match.testNumber!, match.tests!),
+                    style: muted,
+                  ),
+                if (after != null && match.plannedAt != null)
+                  Text(
+                    l10n.matAroundTime(_hourOf(context, match.plannedAt!)),
+                    style: muted,
+                  ),
+              ],
+            ),
           ],
         ),
       ),

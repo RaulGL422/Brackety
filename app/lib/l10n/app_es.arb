@@ -538,6 +538,7 @@
   "matInReviewShort": "En revisión",
   "matNoticeShort": "Aviso",
   "standingsColPlace": "Puesto",
+  "standingsColName": "Nombre",
   "standingsColWins": "V",
   "standingsColWinsFull": "Victorias",
   "standingsColPoints": "Pts",

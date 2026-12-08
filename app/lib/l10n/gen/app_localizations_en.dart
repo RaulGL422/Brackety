@@ -1323,6 +1323,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get standingsColPlace => 'Place';
 
   @override
+  String get standingsColName => 'Name';
+
+  @override
   String get standingsColWins => 'W';
 
   @override

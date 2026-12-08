@@ -15,7 +15,7 @@ class StandingsTable extends StatelessWidget {
 
   final List<StandingsRow> rows;
 
-  static const _place = 48.0;
+  static const _place = 56.0;
   static const _number = 36.0;
 
   @override
@@ -51,7 +51,7 @@ class StandingsTable extends StatelessWidget {
                   child: Text(l10n.standingsColPlace, style: head),
                 ),
               ),
-              const Spacer(),
+              Expanded(child: Text(l10n.standingsColName, style: head)),
               column(l10n.standingsColWins, l10n.standingsColWinsFull),
               column(l10n.standingsColPoints, l10n.standingsColPointsFull),
               column(l10n.standingsColWarnings, l10n.standingsColWarningsFull),

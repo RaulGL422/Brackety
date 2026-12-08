@@ -197,31 +197,19 @@ class _StandingsAction extends StatelessWidget {
     final colors = BracketyColors.of(context);
     final label = Text(AppLocalizations.of(context).eventTabStandings);
     const icon = Icon(Icons.leaderboard_outlined);
-    final style = TextButton.styleFrom(
-      minimumSize: const Size(0, AppSizes.touchTarget),
-    );
+    // Open, a light shade of the band behind it, as in the mock-up.
     return Semantics(
       toggled: open,
-      child: open
-          ? FilledButton.icon(
-              style: style.merge(
-                FilledButton.styleFrom(
-                  backgroundColor: colors.onBand,
-                  foregroundColor: colors.band,
-                ),
-              ),
-              icon: icon,
-              label: label,
-              onPressed: onPressed,
-            )
-          : TextButton.icon(
-              style: style.merge(
-                TextButton.styleFrom(foregroundColor: colors.onBand),
-              ),
-              icon: icon,
-              label: label,
-              onPressed: onPressed,
-            ),
+      child: TextButton.icon(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(0, AppSizes.touchTarget),
+          foregroundColor: colors.onBand,
+          backgroundColor: open ? colors.onBand.withValues(alpha: 0.16) : null,
+        ),
+        icon: icon,
+        label: label,
+        onPressed: onPressed,
+      ),
     );
   }
 }
@@ -254,7 +242,7 @@ class _StandingsPanel extends StatelessWidget {
           autofocus: true,
           child: Material(
             elevation: 8,
-            color: theme.colorScheme.surface,
+            color: theme.scaffoldBackgroundColor,
             // In the dark the shadow hardly shows: a line marks the edge.
             shape: BorderDirectional(
               start: BorderSide(color: theme.colorScheme.outline),

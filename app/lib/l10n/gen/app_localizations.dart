@@ -2090,6 +2090,12 @@ abstract class AppLocalizations {
   /// **'Puesto'**
   String get standingsColPlace;
 
+  /// No description provided for @standingsColName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get standingsColName;
+
   /// No description provided for @standingsColWins.
   ///
   /// In es, this message translates to:
