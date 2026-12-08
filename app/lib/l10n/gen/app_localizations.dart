@@ -7458,12 +7458,6 @@ abstract class AppLocalizations {
   /// **'{action} bloqueado: {why}'**
   String lockedAction(String action, String why);
 
-  /// No description provided for @pointsCaption.
-  ///
-  /// In es, this message translates to:
-  /// **'+{points}: {labels}'**
-  String pointsCaption(int points, String labels);
-
   /// No description provided for @testsTitle.
   ///
   /// In es, this message translates to:

@@ -4721,11 +4721,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String pointsCaption(int points, String labels) {
-    return '+$points: $labels';
-  }
-
-  @override
   String get testsTitle => 'Pruebas';
 
   @override

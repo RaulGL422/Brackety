@@ -1431,8 +1431,6 @@
   "@lockRequires": {"placeholders": {"actions": {"type": "String"}}},
   "lockedAction": "{action} locked: {why}",
   "@lockedAction": {"placeholders": {"action": {"type": "String"}, "why": {"type": "String"}}},
-  "pointsCaption": "+{points}: {labels}",
-  "@pointsCaption": {"placeholders": {"points": {"type": "int"}, "labels": {"type": "String"}}},
   "testsTitle": "Tests",
   "testsHint": "Each test has its own time, limit and actions. Each category picks which it plays and in what order; with none, it plays on the event's rules.",
   "testsAdd": "Add test",
