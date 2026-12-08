@@ -1,13 +1,14 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/group_number.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../match/ui/mat_label.dart';
 import '../data/grouping_models.dart';
 
-/// The groups this category already has (Raul's mock A, TN-7): one short line each, with
-/// «Deshacer» while none of its matches started; the one waiting for the network says so.
-/// The list below keeps only who still has no group.
+/// The groups this category already has, apart from the list of who still has none (Raul,
+/// 2026-12-08): the newest first, each with its number, its mat, who is in and whether it started;
+/// «Deshacer» while none of its matches started. The one waiting for the network says so.
 class DoneGroups extends StatelessWidget {
   const DoneGroups({super.key, required this.participants, this.onUndo});
 
@@ -19,6 +20,7 @@ class DoneGroups extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
     final byGroup = <int, List<CategoryParticipant>>{};
     for (final p in participants) {
       if (p.groupNumber case final n?) (byGroup[n] ??= []).add(p);
@@ -28,25 +30,35 @@ class DoneGroups extends StatelessWidget {
     final queued = participants.where((p) => p.queued && !p.isGrouped).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.xs,
+      spacing: AppSpacing.s,
       children: [
         if (queued.isNotEmpty)
           _DoneRow(
             title: l10n.draftTitle,
             names: _names(queued),
-            note: l10n.doneGroupsPending,
+            state: l10n.doneGroupsPending,
           ),
         for (final members in groups)
           _DoneRow(
-            title: l10n.participantGrouped(
-              members.first.groupNumber!,
-              matLabel(l10n, members.first.matNumber),
-            ),
+            number: members.first.groupNumber,
+            title: matLabel(l10n, members.first.matNumber),
             names: _names(members),
+            state: members.first.groupStarted
+                ? l10n.doneGroupStarted
+                : l10n.doneGroupNotStarted,
             onUndo: onUndo == null || !members.first.canUndoGroup
                 ? null
                 : () => onUndo!(members.first),
             undoLabel: l10n.undoGroupNumber(members.first.groupNumber!),
+          ),
+        if (groups.isEmpty && queued.isEmpty)
+          Text(l10n.doneGroupsEmpty, style: text.bodyLarge)
+        else if (onUndo != null)
+          Text(
+            l10n.doneGroupsNote,
+            style: text.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
       ],
     );
@@ -66,14 +78,17 @@ class _DoneRow extends StatelessWidget {
   const _DoneRow({
     required this.title,
     required this.names,
-    this.note,
+    required this.state,
+    this.number,
     this.onUndo,
     this.undoLabel,
   });
 
+  /// Null while it waits for the network.
+  final int? number;
   final String title;
   final String names;
-  final String? note;
+  final String state;
   final VoidCallback? onUndo;
   final String? undoLabel;
 
@@ -86,37 +101,47 @@ class _DoneRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.m),
-        border: Border.all(color: scheme.outline),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Padding(
-        padding: const EdgeInsetsDirectional.only(
-          start: AppSpacing.m,
-          top: AppSpacing.xs,
-          bottom: AppSpacing.xs,
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.m,
+          AppSpacing.s,
+          AppSpacing.xs,
+          AppSpacing.s,
         ),
         child: Row(
+          spacing: AppSpacing.m,
           children: [
+            if (number != null) GroupNumber(number: number!),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: text.titleSmall),
-                  Text(
-                    names,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
+              child: Semantics(
+                label: number == null ? null : l10n.draftGroup(number!),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: text.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                ],
+                    Text(
+                      names,
+                      style: text.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      state,
+                      style: text.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            if (note != null)
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.s),
-                child: Text(note!, style: text.labelMedium),
-              ),
             if (onUndo != null)
               TextButton(
                 onPressed: onUndo,
