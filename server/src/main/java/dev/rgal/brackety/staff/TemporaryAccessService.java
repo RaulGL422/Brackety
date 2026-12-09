@@ -13,6 +13,7 @@ import dev.rgal.brackety.common.crypto.RandomTokens;
 import dev.rgal.brackety.common.crypto.Sha256;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventException;
+import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.EventService;
@@ -27,6 +28,7 @@ import dev.rgal.brackety.staff.dto.TemporaryAccessResponse;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
@@ -113,9 +115,13 @@ class TemporaryAccessService implements TemporarySignIn {
                 .toList();
     }
 
-    /** {@code mat}: for a mat manager, the mat they take (it may have had another). */
+    /**
+     * {@code mat}: for a mat manager, the mat they take (it may have had another). {@code permissions}: chosen by the
+     * club with the QR (Raul, 2026-12-09: a helper who only sees the podiums); null, those of the role.
+     */
     @Transactional
-    public TemporaryAccessResponse create(UUID eventId, UUID accountId, String name, EventRole role, Integer mat) {
+    public TemporaryAccessResponse create(
+            UUID eventId, UUID accountId, String name, EventRole role, Integer mat, Set<EventPermission> permissions) {
         access.require(eventId, accountId, EventRole.CLUB);
         phase.requireNotFinished(eventId);
         if (role == EventRole.CLUB) {
@@ -123,6 +129,9 @@ class TemporaryAccessService implements TemporarySignIn {
         }
         if (mat != null && role != EventRole.MAT_MANAGER) {
             throw EventException.invalid("Only a mat manager takes a mat.");
+        }
+        if (mat != null && permissions != null && !permissions.contains(EventPermission.OWN_MAT)) {
+            throw EventException.invalid("Whoever takes a mat runs it.");
         }
         if (accesses.countByEventId(eventId) >= MAX_PER_EVENT) {
             throw EventException.conflict("TOO_MANY_QR_ACCESSES", "This event has too many QR accesses.");
@@ -133,6 +142,9 @@ class TemporaryAccessService implements TemporarySignIn {
         profiles.save(new Profile(account.getId(), ProfileType.HELPER, now));
         staff.save(new EventStaff(eventId, account.getId(), role));
         staff.flush();
+        if (permissions != null) {
+            access.setPermissions(eventId, account.getId(), permissions);
+        }
         names.put(eventId, account.getId(), name.strip());
         if (mat != null) {
             events.assignMatManager(eventId, mat, account.getId());

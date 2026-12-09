@@ -234,6 +234,26 @@ class TemporaryAccessTest extends EventApiTest {
                 .andExpect(jsonPath("$").isEmpty());
     }
 
+    // Raul, 2026-12-09: the club ticks the permissions with the QR, e.g. a helper who only sees the podiums.
+    @Test
+    void theClubChoosesThePermissionsWithTheQr() throws Exception {
+        var token = accessToken(code(create("{\"name\":\"Mesa\",\"role\":\"GROUPER\",\"permissions\":[\"PODIUMS\"]}")));
+
+        as(token, get("/api/v1/events"))
+                .andExpect(jsonPath("$[0].permissions.length()").value(1))
+                .andExpect(jsonPath("$[0].permissions[0]").value("PODIUMS"));
+        as(token, get("/api/v1/events/" + eventId + "/podiums")).andExpect(status().isOk());
+        as(token, get("/api/v1/events/" + eventId + "/mat-groups")).andExpect(status().isForbidden());
+
+        // Whoever takes a mat runs it.
+        call(
+                        post(accesses())
+                                .content(
+                                        "{\"name\":\"X\",\"role\":\"MAT_MANAGER\",\"mat\":1,\"permissions\":[\"VIEW\"]}"),
+                        "club1")
+                .andExpect(status().isBadRequest());
+    }
+
     @Test
     void onlyTheClubCreatesThem() throws Exception {
         call(post(accesses()).content("{\"name\":\"X\",\"role\":\"MAT_MANAGER\"}"), "ayudante1")
