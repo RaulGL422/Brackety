@@ -71,6 +71,7 @@ class EventCategoryService {
                 created.setTestIds(c.testIds() == null ? List.of() : c.testIds());
                 created.setGroups(EventCategory.NEW_MIN_GROUP_SIZE, EventCategory.NEW_MAX_GROUP_SIZE, false);
                 setGroups(created, c);
+                setMatsAndPodium(created, c);
                 categories.save(created);
                 continue;
             }
@@ -114,6 +115,9 @@ class EventCategoryService {
         if (c.format() == Format.TEAM && c.teamSize() == null) {
             throw EventException.invalid("A team category needs a team size.");
         }
+        if (c.podium() != null && c.podium().problem() != null) {
+            throw EventException.invalid("PODIUM_INVALID", c.podium().problem());
+        }
     }
 
     private static void updateExisting(EventCategory category, CategoryRequest c, Integer teamSize, boolean inUse) {
@@ -136,6 +140,15 @@ class EventCategoryService {
             category.setTestIds(c.testIds());
         }
         setGroups(category, c);
+        setMatsAndPodium(category, c);
+    }
+
+    // Both only apply from now on: groups already made keep their mat, and finished ones are ranked again.
+    private static void setMatsAndPodium(EventCategory category, CategoryRequest c) {
+        if (c.matMode() != null) {
+            category.setMatMode(c.matMode());
+        }
+        category.setPodium(c.podium());
     }
 
     private static void checkTests(CategoryRequest c, List<UUID> eventTests) {

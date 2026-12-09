@@ -4,6 +4,7 @@ import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.Modality;
 import dev.rgal.brackety.grouping.dto.MatOverview.MatMatch;
+import dev.rgal.brackety.grouping.dto.MatOverview.Result;
 import dev.rgal.brackety.grouping.dto.MatOverview.Stretch;
 import java.time.Instant;
 import java.util.Comparator;
@@ -16,11 +17,13 @@ import java.util.stream.Collectors;
 
 /**
  * What the club's live view shows of one mat (TN-2): the match on it now, the next one, how many are played and its
- * day as stretches, one per group, from what was played and what the planner expects.
+ * day as stretches, one per group, from what was played and what the planner expects; and its last results.
  */
 class MatProgress {
 
-    record Of(MatMatch current, MatMatch next, int played, int total, List<Stretch> timeline) {}
+    record Of(MatMatch current, MatMatch next, int played, int total, List<Stretch> timeline, List<Result> recent) {}
+
+    static final int RECENT = 5;
 
     /** "Lucha pie", 3 of 3: by its category's order of tests. */
     record TestPlace(String name, int number, int of) {}
@@ -61,7 +64,16 @@ class MatProgress {
         var played = (int) onMat.stream()
                 .filter(m -> m.getStatus() == Match.Status.FINISHED)
                 .count();
-        return new Of(current, next, played, onMat.size(), timeline(onMat, plannedAt));
+        return new Of(current, next, played, onMat.size(), timeline(onMat, plannedAt), recent(onMat));
+    }
+
+    private List<Result> recent(List<Match> onMat) {
+        return onMat.stream()
+                .filter(m -> m.getStatus() == Match.Status.FINISHED && m.getFinishedAt() != null)
+                .sorted(Comparator.comparing(Match::getFinishedAt).reversed())
+                .limit(RECENT)
+                .map(m -> new Result(match(m), m.getWinnerSide(), m.getFinishedAt(), m.getElapsedMs() / 1000))
+                .toList();
     }
 
     /** Null for a match without a test. A category's tests load on first use: an event without tests reads none. */
@@ -86,7 +98,8 @@ class MatProgress {
                 category == null ? null : category.getName(),
                 test == null ? null : test.name(),
                 test == null ? null : test.number(),
-                test == null ? null : test.of());
+                test == null ? null : test.of(),
+                m.getStatus() == Match.Status.IN_PROGRESS ? m.getStartedAt() : null);
     }
 
     /** A group's stretch runs from its first start to its last end; a match not yet played uses the plan. */
@@ -129,6 +142,13 @@ class MatProgress {
         var group = floor.groups().get(groupId);
         var category = categories.get(group.getCategoryId());
         var state = finished == matches.size() ? "DONE" : pending == matches.size() ? "TODO" : "LIVE";
-        return new Stretch(group.getNumber(), category == null ? null : category.getName(), from, to, state);
+        return new Stretch(
+                group.getNumber(),
+                category == null ? null : category.getName(),
+                from,
+                to,
+                state,
+                finished,
+                matches.size());
     }
 }

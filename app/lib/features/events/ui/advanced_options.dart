@@ -11,6 +11,7 @@ class AdvancedOptions extends StatelessWidget {
     required this.teamCategories,
     required this.wildcards,
     required this.onChanged,
+    this.sharedMats,
     this.extra = const [],
     this.initiallyExpanded = false,
   });
@@ -19,11 +20,15 @@ class AdvancedOptions extends StatelessWidget {
   final bool teamCategories;
   final bool wildcards;
 
+  /// «Elegir por categoría cómo van a los tapices»: only in the event's settings, null hides it.
+  final bool? sharedMats;
+
   /// With the value that changed; null while saving.
   final void Function({
     bool? multipleTests,
     bool? teamCategories,
     bool? wildcards,
+    bool? sharedMats,
   })?
   onChanged;
   final List<Widget> extra;
@@ -60,6 +65,13 @@ class AdvancedOptions extends StatelessWidget {
           hint: l10n.optionWildcardsHint,
           onChanged: change == null ? null : (v) => change(wildcards: v),
         ),
+        if (sharedMats case final shared?)
+          _Option(
+            value: shared,
+            title: l10n.optionSharedMats,
+            hint: l10n.optionSharedMatsHint,
+            onChanged: change == null ? null : (v) => change(sharedMats: v),
+          ),
         ...extra,
       ],
     );

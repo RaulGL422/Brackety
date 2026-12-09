@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import dev.rgal.brackety.auth.account.ProfileType;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventApiTest;
+import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.RulebookService;
 import dev.rgal.brackety.event.TestSports;
@@ -295,6 +296,25 @@ class EventPackageServiceTest extends EventApiTest {
         var loaded = packages.export(packages.load(file).eventId(), accountId("club1"));
 
         assertThat(loaded.event().scoring()).isEqualTo(TestSports.TAMBO);
+    }
+
+    @Test
+    void aFileFromBeforeSharedMatsKeepsTheTeamsOnTheFreeMats() {
+        var file = edit(root -> {
+            root.withObject("event").remove("sharedMats");
+            root.get("categories").forEach(c -> ((ObjectNode) c).remove("matMode"));
+        });
+        emptyDatabase();
+
+        var loaded = packages.export(packages.load(file).eventId(), accountId("club1"));
+
+        assertThat(loaded.event().sharedMats()).isTrue();
+        assertThat(loaded.categories())
+                // The file leaves out OWN, the default.
+                .allSatisfy(c ->
+                        assertThat(c.matMode()).isEqualTo(c.teamSize() == null ? null : EventCategory.MatMode.SHARED));
+        assertThat(loaded.categories()).anyMatch(c -> c.teamSize() == null);
+        assertThat(loaded.categories()).anyMatch(c -> c.teamSize() != null);
     }
 
     @Test

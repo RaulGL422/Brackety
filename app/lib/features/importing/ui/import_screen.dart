@@ -18,6 +18,7 @@ import '../data/import_models.dart';
 import '../data/import_repository.dart';
 import 'issue_text.dart';
 import 'row_dialog.dart';
+import 'template_step.dart';
 
 const _maxFiles = 10;
 
@@ -36,6 +37,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   var _files = <PickedFile>[];
   var _consent = false;
   var _busy = false;
+
+  /// Before uploading: the template and how to fill it.
+  var _onTemplate = true;
 
   /// Null while uploading; the list under review afterwards.
   List<CheckedRow>? _rows;
@@ -59,7 +63,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
 
   Future<void> _downloadTemplate() async {
     const template =
-        '﻿nombre;apellidos;fecha_nacimiento;sexo;estatura_cm;peso_kg;categoria\r\n'
+        '﻿$templateHeader\r\n'
         'Lucía;García López;12/03/2016;Mujer;128;27,5;\r\n';
     await ref.read(saveFileProvider)(
       'plantilla_alumnos.csv',
@@ -151,7 +155,31 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 900),
-          child: rows == null ? _upload(context) : _review(context, rows),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ImportSteps(
+                current: rows != null
+                    ? 2
+                    : _onTemplate
+                    ? 0
+                    : 1,
+                onTemplate: _busy
+                    ? null
+                    : () => setState(() => _onTemplate = true),
+              ),
+              Expanded(
+                child: rows != null
+                    ? _review(context, rows)
+                    : _onTemplate
+                    ? TemplateStep(
+                        onDownload: _downloadTemplate,
+                        onNext: () => setState(() => _onTemplate = false),
+                      )
+                    : _upload(context),
+              ),
+            ],
+          ),
         ),
       ),
     );

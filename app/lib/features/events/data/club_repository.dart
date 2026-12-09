@@ -11,6 +11,7 @@ import 'mat_overview.dart';
 import 'measure_rules.dart';
 import 'participant.dart';
 import 'participant_record.dart';
+import 'podium_rules.dart';
 import 'results_import.dart';
 import 'sex.dart';
 import 'standing_row.dart';
@@ -58,6 +59,28 @@ class ClubRepository {
     return EventSettings.fromJson(response.data!);
   }
 
+  /// Changes only the event's advanced options, the rest of [current] sent as it is.
+  Future<EventSettings> saveOptions(
+    String eventId,
+    EventSettings current, {
+    bool? sharedMats,
+    PodiumRules? podium,
+  }) => saveSettings(
+    eventId,
+    name: current.name,
+    date: current.date,
+    matReferees: current.matReferees,
+    matchLength: current.matchLength,
+    pointsLimit: current.pointsLimit,
+    attendancePoints: current.attendancePoints,
+    teamMatchLength: current.teamMatchLength,
+    teamPointsLimit: current.teamPointsLimit,
+    minRest: current.minRest,
+    superiorityGap: current.superiorityGap,
+    sharedMats: sharedMats,
+    podium: podium,
+  );
+
   Future<EventSettings> saveSettings(
     String eventId, {
     required String name,
@@ -70,9 +93,11 @@ class ClubRepository {
     required int teamPointsLimit,
     required Duration minRest,
     required int superiorityGap,
-    required bool multipleTests,
-    required bool teamCategories,
-    required bool wildcards,
+    bool? multipleTests,
+    bool? teamCategories,
+    bool? wildcards,
+    bool? sharedMats,
+    PodiumRules? podium,
   }) async {
     final response = await _dio.put<Map<String, dynamic>>(
       '/api/v1/events/$eventId/settings',
@@ -87,9 +112,12 @@ class ClubRepository {
         'teamPointsLimit': teamPointsLimit,
         'minRestSeconds': minRest.inSeconds,
         'superiorityGap': superiorityGap,
-        'multipleTests': multipleTests,
-        'teamCategories': teamCategories,
-        'wildcards': wildcards,
+        // Null keeps what the event has.
+        'multipleTests': ?multipleTests,
+        'teamCategories': ?teamCategories,
+        'wildcards': ?wildcards,
+        'sharedMats': ?sharedMats,
+        'podium': ?podium?.sendable.toJson(),
       },
     );
     return EventSettings.fromJson(response.data!);

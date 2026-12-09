@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /**
  * {@code teamSize} is null in an individual category. A group has {@code minGroupSize} to {@code maxGroupSize}
@@ -26,6 +28,15 @@ public class EventCategory {
     public enum Format {
         INDIVIDUAL,
         TEAM
+    }
+
+    /**
+     * How its matches go to the mats, when the event lets each category choose (EventOptions.sharedMats): OWN, each
+     * group on a mat of its own; SHARED, its matches wait for the first free mat.
+     */
+    public enum MatMode {
+        OWN,
+        SHARED
     }
 
     /** A category's groups before sizes could be chosen: of 4, one leg (old event packages). */
@@ -70,6 +81,13 @@ public class EventCategory {
     @Column(name = "modality_id")
     private List<UUID> testIds = new ArrayList<>();
 
+    @Enumerated(EnumType.STRING)
+    private MatMode matMode = MatMode.OWN;
+
+    /** Its own medals and ties; null follows the event's. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    private PodiumRules podium;
+
     protected EventCategory() {}
 
     public EventCategory(UUID eventId, String name, int minAge, int maxAge) {
@@ -112,11 +130,30 @@ public class EventCategory {
         var copy = new EventCategory(otherEventId, name, minAge, maxAge, teamSize);
         copy.matchSeconds = matchSeconds;
         copy.setGroups(minGroupSize, maxGroupSize, returnLeg);
+        copy.matMode = matMode;
+        copy.podium = podium;
         return copy;
     }
 
     public void setMatchSeconds(Integer matchSeconds) {
         this.matchSeconds = matchSeconds;
+    }
+
+    public MatMode getMatMode() {
+        return matMode;
+    }
+
+    public void setMatMode(MatMode matMode) {
+        this.matMode = matMode;
+    }
+
+    /** Null: the event's. */
+    public PodiumRules getPodium() {
+        return podium;
+    }
+
+    public void setPodium(PodiumRules podium) {
+        this.podium = podium;
     }
 
     public Integer getMatchSeconds() {

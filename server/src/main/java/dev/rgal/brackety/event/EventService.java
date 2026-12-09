@@ -163,7 +163,7 @@ public class EventService {
                 rules.minRestSeconds(),
                 rules.superiorityGap());
         updateMats(eventId, current, referees);
-        options.update(event, request.multipleTests(), request.teamCategories(), request.wildcards());
+        options.update(event, request);
         return settings(event);
     }
 

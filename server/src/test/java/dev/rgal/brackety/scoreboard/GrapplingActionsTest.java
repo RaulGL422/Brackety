@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import dev.rgal.brackety.common.OfflineOpsKeys;
 import dev.rgal.brackety.event.TestSports;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
@@ -22,6 +23,9 @@ import tools.jackson.databind.json.JsonMapper;
  * grappling.md, G2b): each point keeps its value, and a submission or the extra time names the winner.
  */
 class GrapplingActionsTest extends ScoreboardApiTest {
+
+    @Autowired
+    OfflineOpsKeys offlineKeys;
 
     @Autowired
     JsonMapper json;
@@ -79,9 +83,12 @@ class GrapplingActionsTest extends ScoreboardApiTest {
     @Test
     void theRescueFileCarriesEachPointsValue() throws Exception {
         var referee = accountId("arbitro1");
-        var csv = "﻿brackety-offline-ops;3\r\nopId;matchId;type;side;reason;at;knownEvents;actor;deltaMs;points\r\n"
-                + "%s;%s;START;;;2027-03-10T09:00:00Z;0;%s;;\r\n".formatted(UUID.randomUUID(), match, referee)
-                + "%s;%s;POINT;RED;;2027-03-10T09:00:10Z;1;%s;;3\r\n".formatted(UUID.randomUUID(), match, referee);
+        var csv = SignedOpsFile.of(
+                offlineKeys,
+                referee,
+                "%s;%s;START;;;2027-03-10T09:00:00Z;0;%s;;\r\n".formatted(UUID.randomUUID(), match, referee)
+                        + "%s;%s;POINT;RED;;2027-03-10T09:00:10Z;1;%s;;3\r\n"
+                                .formatted(UUID.randomUUID(), match, referee));
         var token = auth.login("club1", "club1", "127.0.0.1").accessToken();
 
         mvc.perform(post("/api/v1/events/" + eventId + "/offline-ops/import")

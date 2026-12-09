@@ -1,5 +1,6 @@
 package dev.rgal.brackety.grouping;
 
+import dev.rgal.brackety.common.OfflineOpsKeys;
 import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategory;
@@ -46,6 +47,7 @@ class MatBoardService {
     private final Clock clock;
     private final StaffNames staffNames;
     private final MatSync matSync;
+    private final OfflineOpsKeys offlineKeys;
 
     MatBoardService(
             MatRepository mats,
@@ -57,8 +59,10 @@ class MatBoardService {
             MatSchedule schedule,
             Clock clock,
             StaffNames staffNames,
-            MatSync matSync) {
+            MatSync matSync,
+            OfflineOpsKeys offlineKeys) {
         this.matSync = matSync;
+        this.offlineKeys = offlineKeys;
         this.mats = mats;
         this.members = members;
         this.floor = floor;
@@ -86,7 +90,7 @@ class MatBoardService {
         var now = clock.instant();
         var event = events.get(eventId);
         var states = schedule.states(event, now);
-        var referees = staffNames.labels(eventId);
+        var referees = staffNames.shortLabels(eventId);
         var floor = this.floor.load(event, now);
         var plan = MatPlanner.simulate(event, floor, now);
         var poolMatches = floor.matches().stream()
@@ -120,7 +124,8 @@ class MatBoardService {
                             live.next(),
                             live.played(),
                             live.total(),
-                            live.timeline());
+                            live.timeline(),
+                            live.recent());
                 })
                 .toList();
     }
@@ -195,7 +200,7 @@ class MatBoardService {
         var proposal = floor.proposals().get(matId);
         var recommended = proposal == null ? null : proposal.matchId();
 
-        BiFunction<UUID, UUID, Fighter> fighter = (groupId, id) -> fighter(
+        BiFunction<UUID, UUID, Fighter> fighter = (groupId, id) -> Fighter.of(
                 competitors.get(id), ghosts.getOrDefault(groupId, Set.of()).contains(id));
         return new MatBoardResponse(
                 matId,
@@ -227,7 +232,8 @@ class MatBoardService {
                 floor.mats().stream()
                         .map(x -> new MatChoice(x.getId(), x.getNumber(), x.isDisabled()))
                         .toList(),
-                matSync.waitingFor(event.getId(), floor.mats()));
+                matSync.waitingFor(event.getId(), floor.mats()),
+                offlineKeys.keyOf(accountId));
     }
 
     private static BoardMatch boardMatch(
@@ -273,16 +279,6 @@ class MatBoardService {
                 test == null ? null : test.number(),
                 test == null ? null : test.of(),
                 m.getFinishedAt());
-    }
-
-    private static Fighter fighter(Competitor c, boolean ghost) {
-        return new Fighter(
-                c.isTeam() ? null : c.id(),
-                c.isTeam() ? String.join(", ", c.memberNames()) : c.name(),
-                ghost,
-                c.isTeam() ? c.id() : null,
-                c.teamNumber(),
-                c.memberNames());
     }
 
     private void requireBoardAccess(Mat mat, UUID accountId) {

@@ -125,9 +125,9 @@ class _GroupCard extends ConsumerWidget {
               if (!s.complete && s.tied.isNotEmpty)
                 Text(l10n.standingsTieLater, style: muted),
               StandingsTable(rows: s.rows),
-              if (s.awaitsReferee) ...[
+              if (s.pendingTie != null) ...[
                 const Divider(),
-                TieOrder(group: groupRef, tied: s.tied),
+                PendingTieBlock(group: groupRef, standings: s),
               ],
             ],
           ],

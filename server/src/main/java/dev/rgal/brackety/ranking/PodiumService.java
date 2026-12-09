@@ -1,5 +1,6 @@
 package dev.rgal.brackety.ranking;
 
+import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
@@ -11,8 +12,12 @@ import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.grouping.CompetitorDirectory;
 import dev.rgal.brackety.grouping.Competitors;
 import dev.rgal.brackety.participant.ParticipantService;
-import dev.rgal.brackety.ranking.GroupStandingsService.FinishedGroup;
+import dev.rgal.brackety.ranking.GroupStandingsService.GroupState;
+import dev.rgal.brackety.ranking.dto.GroupResult;
+import dev.rgal.brackety.ranking.dto.GroupStandings;
 import dev.rgal.brackety.ranking.dto.Podium;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -20,7 +25,10 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** The finished groups and their medals: what the helper at the medal table needs, and nothing else. */
+/**
+ * The finished groups and their medals: what the helper at the medal table needs, and nothing else. And every group
+ * with its places so far, for the club's «Resultados».
+ */
 @Service
 class PodiumService {
 
@@ -51,6 +59,39 @@ class PodiumService {
 
     @Transactional(readOnly = true)
     List<Podium> podiums(UUID eventId, UUID accountId) {
+        var event = readable(eventId, accountId);
+        var competitors = directory.of(eventId);
+        var categoryNames = categories.findByEventIdOrderByMinAge(eventId).stream()
+                .collect(Collectors.toMap(EventCategory::getId, EventCategory::getName));
+        var matNumbers = matNumbers(eventId);
+        var clubs = ParticipantService.organizationNames(organizations, eventId);
+        return standings.finished(event).stream()
+                .map(f -> podium(f, competitors, categoryNames, matNumbers, clubs))
+                .toList();
+    }
+
+    /** Every group, by category (youngest first) and number. */
+    @Transactional(readOnly = true)
+    List<GroupResult> results(UUID eventId, UUID accountId) {
+        var event = readable(eventId, accountId);
+        var competitors = directory.of(eventId);
+        var ordered = categories.findByEventIdOrderByMinAge(eventId);
+        var matNumbers = matNumbers(eventId);
+        var clubs = ParticipantService.organizationNames(organizations, eventId);
+        var categoryOrder = new HashMap<UUID, Integer>();
+        for (int i = 0; i < ordered.size(); i++) {
+            categoryOrder.put(ordered.get(i).getId(), i);
+        }
+        var names = ordered.stream().collect(Collectors.toMap(EventCategory::getId, EventCategory::getName));
+        return standings.all(event).stream()
+                .sorted(Comparator.comparing((GroupState g) ->
+                                categoryOrder.getOrDefault(g.group().getCategoryId(), 0))
+                        .thenComparing(g -> g.group().getNumber()))
+                .map(g -> result(g, competitors, names, matNumbers, clubs))
+                .toList();
+    }
+
+    private Event readable(UUID eventId, UUID accountId) {
         access.require(
                 eventId,
                 accountId,
@@ -58,26 +99,61 @@ class PodiumService {
                 EventPermission.VIEW,
                 EventPermission.CONTROL,
                 EventPermission.REVIEWS);
-        var event = events.get(eventId);
-        var competitors = directory.of(eventId);
-        var categoryNames = categories.findByEventIdOrderByMinAge(eventId).stream()
-                .collect(Collectors.toMap(EventCategory::getId, EventCategory::getName));
-        var matNumbers =
-                mats.findByEventIdOrderByNumber(eventId).stream().collect(Collectors.toMap(Mat::getId, Mat::getNumber));
-        var clubs = ParticipantService.organizationNames(organizations, eventId);
-        return standings.finished(event).stream()
-                .map(f -> podium(f, competitors, categoryNames, matNumbers, clubs))
+        return events.get(eventId);
+    }
+
+    private Map<UUID, Integer> matNumbers(UUID eventId) {
+        return mats.findByEventIdOrderByNumber(eventId).stream().collect(Collectors.toMap(Mat::getId, Mat::getNumber));
+    }
+
+    private static GroupResult result(
+            GroupState state,
+            Competitors competitors,
+            Map<UUID, String> categoryNames,
+            Map<UUID, Integer> matNumbers,
+            Map<UUID, String> clubs) {
+        var group = state.group();
+        GroupStandings table = state.standings();
+        var rows = table.rows().stream()
+                .map(row -> {
+                    var c = competitors.get(row.competitorId());
+                    var members = c != null && c.isTeam() ? c.memberNames() : List.<String>of();
+                    var club = c == null || c.organizationId() == null ? null : clubs.get(c.organizationId());
+                    return new GroupResult.Row(
+                            row.competitorId(),
+                            row.name(),
+                            row.teamNumber(),
+                            members,
+                            club,
+                            row.position(),
+                            row.place(),
+                            row.tied());
+                })
                 .toList();
+        return new GroupResult(
+                group.getId(),
+                group.getCategoryId(),
+                categoryNames.get(group.getCategoryId()),
+                group.getNumber(),
+                group.getMatId() == null ? null : matNumbers.get(group.getMatId()),
+                state.over() ? "DONE" : state.started() ? "LIVE" : "TODO",
+                state.played(),
+                state.matches(),
+                state.finishedAt(),
+                table.pendingTie(),
+                rows);
     }
 
     private static Podium podium(
-            FinishedGroup finished,
+            GroupState finished,
             Competitors competitors,
             Map<UUID, String> categoryNames,
             Map<UUID, Integer> matNumbers,
             Map<UUID, String> clubs) {
         var group = finished.group();
+        // Only who gets a medal goes to the medal table.
         var places = finished.standings().rows().stream()
+                .filter(row -> row.place() > 0)
                 .map(row -> {
                     var c = competitors.get(row.competitorId());
                     var members = c != null && c.isTeam() ? c.memberNames() : List.<String>of();

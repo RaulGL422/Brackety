@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/download/file_download.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../match/data/offline_op.dart';
 import '../../match/ui/timeline_list.dart';
 import '../data/offline_ops_csv.dart';
 import '../state/offline_sync.dart';
@@ -140,20 +141,46 @@ class _StatusDialog extends ConsumerWidget {
         if (unsent > 0)
           FilledButton(
             onPressed: () async {
-              final ops = ref.read(offlineSyncProvider.notifier).unsent;
-              final stamp = DateFormat('yyyyMMdd-HHmmss')
-                  .format(ref.read(deviceClockProvider)());
-              await ref.read(saveFileProvider)(
-                'brackety-pendientes-$stamp.csv',
-                utf8.encode(offlineOpsCsv(ops)),
-                'text/csv',
-              );
+              await _export(context, ref);
               if (context.mounted) Navigator.pop(context);
             },
             child: Text(l10n.syncExportSave),
           ),
       ],
     );
+  }
+}
+
+/// One signed file per account with actions waiting (nearly always one). An account whose device
+/// never opened its board online has no key: its actions cannot be signed, and the toast says so.
+Future<void> _export(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final toasts = Toasts.of(context);
+  final sync = ref.read(offlineSyncProvider.notifier);
+  final keys = await sync.offlineKeys();
+  final byAccount = <String?, List<OfflineOp>>{};
+  for (final op in sync.unsent) {
+    (byAccount[op.account] ??= []).add(op);
+  }
+  final stamp = DateFormat('yyyyMMdd-HHmmss')
+      .format(ref.read(deviceClockProvider)());
+  var unsigned = 0;
+  for (final MapEntry(key: account, value: ops) in byAccount.entries) {
+    final key = account == null ? null : keys[account];
+    if (account == null || key == null) {
+      unsigned += ops.length;
+      continue;
+    }
+    await ref.read(saveFileProvider)(
+      byAccount.length == 1
+          ? 'brackety-pendientes-$stamp.csv'
+          : 'brackety-pendientes-$stamp-${account.substring(0, 8)}.csv',
+      utf8.encode(offlineOpsCsv(ops, account: account, key: key)),
+      'text/csv',
+    );
+  }
+  if (unsigned > 0) {
+    toasts.show(l10n.syncExportUnsigned(unsigned), kind: ToastKind.error);
   }
 }
 

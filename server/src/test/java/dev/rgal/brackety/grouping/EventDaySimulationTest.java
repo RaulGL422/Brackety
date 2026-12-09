@@ -395,9 +395,10 @@ class EventDaySimulationTest extends EventApiTest {
                 body = """
                         {"participantIds":[%s],"ghostIds":[%s]}""".formatted(quoted(ids(real)), quoted(ids(ghosts)));
                 kidsGrouped.addAll(real);
+                // The teens' category spreads its matches over the free mats: its individual groups too.
                 var numbers = new ArrayList<>(refereed);
                 Collections.sort(numbers);
-                mat = "\"" + matId(numbers.get(random.nextInt(numbers.size()))) + "\"";
+                mat = mixed ? "null" : "\"" + matId(numbers.get(random.nextInt(numbers.size()))) + "\"";
             }
             var answer = call(
                     "ayudante1",

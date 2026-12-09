@@ -2,22 +2,40 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/state/session_controller.dart';
+import 'group_result.dart';
 import 'podium.dart';
 
+/// What a tie for a medal waits for, once the group is over: someone to order it by hand, a
+/// tiebreak match to be added, or that match to be fought.
+enum PendingTie {
+  decide,
+  match,
+  matchRunning;
+
+  static PendingTie? fromJson(Object? json) => switch (json) {
+    'DECIDE' => decide,
+    'MATCH' => match,
+    'MATCH_RUNNING' => matchRunning,
+    _ => null,
+  };
+}
+
 /// A group's places counting every test (Trofeo de Navidad). [complete]: every match is
-/// over. [awaitsReferee]: over, and a tie for first or second waits for the referee.
+/// over. [awaitsReferee]: over, and a tie for a medal still waits ([pendingTie] says for what).
 class GroupStandings {
   const GroupStandings({
     required this.groupNumber,
     required this.complete,
     required this.awaitsReferee,
     required this.rows,
+    this.pendingTie,
   });
 
   factory GroupStandings.fromJson(Map<String, dynamic> json) => GroupStandings(
     groupNumber: json['groupNumber'] as int,
     complete: json['complete'] as bool,
     awaitsReferee: json['awaitsReferee'] as bool,
+    pendingTie: PendingTie.fromJson(json['pendingTie']),
     rows: [
       for (final r in json['rows'] as List)
         StandingsRow.fromJson(r as Map<String, dynamic>),
@@ -27,6 +45,7 @@ class GroupStandings {
   final int groupNumber;
   final bool complete;
   final bool awaitsReferee;
+  final PendingTie? pendingTie;
 
   /// Best first; the tied ones next to each other.
   final List<StandingsRow> rows;
@@ -37,8 +56,8 @@ class GroupStandings {
   ];
 }
 
-/// [place]: 1, 2 or 3 (every place below is third); tied ones share it. [tied]: in a tie for
-/// first or second that the referee breaks once the group is over.
+/// [position]: 1 for the best, shared by those level. [place]: the medal, 1, 2 or 3, or 0 for
+/// none; tied ones share it. [tied]: in a tie for a medal that still waits, once the group is over.
 class StandingsRow {
   const StandingsRow({
     required this.competitorId,
@@ -49,7 +68,8 @@ class StandingsRow {
     required this.place,
     required this.tied,
     this.teamNumber,
-  });
+    int? position,
+  }) : position = position ?? place;
 
   factory StandingsRow.fromJson(Map<String, dynamic> json) => StandingsRow(
     competitorId: json['competitorId'] as String,
@@ -59,6 +79,7 @@ class StandingsRow {
     points: json['points'] as int,
     warnings: json['warnings'] as int,
     place: json['place'] as int,
+    position: json['position'] as int?,
     tied: json['tied'] as bool,
   );
 
@@ -68,6 +89,7 @@ class StandingsRow {
   final int wins;
   final int points;
   final int warnings;
+  final int position;
   final int place;
   final bool tied;
 }
@@ -100,6 +122,25 @@ class GroupStandingsRepository {
       data: {'order': order},
     );
     return GroupStandings.fromJson(response.data!);
+  }
+
+  /// With «Combate de desempate»: the tied ones fight once more on the group's mat.
+  Future<GroupStandings> addTiebreak(GroupRef group) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '${_path(group)}/tiebreak-matches',
+    );
+    return GroupStandings.fromJson(response.data!);
+  }
+
+  /// Every group of the event, by category and number, with its places so far.
+  Future<List<GroupResult>> results(String eventId) async {
+    final response = await _dio.get<List<dynamic>>(
+      '/api/v1/events/$eventId/group-results',
+    );
+    return [
+      for (final g in response.data!)
+        GroupResult.fromJson(g as Map<String, dynamic>),
+    ];
   }
 
   /// The finished groups of the event, the latest first.

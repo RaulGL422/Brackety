@@ -4,6 +4,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.UUID;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /** An event's advanced options once set; see {@link EventOptionsService}. */
 @Entity
@@ -16,6 +18,11 @@ class EventOptionsRow {
     private boolean multipleTests;
     private boolean teamCategories;
     private boolean wildcards;
+    private boolean sharedMats;
+
+    /** Null: the default. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    private PodiumRules podium;
 
     protected EventOptionsRow() {}
 
@@ -28,12 +35,14 @@ class EventOptionsRow {
     }
 
     EventOptions options() {
-        return new EventOptions(multipleTests, teamCategories, wildcards);
+        return new EventOptions(multipleTests, teamCategories, wildcards, sharedMats, podium);
     }
 
     void set(EventOptions options) {
         multipleTests = options.multipleTests();
         teamCategories = options.teamCategories();
         wildcards = options.wildcards();
+        sharedMats = options.sharedMats();
+        podium = options.podium().equals(PodiumRules.DEFAULT) ? null : options.podium();
     }
 }

@@ -1,5 +1,8 @@
-import 'package:brackety/features/club/ui/live_tab.dart';
+import 'dart:async';
+
+import 'package:brackety/features/club/ui/mats_tab.dart';
 import 'package:brackety/features/control/control_repository.dart';
+import 'package:brackety/features/events/data/event_settings.dart';
 import 'package:brackety/features/events/data/mat_overview.dart';
 import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/events/state/club_providers.dart';
@@ -308,6 +311,10 @@ void main() {
             matBoardProvider.overrideWith((ref, matId) async => withMats),
             controlRepositoryProvider.overrideWithValue(control),
             categoriesProvider.overrideWith((ref, _) async => const []),
+            // The referees are the club's settings: not needed to see the cards.
+            eventSettingsProvider.overrideWith(
+              (ref, _) => Completer<EventSettings>().future,
+            ),
             matsOverviewProvider.overrideWith(
               (ref, eventId) async => [
                 mat('mat1', 1, 'arbitro1'),
@@ -334,7 +341,7 @@ void main() {
               ...coreLocalizationsDelegates,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const Scaffold(body: LiveTab(eventId: 'e1')),
+            home: const Scaffold(body: MatsTab(eventId: 'e1')),
           ),
         ),
       );
@@ -347,9 +354,9 @@ void main() {
       ) async {
         await openMats(tester, size);
 
-        expect(find.text('Mat 3 · Out of use'), findsOneWidget);
+        expect(find.text('Mat 3'), findsOneWidget);
         expect(find.textContaining('Out of use since 10:30'), findsOneWidget);
-        expect(find.textContaining('Referee: arbitro3'), findsOneWidget);
+        expect(find.text('arbitro3'), findsOneWidget);
         // Only the mats in use offer "Disable"; the one out of use offers "Enable".
         expect(
           find.widgetWithText(TextButton, 'Disable mat'),
@@ -379,7 +386,7 @@ void main() {
         (tester) async {
           await openMats(tester, size, me: helperEvent({EventPermission.view}));
 
-          expect(find.text('Mat 3 · Out of use'), findsOneWidget);
+          expect(find.textContaining('Out of use since 10:30'), findsOneWidget);
           expect(find.text('Disable mat'), findsNothing);
           expect(find.text('Enable mat'), findsNothing);
           expect(tester.takeException(), isNull);

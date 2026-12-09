@@ -159,7 +159,8 @@ class EventResultsTransfer {
                         actions.getOrDefault(uuid(rs, "id"), List.of()),
                         rs.getString("winner_side"),
                         rs.getString("end_reason"),
-                        testNames.get(uuid(rs, "modality_id"))))
+                        testNames.get(uuid(rs, "modality_id")),
+                        rs.getBoolean("tiebreak") ? Boolean.TRUE : null))
                 .list()
                 .stream()
                 .sorted((a, b) -> a.groupNumber() != b.groupNumber()
@@ -260,8 +261,8 @@ class EventResultsTransfer {
             jdbc.sql("insert into fight_match (id, event_id, group_id, mat_id, order_index, red_participant_id,"
                             + " blue_participant_id, red_team_id, blue_team_id, status, red_score, blue_score,"
                             + " started_at, finished_at, elapsed_ms, running_since, disqualified_side, review_reason,"
-                            + " winner_side, end_reason, modality_id)"
-                            + " values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                            + " winner_side, end_reason, modality_id, tiebreak)"
+                            + " values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
                     .params(
                             id,
                             eventId,
@@ -283,7 +284,8 @@ class EventResultsTransfer {
                             m.reviewReason(),
                             m.winnerSide(),
                             m.endReason(),
-                            m.test() == null ? null : required(tests, m.test(), "match test"))
+                            m.test() == null ? null : required(tests, m.test(), "match test"),
+                            Boolean.TRUE.equals(m.tiebreak()))
                     .update();
             var actionIds = new HashMap<Integer, UUID>();
             for (var a : m.actions()) {

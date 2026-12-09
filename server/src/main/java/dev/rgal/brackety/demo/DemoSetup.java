@@ -155,7 +155,12 @@ public class DemoSetup {
                 mats.save(new Mat(event.getId(), i + 1, referee));
             }
             for (var c : CATEGORIES) {
-                categories.save(new EventCategory(event.getId(), c.name(), c.minAge(), c.maxAge(), c.teamSize()));
+                var category = new EventCategory(event.getId(), c.name(), c.minAge(), c.maxAge(), c.teamSize());
+                // As in the F1: team matches go to whichever mat is free.
+                if (category.isTeam()) {
+                    category.setMatMode(EventCategory.MatMode.SHARED);
+                }
+                categories.save(category);
             }
             for (var name : ORGANIZATIONS) {
                 organizations.save(

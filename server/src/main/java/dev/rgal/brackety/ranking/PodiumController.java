@@ -2,6 +2,7 @@ package dev.rgal.brackety.ranking;
 
 import dev.rgal.brackety.auth.RequiresVerifiedEmail;
 import dev.rgal.brackety.common.CurrentAccount;
+import dev.rgal.brackety.ranking.dto.GroupResult;
 import dev.rgal.brackety.ranking.dto.Podium;
 import java.util.List;
 import java.util.UUID;
@@ -24,5 +25,10 @@ class PodiumController {
     @GetMapping("/api/v1/events/{eventId}/podiums")
     List<Podium> podiums(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
         return podiums.podiums(eventId, CurrentAccount.id(jwt));
+    }
+
+    @GetMapping("/api/v1/events/{eventId}/group-results")
+    List<GroupResult> results(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
+        return podiums.results(eventId, CurrentAccount.id(jwt));
     }
 }

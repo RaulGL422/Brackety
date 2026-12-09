@@ -29,7 +29,8 @@
       "finishes" : [ ],
       "tiebreaks" : [ ],
       "classification" : [ ]
-    }
+    },
+    "sharedMats" : true
   },
   "league" : {
     "name" : "Liga Yoseikan 2027",
@@ -133,7 +134,8 @@
     "matchSeconds" : null,
     "minGroupSize" : 4,
     "maxGroupSize" : 4,
-    "returnLeg" : false
+    "returnLeg" : false,
+    "matMode" : "SHARED"
   }, {
     "name" : "17-19",
     "minAge" : 17,
@@ -143,7 +145,8 @@
     "matchSeconds" : null,
     "minGroupSize" : 4,
     "maxGroupSize" : 4,
-    "returnLeg" : false
+    "returnLeg" : false,
+    "matMode" : "SHARED"
   }, {
     "name" : "20-25",
     "minAge" : 20,
@@ -153,7 +156,8 @@
     "matchSeconds" : null,
     "minGroupSize" : 4,
     "maxGroupSize" : 4,
-    "returnLeg" : false
+    "returnLeg" : false,
+    "matMode" : "SHARED"
   }, {
     "name" : "26+",
     "minAge" : 26,
@@ -163,7 +167,8 @@
     "matchSeconds" : null,
     "minGroupSize" : 4,
     "maxGroupSize" : 4,
-    "returnLeg" : false
+    "returnLeg" : false,
+    "matMode" : "SHARED"
   } ],
   "organizations" : [ {
     "name" : "Club Demo Yoseikan",

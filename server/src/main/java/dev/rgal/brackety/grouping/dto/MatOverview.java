@@ -7,7 +7,8 @@ import java.util.UUID;
 /**
  * {@code disabledAt}: out of use since then, null while in use; {@code disabledReferee}: the referee it had, who
  * gets it back on enabling it. {@code current} and {@code next}: the match on it now and the one expected after
- * (either null); {@code played} of {@code total} matches; {@code timeline}: its day, a stretch per group.
+ * (either null); {@code played} of {@code total} matches; {@code timeline}: its day, a stretch per group;
+ * {@code recent}: its last finished matches, the latest first.
  */
 public record MatOverview(
         UUID id,
@@ -25,9 +26,13 @@ public record MatOverview(
         MatMatch next,
         int played,
         int total,
-        List<Stretch> timeline) {
+        List<Stretch> timeline,
+        List<Result> recent) {
 
-    /** {@code test}, {@code testNumber} of {@code tests}: only in an event with tests. */
+    /**
+     * {@code test}, {@code testNumber} of {@code tests}: only in an event with tests. {@code startedAt}: only on the
+     * match under way.
+     */
     public record MatMatch(
             String red,
             String blue,
@@ -37,8 +42,13 @@ public record MatOverview(
             String category,
             String test,
             Integer testNumber,
-            Integer tests) {}
+            Integer tests,
+            Instant startedAt) {}
 
-    /** {@code state}: DONE, LIVE or TODO. */
-    public record Stretch(int group, String category, Instant from, Instant to, String state) {}
+    /** A finished match: {@code winner} RED, BLUE or null (a draw); {@code seconds} from its start to its end. */
+    public record Result(MatMatch match, String winner, Instant finishedAt, long seconds) {}
+
+    /** {@code state}: DONE, LIVE or TODO; {@code played} of its {@code matches} on the mat. */
+    public record Stretch(
+            int group, String category, Instant from, Instant to, String state, int played, int matches) {}
 }

@@ -5,7 +5,6 @@ import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -13,21 +12,17 @@ import java.util.UUID;
  * the app (`offline_ops_csv.dart`); ';' separated, quotes as in RFC 4180:
  *
  * <pre>
- * brackety-offline-ops;3
+ * brackety-offline-ops;4;&lt;account&gt;;&lt;signature&gt;
  * opId;matchId;type;side;reason;at;knownEvents;actor;deltaMs;points
  * </pre>
  *
- * Version 1 (before clock adjustments) has no {@code deltaMs} column, version 2 (before grappling) no {@code points};
- * both are still read.
+ * The signature is the HMAC of everything after the first line with the account's key ({@code OfflineOpsKeys}):
+ * a file edited after export does not match. Versions 1 to 3 had no signature and are refused.
  */
 final class OfflineOpsCsv {
 
     static final String MAGIC = "brackety-offline-ops";
-    static final String VERSION = "3";
-    static final List<String> COLUMNS_V1 =
-            List.of("opId", "matchId", "type", "side", "reason", "at", "knownEvents", "actor");
-    static final List<String> COLUMNS_V2 =
-            List.of("opId", "matchId", "type", "side", "reason", "at", "knownEvents", "actor", "deltaMs");
+    static final String VERSION = "4";
     static final List<String> COLUMNS =
             List.of("opId", "matchId", "type", "side", "reason", "at", "knownEvents", "actor", "deltaMs", "points");
     static final int MAX_ROWS = 10_000;
@@ -45,18 +40,28 @@ final class OfflineOpsCsv {
             Long deltaMs,
             Integer points) {}
 
+    /** {@code signed}: the text the signature covers, everything after the first line. */
+    record File(UUID account, String signature, String signed, List<Row> rows) {}
+
     private OfflineOpsCsv() {}
 
-    static List<Row> parse(String text) {
-        var lines = records(text.startsWith("﻿") ? text.substring(1) : text);
-        var versions = Map.of("1", COLUMNS_V1, "2", COLUMNS_V2, VERSION, COLUMNS);
-        if (lines.size() < 2
-                || lines.get(0).size() != 2
-                || !lines.get(0).get(0).equals(MAGIC)
-                || !versions.containsKey(lines.get(0).get(1))) {
-            throw EventException.invalid("Not a file of pending actions (version 1 to " + VERSION + ").");
+    static File parse(String text) {
+        var body = text.startsWith("﻿") ? text.substring(1) : text;
+        var lines = records(body);
+        if (lines.size() < 2 || lines.get(0).isEmpty() || !lines.get(0).get(0).equals(MAGIC)) {
+            throw EventException.invalid("Not a file of pending actions.");
         }
-        var columns = versions.get(lines.get(0).get(1));
+        var header = lines.get(0);
+        if (header.size() != 4 || !header.get(1).equals(VERSION)) {
+            throw EventException.invalid("OPS_UNSIGNED", "The file has no signature: export it again.");
+        }
+        UUID account;
+        try {
+            account = UUID.fromString(header.get(2));
+        } catch (IllegalArgumentException e) {
+            throw EventException.invalid("OPS_UNSIGNED", "The file has no signature: export it again.");
+        }
+        var columns = COLUMNS;
         if (!lines.get(1).equals(columns)) {
             throw EventException.invalid("Unexpected columns: " + String.join(";", lines.get(1)));
         }
@@ -71,7 +76,8 @@ final class OfflineOpsCsv {
             }
             rows.add(row(i + 1, cells, columns.size()));
         }
-        return rows;
+        var newline = body.indexOf('\n');
+        return new File(account, header.get(3), body.substring(newline + 1), rows);
     }
 
     private static Row row(int line, List<String> cells, int columns) {
@@ -89,8 +95,8 @@ final class OfflineOpsCsv {
                     Instant.parse(cells.get(5)),
                     Integer.parseInt(cells.get(6)),
                     cells.get(7).isEmpty() ? null : UUID.fromString(cells.get(7)),
-                    columns < 9 || cells.get(8).isEmpty() ? null : Long.valueOf(cells.get(8)),
-                    columns < 10 || cells.get(9).isEmpty() ? null : Integer.valueOf(cells.get(9)));
+                    cells.get(8).isEmpty() ? null : Long.valueOf(cells.get(8)),
+                    cells.get(9).isEmpty() ? null : Integer.valueOf(cells.get(9)));
         } catch (IllegalArgumentException | DateTimeParseException e) {
             throw invalid(line, "a value is not valid");
         }

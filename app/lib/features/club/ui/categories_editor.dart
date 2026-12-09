@@ -1,17 +1,18 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/club_repository.dart';
 import '../../events/data/event_category.dart';
+import '../../events/data/podium_rules.dart';
 import '../../events/data/settings_input.dart';
 import '../../events/state/club_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
-import 'category_groups_field.dart';
+import 'category_dialog.dart';
+import 'podium_fields.dart';
 
 /// The event's categories (docs/modulos/prototipo-f1-equipos.md): age band and whether they
 /// compete individually or as teams. Every change is saved at once, as the rest of the settings.
@@ -21,6 +22,8 @@ class CategoriesEditor extends ConsumerStatefulWidget {
     required this.eventId,
     required this.categories,
     this.teams = false,
+    this.sharedMats = false,
+    this.eventPodium = PodiumRules.standard,
   });
 
   final String eventId;
@@ -28,6 +31,12 @@ class CategoriesEditor extends ConsumerStatefulWidget {
 
   /// «Categorías por equipos» is on: a category may be a team one.
   final bool teams;
+
+  /// «Elegir por categoría cómo van a los tapices» is on: a category may spread its matches.
+  final bool sharedMats;
+
+  /// What a category without its own follows, and where its own starts from.
+  final PodiumRules eventPodium;
 
   @override
   ConsumerState<CategoriesEditor> createState() => _CategoriesEditorState();
@@ -75,9 +84,11 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
   Future<void> _edit(int? index) async {
     final edited = await showDialog<EventCategory>(
       context: context,
-      builder: (_) => _CategoryDialog(
+      builder: (_) => CategoryDialog(
         initial: index == null ? null : _categories[index],
         teams: widget.teams,
+        sharedMats: widget.sharedMats,
+        eventPodium: widget.eventPodium,
       ),
     );
     if (edited == null) return;
@@ -98,6 +109,19 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
     return c.returnLeg ?? false ? '$sizes · ${l10n.categoryReturnLeg}' : sizes;
   }
 
+  // Its mats only while categories may choose them.
+  String _matsAndPodium(AppLocalizations l10n, EventCategory c) {
+    final podium = switch (c.podium) {
+      final own? => l10n.categoryRowPodiumOwn(podiumSummary(l10n, own)),
+      null => l10n.categoryRowPodiumEvent,
+    };
+    if (!widget.sharedMats) return podium;
+    final mats = c.matMode == MatMode.shared
+        ? l10n.categoryRowMatsShared
+        : l10n.categoryMatsOwn;
+    return '$mats · $podium';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -111,7 +135,8 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
             subtitle: Text(
               '${c.isTeam ? l10n.categoryTeams : l10n.categoryIndividual}'
               ' · ${_groups(l10n, c)}'
-              '${c.matchLength == null ? '' : ' · ${l10n.categoryOwnLength(formatMatchLength(c.matchLength!))}'}',
+              '${c.matchLength == null ? '' : ' · ${l10n.categoryOwnLength(formatMatchLength(c.matchLength!))}'}'
+              '\n${_matsAndPodium(l10n, c)}',
             ),
             onTap: _saving ? null : () => _edit(i),
             trailing: IconButton(
@@ -127,194 +152,6 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
           label: Text(l10n.categoryAdd),
           onPressed: _saving ? null : () => _edit(null),
         ),
-      ],
-    );
-  }
-}
-
-class _CategoryDialog extends StatefulWidget {
-  const _CategoryDialog({this.initial, required this.teams});
-
-  final EventCategory? initial;
-  final bool teams;
-
-  @override
-  State<_CategoryDialog> createState() => _CategoryDialogState();
-}
-
-class _CategoryDialogState extends State<_CategoryDialog> {
-  final _form = GlobalKey<FormState>();
-  late final _name = TextEditingController(text: widget.initial?.name);
-  late final _min = TextEditingController(
-    text: widget.initial?.minAge.toString(),
-  );
-  late final _max = TextEditingController(
-    text: widget.initial?.maxAge.toString(),
-  );
-  late var _teamSize = widget.initial?.teamSize;
-  // A new category: groups of 3 to 5, always, in case some are left over (Raul, 2026-11-30).
-  late var _minGroup = widget.initial?.minGroupSize ?? 3;
-  late var _maxGroup = widget.initial?.maxGroupSize ?? 5;
-  late var _returnLeg = widget.initial?.returnLeg ?? false;
-  late final _length = TextEditingController(
-    text: switch (widget.initial?.matchLength) {
-      final Duration length => formatMatchLength(length),
-      null => '',
-    },
-  );
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _min.dispose();
-    _max.dispose();
-    _length.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    if (!_form.currentState!.validate()) return;
-    Navigator.of(context).pop(
-      EventCategory(
-        id: widget.initial?.id,
-        name: _name.text.trim(),
-        minAge: int.parse(_min.text),
-        maxAge: int.parse(_max.text),
-        teamSize: _teamSize,
-        minGroupSize: _minGroup,
-        maxGroupSize: _maxGroup,
-        returnLeg: _returnLeg,
-        matchLength: _length.text.trim().isEmpty
-            ? null
-            : parseMatchLength(_length.text),
-        testIds: widget.initial?.testIds ?? const [],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    String? required(String? v) =>
-        v == null || v.trim().isEmpty ? l10n.fieldRequired : null;
-    String? age(String? v) {
-      final n = int.tryParse(v ?? '');
-      return n == null || n > 120 ? l10n.fieldRequired : null;
-    }
-
-    return AlertDialog(
-      scrollable: true,
-      actionsOverflowDirection: VerticalDirection.up,
-      actionsOverflowButtonSpacing: 8,
-      title: Text(
-        widget.initial == null ? l10n.categoryAdd : l10n.categoryEdit,
-      ),
-      // Wide enough for the age labels; narrower screens shrink it to fit.
-      content: SizedBox(
-        width: 360,
-        child: Form(
-          key: _form,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField(
-                  controller: _name,
-                  // No counter: it would sit on the age labels just below.
-                  decoration: InputDecoration(
-                    labelText: l10n.categoryNameLabel,
-                    counterText: '',
-                  ),
-                  maxLength: 40,
-                  validator: required,
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: _min,
-                        decoration: InputDecoration(
-                          labelText: l10n.categoryMinAge,
-                          suffixText: l10n.categoryAgeSuffix,
-                        ),
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        validator: age,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.m),
-                    Expanded(
-                      child: TextFormField(
-                        controller: _max,
-                        decoration: InputDecoration(
-                          labelText: l10n.categoryMaxAge,
-                          suffixText: l10n.categoryAgeSuffix,
-                        ),
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        validator: (v) {
-                          final error = age(v);
-                          if (error != null) return error;
-                          final min = int.tryParse(_min.text);
-                          return min != null && min > int.parse(v!)
-                              ? l10n.categoryAgesInvalid
-                              : null;
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.m),
-                TextFormField(
-                  controller: _length,
-                  decoration: InputDecoration(
-                    labelText: l10n.categoryMatchLength,
-                    helperText: l10n.categoryMatchLengthHint,
-                    helperMaxLines: 3,
-                  ),
-                  keyboardType: TextInputType.datetime,
-                  validator: (v) =>
-                      v == null ||
-                          v.trim().isEmpty ||
-                          parseMatchLength(v) != null
-                      ? null
-                      : l10n.settingsMatchLengthInvalid,
-                ),
-                // A team category stays editable as one even if the option went off.
-                if (widget.teams || _teamSize != null)
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.categoryByTeams),
-                    value: _teamSize != null,
-                    onChanged: (on) =>
-                        setState(() => _teamSize = on ? 3 : null),
-                  ),
-                // Teams are always of 2 or 3 (Raul, 2026-11-13): nothing to choose.
-                CategoryGroupsField(
-                  min: _minGroup,
-                  max: _maxGroup,
-                  returnLeg: _returnLeg,
-                  onChanged: (min, max, returnLeg) => setState(() {
-                    _minGroup = min;
-                    _maxGroup = max;
-                    _returnLeg = returnLeg;
-                  }),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(CoreLocalizations.of(context).cancel),
-        ),
-        FilledButton(onPressed: _submit, child: Text(l10n.ok)),
       ],
     );
   }

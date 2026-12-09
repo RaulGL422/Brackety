@@ -100,6 +100,10 @@ class _ParticipantTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
+    final started =
+        (ref.watch(myEventProvider(eventId)).value?.phaseState ??
+            PhaseState.notStarted) !=
+        PhaseState.notStarted;
     final height = p.heightCm == null
         ? l10n.heightUnknown
         : l10n.heightCm(p.heightCm!);
@@ -128,16 +132,18 @@ class _ParticipantTile extends ConsumerWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
-            tooltip: l10n.recordOpen,
-            icon: const Icon(Icons.sports_martial_arts),
-            onPressed: () => showParticipantRecord(
-              context,
-              eventId: eventId,
-              participantId: p.id,
-              name: '${p.firstName} ${p.lastName}',
+          // Before the start nobody has fought: nothing to see yet.
+          if (started)
+            IconButton(
+              tooltip: l10n.recordOpen,
+              icon: const Icon(Icons.sports_martial_arts),
+              onPressed: () => showParticipantRecord(
+                context,
+                eventId: eventId,
+                participantId: p.id,
+                name: '${p.firstName} ${p.lastName}',
+              ),
             ),
-          ),
           IconButton(
             tooltip: l10n.delete,
             icon: const Icon(Icons.delete_outline),

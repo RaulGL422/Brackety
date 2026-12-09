@@ -3,11 +3,13 @@ package dev.rgal.brackety.event.dto;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategory.Format;
+import dev.rgal.brackety.event.EventCategory.MatMode;
 import dev.rgal.brackety.event.EventOptions;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.Modality;
+import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.ScoringRules;
 import java.time.LocalDate;
 import java.util.List;
@@ -106,7 +108,9 @@ public record EventSettingsResponse(
             boolean returnLeg,
             Integer matchSeconds,
             List<UUID> testIds,
-            boolean allAges) {
+            boolean allAges,
+            MatMode matMode,
+            PodiumRules podium) {
 
         public static CategoryResponse of(EventCategory c) {
             return of(c, c.getTestIds());
@@ -126,7 +130,9 @@ public record EventSettingsResponse(
                     c.isReturnLeg(),
                     c.getMatchSeconds(),
                     testIds,
-                    c.isAllAges());
+                    c.isAllAges(),
+                    c.getMatMode(),
+                    c.getPodium());
         }
     }
 }

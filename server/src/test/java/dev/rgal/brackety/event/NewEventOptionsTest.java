@@ -157,6 +157,56 @@ class NewEventOptionsTest extends EventApiTest {
                         .value(true));
     }
 
+    // Ajustes, «Podios y empates» and «Elegir por categoría cómo van a los tapices» (Raul, 2026-12-08).
+    @Test
+    void theClubSetsTheEventsPodiumAndSharedMatsAndACategoryItsOwn() throws Exception {
+        var event = create("""
+                {"name":"Open","date":"2027-01-24","discipline":"TAMBO","mats":1}""");
+        call(get("/api/v1/events/" + event + "/settings"), "arbitro1")
+                .andExpect(jsonPath("$.sharedMats").value(false))
+                .andExpect(jsonPath("$.podium.firsts").value(1))
+                .andExpect(jsonPath("$.podium.seconds").value(1))
+                .andExpect(jsonPath("$.podium.thirds").value(2))
+                .andExpect(jsonPath("$.podium.tie").value("CRITERIA"))
+                .andExpect(jsonPath("$.podium.criteria[0]").value("POINTS"))
+                .andExpect(jsonPath("$.podium.fallback").value("CLUB"))
+                .andExpect(jsonPath("$.categories[0].matMode").value("OWN"))
+                .andExpect(jsonPath("$.categories[0].podium").doesNotExist());
+
+        call(put("/api/v1/events/" + event + "/settings").content("""
+                        {"name":"Open","date":"2027-01-24","matReferees":[null],"sharedMats":true,
+                         "podium":{"firsts":1,"seconds":1,"thirds":1,"tie":"SHARE","criteria":[]}}"""), "arbitro1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sharedMats").value(true))
+                .andExpect(jsonPath("$.podium.thirds").value(1))
+                .andExpect(jsonPath("$.podium.tie").value("SHARE"))
+                .andExpect(jsonPath("$.wildcards").value(false));
+        assertThat(jdbc.sql("select podium->>'tie' from event_options where event_id = ?")
+                        .param(event)
+                        .query(String.class)
+                        .single())
+                .isEqualTo("SHARE");
+        call(put("/api/v1/events/" + event + "/settings").content("""
+                        {"name":"Open","date":"2027-01-24","matReferees":[null],
+                         "podium":{"firsts":0,"seconds":1,"thirds":1,"tie":"SHARE"}}"""), "arbitro1")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PODIUM_INVALID"));
+
+        call(put("/api/v1/events/" + event + "/categories").content("""
+                        {"categories":[{"name":"Infantil","minAge":4,"maxAge":7,"format":"INDIVIDUAL",
+                         "matMode":"SHARED","podium":{"firsts":1,"seconds":1,"thirds":2,"tie":"CRITERIA",
+                         "criteria":["HEAD_TO_HEAD","POINT_DIFF"],"fallback":"MATCH"}}]}"""), "arbitro1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].matMode").value("SHARED"))
+                .andExpect(jsonPath("$[0].podium.criteria[1]").value("POINT_DIFF"))
+                .andExpect(jsonPath("$[0].podium.fallback").value("MATCH"));
+        call(put("/api/v1/events/" + event + "/categories").content("""
+                        {"categories":[{"name":"Infantil","minAge":4,"maxAge":7,"format":"INDIVIDUAL",
+                         "podium":{"firsts":1,"seconds":1,"thirds":2,"tie":"CRITERIA","criteria":[]}}]}"""), "arbitro1")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PODIUM_INVALID"));
+    }
+
     // Older events always had wildcards: without options saved they keep them.
     @Test
     void anEventWithoutItsOptionsSetKeepsItsWildcards() throws Exception {

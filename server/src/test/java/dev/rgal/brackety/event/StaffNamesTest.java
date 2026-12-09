@@ -40,7 +40,7 @@ class StaffNamesTest extends EventApiTest {
                         .isEmpty())
                 .andExpect(jsonPath("$.staff[*].username", everyItem(is(org.hamcrest.Matchers.not("club1")))));
         call(get(event() + "/mats"), "club1")
-                .andExpect(jsonPath("$[0].referee").value("Juan Pérez (arbitro1)"))
+                .andExpect(jsonPath("$[0].referee").value("Juan Pérez"))
                 .andExpect(jsonPath("$[1].referee").value("arbitro2"));
 
         var kids = new ArrayList<UUID>();

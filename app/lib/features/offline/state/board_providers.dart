@@ -48,6 +48,9 @@ Future<MatBoard> _cachedBoard(Ref ref, String matId) async {
     sync.reportResponse();
     final board = MatBoard.fromJson(response.data!);
     unawaited(sync.saveBoard(matId, response.data));
+    if (response.data!['offlineKey'] case final String key) {
+      unawaited(sync.saveOfflineKey(key));
+    }
     unawaited(sync.syncBoard(board));
     return board;
   } on DioException catch (e) {

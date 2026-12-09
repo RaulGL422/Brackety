@@ -11,15 +11,12 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
 import '../../league/ui/phase_switcher.dart';
-import '../../offline/ui/import_ops_button.dart';
 import '../../phase/ui/phase_bar.dart';
-import 'club_export_menu.dart';
 import 'live_tab.dart';
+import 'mats_tab.dart';
 import 'participants_tab.dart';
+import 'results_tab.dart';
 import 'settings_area.dart';
-import 'standings_tab.dart';
-
-export 'club_export_menu.dart';
 
 /// The panel's addresses: the tab goes in the path, so a reload or a shared link opens it again
 /// (`/events/:eventId/club/mats`). Without one, the first tab the user has.
@@ -68,8 +65,8 @@ class ClubPanelScreen extends ConsumerStatefulWidget {
   ConsumerState<ClubPanelScreen> createState() => _ClubPanelScreenState();
 }
 
-// TN-2 option B: live first, then entries, results and settings.
-enum _PanelTab { mats, participants, standings, settings }
+// Live first, then the mats' setup, entries, results and settings (docs/producto/panel-club-rediseno.md).
+enum _PanelTab { mats, control, participants, standings, settings }
 
 class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
   final _settingsUnsaved = ValueNotifier(false);
@@ -108,6 +105,10 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
       if ((me?.watchesMats ?? false) &&
           (isClub || me?.phaseState != PhaseState.notStarted))
         _PanelTab.mats,
+      if (isClub ||
+          (me?.can(EventPermission.control) ?? false) ||
+          (kIsWeb && (me?.can(EventPermission.deviceImport) ?? false)))
+        _PanelTab.control,
       if (me?.can(EventPermission.participants) ?? false)
         _PanelTab.participants,
       if (isClub) _PanelTab.standings,
@@ -127,26 +128,16 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
     );
     final actions = [
       if (isClub) PhaseSwitcher(eventId: widget.eventId, mayLeave: _mayLeave),
-      if (kIsWeb) ...[
-        if (me?.can(EventPermission.deviceImport) ?? false)
-          ImportOpsButton(eventId: widget.eventId),
-        // The club downloads from Resultados; who enters people exports too, without its fixed downloads.
-        if (!isClub && (me?.can(EventPermission.participants) ?? false))
-          IconButton(
-            tooltip: l10n.exportCustom,
-            icon: const Icon(Icons.tune),
-            onPressed: () =>
-                context.push('/events/${widget.eventId}/club/export'),
-          ),
-      ],
     ];
     final body = Column(
       children: [
-        PhaseBar(eventId: widget.eventId),
+        // The day's state lives in «Directo»; without it, here.
+        if (!tabs.contains(_PanelTab.mats)) PhaseBar(eventId: widget.eventId),
         Expanded(
           child: switch (tab) {
-            _PanelTab.standings => _Results(eventId: widget.eventId),
+            _PanelTab.standings => ResultsTab(eventId: widget.eventId),
             _PanelTab.mats => LiveTab(eventId: widget.eventId),
+            _PanelTab.control => MatsTab(eventId: widget.eventId),
             _PanelTab.participants => ParticipantsTab(eventId: widget.eventId),
             _PanelTab.settings => SettingsTab(
               eventId: widget.eventId,
@@ -154,8 +145,7 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
               mayLeave: _mayLeave,
               section: widget.section,
             ),
-            // Only a device's CSV: the button above. Without it (the medal table typing the
-            // address), nothing here is theirs.
+            // The medal table typing the address: nothing here is theirs.
             null =>
               me == null
                   ? const SizedBox.shrink()
@@ -163,9 +153,7 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.l),
                         child: Text(
-                          kIsWeb && me.can(EventPermission.deviceImport)
-                              ? l10n.staffPanelOnlyImport
-                              : l10n.staffPanelNothing,
+                          l10n.staffPanelNothing,
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -202,6 +190,10 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
               _PanelTab.mats => AdaptiveDestination(
                 icon: Icons.sensors,
                 label: l10n.clubLive,
+              ),
+              _PanelTab.control => AdaptiveDestination(
+                icon: Icons.grid_view_outlined,
+                label: l10n.clubMats,
               ),
               _PanelTab.participants => AdaptiveDestination(
                 icon: Icons.how_to_reg_outlined,
@@ -244,40 +236,6 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
     ),
     child: child,
   );
-}
-
-/// «Resultados»: the standings, with the club's downloads on top (web only, like the CSVs).
-class _Results extends StatelessWidget {
-  const _Results({required this.eventId});
-
-  final String eventId;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (kIsWeb)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.l,
-              AppSpacing.m,
-              AppSpacing.l,
-              0,
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: ClubExportMenu(
-                eventId: eventId,
-                label: l10n.resultsDownloads,
-              ),
-            ),
-          ),
-        Expanded(child: StandingsTab(eventId: eventId)),
-      ],
-    );
-  }
 }
 
 /// The message for a failed save: 409 means groups depend on what changed.

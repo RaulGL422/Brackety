@@ -5,19 +5,23 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
-import '../../control/control_ui.dart';
 import '../../events/data/mat_overview.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
 import '../../offline/state/offline_sync.dart';
+import '../../phase/data/phase_repository.dart';
+import '../../phase/ui/phase_bar.dart';
 import 'day_timeline.dart';
+import 'live_day_card.dart';
 import 'live_mat_card.dart';
+import 'live_recent_results.dart';
+import 'live_shared_matches.dart';
 
-/// «Directo» (TN-2, option B): how far the day is, the day of every mat on one time axis and a card
-/// per mat, which says itself what waits on it (a match in review, no referee). Wide windows lay
-/// the mats out in columns.
+/// «Directo» (docs/producto/panel-club-rediseno.md, 3): only to watch. The day and its state on top
+/// (finishing it at the card's end), when each group plays, what each mat has on now and the last
+/// results. Setting the mats up is in «Tapices».
 class LiveTab extends ConsumerWidget {
   const LiveTab({super.key, required this.eventId});
 
@@ -27,57 +31,121 @@ class LiveTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final provider = matsOverviewProvider(eventId);
+    final phase = ref.watch(phaseProvider(eventId)).value;
+    if (phase?.state == PhaseState.notStarted) {
+      // Before the start there is nothing to watch: on the day, the checklist to start it.
+      final date = ref.watch(myEventProvider(eventId)).value?.date;
+      final today = DateUtils.dateOnly(ref.watch(deviceClockProvider)());
+      final onTheDay = date != null && !DateUtils.dateOnly(date).isAfter(today);
+      return ListView(
+        children: [
+          PhaseBar(eventId: eventId),
+          if (!onTheDay)
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: Text(l10n.liveNotStarted, textAlign: TextAlign.center),
+            ),
+        ],
+      );
+    }
     return AsyncView(
       value: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),
       data: (mats) => mats.isEmpty
           ? Center(child: Text(l10n.matsEmpty))
-          : _Live(eventId: eventId, mats: mats),
+          : _Live(eventId: eventId, mats: mats, phase: phase),
     );
   }
 }
 
-class _Live extends ConsumerWidget {
-  const _Live({required this.eventId, required this.mats});
+class _Live extends ConsumerStatefulWidget {
+  const _Live({required this.eventId, required this.mats, this.phase});
 
   final String eventId;
   final List<MatOverview> mats;
+  final Phase? phase;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Live> createState() => _LiveState();
+}
+
+class _LiveState extends ConsumerState<_Live> {
+  /// Each mat's card, for [MatJumps] to scroll to it.
+  final _keys = <String, GlobalKey>{};
+
+  /// On a phone each card carries its mat's day.
+  Widget _grid(int columns) => _Grid(
+    columns: columns,
+    children: [
+      for (final mat in widget.mats)
+        KeyedSubtree(
+          key: _keys.putIfAbsent(mat.id, GlobalKey.new),
+          child: mat.isDisabled
+              ? _DisabledMatCard(eventId: widget.eventId, mat: mat)
+              : LiveMatCard(
+                  eventId: widget.eventId,
+                  mat: mat,
+                  withForecast: columns == 1,
+                ),
+        ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
     final now = ref.watch(deviceClockProvider)();
-    final inUse = mats.where((m) => !m.isDisabled).toList();
+    final mats = widget.mats;
+    final eventId = widget.eventId;
     final ungrouped = _ungrouped(ref, eventId);
     return LayoutBuilder(
       builder: (context, box) {
-        final wide = box.maxWidth >= 900;
-        final columns = box.maxWidth >= 1200
+        final side = box.maxWidth >= 1200;
+        final columns = box.maxWidth >= (side ? 1500 : 1100)
             ? 3
             : box.maxWidth >= 700
             ? 2
             : 1;
+        final phone = columns == 1;
+        final results = RecentResults(mats: mats);
         return ListView(
-          padding: EdgeInsets.all(wide ? AppSpacing.xl : AppSpacing.l),
+          padding: EdgeInsets.all(
+            box.maxWidth >= 900 ? AppSpacing.xl : AppSpacing.l,
+          ),
           children: [
-            _DayProgress(mats: mats, ungrouped: ungrouped),
-            const SizedBox(height: AppSpacing.l),
-            DayTimeline(mats: inUse, now: now),
-            const SizedBox(height: AppSpacing.l),
-            // GR-4: who is in each group, and moving them by dragging.
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: _GroupsButton(eventId: eventId),
+            LiveDayCard(
+              eventId: eventId,
+              mats: mats,
+              ungrouped: ungrouped,
+              phase: widget.phase,
             ),
             const SizedBox(height: AppSpacing.l),
-            _Grid(
-              columns: columns,
-              children: [
-                for (final mat in mats)
-                  mat.isDisabled
-                      ? _DisabledMatCard(eventId: eventId, mat: mat)
-                      : LiveMatCard(eventId: eventId, mat: mat),
-              ],
-            ),
+            if (phone && mats.length > 1)
+              MatJumps(mats: mats, keys: _keys)
+            else if (!phone)
+              DayTimeline(
+                mats: [
+                  for (final m in mats)
+                    if (!m.isDisabled) m,
+                ],
+                now: now,
+              ),
+            const SizedBox(height: AppSpacing.l),
+            if (side)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.l,
+                children: [
+                  Expanded(child: _grid(columns)),
+                  SizedBox(width: 360, child: results),
+                ],
+              )
+            else ...[
+              _grid(columns),
+              const SizedBox(height: AppSpacing.l),
+              SharedMatches(eventId: eventId),
+              results,
+            ],
+            if (side) SharedMatches(eventId: eventId),
           ],
         );
       },
@@ -94,22 +162,6 @@ int? _ungrouped(WidgetRef ref, String eventId) {
   if (categories == null) return null;
   final individual = categories.where((c) => !c.isTeam);
   return individual.fold<int>(0, (sum, c) => sum + c.participants - c.grouped);
-}
-
-class _GroupsButton extends StatelessWidget {
-  const _GroupsButton({required this.eventId});
-
-  final String eventId;
-
-  @override
-  Widget build(BuildContext context) => OutlinedButton.icon(
-    style: OutlinedButton.styleFrom(
-      minimumSize: const Size(0, AppSizes.touchTarget),
-    ),
-    icon: const Icon(Icons.view_column_outlined),
-    label: Text(AppLocalizations.of(context).matGroupsTitle),
-    onPressed: () => context.push('/events/$eventId/mat-groups'),
-  );
 }
 
 class _Grid extends StatelessWidget {
@@ -133,147 +185,29 @@ class _Grid extends StatelessWidget {
   );
 }
 
-/// Played of all, the expected end and the mats in use: the numbers the club asks for first. And,
-/// for who may make groups, how many are still without one.
-class _DayProgress extends StatelessWidget {
-  const _DayProgress({required this.mats, required this.ungrouped});
-
-  final List<MatOverview> mats;
-  final int? ungrouped;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
-    final played = mats.fold(0, (sum, m) => sum + m.played);
-    final total = mats.fold(0, (sum, m) => sum + m.total);
-    final busy = mats.where(
-      (m) => !m.isDisabled && (m.matchInProgress || m.pendingMatches > 0),
-    );
-    final end = busy.isEmpty
-        ? null
-        : busy
-              .map((m) => m.estimatedEnd)
-              .reduce((a, b) => a.isAfter(b) ? a : b);
-    final enabled = mats.where((m) => !m.isDisabled).length;
-    // In use: with a match on or waiting. A mat with a referee and no groups is free, not in use.
-    final inUse = busy.length;
-    final stats = [
-      (l10n.livePlayed, l10n.liveOf(played, total)),
-      (l10n.liveEnd, end == null ? '–' : time.format(end)),
-      (l10n.liveMatsInUse, l10n.liveOf(inUse, enabled)),
-      if (ungrouped case final count?) (l10n.liveUngrouped, '$count'),
-    ];
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.l),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: AppSpacing.xl,
-              runSpacing: AppSpacing.s,
-              children: [
-                for (final (label, value) in stats)
-                  _Stat(label: label, value: value),
-              ],
-            ),
-            if (total > 0) ...[
-              const SizedBox(height: AppSpacing.m),
-              ExcludeSemantics(
-                child: LinearProgressIndicator(
-                  value: played / total,
-                  minHeight: 8,
-                  borderRadius: BorderRadius.circular(AppRadius.s),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          Text(value, style: theme.textTheme.headlineMedium),
-        ],
-      ),
-    );
-  }
-}
-
-class _DisabledMatCard extends ConsumerWidget {
+/// Out of use: since when and whose it was; it is put back in «Tapices».
+class _DisabledMatCard extends StatelessWidget {
   const _DisabledMatCard({required this.eventId, required this.mat});
 
   final String eventId;
   final MatOverview mat;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
     final scheme = Theme.of(context).colorScheme;
     return Card(
       margin: EdgeInsets.zero,
       color: scheme.surfaceContainerHighest,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.s),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ListTile(
-              textColor: scheme.onSurfaceVariant,
-              iconColor: scheme.onSurfaceVariant,
-              leading: const Icon(Icons.block),
-              title: Text('${l10n.matTitle(mat.number)} · ${l10n.matDisabled}'),
-              subtitle: Text(
-                [
-                  l10n.matDisabledSince(time.format(mat.disabledAt!)),
-                  if (mat.disabledReferee case final referee?)
-                    l10n.matDisabledReferee(referee),
-                ].join('\n'),
-              ),
-            ),
-            if (ref
-                .watch(myPermissionsProvider(eventId))
-                .contains(EventPermission.control))
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: FilledButton.tonalIcon(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, AppSizes.touchTarget),
-                    ),
-                    icon: const Icon(Icons.play_arrow),
-                    label: Text(l10n.controlEnableMat),
-                    onPressed: () =>
-                        enableMat(context, ref, eventId: eventId, mat: mat),
-                  ),
-                ),
-              ),
-          ],
-        ),
+      child: ListTile(
+        textColor: scheme.onSurfaceVariant,
+        iconColor: scheme.onSurfaceVariant,
+        leading: const Icon(Icons.block),
+        title: Text('${l10n.matTitle(mat.number)}, ${l10n.matDisabled}'),
+        subtitle: Text(l10n.matDisabledSince(time.format(mat.disabledAt!))),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.replace('/events/$eventId/club/control'),
       ),
     );
   }
