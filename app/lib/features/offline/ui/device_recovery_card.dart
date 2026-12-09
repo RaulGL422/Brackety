@@ -76,24 +76,19 @@ class _DeviceRecoveryCardState extends ConsumerState<DeviceRecoveryCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                const Icon(Icons.phonelink_erase_outlined),
-                const SizedBox(width: AppSpacing.s),
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.importOps,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.phonelink_erase_outlined),
+              title: Semantics(
+                header: true,
+                child: Text(
+                  l10n.importOps,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              ],
+              ),
             ),
-            const SizedBox(height: AppSpacing.s),
             Text(l10n.importOpsHint, style: theme.textTheme.bodyMedium),
             const SizedBox(height: AppSpacing.m),
             OutlinedButton.icon(

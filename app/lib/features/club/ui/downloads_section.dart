@@ -24,33 +24,73 @@ class DownloadsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Heading(l10n.downloadsFiles),
+        _TileCard([
+          _Tile(
+            Icons.tune,
+            l10n.exportCustom,
+            l10n.downloadsCustomHint,
+            () => context.push('/events/$eventId/club/export'),
+          ),
+          _Tile(
+            Icons.emoji_events_outlined,
+            l10n.exportStandings,
+            null,
+            () => openExport(context, eventId, ExportPreset.standings),
+          ),
+          _Tile(
+            Icons.how_to_reg_outlined,
+            l10n.exportParticipants,
+            null,
+            () => openExport(context, eventId, ExportPreset.participants),
+          ),
+          _Tile(
+            Icons.sports_kabaddi_outlined,
+            l10n.exportMatches,
+            null,
+            () => openExport(context, eventId, ExportPreset.matches),
+          ),
+          _Tile(
+            Icons.schedule,
+            l10n.exportTimeline,
+            null,
+            () => openExport(context, eventId, ExportPreset.timeline),
+          ),
+        ]),
+        _Heading(l10n.downloadsCopies),
+        _TileCard([
+          _Tile(
+            Icons.folder_zip_outlined,
+            l10n.exportFull,
+            l10n.downloadsFullHint,
+            () => downloadExport(context, ref, eventId, EventExport.full),
+          ),
+          _Tile(
+            Icons.upload_file_outlined,
+            l10n.importResults,
+            l10n.downloadsImportResultsHint,
+            () => _importResults(context, ref, eventId),
+          ),
+        ]),
+        const SizedBox(height: AppSpacing.xl),
+        ExportAuditSection(eventId: eventId),
+      ],
+    );
+  }
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    Widget tile(
-      IconData icon,
-      String title,
-      String? hint,
-      VoidCallback onTap,
-    ) => ListTile(
-      minTileHeight: 64,
-      leading: Icon(icon),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-      subtitle: hint == null ? null : Text(hint),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: onTap,
-    );
-    Widget card(List<Widget> tiles) => Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (final (i, t) in tiles.indexed) ...[
-            if (i > 0) const Divider(height: 1, indent: 56),
-            t,
-          ],
-        ],
-      ),
-    );
-    Widget heading(String text) => Padding(
+    return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xs,
         AppSpacing.l,
@@ -68,62 +108,46 @@ class DownloadsSection extends ConsumerWidget {
         ),
       ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        heading(l10n.downloadsFiles),
-        card([
-          tile(
-            Icons.tune,
-            l10n.exportCustom,
-            l10n.downloadsCustomHint,
-            () => context.push('/events/$eventId/club/export'),
-          ),
-          tile(
-            Icons.emoji_events_outlined,
-            l10n.exportStandings,
-            null,
-            () => openExport(context, eventId, ExportPreset.standings),
-          ),
-          tile(
-            Icons.how_to_reg_outlined,
-            l10n.exportParticipants,
-            null,
-            () => openExport(context, eventId, ExportPreset.participants),
-          ),
-          tile(
-            Icons.sports_kabaddi_outlined,
-            l10n.exportMatches,
-            null,
-            () => openExport(context, eventId, ExportPreset.matches),
-          ),
-          tile(
-            Icons.schedule,
-            l10n.exportTimeline,
-            null,
-            () => openExport(context, eventId, ExportPreset.timeline),
-          ),
-        ]),
-        heading(l10n.downloadsCopies),
-        card([
-          tile(
-            Icons.folder_zip_outlined,
-            l10n.exportFull,
-            l10n.downloadsFullHint,
-            () => downloadExport(context, ref, eventId, EventExport.full),
-          ),
-          tile(
-            Icons.upload_file_outlined,
-            l10n.importResults,
-            l10n.downloadsImportResultsHint,
-            () => _importResults(context, ref, eventId),
-          ),
-        ]),
-        const SizedBox(height: AppSpacing.xl),
-        ExportAuditSection(eventId: eventId),
-      ],
-    );
   }
+}
+
+class _TileCard extends StatelessWidget {
+  const _TileCard(this.tiles);
+
+  final List<Widget> tiles;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      children: [
+        for (final (i, t) in tiles.indexed) ...[
+          if (i > 0) const Divider(height: 1, indent: 56),
+          t,
+        ],
+      ],
+    ),
+  );
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile(this.icon, this.title, this.hint, this.onTap);
+
+  final IconData icon;
+  final String title;
+  final String? hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    minTileHeight: 64,
+    leading: Icon(icon),
+    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+    subtitle: hint == null ? null : Text(hint!),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: onTap,
+  );
 }
 
 Future<void> _importResults(

@@ -31,55 +31,35 @@ class CountStepper extends StatelessWidget {
   /// A line under the label.
   final String? hint;
 
+  Widget _button(String tooltip, IconData icon, VoidCallback? onPressed) =>
+      IconButton.filledTonal(
+        tooltip: tooltip,
+        icon: Icon(icon),
+        style: IconButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.s),
+          ),
+          minimumSize: const Size.square(AppSizes.touchTarget),
+        ),
+        onPressed: onPressed,
+      );
+
+  Widget _title(TextTheme text) => hint == null
+      ? Text(label, style: text.bodyLarge)
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            Text(hint!, style: text.bodySmall),
+          ],
+        );
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final square = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppRadius.s),
-    );
-    Widget button(String tooltip, IconData icon, VoidCallback? onPressed) =>
-        IconButton.filledTonal(
-          tooltip: tooltip,
-          icon: Icon(icon),
-          style: IconButton.styleFrom(
-            shape: square,
-            minimumSize: const Size.square(AppSizes.touchTarget),
-          ),
-          onPressed: onPressed,
-        );
-    final title = hint == null
-        ? Text(label, style: text.bodyLarge)
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              Text(hint!, style: text.bodySmall),
-            ],
-          );
-    final buttons = [
-      button(
-        lessTooltip,
-        Icons.remove,
-        value > min ? () => onChanged(value - 1) : null,
-      ),
-      SizedBox(
-        width: 40,
-        child: Text(
-          '$value',
-          textAlign: TextAlign.center,
-          style: text.headlineSmall,
-          semanticsLabel: '$label $value',
-        ),
-      ),
-      button(
-        moreTooltip,
-        Icons.add,
-        value < max ? () => onChanged(value + 1) : null,
-      ),
-    ];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       // Too narrow for the label beside the buttons: the buttons go under it.
@@ -94,13 +74,33 @@ class CountStepper extends StatelessWidget {
             spacing: AppSpacing.s,
             children: [
               ?leading,
-              Flexible(child: title),
+              Flexible(child: _title(text)),
             ],
           ),
           Row(
             mainAxisSize: MainAxisSize.min,
             spacing: AppSpacing.s,
-            children: buttons,
+            children: [
+              _button(
+                lessTooltip,
+                Icons.remove,
+                value > min ? () => onChanged(value - 1) : null,
+              ),
+              SizedBox(
+                width: 40,
+                child: Text(
+                  '$value',
+                  textAlign: TextAlign.center,
+                  style: text.headlineSmall,
+                  semanticsLabel: '$label $value',
+                ),
+              ),
+              _button(
+                moreTooltip,
+                Icons.add,
+                value < max ? () => onChanged(value + 1) : null,
+              ),
+            ],
           ),
         ],
       ),

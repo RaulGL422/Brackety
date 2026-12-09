@@ -5,6 +5,8 @@ import '../../../core/count_stepper.dart';
 import '../../../core/medal.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/podium_rules.dart';
+import 'choice_tile.dart';
+import 'podium_criteria.dart';
 
 /// The medals of each group and what equal wins do: the event's in «Podios y empates», a
 /// category's own in its editor. [onChanged] null shows them without letting them change.
@@ -23,97 +25,139 @@ class PodiumFields extends StatelessWidget {
   final bool framed;
 
   @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: AppSpacing.l,
+    children: [
+      _Medals(value: value, onChanged: onChanged, framed: framed),
+      _Ties(value: value, onChanged: onChanged, framed: framed),
+    ],
+  );
+}
+
+/// How many of each medal, with the places each one takes.
+class _Medals extends StatelessWidget {
+  const _Medals({
+    required this.value,
+    required this.onChanged,
+    required this.framed,
+  });
+
+  final PodiumRules value;
+  final ValueChanged<PodiumRules>? onChanged;
+  final bool framed;
+
+  Widget _stepper(
+    AppLocalizations l10n,
+    int place,
+    String label,
+    int count,
+    PodiumRules Function(int) next,
+  ) {
+    final v = value;
+    final before = switch (place) {
+      1 => 0,
+      2 => v.firsts,
+      _ => v.firsts + v.seconds,
+    };
+    return CountStepper(
+      leading: PlaceBadge(place: place),
+      label: label,
+      hint: _places(l10n, medalName(l10n, place), before, count),
+      value: count,
+      min: place == 1 ? 1 : 0,
+      // At most 16 medals in all, as the server allows.
+      max: count + PodiumRules.maxMedals - v.medals,
+      lessTooltip: l10n.podiumLess(label),
+      moreTooltip: l10n.podiumMore(label),
+      onChanged: (n) => onChanged?.call(next(n)),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final v = value;
-    final change = onChanged;
-    Widget stepper(
-      int place,
-      String label,
-      int count,
-      PodiumRules Function(int) next,
-    ) {
-      final before = switch (place) {
-        1 => 0,
-        2 => v.firsts,
-        _ => v.firsts + v.seconds,
-      };
-      return CountStepper(
-        leading: PlaceBadge(place: place),
-        label: label,
-        hint: _places(l10n, medalName(l10n, place), before, count),
-        value: count,
-        min: place == 1 ? 1 : 0,
-        // At most 16 medals in all, as the server allows.
-        max: count + PodiumRules.maxMedals - v.medals,
-        lessTooltip: l10n.podiumLess(label),
-        moreTooltip: l10n.podiumMore(label),
-        onChanged: (n) => change?.call(next(n)),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.l,
+    return _Panel(
+      framed: framed,
+      title: l10n.podiumMedalsTitle,
+      hint: l10n.podiumMedalsHint,
       children: [
-        _Panel(
-          framed: framed,
-          title: l10n.podiumMedalsTitle,
-          hint: l10n.podiumMedalsHint,
-          children: [
-            stepper(
-              1,
-              l10n.podiumFirstsLabel,
-              v.firsts,
-              (n) => v.copyWith(firsts: n),
-            ),
-            const Divider(height: 1),
-            stepper(
-              2,
-              l10n.podiumSecondsLabel,
-              v.seconds,
-              (n) => v.copyWith(seconds: n),
-            ),
-            const Divider(height: 1),
-            stepper(
-              3,
-              l10n.podiumThirdsLabel,
-              v.thirds,
-              (n) => v.copyWith(thirds: n),
-            ),
-            const SizedBox(height: AppSpacing.s),
-            _Example(rules: v),
-          ],
+        _stepper(
+          l10n,
+          1,
+          l10n.podiumFirstsLabel,
+          v.firsts,
+          (n) => v.copyWith(firsts: n),
         ),
-        _Panel(
-          framed: framed,
-          title: l10n.podiumTieTitle,
-          children: [
-            RadioGroup<TieRule>(
-              groupValue: v.tie,
-              onChanged: (t) => change?.call(v.copyWith(tie: t)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.xs,
-                children: [
-                  for (final t in [
-                    TieRule.share,
-                    TieRule.criteria,
-                    TieRule.match,
-                    TieRule.club,
-                  ])
-                    _TieOption(
-                      rule: t,
-                      selected: v.tie == t,
-                      enabled: change != null,
-                      child: t == TieRule.criteria && v.tie == t
-                          ? _Criteria(rules: v.sendable, onChanged: change)
-                          : null,
-                    ),
-                ],
-              ),
-            ),
-          ],
+        const Divider(height: 1),
+        _stepper(
+          l10n,
+          2,
+          l10n.podiumSecondsLabel,
+          v.seconds,
+          (n) => v.copyWith(seconds: n),
+        ),
+        const Divider(height: 1),
+        _stepper(
+          l10n,
+          3,
+          l10n.podiumThirdsLabel,
+          v.thirds,
+          (n) => v.copyWith(thirds: n),
+        ),
+        const SizedBox(height: AppSpacing.s),
+        _Example(rules: v),
+      ],
+    );
+  }
+}
+
+/// What equal wins do, the criteria under their option.
+class _Ties extends StatelessWidget {
+  const _Ties({
+    required this.value,
+    required this.onChanged,
+    required this.framed,
+  });
+
+  final PodiumRules value;
+  final ValueChanged<PodiumRules>? onChanged;
+  final bool framed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final v = value;
+    return _Panel(
+      framed: framed,
+      title: l10n.podiumTieTitle,
+      children: [
+        RadioGroup<TieRule>(
+          groupValue: v.tie,
+          onChanged: (t) => onChanged?.call(v.copyWith(tie: t)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.xs,
+            children: [
+              for (final t in [
+                TieRule.share,
+                TieRule.criteria,
+                TieRule.match,
+                TieRule.club,
+              ])
+                ChoiceTile<TieRule>(
+                  value: t,
+                  title: tieText(l10n, t),
+                  hint: _tieHint(l10n, t),
+                  selected: v.tie == t,
+                  enabled: onChanged != null,
+                  child: t == TieRule.criteria && v.tie == t
+                      ? TieCriteria(rules: v.sendable, onChanged: onChanged)
+                      : null,
+                ),
+            ],
+          ),
         ),
       ],
     );
@@ -241,160 +285,6 @@ class _Example extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.s),
       ),
       child: Text(l10n.podiumExample(group(4), group(3))),
-    );
-  }
-}
-
-class _TieOption extends StatelessWidget {
-  const _TieOption({
-    required this.rule,
-    required this.selected,
-    required this.enabled,
-    this.child,
-  });
-
-  final TieRule rule;
-  final bool selected;
-  final bool enabled;
-
-  /// Under the chosen option, what it needs: the criteria.
-  final Widget? child;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: selected && child != null
-          ? scheme.primaryContainer.withValues(alpha: .45)
-          : Colors.transparent,
-      borderRadius: BorderRadius.circular(AppRadius.m),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          RadioListTile<TieRule>(
-            value: rule,
-            enabled: enabled,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.m),
-            ),
-            title: Text(
-              tieText(l10n, rule),
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            subtitle: Text(_tieHint(l10n, rule)),
-          ),
-          if (child case final child?)
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                AppSpacing.xxl,
-                0,
-                AppSpacing.m,
-                AppSpacing.m,
-              ),
-              child: child,
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The criteria in order, each to move up or remove, the ones left to add, and what a tie that
-/// survives them all does.
-class _Criteria extends StatelessWidget {
-  const _Criteria({required this.rules, required this.onChanged});
-
-  final PodiumRules rules;
-  final ValueChanged<PodiumRules>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final list = rules.criteria;
-    final change = onChanged;
-    void set(List<TieCriterion> criteria) =>
-        change?.call(rules.copyWith(criteria: criteria));
-    final left = [
-      for (final c in TieCriterion.values)
-        if (!list.contains(c)) c,
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, c) in list.indexed) ...[
-          Row(
-            children: [
-              SizedBox(
-                width: 28,
-                child: Text(
-                  '${i + 1}',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              Expanded(child: Text(criterionText(l10n, c))),
-              IconButton(
-                tooltip: l10n.criterionUp(criterionText(l10n, c)),
-                icon: const Icon(Icons.arrow_upward),
-                onPressed: change == null || i == 0
-                    ? null
-                    : () => set(
-                        [...list]
-                          ..removeAt(i)
-                          ..insert(i - 1, c),
-                      ),
-              ),
-              IconButton(
-                tooltip: l10n.criterionRemove(criterionText(l10n, c)),
-                icon: const Icon(Icons.close),
-                onPressed: change == null || list.length == 1
-                    ? null
-                    : () => set([...list]..removeAt(i)),
-              ),
-            ],
-          ),
-          const Divider(height: 1),
-        ],
-        if (left.isNotEmpty)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: MenuAnchor(
-              menuChildren: [
-                for (final c in left)
-                  MenuItemButton(
-                    onPressed: () => set([...list, c]),
-                    child: Text(criterionText(l10n, c)),
-                  ),
-              ],
-              builder: (context, menu, _) => TextButton.icon(
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(0, AppSizes.touchTarget),
-                ),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.criterionAdd),
-                onPressed: change == null
-                    ? null
-                    : () => menu.isOpen ? menu.close() : menu.open(),
-              ),
-            ),
-          ),
-        const SizedBox(height: AppSpacing.s),
-        DropdownButtonFormField<TieRule>(
-          initialValue: rules.fallback ?? TieRule.club,
-          isExpanded: true,
-          decoration: InputDecoration(labelText: l10n.tieStillTied),
-          items: [
-            for (final t in [TieRule.club, TieRule.match, TieRule.share])
-              DropdownMenuItem(value: t, child: Text(tieText(l10n, t))),
-          ],
-          onChanged: change == null
-              ? null
-              : (t) => change(rules.copyWith(fallback: t)),
-        ),
-      ],
     );
   }
 }

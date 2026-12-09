@@ -25,53 +25,11 @@ class ImportSteps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final names = [
       l10n.importStepTemplate,
       l10n.importStepUpload,
       l10n.importStepReview,
     ];
-    Widget step(int i, {required bool compact}) {
-      final on = i == current;
-      final dot = CircleAvatar(
-        radius: 14,
-        backgroundColor: on
-            ? theme.colorScheme.primary
-            : theme.colorScheme.surfaceContainerHighest,
-        foregroundColor: on
-            ? theme.colorScheme.onPrimary
-            : theme.colorScheme.onSurfaceVariant,
-        child: Text(
-          '${i + 1}',
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-      );
-      final label = Text(
-        names[i],
-        style: theme.textTheme.titleSmall?.copyWith(
-          fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-          color: on ? null : theme.colorScheme.onSurfaceVariant,
-        ),
-      );
-      final content = Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.s,
-        children: [dot, if (on || !compact) label],
-      );
-      return Semantics(
-        selected: on,
-        label: l10n.importStepOf(i + 1, names.length, names[i]),
-        excludeSemantics: true,
-        child: i == 0 && onTemplate != null && current == 1
-            ? InkWell(
-                onTap: onTemplate,
-                borderRadius: BorderRadius.circular(AppRadius.s),
-                child: content,
-              )
-            : content,
-      );
-    }
-
     // A narrow phone names only the step it is on; the others keep their number.
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -88,11 +46,78 @@ class ImportSteps extends StatelessWidget {
                 const Expanded(
                   child: Divider(indent: AppSpacing.s, endIndent: AppSpacing.s),
                 ),
-              step(i, compact: box.maxWidth < 480),
+              _Step(
+                index: i,
+                names: names,
+                on: i == current,
+                compact: box.maxWidth < 480,
+                onTap: i == 0 && current == 1 ? onTemplate : null,
+              ),
             ],
           ],
         ),
       ),
+    );
+  }
+}
+
+class _Step extends StatelessWidget {
+  const _Step({
+    required this.index,
+    required this.names,
+    required this.on,
+    required this.compact,
+    this.onTap,
+  });
+
+  final int index;
+  final List<String> names;
+  final bool on;
+  final bool compact;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: AppSpacing.s,
+      children: [
+        CircleAvatar(
+          radius: 14,
+          backgroundColor: on
+              ? theme.colorScheme.primary
+              : theme.colorScheme.surfaceContainerHighest,
+          foregroundColor: on
+              ? theme.colorScheme.onPrimary
+              : theme.colorScheme.onSurfaceVariant,
+          child: Text(
+            '${index + 1}',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        if (on || !compact)
+          Text(
+            names[index],
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+              color: on ? null : theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+      ],
+    );
+    return Semantics(
+      selected: on,
+      label: AppLocalizations.of(context)
+          .importStepOf(index + 1, names.length, names[index]),
+      excludeSemantics: true,
+      child: onTap == null
+          ? content
+          : InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(AppRadius.s),
+              child: content,
+            ),
     );
   }
 }
@@ -110,6 +135,98 @@ class TemplateStep extends StatelessWidget {
   final VoidCallback onNext;
 
   @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(AppSpacing.l),
+    children: [
+      _TemplateCard(onDownload: onDownload),
+      const SizedBox(height: AppSpacing.l),
+      const _AiCard(),
+      const SizedBox(height: AppSpacing.l),
+      Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: FilledButton(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, AppSizes.touchTarget),
+          ),
+          onPressed: onNext,
+          child: Text(AppLocalizations.of(context).importTemplateDone),
+        ),
+      ),
+    ],
+  );
+}
+
+class _StepCard extends StatelessWidget {
+  const _StepCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.m,
+        children: children,
+      ),
+    ),
+  );
+}
+
+class _TemplateCard extends StatelessWidget {
+  const _TemplateCard({required this.onDownload});
+
+  final VoidCallback onDownload;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return _StepCard(
+      children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.m,
+          runSpacing: AppSpacing.s,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.importTemplateTitle,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, AppSizes.touchTarget),
+              ),
+              icon: const Icon(Icons.download_outlined),
+              label: Text(l10n.importTemplate),
+              onPressed: onDownload,
+            ),
+          ],
+        ),
+        Text(
+          l10n.importTemplateBody,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const _ColumnsTable(),
+      ],
+    );
+  }
+}
+
+class _ColumnsTable extends StatelessWidget {
+  const _ColumnsTable();
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
@@ -122,202 +239,110 @@ class TemplateStep extends StatelessWidget {
       ('peso_kg', l10n.importColWeight, '32,5'),
       ('categoria', l10n.importColCategory, l10n.importColCategoryExample),
     ];
-    final prompt = l10n.importAiPrompt(templateHeader);
-    final muted = theme.textTheme.bodyMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
+    final line = BoxDecoration(
+      border: Border(
+        bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+    );
+    final head = theme.textTheme.labelMedium?.copyWith(
+      fontWeight: FontWeight.w700,
     );
     final bold = theme.textTheme.labelLarge?.copyWith(
       fontWeight: FontWeight.w700,
     );
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.l),
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Table(
+      columnWidths: const {
+        0: IntrinsicColumnWidth(),
+        1: FlexColumnWidth(2),
+        2: FlexColumnWidth(),
+      },
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
-        Card(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.l),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.m,
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: AppSpacing.m,
-                  runSpacing: AppSpacing.s,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        l10n.importTemplateTitle,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, AppSizes.touchTarget),
-                      ),
-                      icon: const Icon(Icons.download_outlined),
-                      label: Text(l10n.importTemplate),
-                      onPressed: onDownload,
-                    ),
-                  ],
-                ),
-                Text(l10n.importTemplateBody, style: muted),
-                Table(
-                  columnWidths: const {
-                    0: IntrinsicColumnWidth(),
-                    1: FlexColumnWidth(2),
-                    2: FlexColumnWidth(),
-                  },
-                  defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                  children: [
-                    TableRow(
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(
-                            color: theme.colorScheme.outlineVariant,
-                          ),
-                        ),
-                      ),
-                      children: [
-                        for (final h in [
-                          l10n.importColColumn,
-                          l10n.importColWhat,
-                          l10n.importColExample,
-                        ])
-                          _Cell(
-                            Text(
-                              h,
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    for (final (name, what, example) in columns)
-                      TableRow(
-                        decoration: BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(
-                              color: theme.colorScheme.outlineVariant,
-                            ),
-                          ),
-                        ),
-                        children: [
-                          _Cell(Text(name, style: bold)),
-                          _Cell(Text(what)),
-                          _Cell(Text(example, style: muted)),
-                        ],
-                      ),
-                  ],
-                ),
-              ],
+        TableRow(
+          decoration: line,
+          children: [
+            for (final h in [
+              l10n.importColColumn,
+              l10n.importColWhat,
+              l10n.importColExample,
+            ])
+              _Cell(Text(h, style: head)),
+          ],
+        ),
+        for (final (name, what, example) in columns)
+          TableRow(
+            decoration: line,
+            children: [
+              _Cell(Text(name, style: bold)),
+              _Cell(Text(what)),
+              _Cell(Text(example, style: muted)),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _AiCard extends StatelessWidget {
+  const _AiCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = BracketyColors.of(context);
+    final prompt = l10n.importAiPrompt(templateHeader);
+    return _StepCard(
+      children: [
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.description_outlined),
+          title: Semantics(
+            header: true,
+            child: Text(
+              l10n.importAiTitle,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
+          subtitle: Text(l10n.importAiBody),
         ),
-        const SizedBox(height: AppSpacing.l),
-        Card(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.l),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.m,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: AppSpacing.s,
-                  children: [
-                    const Icon(Icons.description_outlined),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              l10n.importAiTitle,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          Text(l10n.importAiBody, style: muted),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.m),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(AppRadius.s),
-                  ),
-                  child: SelectableText(
-                    prompt,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, AppSizes.touchTarget),
-                    ),
-                    icon: const Icon(Icons.copy),
-                    label: Text(l10n.importAiCopy),
-                    onPressed: () async {
-                      final toasts = Toasts.of(context);
-                      await Clipboard.setData(ClipboardData(text: prompt));
-                      toasts.show(l10n.importAiCopied, kind: ToastKind.success);
-                    },
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.m),
-                  decoration: BoxDecoration(
-                    color: BracketyColors.of(context).warningContainer,
-                    borderRadius: BorderRadius.circular(AppRadius.s),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: AppSpacing.s,
-                    children: [
-                      Icon(
-                        Icons.shield_outlined,
-                        color: BracketyColors.of(context).onWarningContainer,
-                      ),
-                      Expanded(
-                        child: Text(
-                          l10n.importAiPrivacy,
-                          style: TextStyle(
-                            color: BracketyColors.of(context)
-                                .onWarningContainer,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.m),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(AppRadius.s),
           ),
+          child: SelectableText(prompt, style: theme.textTheme.bodySmall),
         ),
-        const SizedBox(height: AppSpacing.l),
         Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: FilledButton(
-            style: FilledButton.styleFrom(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
               minimumSize: const Size(0, AppSizes.touchTarget),
             ),
-            onPressed: onNext,
-            child: Text(l10n.importTemplateDone),
+            icon: const Icon(Icons.copy),
+            label: Text(l10n.importAiCopy),
+            onPressed: () async {
+              final toasts = Toasts.of(context);
+              await Clipboard.setData(ClipboardData(text: prompt));
+              toasts.show(l10n.importAiCopied, kind: ToastKind.success);
+            },
           ),
+        ),
+        ListTile(
+          tileColor: colors.warningContainer,
+          iconColor: colors.onWarningContainer,
+          textColor: colors.onWarningContainer,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.s),
+          ),
+          leading: const Icon(Icons.shield_outlined),
+          title: Text(l10n.importAiPrivacy),
         ),
       ],
     );

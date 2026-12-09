@@ -1,5 +1,5 @@
 import 'package:brackety/features/club/ui/group_results_view.dart';
-import 'package:brackety/features/club/ui/live_tab.dart';
+import 'package:brackety/features/club/ui/live_shared_matches.dart';
 import 'package:brackety/features/club/ui/mat_referee_dialog.dart';
 import 'package:brackety/features/club/ui/podium_editor.dart';
 import 'package:brackety/features/events/data/club_repository.dart';

@@ -130,11 +130,10 @@ class _Title extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.l,
-        AppSpacing.l,
-        AppSpacing.l,
-        0,
+      padding: const EdgeInsetsDirectional.only(
+        start: AppSpacing.l,
+        top: AppSpacing.l,
+        end: AppSpacing.l,
       ),
       child: _Readable(
         child: Row(

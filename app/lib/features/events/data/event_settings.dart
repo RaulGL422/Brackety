@@ -166,6 +166,10 @@ class EventSettings {
 
   /// The event's medals and ties; a category may have its own.
   final PodiumRules podium;
+
+  /// A category's own podium, else the event's.
+  PodiumRules podiumOf(String categoryId) =>
+      categories.where((c) => c.id == categoryId).firstOrNull?.podium ?? podium;
 }
 
 /// As the server allows (WarningReasonsRequest).

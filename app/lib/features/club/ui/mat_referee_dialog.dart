@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/staff_member.dart';
+import 'choice_tile.dart';
 
 /// What the club chose for a mat: one of the event's referees, nobody ([id] null), or a QR access
 /// for someone without an account.
@@ -95,50 +96,45 @@ class _RefereeDialogState extends State<_RefereeDialog> {
     }
   }
 
+  Widget _option(
+    String value,
+    String title,
+    String hint, {
+    bool warn = false,
+  }) => ChoiceTile<String>(
+    value: value,
+    title: title,
+    hint: hint,
+    warn: warn,
+    selected: _picked == value,
+  );
+
+  /// A referee with where they are now: here, on another mat or free.
+  Widget _referee(AppLocalizations l10n, StaffMember r) {
+    final name = r.personName ?? r.username;
+    if (r.id == _current) return _option(r.id, name, l10n.matRefereeHere);
+    if (_otherMat(r.id) case final other?) {
+      return _option(r.id, name, l10n.matRefereeElsewhere(other), warn: true);
+    }
+    final user = r.personName == null
+        ? l10n.matRefereeNoName
+        : l10n.matRefereeUser(r.username);
+    return _option(r.id, name, l10n.matRefereeFree(user));
+  }
+
+  /// A new mat only offers who leads none.
+  List<Widget> _options(AppLocalizations l10n) => [
+    for (final r in widget.referees)
+      if (!widget.adding || _otherMat(r.id) == null) _referee(l10n, r),
+    if (widget.adding)
+      _option(_nobody, l10n.addMatLater, l10n.addMatLaterHint)
+    else
+      _option(_nobody, l10n.matRefereeNone, l10n.matRefereeNoneHint),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final shown = [
-      for (final r in widget.referees)
-        if (!widget.adding || _otherMat(r.id) == null) r,
-    ];
-    String user(StaffMember r) => r.personName == null
-        ? l10n.matRefereeNoName
-        : l10n.matRefereeUser(r.username);
-    Widget option(
-      String value,
-      String title,
-      String hint, {
-      bool warn = false,
-    }) {
-      final selected = _picked == value;
-      return Material(
-        color: selected
-            ? theme.colorScheme.primaryContainer.withValues(alpha: .45)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadius.m),
-        child: RadioListTile<String>(
-          value: value,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.m),
-          ),
-          title: Text(
-            title,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          subtitle: Text(
-            hint,
-            style: warn
-                ? TextStyle(
-                    color: BracketyColors.of(context).onWarningContainer,
-                  )
-                : null,
-          ),
-        ),
-      );
-    }
-
     return AlertDialog(
       scrollable: true,
       title: Text(
@@ -161,36 +157,7 @@ class _RefereeDialogState extends State<_RefereeDialog> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpacing.xs,
-                children: [
-                  for (final r in shown)
-                    if (r.id == _current)
-                      option(
-                        r.id,
-                        r.personName ?? r.username,
-                        l10n.matRefereeHere,
-                      )
-                    else if (_otherMat(r.id) case final other?)
-                      option(
-                        r.id,
-                        r.personName ?? r.username,
-                        l10n.matRefereeElsewhere(other),
-                        warn: true,
-                      )
-                    else
-                      option(
-                        r.id,
-                        r.personName ?? r.username,
-                        l10n.matRefereeFree(user(r)),
-                      ),
-                  if (widget.adding)
-                    option(_nobody, l10n.addMatLater, l10n.addMatLaterHint)
-                  else
-                    option(
-                      _nobody,
-                      l10n.matRefereeNone,
-                      l10n.matRefereeNoneHint,
-                    ),
-                ],
+                children: _options(l10n),
               ),
             ),
             const SizedBox(height: AppSpacing.s),
@@ -234,11 +201,10 @@ class _QrBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.m),
       decoration: BoxDecoration(
-        border: Border.all(color: theme.colorScheme.outlineVariant),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(AppRadius.m),
       ),
       child: Form(
@@ -247,26 +213,14 @@ class _QrBox extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.s,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.s,
-              children: [
-                const Icon(Icons.qr_code_2),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.matQrTitle,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(l10n.matQrHint, style: theme.textTheme.bodySmall),
-                    ],
-                  ),
-                ),
-              ],
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.qr_code_2),
+              title: Text(
+                l10n.matQrTitle,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: Text(l10n.matQrHint),
             ),
             TextFormField(
               controller: name,

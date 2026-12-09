@@ -7,7 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/mat_overview.dart';
 import '../../events/state/events_providers.dart';
-import 'day_timeline.dart';
+import 'mat_forecast.dart';
 
 /// One mat in «Directo» (TN-2): its state on top, the match on it now with the score, then its test,
 /// group, next match, since when it runs, end, referee and progress as labelled values. A tap opens
