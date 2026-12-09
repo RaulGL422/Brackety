@@ -9,6 +9,7 @@ import dev.rgal.brackety.auth.AuthService;
 import dev.rgal.brackety.auth.account.VerifiedAccounts;
 import dev.rgal.brackety.devdata.Scenario;
 import dev.rgal.brackety.devdata.ScenarioContext;
+import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventRepository;
@@ -87,6 +88,9 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
     @Autowired
     MatchRepository matches;
 
+    @Autowired
+    EventAccess access;
+
     @Test
     void halfwayEveryMatShowsADifferentMomentOfTheDay() throws Exception {
         load(new ChristmasTrophyScenario(
@@ -103,7 +107,8 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
                 groups,
                 scoreboard,
                 matches,
-                jdbc));
+                jdbc,
+                access));
 
         assertThat(statuses(1)).containsEntry("FINISHED", 21).containsEntry("IN_PROGRESS", 1);
         assertThat(statuses(2)).containsOnlyKeys("FINISHED").containsEntry("FINISHED", 24);
@@ -129,6 +134,10 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
         assertThat((Boolean) JsonPath.read(ordered, "$.awaitsMatManager")).isFalse();
         assertThat(JsonPath.<List<Integer>>read(ordered, "$.rows[*].place")).containsExactly(1, 2, 3, 3);
         assertThat(withoutGroup()).containsExactly(8, 4, 4);
+        // The medal table (ayudante2): the two finished groups of mat 2 and nothing else of the event.
+        assertThat(JsonPath.<List<Object>>read(as("ayudante2", "/podiums", 200), "$[*].groupId"))
+                .hasSize(2);
+        as("ayudante2", "/mat-groups", 403);
         assertThat(count("fight_group where created_at >= (select started_at from event)"))
                 .isEqualTo(count("fight_group"));
         assertThat(jdbc.sql("select started_at from event")
@@ -153,7 +162,8 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
                 groups,
                 scoreboard,
                 matches,
-                jdbc));
+                jdbc,
+                access));
 
         assertThat(count("fight_group")).isEqualTo(5);
         assertThat(count("fight_match where status <> 'PENDING'")).isZero();
@@ -195,6 +205,18 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
                         + " group by c.min_age order by c.min_age")
                 .query(Integer.class)
                 .list();
+    }
+
+    private String as(String username, String path, int expected) throws Exception {
+        var eventId = jdbc.sql("select id from event").query(UUID.class).single();
+        var token = auth.login(username, username, "127.0.0.1").accessToken();
+        var response = mvc.perform(
+                        get("/api/v1/events/" + eventId + path).header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andReturn()
+                .getResponse();
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(expected);
+        return response.getContentAsString();
     }
 
     private String standings(UUID groupId) throws Exception {
