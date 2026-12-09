@@ -36,7 +36,6 @@ final class OfflineOpsCsv {
             String reason,
             Instant at,
             int knownEvents,
-            UUID actor,
             Long deltaMs,
             Integer points) {}
 
@@ -94,7 +93,7 @@ final class OfflineOpsCsv {
                     cells.get(4).isEmpty() ? null : cells.get(4),
                     Instant.parse(cells.get(5)),
                     Integer.parseInt(cells.get(6)),
-                    cells.get(7).isEmpty() ? null : UUID.fromString(cells.get(7)),
+                    // cells.get(7), actor: not read, whoever signed the file is its author.
                     cells.get(8).isEmpty() ? null : Long.valueOf(cells.get(8)),
                     cells.get(9).isEmpty() ? null : Integer.valueOf(cells.get(9)));
         } catch (IllegalArgumentException | DateTimeParseException e) {
