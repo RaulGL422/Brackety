@@ -9,6 +9,7 @@ import '../../events/state/events_providers.dart';
 import '../../rulebook/rulebook_ui.dart';
 import 'categories_editor.dart';
 import 'downloads_section.dart';
+import 'export_audit_section.dart';
 import 'measures_editor.dart';
 import 'organizations_editor.dart';
 import 'podium_editor.dart';
@@ -100,11 +101,18 @@ class SettingsSectionPage extends StatelessWidget {
         eventId: eventId,
         organizations: settings.organizations,
       ),
-      // Files are saved from the web, on a computer.
+      // Files are saved from the web, on a computer; who downloaded shows everywhere.
       SettingsSection.downloads =>
         kIsWeb
             ? DownloadsSection(eventId: eventId)
-            : Text(AppLocalizations.of(context).downloadsWebOnly),
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.l,
+                children: [
+                  Text(AppLocalizations.of(context).downloadsWebOnly),
+                  ExportAuditSection(eventId: eventId),
+                ],
+              ),
       _ => RulebookSection(eventId: eventId),
     };
   }

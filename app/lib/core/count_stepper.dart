@@ -47,20 +47,18 @@ class CountStepper extends StatelessWidget {
           ),
           onPressed: onPressed,
         );
-    final title = Expanded(
-      child: hint == null
-          ? Text(label, style: text.bodyLarge)
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                Text(hint!, style: text.bodySmall),
-              ],
-            ),
-    );
+    final title = hint == null
+        ? Text(label, style: text.bodyLarge)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              Text(hint!, style: text.bodySmall),
+            ],
+          );
     final buttons = [
       button(
         lessTooltip,
@@ -85,24 +83,26 @@ class CountStepper extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       // Too narrow for the label beside the buttons: the buttons go under it.
-      child: LayoutBuilder(
-        builder: (context, box) => box.maxWidth >= 340
-            ? Row(
-                spacing: AppSpacing.s,
-                children: [?leading, title, ...buttons],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.xs,
-                children: [
-                  Row(spacing: AppSpacing.s, children: [?leading, title]),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    spacing: AppSpacing.s,
-                    children: buttons,
-                  ),
-                ],
-              ),
+      child: OverflowBar(
+        alignment: MainAxisAlignment.spaceBetween,
+        overflowAlignment: OverflowBarAlignment.end,
+        spacing: AppSpacing.s,
+        overflowSpacing: AppSpacing.xs,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.s,
+            children: [
+              ?leading,
+              Flexible(child: title),
+            ],
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.s,
+            children: buttons,
+          ),
+        ],
       ),
     );
   }

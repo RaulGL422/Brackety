@@ -113,13 +113,11 @@ class _RefereeDialogState extends State<_RefereeDialog> {
       bool warn = false,
     }) {
       final selected = _picked == value;
-      return Container(
-        decoration: BoxDecoration(
-          color: selected
-              ? theme.colorScheme.primaryContainer.withValues(alpha: .45)
-              : null,
-          borderRadius: BorderRadius.circular(AppRadius.m),
-        ),
+      return Material(
+        color: selected
+            ? theme.colorScheme.primaryContainer.withValues(alpha: .45)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.m),
         child: RadioListTile<String>(
           value: value,
           shape: RoundedRectangleBorder(

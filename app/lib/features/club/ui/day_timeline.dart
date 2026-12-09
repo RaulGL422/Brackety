@@ -439,12 +439,15 @@ class MatForecast extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                busy
-                    ? l10n.liveAgendaEnds(time.format(mat.estimatedEnd))
-                    : l10n.liveStateDone,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: Text(
+                  busy
+                      ? l10n.liveAgendaEnds(time.format(mat.estimatedEnd))
+                      : l10n.liveStateDone,
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
