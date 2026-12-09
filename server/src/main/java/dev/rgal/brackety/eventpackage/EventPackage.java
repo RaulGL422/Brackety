@@ -182,8 +182,9 @@ public record EventPackage(
         EventCategory toCategory(UUID eventId) {
             var category = new EventCategory(eventId, name.strip(), minAge, maxAge, teamSize);
             category.setMatchSeconds(matchSeconds);
-            if (matMode != null) {
-                category.setMatMode(matMode);
+            // A file from before the option: its team groups went to the free mats, the rest to their own mat.
+            if (matMode != null || category.isTeam()) {
+                category.setMatMode(matMode == null ? EventCategory.MatMode.SHARED : matMode);
             }
             category.setPodium(podium);
             category.setGroups(

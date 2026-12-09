@@ -197,9 +197,9 @@ class GroupStandingsService {
     @Transactional
     GroupStandings addTiebreak(UUID eventId, UUID groupId, UUID accountId) {
         phase.requireInProgress(eventId);
-        var groupMatches = matches.lockByGroupId(groupId);
         var group = group(eventId, groupId);
         requireRefereeOf(eventId, group, accountId);
+        var groupMatches = matches.lockByGroupId(groupId);
         var event = events.lock(eventId);
         var current = standings(event, group, true);
         if (current.pendingTie() != GroupStandings.PendingTie.MATCH) {
