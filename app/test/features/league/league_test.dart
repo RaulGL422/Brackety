@@ -204,6 +204,17 @@ void main() {
     );
   });
 
+  test('a mat manager let in by QR reads their event', () {
+    final event = MyEvent.fromJson({
+      'id': 'e9',
+      'name': 'Copa',
+      'date': '2026-11-14',
+      'roles': ['MAT_MANAGER', 'SOMETHING_NEWER'],
+    });
+
+    expect(event.roles, {EventRole.matManager});
+  });
+
   testWidgets('the phase switcher hides on a phase the account does not run', (
     tester,
   ) async {
