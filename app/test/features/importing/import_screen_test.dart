@@ -3,6 +3,7 @@ import 'package:brackety/core/upload/file_upload.dart';
 import 'package:brackety/features/importing/data/import_models.dart';
 import 'package:brackety/features/importing/data/import_repository.dart';
 import 'package:brackety/features/importing/ui/import_screen.dart';
+import 'package:brackety/features/importing/ui/template_step.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
@@ -148,6 +149,19 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
+    // The import starts on the template; these steps begin with the list already filled in.
+    await tester.scrollUntilVisible(
+      find.text('I have it filled in'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(TemplateStep),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(find.text('I have it filled in'));
+    await tester.pumpAndSettle();
     return repository;
   }
 
@@ -207,11 +221,15 @@ void main() {
         );
         expect(tester.widget<FilledButton>(register).onPressed, isNull);
 
+        await tester.ensureVisible(find.text('Use 7-8'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Use 7-8'));
         await tester.pumpAndSettle();
         expect(repository.checked.single[1].categoryId, 'c78');
         expect(tester.widget<FilledButton>(register).onPressed, isNotNull);
 
+        await tester.ensureVisible(register);
+        await tester.pumpAndSettle();
         await tester.tap(register);
         await tester.pumpAndSettle();
         expect(repository.registered.single, hasLength(2));

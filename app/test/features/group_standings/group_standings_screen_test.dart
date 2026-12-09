@@ -66,6 +66,7 @@ void main() {
     groupNumber: 2,
     complete: complete,
     awaitsReferee: complete,
+    pendingTie: complete ? PendingTie.decide : null,
     rows: [
       _row('a', 'Lucía García', tied: true),
       _row('b', 'Hugo Martín', tied: true),
