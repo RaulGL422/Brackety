@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -51,9 +53,11 @@ void main() {
   testWidgets('a dialog on top keeps the page still', (tester) async {
     await page(tester);
     controller.jumpTo(0);
-    showDialog<void>(
-      context: tester.element(find.text('0')),
-      builder: (_) => const AlertDialog(content: Text('hi')),
+    unawaited(
+      showDialog<void>(
+        context: tester.element(find.text('0')),
+        builder: (_) => const AlertDialog(content: Text('hi')),
+      ),
     );
     await tester.pumpAndSettle();
     await wheel(tester, const Offset(20, 400));
