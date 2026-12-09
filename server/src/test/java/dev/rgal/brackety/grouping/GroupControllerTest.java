@@ -53,6 +53,11 @@ class GroupControllerTest extends EventApiTest {
                 .andExpect(jsonPath("$[*].name", contains("7-8", "9-10")))
                 .andExpect(jsonPath("$[0].participants").value(10))
                 .andExpect(jsonPath("$[0].grouped").value(4));
+        call(get(event() + "/participants/groups"), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$['" + sevens.get(0) + "']").value(1))
+                .andExpect(jsonPath("$['" + nineYearOld + "']").doesNotExist());
     }
 
     @Test

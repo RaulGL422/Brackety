@@ -48,6 +48,7 @@ GET /api/v1/events/{eventId}/league/standings | club
 GET /api/v1/events/{eventId}/mat-groups | grouper club
 GET /api/v1/events/{eventId}/mats | grouper club
 GET /api/v1/events/{eventId}/participants | club
+GET /api/v1/events/{eventId}/participants/groups | club
 GET /api/v1/events/{eventId}/participants/{participantId}/record | club
 GET /api/v1/events/{eventId}/phase | temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/podiums | club
