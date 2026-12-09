@@ -34,6 +34,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ### Arreglado
 - Previsión del día en PC: los grupos que coinciden en un tapiz (o van muy seguidos) se apilan en carriles en vez de taparse.
 - Web y admin: «Actualizar» ya no puede abrir la versión vieja guardada en el navegador; pide la nueva al servidor.
+- Entrar con el QR de un encargado ya carga sus eventos (se quedaba en «No se pudieron cargar los datos» también al reintentar).
 
 ## 0.10.0 (2026-12-03)
 
