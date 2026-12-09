@@ -26,12 +26,12 @@ class MatchControlTest extends AdminApiTestBase {
         var group = groupOf(first);
         var target = freeMat();
 
-        referee(first, "START", null, 0);
+        matManager(first, "START", null, 0);
         club(put(control() + "/groups/" + group + "/mat").content(mat(target)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("MATCH_IN_PROGRESS"));
         clock.advance(Duration.ofMinutes(2));
-        referee(first, "FINISH", null, 1);
+        matManager(first, "FINISH", null, 1);
 
         club(put(control() + "/groups/" + group + "/mat").content(mat(target))).andExpect(status().isNoContent());
 
@@ -45,19 +45,19 @@ class MatchControlTest extends AdminApiTestBase {
     }
 
     @Test
-    void oneMatchMovesToAnotherMatWithAReferee() throws Exception {
+    void oneMatchMovesToAnotherMatWithAMatManager() throws Exception {
         var match = match(young, 2, 3);
         var target = freeMat();
 
         club(put(control() + "/matches/" + match + "/mat").content(mat(target))).andExpect(status().isNoContent());
         assertThat(rows("select count(*) from fight_match where id = ? and mat_id = ?", match, target))
                 .isOne();
-        // Its new referee runs it.
+        // Its new mat manager runs it.
         var number = rows("select number from mat where id = ?", target);
         call(get("/api/v1/mats/" + target + "/board"), "arbitro" + number)
                 .andExpect(jsonPath("$.matches[?(@.id == '" + match + "')]").isNotEmpty());
 
-        jdbc.sql("update mat set referee_account_id = null where id = ?")
+        jdbc.sql("update mat set mat_manager_account_id = null where id = ?")
                 .param(target)
                 .update();
         club(put(control() + "/matches/" + match(young, 0, 1) + "/mat").content(mat(target)))
@@ -96,9 +96,9 @@ class MatchControlTest extends AdminApiTestBase {
     @Test
     void aMatchCanBeLetStartWithoutTheLeastRest() throws Exception {
         var first = match(young, 0, 1);
-        referee(first, "START", null, 0);
+        matManager(first, "START", null, 0);
         clock.advance(Duration.ofMinutes(2));
-        referee(first, "FINISH", null, 1);
+        matManager(first, "FINISH", null, 1);
         var next = jdbc.sql("select id from fight_match where status = 'PENDING' and (red_participant_id = ?"
                         + " or blue_participant_id = ?) limit 1")
                 .params(young.get(0), young.get(0))
@@ -112,7 +112,7 @@ class MatchControlTest extends AdminApiTestBase {
 
         call(get("/api/v1/matches/" + next), "arbitro1")
                 .andExpect(jsonPath("$.readyAt").doesNotExist());
-        referee(next, "START", null, 0);
+        matManager(next, "START", null, 0);
         assertThat(rows(
                         "select count(*) from fight_match where id = ? and rest_waived_by = ?",
                         next,
@@ -156,7 +156,7 @@ class MatchControlTest extends AdminApiTestBase {
     }
 
     @Test
-    void aRefereeMovesOnlyTheirOwnMatches() throws Exception {
+    void aMatManagerMovesOnlyTheirOwnMatches() throws Exception {
         var match = match(young, 2, 3);
         var target = freeMat();
         var body = mat(target);
@@ -187,7 +187,7 @@ class MatchControlTest extends AdminApiTestBase {
                 .andExpect(jsonPath("$.groupsMoved").value(1))
                 .andExpect(jsonPath("$.teamMatchesToPool").value(1));
 
-        assertThat(rows("select count(*) from mat where id = ? and referee_account_id is null", youngMat))
+        assertThat(rows("select count(*) from mat where id = ? and mat_manager_account_id is null", youngMat))
                 .isOne();
         assertThat(rows("select count(*) from fight_group where id = ? and mat_id = ?", youngGroup, target))
                 .isOne();
@@ -228,7 +228,7 @@ class MatchControlTest extends AdminApiTestBase {
         club(post(control() + "/mats/" + youngMat + "/disable").content(toItself))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("MAT_DISABLED"));
-        assertThat(rows("select count(*) from mat where id = ? and referee_account_id is not null", youngMat))
+        assertThat(rows("select count(*) from mat where id = ? and mat_manager_account_id is not null", youngMat))
                 .isOne();
 
         var toOlder = "{\"groupMats\":{\"%s\":\"%s\"}}".formatted(youngGroup, olderMat);
@@ -242,14 +242,14 @@ class MatchControlTest extends AdminApiTestBase {
     @Test
     void afterAChangeOfMatsEveryBoardSaysWhichMatsHaveNotGotItYet() throws Exception {
         var youngMat = matOf(match(young, 0, 1));
-        var refereed = jdbc.sql(
-                        "select number from mat where event_id = ? and referee_account_id is not null and id <> ?"
+        var managed = jdbc.sql(
+                        "select number from mat where event_id = ? and mat_manager_account_id is not null and id <> ?"
                                 + " order by number")
                 .params(eventId, youngMat)
                 .query(Integer.class)
                 .list();
-        var first = refereed.getFirst();
-        var second = refereed.get(1);
+        var first = managed.getFirst();
+        var second = managed.get(1);
         call(get("/api/v1/mats/" + matNumbered(first) + "/board"), "arbitro" + first)
                 .andExpect(jsonPath("$.syncingMats").isEmpty());
 
@@ -258,12 +258,12 @@ class MatchControlTest extends AdminApiTestBase {
         // Its own board has it now; the others have not loaded theirs yet. The mat out of use waits for nobody.
         call(get("/api/v1/mats/" + matNumbered(first) + "/board"), "arbitro" + first)
                 .andExpect(jsonPath("$.syncingMats")
-                        .value(org.hamcrest.Matchers.equalTo(refereed.subList(1, refereed.size()))));
+                        .value(org.hamcrest.Matchers.equalTo(managed.subList(1, managed.size()))));
         call(get("/api/v1/mats/" + matNumbered(second) + "/board"), "arbitro" + second)
                 .andExpect(status().isOk());
         call(get("/api/v1/mats/" + matNumbered(first) + "/board"), "club1")
                 .andExpect(jsonPath("$.syncingMats")
-                        .value(org.hamcrest.Matchers.equalTo(refereed.subList(2, refereed.size()))));
+                        .value(org.hamcrest.Matchers.equalTo(managed.subList(2, managed.size()))));
 
         // A tablet that never loads holds nobody for more than a minute.
         clock.advance(Duration.ofSeconds(61));
@@ -275,27 +275,27 @@ class MatchControlTest extends AdminApiTestBase {
     void aMatIsNotDisabledWhileAMatchOnItIsInProgressOrWithoutAnotherMat() throws Exception {
         var first = match(young, 0, 1);
         var youngMat = matOf(first);
-        referee(first, "START", null, 0);
+        matManager(first, "START", null, 0);
         club(post(control() + "/mats/" + youngMat + "/disable"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("MATCH_IN_PROGRESS"));
         clock.advance(Duration.ofMinutes(2));
-        referee(first, "FINISH", null, 1);
+        matManager(first, "FINISH", null, 1);
 
-        jdbc.sql("update mat set referee_account_id = null, disabled_at = now() where event_id = ? and id <> ?")
+        jdbc.sql("update mat set mat_manager_account_id = null, disabled_at = now() where event_id = ? and id <> ?")
                 .params(eventId, youngMat)
                 .update();
         club(post(control() + "/mats/" + youngMat + "/disable"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("NO_OTHER_MAT"));
-        assertThat(rows("select count(*) from mat where id = ? and referee_account_id is not null", youngMat))
+        assertThat(rows("select count(*) from mat where id = ? and mat_manager_account_id is not null", youngMat))
                 .isOne();
     }
 
     @Test
-    void aDisabledMatShowsSinceWhenAndWithWhomAndGoesBackInUseWithItsReferee() throws Exception {
+    void aDisabledMatShowsSinceWhenAndWithWhomAndGoesBackInUseWithItsMatManager() throws Exception {
         var youngMat = matOf(match(young, 0, 1));
-        var referee = refereeOf(youngMat);
+        var matManager = matManagerOf(youngMat);
         var overview = "$[?(@.id == '" + youngMat + "')]";
 
         club(post(control() + "/mats/" + youngMat + "/disable")).andExpect(status().isOk());
@@ -303,8 +303,8 @@ class MatchControlTest extends AdminApiTestBase {
         call(get("/api/v1/events/" + eventId + "/mats"), "club1")
                 .andExpect(jsonPath(overview + ".disabledAt")
                         .value(org.hamcrest.Matchers.contains(org.hamcrest.Matchers.notNullValue())))
-                .andExpect(jsonPath(overview + ".referee").value(org.hamcrest.Matchers.contains((Object) null)))
-                .andExpect(jsonPath(overview + ".disabledReferee")
+                .andExpect(jsonPath(overview + ".matManager").value(org.hamcrest.Matchers.contains((Object) null)))
+                .andExpect(jsonPath(overview + ".disabledMatManager")
                         .value(org.hamcrest.Matchers.contains(org.hamcrest.Matchers.startsWith("arbitro"))));
         club(post(control() + "/mats/" + youngMat + "/disable"))
                 .andExpect(status().isConflict())
@@ -312,7 +312,7 @@ class MatchControlTest extends AdminApiTestBase {
 
         club(post(control() + "/mats/" + youngMat + "/enable")).andExpect(status().isNoContent());
 
-        assertThat(refereeOf(youngMat)).isEqualTo(referee);
+        assertThat(matManagerOf(youngMat)).isEqualTo(matManager);
         assertThat(rows("select count(*) from mat where id = ? and disabled_at is null", youngMat))
                 .isOne();
         call(get("/api/v1/events/" + eventId + "/mats"), "club1")
@@ -323,17 +323,17 @@ class MatchControlTest extends AdminApiTestBase {
     }
 
     @Test
-    void aDisabledMatIsNotEnabledIfItsRefereeTookAnotherMat() throws Exception {
+    void aDisabledMatIsNotEnabledIfItsMatManagerTookAnotherMat() throws Exception {
         var youngMat = matOf(match(young, 0, 1));
-        var referee = refereeOf(youngMat);
+        var matManager = matManagerOf(youngMat);
         club(post(control() + "/mats/" + youngMat + "/disable")).andExpect(status().isOk());
-        jdbc.sql("update mat set referee_account_id = ? where id = ?")
-                .params(referee, freeMat())
+        jdbc.sql("update mat set mat_manager_account_id = ? where id = ?")
+                .params(matManager, freeMat())
                 .update();
 
         club(post(control() + "/mats/" + youngMat + "/enable"))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("REFEREE_ON_OTHER_MAT"));
+                .andExpect(jsonPath("$.code").value("MAT_MANAGER_ON_OTHER_MAT"));
         assertThat(rows("select count(*) from mat where id = ? and disabled_at is not null", youngMat))
                 .isOne();
     }
@@ -350,7 +350,7 @@ class MatchControlTest extends AdminApiTestBase {
                         "select count(*) from admin_audit where action = 'CONTROL_CHANGE' and target = ?",
                         youngMat.toString()))
                 .isOne();
-        assertThat(rows("select count(*) from mat where id = ? and referee_account_id is not null", youngMat))
+        assertThat(rows("select count(*) from mat where id = ? and mat_manager_account_id is not null", youngMat))
                 .isOne();
     }
 
@@ -366,9 +366,9 @@ class MatchControlTest extends AdminApiTestBase {
         call(post(control() + "/mats/" + youngMat + "/disable"), "arbitro1").andExpect(status().isForbidden());
     }
 
-    // GR-4: a referee the club trusts with it sees every mat's groups and moves them; nothing else of the panel.
+    // GR-4: a mat manager the club trusts with it sees every mat's groups and moves them; nothing else of the panel.
     @Test
-    void aRefereeAllowedToMoveGroupsSeesEveryMatsGroupsAndMovesThem() throws Exception {
+    void aMatManagerAllowedToMoveGroupsSeesEveryMatsGroupsAndMovesThem() throws Exception {
         var first = match(young, 0, 1);
         var group = groupOf(first);
         var from = matOf(first);
@@ -430,7 +430,7 @@ class MatchControlTest extends AdminApiTestBase {
     @Test
     void aStartedMatchNeverChanges() throws Exception {
         var match = match(young, 0, 1);
-        referee(match, "START", null, 0);
+        matManager(match, "START", null, 0);
         club(put(control() + "/matches/" + match + "/mat").content(mat(freeMat())))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("MATCH_NOT_PENDING"));
@@ -507,16 +507,16 @@ class MatchControlTest extends AdminApiTestBase {
                 .single();
     }
 
-    private UUID refereeOf(UUID mat) {
-        return jdbc.sql("select referee_account_id from mat where id = ?")
+    private UUID matManagerOf(UUID mat) {
+        return jdbc.sql("select mat_manager_account_id from mat where id = ?")
                 .param(mat)
                 .query(UUID.class)
                 .single();
     }
 
-    // A mat with a referee and no group.
+    // A mat with a mat manager and no group.
     private UUID freeMat() {
-        return jdbc.sql("select id from mat where event_id = ? and referee_account_id is not null and id not in"
+        return jdbc.sql("select id from mat where event_id = ? and mat_manager_account_id is not null and id not in"
                         + " (select mat_id from fight_group where mat_id is not null) order by number limit 1")
                 .param(eventId)
                 .query(UUID.class)

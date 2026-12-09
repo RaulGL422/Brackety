@@ -8,7 +8,7 @@ public interface MatRepository extends JpaRepository<Mat, UUID> {
 
     List<Mat> findByEventIdOrderByNumber(UUID eventId);
 
-    List<Mat> findByRefereeAccountIdOrderByNumber(UUID refereeAccountId);
+    List<Mat> findByMatManagerAccountIdOrderByNumber(UUID matManagerAccountId);
 
-    List<Mat> findByEventIdAndRefereeAccountIdOrderByNumber(UUID eventId, UUID refereeAccountId);
+    List<Mat> findByEventIdAndMatManagerAccountIdOrderByNumber(UUID eventId, UUID matManagerAccountId);
 }

@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The full rulebook of a phase (Raul, 2026-11-13): the club uploads it and every role of the event reads it, the
- * referees from their mat screen. It travels in the event package to the sports hall laptop.
+ * mat managers from their mat screen. It travels in the event package to the sports hall laptop.
  */
 @Service
 public class RulebookService {

@@ -39,7 +39,7 @@ public final class LeagueDtos {
             UUID eventId, int number, String name, LocalDate date, String discipline, int participants) {}
 
     /**
-     * A new event with {@code mats} mats and no referee yet. {@code kind}: a single-day competition (null) or the first
+     * A new event with {@code mats} mats and no mat manager yet. {@code kind}: a single-day competition (null) or the first
      * phase of a league. The rest are the advanced options (docs/producto/montar-evento.md); null leaves them off, and
      * {@code attendancePoints} and {@code globalStandings} only count in a league (null: 10 points, no global one).
      */
@@ -79,7 +79,7 @@ public final class LeagueDtos {
             @NotNull @Size(max = 30) List<@NotNull @Valid CategoryPodiumDto> categoryPodiums,
             Boolean globalStandings) {}
 
-    /** The next phase: it copies the mats with their referees, the staff, categories and organizations. */
+    /** The next phase: it copies the mats with their mat managers, the staff, categories and organizations. */
     public record NewPhaseRequest(
             @NotBlank @Size(max = 120) String name,
             @NotNull LocalDate date,

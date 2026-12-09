@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * {@code disabledAt}: out of use since then, null while in use; {@code disabledReferee}: the referee it had, who
+ * {@code disabledAt}: out of use since then, null while in use; {@code disabledMatManager}: the mat manager it had, who
  * gets it back on enabling it. {@code current} and {@code next}: the match on it now and the one expected after
  * (either null); {@code played} of {@code total} matches; {@code timeline}: its day, a stretch per group;
  * {@code recent}: its last finished matches, the latest first.
@@ -13,9 +13,9 @@ import java.util.UUID;
 public record MatOverview(
         UUID id,
         int number,
-        String referee,
+        String matManager,
         Instant disabledAt,
-        String disabledReferee,
+        String disabledMatManager,
         int groups,
         int pendingMatches,
         boolean matchInProgress,

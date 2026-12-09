@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-// The demo event: club1, ayudante1-2 and arbitro1-5, one referee per mat.
+// The demo event: club1, ayudante1-2 and arbitro1-5, one mat manager per mat.
 class StaffNamesTest extends EventApiTest {
 
     @Autowired
@@ -30,7 +30,7 @@ class StaffNamesTest extends EventApiTest {
 
         call(get(event() + "/settings"), "club1")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.referees[?(@.username == 'arbitro1')].personName")
+                .andExpect(jsonPath("$.matManagers[?(@.username == 'arbitro1')].personName")
                         .value("Juan Pérez"))
                 .andExpect(jsonPath("$.staff[?(@.username == 'ayudante1')].personName")
                         .value("Ana López"))
@@ -40,8 +40,8 @@ class StaffNamesTest extends EventApiTest {
                         .isEmpty())
                 .andExpect(jsonPath("$.staff[*].username", everyItem(is(org.hamcrest.Matchers.not("club1")))));
         call(get(event() + "/mats"), "club1")
-                .andExpect(jsonPath("$[0].referee").value("Juan Pérez"))
-                .andExpect(jsonPath("$[1].referee").value("arbitro2"));
+                .andExpect(jsonPath("$[0].matManager").value("Juan Pérez"))
+                .andExpect(jsonPath("$[1].matManager").value("arbitro2"));
 
         var kids = new ArrayList<UUID>();
         for (int i = 0; i < 4; i++) {

@@ -12,7 +12,7 @@ import java.util.UUID;
 import java.util.function.ToLongFunction;
 
 /**
- * Picks the match a referee should run next on a mat (docs/modulos/prototipo-f1.md):
+ * Picks the match a mat manager should run next on a mat (docs/modulos/prototipo-f1.md):
  *
  * <ol>
  *   <li>only the mat's earliest test still pending: a mat plays its tests in order, the next one once every match of

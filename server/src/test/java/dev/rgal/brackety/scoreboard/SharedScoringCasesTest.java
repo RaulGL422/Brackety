@@ -49,8 +49,8 @@ class SharedScoringCasesTest {
             Map.entry("Say which action scored.", "reasonNeeded"),
             Map.entry("This action cannot be scored again yet.", "locked"),
             Map.entry("Score the actions it requires first.", "missingRequired"),
-            Map.entry("No referee decision: the match is not tied at the end.", "noRefereeDecision"),
-            Map.entry("Tied after every tiebreaker: the referee names the winner first.", "refereePending"));
+            Map.entry("No mat manager decision: the match is not tied at the end.", "noMatManagerDecision"),
+            Map.entry("Tied after every tiebreaker: the mat manager names the winner first.", "matManagerPending"));
 
     @TestFactory
     Stream<DynamicTest> everySharedCase() throws Exception {
@@ -149,10 +149,10 @@ class SharedScoringCasesTest {
                     .as("needs extra time")
                     .isEqualTo(expect.get("needsExtraTime").asBoolean());
         }
-        if (expect.has("needsReferee")) {
-            assertThat(match.needsRefereeDecision(now))
-                    .as("needs the referee")
-                    .isEqualTo(expect.get("needsReferee").asBoolean());
+        if (expect.has("needsMatManager")) {
+            assertThat(match.needsMatManagerDecision(now))
+                    .as("needs the mat manager")
+                    .isEqualTo(expect.get("needsMatManager").asBoolean());
         }
         if (expect.has("disqualified")) {
             assertThat(

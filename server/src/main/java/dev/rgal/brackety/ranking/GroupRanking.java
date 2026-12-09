@@ -58,7 +58,7 @@ final class GroupRanking {
 
     /** What a tie still waits for, once the group is over. */
     enum Pending {
-        /** The club or the referee orders them. */
+        /** The club or the mat manager orders them. */
         DECIDE,
         /** A tiebreak match to add. */
         MATCH,
@@ -71,7 +71,7 @@ final class GroupRanking {
      * a tie that waits for something.
      */
     record Ranked(Tally tally, int position, int medal, boolean tied) {
-        /** As the club and the referee see it: {@code who} null for someone no longer entered. */
+        /** As the club and the mat manager see it: {@code who} null for someone no longer entered. */
         GroupStandings.Row row(Competitor who) {
             return new GroupStandings.Row(
                     tally.id,

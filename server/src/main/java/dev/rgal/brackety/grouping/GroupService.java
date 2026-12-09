@@ -190,8 +190,8 @@ public class GroupService {
                 ? null
                 : request.matId() == null
                         ? schedule.soonestFree(event, clock.instant())
-                                .orElseThrow(() ->
-                                        EventException.conflict("NO_REFEREE_ON_MATS", "No mat has a referee yet."))
+                                .orElseThrow(() -> EventException.conflict(
+                                        "NO_MAT_MANAGER_ON_MATS", "No mat has a mat manager yet."))
                         : chosenMat(event, request.matId());
         var number = groups.maxNumber(eventId);
         var numbers = new ArrayList<Integer>();
@@ -230,7 +230,7 @@ public class GroupService {
         var mat = mats.findById(matId)
                 .filter(m -> m.getEventId().equals(event.getId()))
                 .orElseThrow(() -> EventException.invalid("That mat is not in this event."));
-        // Without a referee yet it still takes groups (Raul, 2026-11-22): only a disabled mat does not.
+        // Without a mat manager yet it still takes groups (Raul, 2026-11-22): only a disabled mat does not.
         if (mat.isDisabled()) {
             throw EventException.conflict("MAT_DISABLED", "That mat is disabled.");
         }

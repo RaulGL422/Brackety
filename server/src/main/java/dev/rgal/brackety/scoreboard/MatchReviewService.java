@@ -78,9 +78,9 @@ class MatchReviewService {
         for (var op : rejectedOps.findByMatchIdAndResolutionIsNullOrderByPosition(matchId)) {
             var resolution = Resolution.DISCARDED;
             if (request.action() == ReviewRequest.Action.APPLY) {
-                // A pool match started offline goes to the mat of the referee who started it.
+                // A pool match started offline goes to the mat of the mat manager who started it.
                 if (match.getMatId() == null) {
-                    scoreboard.refereeMatOf(match, op.getActorAccountId()).ifPresent(m -> match.takeMat(m.getId()));
+                    scoreboard.matManagerMatOf(match, op.getActorAccountId()).ifPresent(m -> match.takeMat(m.getId()));
                 }
                 var at = MatchWriter.effectiveTime(history, op.getAt(), now);
                 var refused = writer.append(match, event, history, op.action(), at, false, false);

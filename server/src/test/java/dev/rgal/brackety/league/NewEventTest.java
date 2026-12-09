@@ -50,7 +50,7 @@ class NewEventTest extends EventApiTest {
                 .andExpect(jsonPath("$.scoring.finishes[0]").value("Sumisión"));
         // Nor attendance points, even if sent: they only add up across a league's phases.
         call(put("/api/v1/events/" + event + "/settings").content("""
-                        {"name":"Open de grappling","date":"2027-05-08","matReferees":[null,null,null],
+                        {"name":"Open de grappling","date":"2027-05-08","managersByMat":[null,null,null],
                          "attendancePoints":10}"""), "arbitro1")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attendancePoints").value(0));
@@ -59,7 +59,7 @@ class NewEventTest extends EventApiTest {
                         .query(Integer.class)
                         .single())
                 .isZero();
-        assertThat(jdbc.sql("select count(*) from mat where event_id = ? and referee_account_id is null")
+        assertThat(jdbc.sql("select count(*) from mat where event_id = ? and mat_manager_account_id is null")
                         .param(event)
                         .query(Integer.class)
                         .single())

@@ -82,13 +82,13 @@ class GrapplingActionsTest extends ScoreboardApiTest {
 
     @Test
     void theRescueFileCarriesEachPointsValue() throws Exception {
-        var referee = accountId("arbitro1");
+        var matManager = accountId("arbitro1");
         var csv = SignedOpsFile.of(
                 offlineKeys,
-                referee,
-                "%s;%s;START;;;2027-03-10T09:00:00Z;0;%s;;\r\n".formatted(UUID.randomUUID(), match, referee)
+                matManager,
+                "%s;%s;START;;;2027-03-10T09:00:00Z;0;%s;;\r\n".formatted(UUID.randomUUID(), match, matManager)
                         + "%s;%s;POINT;RED;;2027-03-10T09:00:10Z;1;%s;;3\r\n"
-                                .formatted(UUID.randomUUID(), match, referee));
+                                .formatted(UUID.randomUUID(), match, matManager));
         var token = auth.login("club1", "club1", "127.0.0.1").accessToken();
 
         mvc.perform(post("/api/v1/events/" + eventId + "/offline-ops/import")

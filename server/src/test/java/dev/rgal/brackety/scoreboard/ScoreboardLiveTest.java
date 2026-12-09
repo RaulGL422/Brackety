@@ -101,7 +101,7 @@ class ScoreboardLiveTest extends ScoreboardApiTest {
         var match = match(young, 0, 1);
         var club = connect("club1", LiveTopics.match(match));
 
-        // The other mat's referee: 403.
+        // The other mat's mat manager: 403.
         call(post(path(match) + "/events").content("{\"type\":\"START\",\"knownEvents\":0}"), "arbitro2")
                 .andExpect(status().isForbidden());
 

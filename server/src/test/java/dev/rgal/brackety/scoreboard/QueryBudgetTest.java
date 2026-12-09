@@ -62,11 +62,11 @@ class QueryBudgetTest extends ScoreboardApiTest {
     private Map<String, List<String>> measure() throws Exception {
         var match = match(young, 0, 1);
         var club = token("club1");
-        var referee = token("arbitro1");
+        var matManager = token("arbitro1");
         var event = "/api/v1/events/" + eventId;
         var result = new LinkedHashMap<String, List<String>>();
-        result.put("board", statements("/api/v1/mats/" + matOf(match) + "/board", referee));
-        result.put("match", statements(path(match), referee));
+        result.put("board", statements("/api/v1/mats/" + matOf(match) + "/board", matManager));
+        result.put("match", statements(path(match), matManager));
         result.put("mat-groups", statements(event + "/mat-groups", club));
         result.put("mats", statements(event + "/mats", club));
         result.put("standings", statements(event + "/standings", club));

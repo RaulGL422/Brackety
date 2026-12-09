@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * The club imports the actions a referee's device could not send (docs/modulos/offline.md, "Rescate"). Each goes
+ * The club imports the actions a mat manager's device could not send (docs/modulos/offline.md, "Rescate"). Each goes
  * through the queue's own path, in its own transaction and in file order: a known {@code opId} changes nothing
  * and a clash puts the match in review, as if the device had sent it. The file is signed by the device of the account
  * that made the actions (docs/producto/panel-club-rediseno.md, 5): only that account is their author, only on its mat
@@ -135,9 +135,9 @@ class OfflineImportService {
             if (match == null || !match.getEventId().equals(eventId)) {
                 throw EventException.invalid("Line " + row.line() + ": the match is not in this event.");
             }
-            if (!controls && match.getMatId() != null && !refereeOf(match.getMatId(), author)) {
+            if (!controls && match.getMatId() != null && !matManagerOf(match.getMatId(), author)) {
                 throw EventException.invalid(
-                        "OPS_OTHER_MAT", "Line " + row.line() + ": the match is on a mat of another referee.");
+                        "OPS_OTHER_MAT", "Line " + row.line() + ": the match is on a mat of another mat manager.");
             }
             if (row.at().isBefore(startedAt) || row.at().isAfter(latest)) {
                 throw EventException.invalid(
@@ -146,9 +146,10 @@ class OfflineImportService {
         }
     }
 
-    private boolean refereeOf(UUID matId, UUID account) {
+    private boolean matManagerOf(UUID matId, UUID account) {
         return mats.findById(matId)
-                .map(m -> account.equals(m.getRefereeAccountId()) || account.equals(m.getDisabledRefereeAccountId()))
+                .map(m -> account.equals(m.getMatManagerAccountId())
+                        || account.equals(m.getDisabledMatManagerAccountId()))
                 .orElse(false);
     }
 }

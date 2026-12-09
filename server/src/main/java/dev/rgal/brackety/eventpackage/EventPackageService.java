@@ -54,6 +54,7 @@ import dev.rgal.brackety.participant.PersonRepository;
 import jakarta.validation.Validator;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.time.Clock;
 import java.util.Base64;
@@ -224,7 +225,7 @@ public class EventPackageService {
                         .map(o -> new OrganizationEntry(o.getName(), o.getShortName()))
                         .toList(),
                 mats.findByEventIdOrderByNumber(eventId).stream()
-                        .map(m -> new MatEntry(m.getNumber(), usernames.get(m.getRefereeAccountId())))
+                        .map(m -> new MatEntry(m.getNumber(), usernames.get(m.getMatManagerAccountId())))
                         .toList(),
                 participants.findByEventIdOrderByFirstNameAscLastNameAsc(eventId).stream()
                         .map(p -> new ParticipantEntry(
@@ -340,7 +341,7 @@ public class EventPackageService {
             }
         }
         for (var mat : p.mats()) {
-            mats.save(new Mat(event.getId(), mat.number(), accountIds.get(mat.refereeUsername())));
+            mats.save(new Mat(event.getId(), mat.number(), accountIds.get(mat.matManagerUsername())));
         }
         var categoryIds = new HashMap<String, UUID>();
         for (var c : p.categories()) {
@@ -596,7 +597,7 @@ public class EventPackageService {
                                 .collect(Collectors.joining(",")),
                         e.getValue(),
                         p.mats().stream()
-                                .filter(m -> e.getKey().equals(m.refereeUsername()))
+                                .filter(m -> e.getKey().equals(m.matManagerUsername()))
                                 .map(m -> String.valueOf(m.number()))
                                 .collect(Collectors.joining(","))))
                 .toList();
@@ -606,7 +607,7 @@ public class EventPackageService {
     private EventPackage parse(byte[] content) {
         var packageJson = isZip(content) ? fromZip(content) : content;
         try {
-            var tree = json.readTree(packageJson);
+            var tree = json.readTree(fromBeforeMatManagers(packageJson));
             var version = tree.get("schemaVersion");
             if (version == null || !version.isInt()) {
                 throw new InvalidEventPackageException("not an event package: schemaVersion is missing");
@@ -619,6 +620,17 @@ public class EventPackageService {
         } catch (JacksonException e) {
             throw new InvalidEventPackageException("not valid JSON for an event package at " + path(e));
         }
+    }
+
+    /**
+     * A file written before «Árbitro» became «Encargado» (2026-12-09) names the role, its tiebreak and its decision the
+     * old way: read as the new names, so a package prepared before the update still starts the hall's server.
+     */
+    private static String fromBeforeMatManagers(byte[] packageJson) {
+        return new String(packageJson, StandardCharsets.UTF_8)
+                .replace("\"refereeUsername\"", "\"matManagerUsername\"")
+                .replace("\"REFEREE\"", "\"MAT_MANAGER\"")
+                .replace("\"REFEREE_DECISION\"", "\"MAT_MANAGER_DECISION\"");
     }
 
     static boolean isZip(byte[] content) {

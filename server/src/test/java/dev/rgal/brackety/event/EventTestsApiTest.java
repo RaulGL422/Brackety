@@ -19,14 +19,14 @@ class EventTestsApiTest extends EventApiTest {
     static final String DUEL = """
             {"name":"El duelo","matchSeconds":0,"pointsLimit":1,"scoring":{"actions":[{"value":1,"label":"Atrapar el kombo"}],
              "warningPoints":[0],"warningsToDisqualify":0,"superiorityGap":0,"pointsAfterTime":false,
-             "disqualificationScores":false,"oneHandWarnings":false,"finishes":[],"tiebreaks":["REFEREE"],
+             "disqualificationScores":false,"oneHandWarnings":false,"finishes":[],"tiebreaks":["MAT_MANAGER"],
              "classification":[]}}""";
     static final String STANDING = """
             {"name":"Lucha pie","matchSeconds":45,"pointsLimit":3,"scoring":{"actions":[
              {"value":1,"label":"Sacar del cuadrado"},{"value":1,"label":"Llegar a la espalda"},
              {"value":1,"label":"Derribar"}],
              "warningPoints":[0],"warningsToDisqualify":0,"superiorityGap":0,"pointsAfterTime":true,
-             "disqualificationScores":false,"oneHandWarnings":false,"finishes":[],"tiebreaks":["REFEREE"],
+             "disqualificationScores":false,"oneHandWarnings":false,"finishes":[],"tiebreaks":["MAT_MANAGER"],
              "classification":[]}}""";
 
     @Test

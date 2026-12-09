@@ -67,7 +67,7 @@ final class EventPackageRules {
             var username = p.staffPermissionsOrEmpty().get(i).username();
             var roles = roles(p, username);
             if (roles.isEmpty() || roles.contains(EventRole.CLUB)) {
-                throw invalid("staffPermissions[" + i + "].username: not a helper or referee in staff");
+                throw invalid("staffPermissions[" + i + "].username: not a helper or mat manager in staff");
             }
             if (!seen.add(username)) {
                 throw invalid("staffPermissions[" + i + "].username: repeated");
@@ -125,18 +125,18 @@ final class EventPackageRules {
         if (!numbers.equals(IntStream.rangeClosed(1, numbers.size()).boxed().toList())) {
             throw invalid("mats: numbers must go from 1 to the number of mats, each once");
         }
-        var referees = new HashSet<String>();
+        var matManagers = new HashSet<String>();
         for (int i = 0; i < p.mats().size(); i++) {
-            var referee = p.mats().get(i).refereeUsername();
-            if (referee == null) {
+            var matManager = p.mats().get(i).matManagerUsername();
+            if (matManager == null) {
                 continue;
             }
-            var roles = roles(p, referee);
-            if (roles.contains(EventRole.CLUB) || !permissions(p, referee).contains(EventPermission.OWN_MAT)) {
-                throw invalid("mats[" + i + "].refereeUsername: not in staff with permission OWN_MAT");
+            var roles = roles(p, matManager);
+            if (roles.contains(EventRole.CLUB) || !permissions(p, matManager).contains(EventPermission.OWN_MAT)) {
+                throw invalid("mats[" + i + "].matManagerUsername: not in staff with permission OWN_MAT");
             }
-            if (!referees.add(referee)) {
-                throw invalid("mats[" + i + "].refereeUsername: already on another mat");
+            if (!matManagers.add(matManager)) {
+                throw invalid("mats[" + i + "].matManagerUsername: already on another mat");
             }
         }
     }

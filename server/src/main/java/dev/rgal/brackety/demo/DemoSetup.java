@@ -46,7 +46,8 @@ public class DemoSetup {
     // Fictional organizations taking part, so the club column has something to show.
     public static final List<String> ORGANIZATIONS = List.of(DEMO_CLUB_NAME, "Escuela Yoseikan Sur");
     private static final List<String> GROUPERS = List.of("ayudante1", "ayudante2");
-    private static final List<String> REFEREES = List.of("arbitro1", "arbitro2", "arbitro3", "arbitro4", "arbitro5");
+    private static final List<String> MAT_MANAGERS =
+            List.of("arbitro1", "arbitro2", "arbitro3", "arbitro4", "arbitro5");
 
     // Placeholder categories (ranking age bands, mixed) until the real ones are confirmed; the four
     // oldest are by teams of 3 as an example of team categories (docs/modulos/prototipo-f1-equipos.md).
@@ -149,10 +150,10 @@ public class DemoSetup {
             for (var grouper : GROUPERS) {
                 staff.save(new EventStaff(event.getId(), verifiedAccounts.helper(grouper), EventRole.GROUPER));
             }
-            for (int i = 0; i < REFEREES.size(); i++) {
-                var referee = verifiedAccounts.helper(REFEREES.get(i));
-                staff.save(new EventStaff(event.getId(), referee, EventRole.REFEREE));
-                mats.save(new Mat(event.getId(), i + 1, referee));
+            for (int i = 0; i < MAT_MANAGERS.size(); i++) {
+                var matManager = verifiedAccounts.helper(MAT_MANAGERS.get(i));
+                staff.save(new EventStaff(event.getId(), matManager, EventRole.MAT_MANAGER));
+                mats.save(new Mat(event.getId(), i + 1, matManager));
             }
             for (var c : CATEGORIES) {
                 var category = new EventCategory(event.getId(), c.name(), c.minAge(), c.maxAge(), c.teamSize());

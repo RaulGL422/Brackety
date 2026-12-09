@@ -31,7 +31,7 @@ final class MatchRefusals {
             case ONE_HAND_WARNING -> !scoring.oneHandWarnings();
             case SUBMISSION -> scoring.finishes().isEmpty();
             case EXTRA_TIME -> !scoring.hasExtraTime();
-            case REFEREE_DECISION -> !scoring.hasRefereeDecision();
+            case MAT_MANAGER_DECISION -> !scoring.hasMatManagerDecision();
             case POSITION_RESET -> !scoring.hasPositionReset();
             case CLOCK_ADJUST -> !match.rules().timed();
             default -> false;
@@ -87,16 +87,18 @@ final class MatchRefusals {
                         ? "Stop the clock first."
                         : overButTime ? OVER : match.cannotAdjust(now, deltaMs) ? "The clock cannot go further." : null;
             case EXTRA_TIME -> match.needsExtraTime(now) ? null : "No extra time: the match is not tied at the end.";
-            case REFEREE_DECISION ->
-                match.needsRefereeDecision(now) ? null : "No referee decision: the match is not tied at the end.";
+            case MAT_MANAGER_DECISION ->
+                match.needsMatManagerDecision(now)
+                        ? null
+                        : "No mat manager decision: the match is not tied at the end.";
             case UNDO -> match.lastUndoable().isEmpty() ? "Nothing to undo." : null;
             case FINISH ->
                 !over
                         ? "The match is not over yet."
                         : match.needsExtraTime(now)
                                 ? "Tied after every tiebreaker: play the extra time first."
-                                : match.needsRefereeDecision(now)
-                                        ? "Tied after every tiebreaker: the referee names the winner first."
+                                : match.needsMatManagerDecision(now)
+                                        ? "Tied after every tiebreaker: the mat manager names the winner first."
                                         : null;
             case CANCEL -> started ? null : NOT_STARTED;
             case REOPEN -> "The match is not finished.";

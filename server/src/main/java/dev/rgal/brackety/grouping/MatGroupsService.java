@@ -61,7 +61,7 @@ class MatGroupsService {
                 EventPermission.REVIEWS,
                 EventPermission.GROUPS);
         var cards = cards(eventId);
-        var referees = staffNames.labels(eventId);
+        var matManagers = staffNames.labels(eventId);
         return mats.findByEventIdOrderByNumber(eventId).stream()
                 .map(mat -> {
                     var onMat = cards.getOrDefault(mat.getId(), List.of());
@@ -70,7 +70,7 @@ class MatGroupsService {
                     return new MatGroups(
                             mat.getId(),
                             mat.getNumber(),
-                            referees.get(mat.getRefereeAccountId()),
+                            matManagers.get(mat.getMatManagerAccountId()),
                             mat.isDisabled(),
                             onMat.size() - open.size(),
                             open);

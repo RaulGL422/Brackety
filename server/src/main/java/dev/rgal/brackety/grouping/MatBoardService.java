@@ -90,7 +90,7 @@ class MatBoardService {
         var now = clock.instant();
         var event = events.get(eventId);
         var states = schedule.states(event, now);
-        var referees = staffNames.shortLabels(eventId);
+        var matManagers = staffNames.shortLabels(eventId);
         var floor = this.floor.load(event, now);
         var plan = MatPlanner.simulate(event, floor, now);
         var poolMatches = floor.matches().stream()
@@ -111,9 +111,9 @@ class MatBoardService {
                     return new MatOverview(
                             s.mat().getId(),
                             s.mat().getNumber(),
-                            referees.get(s.mat().getRefereeAccountId()),
+                            matManagers.get(s.mat().getMatManagerAccountId()),
                             s.mat().getDisabledAt(),
-                            referees.get(s.mat().getDisabledRefereeAccountId()),
+                            matManagers.get(s.mat().getDisabledMatManagerAccountId()),
                             s.groups() + poolGroups,
                             s.pendingMatches() + pool.size(),
                             s.matchInProgress(),
@@ -147,14 +147,14 @@ class MatBoardService {
         return own.compareTo(end) >= 0 ? own : end;
     }
 
-    /** For the mat's referee and the club. */
+    /** For the mat's mat manager and the club. */
     @Transactional(readOnly = true)
     MatBoardResponse board(UUID matId, UUID accountId) {
         var mat = mats.findById(matId).orElseThrow(EventException::notFound);
         requireBoardAccess(mat, accountId);
         var event = events.get(mat.getEventId());
         var now = clock.instant();
-        if (accountId.equals(mat.getRefereeAccountId())) {
+        if (accountId.equals(mat.getMatManagerAccountId())) {
             matSync.seen(matId);
         }
 
@@ -287,7 +287,7 @@ class MatBoardService {
             throw EventException.notFound();
         }
         var granted = access.permissions(mat.getEventId(), accountId, roles);
-        var ownMat = granted.contains(EventPermission.OWN_MAT) && accountId.equals(mat.getRefereeAccountId());
+        var ownMat = granted.contains(EventPermission.OWN_MAT) && accountId.equals(mat.getMatManagerAccountId());
         if (!EventPermission.watchesMats(granted) && !ownMat) {
             throw EventException.forbidden();
         }

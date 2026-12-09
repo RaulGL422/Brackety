@@ -3,7 +3,7 @@ package dev.rgal.brackety.event;
 import java.util.EnumSet;
 import java.util.Set;
 
-/** What a helper or referee may do in an event (F1-7 C); the club may do everything. */
+/** What a helper or mat manager may do in an event (F1-7 C); the club may do everything. */
 public enum EventPermission {
     /** Sees categories, groups, mats and matches without changing anything. */
     VIEW,
@@ -18,7 +18,7 @@ public enum EventPermission {
     PARTICIPANTS,
     /**
      * Sees the groups of every mat and moves a whole group to another, without the rest of the control panel (GR-4:
-     * a referee the club trusts with it).
+     * a mat manager the club trusts with it).
      */
     MOVE_GROUPS,
     /**
@@ -34,7 +34,7 @@ public enum EventPermission {
         return granted.contains(CONTROL) || granted.contains(REVIEWS) || granted.contains(VIEW);
     }
 
-    /** Until the club chooses: a helper builds groups, teams and measures; a referee runs their mat. */
+    /** Until the club chooses: a helper builds groups, teams and measures; a mat manager runs their mat. */
     public static Set<EventPermission> defaults(Set<EventRole> roles) {
         var permissions = EnumSet.noneOf(EventPermission.class);
         if (roles.contains(EventRole.CLUB)) {
@@ -43,7 +43,7 @@ public enum EventPermission {
         if (roles.contains(EventRole.GROUPER)) {
             permissions.addAll(EnumSet.of(GROUPS, TEAMS, MEASURES));
         }
-        if (roles.contains(EventRole.REFEREE)) {
+        if (roles.contains(EventRole.MAT_MANAGER)) {
             permissions.add(OWN_MAT);
         }
         return permissions;

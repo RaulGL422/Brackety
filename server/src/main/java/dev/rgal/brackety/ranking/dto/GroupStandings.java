@@ -5,12 +5,17 @@ import java.util.UUID;
 
 /**
  * A group's places counting every test (Trofeo de Navidad). {@code complete}: every match is over, so the places are
- * final. {@code pendingTie}: over, and a tie for a medal still waits: for the referee's order (DECIDE), for a tiebreak
- * match to be added (MATCH) or for one to be fought (MATCH_RUNNING); null when nothing waits. {@code awaitsReferee}:
+ * final. {@code pendingTie}: over, and a tie for a medal still waits: for the mat manager's order (DECIDE), for a tiebreak
+ * match to be added (MATCH) or for one to be fought (MATCH_RUNNING); null when nothing waits. {@code awaitsMatManager}:
  * whether one does, for older apps.
  */
 public record GroupStandings(
-        UUID groupId, int groupNumber, boolean complete, boolean awaitsReferee, PendingTie pendingTie, List<Row> rows) {
+        UUID groupId,
+        int groupNumber,
+        boolean complete,
+        boolean awaitsMatManager,
+        PendingTie pendingTie,
+        List<Row> rows) {
 
     public enum PendingTie {
         DECIDE,

@@ -96,7 +96,7 @@ class NewEventOptionsTest extends EventApiTest {
         call(get("/api/v1/events/" + event + "/settings"), "arbitro1")
                 .andExpect(jsonPath("$.teamCategories").value(true));
         call(put("/api/v1/events/" + event + "/settings").content("""
-                        {"name":"Open","date":"2027-01-24","matReferees":[null],"teamCategories":false}"""), "arbitro1")
+                        {"name":"Open","date":"2027-01-24","managersByMat":[null],"teamCategories":false}"""), "arbitro1")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("TEAM_CATEGORIES_EXIST"));
     }
@@ -121,7 +121,7 @@ class NewEventOptionsTest extends EventApiTest {
                 .andExpect(status().isOk());
 
         call(put("/api/v1/events/" + event + "/settings").content("""
-                        {"name":"Trofeo","date":"2027-01-24","matReferees":[null],"multipleTests":false}"""), "arbitro1")
+                        {"name":"Trofeo","date":"2027-01-24","managersByMat":[null],"multipleTests":false}"""), "arbitro1")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.multipleTests").value(false))
                 .andExpect(jsonPath("$.categories[0].testIds.length()").value(0));
@@ -148,7 +148,7 @@ class NewEventOptionsTest extends EventApiTest {
                         .value(false));
 
         call(put("/api/v1/events/" + event + "/settings").content("""
-                        {"name":"Open","date":"2027-01-24","matReferees":[null],"wildcards":true}"""), "arbitro1")
+                        {"name":"Open","date":"2027-01-24","managersByMat":[null],"wildcards":true}"""), "arbitro1")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.wildcards").value(true))
                 .andExpect(jsonPath("$.multipleTests").value(false));
@@ -174,7 +174,7 @@ class NewEventOptionsTest extends EventApiTest {
                 .andExpect(jsonPath("$.categories[0].podium").doesNotExist());
 
         call(put("/api/v1/events/" + event + "/settings").content("""
-                        {"name":"Open","date":"2027-01-24","matReferees":[null],"sharedMats":true,
+                        {"name":"Open","date":"2027-01-24","managersByMat":[null],"sharedMats":true,
                          "podium":{"firsts":1,"seconds":1,"thirds":1,"tie":"SHARE","criteria":[]}}"""), "arbitro1")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sharedMats").value(true))
@@ -187,7 +187,7 @@ class NewEventOptionsTest extends EventApiTest {
                         .single())
                 .isEqualTo("SHARE");
         call(put("/api/v1/events/" + event + "/settings").content("""
-                        {"name":"Open","date":"2027-01-24","matReferees":[null],
+                        {"name":"Open","date":"2027-01-24","managersByMat":[null],
                          "podium":{"firsts":0,"seconds":1,"thirds":1,"tie":"SHARE"}}"""), "arbitro1")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("PODIUM_INVALID"));

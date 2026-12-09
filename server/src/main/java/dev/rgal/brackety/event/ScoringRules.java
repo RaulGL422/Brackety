@@ -19,7 +19,7 @@ import java.util.stream.Stream;
  * How a sport scores a match, as data: each modality keeps its own copy, so an event never changes when a sport's
  * defaults do. A sport's version (docs/producto/plantillas-deporte.md) holds the ones a new event starts with.
  *
- * @param actions the scoring buttons of the referee, each with its points; several may share a value, told apart by
+ * @param actions the scoring buttons of the mat manager, each with its points; several may share a value, told apart by
  *     their label, which a point carries as its reason
  * @param warningPoints what the rival gets for each warning of a fighter, in order, starting over when the list
  *     ends: tambo [0, 1] (every second one), grappling [1] (every one), a ladder like [0, 1, 2] elsewhere
@@ -45,7 +45,7 @@ public record ScoringRules(
         @Size(max = 10) List<@Valid Classification> classification) {
 
     /**
-     * A scoring button: what the referee saw and the points it gives, and when a fighter may score it (each fighter on
+     * A scoring button: what the mat manager saw and the points it gives, and when a fighter may score it (each fighter on
      * their own).
      *
      * @param repeat how often it scores; null is {@link Repeat#FREE}
@@ -81,7 +81,7 @@ public record ScoringRules(
         FREE,
         /** Once per match, unless it is taken back. */
         ONCE,
-        /** Not again until the fighter scores one of its {@code unlockedBy} or the referee resets the position. */
+        /** Not again until the fighter scores one of its {@code unlockedBy} or the mat manager resets the position. */
         UNTIL;
 
         /** Leaves {@link #FREE} out of the JSON, as rules from before it were stored. */
@@ -105,10 +105,10 @@ public record ScoringRules(
         FEWER_WARNINGS,
         /** Whoever scored the last action still in force. */
         LAST_TO_SCORE,
-        /** Still tied: an extra time decides, and the referee says who won it (grappling, art. 32). */
+        /** Still tied: an extra time decides, and the mat manager says who won it (grappling, art. 32). */
         EXTRA_TIME,
-        /** Still tied: the referee names the winner, with no extra time (Trofeo de Navidad). */
-        REFEREE
+        /** Still tied: the mat manager names the winner, with no extra time (Trofeo de Navidad). */
+        MAT_MANAGER
     }
 
     /**
@@ -144,11 +144,11 @@ public record ScoringRules(
         return tiebreaks.contains(Tiebreak.EXTRA_TIME);
     }
 
-    public boolean hasRefereeDecision() {
-        return tiebreaks.contains(Tiebreak.REFEREE);
+    public boolean hasMatManagerDecision() {
+        return tiebreaks.contains(Tiebreak.MAT_MANAGER);
     }
 
-    /** Some action waits for a reset, so the referee has the button. */
+    /** Some action waits for a reset, so the mat manager has the button. */
     public boolean hasPositionReset() {
         return actions.stream().anyMatch(a -> a.repeat() == Repeat.UNTIL);
     }

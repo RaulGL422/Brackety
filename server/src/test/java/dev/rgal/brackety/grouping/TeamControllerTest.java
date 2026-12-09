@@ -97,7 +97,7 @@ class TeamControllerTest extends EventApiTest {
                 .params(a, a)
                 .query(UUID.class)
                 .single();
-        referee(match, "START", null);
+        matManager(match, "START", null);
         moveMember(1, a, b)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("GROUP_STARTED"));
@@ -310,7 +310,7 @@ class TeamControllerTest extends EventApiTest {
                 shown.stream().filter(m -> m.get("order").equals(1)).findFirst().orElseThrow();
         assertThat(first.get("available")).isEqualTo(true);
         assertThat(second.get("available")).isEqualTo(false);
-        // The referee sees where the ghost team is and when it will be free: 12 on mat 1 (1:00 + 30 s
+        // The mat manager sees where the ghost team is and when it will be free: 12 on mat 1 (1:00 + 30 s
         // of rest), and 12 and 9 still have 4 matches there.
         var corners =
                 List.of((Map<String, Object>) second.get("redCorner"), (Map<String, Object>) second.get("blueCorner"));
@@ -359,17 +359,17 @@ class TeamControllerTest extends EventApiTest {
                 .andExpect(jsonPath("$.red.members", hasSize(3)))
                 .andExpect(jsonPath("$.red.oneHandRule").value(false));
         // Team matches have no points limit: the time ends them.
-        referee(match, "START", null);
+        matManager(match, "START", null);
         points(match, "RED", 15);
         clock.advance(Duration.ofMinutes(3));
-        referee(match, "FINISH", null);
+        matManager(match, "FINISH", null);
         clock.advance(Duration.ofMinutes(1));
         var ghostMatch = teamMatch(teams.get(2), ghostTeam);
-        referee(ghostMatch, "START", null);
+        matManager(ghostMatch, "START", null);
         points(ghostMatch, "RED", 4);
         points(ghostMatch, "BLUE", 15);
         clock.advance(Duration.ofMinutes(3));
-        referee(ghostMatch, "FINISH", null);
+        matManager(ghostMatch, "FINISH", null);
 
         call(get(event() + "/standings"), "club1")
                 .andExpect(jsonPath("$[?(@.participantId == '%s')].total".formatted(teens.get(0)))
@@ -447,10 +447,10 @@ class TeamControllerTest extends EventApiTest {
         var match = teamMatch(full.get(1), filled);
         call(get("/api/v1/matches/" + match), "arbitro1")
                 .andExpect(jsonPath("$.blue.members[2]").value("AlumnoA Prueba (comodín)"));
-        referee(match, "START", null);
+        matManager(match, "START", null);
         points(match, "BLUE", 15);
         clock.advance(Duration.ofMinutes(3));
-        referee(match, "FINISH", null);
+        matManager(match, "FINISH", null);
 
         call(get(event() + "/standings"), "club1")
                 .andExpect(jsonPath("$[?(@.participantId == '%s')].total".formatted(teens.get(9)))
@@ -604,11 +604,11 @@ class TeamControllerTest extends EventApiTest {
 
     private void points(UUID match, String side, int count) throws Exception {
         for (int i = 0; i < count; i++) {
-            referee(match, "POINT", side);
+            matManager(match, "POINT", side);
         }
     }
 
-    private void referee(UUID match, String type, String side) throws Exception {
+    private void matManager(UUID match, String type, String side) throws Exception {
         call(
                         post("/api/v1/matches/" + match + "/events").content("""
                                 {"type":"%s","side":%s,"reason":null,"knownEvents":%d}""".formatted(

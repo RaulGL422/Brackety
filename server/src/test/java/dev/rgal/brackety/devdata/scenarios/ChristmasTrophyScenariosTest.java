@@ -35,7 +35,7 @@ import org.springframework.transaction.support.TransactionOperations;
 
 /**
  * The two Trofeo scenarios loaded as the loader does (one transaction), checked through what the club sees: the
- * matches of each mat, the group standings with the tie for the referee, the review and who is left without a group.
+ * matches of each mat, the group standings with the tie for the mat manager, the review and who is left without a group.
  */
 class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
 
@@ -113,20 +113,20 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
                         .single())
                 .isOne();
         assertThat(jdbc.sql("select count(*) from fight_match where winner_side is not null and end_reason = ?")
-                        .param("REFEREE")
+                        .param("MAT_MANAGER")
                         .query(Integer.class)
                         .single())
                 .isOne();
         assertThat(count("match_event where type = 'WARNING'")).isOne();
         assertThat(count("fight_match where disqualified_side is not null")).isOne();
-        // Mat 2: the cycle ties three for first, left to the referee; the other group has one winner.
+        // Mat 2: the cycle ties three for first, left to the mat manager; the other group has one winner.
         var tied = standings(groupOn(2, 1));
-        assertThat((Boolean) JsonPath.read(tied, "$.awaitsReferee")).isTrue();
+        assertThat((Boolean) JsonPath.read(tied, "$.awaitsMatManager")).isTrue();
         assertThat(JsonPath.<List<Integer>>read(tied, "$.rows[?(@.tied == true)].place"))
                 .containsExactly(1, 1, 1);
         var ordered = standings(groupOn(2, 2));
         assertThat((Boolean) JsonPath.read(ordered, "$.complete")).isTrue();
-        assertThat((Boolean) JsonPath.read(ordered, "$.awaitsReferee")).isFalse();
+        assertThat((Boolean) JsonPath.read(ordered, "$.awaitsMatManager")).isFalse();
         assertThat(JsonPath.<List<Integer>>read(ordered, "$.rows[*].place")).containsExactly(1, 2, 3, 3);
         assertThat(withoutGroup()).containsExactly(8, 4, 4);
         assertThat(count("fight_group where created_at >= (select started_at from event)"))

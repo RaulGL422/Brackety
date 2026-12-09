@@ -29,7 +29,7 @@ public class MatchEvent {
     private String reason;
     private UUID targetEventId;
     private UUID actorAccountId;
-    /** Added by the server, not by the referee: the stop when the match ends by points or disqualification. */
+    /** Added by the server, not by the mat manager: the stop when the match ends by points or disqualification. */
     private boolean automatic;
 
     private Instant at;

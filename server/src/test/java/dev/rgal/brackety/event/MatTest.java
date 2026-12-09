@@ -6,40 +6,40 @@ import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** A mat out of use (F1-1): it keeps when and with whom, and a referee from the settings puts it back in use. */
+/** A mat out of use (F1-1): it keeps when and with whom, and a mat manager from the settings puts it back in use. */
 class MatTest {
 
-    private final UUID referee = UUID.randomUUID();
+    private final UUID matManager = UUID.randomUUID();
     private final Instant at = Instant.parse("2027-01-24T10:00:00Z");
 
     @Test
-    void disablingKeepsItsRefereeForLaterAndEnablingGivesItBack() {
-        var mat = new Mat(UUID.randomUUID(), 1, referee);
+    void disablingKeepsItsMatManagerForLaterAndEnablingGivesItBack() {
+        var mat = new Mat(UUID.randomUUID(), 1, matManager);
 
         mat.disable(at);
         assertThat(mat.isDisabled()).isTrue();
-        assertThat(mat.getRefereeAccountId()).isNull();
+        assertThat(mat.getMatManagerAccountId()).isNull();
         assertThat(mat.getDisabledAt()).isEqualTo(at);
-        assertThat(mat.getDisabledRefereeAccountId()).isEqualTo(referee);
+        assertThat(mat.getDisabledMatManagerAccountId()).isEqualTo(matManager);
 
         mat.enable();
         assertThat(mat.isDisabled()).isFalse();
-        assertThat(mat.getRefereeAccountId()).isEqualTo(referee);
-        assertThat(mat.getDisabledRefereeAccountId()).isNull();
+        assertThat(mat.getMatManagerAccountId()).isEqualTo(matManager);
+        assertThat(mat.getDisabledMatManagerAccountId()).isNull();
     }
 
     @Test
-    void aRefereeFromTheSettingsPutsItBackInUseButNoRefereeLeavesItOut() {
-        var mat = new Mat(UUID.randomUUID(), 1, referee);
+    void aMatManagerFromTheSettingsPutsItBackInUseButNoMatManagerLeavesItOut() {
+        var mat = new Mat(UUID.randomUUID(), 1, matManager);
         mat.disable(at);
 
-        mat.assignReferee(null);
+        mat.assignMatManager(null);
         assertThat(mat.isDisabled()).isTrue();
 
         var other = UUID.randomUUID();
-        mat.assignReferee(other);
+        mat.assignMatManager(other);
         assertThat(mat.isDisabled()).isFalse();
-        assertThat(mat.getRefereeAccountId()).isEqualTo(other);
-        assertThat(mat.getDisabledRefereeAccountId()).isNull();
+        assertThat(mat.getMatManagerAccountId()).isEqualTo(other);
+        assertThat(mat.getDisabledMatManagerAccountId()).isNull();
     }
 }

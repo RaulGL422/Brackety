@@ -98,7 +98,7 @@ class GrapplingScenario implements Scenario {
     public void seed(ScenarioContext ctx) {
         var now = ctx.now().toInstant();
         var club = accounts.club("club1", CLUBS.getFirst(), "G12345674");
-        // No mats here: they come below, each with its referee.
+        // No mats here: they come below, each with its mat manager.
         var eventId = newEvents
                 .create(club, new NewEventRequest("Open de Grappling", ctx.today(), "GRAPPLING", 0))
                 .eventId();
@@ -106,9 +106,9 @@ class GrapplingScenario implements Scenario {
         categories.deleteAll(categories.findByEventIdOrderByMinAge(eventId));
         staff.save(new EventStaff(eventId, accounts.helper("ayudante1"), EventRole.GROUPER));
         for (int number = 1; number <= MATS; number++) {
-            var referee = accounts.helper("arbitro" + number);
-            staff.save(new EventStaff(eventId, referee, EventRole.REFEREE));
-            mats.save(new Mat(eventId, number, referee));
+            var matManager = accounts.helper("arbitro" + number);
+            staff.save(new EventStaff(eventId, matManager, EventRole.MAT_MANAGER));
+            mats.save(new Mat(eventId, number, matManager));
         }
         var clubIds = CLUBS.stream()
                 .map(name -> eventClubs

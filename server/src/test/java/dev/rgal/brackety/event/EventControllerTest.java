@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class EventControllerTest extends EventApiTest {
 
     @Test
-    void eachAccountSeesItsRoleAndTheRefereeItsMat() throws Exception {
+    void eachAccountSeesItsRoleAndTheMatManagerItsMat() throws Exception {
         call(get("/api/v1/events"), "club1")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
@@ -25,7 +25,7 @@ class EventControllerTest extends EventApiTest {
                 .andExpect(jsonPath("$[0].phaseNumber").value(1))
                 .andExpect(jsonPath("$[0].phaseState").value("IN_PROGRESS"));
         call(get("/api/v1/events"), "arbitro3")
-                .andExpect(jsonPath("$[0].roles", contains("REFEREE")))
+                .andExpect(jsonPath("$[0].roles", contains("MAT_MANAGER")))
                 .andExpect(jsonPath("$[0].matNumber").value(3));
         call(get("/api/v1/events"), "ayudante1").andExpect(jsonPath("$[0].roles", contains("GROUPER")));
     }
@@ -50,48 +50,49 @@ class EventControllerTest extends EventApiTest {
         call(get(settings()), "club1")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.mats", hasSize(5)))
-                .andExpect(jsonPath("$.referees", hasSize(5)))
+                .andExpect(jsonPath("$.matManagers", hasSize(5)))
                 .andExpect(jsonPath("$.categories[0].name").value("4-6"));
         call(get(settings()), "arbitro1").andExpect(status().isForbidden());
         call(get(settings()), outsider(), PASSWORD).andExpect(status().isNotFound());
     }
 
     @Test
-    void clubChangesMatsAndSwapsReferees() throws Exception {
-        var referee1 = accountId("arbitro1");
-        var referee2 = accountId("arbitro2");
+    void clubChangesMatsAndSwapsMatManagers() throws Exception {
+        var matManager1 = accountId("arbitro1");
+        var matManager2 = accountId("arbitro2");
 
-        call(put(settings()).content(settingsJson(referee2, referee1)), "club1")
+        call(put(settings()).content(settingsJson(matManager2, matManager1)), "club1")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.mats", hasSize(2)))
-                .andExpect(jsonPath("$.mats[0].refereeId").value(referee2.toString()))
-                .andExpect(jsonPath("$.mats[1].refereeId").value(referee1.toString()));
+                .andExpect(jsonPath("$.mats[0].matManagerId").value(matManager2.toString()))
+                .andExpect(jsonPath("$.mats[1].matManagerId").value(matManager1.toString()));
 
-        call(put(settings()).content(settingsJson(referee1, null, null)), "club1")
+        call(put(settings()).content(settingsJson(matManager1, null, null)), "club1")
                 .andExpect(jsonPath("$.mats", hasSize(3)))
-                .andExpect(jsonPath("$.mats[2].refereeId").doesNotExist());
+                .andExpect(jsonPath("$.mats[2].matManagerId").doesNotExist());
         assertThat(count("mat")).isEqualTo(3);
     }
 
     @Test
-    void rejectsANonRefereeARefereeOnTwoMatsAndNonClubs() throws Exception {
-        var referee = accountId("arbitro1");
+    void rejectsANonMatManagerAMatManagerOnTwoMatsAndNonClubs() throws Exception {
+        var matManager = accountId("arbitro1");
 
         call(put(settings()).content(settingsJson(accountId("ayudante1"))), "club1")
                 .andExpect(status().isBadRequest());
-        call(put(settings()).content(settingsJson(referee, referee)), "club1").andExpect(status().isBadRequest());
-        call(put(settings()).content(settingsJson(referee)), "ayudante1").andExpect(status().isForbidden());
+        call(put(settings()).content(settingsJson(matManager, matManager)), "club1")
+                .andExpect(status().isBadRequest());
+        call(put(settings()).content(settingsJson(matManager)), "ayudante1").andExpect(status().isForbidden());
     }
 
     private String settings() {
         return "/api/v1/events/" + eventId + "/settings";
     }
 
-    private static String settingsJson(UUID... referees) {
-        var ids = Arrays.stream(referees)
+    private static String settingsJson(UUID... matManagers) {
+        var ids = Arrays.stream(matManagers)
                 .map(r -> r == null ? "null" : "\"" + r + "\"")
                 .toList();
         return """
-                {"name":"Fase 1","date":"2027-03-10","matReferees":[%s]}""".formatted(String.join(",", ids));
+                {"name":"Fase 1","date":"2027-03-10","managersByMat":[%s]}""".formatted(String.join(",", ids));
     }
 }

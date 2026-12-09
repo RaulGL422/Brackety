@@ -14,11 +14,11 @@ import java.util.UUID;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 
-/** F1-7 C: the club chooses what each helper or referee may do; the defaults keep what they did before. */
+/** F1-7 C: the club chooses what each helper or mat manager may do; the defaults keep what they did before. */
 class StaffPermissionsTest extends EventApiTest {
 
     @Test
-    void helpersAndRefereesStartWithWhatTheirRoleDid() throws Exception {
+    void helpersAndMatManagersStartWithWhatTheirRoleDid() throws Exception {
         call(get("/api/v1/events"), "ayudante1")
                 .andExpect(jsonPath("$[0].permissions", Matchers.containsInAnyOrder("GROUPS", "TEAMS", "MEASURES")));
         call(get("/api/v1/events"), "arbitro1")
@@ -58,9 +58,10 @@ class StaffPermissionsTest extends EventApiTest {
     }
 
     @Test
-    void aRefereeWithoutTheirMatPermissionCannotRunIt() throws Exception {
-        var referee = accountId("arbitro1");
-        call(put(permissions(referee)).content("{\"permissions\":[]}"), "club1").andExpect(status().isOk());
+    void aMatManagerWithoutTheirMatPermissionCannotRunIt() throws Exception {
+        var matManager = accountId("arbitro1");
+        call(put(permissions(matManager)).content("{\"permissions\":[]}"), "club1")
+                .andExpect(status().isOk());
 
         call(get("/api/v1/mats/" + mat(1) + "/board"), "arbitro1").andExpect(status().isForbidden());
         call(get("/api/v1/events"), "arbitro1")
@@ -115,20 +116,22 @@ class StaffPermissionsTest extends EventApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.categories").isNotEmpty())
                 .andExpect(jsonPath("$.staff").isEmpty())
-                .andExpect(jsonPath("$.referees").isEmpty());
+                .andExpect(jsonPath("$.matManagers").isEmpty());
         call(get("/api/v1/events/" + eventId + "/settings"), "arbitro1").andExpect(status().isForbidden());
     }
 
     @Test
-    void aHelperWhoMayRefereeCanBeOnAMat() throws Exception {
+    void aHelperWhoMayMatManagerCanBeOnAMat() throws Exception {
         call(get("/api/v1/events/" + eventId + "/settings"), "club1")
-                .andExpect(jsonPath("$.referees[?(@.username == 'ayudante1')]").isEmpty());
+                .andExpect(
+                        jsonPath("$.matManagers[?(@.username == 'ayudante1')]").isEmpty());
 
         call(put(permissions(accountId("ayudante1"))).content("{\"permissions\":[\"GROUPS\",\"OWN_MAT\"]}"), "club1")
                 .andExpect(status().isOk());
 
         call(get("/api/v1/events/" + eventId + "/settings"), "club1")
-                .andExpect(jsonPath("$.referees[?(@.username == 'ayudante1')]").isNotEmpty());
+                .andExpect(
+                        jsonPath("$.matManagers[?(@.username == 'ayudante1')]").isNotEmpty());
     }
 
     private int saved() {

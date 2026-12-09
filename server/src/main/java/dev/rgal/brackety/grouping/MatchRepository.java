@@ -12,7 +12,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
 
     List<Match> findByEventId(UUID eventId);
 
-    // One referee writes a match, but a double tap must not interleave two events.
+    // One mat manager writes a match, but a double tap must not interleave two events.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select m from Match m where m.id = :matchId")
     Optional<Match> lockById(UUID matchId);

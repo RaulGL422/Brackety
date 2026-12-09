@@ -191,7 +191,7 @@ class ScoreboardControllerTest extends ScoreboardApiTest {
     }
 
     @Test
-    void onlyTheMatsRefereeWritesAndTheClubOnlyReads() throws Exception {
+    void onlyTheMatsMatManagerWritesAndTheClubOnlyReads() throws Exception {
         var match = match(young, 0, 1);
 
         call(post(path(match) + "/events").content(body("START", null, null, 0)), "arbitro2")
@@ -288,32 +288,32 @@ class ScoreboardControllerTest extends ScoreboardApiTest {
     }
 
     @Test
-    void aMatWithMatchesToPlayKeepsAReferee() throws Exception {
+    void aMatWithMatchesToPlayKeepsAMatManager() throws Exception {
         var mat = jdbc.sql("select number from mat where id = ?")
                 .param(matOf(match(young, 0, 1)))
                 .query(Integer.class)
                 .single();
-        var referees = new java.util.ArrayList<String>();
+        var matManagers = new java.util.ArrayList<String>();
         for (int i = 1; i <= 5; i++) {
-            referees.add("\"" + accountId("arbitro" + i) + "\"");
+            matManagers.add("\"" + accountId("arbitro" + i) + "\"");
         }
-        var withoutReferee = new java.util.ArrayList<>(referees);
-        withoutReferee.set(mat - 1, "null");
-        call(put(settings()).content(refereesJson(withoutReferee)), "club1")
+        var withoutMatManager = new java.util.ArrayList<>(matManagers);
+        withoutMatManager.set(mat - 1, "null");
+        call(put(settings()).content(matManagersJson(withoutMatManager)), "club1")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("MAT_HAS_MATCHES"));
 
-        // Another referee takes it: fine. A mat with nothing to play can be left without one.
-        var swapped = new java.util.ArrayList<>(referees);
+        // Another mat manager takes it: fine. A mat with nothing to play can be left without one.
+        var swapped = new java.util.ArrayList<>(matManagers);
         var other = mat == 5 ? 4 : 5;
-        swapped.set(mat - 1, referees.get(other - 1));
+        swapped.set(mat - 1, matManagers.get(other - 1));
         swapped.set(other - 1, "null");
-        call(put(settings()).content(refereesJson(swapped)), "club1").andExpect(status().isOk());
+        call(put(settings()).content(matManagersJson(swapped)), "club1").andExpect(status().isOk());
     }
 
-    private static String refereesJson(java.util.List<String> referees) {
+    private static String matManagersJson(java.util.List<String> matManagers) {
         return """
-                {"name":"Fase 1","date":"2027-03-10","matReferees":[%s]}""".formatted(String.join(",", referees));
+                {"name":"Fase 1","date":"2027-03-10","managersByMat":[%s]}""".formatted(String.join(",", matManagers));
     }
 
     private String settings() {
@@ -321,12 +321,12 @@ class ScoreboardControllerTest extends ScoreboardApiTest {
     }
 
     private String settingsJson(Integer matchSeconds, Integer pointsLimit) {
-        var referees = java.util.stream.IntStream.rangeClosed(1, 5)
+        var matManagers = java.util.stream.IntStream.rangeClosed(1, 5)
                 .mapToObj(i -> "\"" + accountId("arbitro" + i) + "\"")
                 .collect(java.util.stream.Collectors.joining(","));
         return """
-                {"name":"Fase 1","date":"2027-03-10","matReferees":[%s],
-                 "matchSeconds":%s,"pointsLimit":%s}""".formatted(referees, matchSeconds, pointsLimit);
+                {"name":"Fase 1","date":"2027-03-10","managersByMat":[%s],
+                 "matchSeconds":%s,"pointsLimit":%s}""".formatted(matManagers, matchSeconds, pointsLimit);
     }
 
     private ResultActions adjust(UUID match, long deltaMs) throws Exception {

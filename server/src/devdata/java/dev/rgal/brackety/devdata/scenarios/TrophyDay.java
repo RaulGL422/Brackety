@@ -25,7 +25,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
  * The Trofeo's day played back at its own hours: the event started and the groups made earlier today, and each
- * referee's actions sent as the Android queue sends them, with the time they happened (docs/modulos/offline.md).
+ * mat manager's actions sent as the Android queue sends them, with the time they happened (docs/modulos/offline.md).
  * Whatever the server refuses stops the scenario, unless it is asked to.
  */
 final class TrophyDay {
@@ -105,8 +105,8 @@ final class TrophyDay {
                 .getKey();
     }
 
-    UUID referee(Band band) {
-        return trophy.referees().get(band.mat());
+    UUID matManager(Band band) {
+        return trophy.matManagers().get(band.mat());
     }
 
     void send(Band band, Match match, MatchEventType type, Side side, String reason, Instant at) {
@@ -145,7 +145,7 @@ final class TrophyDay {
             Instant at,
             int known) {
         var request = new MatchEventRequest(type, side, reason, UUID.randomUUID(), at, known, null, points);
-        var recorded = scoreboard.recordImported(match.getId(), referee(band), request);
+        var recorded = scoreboard.recordImported(match.getId(), matManager(band), request);
         if (recorded.conflictCode() == null) {
             sent.merge(match.getId(), 1, Integer::sum);
         }

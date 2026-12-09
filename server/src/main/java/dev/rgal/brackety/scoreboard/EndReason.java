@@ -12,6 +12,6 @@ enum EndReason {
     WARNINGS,
     SUBMISSION,
     EXTRA_TIME,
-    /** Tied after every tiebreaker, the referee named the winner. */
-    REFEREE
+    /** Tied after every tiebreaker, the mat manager named the winner. */
+    MAT_MANAGER
 }

@@ -71,7 +71,7 @@ public record EventPackage(
             @NotBlank @Size(max = 80) String name) {}
 
     /**
-     * What the club chose for a helper or referee in «Personal»; whoever is missing keeps the defaults of their roles.
+     * What the club chose for a helper or mat manager in «Personal»; whoever is missing keeps the defaults of their roles.
      * Absent in files from before the choice existed.
      */
     public record StaffPermissions(
@@ -199,7 +199,7 @@ public record EventPackage(
             @NotBlank @Size(max = 120) String name,
             @Size(max = 20) String shortName) {}
 
-    public record MatEntry(@Min(1) int number, String refereeUsername) {}
+    public record MatEntry(@Min(1) int number, String matManagerUsername) {}
 
     /**
      * {@code categoryName}: the category chosen for them, or null to follow their age. {@code personId}: the same

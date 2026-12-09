@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Points that say which action scored, actions locked until another one or a reset, and the referee naming the winner
+ * Points that say which action scored, actions locked until another one or a reset, and the mat manager naming the winner
  * of a tie, through the API (Trofeo de Navidad, docs/producto/competicion-2026-12-20.md).
  */
 class NamedActionsTest extends ScoreboardApiTest {
@@ -44,7 +44,7 @@ class NamedActionsTest extends ScoreboardApiTest {
             false,
             false,
             List.of(),
-            List.of(Tiebreak.LAST_TO_SCORE, Tiebreak.REFEREE),
+            List.of(Tiebreak.LAST_TO_SCORE, Tiebreak.MAT_MANAGER),
             List.of());
 
     @Autowired
@@ -109,15 +109,15 @@ class NamedActionsTest extends ScoreboardApiTest {
     }
 
     @Test
-    void theRefereeNamesTheWinnerOfATieAndItIsKept() throws Exception {
+    void theMatManagerNamesTheWinnerOfATieAndItIsKept() throws Exception {
         act("START", null, null, null).andExpect(status().isOk());
-        act("REFEREE_DECISION", "BLUE", null, null).andExpect(status().isConflict());
+        act("MAT_MANAGER_DECISION", "BLUE", null, null).andExpect(status().isConflict());
         clock.advance(Duration.ofSeconds(61));
 
         act("FINISH", null, null, null).andExpect(status().isConflict());
-        act("REFEREE_DECISION", "BLUE", null, null)
+        act("MAT_MANAGER_DECISION", "BLUE", null, null)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.endReason").value("REFEREE"))
+                .andExpect(jsonPath("$.endReason").value("MAT_MANAGER"))
                 .andExpect(jsonPath("$.winner").value("BLUE"));
         act("FINISH", null, null, null).andExpect(status().isOk());
 
@@ -125,9 +125,9 @@ class NamedActionsTest extends ScoreboardApiTest {
                         .param(match)
                         .query(String.class)
                         .single())
-                .isEqualTo("BLUE REFEREE");
+                .isEqualTo("BLUE MAT_MANAGER");
         // Who decided and when stays in the trail.
-        assertThat(jdbc.sql("select count(*) from match_event where match_id = ? and type = 'REFEREE_DECISION'"
+        assertThat(jdbc.sql("select count(*) from match_event where match_id = ? and type = 'MAT_MANAGER_DECISION'"
                                 + " and actor_account_id = ?")
                         .params(match, accountId("arbitro1"))
                         .query(Integer.class)
