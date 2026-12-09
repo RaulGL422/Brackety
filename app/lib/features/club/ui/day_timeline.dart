@@ -197,6 +197,23 @@ class _Axis extends StatelessWidget {
     ];
   }
 
+  /// Where each mat row starts and how tall it is (one bar per lane), and where the last one ends.
+  static (List<double>, List<double>, double) _rows(List<List<int>> lanes) {
+    final heights = [
+      for (final l in lanes)
+        2 * _rowPadding +
+            (l.reduce(math.max) + 1) * (_barHeight + _laneGap) -
+            _laneGap,
+    ];
+    final tops = <double>[];
+    var bottom = _headHeight;
+    for (final h in heights) {
+      tops.add(bottom);
+      bottom += h;
+    }
+    return (tops, heights, bottom);
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -228,18 +245,7 @@ class _Axis extends StatelessWidget {
         final showNow = !now.isBefore(start) && now.isBefore(end);
         final rows = mats.where((m) => m.timeline.isNotEmpty).toList();
         final lanes = [for (final m in rows) timelineLanes(m.timeline, x)];
-        final rowHeights = [
-          for (final l in lanes)
-            2 * _rowPadding +
-                (l.reduce(math.max) + 1) * (_barHeight + _laneGap) -
-                _laneGap,
-        ];
-        final tops = <double>[];
-        var height = _headHeight;
-        for (final h in rowHeights) {
-          tops.add(height);
-          height += h;
-        }
+        final (tops, rowHeights, height) = _rows(lanes);
         final muted = TextStyle(fontSize: 12, color: scheme.onSurfaceVariant);
         return SizedBox(
           height: height + (showNow ? 20 : 0),
