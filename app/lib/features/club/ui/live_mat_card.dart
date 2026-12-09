@@ -7,12 +7,14 @@ import 'package:intl/intl.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/mat_overview.dart';
 import '../../events/state/events_providers.dart';
-import 'mat_forecast.dart';
+import 'day_timeline.dart';
 
-/// One mat in «Directo» (TN-2): its state on top, the match on it now with the score, then its test,
-/// group, next match, since when it runs, end, mat manager and progress as labelled values. A tap opens
-/// its board.
-class LiveMatCard extends ConsumerWidget {
+part 'live_mat_head.dart';
+
+/// One mat in «Directo»: its state on top, then «Ahora» (the match on it, or why there is none),
+/// «Después» (the next match with its group) and «Todo el tapiz» (its matches and end), each value
+/// said once. A tap opens its board.
+class LiveMatCard extends StatelessWidget {
   const LiveMatCard({
     super.key,
     required this.eventId,
@@ -23,52 +25,17 @@ class LiveMatCard extends ConsumerWidget {
   final String eventId;
   final MatOverview mat;
 
-  /// On a phone the card carries its mat's day too, instead of a separate forecast.
+  /// On a phone the card carries how far each group goes, instead of a separate forecast.
   final bool withForecast;
 
   void _openBoard(BuildContext context) =>
       context.push('/club/mats/${mat.id}?number=${mat.number}');
 
-  /// Test (only with tests), group, next match, end, mat manager and progress.
-  List<(String, String)> _values(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
-    final shown = mat.current ?? mat.next;
-    final next = mat.next;
-    return [
-      if (shown?.test case final test?)
-        (
-          l10n.liveTest,
-          l10n.liveTestValue(test, shown!.testNumber ?? 1, shown.tests ?? 1),
-        ),
-      if (shown != null)
-        (
-          l10n.liveGroup,
-          shown.category == null
-              ? l10n.liveGroupNumber(shown.group)
-              : l10n.liveGroupValue(shown.group, shown.category!),
-        ),
-      if (shown != null)
-        (
-          l10n.liveNext,
-          next == null
-              ? l10n.liveNothingQueued
-              : l10n.liveVs(next.red, next.blue),
-        ),
-      if (mat.current?.startedAt case final started?)
-        (l10n.liveSince, time.format(started)),
-      if (mat.matchInProgress || mat.pendingMatches > 0)
-        (l10n.liveEnds, time.format(mat.estimatedEnd)),
-      (l10n.liveMatManager, mat.matManager ?? l10n.matNoMatManager),
-      if (mat.total > 0)
-        (l10n.liveProgress, l10n.liveOf(mat.played, mat.total)),
-    ];
-  }
-
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final next = mat.next;
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: EdgeInsets.zero,
@@ -82,58 +49,81 @@ class LiveMatCard extends ConsumerWidget {
               padding: const EdgeInsets.all(AppSpacing.l),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.l,
                 children: [
-                  if (mat.current case final current?)
-                    _Score(match: current)
-                  else
-                    Text(_note(l10n), style: theme.textTheme.bodyLarge),
-                  const SizedBox(height: AppSpacing.m),
-                  const Divider(height: 1),
-                  const SizedBox(height: AppSpacing.m),
-                  _Values(values: _values(context)),
-                  if (mat.total > 0) ...[
-                    const SizedBox(height: AppSpacing.s),
-                    ExcludeSemantics(
-                      child: LinearProgressIndicator(
-                        value: mat.played / mat.total,
-                        minHeight: 6,
-                        borderRadius: BorderRadius.circular(AppRadius.s),
-                      ),
+                  _Section(
+                    label: l10n.liveNow,
+                    child: _Now(
+                      eventId: eventId,
+                      mat: mat,
+                      onReview: () => _openBoard(context),
                     ),
-                  ],
-                  _Actions(
-                    eventId: eventId,
-                    mat: mat,
-                    onReview: () => _openBoard(context),
                   ),
-                  if (withForecast && mat.timeline.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.m),
-                    const Divider(height: 1),
-                    const SizedBox(height: AppSpacing.m),
-                    MatForecast(mat: mat, inCard: true),
-                  ],
+                  if (next != null)
+                    _Section(label: l10n.liveSectionNext, child: _Next(next)),
+                  if (mat.total > 0)
+                    _Section(
+                      label: l10n.liveSectionMat,
+                      child: _Whole(mat: mat, byGroup: withForecast),
+                    ),
                 ],
               ),
             ),
+            if (mat.matManager case final name?) ...[
+              const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.l,
+                  vertical: AppSpacing.m,
+                ),
+                child: Text(
+                  l10n.liveMatManagerIs(name),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
     );
   }
+}
 
-  String _note(AppLocalizations l10n) {
-    if (mat.matchesInReview > 0) return l10n.liveInReviewHint;
-    if (mat.matManager == null) return l10n.liveNoMatManagerHint;
-    if (mat.total == 0) return l10n.liveNoGroupsHint;
-    if (mat.next == null) return l10n.liveNothingQueued;
-    return l10n.liveVs(mat.next!.red, mat.next!.blue);
+/// A part of the card under its small title, so each value says what it is about.
+class _Section extends StatelessWidget {
+  const _Section({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        child,
+      ],
+    );
   }
 }
 
-/// «Revisar» while a match is in review and, for the club, «Asignar encargado» on a mat without one
-/// (in «Tapices»). Disabling a mat is there too: «Directo» is only to watch.
-class _Actions extends ConsumerWidget {
-  const _Actions({
+/// The match under way with its group, test, score and start; without one, why and what to do.
+class _Now extends ConsumerWidget {
+  const _Now({
     required this.eventId,
     required this.mat,
     required this.onReview,
@@ -146,122 +136,113 @@ class _Actions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final assigns =
-        mat.matManager == null &&
-        (ref.watch(myEventProvider(eventId)).value?.isClub ?? false);
-    if (!assigns && mat.matchesInReview == 0) {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.m),
-      child: Wrap(
-        spacing: AppSpacing.s,
-        runSpacing: AppSpacing.s,
-        alignment: WrapAlignment.end,
+    final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
+    if (mat.matchesInReview > 0) return _Review(mat: mat, onReview: onReview);
+    if (mat.current case final current?) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (assigns)
+          _Lines(
+            bold: _groupName(l10n, current),
+            muted: _testName(l10n, current),
+          ),
+          const SizedBox(height: AppSpacing.s),
+          _Score(match: current),
+          if (current.startedAt case final started?) ...[
+            const SizedBox(height: AppSpacing.xs),
+            _Lines(muted: l10n.liveStartedAtTime(time.format(started))),
+          ],
+        ],
+      );
+    }
+    if (mat.matManager == null) {
+      final club = ref.watch(myEventProvider(eventId)).value?.isClub ?? false;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.m,
+        children: [
+          _Note(l10n.liveNoMatManagerHint),
+          if (club)
             _Filled(
               label: l10n.liveAssignMatManager,
               onPressed: () => context.replace('/events/$eventId/club/control'),
             ),
-          if (mat.matchesInReview > 0)
-            _Filled(label: l10n.liveReview, onPressed: onReview),
         ],
-      ),
-    );
+      );
+    }
+    if (mat.total == 0) return _Note(l10n.liveNoGroupsHint);
+    if (mat.played == mat.total) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Note(l10n.liveDoneNote(mat.total)),
+          if (mat.recent.isNotEmpty)
+            _Lines(
+              muted: l10n.liveLastAt(time.format(mat.recent.first.finishedAt)),
+            ),
+        ],
+      );
+    }
+    return _Note(l10n.liveIdleNote);
   }
 }
 
-class _Filled extends StatelessWidget {
-  const _Filled({required this.label, required this.onPressed});
+String _groupName(AppLocalizations l10n, MatMatch m) => m.category == null
+    ? l10n.liveGroupNumber(m.group)
+    : l10n.liveGroupValue(m.group, m.category!);
 
-  final String label;
-  final VoidCallback onPressed;
+String? _testName(AppLocalizations l10n, MatMatch m) => m.test == null
+    ? null
+    : l10n.liveTestValue(m.test!, m.testNumber ?? 1, m.tests ?? 1);
 
-  @override
-  Widget build(BuildContext context) => FilledButton(
-    style: FilledButton.styleFrom(
-      minimumSize: const Size(0, AppSizes.touchTarget),
-    ),
-    onPressed: onPressed,
-    child: Text(label),
-  );
-}
-
-enum _State { live, review, noMatManager, done, idle }
-
-class _Head extends StatelessWidget {
-  const _Head({required this.mat});
+/// A result held for the club: what happened, which match, and the button to decide.
+class _Review extends StatelessWidget {
+  const _Review({required this.mat, required this.onReview});
 
   final MatOverview mat;
-
-  _State get _state {
-    if (mat.matchesInReview > 0) return _State.review;
-    if (mat.matchInProgress) return _State.live;
-    if (mat.matManager == null) return _State.noMatManager;
-    if (mat.total > 0 && mat.played == mat.total) return _State.done;
-    return _State.idle;
-  }
+  final VoidCallback onReview;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final colors = BracketyColors.of(context);
-    final state = _state;
-    final (background, foreground) = switch (state) {
-      _State.live => (scheme.onSurface, scheme.surface),
-      _State.review => (colors.warningContainer, colors.onWarningContainer),
-      _ => (scheme.surfaceContainerHighest, scheme.onSurface),
-    };
-    final label = switch (state) {
-      _State.live => l10n.liveStateLive,
-      _State.review => l10n.liveStateReview,
-      _State.noMatManager => l10n.liveStateNoMatManager,
-      _State.done => l10n.liveStateDone,
-      _State.idle => l10n.liveStateIdle,
-    };
-    return Semantics(
-      button: true,
-      label: l10n.liveOpenBoard(mat.number),
-      child: ColoredBox(
-        color: background,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.l,
-            vertical: AppSpacing.s,
-          ),
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.s,
-            children: [
-              Text(
-                l10n.matTitle(mat.number),
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  color: foreground,
-                  fontWeight: FontWeight.w700,
-                ),
+    final ink = colors.onWarningContainer;
+    final match = mat.current;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.warningContainer,
+        borderRadius: BorderRadius.circular(AppRadius.m),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.m),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.s,
+          children: [
+            Text(
+              l10n.liveInReviewHint,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: ink,
+                fontWeight: FontWeight.w700,
               ),
+            ),
+            if (match != null)
               Text(
-                label,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: foreground,
-                  fontWeight: FontWeight.w700,
-                ),
+                '${l10n.liveVs(match.red, match.blue)}, ${_groupName(l10n, match)}',
+                style: theme.textTheme.bodySmall?.copyWith(color: ink),
               ),
-            ],
-          ),
+            _Filled(label: l10n.liveReview, onPressed: onReview),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Red and blue with their marks and points, big enough to read from the table.
-class _Score extends StatelessWidget {
-  const _Score({required this.match});
+/// The next match: its group (a mat can alternate two) and who fights.
+class _Next extends StatelessWidget {
+  const _Next(this.match);
 
   final MatMatch match;
 
@@ -269,91 +250,124 @@ class _Score extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    Widget line(CompetitorColor color, String name, int score, String corner) =>
-        Semantics(
-          label: '$corner: $name, $score',
-          excludeSemantics: true,
-          child: Row(
-            children: [
-              Container(
-                width: 6,
-                height: 24,
-                decoration: BoxDecoration(
-                  color: color.color,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.s),
-              Expanded(
-                child: Text(
-                  name,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Text('$score', style: theme.textTheme.headlineSmall),
-            ],
+    Widget side(CompetitorColor color, String name, String corner) => Semantics(
+      label: '$corner: $name',
+      excludeSemantics: true,
+      child: Row(
+        spacing: AppSpacing.s,
+        children: [
+          _Swatch(color: color, height: 18),
+          Expanded(
+            child: Text(
+              name,
+              style: theme.textTheme.bodyMedium,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-        );
+        ],
+      ),
+    );
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
       children: [
-        line(CompetitorColor.red, match.red, match.redScore, l10n.cornerRed),
-        const SizedBox(height: AppSpacing.xs),
-        line(
-          CompetitorColor.blue,
-          match.blue,
-          match.blueScore,
-          l10n.cornerBlue,
-        ),
+        _Lines(bold: _groupName(l10n, match), muted: _testName(l10n, match)),
+        side(CompetitorColor.red, match.red, l10n.cornerRed),
+        side(CompetitorColor.blue, match.blue, l10n.cornerBlue),
       ],
     );
   }
 }
 
-/// Labelled values in two columns, each value under its label (no middle dots).
-class _Values extends StatelessWidget {
-  const _Values({required this.values});
+/// The whole mat: matches played of all, its end while it has work, and on a phone each group.
+class _Whole extends StatelessWidget {
+  const _Whole({required this.mat, required this.byGroup});
 
-  final List<(String, String)> values;
+  final MatOverview mat;
+  final bool byGroup;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
+    final busy = mat.matchInProgress || mat.pendingMatches > 0;
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.s,
+      children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          spacing: AppSpacing.s,
+          children: [
+            Text(
+              l10n.liveMatchesOf(mat.played, mat.total),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontFamily: theme.textTheme.headlineSmall?.fontFamily,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (busy)
+              Text(
+                l10n.liveMatEnds(time.format(mat.estimatedEnd)),
+                style: muted,
+              ),
+          ],
+        ),
+        ExcludeSemantics(
+          child: LinearProgressIndicator(
+            value: mat.played / mat.total,
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(AppRadius.s),
+          ),
+        ),
+        if (byGroup)
+          for (final s in mat.timeline)
+            MergeSemantics(
+              child: Row(
+                children: [
+                  Expanded(child: Text(stretchName(l10n, s))),
+                  Text(l10n.liveOf(s.played, s.matches)),
+                ],
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+/// A bold line over a muted one; either can be missing.
+class _Lines extends StatelessWidget {
+  const _Lines({this.bold, this.muted});
+
+  final String? bold;
+  final String? muted;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = (box.maxWidth - AppSpacing.l) / 2;
-        return Wrap(
-          spacing: AppSpacing.l,
-          runSpacing: AppSpacing.s,
-          children: [
-            for (final (label, value) in values)
-              SizedBox(
-                width: width,
-                child: MergeSemantics(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      Text(
-                        value,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        );
-      },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (bold case final text?)
+          Text(
+            text,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        if (muted case final text?)
+          Text(
+            text,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+      ],
     );
   }
 }
