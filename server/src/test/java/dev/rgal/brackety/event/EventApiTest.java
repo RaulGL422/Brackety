@@ -43,7 +43,7 @@ public abstract class EventApiTest extends AuthIntegrationTest {
                 .update();
     }
 
-    /** What a referee's screen knows of the match: its non-automatic actions so far. */
+    /** What a mat manager's screen knows of the match: its non-automatic actions so far. */
     protected int knownEvents(UUID match) {
         return jdbc.sql("select count(*) from match_event where match_id = ? and not automatic")
                 .param(match)

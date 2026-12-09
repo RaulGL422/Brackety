@@ -21,7 +21,7 @@ public record PodiumRules(int firsts, int seconds, int thirds, Tie tie, List<Cri
         CRITERIA,
         /** A match between them, which counts for nothing else. */
         MATCH,
-        /** The club or the mat's referee orders them by hand. */
+        /** The club or the mat's mat manager orders them by hand. */
         CLUB
     }
 

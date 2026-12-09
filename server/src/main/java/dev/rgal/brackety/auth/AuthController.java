@@ -225,7 +225,7 @@ class AuthController {
                 .httpOnly(true)
                 .secure(secureCookie)
                 // Lax, not Strict: Safari may hold back a Strict cookie in a page opened from another site (a
-                // QR read by the camera), and the referee was sent to the sign-in (GR-2). The refresh only takes
+                // QR read by the camera), and the mat manager was sent to the sign-in (GR-2). The refresh only takes
                 // POST, which Lax does not send cross-site, so CSRF stays out.
                 .sameSite("Lax")
                 .path(BASE_PATH)

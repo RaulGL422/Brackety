@@ -61,19 +61,19 @@
     "role" : "GROUPER"
   }, {
     "username" : "arbitro1",
-    "role" : "REFEREE"
+    "role" : "MAT_MANAGER"
   }, {
     "username" : "arbitro2",
-    "role" : "REFEREE"
+    "role" : "MAT_MANAGER"
   }, {
     "username" : "arbitro3",
-    "role" : "REFEREE"
+    "role" : "MAT_MANAGER"
   }, {
     "username" : "arbitro4",
-    "role" : "REFEREE"
+    "role" : "MAT_MANAGER"
   }, {
     "username" : "arbitro5",
-    "role" : "REFEREE"
+    "role" : "MAT_MANAGER"
   } ],
   "categories" : [ {
     "name" : "4-6",
@@ -179,19 +179,19 @@
   } ],
   "mats" : [ {
     "number" : 1,
-    "refereeUsername" : "arbitro1"
+    "matManagerUsername" : "arbitro1"
   }, {
     "number" : 2,
-    "refereeUsername" : "arbitro2"
+    "matManagerUsername" : "arbitro2"
   }, {
     "number" : 3,
-    "refereeUsername" : "arbitro3"
+    "matManagerUsername" : "arbitro3"
   }, {
     "number" : 4,
-    "refereeUsername" : "arbitro4"
+    "matManagerUsername" : "arbitro4"
   }, {
     "number" : 5,
-    "refereeUsername" : "arbitro5"
+    "matManagerUsername" : "arbitro5"
   } ],
   "participants" : [ {
     "firstName" : "Adrián",

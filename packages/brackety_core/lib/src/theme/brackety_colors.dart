@@ -65,7 +65,7 @@ class BracketyColors extends ThemeExtension<BracketyColors> {
   final Color warningContainer;
   final Color onWarningContainer;
 
-  /// The dark band of the headers that frame a location (the referee's mat).
+  /// The dark band of the headers that frame a location (the mat manager's mat).
   final Color band;
   final Color onBand;
 

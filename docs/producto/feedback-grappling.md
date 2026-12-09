@@ -3,7 +3,7 @@
 Lo que falló o faltó en el grappling (Raul, 2026-11-22). Todo debe estar hecho y probado con el staff para la
 competición del 2026-12-20 (`competicion-2026-12-20.md`); objetivo de prueba in situ: 2026-12-13.
 
-## GR-1 · Marcador del árbitro: rehacer la pantalla
+## GR-1 · Marcador del encargado: rehacer la pantalla
 - Hoy (`scoreboard/ui/corner_buttons.dart`): los «+» están a la vista, pero los «−», la sumisión y las acciones de
   victoria van dentro del menú de la bandera. No es intuitivo.
 - Regla nueva: **la bandera es solo para avisos, advertencias y descalificación**.
@@ -14,20 +14,20 @@ competición del 2026-12-20 (`competicion-2026-12-20.md`); objetivo de prueba in
   (esquina baja) 🏆 cuadrado bajo la bandera; botones a alto fijo, el texto grande encoge.
 
 ## GR-2 · Sesión estable con el QR
-- Pasó: casi 15 QR para 3 árbitros. Las sesiones se cerraban solas cada cierto tiempo y, al volver a entrar, el QR
+- Pasó: casi 15 QR para 3 encargados. Las sesiones se cerraban solas cada cierto tiempo y, al volver a entrar, el QR
   ya no servía (es de un solo uso).
 - Datos de la Pi (2026-11-22): 16 QR en dos fases (`grappling2`: 6; `Fase 2`: 10). Ningún «Refresh token reused»:
   la sesión **no caducaba sola**. Las sesiones cerradas coinciden, al segundo, con otro QR escaneado en el mismo móvil.
 - Causas, por diseño actual:
-  1. El acceso por QR es de **una fase**: la Fase 2 no copia los de la 1, así que cada árbitro necesitó otro QR.
+  1. El acceso por QR es de **una fase**: la Fase 2 no copia los de la 1, así que cada encargado necesitó otro QR.
   2. Escanear un QR en un móvil con sesión **cierra esa sesión sin preguntar** (`qr_sign_in_screen.dart`).
   3. El código sirve una vez y no hay otra forma de volver a entrar: cada tropiezo, un QR nuevo.
-  4. Crear un QR para un tapiz **le quita el tapiz al árbitro anterior** sin avisar (`TemporaryAccessService.create`).
+  4. Crear un QR para un tapiz **le quita el tapiz al encargado anterior** sin avisar (`TemporaryAccessService.create`).
   5. «Arbitraba y de repente salía el login» (Raul): en la Fase 2 cuatro sesiones por QR murieron sin que el servidor
      las rechazara ni recibiera su token de renovación (una a los 74 s). La app pidió renovar **sin el token**:
      el servidor dijo 401 y la app mandó al login. Sospecha principal: en la web (iPhone), la cookie `SameSite=Strict`
      no viaja tras abrir el QR desde fuera. Raul: iPhone con Safari; él lo abría desde una web lectora de QR (con una
-     captura) y otro árbitro con la cámara: en los dos casos, navegación desde otro sitio. Reproducir en debug con
+     captura) y otro encargado con la cámara: en los dos casos, navegación desde otro sitio. Reproducir en debug con
      `ACCESS_TTL=1m` y el iPhone de Raul antes de arreglar.
   - Hecho (PR B, sin esperar la prueba): cookie `SameSite=Lax` (solo la leen POST: CSRF igual de cerrado); el
     dispositivo recuerda el usuario `qr-…` y, si se cae la sesión, el login lo trae escrito y dice que entre con la
@@ -40,22 +40,22 @@ competición del 2026-12-20 (`competicion-2026-12-20.md`); objetivo de prueba in
 - Hecho (PR A): usuario y contraseña, paso a la fase siguiente, aviso de tapiz ocupado, test de jornada. Preguntar antes de cambiar de cuenta ya existía. Falta (PR B): volver a entrar tras un 401 sin token y la cookie tras la prueba del iPhone.
 - Test con reloj simulado: la sesión temporal aguanta una jornada entera y el paso a la fase siguiente (GR-8).
 
-## GR-3 · Tapiz sin árbitro admite grupos
-- Pasó: con la fase empezada y sin árbitros (aún no tenía los móviles), al crear grupos salía «Algún alumno ya está
-  en un grupo o el tapiz se ha quedado sin árbitro». El mensaje mezclaba dos causas; la real era el árbitro.
-- Regla nueva: **un tapiz sin árbitro sí recibe grupos**. Lo único que impide añadir grupos a un tapiz es
+## GR-3 · Tapiz sin encargado admite grupos
+- Pasó: con la fase empezada y sin encargados (aún no tenía los móviles), al crear grupos salía «Algún alumno ya está
+  en un grupo o el tapiz se ha quedado sin encargado». El mensaje mezclaba dos causas; la real era el encargado.
+- Regla nueva: **un tapiz sin encargado sí recibe grupos**. Lo único que impide añadir grupos a un tapiz es
   **inhabilitarlo**.
-- Hoy «sin árbitro» hace de «fuera de uso» en varios sitios: `GroupService.chosenMat`, `MatchControlService`
+- Hoy «sin encargado» hace de «fuera de uso» en varios sitios: `GroupService.chosenMat`, `MatchControlService`
   (inhabilitar, mover), `MatPlanner`, `MatFloor`, `MatSchedule`. Pasan a mirar si está inhabilitado.
 - Mensajes separados: alumno ya en un grupo / tapiz inhabilitado.
 
 ## GR-4 · Grupos más visibles y fáciles de mover
 - Ver de un vistazo qué grupos hay en cada tapiz con **el nombre de cada integrante**.
-- Mover un grupo entero a otro tapiz de forma mucho más fácil desde el panel del club y también desde el árbitro.
+- Mover un grupo entero a otro tapiz de forma mucho más fácil desde el panel del club y también desde el encargado.
 - Forma: **arrastrar** el grupo de un tapiz a otro (Raul, 2026-11-22). Sigue el criterio de GR-7.
-- El árbitro mueve con un permiso extra que le da el club (Raul, 2026-11-23).
+- El encargado mueve con un permiso extra que le da el club (Raul, 2026-11-23).
 - Hecho: «Grupos por tapiz» (desde Tapices del club y, con `MOVE_GROUPS` o `CONTROL`, desde la pantalla del
-  árbitro): columnas por tapiz en tablet y escritorio, uno debajo de otro en móvil; solo grupos por acabar
+  encargado): columnas por tapiz en tablet y escritorio, uno debajo de otro en móvil; solo grupos por acabar
   (los terminados, contados); mantener pulsado y arrastrar, o «Mover» en cada grupo. Uno en combate no se mueve.
 
 ## GR-5 · Grupos de distintos tamaños
@@ -94,7 +94,7 @@ competición del 2026-12-20 (`competicion-2026-12-20.md`); objetivo de prueba in
 - Sesiones hecho (`PhaseSessionsTest`): normal y por QR, 10 h con respuestas perdidas y 3 h sin red. Encontró un
   fallo: un reintento pasados 10 s cerraba la sesión como robo; ahora vale 12 h mientras el par nuevo no se use.
 - Día completo de torneo hecho (`TournamentDayTest`), tambo y grappling: inscripción, grupos de 3 a 5 (uno con
-  vuelta), tapiz inhabilitado y de vuelta, árbitro QR que vuelve a entrar con usuario y contraseña, revisión,
+  vuelta), tapiz inhabilitado y de vuelta, encargado QR que vuelve a entrar con usuario y contraseña, revisión,
   combate reabierto, fase cerrada, reabierta y cerrada. Faltan liga de varias fases y equipos.
 - Carrera encontrada (`PhaseRaceTest`): empezar o reabrir un combate mientras el club cerraba la fase lo dejaba en
   curso con la fase cerrada; ahora se vuelve a leer la fase con el evento bloqueado.
@@ -123,7 +123,7 @@ competición del 2026-12-20 (`competicion-2026-12-20.md`); objetivo de prueba in
 
 ## Orden (Raul, 2026-11-23)
 1. Primero lo interno que falla: GR-11, GR-10, GR-2, GR-6, GR-5, GR-4.
-2. Pantallas con Raul, una a una, aprobadas al 100 %: GR-1 (árbitro) la primera, GR-12, GR-7. Claude avisa
+2. Pantallas con Raul, una a una, aprobadas al 100 %: GR-1 (encargado) la primera, GR-12, GR-7. Claude avisa
    cuando toca una.
 4. Competición del 20-12: 3 modalidades seguidas con los mismos grupos (esperando sus reglas).
 

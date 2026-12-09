@@ -41,7 +41,7 @@ class LeagueRepository {
     return League.fromJson(response.data!);
   }
 
-  /// The next phase, copying mats with their referees, staff, categories and clubs from [eventId].
+  /// The next phase, copying mats with their mat managers, staff, categories and clubs from [eventId].
   Future<LeaguePhase> createPhase(
     String eventId, {
     required String name,

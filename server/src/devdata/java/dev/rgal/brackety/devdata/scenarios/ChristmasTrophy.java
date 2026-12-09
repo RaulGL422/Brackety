@@ -35,7 +35,7 @@ import java.util.UUID;
 /**
  * The XIV Trofeo de Navidad of 2026-12-20 (docs/producto/competicion-2026-12-20.md) set up and not started: a
  * standalone event whose three age bands each fight their own tests in order, with the same groups of 4, a band per
- * mat. Warnings give nothing and the referee disqualifies by hand; a tie nothing settles is the referee's to decide.
+ * mat. Warnings give nothing and the mat manager disqualifies by hand; a tie nothing settles is the mat manager's to decide.
  * The scenarios start it and play from here.
  */
 final class ChristmasTrophy {
@@ -162,13 +162,13 @@ final class ChristmasTrophy {
 
     /**
      * What the scenarios play with. {@code people}: each band's children by name, in the order they were entered;
-     * {@code mats} and {@code referees} by mat number.
+     * {@code mats} and {@code mat managers} by mat number.
      */
     record Trophy(
             UUID eventId,
             UUID helper,
             Map<Integer, UUID> mats,
-            Map<Integer, UUID> referees,
+            Map<Integer, UUID> matManagers,
             Map<String, UUID> categories,
             Map<String, UUID> tests,
             Map<String, List<UUID>> people) {}
@@ -193,12 +193,12 @@ final class ChristmasTrophy {
         var helper = accounts.helper("ayudante1");
         staff.save(new EventStaff(eventId, helper, EventRole.GROUPER));
         var matIds = new HashMap<Integer, UUID>();
-        var referees = new HashMap<Integer, UUID>();
+        var matManagers = new HashMap<Integer, UUID>();
         for (int number = 1; number <= MATS; number++) {
-            var referee = accounts.helper("arbitro" + number);
-            staff.save(new EventStaff(eventId, referee, EventRole.REFEREE));
-            matIds.put(number, mats.save(new Mat(eventId, number, referee)).getId());
-            referees.put(number, referee);
+            var matManager = accounts.helper("arbitro" + number);
+            staff.save(new EventStaff(eventId, matManager, EventRole.MAT_MANAGER));
+            matIds.put(number, mats.save(new Mat(eventId, number, matManager)).getId());
+            matManagers.put(number, matManager);
         }
         var clubIds = CLUBS.stream()
                 .map(name -> eventClubs
@@ -222,7 +222,7 @@ final class ChristmasTrophy {
             }
             people.put(band.name(), children);
         }
-        return new Trophy(eventId, helper, matIds, referees, categoryIds, testIds, people);
+        return new Trophy(eventId, helper, matIds, matManagers, categoryIds, testIds, people);
     }
 
     // Test name → its id in the event.
@@ -265,7 +265,7 @@ final class ChristmasTrophy {
                 false,
                 false,
                 List.of(),
-                lastToScore ? List.of(Tiebreak.LAST_TO_SCORE, Tiebreak.REFEREE) : List.of(Tiebreak.REFEREE),
+                lastToScore ? List.of(Tiebreak.LAST_TO_SCORE, Tiebreak.MAT_MANAGER) : List.of(Tiebreak.MAT_MANAGER),
                 List.of());
     }
 }

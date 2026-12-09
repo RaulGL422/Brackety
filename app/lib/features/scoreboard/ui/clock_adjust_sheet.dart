@@ -9,7 +9,7 @@ import '../state/match_controller.dart';
 import 'clock_bar.dart';
 import 'score_sheet.dart';
 
-/// What the referee can add to or take from the stopped clock.
+/// What the mat manager can add to or take from the stopped clock.
 const clockAdjustSteps = [
   Duration(seconds: -10),
   Duration(seconds: -1),

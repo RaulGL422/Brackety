@@ -13,7 +13,7 @@ import '../state/club_providers.dart';
 import '../state/events_providers.dart';
 
 /// A participant's day for the club: their place and points, their warnings (unfolding to each
-/// one: match, minute, reason, referee) and each match with the rival, the score and how it ended.
+/// one: match, minute, reason, mat manager) and each match with the rival, the score and how it ended.
 /// A match opens its timeline. With [personId] (from the league) the warnings are those of every
 /// phase of the league.
 Future<void> showParticipantRecord(
@@ -141,7 +141,7 @@ class _LeagueIncidents extends ConsumerWidget {
 }
 
 /// How many warnings next to the points; unfolded, each one (and a disqualification) with its
-/// match, minute, reason and referee, under its phase's name when there is one.
+/// match, minute, reason and mat manager, under its phase's name when there is one.
 class _Incidents extends StatelessWidget {
   const _Incidents({required this.phases, this.league = false});
 

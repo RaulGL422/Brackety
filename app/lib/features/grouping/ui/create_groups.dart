@@ -27,7 +27,7 @@ import '../state/helper_queue.dart';
 
 /// Sends the group to [matId], or to the mat the server picks if null, and shows which one. Calls
 /// [refresh] after creating it or on a conflict (someone else took a participant or team, or the
-/// mat lost its referee); returns whether it was created.
+/// mat lost its mat manager); returns whether it was created.
 Future<bool> createGroup(
   BuildContext context,
   WidgetRef ref, {

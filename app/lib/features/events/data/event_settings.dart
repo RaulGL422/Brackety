@@ -9,8 +9,8 @@ class EventSettings {
   const EventSettings({
     required this.name,
     required this.date,
-    required this.matReferees,
-    required this.referees,
+    required this.managersByMat,
+    required this.matManagers,
     this.staff = const [],
     required this.categories,
     required this.matchLength,
@@ -45,9 +45,9 @@ class EventSettings {
     return EventSettings(
       name: json['name'] as String,
       date: DateTime.parse(json['date'] as String),
-      matReferees: [for (final m in mats) m['refereeId'] as String?],
-      referees: [
-        for (final r in json['referees'] as List)
+      managersByMat: [for (final m in mats) m['matManagerId'] as String?],
+      matManagers: [
+        for (final r in json['matManagers'] as List)
           StaffMember.fromJson(r as Map<String, dynamic>),
       ],
       staff: [
@@ -107,13 +107,13 @@ class EventSettings {
   final String name;
   final DateTime date;
 
-  /// One entry per mat, mat 1 first: the referee's account id, or null.
-  final List<String?> matReferees;
+  /// One entry per mat, mat 1 first: the mat manager's account id, or null.
+  final List<String?> managersByMat;
 
-  /// Accounts that can referee a mat in this event.
-  final List<StaffMember> referees;
+  /// Accounts that can run a mat in this event.
+  final List<StaffMember> matManagers;
 
-  /// Every helper and referee, with the person behind each account.
+  /// Every helper and mat manager, with the person behind each account.
   final List<StaffMember> staff;
   final List<EventCategory> categories;
   final Duration matchLength;

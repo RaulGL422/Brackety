@@ -4,7 +4,7 @@ import '../../events/state/events_providers.dart';
 /// Where a league goes in «Mis eventos»: what is on now, what comes next, what is over.
 enum LeagueStage { live, upcoming, finished }
 
-/// What a helper or referee can open in an event; the club opens its panel instead.
+/// What a helper or mat manager can open in an event; the club opens its panel instead.
 enum EventTask { groups, panel, podiums, mat }
 
 /// A league (or a standalone event, a league of one phase) as «Mis eventos» shows it: its phases the
@@ -62,8 +62,8 @@ overviewOf(List<MyEvent> events) {
   );
 }
 
-/// What a helper or referee can open in [event] now. Before the club starts it only what prepares
-/// the day: entries, measures and teams (docs/producto/montar-evento.md); a referee's mat, once it
+/// What a helper or mat manager can open in [event] now. Before the club starts it only what prepares
+/// the day: entries, measures and teams (docs/producto/montar-evento.md); a mat manager's mat, once it
 /// starts.
 List<EventTask> tasksOf(MyEvent event) => [
   for (final task in _tasks(event))
@@ -81,7 +81,7 @@ bool _prepares(MyEvent event, EventTask task) => switch (task) {
   EventTask.podiums || EventTask.mat => false,
 };
 
-/// A helper or referee with something to do once the club starts the event, and nothing before.
+/// A helper or mat manager with something to do once the club starts the event, and nothing before.
 bool waitsForStart(MyEvent event) =>
     !event.isClub &&
     event.phaseState == PhaseState.notStarted &&
@@ -100,7 +100,7 @@ List<EventTask> _tasks(MyEvent event) => [
     EventTask.mat,
 ];
 
-/// A referee with their mat opens the event with its tabs (TN-3); the mat goes in the route
+/// A mat manager with their mat opens the event with its tabs (TN-3); the mat goes in the route
 /// so it opens offline from the device's cache.
 String staffEventRoute(MyEvent event) =>
     '/events/${event.id}/staff?mat=${event.matId}&number=${event.matNumber}';

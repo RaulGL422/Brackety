@@ -14,18 +14,18 @@ import org.springframework.test.context.TestPropertySource;
 class AdminLocalOnlyTest extends AdminApiTestBase {
 
     private static final String REASON = """
-            {"reason":"Error del árbitro"}""";
+            {"reason":"Error del encargado"}""";
 
     @Test
     void theLaptopResetsAMatchAndDissolvesAGroupWithoutAccess() throws Exception {
         var match = match(young, 0, 1);
-        referee(match, "START", null, 0);
-        referee(match, "POINT", "RED", 1);
+        matManager(match, "START", null, 0);
+        matManager(match, "POINT", "RED", 1);
 
         local(post("/api/v1/admin/matches/" + match + "/reset")).andExpect(status().isNoContent());
         assertThat(rows("select count(*) from match_event where match_id = ?", match))
                 .isZero();
-        referee(match, "START", null, 0);
+        matManager(match, "START", null, 0);
 
         var group = jdbc.sql("select group_id from fight_match where id = ?")
                 .param(match)

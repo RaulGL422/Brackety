@@ -64,7 +64,7 @@ public class Account {
     }
 
     /**
-     * A referee or helper let in by QR for one event (staff.TemporaryAccessService): no email, no password, signed in
+     * A mat manager or helper let in by QR for one event (staff.TemporaryAccessService): no email, no password, signed in
      * only with the code the club shows. Counts as verified: it never receives emails.
      */
     public static Account temporary(String signIn, Instant now) {

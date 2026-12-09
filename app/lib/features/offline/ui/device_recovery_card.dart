@@ -9,7 +9,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/api_error.dart';
 import '../../match/data/scoreboard_repository.dart';
 
-/// «Recuperar un dispositivo sin conexión», in «Tapices»: the club uploads the file a referee's
+/// «Recuperar un dispositivo sin conexión», in «Tapices»: the club uploads the file a mat manager's
 /// device saved with the actions it could not send. The file is signed by that device: the server
 /// refuses one edited or written by someone else (docs/producto/panel-club-rediseno.md, 5), and
 /// takes each action once, so uploading it twice changes nothing. The outcome stays on the card.

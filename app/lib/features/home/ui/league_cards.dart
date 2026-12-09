@@ -296,7 +296,7 @@ class _Rail extends StatelessWidget {
   }
 }
 
-/// A referee's mat number, large: what they look for at the venue.
+/// A mat manager's mat number, large: what they look for at the venue.
 class _MatTile extends StatelessWidget {
   const _MatTile({required this.number});
 
@@ -314,7 +314,7 @@ class _MatTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.m),
       ),
       child: Semantics(
-        label: l10n.homeRoleRefereeMat(number),
+        label: l10n.homeRoleMatManagerMat(number),
         excludeSemantics: true,
         child: Column(
           children: [

@@ -14,7 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * Server battery, «Sesiones» (docs/04-testing.md, GR-8): with the clock simulated, a referee's session (a normal
+ * Server battery, «Sesiones» (docs/04-testing.md, GR-8): with the clock simulated, a mat manager's session (a normal
  * account and a temporary one by QR) lasts the whole phase through lost network and late retries; it ends only when
  * the phase does (temporary), «Quitar acceso» ({@link TemporaryAccessTest}) or a real theft (SessionServiceTest).
  */
@@ -48,7 +48,7 @@ class PhaseSessionsTest extends EventApiTest {
             refresh(refresh).andExpect(status().isOk());
         }
 
-        /** What a referee's screen keeps asking for. */
+        /** What a mat manager's screen keeps asking for. */
         void works() throws Exception {
             mvc.perform(get("/api/v1/events").header(HttpHeaders.AUTHORIZATION, "Bearer " + access))
                     .andExpect(status().isOk())
@@ -62,7 +62,7 @@ class PhaseSessionsTest extends EventApiTest {
                 .content("{\"refreshToken\":\"%s\"}".formatted(token)));
     }
 
-    Device referee() throws Exception {
+    Device matManager() throws Exception {
         return new Device(mvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"arbitro2\",\"password\":\"arbitro2\"}"))
@@ -75,7 +75,7 @@ class PhaseSessionsTest extends EventApiTest {
     Device byQr() throws Exception {
         var created = call(
                         post("/api/v1/events/" + eventId + "/temporary-access")
-                                .content("{\"name\":\"Juan\",\"role\":\"REFEREE\",\"mat\":3}"),
+                                .content("{\"name\":\"Juan\",\"role\":\"MAT_MANAGER\",\"mat\":3}"),
                         "club1")
                 .andExpect(status().isCreated())
                 .andReturn()
@@ -93,7 +93,7 @@ class PhaseSessionsTest extends EventApiTest {
 
     @Test
     void bothSessionsLastTheWholePhaseThroughLostNetworkAndLateRetries() throws Exception {
-        var devices = new Device[] {referee(), byQr()};
+        var devices = new Device[] {matManager(), byQr()};
 
         for (int hour = 0; hour < 10; hour++) {
             for (var device : devices) {

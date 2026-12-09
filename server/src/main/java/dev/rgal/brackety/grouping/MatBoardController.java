@@ -41,14 +41,14 @@ class MatBoardController {
         return matGroups.list(eventId, CurrentAccount.id(jwt));
     }
 
-    /** The referee sends one of their mat's pending matches to another mat (MatchControlService). */
+    /** The mat manager sends one of their mat's pending matches to another mat (MatchControlService). */
     @PostMapping("/matches/{matchId}/move")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void move(
             @PathVariable UUID matchId,
             @Valid @RequestBody ControlRequests.MoveRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        control.moveMatchAsReferee(matchId, request.matId(), CurrentAccount.id(jwt));
+        control.moveMatchAsMatManager(matchId, request.matId(), CurrentAccount.id(jwt));
     }
 
     @GetMapping("/events/{eventId}/mats")

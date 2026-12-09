@@ -7,8 +7,8 @@ import '../state/group_standings_providers.dart';
 import 'standings_table.dart';
 
 /// A group's places counting every test (Trofeo de Navidad): wins, then points, then fewer
-/// warnings. A tie for first or second, once the group is over, the referee orders by hand.
-/// Opened from the group's card on the mat board, by the referee and by the club.
+/// warnings. A tie for first or second, once the group is over, the mat manager orders by hand.
+/// Opened from the group's card on the mat board, by the mat manager and by the club.
 class GroupStandingsScreen extends ConsumerWidget {
   const GroupStandingsScreen({
     super.key,

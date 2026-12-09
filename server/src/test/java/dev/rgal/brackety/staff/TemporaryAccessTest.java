@@ -60,8 +60,8 @@ class TemporaryAccessTest extends EventApiTest {
     }
 
     @Test
-    void aRefereeWithoutAccountScansTheQrAndRefereesTheirMatOnly() throws Exception {
-        var created = create("{\"name\":\" Juan Pérez \",\"role\":\"REFEREE\",\"mat\":2}");
+    void aMatManagerWithoutAccountScansTheQrAndMatManagersTheirMatOnly() throws Exception {
+        var created = create("{\"name\":\" Juan Pérez \",\"role\":\"MAT_MANAGER\",\"mat\":2}");
         assertThat(JsonPath.<String>read(created, "$.link")).contains("/qr?code=");
         assertThat(JsonPath.<Integer>read(created, "$.mat")).isEqualTo(2);
         assertThat(JsonPath.<Boolean>read(created, "$.waiting")).isTrue();
@@ -86,7 +86,7 @@ class TemporaryAccessTest extends EventApiTest {
                 .andExpect(jsonPath("$[0].waiting").value(false))
                 .andExpect(jsonPath("$[0].signedInAt").isNotEmpty());
         call(get("/api/v1/events/" + eventId + "/settings"), "club1")
-                .andExpect(jsonPath("$.mats[1].refereeId").value(JsonPath.<String>read(created, "$.accountId")));
+                .andExpect(jsonPath("$.mats[1].matManagerId").value(JsonPath.<String>read(created, "$.accountId")));
     }
 
     @Test
@@ -129,10 +129,10 @@ class TemporaryAccessTest extends EventApiTest {
         return JsonPath.read(body, "$.eventId");
     }
 
-    // Raul, 2026-11-22: 15 QR for 3 referees; a dropped session needed a new code every time.
+    // Raul, 2026-11-22: 15 QR for 3 mat managers; a dropped session needed a new code every time.
     @Test
     void aDroppedSessionComesBackWithTheSignInAndPasswordUntilRenewed() throws Exception {
-        var created = create("{\"name\":\"Juan\",\"role\":\"REFEREE\",\"mat\":1}");
+        var created = create("{\"name\":\"Juan\",\"role\":\"MAT_MANAGER\",\"mat\":1}");
         String signIn = JsonPath.read(created, "$.signIn");
         String password = JsonPath.read(created, "$.password");
         assertThat(signIn).startsWith("qr-");
@@ -162,12 +162,12 @@ class TemporaryAccessTest extends EventApiTest {
 
     @Test
     void theSessionLastsTheDayAndGoesOnToTheNextPhaseWithItsMat() throws Exception {
-        var created = create("{\"name\":\"Juan\",\"role\":\"REFEREE\",\"mat\":2}");
+        var created = create("{\"name\":\"Juan\",\"role\":\"MAT_MANAGER\",\"mat\":2}");
         String accountId = JsonPath.read(created, "$.accountId");
         var body = signIn(code(created)).andReturn().getResponse().getContentAsString();
         String refresh = JsonPath.read(body, "$.refreshToken");
 
-        // A whole day of refereeing: the app renews its access token now and then.
+        // A whole day of managing: the app renews its access token now and then.
         for (int hour = 0; hour < 12; hour++) {
             clock.advance(Duration.ofHours(1));
             var renewed = mvc.perform(post("/api/v1/auth/refresh")
@@ -182,13 +182,13 @@ class TemporaryAccessTest extends EventApiTest {
 
         var phase2 = newPhase();
         call(get("/api/v1/events/" + phase2 + "/settings"), "club1")
-                .andExpect(jsonPath("$.mats[1].refereeId").value(accountId));
+                .andExpect(jsonPath("$.mats[1].matManagerId").value(accountId));
         call(get("/api/v1/events/" + phase2 + "/temporary-access"), "club1")
                 .andExpect(jsonPath("$[0].name").value("Juan"))
                 .andExpect(jsonPath("$[0].waiting").value(false))
                 .andExpect(jsonPath("$[0].ended").value(false));
 
-        // The first phase ends; the referee goes on in the second one without a new QR.
+        // The first phase ends; the mat manager goes on in the second one without a new QR.
         call(post("/api/v1/events/" + eventId + "/phase/finish"), "club1").andExpect(status().isOk());
         var token = JsonPath.<String>read(
                 mvc.perform(post("/api/v1/auth/refresh")
@@ -236,7 +236,7 @@ class TemporaryAccessTest extends EventApiTest {
 
     @Test
     void onlyTheClubCreatesThem() throws Exception {
-        call(post(accesses()).content("{\"name\":\"X\",\"role\":\"REFEREE\"}"), "ayudante1")
+        call(post(accesses()).content("{\"name\":\"X\",\"role\":\"MAT_MANAGER\"}"), "ayudante1")
                 .andExpect(status().is4xxClientError());
         call(post(accesses()).content("{\"name\":\"X\",\"role\":\"GROUPER\",\"mat\":1}"), "club1")
                 .andExpect(status().isBadRequest());

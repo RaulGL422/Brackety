@@ -99,7 +99,7 @@ class _ClockBarState extends ConsumerState<ClockBar> {
     final l10n = AppLocalizations.of(context);
     final over = matchOver(view, left);
     final adjustable = _adjustable(view, left);
-    // Stopped by the referee: the note says the clock can be tapped.
+    // Stopped by the mat manager: the note says the clock can be tapped.
     final note = adjustable && view.endReason == null
         ? l10n.clockTapToAdjust
         : stripNote(l10n, view, over: over);
@@ -190,7 +190,7 @@ class _ClockBarState extends ConsumerState<ClockBar> {
 }
 
 /// The clock big and, under it, the note ("Reloj parado · toca para ajustar", "Empate: decide
-/// el árbitro"…). With [onTap] the stopped clock is a dashed button that opens the adjustment.
+/// el encargado"…). With [onTap] the stopped clock is a dashed button that opens the adjustment.
 class _ClockAndNote extends StatelessWidget {
   const _ClockAndNote({
     required this.clock,

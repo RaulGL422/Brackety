@@ -218,11 +218,11 @@ abstract class AppLocalizations {
   /// **'Cambiar'**
   String get matsChange;
 
-  /// No description provided for @matsChooseReferee.
+  /// No description provided for @matsChooseMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Árbitro del tapiz {mat}'**
-  String matsChooseReferee(int mat);
+  /// **'Encargado del tapiz {mat}'**
+  String matsChooseMatManager(int mat);
 
   /// No description provided for @matsGroupsProgress.
   ///
@@ -233,7 +233,7 @@ abstract class AppLocalizations {
   /// No description provided for @importOpsHint.
   ///
   /// In es, this message translates to:
-  /// **'Si el móvil o la tableta de un árbitro perdió la conexión, guarda sus acciones en un archivo desde el icono de la nube. Súbelo aquí tal cual, sin abrirlo ni editarlo: va firmado por ese dispositivo.'**
+  /// **'Si el móvil o la tableta de un encargado perdió la conexión, guarda sus acciones en un archivo desde el icono de la nube. Súbelo aquí tal cual, sin abrirlo ni editarlo: va firmado por ese dispositivo.'**
   String get importOpsHint;
 
   /// No description provided for @importOpsPick.
@@ -257,7 +257,7 @@ abstract class AppLocalizations {
   /// No description provided for @importOpsOtherMat.
   ///
   /// In es, this message translates to:
-  /// **'El archivo tiene combates de un tapiz que no es de ese árbitro. No se ha importado nada.'**
+  /// **'El archivo tiene combates de un tapiz que no es de ese encargado. No se ha importado nada.'**
   String get importOpsOtherMat;
 
   /// No description provided for @importOpsNotStaff.
@@ -371,7 +371,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutRulebook.
   ///
   /// In es, this message translates to:
-  /// **'El reglamento que consultan los árbitros desde su tapiz.'**
+  /// **'El reglamento que consultan los encargados desde su tapiz.'**
   String get settingsAboutRulebook;
 
   /// No description provided for @settingsAboutCategories.
@@ -395,7 +395,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutWarnings.
   ///
   /// In es, this message translates to:
-  /// **'Los motivos entre los que elige el árbitro al advertir.'**
+  /// **'Los motivos entre los que elige el encargado al advertir.'**
   String get settingsAboutWarnings;
 
   /// No description provided for @settingsAboutStaff.
@@ -677,7 +677,7 @@ abstract class AppLocalizations {
   /// No description provided for @controlDisableMatBody.
   ///
   /// In es, this message translates to:
-  /// **'Elige a qué tapiz va cada grupo con combates pendientes (Automático: el que acabe antes). Los combates de equipos se reparten entre los demás tapices. Para volver a usarlo, «Reactivar tapiz» en Tapices le devuelve su árbitro.'**
+  /// **'Elige a qué tapiz va cada grupo con combates pendientes (Automático: el que acabe antes). Los combates de equipos se reparten entre los demás tapices. Para volver a usarlo, «Reactivar tapiz» en Tapices le devuelve su encargado.'**
   String get controlDisableMatBody;
 
   /// No description provided for @controlMatDisabled.
@@ -701,7 +701,7 @@ abstract class AppLocalizations {
   /// No description provided for @controlMatEnabled.
   ///
   /// In es, this message translates to:
-  /// **'Tapiz {number} reactivado con su árbitro.'**
+  /// **'Tapiz {number} reactivado con su encargado.'**
   String controlMatEnabled(int number);
 
   /// No description provided for @controlMatNotDisabled.
@@ -710,11 +710,11 @@ abstract class AppLocalizations {
   /// **'Este tapiz ya está en uso.'**
   String get controlMatNotDisabled;
 
-  /// No description provided for @controlMatRefereeTaken.
+  /// No description provided for @controlMatManagerTaken.
   ///
   /// In es, this message translates to:
-  /// **'Su árbitro ya no está libre: asígnale uno en Configuración.'**
-  String get controlMatRefereeTaken;
+  /// **'Su encargado ya no está libre: asígnale uno en Configuración.'**
+  String get controlMatManagerTaken;
 
   /// No description provided for @matDisabled.
   ///
@@ -728,11 +728,11 @@ abstract class AppLocalizations {
   /// **'Inhabilitado desde las {time}'**
   String matDisabledSince(String time);
 
-  /// No description provided for @matDisabledReferee.
+  /// No description provided for @matDisabledMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Árbitro: {name}'**
-  String matDisabledReferee(String name);
+  /// **'Encargado: {name}'**
+  String matDisabledMatManager(String name);
 
   /// No description provided for @controlNoOtherMat.
   ///
@@ -743,8 +743,8 @@ abstract class AppLocalizations {
   /// No description provided for @controlMatOption.
   ///
   /// In es, this message translates to:
-  /// **'Tapiz {number} · {referee} · {pending, plural, =0{sin combates pendientes} =1{1 pendiente} other{{pending} pendientes}}'**
-  String controlMatOption(int number, String referee, int pending);
+  /// **'Tapiz {number} · {matManager} · {pending, plural, =0{sin combates pendientes} =1{1 pendiente} other{{pending} pendientes}}'**
+  String controlMatOption(int number, String matManager, int pending);
 
   /// No description provided for @controlMoveMatch.
   ///
@@ -812,11 +812,11 @@ abstract class AppLocalizations {
   /// **'¿A qué equipo?'**
   String get controlMoveMemberTo;
 
-  /// No description provided for @settingsMatNeedsReferee.
+  /// No description provided for @settingsMatNeedsMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Ese tapiz tiene combates por jugar: no puede quedarse sin árbitro. Pon otro árbitro o espera a que acaben.'**
-  String get settingsMatNeedsReferee;
+  /// **'Ese tapiz tiene combates por jugar: no puede quedarse sin encargado. Pon otro encargado o espera a que acaben.'**
+  String get settingsMatNeedsMatManager;
 
   /// No description provided for @refusalResting.
   ///
@@ -869,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @rulebookHint.
   ///
   /// In es, this message translates to:
-  /// **'El PDF con el reglamento completo. Los árbitros lo abren desde la pantalla de su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).'**
+  /// **'El PDF con el reglamento completo. Los encargados lo abren desde la pantalla de su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).'**
   String get rulebookHint;
 
   /// No description provided for @rulebookNone.
@@ -1193,7 +1193,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileHelperHint.
   ///
   /// In es, this message translates to:
-  /// **'Colabora en los eventos: grupos, mesa o arbitraje.'**
+  /// **'Colabora en los eventos: grupos, mesa o llevar un tapiz.'**
   String get profileHelperHint;
 
   /// No description provided for @profileExternal.
@@ -1754,17 +1754,17 @@ abstract class AppLocalizations {
   /// **'Lo organizas tú'**
   String get homeRoleClub;
 
-  /// No description provided for @homeRoleReferee.
+  /// No description provided for @homeRoleMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Árbitro'**
-  String get homeRoleReferee;
+  /// **'Encargado'**
+  String get homeRoleMatManager;
 
-  /// No description provided for @homeRoleRefereeMat.
+  /// No description provided for @homeRoleMatManagerMat.
   ///
   /// In es, this message translates to:
-  /// **'Árbitro del tapiz {number}'**
-  String homeRoleRefereeMat(int number);
+  /// **'Encargado del tapiz {number}'**
+  String homeRoleMatManagerMat(int number);
 
   /// No description provided for @homeRoleHelper.
   ///
@@ -1877,7 +1877,7 @@ abstract class AppLocalizations {
   /// No description provided for @newEventHint.
   ///
   /// In es, this message translates to:
-  /// **'Las categorías, los inscritos y los árbitros se añaden después desde su panel.'**
+  /// **'Las categorías, los inscritos y los encargados se añaden después desde su panel.'**
   String get newEventHint;
 
   /// No description provided for @newEventName.
@@ -2009,7 +2009,7 @@ abstract class AppLocalizations {
   /// No description provided for @startFootReady.
   ///
   /// In es, this message translates to:
-  /// **'Hasta comenzarlo no se crean grupos ni se arbitra.'**
+  /// **'Hasta comenzarlo no se crean grupos ni se lleva ningún tapiz.'**
   String get startFootReady;
 
   /// No description provided for @startFootWarnings.
@@ -2123,20 +2123,20 @@ abstract class AppLocalizations {
   /// No description provided for @checkMats.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{1 tapiz con árbitro} other{{count} tapices con árbitro}}'**
+  /// **'{count, plural, =1{1 tapiz con encargado} other{{count} tapices con encargado}}'**
   String checkMats(int count);
 
-  /// No description provided for @checkNoReferees.
+  /// No description provided for @checkNoMatManagers.
   ///
   /// In es, this message translates to:
-  /// **'Ningún tapiz tiene árbitro: no se pueden repartir grupos'**
-  String get checkNoReferees;
+  /// **'Ningún tapiz tiene encargado: no se pueden repartir grupos'**
+  String get checkNoMatManagers;
 
-  /// No description provided for @checkMatsWithoutReferee.
+  /// No description provided for @checkMatsWithoutMatManager.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{Tapiz {mats} sin árbitro: no recibirá grupos} other{Tapices {mats} sin árbitro: no recibirán grupos}}'**
-  String checkMatsWithoutReferee(int count, String mats);
+  /// **'{count, plural, =1{Tapiz {mats} sin encargado: no recibirá grupos} other{Tapices {mats} sin encargado: no recibirán grupos}}'**
+  String checkMatsWithoutMatManager(int count, String mats);
 
   /// No description provided for @checkGroupsYou.
   ///
@@ -2162,11 +2162,11 @@ abstract class AppLocalizations {
   /// **'Ayudante'**
   String get roleGrouper;
 
-  /// No description provided for @roleReferee.
+  /// No description provided for @roleMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Árbitro'**
-  String get roleReferee;
+  /// **'Encargado'**
+  String get roleMatManager;
 
   /// No description provided for @eventMakeGroups.
   ///
@@ -2804,11 +2804,11 @@ abstract class AppLocalizations {
   /// **'Fin en la prórroga'**
   String get endExtraTime;
 
-  /// No description provided for @endReferee.
+  /// No description provided for @endMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Decisión del árbitro'**
-  String get endReferee;
+  /// **'Decisión del encargado'**
+  String get endMatManager;
 
   /// No description provided for @actionRefused.
   ///
@@ -3002,17 +3002,17 @@ abstract class AppLocalizations {
   /// **'Antes hay que puntuar las acciones que pide.'**
   String get refusalMissingRequired;
 
-  /// No description provided for @refusalNoRefereeDecision.
+  /// No description provided for @refusalNoMatManagerDecision.
   ///
   /// In es, this message translates to:
-  /// **'El árbitro solo decide un empate al acabar el tiempo.'**
-  String get refusalNoRefereeDecision;
+  /// **'El encargado solo decide un empate al acabar el tiempo.'**
+  String get refusalNoMatManagerDecision;
 
-  /// No description provided for @refusalRefereePending.
+  /// No description provided for @refusalMatManagerPending.
   ///
   /// In es, this message translates to:
-  /// **'Empate tras todos los desempates: primero decide el árbitro.'**
-  String get refusalRefereePending;
+  /// **'Empate tras todos los desempates: primero decide el encargado.'**
+  String get refusalMatManagerPending;
 
   /// No description provided for @settingsMatchRules.
   ///
@@ -3266,11 +3266,11 @@ abstract class AppLocalizations {
   /// **'{groups, plural, =1{1 grupo} other{{groups} grupos}} · {pending, plural, =1{1 combate pendiente} other{{pending} combates pendientes}}'**
   String matSummary(int groups, int pending);
 
-  /// No description provided for @matNoReferee.
+  /// No description provided for @matNoMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Sin árbitro'**
-  String get matNoReferee;
+  /// **'Sin encargado'**
+  String get matNoMatManager;
 
   /// No description provided for @matEstimatedEnd.
   ///
@@ -3530,11 +3530,11 @@ abstract class AppLocalizations {
   /// **'Quitar el último tapiz'**
   String get settingsRemoveMat;
 
-  /// No description provided for @settingsReferee.
+  /// No description provided for @settingsMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Árbitro'**
-  String get settingsReferee;
+  /// **'Encargado'**
+  String get settingsMatManager;
 
   /// No description provided for @settingsUnsaved.
   ///
@@ -4168,7 +4168,7 @@ abstract class AppLocalizations {
   /// No description provided for @prefsScoreboardHint.
   ///
   /// In es, this message translates to:
-  /// **'Para quien arbitra o lleva la mesa. Cada dispositivo puede tenerlo distinto.'**
+  /// **'Para quien lleva un tapiz o la mesa. Cada dispositivo puede tenerlo distinto.'**
   String get prefsScoreboardHint;
 
   /// No description provided for @prefsBell.
@@ -5292,11 +5292,11 @@ abstract class AppLocalizations {
   /// **'Hay otro combate en curso en este tapiz.'**
   String get refusalMatBusy;
 
-  /// No description provided for @reviewBannerReferee.
+  /// No description provided for @reviewBannerMatManager.
   ///
   /// In es, this message translates to:
   /// **'En revisión del club: este combate queda parado hasta que el club aplique o descarte las acciones de este móvil.'**
-  String get reviewBannerReferee;
+  String get reviewBannerMatManager;
 
   /// No description provided for @reviewTitle.
   ///
@@ -5457,7 +5457,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRemoveMatConfirm.
   ///
   /// In es, this message translates to:
-  /// **'Se quita el Tapiz {number}; su árbitro deja de estar asignado.'**
+  /// **'Se quita el Tapiz {number}; su encargado deja de estar asignado.'**
   String settingsRemoveMatConfirm(int number);
 
   /// No description provided for @draftSize.
@@ -5739,7 +5739,7 @@ abstract class AppLocalizations {
   /// No description provided for @leagueNewPhaseHint.
   ///
   /// In es, this message translates to:
-  /// **'Se copian de esta fase los tapices con sus árbitros, los ayudantes, las categorías, los clubes y las reglas del marcador. Las inscripciones empiezan vacías: después puedes inscribir a los de otras fases.'**
+  /// **'Se copian de esta fase los tapices con sus encargados, los ayudantes, las categorías, los clubes y las reglas del marcador. Las inscripciones empiezan vacías: después puedes inscribir a los de otras fases.'**
   String get leagueNewPhaseHint;
 
   /// No description provided for @leaguePhaseName.
@@ -5934,11 +5934,11 @@ abstract class AppLocalizations {
   /// **'Nombre de la persona'**
   String get staffNameHint;
 
-  /// No description provided for @staffReferee.
+  /// No description provided for @staffMatManager.
   ///
   /// In es, this message translates to:
-  /// **'árbitro'**
-  String get staffReferee;
+  /// **'encargado'**
+  String get staffMatManager;
 
   /// No description provided for @staffHelper.
   ///
@@ -6012,11 +6012,11 @@ abstract class AppLocalizations {
   /// **'Prórroga ganada'**
   String get tlExtraTime;
 
-  /// No description provided for @tlRefereeDecision.
+  /// No description provided for @tlMatManagerDecision.
   ///
   /// In es, this message translates to:
-  /// **'Decisión del árbitro'**
-  String get tlRefereeDecision;
+  /// **'Decisión del encargado'**
+  String get tlMatManagerDecision;
 
   /// No description provided for @tlPositionReset.
   ///
@@ -6261,13 +6261,13 @@ abstract class AppLocalizations {
   /// No description provided for @warningReasonsSportHint.
   ///
   /// In es, this message translates to:
-  /// **'Los del deporte. El árbitro los elige con un toque; para otro, escribe el suyo. Cambia la lista para este evento.'**
+  /// **'Los del deporte. El encargado los elige con un toque; para otro, escribe el suyo. Cambia la lista para este evento.'**
   String get warningReasonsSportHint;
 
   /// No description provided for @warningReasonsHint.
   ///
   /// In es, this message translates to:
-  /// **'Los de este evento. El árbitro los elige con un toque; para otro, escribe el suyo.'**
+  /// **'Los de este evento. El encargado los elige con un toque; para otro, escribe el suyo.'**
   String get warningReasonsHint;
 
   /// No description provided for @warningReasonsAdd.
@@ -6687,7 +6687,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionOwnMat.
   ///
   /// In es, this message translates to:
-  /// **'Arbitrar su tapiz'**
+  /// **'Llevar su tapiz'**
   String get permissionOwnMat;
 
   /// No description provided for @permissionPhase.
@@ -6750,11 +6750,11 @@ abstract class AppLocalizations {
   /// **'Ayudante por QR'**
   String get qrAccessCreateHelper;
 
-  /// No description provided for @qrAccessCreateReferee.
+  /// No description provided for @qrAccessCreateMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Árbitro del tapiz {mat} por QR'**
-  String qrAccessCreateReferee(int mat);
+  /// **'Encargado del tapiz {mat} por QR'**
+  String qrAccessCreateMatManager(int mat);
 
   /// No description provided for @qrAccessHint.
   ///
@@ -6819,13 +6819,13 @@ abstract class AppLocalizations {
   /// No description provided for @qrAccessSectionHint.
   ///
   /// In es, this message translates to:
-  /// **'Ayudantes y árbitros sin cuenta. Cada QR sirve una vez; si se le cierra la sesión, vuelve a entrar con su usuario y contraseña. Al terminar la fase dejan de funcionar; la fase que crees antes de terminarla se los queda.'**
+  /// **'Ayudantes y encargados sin cuenta. Cada QR sirve una vez; si se le cierra la sesión, vuelve a entrar con su usuario y contraseña. Al terminar la fase dejan de funcionar; la fase que crees antes de terminarla se los queda.'**
   String get qrAccessSectionHint;
 
   /// No description provided for @qrAccessSectionHintCompetition.
   ///
   /// In es, this message translates to:
-  /// **'Ayudantes y árbitros sin cuenta. Cada QR sirve una vez; si se le cierra la sesión, vuelve a entrar con su usuario y contraseña. Al terminar el evento dejan de funcionar.'**
+  /// **'Ayudantes y encargados sin cuenta. Cada QR sirve una vez; si se le cierra la sesión, vuelve a entrar con su usuario y contraseña. Al terminar el evento dejan de funcionar.'**
   String get qrAccessSectionHintCompetition;
 
   /// No description provided for @qrAccessSignInLabel.
@@ -6846,11 +6846,11 @@ abstract class AppLocalizations {
   /// **'Si se le cierra la sesión, que entre con estos datos en «Iniciar sesión». Apúntalos: la contraseña solo se ve ahora.'**
   String get qrAccessCredentialsHint;
 
-  /// No description provided for @qrAccessMatsWithoutReferee.
+  /// No description provided for @qrAccessMatsWithoutMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Tapices sin árbitro: {mats}. Usa el QR junto a cada tapiz.'**
-  String qrAccessMatsWithoutReferee(String mats);
+  /// **'Tapices sin encargado: {mats}. Usa el QR junto a cada tapiz.'**
+  String qrAccessMatsWithoutMatManager(String mats);
 
   /// No description provided for @qrAccessNoGrouper.
   ///
@@ -6858,17 +6858,17 @@ abstract class AppLocalizations {
   /// **'Nadie más que el club puede crear grupos.'**
   String get qrAccessNoGrouper;
 
-  /// No description provided for @qrAccessRefereeOf.
+  /// No description provided for @qrAccessMatManagerOf.
   ///
   /// In es, this message translates to:
-  /// **'Árbitro del tapiz {mat}'**
-  String qrAccessRefereeOf(int mat);
+  /// **'Encargado del tapiz {mat}'**
+  String qrAccessMatManagerOf(int mat);
 
-  /// No description provided for @qrAccessReferee.
+  /// No description provided for @qrAccessMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Árbitro'**
-  String get qrAccessReferee;
+  /// **'Encargado'**
+  String get qrAccessMatManager;
 
   /// No description provided for @qrAccessHelper.
   ///
@@ -7473,7 +7473,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorGroupNotOver.
   ///
   /// In es, this message translates to:
-  /// **'El árbitro desempata cuando el grupo ha acabado todos sus combates.'**
+  /// **'El encargado desempata cuando el grupo ha acabado todos sus combates.'**
   String get errorGroupNotOver;
 
   /// No description provided for @errorNotTheTie.
@@ -7644,11 +7644,11 @@ abstract class AppLocalizations {
   /// **'Este tapiz tiene antes combates individuales por jugar.'**
   String get errorMatHasIndividual;
 
-  /// No description provided for @errorNoRefereeOnMats.
+  /// No description provided for @errorNoMatManagerOnMats.
   ///
   /// In es, this message translates to:
-  /// **'Ningún tapiz tiene árbitro todavía: asigna uno en Configuración.'**
-  String get errorNoRefereeOnMats;
+  /// **'Ningún tapiz tiene encargado todavía: asigna uno en Configuración.'**
+  String get errorNoMatManagerOnMats;
 
   /// No description provided for @errorOrganizationDuplicate.
   ///
@@ -7704,17 +7704,17 @@ abstract class AppLocalizations {
   /// **'Alguien no está en otra fase de la liga o ya está inscrito.'**
   String get errorReenrolInvalid;
 
-  /// No description provided for @errorRefereeGone.
+  /// No description provided for @errorMatManagerGone.
   ///
   /// In es, this message translates to:
-  /// **'Ese árbitro ya no está en el evento.'**
-  String get errorRefereeGone;
+  /// **'Ese encargado ya no está en el evento.'**
+  String get errorMatManagerGone;
 
-  /// No description provided for @errorRefereeWithoutMat.
+  /// No description provided for @errorMatManagerWithoutMat.
   ///
   /// In es, this message translates to:
-  /// **'Ese árbitro ya no tiene tapiz.'**
-  String get errorRefereeWithoutMat;
+  /// **'Ese encargado ya no tiene tapiz.'**
+  String get errorMatManagerWithoutMat;
 
   /// No description provided for @errorRulebookNotPdf.
   ///
@@ -7764,17 +7764,17 @@ abstract class AppLocalizations {
   /// **'Reiniciar'**
   String get positionResetShort;
 
-  /// No description provided for @refereeWins.
+  /// No description provided for @matManagerWins.
   ///
   /// In es, this message translates to:
   /// **'Gana por decisión'**
-  String get refereeWins;
+  String get matManagerWins;
 
-  /// No description provided for @refereeWinsFor.
+  /// No description provided for @matManagerWinsFor.
   ///
   /// In es, this message translates to:
-  /// **'{corner} gana por decisión del árbitro'**
-  String refereeWinsFor(String corner);
+  /// **'{corner} gana por decisión del encargado'**
+  String matManagerWinsFor(String corner);
 
   /// No description provided for @chooseActionTitle.
   ///
@@ -7893,7 +7893,7 @@ abstract class AppLocalizations {
   /// No description provided for @testActionsHint.
   ///
   /// In es, this message translates to:
-  /// **'Cada una con su valor. Si varias valen lo mismo, el árbitro elige cuál fue.'**
+  /// **'Cada una con su valor. Si varias valen lo mismo, el encargado elige cuál fue.'**
   String get testActionsHint;
 
   /// No description provided for @testAddAction.
@@ -8076,11 +8076,11 @@ abstract class AppLocalizations {
   /// **'Prórroga'**
   String get tiebreakExtraTime;
 
-  /// No description provided for @tiebreakReferee.
+  /// No description provided for @tiebreakMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Decide el árbitro'**
-  String get tiebreakReferee;
+  /// **'Decide el encargado'**
+  String get tiebreakMatManager;
 
   /// No description provided for @groupStandingsAction.
   ///
@@ -8103,7 +8103,7 @@ abstract class AppLocalizations {
   /// No description provided for @standingsTieLater.
   ///
   /// In es, this message translates to:
-  /// **'Provisional, con un empate: lo decidirá el árbitro cuando acabe el grupo.'**
+  /// **'Provisional, con un empate: lo decidirá el encargado cuando acabe el grupo.'**
   String get standingsTieLater;
 
   /// No description provided for @standingsPlace.
@@ -8127,7 +8127,7 @@ abstract class AppLocalizations {
   /// No description provided for @standingsTieTitle.
   ///
   /// In es, this message translates to:
-  /// **'Empate: el árbitro decide el orden'**
+  /// **'Empate: el encargado decide el orden'**
   String get standingsTieTitle;
 
   /// No description provided for @standingsTieHint.
@@ -8220,11 +8220,11 @@ abstract class AppLocalizations {
   /// **'Gana {name}'**
   String decideWins(String name);
 
-  /// No description provided for @decideByReferee.
+  /// No description provided for @decideByMatManager.
   ///
   /// In es, this message translates to:
-  /// **'por decisión del árbitro'**
-  String get decideByReferee;
+  /// **'por decisión del encargado'**
+  String get decideByMatManager;
 
   /// No description provided for @decideByExtraTime.
   ///
@@ -8256,11 +8256,11 @@ abstract class AppLocalizations {
   /// **'Tiempo acabado'**
   String get noteTimeUp;
 
-  /// No description provided for @noteRefereeTie.
+  /// No description provided for @noteMatManagerTie.
   ///
   /// In es, this message translates to:
-  /// **'Empate: decide el árbitro'**
-  String get noteRefereeTie;
+  /// **'Empate: decide el encargado'**
+  String get noteMatManagerTie;
 
   /// No description provided for @noteExtraTimeTie.
   ///
@@ -8316,11 +8316,11 @@ abstract class AppLocalizations {
   /// **'en la prórroga'**
   String get howExtraTime;
 
-  /// No description provided for @howReferee.
+  /// No description provided for @howMatManager.
   ///
   /// In es, this message translates to:
-  /// **'por decisión del árbitro'**
-  String get howReferee;
+  /// **'por decisión del encargado'**
+  String get howMatManager;
 
   /// No description provided for @clockFinished.
   ///
@@ -8556,11 +8556,11 @@ abstract class AppLocalizations {
   /// **'Sin grupo'**
   String get liveUngrouped;
 
-  /// No description provided for @liveAssignReferee.
+  /// No description provided for @liveAssignMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Asignar árbitro'**
-  String get liveAssignReferee;
+  /// **'Asignar encargado'**
+  String get liveAssignMatManager;
 
   /// No description provided for @liveReview.
   ///
@@ -8628,11 +8628,11 @@ abstract class AppLocalizations {
   /// **'En revisión'**
   String get liveStateReview;
 
-  /// No description provided for @liveStateNoReferee.
+  /// No description provided for @liveStateNoMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Sin árbitro'**
-  String get liveStateNoReferee;
+  /// **'Sin encargado'**
+  String get liveStateNoMatManager;
 
   /// No description provided for @liveStateIdle.
   ///
@@ -8688,11 +8688,11 @@ abstract class AppLocalizations {
   /// **'Avance'**
   String get liveProgress;
 
-  /// No description provided for @liveReferee.
+  /// No description provided for @liveMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Árbitro'**
-  String get liveReferee;
+  /// **'Encargado'**
+  String get liveMatManager;
 
   /// No description provided for @liveEnds.
   ///
@@ -8718,11 +8718,11 @@ abstract class AppLocalizations {
   /// **'Sin grupos. El próximo grupo puede venir aquí.'**
   String get liveNoGroupsHint;
 
-  /// No description provided for @liveNoRefereeHint.
+  /// No description provided for @liveNoMatManagerHint.
   ///
   /// In es, this message translates to:
-  /// **'No recibe grupos hasta que tenga árbitro.'**
-  String get liveNoRefereeHint;
+  /// **'No recibe grupos hasta que tenga encargado.'**
+  String get liveNoMatManagerHint;
 
   /// No description provided for @liveInReviewHint.
   ///
@@ -8766,11 +8766,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 categoría sin pruebas} other{{count} categorías sin pruebas}}'**
   String settingsMissingTestsHint(int count);
 
-  /// No description provided for @settingsMissingReferees.
+  /// No description provided for @settingsMissingMatManagers.
   ///
   /// In es, this message translates to:
-  /// **'Tapices con árbitro'**
-  String get settingsMissingReferees;
+  /// **'Tapices con encargado'**
+  String get settingsMissingMatManagers;
 
   /// No description provided for @settingsMissingParticipants.
   ///
@@ -8823,7 +8823,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionWarningsHint.
   ///
   /// In es, this message translates to:
-  /// **'Los que elige el árbitro al advertir'**
+  /// **'Los que elige el encargado al advertir'**
   String get settingsSectionWarningsHint;
 
   /// No description provided for @settingsSectionOrganizationsHint.
@@ -8835,7 +8835,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionRulebookHint.
   ///
   /// In es, this message translates to:
-  /// **'El PDF que abren los árbitros'**
+  /// **'El PDF que abren los encargados'**
   String get settingsSectionRulebookHint;
 
   /// No description provided for @settingsBackToIndex.
@@ -8886,11 +8886,11 @@ abstract class AppLocalizations {
   /// **'Acabó a las {time}'**
   String podiumAt(String time);
 
-  /// No description provided for @podiumAwaitsReferee.
+  /// No description provided for @podiumAwaitsMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Falta el desempate del árbitro: no entregues aún.'**
-  String get podiumAwaitsReferee;
+  /// **'Falta el desempate del encargado: no entregues aún.'**
+  String get podiumAwaitsMatManager;
 
   /// No description provided for @optionWildcards.
   ///
@@ -9042,11 +9042,11 @@ abstract class AppLocalizations {
   /// **'Inhabilitado: no admite grupos'**
   String get matNoGroups;
 
-  /// No description provided for @matRefereeGroups.
+  /// No description provided for @matManagerGroups.
   ///
   /// In es, this message translates to:
-  /// **'{referee} · {groups, plural, =1{1 grupo} other{{groups} grupos}}'**
-  String matRefereeGroups(String referee, int groups);
+  /// **'{matManager} · {groups, plural, =1{1 grupo} other{{groups} grupos}}'**
+  String matManagerGroups(String matManager, int groups);
 
   /// No description provided for @createGroupMissing.
   ///
@@ -9534,53 +9534,53 @@ abstract class AppLocalizations {
   /// **'Crear grupos'**
   String get resultsNoGroupsAction;
 
-  /// No description provided for @matRefereeTitle.
+  /// No description provided for @matManagerTitle.
   ///
   /// In es, this message translates to:
   /// **'Encargado del tapiz {mat}'**
-  String matRefereeTitle(int mat);
+  String matManagerTitle(int mat);
 
-  /// No description provided for @matRefereeHint.
+  /// No description provided for @matManagerHint.
   ///
   /// In es, this message translates to:
   /// **'Quien lo lleve entra en la pantalla del tapiz y puntúa sus combates.'**
-  String get matRefereeHint;
+  String get matManagerHint;
 
-  /// No description provided for @matRefereeHere.
+  /// No description provided for @matManagerHere.
   ///
   /// In es, this message translates to:
   /// **'Lleva este tapiz ahora'**
-  String get matRefereeHere;
+  String get matManagerHere;
 
-  /// No description provided for @matRefereeFree.
+  /// No description provided for @matManagerFree.
   ///
   /// In es, this message translates to:
   /// **'{user}. Sin tapiz'**
-  String matRefereeFree(String user);
+  String matManagerFree(String user);
 
-  /// No description provided for @matRefereeUser.
+  /// No description provided for @matManagerUser.
   ///
   /// In es, this message translates to:
   /// **'Usuario: {user}'**
-  String matRefereeUser(String user);
+  String matManagerUser(String user);
 
-  /// No description provided for @matRefereeNoName.
+  /// No description provided for @matManagerNoName.
   ///
   /// In es, this message translates to:
   /// **'Sin nombre puesto'**
-  String get matRefereeNoName;
+  String get matManagerNoName;
 
-  /// No description provided for @matRefereeElsewhere.
+  /// No description provided for @matManagerElsewhere.
   ///
   /// In es, this message translates to:
   /// **'Lleva el tapiz {mat}: se quedaría sin encargado'**
-  String matRefereeElsewhere(int mat);
+  String matManagerElsewhere(int mat);
 
-  /// No description provided for @matRefereeNoneHint.
+  /// No description provided for @matManagerNoneHint.
   ///
   /// In es, this message translates to:
   /// **'Nadie puede puntuar en este tapiz hasta que elijas a alguien'**
-  String get matRefereeNoneHint;
+  String get matManagerNoneHint;
 
   /// No description provided for @addMatTitle.
   ///
@@ -9636,11 +9636,11 @@ abstract class AppLocalizations {
   /// **'QR'**
   String get matQrShort;
 
-  /// No description provided for @matRefereeNone.
+  /// No description provided for @matManagerNone.
   ///
   /// In es, this message translates to:
   /// **'Sin encargado'**
-  String get matRefereeNone;
+  String get matManagerNone;
 
   /// No description provided for @importStepTemplate.
   ///

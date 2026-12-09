@@ -66,6 +66,6 @@ const _accents = {
   'ç': 'c',
 };
 
-/// Lower case without accents: «Árbitro» is found typing «arbitro».
+/// Lower case without accents: «Encargado» is found typing «arbitro».
 String foldForSearch(String text) =>
     text.toLowerCase().split('').map((c) => _accents[c] ?? c).join();

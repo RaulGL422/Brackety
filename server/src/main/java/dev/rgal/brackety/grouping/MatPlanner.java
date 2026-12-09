@@ -24,8 +24,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The order in which each mat's referee would be offered the pending matches if everything goes as planned: every
- * match lasts its full time plus the changeover and the referees always start the proposed one (MatchDispatch). All
+ * The order in which each mat's mat manager would be offered the pending matches if everything goes as planned: every
+ * match lasts its full time plus the changeover and the mat managers always start the proposed one (MatchDispatch). All
  * mats run at once, so a fighter busy or resting on one mat holds back another, and team matches go to whichever mat
  * is free of individual matches. Matches in review wait for the club and are left out.
  */
@@ -101,7 +101,7 @@ public class MatPlanner {
                     .map(Mat::getId)
                     .filter(id -> freeAt.get(id) != Instant.MAX)
                     .filter(id -> !individual.get(id).isEmpty()
-                            || (floor.views().get(id).hasReferee() && !pool.isEmpty()))
+                            || (floor.views().get(id).hasMatManager() && !pool.isEmpty()))
                     .toList();
             if (withWork.isEmpty()) {
                 break;
@@ -136,7 +136,7 @@ public class MatPlanner {
                     .map(mat -> new MatView(
                             mat.getId(),
                             mat.getNumber(),
-                            mat.getRefereeAccountId() != null,
+                            mat.getMatManagerAccountId() != null,
                             freeAt.get(mat.getId()).isAfter(at),
                             lastFinished.get(mat.getId()),
                             justFought.get(mat.getId()),

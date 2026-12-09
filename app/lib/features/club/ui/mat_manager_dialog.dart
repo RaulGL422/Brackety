@@ -5,66 +5,66 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/staff_member.dart';
 import 'choice_tile.dart';
 
-/// What the club chose for a mat: one of the event's referees, nobody ([id] null), or a QR access
+/// What the club chose for a mat: one of the event's mat managers, nobody ([id] null), or a QR access
 /// for someone without an account.
-sealed class RefereeChoice {
-  const RefereeChoice();
+sealed class MatManagerChoice {
+  const MatManagerChoice();
 }
 
-class RefereePicked extends RefereeChoice {
-  const RefereePicked(this.id);
+class MatManagerPicked extends MatManagerChoice {
+  const MatManagerPicked(this.id);
 
   final String? id;
 }
 
-class RefereeByQr extends RefereeChoice {
-  const RefereeByQr(this.name);
+class MatManagerByQr extends MatManagerChoice {
+  const MatManagerByQr(this.name);
 
   final String name;
 }
 
 /// Who leads mat [mat]: to change it ([adding] false) or for a new mat at the end ([adding] true,
 /// where only those without a mat are offered and nobody means «decide later»).
-Future<RefereeChoice?> chooseMatReferee(
+Future<MatManagerChoice?> chooseMatManager(
   BuildContext context, {
   required int mat,
   required bool adding,
-  required List<StaffMember> referees,
-  required List<String?> matReferees,
-}) => showDialog<RefereeChoice>(
+  required List<StaffMember> matManagers,
+  required List<String?> managersByMat,
+}) => showDialog<MatManagerChoice>(
   context: context,
-  builder: (_) => _RefereeDialog(
+  builder: (_) => _MatManagerDialog(
     mat: mat,
     adding: adding,
-    referees: referees,
-    matReferees: matReferees,
+    matManagers: matManagers,
+    managersByMat: managersByMat,
   ),
 );
 
-class _RefereeDialog extends StatefulWidget {
-  const _RefereeDialog({
+class _MatManagerDialog extends StatefulWidget {
+  const _MatManagerDialog({
     required this.mat,
     required this.adding,
-    required this.referees,
-    required this.matReferees,
+    required this.matManagers,
+    required this.managersByMat,
   });
 
   final int mat;
   final bool adding;
-  final List<StaffMember> referees;
-  final List<String?> matReferees;
+  final List<StaffMember> matManagers;
+  final List<String?> managersByMat;
 
   @override
-  State<_RefereeDialog> createState() => _RefereeDialogState();
+  State<_MatManagerDialog> createState() => _MatManagerDialogState();
 }
 
-// The radio's value for «nobody»: a referee's id is never empty.
+// The radio's value for «nobody»: a mat manager's id is never empty.
 const _nobody = '';
 
-class _RefereeDialogState extends State<_RefereeDialog> {
+class _MatManagerDialogState extends State<_MatManagerDialog> {
   late final String? _current = widget.adding
       ? null
-      : widget.matReferees.elementAtOrNull(widget.mat - 1);
+      : widget.managersByMat.elementAtOrNull(widget.mat - 1);
   late var _picked = _current ?? _firstFree() ?? _nobody;
   final _name = TextEditingController();
   final _form = GlobalKey<FormState>();
@@ -76,15 +76,15 @@ class _RefereeDialogState extends State<_RefereeDialog> {
   }
 
   String? _firstFree() => widget.adding
-      ? widget.referees
-            .where((r) => !widget.matReferees.contains(r.id))
+      ? widget.matManagers
+            .where((r) => !widget.managersByMat.contains(r.id))
             .firstOrNull
             ?.id
       : null;
 
   /// The other mat [id] leads, 1-based; null when none.
   int? _otherMat(String id) {
-    for (final (i, r) in widget.matReferees.indexed) {
+    for (final (i, r) in widget.managersByMat.indexed) {
       if (r == id && i != widget.mat - 1) return i + 1;
     }
     return null;
@@ -92,7 +92,7 @@ class _RefereeDialogState extends State<_RefereeDialog> {
 
   void _createQr() {
     if (_form.currentState?.validate() ?? false) {
-      Navigator.pop(context, RefereeByQr(_name.text.trim()));
+      Navigator.pop(context, MatManagerByQr(_name.text.trim()));
     }
   }
 
@@ -109,27 +109,27 @@ class _RefereeDialogState extends State<_RefereeDialog> {
     selected: _picked == value,
   );
 
-  /// A referee with where they are now: here, on another mat or free.
-  Widget _referee(AppLocalizations l10n, StaffMember r) {
+  /// A mat manager with where they are now: here, on another mat or free.
+  Widget _matManager(AppLocalizations l10n, StaffMember r) {
     final name = r.personName ?? r.username;
-    if (r.id == _current) return _option(r.id, name, l10n.matRefereeHere);
+    if (r.id == _current) return _option(r.id, name, l10n.matManagerHere);
     if (_otherMat(r.id) case final other?) {
-      return _option(r.id, name, l10n.matRefereeElsewhere(other), warn: true);
+      return _option(r.id, name, l10n.matManagerElsewhere(other), warn: true);
     }
     final user = r.personName == null
-        ? l10n.matRefereeNoName
-        : l10n.matRefereeUser(r.username);
-    return _option(r.id, name, l10n.matRefereeFree(user));
+        ? l10n.matManagerNoName
+        : l10n.matManagerUser(r.username);
+    return _option(r.id, name, l10n.matManagerFree(user));
   }
 
   /// A new mat only offers who leads none.
   List<Widget> _options(AppLocalizations l10n) => [
-    for (final r in widget.referees)
-      if (!widget.adding || _otherMat(r.id) == null) _referee(l10n, r),
+    for (final r in widget.matManagers)
+      if (!widget.adding || _otherMat(r.id) == null) _matManager(l10n, r),
     if (widget.adding)
       _option(_nobody, l10n.addMatLater, l10n.addMatLaterHint)
     else
-      _option(_nobody, l10n.matRefereeNone, l10n.matRefereeNoneHint),
+      _option(_nobody, l10n.matManagerNone, l10n.matManagerNoneHint),
   ];
 
   @override
@@ -140,7 +140,7 @@ class _RefereeDialogState extends State<_RefereeDialog> {
       title: Text(
         widget.adding
             ? l10n.addMatTitle(widget.mat)
-            : l10n.matRefereeTitle(widget.mat),
+            : l10n.matManagerTitle(widget.mat),
       ),
       content: SizedBox(
         width: 520,
@@ -149,7 +149,7 @@ class _RefereeDialogState extends State<_RefereeDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.xs,
           children: [
-            Text(widget.adding ? l10n.addMatHint : l10n.matRefereeHint),
+            Text(widget.adding ? l10n.addMatHint : l10n.matManagerHint),
             const SizedBox(height: AppSpacing.s),
             RadioGroup<String>(
               groupValue: _picked,
@@ -173,7 +173,7 @@ class _RefereeDialogState extends State<_RefereeDialog> {
         FilledButton(
           onPressed: () => Navigator.pop(
             context,
-            RefereePicked(_picked == _nobody ? null : _picked),
+            MatManagerPicked(_picked == _nobody ? null : _picked),
           ),
           child: Text(
             widget.adding

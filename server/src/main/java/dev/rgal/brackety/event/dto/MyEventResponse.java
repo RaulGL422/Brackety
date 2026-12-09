@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * An event where the caller has a role; {@code permissions}: what they may do there (F1-7 C). {@code matId} is set for a referee with a mat.
+ * An event where the caller has a role; {@code permissions}: what they may do there (F1-7 C). {@code matId} is set for a mat manager with a mat.
  * {@code leagueId}, {@code leagueName} and {@code phaseNumber}: the league the event is a phase of; {@code kind}: a
  * competition is a single event, a league of one phase only on the inside.
  * {@code weightRequirement} and {@code heightRequirement}: whether the event asks for them (its own or its sport's).

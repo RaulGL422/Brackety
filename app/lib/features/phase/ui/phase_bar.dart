@@ -14,7 +14,7 @@ import '../../offline/state/offline_sync.dart';
 import '../data/phase_repository.dart';
 import 'start_checklist.dart';
 
-/// The phase's state on top of the club panel, the helper's categories and the referee's mat (F1-7).
+/// The phase's state on top of the club panel, the helper's categories and the mat manager's mat (F1-7).
 /// The club and whoever it allows start and finish it here; only the club reopens it. Before the
 /// start only they see it, from the event's day on, as the list of what the day still needs
 /// (docs/producto/montar-evento.md).

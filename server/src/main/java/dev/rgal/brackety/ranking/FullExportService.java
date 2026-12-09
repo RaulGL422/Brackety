@@ -29,12 +29,12 @@ class FullExportService {
                                     consentimiento del tutor, equipo, grupo y tapiz.
             categorias.csv          Categorías con sus edades, formato, inscritos, grupos y podio
                                     (cuántos primeros, segundos y terceros).
-            tapices.csv             Tapices con su árbitro y cuántos grupos y combates tuvieron.
+            tapices.csv             Tapices con su encargado y cuántos grupos y combates tuvieron.
             grupos.csv              Una fila por miembro de cada grupo (alumno o equipo), en su orden,
                                     con el comodín marcado.
             combates.csv            Cada combate: grupo, tapiz, rojo y azul con su club, puntos, ganador,
                                     cómo acabó, horas y tiempo de combate.
-            linea-de-tiempo.csv     Cada acción del árbitro en cada combate, en orden, con la hora y el
+            linea-de-tiempo.csv     Cada acción del encargado en cada combate, en orden, con la hora y el
                                     reloj del combate; las deshechas están marcadas.
             clasificacion-fase.csv  Puntuación de esta fase: asistencia + puntos en combates.
             clasificacion-liga.csv  Puntuación acumulada de la liga por categoría, con una columna por

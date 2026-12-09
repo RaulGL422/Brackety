@@ -27,7 +27,7 @@ class EventPackageControllerTest extends EventApiTest {
                 .andExpect(jsonPath("$.event.date").value("2027-03-10"))
                 .andExpect(jsonPath("$.owner.username").value("club1"))
                 .andExpect(jsonPath("$.staff", hasSize(8)))
-                .andExpect(jsonPath("$.mats[0].refereeUsername").value("arbitro1"))
+                .andExpect(jsonPath("$.mats[0].matManagerUsername").value("arbitro1"))
                 .andExpect(jsonPath("$.staff[0].id").doesNotExist());
     }
 

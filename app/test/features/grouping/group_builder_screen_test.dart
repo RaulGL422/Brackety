@@ -779,7 +779,7 @@ void main() {
 
         await openOptions(tester);
         expect(find.text('Automatic'), findsOneWidget);
-        expect(find.textContaining('No referee'), findsOneWidget);
+        expect(find.textContaining('No mat manager'), findsOneWidget);
         expect(find.text('Out of use: takes no groups'), findsOneWidget);
         // Mat 3 is disabled: tapping it picks nothing.
         await tester.tap(find.text('Mat 3').last, warnIfMissed: false);
@@ -789,7 +789,7 @@ void main() {
           of: find.byType(MatList),
           matching: find.text('Mat $n'),
         );
-        // Mat 2 has no referee yet but takes groups (Raul, 2026-11-22).
+        // Mat 2 has no mat manager yet but takes groups (Raul, 2026-11-22).
         await tester.tap(mat(2));
         await tester.pumpAndSettle();
         expect(tester.widget<MatList>(find.byType(MatList)).matId, 'm2');

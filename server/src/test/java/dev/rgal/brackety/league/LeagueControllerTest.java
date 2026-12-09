@@ -81,12 +81,12 @@ class LeagueControllerTest extends EventApiTest {
                 .andExpect(jsonPath("$.phaseNumber").value(2))
                 .andExpect(jsonPath("$.attendancePoints").value(12))
                 .andExpect(jsonPath("$.mats", hasSize(5)))
-                .andExpect(jsonPath("$.mats[0].refereeId")
+                .andExpect(jsonPath("$.mats[0].matManagerId")
                         .value(accountId("arbitro1").toString()))
                 .andExpect(jsonPath("$.categories", hasSize(9)))
                 .andExpect(jsonPath("$.organizations", hasSize(2)));
         call(get("/api/v1/events/" + phase2 + "/participants"), "club1").andExpect(jsonPath("$", hasSize(0)));
-        // The staff comes along: the referee sees the new phase among their events with the same mat.
+        // The staff comes along: the mat manager sees the new phase among their events with the same mat.
         call(get("/api/v1/events"), "arbitro1")
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].phaseNumber").value(2))

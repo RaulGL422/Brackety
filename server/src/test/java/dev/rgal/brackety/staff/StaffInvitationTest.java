@@ -16,7 +16,7 @@ import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** F1-5: the club invites helpers and referees by email; they accept with their own account. */
+/** F1-5: the club invites helpers and mat managers by email; they accept with their own account. */
 class StaffInvitationTest extends EventApiTest {
 
     static final String ANA = "ana.arbitra@example.test";
@@ -44,22 +44,22 @@ class StaffInvitationTest extends EventApiTest {
     }
 
     @Test
-    void anInvitedRefereeAcceptsWithTheirOwnAccountAndGetsAMat() throws Exception {
-        invite("Ana.Arbitra@Example.test", "REFEREE", "club1")
+    void anInvitedMatManagerAcceptsWithTheirOwnAccountAndGetsAMat() throws Exception {
+        invite("Ana.Arbitra@Example.test", "MAT_MANAGER", "club1")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.email").value(ANA))
                 .andExpect(jsonPath("$.expired").value(false));
         var email = emails.sentTo(ANA).getLast();
         assertThat(email.link()).contains("/invitation?token=");
-        assertThat(email.text()).contains("árbitro");
+        assertThat(email.text()).contains("encargado");
         call(get(invitations()), "club1").andExpect(jsonPath("$", hasSize(1)));
 
         // Sent again only after a minute; the first link stops working.
-        invite(ANA, "REFEREE", "club1")
+        invite(ANA, "MAT_MANAGER", "club1")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("INVITATION_TOO_SOON"));
         clock.advance(Duration.ofMinutes(2));
-        invite(ANA, "REFEREE", "club1").andExpect(status().isCreated());
+        invite(ANA, "MAT_MANAGER", "club1").andExpect(status().isCreated());
         var old = tokenIn(email);
         var link = tokenIn(emails.sentTo(ANA).getLast());
         call(get(invitations()), "club1").andExpect(jsonPath("$", hasSize(1)));
@@ -68,7 +68,7 @@ class StaffInvitationTest extends EventApiTest {
         token("view", old, ANA).andExpect(status().isNotFound());
         token("view", link, ANA)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.role").value("REFEREE"))
+                .andExpect(jsonPath("$.role").value("MAT_MANAGER"))
                 .andExpect(jsonPath("$.forYou").value(true));
         token("accept", link, ANA)
                 .andExpect(status().isOk())
@@ -77,9 +77,9 @@ class StaffInvitationTest extends EventApiTest {
 
         call(get(invitations()), "club1").andExpect(jsonPath("$", hasSize(0)));
         call(get("/api/v1/events/" + eventId + "/settings"), "club1")
-                .andExpect(jsonPath("$.referees[*].username", hasItem(ANA)));
+                .andExpect(jsonPath("$.matManagers[*].username", hasItem(ANA)));
         call(get("/api/v1/events"), ANA, PASSWORD).andExpect(jsonPath("$[0].id").value(eventId.toString()));
-        invite(ANA, "REFEREE", "club1")
+        invite(ANA, "MAT_MANAGER", "club1")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ALREADY_STAFF"));
     }
@@ -116,20 +116,20 @@ class StaffInvitationTest extends EventApiTest {
     }
 
     @Test
-    void onlyTheClubInvitesAndRemovesAndARefereeLeavesTheirMatFirst() throws Exception {
-        invite(ANA, "REFEREE", "ayudante1").andExpect(status().isForbidden());
+    void onlyTheClubInvitesAndRemovesAndAMatManagerLeavesTheirMatFirst() throws Exception {
+        invite(ANA, "MAT_MANAGER", "ayudante1").andExpect(status().isForbidden());
         call(
-                        post(invitations()).content("{\"email\":\"%s\",\"role\":\"REFEREE\"}".formatted(ANA)),
+                        post(invitations()).content("{\"email\":\"%s\",\"role\":\"MAT_MANAGER\"}".formatted(ANA)),
                         outsider(),
                         PASSWORD)
                 .andExpect(status().isNotFound());
         invite(ANA, "CLUB", "club1").andExpect(status().isBadRequest());
-        invite("not-an-email", "REFEREE", "club1").andExpect(status().isBadRequest());
+        invite("not-an-email", "MAT_MANAGER", "club1").andExpect(status().isBadRequest());
 
         var staff = "/api/v1/events/" + eventId + "/staff/";
-        call(delete(staff + accountId("arbitro1") + "?role=REFEREE"), "club1")
+        call(delete(staff + accountId("arbitro1") + "?role=MAT_MANAGER"), "club1")
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("REFEREE_ON_MAT"));
+                .andExpect(jsonPath("$.code").value("MAT_MANAGER_ON_MAT"));
         call(delete(staff + accountId("club1") + "?role=CLUB"), "club1").andExpect(status().isBadRequest());
         call(delete(staff + accountId("ayudante1") + "?role=GROUPER"), "club1").andExpect(status().isNoContent());
         call(get("/api/v1/events/" + eventId + "/settings"), "club1")
@@ -138,39 +138,41 @@ class StaffInvitationTest extends EventApiTest {
     }
 
     @Test
-    void aRefereeWhoMayNoLongerRunAMatLeavesItAndCanBeRemoved() throws Exception {
-        var referee = accountId("arbitro1").toString();
-        var staff = "/api/v1/events/" + eventId + "/staff/" + referee;
+    void aMatManagerWhoMayNoLongerRunAMatLeavesItAndCanBeRemoved() throws Exception {
+        var matManager = accountId("arbitro1").toString();
+        var staff = "/api/v1/events/" + eventId + "/staff/" + matManager;
         var settings = "/api/v1/events/" + eventId + "/settings";
-        call(get(settings), "club1").andExpect(jsonPath("$.mats[0].refereeId").value(referee));
+        call(get(settings), "club1")
+                .andExpect(jsonPath("$.mats[0].matManagerId").value(matManager));
 
         call(put(staff + "/permissions").content("{\"permissions\":[\"VIEW\"]}"), "club1")
                 .andExpect(status().isOk());
 
         call(get(settings), "club1")
-                .andExpect(jsonPath("$.referees[*].username", not(hasItem("arbitro1"))))
-                .andExpect(jsonPath("$.mats[*].refereeId", not(hasItem(referee))));
-        call(delete(staff + "?role=REFEREE"), "club1").andExpect(status().isNoContent());
+                .andExpect(jsonPath("$.matManagers[*].username", not(hasItem("arbitro1"))))
+                .andExpect(jsonPath("$.mats[*].matManagerId", not(hasItem(matManager))));
+        call(delete(staff + "?role=MAT_MANAGER"), "club1").andExpect(status().isNoContent());
         call(get("/api/v1/events"), "arbitro1").andExpect(jsonPath("$", hasSize(0)));
     }
 
     @Test
     void aMatSavedBeforeTheFixDoesNotBlockTheRemovalNorComeBackWhenEnabled() throws Exception {
-        var referee = accountId("arbitro1");
+        var matManager = accountId("arbitro1");
         jdbc.sql("insert into event_staff_permissions (event_id, account_id, permissions) values (?, ?, 'VIEW')")
-                .params(eventId, referee)
+                .params(eventId, matManager)
                 .update();
-        jdbc.sql("update mat set disabled_referee_account_id = referee_account_id, referee_account_id = null,"
-                        + " disabled_at = now() where event_id = ? and referee_account_id = ?")
-                .params(eventId, referee)
+        jdbc.sql(
+                        "update mat set disabled_mat_manager_account_id = mat_manager_account_id, mat_manager_account_id = null,"
+                                + " disabled_at = now() where event_id = ? and mat_manager_account_id = ?")
+                .params(eventId, matManager)
                 .update();
 
-        call(delete("/api/v1/events/" + eventId + "/staff/" + referee + "?role=REFEREE"), "club1")
+        call(delete("/api/v1/events/" + eventId + "/staff/" + matManager + "?role=MAT_MANAGER"), "club1")
                 .andExpect(status().isNoContent());
 
         assertThat(jdbc.sql("select count(*) from mat where event_id = ?"
-                                + " and (referee_account_id = ? or disabled_referee_account_id = ?)")
-                        .params(eventId, referee, referee)
+                                + " and (mat_manager_account_id = ? or disabled_mat_manager_account_id = ?)")
+                        .params(eventId, matManager, matManager)
                         .query(Long.class)
                         .single())
                 .isZero();

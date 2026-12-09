@@ -2,9 +2,9 @@
 
 Parte de `offline.md`, que sigue siendo el doc del módulo.
 
-## Adelanto F1 (marcador del árbitro)
+## Adelanto F1 (marcador del encargado)
 Pedido por Raul el 2026-11-04 para la Fase 1. Desde el 2026-11-11 también (y sobre todo) en la web: ver "Web (2026-11-11)".
-- Si se corta la red, el árbitro sigue con el combate en curso y puede empezar otros de su tapiz con lo último descargado.
+- Si se corta la red, el encargado sigue con el combate en curso y puede empezar otros de su tapiz con lo último descargado.
 - Sin red no hay recomendado (no se sabe quién combate en otros tapices): lista de pendientes y aviso de "sin conexión".
 - Cada acción se guarda en el dispositivo con id único y reloj del combate; el reloj lo lleva el dispositivo mientras no hay red.
 - Al volver la red se envían en orden; el servidor las acepta una vez (idempotentes) y recalcula el combate.
@@ -38,14 +38,14 @@ Pedido por Raul el 2026-11-04 para la Fase 1. Desde el 2026-11-11 también (y so
 - Vista (`GET /matches/{id}`, `POST .../events`, `match` de `/review`):
   - `serverTime` (Instant); `remainingMs`, `running` y `endReason` están calculados a esa hora.
   - `review`: null o `{"reason","ops":[{"opId","type","side","reason","actor","at","receivedAt","cause"}]}`.
-  - `review.reason`: `KNOWN_EVENTS`, `RULES`, `AGE`, `MAT_BUSY` o `FIGHTER_BUSY`. `cause` de cada op: lo mismo o `IN_REVIEW`. `ops[].reason`: el motivo del aviso; `actor`: usuario del árbitro.
+  - `review.reason`: `KNOWN_EVENTS`, `RULES`, `AGE`, `MAT_BUSY` o `FIGHTER_BUSY`. `cause` de cada op: lo mismo o `IN_REVIEW`. `ops[].reason`: el motivo del aviso; `actor`: usuario del encargado.
 - Tablero (`GET /mats/{id}/board`): cada combate lleva `inReview` (bool); en revisión, `available` es false y nunca es el recomendado. No lleva `review`: se ve al abrir el combate.
 - Tapices (`GET /events/{id}/mats`): `matchesInReview` (int) por tapiz.
-- `/review` responde `{"match":<vista>,"applied":2,"skipped":1}`. Sin revisión: 409 `MATCH_NOT_IN_REVIEW`. Sin token 401, árbitro y ayudante 403, ajeno 404.
+- `/review` responde `{"match":<vista>,"applied":2,"skipped":1}`. Sin revisión: 409 `MATCH_NOT_IN_REVIEW`. Sin token 401, encargado y ayudante 403, ajeno 404.
 - Resolución de cada fila: `APPLIED`, `SKIPPED` (al aplicar, las reglas la rechazaron) o `DISCARDED`. La hora de recepción es `created_at`.
 
 ## App (APK)
-- Todas las acciones del árbitro pasan por una cola local, también con red: id único, `at` = hora del dispositivo corregida con la última `serverTime` y `knownEvents`. Con red se envía al momento.
+- Todas las acciones del encargado pasan por una cola local, también con red: id único, `at` = hora del dispositivo corregida con la última `serverTime` y `knownEvents`. Con red se envía al momento.
 - La cola se envía en orden, una acción a la vez:
   - 200: la acción sale de la cola.
   - Error de red: reintenta más tarde.
@@ -65,7 +65,7 @@ Pedido por Raul el 2026-11-04 para la Fase 1. Desde el 2026-11-11 también (y so
 - "En revisión" = la última vista trae `review`; tras un 409, también hasta que llegue la vista nueva.
 - Una vista igual a la guardada (solo cambian `serverTime` y el tiempo restante) no se escribe ni avisa a la pantalla. La diferencia de reloj con el servidor se actualiza en cada respuesta, pero solo se guarda junto con las vistas.
 - Caché: en la carpeta privada de la app, `offline/queue.json`, `views.json` y `board-<tapiz>.json`, con fichero temporal + rename. Fuera de la copia de Google y de la transferencia a otro móvil (`allowBackup="false"`, `dataExtractionRules`). Con red, el tablero descarga la vista de cada combate del tapiz que falte o haya cambiado, para poder abrir cualquiera sin red.
-- Cierre de sesión (decidido por Raul el 2026-11-05: no perder acciones del árbitro):
+- Cierre de sesión (decidido por Raul el 2026-11-05: no perder acciones del encargado):
   - Salir a mano, cambio de servidor o sesiones cerradas por una acción de la cuenta: se borra todo. Si hay acciones sin enviar, "Salir" avisa con cuántas se perderán y pide confirmar.
   - Sesión caducada o rechazada por el servidor (refresh 400/401): se borran tablero y vistas (llevan nombres), pero la cola se queda guardada con la cuenta que la creó y sin enviarse.
   - Al volver a entrar esa misma cuenta, la cola se envía como siempre. Otra cuenta no la ve ni la envía; sigue guardada hasta que entre la suya o se salga a mano con ella.
@@ -82,5 +82,5 @@ Pedido por Raul el 2026-11-04 para la Fase 1. Desde el 2026-11-11 también (y so
 - Indicador (sin conexión / N pendientes / rechazadas) también en la web; con todo enviado no se muestra, para no quitar altura al marcador en el móvil.
 
 ## Rescate por CSV (2026-11-11)
-- Icono de estado del árbitro (barra superior; sale sin conexión, con rechazadas o si algo lleva 5 s sin llegar): su diálogo ofrece "Descargar CSV" (con algo sin enviar). CSV con BOM y `;`: `brackety-offline-ops;2`, luego `opId;matchId;type;side;reason;at;knownEvents;actor;deltaMs` (`deltaMs`: ajuste de reloj; el servidor aún lee la versión 1) (`actor` = id de la cuenta que encoló).
+- Icono de estado del encargado (barra superior; sale sin conexión, con rechazadas o si algo lleva 5 s sin llegar): su diálogo ofrece "Descargar CSV" (con algo sin enviar). CSV con BOM y `;`: `brackety-offline-ops;2`, luego `opId;matchId;type;side;reason;at;knownEvents;actor;deltaMs` (`deltaMs`: ajuste de reloj; el servidor aún lee la versión 1) (`actor` = id de la cuenta que encoló).
 - Club (web): "Importar acciones de un dispositivo" en la barra del panel. `POST /api/v1/events/{id}/offline-ops/import` (cuerpo `text/csv`, solo CLUB): comprueba todo el fichero (versión, columnas, combates del evento) y luego aplica cada fila por el mismo camino que la cola, en su transacción. Responde `{applied, duplicates, inReview, skipped}`. Reimportar no cambia nada. Autor: el `actor` si es del staff, si no el club.

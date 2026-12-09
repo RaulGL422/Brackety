@@ -43,7 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Who gets which medal in a group (Trofeo de Navidad, docs/producto/competicion-2026-12-20.md), counting every test:
  * most wins first; equal wins go through the category's podium rules, or the event's (Ajustes, «Podios y empates"):
- * criteria in order, a shared place, a tiebreak match or the referee's choice. A wildcard is not ranked, but its
+ * criteria in order, a shared place, a tiebreak match or the mat manager's choice. A wildcard is not ranked, but its
  * matches count for its rivals.
  */
 @Service
@@ -158,17 +158,17 @@ class GroupStandingsService {
     }
 
     /**
-     * The referee orders the competitors of a tie nothing else settles, once the group is over. Only the club, the
-     * control panel or the referee of the group's mat.
+     * The mat manager orders the competitors of a tie nothing else settles, once the group is over. Only the club, the
+     * control panel or the mat manager of the group's mat.
      */
     @Transactional
     GroupStandings decide(UUID eventId, UUID groupId, UUID accountId, List<UUID> order) {
         var group = group(eventId, groupId);
-        requireRefereeOf(eventId, group, accountId);
+        requireMatManagerOf(eventId, group, accountId);
         var event = events.get(eventId);
         var undecided = standings(event, group, false);
         if (!undecided.complete()) {
-            throw EventException.conflict("GROUP_NOT_OVER", "The referee breaks a tie once every match is over.");
+            throw EventException.conflict("GROUP_NOT_OVER", "The mat manager breaks a tie once every match is over.");
         }
         var tied = undecided.rows().stream()
                 .filter(Row::tied)
@@ -198,7 +198,7 @@ class GroupStandingsService {
     GroupStandings addTiebreak(UUID eventId, UUID groupId, UUID accountId) {
         phase.requireInProgress(eventId);
         var group = group(eventId, groupId);
-        requireRefereeOf(eventId, group, accountId);
+        requireMatManagerOf(eventId, group, accountId);
         var groupMatches = matches.lockByGroupId(groupId);
         var event = events.lock(eventId);
         var current = standings(event, group, true);
@@ -219,14 +219,14 @@ class GroupStandingsService {
         return standings(event, group, true);
     }
 
-    private void requireRefereeOf(UUID eventId, FightGroup group, UUID accountId) {
+    private void requireMatManagerOf(UUID eventId, FightGroup group, UUID accountId) {
         if (access.has(eventId, accountId, EventPermission.CONTROL)) {
             return;
         }
         var ownMat = group.getMatId() != null
                 && access.has(eventId, accountId, EventPermission.OWN_MAT)
                 && mats.findById(group.getMatId())
-                        .map(m -> accountId.equals(m.getRefereeAccountId()))
+                        .map(m -> accountId.equals(m.getMatManagerAccountId()))
                         .orElse(false);
         if (!ownMat) {
             throw EventException.forbidden();

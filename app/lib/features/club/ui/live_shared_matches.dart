@@ -30,7 +30,7 @@ class MatJumps extends StatelessWidget {
               size: 10,
               color: m.isDisabled
                   ? scheme.outline
-                  : m.matchesInReview > 0 || m.referee == null
+                  : m.matchesInReview > 0 || m.matManager == null
                   ? colors.warning
                   : colors.success,
             ),

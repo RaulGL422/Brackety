@@ -13,7 +13,7 @@ import '../../match/ui/timeline_list.dart';
 import '../data/offline_ops_csv.dart';
 import '../state/offline_sync.dart';
 
-/// An app bar icon for the referee's screens: offline, rejected actions, or actions the server
+/// An app bar icon for the mat manager's screens: offline, rejected actions, or actions the server
 /// has not taken for [_patience]. A normal send takes under a second, so it never shows then and
 /// nothing on the screen moves. Tapping it explains and offers the CSV rescue for the club.
 class SyncStatusIcon extends ConsumerStatefulWidget {

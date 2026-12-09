@@ -18,7 +18,7 @@ Finder matchTile(String red, String blue) => find.ancestor(
   ),
 );
 
-/// A row of the referee's queue: red over blue, as a screen reader says it.
+/// A row of the mat manager's queue: red over blue, as a screen reader says it.
 Finder queueRow(String red, String blue) => find.ancestor(
   of: find.byWidgetPredicate(
     (w) => w is Semantics && w.properties.label == 'Red: $red. Blue: $blue',

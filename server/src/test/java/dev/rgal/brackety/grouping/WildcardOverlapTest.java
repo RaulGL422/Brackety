@@ -127,8 +127,8 @@ class WildcardOverlapTest extends EventApiTest {
 
         start(a, "arbitro4").andExpect(status().isOk());
         // Whichever mat tries, the second one is refused while the first is on.
-        for (var referee : List.of("arbitro2", "arbitro3", "arbitro5")) {
-            start(b, referee).andExpect(status().isConflict());
+        for (var matManager : List.of("arbitro2", "arbitro3", "arbitro5")) {
+            start(b, matManager).andExpect(status().isConflict());
         }
         assertThat(inProgressWith(teens.get(18))).isOne();
     }
@@ -166,13 +166,14 @@ class WildcardOverlapTest extends EventApiTest {
     }
 
     /**
-     * {@code first} starts on {@code firstReferee}'s mat: {@code second} (same person) shows BUSY with where they are
+     * {@code first} starts on {@code firstMatManager}'s mat: {@code second} (same person) shows BUSY with where they are
      * and when they will be free, and cannot start; after {@code first}, RESTING and refused; after the rest, it
      * starts.
      */
     private void checkWaitsAndRests(
-            UUID first, String firstReferee, UUID second, String secondReferee, int firstSeconds) throws Exception {
-        start(first, firstReferee).andExpect(status().isOk());
+            UUID first, String firstMatManager, UUID second, String secondMatManager, int firstSeconds)
+            throws Exception {
+        start(first, firstMatManager).andExpect(status().isOk());
         var startedAt = clock.instant();
         var firstMat = matNumber(first);
 
@@ -182,34 +183,35 @@ class WildcardOverlapTest extends EventApiTest {
         assertThat(cornerValues(shown, "fightingOnMat")).contains(firstMat);
         assertThat(cornerValues(shown, "freeAt"))
                 .contains(startedAt.plusSeconds(firstSeconds + REST_SECONDS).toString());
-        start(second, secondReferee).andExpect(status().isConflict());
+        start(second, secondMatManager).andExpect(status().isConflict());
 
-        finish(first, firstReferee, firstSeconds);
+        finish(first, firstMatManager, firstSeconds);
         assertThat(boardEntry(second).get("waitReason")).isEqualTo("RESTING");
-        start(second, secondReferee)
+        start(second, secondMatManager)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("FIGHTER_RESTING"));
 
         clock.advance(Duration.ofSeconds(REST_SECONDS));
         // Free now (a hint that another mat may call it first does not lock it).
         assertThat(boardEntry(second).get("available")).isEqualTo(true);
-        start(second, secondReferee).andExpect(status().isOk());
+        start(second, secondMatManager).andExpect(status().isOk());
         assertThat(inProgressWith(sharedPerson(first, second))).isOne();
     }
 
-    private void finish(UUID match, String referee, int seconds) throws Exception {
+    private void finish(UUID match, String matManager, int seconds) throws Exception {
         clock.advance(Duration.ofSeconds(seconds));
-        act(match, "FINISH", referee).andExpect(status().isOk());
+        act(match, "FINISH", matManager).andExpect(status().isOk());
     }
 
-    private ResultActions start(UUID match, String referee) throws Exception {
-        return act(match, "START", referee);
+    private ResultActions start(UUID match, String matManager) throws Exception {
+        return act(match, "START", matManager);
     }
 
-    private ResultActions act(UUID match, String type, String referee) throws Exception {
+    private ResultActions act(UUID match, String type, String matManager) throws Exception {
         return call(
                 post("/api/v1/matches/" + match + "/events").content("""
-                                {"type":"%s","knownEvents":%d}""".formatted(type, knownEvents(match))), referee);
+                                {"type":"%s","knownEvents":%d}""".formatted(type, knownEvents(match))),
+                matManager);
     }
 
     /** The match as some mat's board shows it (a pool match is on one mat's planned queue). */

@@ -35,7 +35,7 @@ final class MatchState {
     private boolean disqualifiedByWarnings;
     private Side submittedBy;
     private Side extraTimeWinner;
-    private Side refereeWinner;
+    private Side matManagerWinner;
     private boolean started;
     private boolean finished;
     private MatchEntry lastUndoable;
@@ -85,7 +85,7 @@ final class MatchState {
             }
             case SUBMISSION -> submittedBy = e.side();
             case EXTRA_TIME -> extraTimeWinner = e.side();
-            case REFEREE_DECISION -> refereeWinner = e.side();
+            case MAT_MANAGER_DECISION -> matManagerWinner = e.side();
             case FINISH -> finished = true;
             case CANCEL -> cancel();
             case REOPEN -> finished = false;
@@ -128,7 +128,7 @@ final class MatchState {
         disqualifiedByWarnings = false;
         submittedBy = null;
         extraTimeWinner = null;
-        refereeWinner = null;
+        matManagerWinner = null;
         started = false;
         scored = 0;
         resetOrder = 0;
@@ -161,8 +161,8 @@ final class MatchState {
         if (extraTimeWinner != null) {
             return Optional.of(EndReason.EXTRA_TIME);
         }
-        if (refereeWinner != null) {
-            return Optional.of(EndReason.REFEREE);
+        if (matManagerWinner != null) {
+            return Optional.of(EndReason.MAT_MANAGER);
         }
         if (rules.hasLimit() && tallies.values().stream().anyMatch(t -> t.points >= rules.pointsLimit())) {
             return Optional.of(EndReason.POINTS);
@@ -183,7 +183,7 @@ final class MatchState {
             case DISQUALIFICATION, WARNINGS -> Optional.of(disqualified.opponent());
             case SUBMISSION -> Optional.of(submittedBy);
             case EXTRA_TIME -> Optional.of(extraTimeWinner);
-            case REFEREE -> Optional.of(refereeWinner);
+            case MAT_MANAGER -> Optional.of(matManagerWinner);
             case POINTS, SUPERIORITY, TIME -> onPoints();
         });
     }
@@ -200,9 +200,9 @@ final class MatchState {
         return rules.scoring().hasExtraTime() && tiedAtTime(now);
     }
 
-    /** The time ended on a tie that no tiebreaker settles: the referee names the winner (Trofeo de Navidad). */
-    boolean needsRefereeDecision(Instant now) {
-        return rules.scoring().hasRefereeDecision() && tiedAtTime(now);
+    /** The time ended on a tie that no tiebreaker settles: the mat manager names the winner (Trofeo de Navidad). */
+    boolean needsMatManagerDecision(Instant now) {
+        return rules.scoring().hasMatManagerDecision() && tiedAtTime(now);
     }
 
     private boolean tiedAtTime(Instant now) {
@@ -236,9 +236,9 @@ final class MatchState {
         return tallies.get(side).points;
     }
 
-    /** A disqualification, a submission, the extra time or the referee decided it: no points move it any more. */
+    /** A disqualification, a submission, the extra time or the mat manager decided it: no points move it any more. */
     boolean isDecided() {
-        return disqualified != null || submittedBy != null || extraTimeWinner != null || refereeWinner != null;
+        return disqualified != null || submittedBy != null || extraTimeWinner != null || matManagerWinner != null;
     }
 
     MatchRules rules() {

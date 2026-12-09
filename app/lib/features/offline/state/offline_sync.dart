@@ -93,7 +93,7 @@ final offlineSyncProvider = NotifierProvider<OfflineSync, OfflineState>(
   OfflineSync.new,
 );
 
-/// The referee's queue (docs/modulos/offline.md, "App"), on Android and on the web: every action
+/// The mat manager's queue (docs/modulos/offline.md, "App"), on Android and on the web: every action
 /// goes in with its id, time and `knownEvents`, and goes out to the server in order, one at a
 /// time.
 class OfflineSync extends Notifier<OfflineState> {
@@ -273,7 +273,7 @@ class OfflineSync extends Notifier<OfflineState> {
     };
   }
 
-  /// Puts a referee action in the queue and starts sending. False, and nothing queued, when
+  /// Puts a mat manager action in the queue and starts sending. False, and nothing queued, when
   /// the device has no view of the match. Once loaded it is in the state before the first
   /// await: taps in a row each count the one before.
   Future<bool> enqueue(
@@ -482,7 +482,7 @@ class OfflineSync extends Notifier<OfflineState> {
     }
   }
 
-  /// Forgets the actions the server refused, once the referee has seen them.
+  /// Forgets the actions the server refused, once the mat manager has seen them.
   Future<void> dismissRejected() async {
     await ready;
     if (!ref.mounted) return;

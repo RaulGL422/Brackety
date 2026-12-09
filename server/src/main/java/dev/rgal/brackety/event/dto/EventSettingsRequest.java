@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * {@code matReferees} has one entry per mat, in mat order (mat 1 first): its size is the number of
- * mats and each entry is the referee's account id, or null for a mat without referee yet.
+ * {@code managersByMat} has one entry per mat, in mat order (mat 1 first): its size is the number of
+ * mats and each entry is the mat manager's account id, or null for a mat without mat manager yet.
  * {@code matchSeconds} (30 s to 20 min), {@code pointsLimit}, {@code attendancePoints}, {@code teamMatchSeconds},
  * {@code teamPointsLimit} (0 = no limit, both; grappling has none), {@code minRestSeconds} and {@code superiorityGap}
  * (the points difference that ends a match, 0 = none), {@code multipleTests}, {@code teamCategories}, {@code wildcards} and
@@ -23,7 +23,7 @@ import java.util.UUID;
 public record EventSettingsRequest(
         @NotBlank @Size(max = 120) String name,
         @NotNull LocalDate date,
-        @NotEmpty @Size(max = 20) List<UUID> matReferees,
+        @NotEmpty @Size(max = 20) List<UUID> managersByMat,
         @Min(30) @Max(1200) Integer matchSeconds,
         @Min(0) @Max(99) Integer pointsLimit,
         @Min(0) @Max(100) Integer attendancePoints,

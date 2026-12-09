@@ -8,7 +8,7 @@ import java.util.UUID;
  * groups. {@code finishedGroups}: how many are done there (they are not listed).
  */
 public record MatGroups(
-        UUID matId, int number, String referee, boolean disabled, int finishedGroups, List<GroupCard> groups) {
+        UUID matId, int number, String matManager, boolean disabled, int finishedGroups, List<GroupCard> groups) {
 
     /**
      * {@code played} of {@code matches} finished; {@code inProgress}: one is on now, so it cannot move.

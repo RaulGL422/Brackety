@@ -69,7 +69,7 @@ class ClubRepository {
     eventId,
     name: current.name,
     date: current.date,
-    matReferees: current.matReferees,
+    managersByMat: current.managersByMat,
     matchLength: current.matchLength,
     pointsLimit: current.pointsLimit,
     attendancePoints: current.attendancePoints,
@@ -85,7 +85,7 @@ class ClubRepository {
     String eventId, {
     required String name,
     required DateTime date,
-    required List<String?> matReferees,
+    required List<String?> managersByMat,
     required Duration matchLength,
     required int pointsLimit,
     required int attendancePoints,
@@ -104,7 +104,7 @@ class ClubRepository {
       data: {
         'name': name,
         'date': _day.format(date),
-        'matReferees': matReferees,
+        'managersByMat': managersByMat,
         'matchSeconds': matchLength.inSeconds,
         'pointsLimit': pointsLimit,
         'attendancePoints': attendancePoints,

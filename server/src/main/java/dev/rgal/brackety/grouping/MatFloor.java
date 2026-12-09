@@ -228,7 +228,7 @@ class MatFloor {
                     new MatView(
                             mat.getId(),
                             mat.getNumber(),
-                            mat.getRefereeAccountId() != null,
+                            mat.getMatManagerAccountId() != null,
                             onMat.stream().anyMatch(m -> m.getStatus() == Match.Status.IN_PROGRESS),
                             last.map(Match::getFinishedAt).orElse(null),
                             last.map(m -> competitors.participants(m.getRedId(), m.getBlueId()))

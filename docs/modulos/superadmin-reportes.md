@@ -15,7 +15,7 @@ Usuario único definido por variables de entorno + Cloudflare Access. Sin otro r
 - Operaciones de evento (pedidas por Raul para la F1, 2026-11-10), con motivo obligatorio y auditoría:
   - **Reiniciar un combate**: se borran sus acciones y las del móvil guardadas para revisión; vuelve a pendiente.
   - **Deshacer un grupo**: se borran el grupo y sus combates (también los disputados); sus alumnos vuelven a estar sin grupo. Un equipo fantasma del grupo se borra con él.
-  - **Vaciar la competición**: se borran todos los grupos, combates y equipos (decidido por Raul: los equipos también); se conservan configuración, tapices, árbitros e inscritos. El siguiente grupo vuelve a ser el 1.
+  - **Vaciar la competición**: se borran todos los grupos, combates y equipos (decidido por Raul: los equipos también); se conservan configuración, tapices, encargados e inscritos. El siguiente grupo vuelve a ser el 1.
 - Rankings: recálculo.
 - **Reportes**: listado con quién lo envió, tipo, estado y notas.
 
@@ -34,7 +34,7 @@ Usuario único definido por variables de entorno + Cloudflare Access. Sin otro r
 - `GET /users?q&page&size`: cuentas, más nueva primero; `q` busca en el email y en el nombre de la organización (los comodines de LIKE son texto). `GET /users/{id}`: perfiles, métodos de acceso, eventos propios y donde ayuda, última sesión, suspendida desde, fecha de purga.
 - Con `{"reason"}` y auditoría: `POST /users/{id}/suspend` y `/unsuspend` (204, idempotentes) y `/delete` (`{deletesOn}`): el mismo borrado lógico que pide el usuario (email, purga a los 30 días, se puede restaurar entrando); dueño de eventos, 409 `OWNS_EVENTS`. Cuenta borrada o inexistente, 404.
 - `GET /events?page&size` (size 1-100, por defecto 20; más nuevo primero): `items` con tapices, inscritos, grupos, combates terminados y totales; `total`.
-- `GET /events/{id}`: tapices con su árbitro, grupos por número con sus combates en orden (lado = nombre o número de equipo, marcador, estado, en revisión).
+- `GET /events/{id}`: tapices con su encargado, grupos por número con sus combates en orden (lado = nombre o número de equipo, marcador, estado, en revisión).
 - `POST /matches/{id}/reset`, `POST /groups/{id}/dissolve` (204) y `POST /events/{id}/clear-competition` (`{groups, teams}`), con `{"reason"}` (1-300). Sin motivo, 400 y nada cambia. Inexistente, 404.
 - Bajo el bloqueo de fila del combate (reiniciar) o del evento (deshacer y vaciar), como el marcador y crear grupo.
 
@@ -42,7 +42,7 @@ Usuario único definido por variables de entorno + Cloudflare Access. Sin otro r
 - Admin, portada: una tarjeta por cifra en secciones (Usuarios, Perfiles, Eventos, Actividad, Servidor), con actualizar. Sin color salvo combates en revisión (aviso) y 5xx (error), siempre con icono y texto.
 - Admin, pestaña **Usuarios**: lista paginada con buscador (tabla o tarjetas) y la ficha de la cuenta con Suspender o Levantar la suspensión, Activar o Quitar soporte, y Borrar (escribiendo el email). El estado va con palabras.
 - Admin, pestaña **Eventos**: lista paginada (tabla en escritorio, tarjetas en móvil) y, al abrir uno, su detalle en la misma pestaña.
-- Detalle (2026-11-12): cada tapiz con su **orden previsto** (desplegable: hora estimada, grupo y combate en el orden en que el recomendador se los daría al árbitro si todo va según lo previsto; `MatPlanner` simula todos los tapices a la vez); cada grupo con sus integrantes (fantasma marcado) y los equipos con sus integrantes.
+- Detalle (2026-11-12): cada tapiz con su **orden previsto** (desplegable: hora estimada, grupo y combate en el orden en que el recomendador se los daría al encargado si todo va según lo previsto; `MatPlanner` simula todos los tapices a la vez); cada grupo con sus integrantes (fantasma marcado) y los equipos con sus integrantes.
 - Cada operación pide el motivo; vaciar pide además escribir el nombre del evento. Al acabar recarga el detalle y la lista; un 404 recarga y avisa.
 
 ## Tests

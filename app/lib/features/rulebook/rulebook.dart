@@ -53,7 +53,7 @@ final rulebookNameProvider = FutureProvider.autoDispose.family<String?, String>(
   (ref, eventId) => ref.watch(rulebookRepositoryProvider).fileName(eventId),
 );
 
-/// Loaded when the mat screen opens and kept: if the network drops later, the referee still
+/// Loaded when the mat screen opens and kept: if the network drops later, the mat manager still
 /// has it.
 final rulebookPdfProvider = FutureProvider.family<List<int>?, String>(
   (ref, eventId) => ref.watch(rulebookRepositoryProvider).pdf(eventId),

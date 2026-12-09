@@ -8,15 +8,15 @@ import dev.rgal.brackety.grouping.Match;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/** Tapices: each mat, its referee and how far its matches went. */
+/** Tapices: each mat, its mat manager and how far its matches went. */
 @Component
 class MatsSheet implements Sheet<MatsSheet.Row> {
 
-    record Row(int number, String referee, long groups, int matches, long finished) {}
+    record Row(int number, String matManager, long groups, int matches, long finished) {}
 
     private static final List<ExportField<Row>> FIELDS = List.of(
             number("mat", "Tapiz", "Mat", Row::number),
-            text("referee", "Árbitro (usuario)", "Referee (username)", Row::referee),
+            text("matManager", "Encargado (usuario)", "Mat manager (username)", Row::matManager),
             number("groups", "Grupos", "Groups", Row::groups),
             number("matches", "Combates", "Matches", Row::matches),
             number("finished", "Combates terminados", "Finished matches", Row::finished));
@@ -54,7 +54,7 @@ class MatsSheet implements Sheet<MatsSheet.Row> {
 
     @Override
     public List<Row> rows(SheetData d) {
-        var referees = source.usernames(d.mats().stream().map(Mat::getRefereeAccountId));
+        var matManagers = source.usernames(d.mats().stream().map(Mat::getMatManagerAccountId));
         return d.mats().stream()
                 .map(mat -> {
                     var mine = d.matches().stream()
@@ -62,7 +62,7 @@ class MatsSheet implements Sheet<MatsSheet.Row> {
                             .toList();
                     return new Row(
                             mat.getNumber(),
-                            referees.getOrDefault(mat.getRefereeAccountId(), "Sin árbitro"),
+                            matManagers.getOrDefault(mat.getMatManagerAccountId(), "Sin encargado"),
                             d.groups().values().stream()
                                     .filter(g -> mat.getId().equals(g.getMatId()))
                                     .count(),

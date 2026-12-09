@@ -24,7 +24,7 @@ Pedido de Raul: preparar la app para uso formal. Atacar la app como lo haría al
 | S2 | Media | El socket en vivo no revalidaba la sesión: una cuenta suspendida, borrada o con contraseña cambiada seguía oyendo cambios hasta 12 h (portátil) | Arreglado: cada latido (25 s) vuelve a validar el token |
 | S3 | Baja | Sin `Content-Security-Policy` | Mínima añadida (`frame-ancestors`, `base-uri`, `object-src`, `form-action`); la completa necesita prueba en navegador |
 | S4 | Baja | Suscripciones del socket no se revisan si sacan a alguien del staff (solo oye "algo cambió", sin datos) | Pendiente; se resuelve al reconectar |
-| S5 | Info | La importación offline atribuye cada acción al árbitro que diga el CSV si es del staff | Por diseño: el archivo sale del dispositivo del árbitro |
+| S5 | Info | La importación offline atribuye cada acción al encargado que diga el CSV si es del staff | Por diseño: el archivo sale del dispositivo del encargado |
 
 ## Rendimiento (sentencias SQL por lectura)
 | Lectura | Antes | Ahora | Causa |

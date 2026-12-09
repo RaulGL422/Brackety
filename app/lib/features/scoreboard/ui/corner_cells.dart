@@ -7,7 +7,7 @@ import 'board_scale.dart';
 import 'dashed_border.dart';
 import 'point_buttons.dart';
 
-/// "Gana Paula · por decisión del árbitro": the only button of a tie the referee settles.
+/// "Gana Paula · por decisión del encargado": the only button of a tie the mat manager settles.
 class DecideButton extends StatelessWidget {
   const DecideButton({
     super.key,

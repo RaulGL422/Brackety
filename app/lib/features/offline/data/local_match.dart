@@ -147,7 +147,7 @@ class LocalMatch {
             ruledWinner: state.winner(now),
             winnerRuled: true,
             needsExtraTime: state.needsExtraTime(now),
-            needsRefereeDecision: state.needsRefereeDecision(now),
+            needsMatManagerDecision: state.needsMatManagerDecision(now),
             red: corner(Side.red),
             blue: corner(Side.blue),
             timeline: [
@@ -180,7 +180,7 @@ class LocalMatch {
   final MatchState _state;
   final DateTime? _lastAt;
 
-  /// Why the referee cannot do [action] now, checked here before it goes into the queue.
+  /// Why the mat manager cannot do [action] now, checked here before it goes into the queue.
   MatchRefusal? refuse(
     MatchAction action,
     Side? side,

@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** A group's places counting every test, and the referee's choice for a tie nothing settles (Trofeo de Navidad). */
+/** A group's places counting every test, and the mat manager's choice for a tie nothing settles (Trofeo de Navidad). */
 @RestController
 @RequestMapping("/api/v1/events/{eventId}/groups/{groupId}")
 @RequiresVerifiedEmail

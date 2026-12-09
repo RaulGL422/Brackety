@@ -33,6 +33,7 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 - [ ] Endpoints E1-E3 y CSP completa: `producto/auditoria-endpoints.md` y `auditoria-seguridad.md`.
 
 ## 2. Pruebas a mano (Raul)
+- [ ] «Encargado» en lugar de «árbitro»: Tapices, Personal, QR, marcador (empate «Decide el encargado») y descargas; un `.brackety` exportado antes de la actualización arranca el pabellón con sus encargados. Actualizar todas las apps Android antes del 20-12.
 Todo está fusionado; falta comprobarlo en debug o en la Pi.
 - [ ] Panel del club rediseñado (`producto/panel-club-rediseno-2.md`): «Podios y empates» y el podio propio de una categoría; categorías con combates repartidos y su bloque en Directo; un empate por medalla (decidir el puesto y combate de desempate); añadir tapiz con encargado por QR; importar con el texto para la IA. En móvil y escritorio, claro y oscuro.
 - [ ] GR-10: subir el PDF del reglamento desde el iPhone (Safari) y abrirlo (#171).
@@ -50,7 +51,7 @@ Todo está fusionado; falta comprobarlo en debug o en la Pi.
 - [ ] Antes de desplegar #109 en la Pi: `select person_id from participant group by person_id having count(distinct birth_date) > 1;` vacío. Revisar los comodines de la F1 y su clasificación.
 - [ ] Descargas: CSV por categoría (#108), PDF (#110), nombres de archivo (#132).
 - [ ] Fase: comenzar, finalizar con pendientes, reabrir con motivo y correo del día siguiente (#129).
-- [ ] Personal: dar y quitar permisos; ayudante solo de mirar, otro solo de alumnos, árbitro que hace grupos (#130, #131). Invitar a un email real con Resend (#122).
+- [ ] Personal: dar y quitar permisos; ayudante solo de mirar, otro solo de alumnos, encargado que hace grupos (#130, #131). Invitar a un email real con Resend (#122).
 - [ ] Debug: cargar `yoseikan-f1` en una fecha simulada, copia, cambio y restaurar (#115, #117); `./deploy.sh debug` y `debug-stop` sin tocar producción.
 - [ ] Banner de arranque del servidor (#128) y rediseño neutro en las pantallas de la F1.
 - [ ] Campana del marcador con un iPhone en silencio.

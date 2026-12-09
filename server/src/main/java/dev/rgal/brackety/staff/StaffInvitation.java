@@ -9,7 +9,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
-/** A helper or referee invited by email (F1-5); the link sent is single use and only its hash is kept. */
+/** A helper or mat manager invited by email (F1-5); the link sent is single use and only its hash is kept. */
 @Entity
 public class StaffInvitation {
 

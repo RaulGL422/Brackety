@@ -1,6 +1,6 @@
 part of 'mat_board_screen.dart';
 
-/// A match of the referee's queue: its place, red over blue with their full names, its group
+/// A match of the mat manager's queue: its place, red over blue with their full names, its group
 /// when the mat has more than one, and a tag when something holds it (tapped, it says what); or
 /// the score once played. Everything else (where a fighter is, the planned time) is in the tag.
 class _QueueRow extends StatelessWidget {
@@ -302,7 +302,7 @@ class _Pair extends StatelessWidget {
   }
 }
 
-/// A time of the day as the referee's language writes it.
+/// A time of the day as the mat manager's language writes it.
 String _hourOf(BuildContext context, DateTime at) =>
     DateFormat.Hm(Localizations.localeOf(context).toLanguageTag())
         .format(at.toLocal());

@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Invitations of helpers and referees (F1-5). The token goes in the body, never in a URL the logs keep. */
+/** Invitations of helpers and mat managers (F1-5). The token goes in the body, never in a URL the logs keep. */
 @RestController
 class StaffController {
 

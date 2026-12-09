@@ -26,7 +26,7 @@ class ActionRefusal {
   final String? detail;
 }
 
-/// The referee's match, on Android and on the web: every action goes through the device's queue
+/// The mat manager's match, on Android and on the web: every action goes through the device's queue
 /// and the match shows the server's last view with the queued actions on top, so a tap shows at
 /// once however fast they come (docs/modulos/offline.md). The server's view comes again on
 /// every change it signals (live socket) and, as a safety net, now and then ([Poller]).
@@ -109,7 +109,7 @@ class MatchController extends AsyncNotifier<MatchView> {
     _poller.pollNow();
   }
 
-  /// Puts a referee action in the queue; null when it went in. Checked and queued before the
+  /// Puts a mat manager action in the queue; null when it went in. Checked and queued before the
   /// first await, so taps in a row each see the one before.
   Future<ActionRefusal?> send(
     MatchAction action, {

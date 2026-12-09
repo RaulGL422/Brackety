@@ -5,7 +5,7 @@ enum Repeat {
   /// Once per match, unless it is taken back.
   once('ONCE'),
 
-  /// Not again until the fighter scores one of its `unlockedBy` or the referee resets the
+  /// Not again until the fighter scores one of its `unlockedBy` or the mat manager resets the
   /// position.
   until('UNTIL');
 
@@ -17,7 +17,7 @@ enum Repeat {
       values.firstWhere((r) => r.wire == wire, orElse: () => free);
 }
 
-/// A scoring button: what the referee saw and the points it gives, and when a fighter may
+/// A scoring button: what the mat manager saw and the points it gives, and when a fighter may
 /// score it (each fighter on their own). Several may share a value, told apart by [label],
 /// which a point carries as its reason.
 class ScoringAction {
@@ -67,11 +67,11 @@ enum Tiebreak {
   /// Whoever scored the last action still in force.
   lastToScore('LAST_TO_SCORE'),
 
-  /// Still tied: an extra time decides, and the referee says who won it.
+  /// Still tied: an extra time decides, and the mat manager says who won it.
   extraTime('EXTRA_TIME'),
 
-  /// Still tied: the referee names the winner, with no extra time.
-  referee('REFEREE');
+  /// Still tied: the mat manager names the winner, with no extra time.
+  matManager('MAT_MANAGER');
 
   const Tiebreak(this.wire);
 
@@ -131,7 +131,7 @@ class Scoring {
           ],
         );
 
-  /// The referee's buttons, each with its points.
+  /// The mat manager's buttons, each with its points.
   final List<ScoringAction> actions;
 
   /// What the rival gets for each warning of a fighter, in order, starting over when the
@@ -165,9 +165,9 @@ class Scoring {
 
   bool get hasExtraTime => tiebreaks.contains(Tiebreak.extraTime);
 
-  bool get hasRefereeDecision => tiebreaks.contains(Tiebreak.referee);
+  bool get hasMatManagerDecision => tiebreaks.contains(Tiebreak.matManager);
 
-  /// Some action waits for a reset, so the referee has the button.
+  /// Some action waits for a reset, so the mat manager has the button.
   bool get hasPositionReset => actions.any((a) => a.repeat == Repeat.until);
 
   List<ScoringAction> actionsWorth(int value) => [

@@ -52,25 +52,25 @@ class StandingsControllerTest extends EventApiTest {
 
         // Ana 3 - Bea 15: both keep what they scored.
         var first = match(fighters.get(0), fighters.get(1));
-        referee(first, "START", null, null);
+        matManager(first, "START", null, null);
         for (int i = 0; i < 3; i++) {
-            referee(first, "POINT", "RED", null);
+            matManager(first, "POINT", "RED", null);
         }
         for (int i = 0; i < 15; i++) {
-            referee(first, "POINT", "BLUE", null);
+            matManager(first, "POINT", "BLUE", null);
         }
-        referee(first, "FINISH", null, null);
+        matManager(first, "FINISH", null, null);
         // Third fighter 4 - ghost 6: the ghost scores nothing for the ranking.
         var second = match(fighters.get(2), ghost);
-        referee(second, "START", null, null);
+        matManager(second, "START", null, null);
         for (int i = 0; i < 4; i++) {
-            referee(second, "POINT", "RED", null);
+            matManager(second, "POINT", "RED", null);
         }
         for (int i = 0; i < 6; i++) {
-            referee(second, "POINT", "BLUE", null);
+            matManager(second, "POINT", "BLUE", null);
         }
         clock.advance(Duration.ofMinutes(3));
-        referee(second, "FINISH", null, null);
+        matManager(second, "FINISH", null, null);
     }
 
     @Test
@@ -131,11 +131,11 @@ class StandingsControllerTest extends EventApiTest {
                 : "BLUE";
         // Both have just fought: past the least rest.
         clock.advance(Duration.ofMinutes(1));
-        referee(match, "START", null, null);
-        referee(match, "WARNING", side, "Agarre");
-        referee(match, "WARNING", side, "Salida del tapiz");
-        referee(match, "WARNING", side, "Sin control");
-        referee(match, "UNDO", null, null);
+        matManager(match, "START", null, null);
+        matManager(match, "WARNING", side, "Agarre");
+        matManager(match, "WARNING", side, "Salida del tapiz");
+        matManager(match, "WARNING", side, "Sin control");
+        matManager(match, "UNDO", null, null);
 
         var path = "$.matches[?(@.matchId == '" + match + "')]";
         call(get("/api/v1/events/" + eventId + "/participants/" + ana + "/record"), "club1")
@@ -181,10 +181,10 @@ class StandingsControllerTest extends EventApiTest {
         var third = match(fighters.get(0), fighters.get(2));
         // Ana has just fought: the least rest first.
         clock.advance(Duration.ofSeconds(30));
-        referee(third, "START", null, null);
-        referee(third, "POINT", "RED", null);
-        referee(third, "DISQUALIFICATION", "RED", "Conducta antideportiva");
-        referee(third, "FINISH", null, null);
+        matManager(third, "START", null, null);
+        matManager(third, "POINT", "RED", null);
+        matManager(third, "DISQUALIFICATION", "RED", "Conducta antideportiva");
+        matManager(third, "FINISH", null, null);
 
         call(get("/api/v1/events/" + eventId + "/standings"), "club1")
                 .andExpect(jsonPath("$[?(@.firstName == 'Ana')].matchPoints").value(3))
@@ -250,7 +250,7 @@ class StandingsControllerTest extends EventApiTest {
                 .single();
     }
 
-    private void referee(UUID match, String type, String side, String reason) throws Exception {
+    private void matManager(UUID match, String type, String side, String reason) throws Exception {
         call(
                         post("/api/v1/matches/" + match + "/events").content("""
                                 {"type":"%s","side":%s,"reason":%s,"knownEvents":%d}""".formatted(

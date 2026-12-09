@@ -1,6 +1,6 @@
 import 'my_event.dart';
 
-/// A helper or referee account of the event; [personName]: who is behind it, set by the club.
+/// A helper or mat manager account of the event; [personName]: who is behind it, set by the club.
 class StaffMember {
   const StaffMember({
     required this.id,
@@ -22,7 +22,7 @@ class StaffMember {
   final String username;
   final String? personName;
 
-  /// GROUPER and/or REFEREE.
+  /// GROUPER and/or MAT_MANAGER.
   final List<String> roles;
 
   /// What the club lets them do (F1-7 C).

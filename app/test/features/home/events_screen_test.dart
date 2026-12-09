@@ -173,19 +173,19 @@ void main() {
       expect((league.stage, league.featured.id), (LeagueStage.upcoming, 'p1'));
     });
 
-    test('a referee mat opens only while the phase is on', () {
-      MyEvent referee(PhaseState state) => _single(
+    test('a mat manager mat opens only while the phase is on', () {
+      MyEvent matManager(PhaseState state) => _single(
         'r',
         'Open',
         DateTime(2026, 12, 20),
         state,
-        roles: {EventRole.referee},
+        roles: {EventRole.matManager},
         permissions: {EventPermission.ownMat},
         mat: 2,
       );
 
-      expect(tasksOf(referee(PhaseState.notStarted)), isEmpty);
-      expect(tasksOf(referee(PhaseState.inProgress)), [EventTask.mat]);
+      expect(tasksOf(matManager(PhaseState.notStarted)), isEmpty);
+      expect(tasksOf(matManager(PhaseState.inProgress)), [EventTask.mat]);
     });
 
     // The helper at the medal table: only the podiums, before and during the day.
@@ -349,18 +349,18 @@ void main() {
     expect(find.textContaining('Mat'), findsNothing);
   });
 
-  MyEvent referee(PhaseState state) => _single(
+  MyEvent matManager(PhaseState state) => _single(
     'r1',
     'Open de Grappling',
     DateTime(2026, 12, 20),
     state,
-    roles: {EventRole.referee},
+    roles: {EventRole.matManager},
     permissions: {EventPermission.ownMat},
     mat: 2,
   );
 
-  testWidgets('a referee mat waits for the phase to start', (tester) async {
-    await pump(tester, [referee(PhaseState.notStarted)], organizer: false);
+  testWidgets('a mat manager mat waits for the phase to start', (tester) async {
+    await pump(tester, [matManager(PhaseState.notStarted)], organizer: false);
 
     expect(find.text('Opens when the club starts it'), findsOneWidget);
     expect(find.byType(FilledButton), findsNothing);
@@ -420,10 +420,10 @@ void main() {
     },
   );
 
-  testWidgets('a referee opens the event, with their mat inside (TN-3)', (
+  testWidgets('a mat manager opens the event, with their mat inside (TN-3)', (
     tester,
   ) async {
-    await pump(tester, [referee(PhaseState.inProgress)], organizer: false);
+    await pump(tester, [matManager(PhaseState.inProgress)], organizer: false);
 
     expect(find.text('Open my mat 2'), findsNothing);
     await tapText(tester, 'Open the event');
@@ -431,25 +431,26 @@ void main() {
     expect(find.text('Event r1 on m2'), findsOneWidget);
   });
 
-  testWidgets('a referee with more tasks opens the event too, not a chooser', (
-    tester,
-  ) async {
-    await pump(tester, [
-      _single(
-        'h3',
-        'Open de Grappling',
-        DateTime(2026, 12, 20),
-        PhaseState.inProgress,
-        roles: {EventRole.grouper, EventRole.referee},
-        permissions: {EventPermission.groups, EventPermission.ownMat},
-        mat: 2,
-      ),
-    ], organizer: false);
+  testWidgets(
+    'a mat manager with more tasks opens the event too, not a chooser',
+    (tester) async {
+      await pump(tester, [
+        _single(
+          'h3',
+          'Open de Grappling',
+          DateTime(2026, 12, 20),
+          PhaseState.inProgress,
+          roles: {EventRole.grouper, EventRole.matManager},
+          permissions: {EventPermission.groups, EventPermission.ownMat},
+          mat: 2,
+        ),
+      ], organizer: false);
 
-    await tapText(tester, 'Open the event');
+      await tapText(tester, 'Open the event');
 
-    expect(find.text('Event h3 on m2'), findsOneWidget);
-  });
+      expect(find.text('Event h3 on m2'), findsOneWidget);
+    },
+  );
 
   testWidgets('with no events an organizer is offered to create one', (
     tester,

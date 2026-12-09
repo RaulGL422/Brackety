@@ -193,7 +193,7 @@ public class Event {
         return heightRequirement;
     }
 
-    /** What the referee picks from: the event's own list, or its sport's. */
+    /** What the mat manager picks from: the event's own list, or its sport's. */
     public List<String> warningReasons() {
         return warningReasons != null
                 ? List.copyOf(warningReasons)

@@ -33,11 +33,11 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Server battery, «Día completo» (docs/04-testing.md, GR-8): a tournament through the real API from the club
  * enrolling people to the downloads, with the incidents of a real day on the way: a mat disabled and back, a QR
- * referee who loses the session and signs in again with the temporary user and password, a device action that
+ * mat manager who loses the session and signs in again with the temporary user and password, a device action that
  * clashes and goes to the club's review, a finished match reopened to correct it, and the phase finished, reopened
  * and finished again. Groups of 3 to 5, one category with the return leg. Fixed seeds, so a failure repeats.
  *
- * <p>At the end: every match played, each score equal to what the referees pressed, and the standings, their CSV
+ * <p>At the end: every match played, each score equal to what the mat managers pressed, and the standings, their CSV
  * and the matches CSV telling the same story. A league runs the day once per phase.
  */
 class TournamentDayTest extends EventApiTest {
@@ -175,7 +175,7 @@ class TournamentDayTest extends EventApiTest {
         private final Random random;
         private final Map<String, String> tokens = new HashMap<>();
         private final Map<Integer, Running> running = new HashMap<>();
-        // What the referees really pressed: match → [red, blue].
+        // What the mat managers really pressed: match → [red, blue].
         private final Map<String, int[]> pressed = new HashMap<>();
         private final Map<String, Integer> seen = new LinkedHashMap<>();
         private final List<String> log = new ArrayList<>();
@@ -204,7 +204,7 @@ class TournamentDayTest extends EventApiTest {
             setUp();
             enrol();
             call("club1", post(events("/phase/start"))).expectOk();
-            qrReferee();
+            qrMatManager();
             makeGroups();
             for (tick = 0; tick < 1000 && !dayOver(); tick++) {
                 if (tick == 10) {
@@ -291,10 +291,10 @@ class TournamentDayTest extends EventApiTest {
                     .expect(201);
         }
 
-        // Mat 2's referee comes by QR, as at the grappling.
-        private void qrReferee() throws Exception {
+        // Mat 2's mat manager comes by QR, as at the grappling.
+        private void qrMatManager() throws Exception {
             var created = call("club1", post(events("/temporary-access")).content("""
-                            {"name":"Juan","role":"REFEREE","mat":%d}""".formatted(QR_MAT)))
+                            {"name":"Juan","role":"MAT_MANAGER","mat":%d}""".formatted(QR_MAT)))
                     .expect(201)
                     .body();
             qrUser = JsonPath.read(created, "$.signIn");
@@ -403,7 +403,7 @@ class TournamentDayTest extends EventApiTest {
                 log("mat 3 back");
             }
             if (progress >= 35 && !seen.containsKey("QR signed in again")) {
-                // The phone drops the session; the referee types the user and password the club gave them.
+                // The phone drops the session; the mat manager types the user and password the club gave them.
                 qrRefresh = null;
                 tokens.remove(qrUser);
                 keepQrSession(anonymous(post("/api/v1/auth/login").content("""
@@ -411,7 +411,7 @@ class TournamentDayTest extends EventApiTest {
                         .expect(200)
                         .body());
                 seen.put("QR signed in again", tick);
-                log("QR referee signed in again");
+                log("QR mat manager signed in again");
             }
         }
 
@@ -450,7 +450,7 @@ class TournamentDayTest extends EventApiTest {
             var side = random.nextBoolean() ? 0 : 1;
             var value = grappling ? 1 + random.nextInt(4) : 1;
             if (random.nextInt(4) == 0 && pressed.get(match)[side] >= value) {
-                // The referee takes back a point given by mistake.
+                // The mat manager takes back a point given by mistake.
                 act(
                                 mat,
                                 match,
@@ -467,7 +467,7 @@ class TournamentDayTest extends EventApiTest {
 
         // Grappling ends a draw in the extra time; tambo keeps it.
         private void finish(int mat, String match) throws Exception {
-            var view = call(referee(mat), get("/api/v1/matches/" + match))
+            var view = call(matManager(mat), get("/api/v1/matches/" + match))
                     .expect(200)
                     .body();
             if (Boolean.TRUE.equals(JsonPath.read(view, "$.needsExtraTime"))) {
@@ -482,7 +482,7 @@ class TournamentDayTest extends EventApiTest {
         private void clash(int mat, Running current) throws Exception {
             var stale = knownEvents(UUID.fromString(current.match())) - 1;
             var answer = call(
-                    referee(mat),
+                    matManager(mat),
                     post("/api/v1/matches/" + current.match() + "/events")
                             .content("""
                             {"type":"POINT","side":"RED","points":1,"opId":"%s","at":"%s","knownEvents":%d}""".formatted(UUID.randomUUID(), clock.instant(), stale)));
@@ -493,7 +493,7 @@ class TournamentDayTest extends EventApiTest {
         }
 
         private void review(int mat, Running current) throws Exception {
-            // The referee cannot go on until the club decides.
+            // The mat manager cannot go on until the club decides.
             act(mat, current.match(), "{\"type\":\"POINT\",\"side\":\"BLUE\",\"points\":1")
                     .expect(409);
             var apply = random.nextBoolean();
@@ -512,7 +512,7 @@ class TournamentDayTest extends EventApiTest {
             log("review " + (apply ? "applied" : "discarded"));
         }
 
-        // A referee reopens the last match of their mat with points to correct it.
+        // A mat manager reopens the last match of their mat with points to correct it.
         private boolean reopen(int mat) throws Exception {
             var last = jdbc.sql(LAST_WITH_POINTS)
                     .param(matId(mat))
@@ -524,7 +524,7 @@ class TournamentDayTest extends EventApiTest {
             var match = last.get();
             var reopened = act(mat, match, "{\"type\":\"REOPEN\",\"reason\":\"Punto sin anotar\"");
             if (reopened.status() == 409) {
-                // Someone of it is fighting on another mat: the referee waits.
+                // Someone of it is fighting on another mat: the mat manager waits.
                 return false;
             }
             reopened.expect(200);
@@ -534,7 +534,7 @@ class TournamentDayTest extends EventApiTest {
             return true;
         }
 
-        // The phase ends, the club sees a mistake, reopens it, a referee corrects a match, and it ends again.
+        // The phase ends, the club sees a mistake, reopens it, a mat manager corrects a match, and it ends again.
         private void phaseReopened() throws Exception {
             call("club1", post(events("/phase/finish"))).expectOk();
             call("club1", post(events("/phase/reopen")).content("{\"reason\":\"Corrección\"}"))
@@ -581,7 +581,7 @@ class TournamentDayTest extends EventApiTest {
                         .as("team matches played")
                         .isPositive();
             }
-            // Each score is what the referees pressed.
+            // Each score is what the mat managers pressed.
             jdbc.sql("select id::text, red_score, blue_score from fight_match where event_id = ?")
                     .param(event)
                     .query((rs, n) -> {
@@ -660,19 +660,19 @@ class TournamentDayTest extends EventApiTest {
         }
 
         private String board(int mat) throws Exception {
-            return call(referee(mat), get("/api/v1/mats/" + matId(mat) + "/board"))
+            return call(matManager(mat), get("/api/v1/mats/" + matId(mat) + "/board"))
                     .expect(200)
                     .body();
         }
 
         private Answer act(int mat, String match, String start) throws Exception {
             return call(
-                    referee(mat),
+                    matManager(mat),
                     post("/api/v1/matches/" + match + "/events")
                             .content(start + ",\"knownEvents\":" + knownEvents(UUID.fromString(match)) + "}"));
         }
 
-        private String referee(int mat) {
+        private String matManager(int mat) {
             return mat == QR_MAT ? qrUser : "arbitro" + mat;
         }
 

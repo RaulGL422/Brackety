@@ -26,7 +26,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 /**
  * A whole event played with the recommender: several mats, groups of participants or teams, ghosts who are
  * real in another group, groups created while others fight and matches of random length. Every mat always
- * runs its recommended match, as the referee would.
+ * runs its recommended match, as the mat manager would.
  */
 class MatchRecommenderSimulationTest {
 

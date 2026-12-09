@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * What the referee sees on a mat; {@code recommendedMatchId} is null when nothing can start. {@code teamPool}: the
+ * What the mat manager sees on a mat; {@code recommendedMatchId} is null when nothing can start. {@code teamPool}: the
  * mat has no individual match pending, so it takes team matches from the pool shared by every such mat; those are
- * in {@code matches} too. {@code syncingMats}: the event's mats changed a moment ago and these mats' referees have not
+ * in {@code matches} too. {@code syncingMats}: the event's mats changed a moment ago and these mats' mat managers have not
  * loaded their board since (MatSync); empty otherwise. {@code offlineKey}: what the caller's device signs its file of
  * pending actions with.
  */
@@ -25,7 +25,7 @@ public record MatBoardResponse(
         List<Integer> syncingMats,
         String offlineKey) {
 
-    /** The event's mats, for moving a match to another one: only those with a referee take it. */
+    /** The event's mats, for moving a match to another one: only those with a mat manager take it. */
     public record MatChoice(UUID id, int number, boolean disabled) {}
 
     /**
@@ -85,7 +85,7 @@ public record MatBoardResponse(
             Instant finishedAt) {}
 
     /**
-     * Where a pending match's fighter (all of a team's people) is now, so the referee knows when to call them:
+     * Where a pending match's fighter (all of a team's people) is now, so the mat manager knows when to call them:
      * {@code fightingOnMat} if one is fighting there, {@code freeAt} when all are free and rested (an estimate while
      * fighting; null if they are already), {@code pendingMats} the mats where they still have other matches, one
      * entry per match.

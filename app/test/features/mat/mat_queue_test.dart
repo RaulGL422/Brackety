@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fakes.dart';
 import '../../support/offline_fakes.dart';
 
-/// «Combates» of the referee's event (Raul, 2026-12-07): the match to play on top, then the queue
+/// «Combates» of the mat manager's event (Raul, 2026-12-07): the match to play on top, then the queue
 /// under a heading per test, a tag on what holds a match, and the played ones folded at the end.
 void main() {
   const sizes = {

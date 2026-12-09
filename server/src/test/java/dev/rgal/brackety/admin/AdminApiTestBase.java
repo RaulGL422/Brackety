@@ -62,7 +62,7 @@ abstract class AdminApiTestBase extends EventApiTest {
         return JsonPath.read(body, "$.accessToken");
     }
 
-    void referee(UUID match, String type, String side, int known) throws Exception {
+    void matManager(UUID match, String type, String side, int known) throws Exception {
         call(
                         post("/api/v1/matches/" + match + "/events")
                                 .content("""

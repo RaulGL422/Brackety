@@ -9,7 +9,7 @@ enum TieRule {
   /// A match between them, which counts for nothing else.
   match,
 
-  /// The club or the mat's referee orders them by hand.
+  /// The club or the mat's mat manager orders them by hand.
   club;
 
   String get json => name.toUpperCase();

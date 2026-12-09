@@ -4,7 +4,7 @@ public enum MatchEventType {
     START,
     STOP,
     POINT,
-    /** Takes points off a fighter (its value, 1 by default), never below 0: the referee's manual correction. */
+    /** Takes points off a fighter (its value, 1 by default), never below 0: the mat manager's manual correction. */
     POINT_REMOVED,
     WARNING,
     /** Only for fighters aged 4 to 7. */
@@ -26,12 +26,12 @@ public enum MatchEventType {
     SUBMISSION,
     /** The side that won the extra time of a match tied after every tiebreaker (grappling). */
     EXTRA_TIME,
-    /** The side the referee names the winner of a match tied after every tiebreaker, with no extra time. */
-    REFEREE_DECISION,
-    /** The referee sends the fighters back to the start: the actions locked until a reset are free again. */
+    /** The side the mat manager names the winner of a match tied after every tiebreaker, with no extra time. */
+    MAT_MANAGER_DECISION,
+    /** The mat manager sends the fighters back to the start: the actions locked until a reset are free again. */
     POSITION_RESET;
 
-    /** What an UNDO can take back: the referee's scoring actions, not the clock's start and stop nor the outcome. */
+    /** What an UNDO can take back: the mat manager's scoring actions, not the clock's start and stop nor the outcome. */
     boolean undoable() {
         return switch (this) {
             case POINT,
@@ -42,7 +42,7 @@ public enum MatchEventType {
                     DISQUALIFICATION,
                     SUBMISSION,
                     EXTRA_TIME,
-                    REFEREE_DECISION,
+                    MAT_MANAGER_DECISION,
                     POSITION_RESET -> true;
             case START, STOP, FINISH, CANCEL, REOPEN, UNDO -> false;
         };

@@ -35,9 +35,9 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 /**
  * A whole F1 day through the real API, with chance instead of a script (fixed seeds, so a failure repeats): 3 mats,
  * individual groups sent to any mat at any time with wildcards fighting elsewhere, groups of teams of 2 and 3 with
- * wildcard teams going to the pool, referees who sometimes take another match than the recommended one or try a
+ * wildcard teams going to the pool, mat managers who sometimes take another match than the recommended one or try a
  * locked one, matches ended early by a disqualification, cancelled matches, groups undone before they start, and
- * optionally a mat without a referee.
+ * optionally a mat without a mat manager.
  *
  * <p>After every step: nobody in two matches, one match per mat, nobody starts before the least rest, a mat with
  * individual matches of its own never takes one from the pool, a locked match is refused, and the day never stalls.
@@ -78,7 +78,7 @@ class EventDaySimulationTest extends EventApiTest {
     @ValueSource(longs = {66, 77})
     void aDisabledMatHoldsNothingBack(long seed) throws Exception {
         // Mat 3 is disabled: no individual group goes there, the pool must not wait for it.
-        jdbc.sql("update mat set referee_account_id = null, disabled_at = now() where number = 3")
+        jdbc.sql("update mat set mat_manager_account_id = null, disabled_at = now() where number = 3")
                 .update();
         new Day(new Random(seed), Set.of(1, 2), false).run();
     }
@@ -101,7 +101,7 @@ class EventDaySimulationTest extends EventApiTest {
     private final class Day {
 
         private final Random random;
-        private final Set<Integer> refereed;
+        private final Set<Integer> managed;
         private final boolean mixed;
         // Who fights the individual groups, and who their wildcards can be.
         private final List<UUID> individualPeople;
@@ -121,9 +121,9 @@ class EventDaySimulationTest extends EventApiTest {
         private final Map<String, Integer> seen = new HashMap<>();
         private final Set<Integer> poolMats = new HashSet<>();
 
-        Day(Random random, Set<Integer> refereed, boolean mixed) throws Exception {
+        Day(Random random, Set<Integer> managed, boolean mixed) throws Exception {
             this.random = random;
-            this.refereed = refereed;
+            this.managed = managed;
             this.mixed = mixed;
             jdbc.sql("delete from mat where number > 3").update();
             jdbc.sql("update modality set min_rest_seconds = ?, changeover_seconds = 0")
@@ -159,7 +159,7 @@ class EventDaySimulationTest extends EventApiTest {
                 if (random.nextInt(100) < 2) {
                     undoAGroup();
                 }
-                for (var mat : List.copyOf(refereed)) {
+                for (var mat : List.copyOf(managed)) {
                     step(mat);
                 }
                 checkFloor();
@@ -253,7 +253,7 @@ class EventDaySimulationTest extends EventApiTest {
             }
             String match =
                     roll < 30 && !available.isEmpty() ? available.get(random.nextInt(available.size())) : recommended;
-            // At least once a day a referee takes another one than the recommended, then by chance.
+            // At least once a day a mat manager takes another one than the recommended, then by chance.
             var others = available.stream().filter(m -> !m.equals(recommended)).toList();
             if (!seen.containsKey("other than recommended") && tick > 20 && !others.isEmpty()) {
                 match = others.get(random.nextInt(others.size()));
@@ -322,7 +322,7 @@ class EventDaySimulationTest extends EventApiTest {
             idleTicks++;
             if (idleTicks * TICK.toSeconds() > MIN_REST_SECONDS + TICK.toSeconds()) {
                 var boards = new StringBuilder();
-                for (var mat : refereed) {
+                for (var mat : managed) {
                     boards.append("\nmat ").append(mat).append(": ").append(board(mat));
                 }
                 fail("tick %d: %d matches pending and nothing starts.%s\n%s", tick, pending(), boards, log);
@@ -396,7 +396,7 @@ class EventDaySimulationTest extends EventApiTest {
                         {"participantIds":[%s],"ghostIds":[%s]}""".formatted(quoted(ids(real)), quoted(ids(ghosts)));
                 kidsGrouped.addAll(real);
                 // The teens' category spreads its matches over the free mats: its individual groups too.
-                var numbers = new ArrayList<>(refereed);
+                var numbers = new ArrayList<>(managed);
                 Collections.sort(numbers);
                 mat = mixed ? "null" : "\"" + matId(numbers.get(random.nextInt(numbers.size()))) + "\"";
             }

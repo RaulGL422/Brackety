@@ -23,7 +23,7 @@ import 'club_panel_screen.dart';
 
 /// The event's fields: name, date, match rules and attendance points. They save with a button (an
 /// autosave that silently skipped an invalid field lost a new mat, Raul 2026-11-23). The mats and
-/// their referees are in «Tapices».
+/// their mat managers are in «Tapices».
 class EventSettingsForm extends ConsumerStatefulWidget {
   const EventSettingsForm({
     super.key,
@@ -87,7 +87,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
     super.dispose();
   }
 
-  // A QR access for a mat puts its referee there on the server: show it, unless the club has changes to save.
+  // A QR access for a mat puts its mat manager there on the server: show it, unless the club has changes to save.
   @override
   void didUpdateWidget(covariant EventSettingsForm oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -356,7 +356,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
             name: _name.text.trim(),
             date: _date,
             // The latest mats, as «Tapices» left them: this page does not change them.
-            matReferees: widget.initial.matReferees,
+            managersByMat: widget.initial.managersByMat,
             matchLength: length,
             pointsLimit: limit,
             attendancePoints: parseAttendancePoints(_attendance.text)!,
@@ -385,7 +385,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
       );
     } on DioException catch (e) {
       toasts.show(switch (ApiError.from(e).code) {
-        'MAT_HAS_MATCHES' => l10n.settingsMatNeedsReferee,
+        'MAT_HAS_MATCHES' => l10n.settingsMatNeedsMatManager,
         'MAT_HAS_GROUPS' => l10n.settingsMatHasGroups,
         'TEAM_CATEGORIES_EXIST' => l10n.optionTeamCategoriesInUse,
         'TESTS_IN_USE' => l10n.optionMultipleTestsInUse,
@@ -529,7 +529,9 @@ class _StaffNameFieldState extends ConsumerState<_StaffNameField> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final roles = widget.member.roles
-        .map((r) => r == 'REFEREE' ? l10n.staffReferee : l10n.staffHelper)
+        .map(
+          (r) => r == 'MAT_MANAGER' ? l10n.staffMatManager : l10n.staffHelper,
+        )
         .join(', ');
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.s),
@@ -552,7 +554,7 @@ class _StaffNameFieldState extends ConsumerState<_StaffNameField> {
   }
 }
 
-/// «Personal»: who helps and referees with their names and permissions, invitations, QR accesses and
+/// «Personal»: who helps and mat managers with their names and permissions, invitations, QR accesses and
 /// who downloaded personal data.
 class StaffSettings extends StatelessWidget {
   const StaffSettings({
@@ -592,7 +594,7 @@ class StaffSettings extends StatelessWidget {
         const SizedBox(height: AppSpacing.xl),
         QrAccessSection(
           eventId: eventId,
-          matReferees: settings.matReferees,
+          managersByMat: settings.managersByMat,
           hasGrouper: settings.staff.any(
             (m) => m.permissions.contains(EventPermission.groups),
           ),

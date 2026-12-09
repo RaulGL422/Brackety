@@ -33,7 +33,7 @@ String winHow(AppLocalizations l10n, MatchView view) {
     EndReason.warnings => l10n.howWarnings,
     EndReason.submission => l10n.howFinish(finish ?? l10n.tlSubmission),
     EndReason.extraTime => l10n.howExtraTime,
-    EndReason.referee => l10n.howReferee,
+    EndReason.matManager => l10n.howMatManager,
     EndReason.points || EndReason.time || null => l10n.howPoints,
   };
 }
@@ -52,17 +52,17 @@ String resultNote(AppLocalizations l10n, MatchView view) {
         );
 }
 
-/// Under the clock: what the referee has to know right now, or null.
+/// Under the clock: what the mat manager has to know right now, or null.
 String? stripNote(AppLocalizations l10n, MatchView view, {required bool over}) {
   if (view.finished) return resultNote(l10n, view);
-  if (view.needsRefereeDecision) return l10n.noteRefereeTie;
+  if (view.needsMatManagerDecision) return l10n.noteMatManagerTie;
   if (view.needsExtraTime) return l10n.noteExtraTimeTie;
   if (view.endReason == EndReason.time) {
     return view.scoring.pointsAfterTime
         ? l10n.noteTimeUpLastPoint
         : l10n.noteTimeUp;
   }
-  // Over, not finished yet: the foot says who wins if the referee finishes.
+  // Over, not finished yet: the foot says who wins if the mat manager finishes.
   if (over) return endLabel(l10n, view.endReason);
   if (!view.timed) {
     return view.pointsLimit > 0 ? l10n.noteLimit(view.pointsLimit) : null;
@@ -75,7 +75,7 @@ String? stripNote(AppLocalizations l10n, MatchView view, {required bool over}) {
 String footerText(AppLocalizations l10n, MatchView view, {required bool over}) {
   if (view.finished) return l10n.footerSaved;
   if (!view.started) return l10n.footerCallFighters;
-  if (view.needsRefereeDecision || view.needsExtraTime) {
+  if (view.needsMatManagerDecision || view.needsExtraTime) {
     return l10n.footerMissingPoint;
   }
   final winner = view.winner;

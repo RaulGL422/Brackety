@@ -22,7 +22,7 @@ public record EventSettingsResponse(
         int matchSeconds,
         int pointsLimit,
         List<MatSettings> mats,
-        List<StaffMember> referees,
+        List<StaffMember> matManagers,
         List<StaffMember> staff,
         List<CategoryResponse> categories,
         List<OrganizationResponse> organizations,
@@ -83,7 +83,7 @@ public record EventSettingsResponse(
         }
     }
 
-    public record MatSettings(UUID id, int number, UUID refereeId) {}
+    public record MatSettings(UUID id, int number, UUID matManagerId) {}
 
     /**
      * {@code personName}: who is behind the account in this event, set by the club; null until then. {@code roles}:

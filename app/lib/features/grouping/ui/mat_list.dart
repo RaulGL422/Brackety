@@ -7,7 +7,7 @@ import '../../events/data/mat_overview.dart';
 import '../../events/state/club_providers.dart';
 
 /// Where the next group goes, as a list with each mat's load: "Automatic" (the mat free first,
-/// chosen by the server) or any mat in use, with or without a referee yet. A disabled mat is
+/// chosen by the server) or any mat in use, with or without a mat manager yet. A disabled mat is
 /// listed, struck through, and cannot be picked.
 class MatList extends ConsumerWidget {
   const MatList({
@@ -68,7 +68,10 @@ class MatList extends ConsumerWidget {
   String _detail(AppLocalizations l10n, MatOverview mat) =>
       mat.disabledAt != null
       ? l10n.matNoGroups
-      : l10n.matRefereeGroups(mat.referee ?? l10n.matNoReferee, mat.groups);
+      : l10n.matManagerGroups(
+          mat.matManager ?? l10n.matNoMatManager,
+          mat.groups,
+        );
 }
 
 class _MatRow extends StatelessWidget {
@@ -183,7 +186,7 @@ class _Radio extends StatelessWidget {
   );
 }
 
-/// A bold line over a small one: a mat and its referee, or its load and what it counts.
+/// A bold line over a small one: a mat and its mat manager, or its load and what it counts.
 class _TwoLines extends StatelessWidget {
   const _TwoLines({
     required this.top,

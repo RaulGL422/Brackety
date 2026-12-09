@@ -28,7 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The event's helpers and referees with their own accounts (F1-5, docs/modulos/ayudantes-permisos.md): the club
+ * The event's helpers and mat managers with their own accounts (F1-5, docs/modulos/ayudantes-permisos.md): the club
  * invites them by email, they accept with that same email, and the club can take them out again.
  */
 @Service
@@ -88,7 +88,7 @@ public class StaffService {
     public InvitationResponse invite(UUID eventId, UUID accountId, String email, EventRole role) {
         access.require(eventId, accountId, EventRole.CLUB);
         if (role == EventRole.CLUB) {
-            throw EventException.invalid("Invite a helper or a referee.");
+            throw EventException.invalid("Invite a helper or a mat manager.");
         }
         var address = Account.normalizeEmail(email);
         var invited = accounts.findByEmail(address);
@@ -160,7 +160,7 @@ public class StaffService {
         return eventId;
     }
 
-    /** Takes a helper or referee out of the event; a referee must leave their mat first. */
+    /** Takes a helper or mat manager out of the event; a mat manager must leave their mat first. */
     @Transactional
     public void remove(UUID eventId, UUID accountId, UUID memberId, EventRole role) {
         access.require(eventId, accountId, EventRole.CLUB);
@@ -172,11 +172,11 @@ public class StaffService {
                 .findFirst()
                 .orElseThrow(EventException::notFound);
         // Only a mat the settings show as theirs: without OWN_MAT the settings leave them out of the list.
-        if (role == EventRole.REFEREE
+        if (role == EventRole.MAT_MANAGER
                 && access.has(eventId, memberId, EventPermission.OWN_MAT)
-                && !mats.findByEventIdAndRefereeAccountIdOrderByNumber(eventId, memberId)
+                && !mats.findByEventIdAndMatManagerAccountIdOrderByNumber(eventId, memberId)
                         .isEmpty()) {
-            throw EventException.conflict("REFEREE_ON_MAT", "Take them off their mat first.");
+            throw EventException.conflict("MAT_MANAGER_ON_MAT", "Take them off their mat first.");
         }
         staff.delete(member);
         staff.flush();
@@ -186,7 +186,7 @@ public class StaffService {
         releaseMatsWithoutOwnMat(eventId, memberId);
     }
 
-    /** What a helper or referee may do; the club's own permissions are not for changing. */
+    /** What a helper or mat manager may do; the club's own permissions are not for changing. */
     @Transactional
     public Set<EventPermission> permissions(
             UUID eventId, UUID accountId, UUID memberId, Set<EventPermission> permissions) {

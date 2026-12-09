@@ -16,7 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * The club imports the CSV of a referee's device that could not send its queue (docs/modulos/offline.md), signed by
+ * The club imports the CSV of a mat manager's device that could not send its queue (docs/modulos/offline.md), signed by
  * that device (docs/producto/panel-club-rediseno.md, 5).
  */
 class OfflineImportControllerTest extends ScoreboardApiTest {
@@ -25,16 +25,16 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
     OfflineOpsKeys keys;
 
     UUID match;
-    UUID referee;
+    UUID matManager;
 
     @BeforeEach
     void pickMatch() {
         match = match(young, 0, 1);
-        referee = accountId("arbitro1");
+        matManager = accountId("arbitro1");
     }
 
     @Test
-    void importsInOrderAsTheRefereeAndASecondImportChangesNothing() throws Exception {
+    void importsInOrderAsTheMatManagerAndASecondImportChangesNothing() throws Exception {
         var csv = signed(row(UUID.randomUUID(), "START", "", "", "09:00:00", 0)
                 + row(UUID.randomUUID(), "POINT", "RED", "", "09:00:10", 1)
                 + row(UUID.randomUUID(), "WARNING", "BLUE", "\"Agarre; sin soltar\"", "09:00:20", 2));
@@ -179,7 +179,7 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
         importAs("club1", csv.replace(";POINT;RED;", ";POINT;BLUE;"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("OPS_BAD_SIGNATURE"));
-        importAs("club1", csv.replace(referee.toString() + ";", accountId("arbitro2") + ";"))
+        importAs("club1", csv.replace(matManager.toString() + ";", accountId("arbitro2") + ";"))
                 .andExpect(status().isBadRequest());
 
         call(get(path(match)), "club1")
@@ -189,7 +189,7 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
     @Test
     void theBoardHandsEachDeviceTheKeyOfItsAccount() throws Exception {
         call(get("/api/v1/mats/" + matOf(match) + "/board"), "arbitro1")
-                .andExpect(jsonPath("$.offlineKey").value(keys.keyOf(referee)));
+                .andExpect(jsonPath("$.offlineKey").value(keys.keyOf(matManager)));
         call(get("/api/v1/mats/" + matOf(match) + "/board"), "club1")
                 .andExpect(jsonPath("$.offlineKey").value(keys.keyOf(accountId("club1"))));
     }
@@ -205,10 +205,10 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
     }
 
     @Test
-    void theActorColumnCannotNameAnotherReferee() throws Exception {
+    void theActorColumnCannotNameAnotherMatManager() throws Exception {
         var club = accountId("club1");
         var csv = signed(
-                row(UUID.randomUUID(), "START", "", "", "09:00:00", 0).replace(referee.toString(), club.toString()));
+                row(UUID.randomUUID(), "START", "", "", "09:00:00", 0).replace(matManager.toString(), club.toString()));
 
         importAs("club1", csv).andExpect(jsonPath("$.applied").value(1));
 
@@ -217,7 +217,7 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
     }
 
     @Test
-    void aRefereeSignsOnlyTheMatchesOfTheirMat() throws Exception {
+    void aMatManagerSignsOnlyTheMatchesOfTheirMat() throws Exception {
         var csv = signedBy(accountId("arbitro2"), row(UUID.randomUUID(), "START", "", "", "09:00:00", 0));
 
         importAs("club1", csv)
@@ -245,7 +245,7 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
 
     @Test
     void aHugeBodyIsRefusedBeforeItIsRead() throws Exception {
-        var huge = "brackety-offline-ops;4;%s;00\r\n".formatted(referee)
+        var huge = "brackety-offline-ops;4;%s;00\r\n".formatted(matManager)
                 + SignedOpsFile.COLUMNS
                 + row(UUID.randomUUID(), "START", "", "", "09:00:00", 0).repeat(120_000);
 
@@ -260,12 +260,12 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
 
     private String row(UUID opId, String type, String side, String reason, String time, int knownEvents) {
         return "%s;%s;%s;%s;%s;2027-03-10T%sZ;%d;%s;;\r\n"
-                .formatted(opId, match, type, side, reason, time, knownEvents, referee);
+                .formatted(opId, match, type, side, reason, time, knownEvents, matManager);
     }
 
     /** The file arbitro1's device exports: signed with its key. */
     private String signed(String rows) {
-        return signedBy(referee, rows);
+        return signedBy(matManager, rows);
     }
 
     private String signedBy(UUID account, String rows) {

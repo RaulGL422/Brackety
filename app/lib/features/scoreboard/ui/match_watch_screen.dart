@@ -83,7 +83,7 @@ class MatchWatchScreen extends ConsumerWidget {
   }
 }
 
-/// The time left, counted on this device from what the server last said (as the referee's
+/// The time left, counted on this device from what the server last said (as the mat manager's
 /// clock does) and set right again with every update: running or stopped, or why it ended.
 class _WatchClock extends ConsumerStatefulWidget {
   const _WatchClock({required this.view});

@@ -139,7 +139,7 @@ void main() {
     expect(find.text('No rulebook'), findsOneWidget);
   });
 
-  testWidgets('the referee sees the button only when the phase has one', (
+  testWidgets('the mat manager sees the button only when the phase has one', (
     tester,
   ) async {
     await tester.pumpWidget(app(const RulebookButton(eventId: 'e1')));

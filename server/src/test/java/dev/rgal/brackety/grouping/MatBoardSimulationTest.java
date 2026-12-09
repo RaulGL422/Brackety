@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * Whole groups played through the API as the referees would: each mat starts the recommended match, the
+ * Whole groups played through the API as the mat managers would: each mat starts the recommended match, the
  * clock runs out, the match is finished. Ghosts and teams share fighters with other mats; groups arrive
  * while others fight. The recommended match must always start (never a fighter in two matches).
  */
@@ -65,7 +65,7 @@ class MatBoardSimulationTest extends EventApiTest {
     }
 
     @Test
-    void theRefereesPlayEachMatInThePlannedOrderWhenAllGoesToTime() throws Exception {
+    void theMatManagersPlayEachMatInThePlannedOrderWhenAllGoesToTime() throws Exception {
         var first = participants(4, 7);
         var second = participants(3, 7);
         var third = participants(4, 8);
@@ -166,7 +166,7 @@ class MatBoardSimulationTest extends EventApiTest {
             var fighters = fighters(recommended);
             assertThat(fighters).as("a fighter in two matches at once").noneMatch(busy::contains);
             busy.addAll(fighters);
-            // A team match from the pool takes the mat of the referee who starts it.
+            // A team match from the pool takes the mat of the mat manager who starts it.
             as(
                             "arbitro" + number,
                             post("/api/v1/matches/" + recommended + "/events").content("""
@@ -176,7 +176,7 @@ class MatBoardSimulationTest extends EventApiTest {
         }
         clock.advance(Duration.ofSeconds(180));
         for (var i = 0; i < started.size(); i++) {
-            referee(started.get(i), "FINISH").andExpect(status().isOk());
+            matManager(started.get(i), "FINISH").andExpect(status().isOk());
         }
         clock.advance(Duration.ofSeconds(30));
         // Tokens expire as the clock moves on: log in again next round.
@@ -192,8 +192,8 @@ class MatBoardSimulationTest extends EventApiTest {
                 .getContentAsString();
     }
 
-    /** As the referee of the match's mat. */
-    private ResultActions referee(String matchId, String type) throws Exception {
+    /** As the mat manager of the match's mat. */
+    private ResultActions matManager(String matchId, String type) throws Exception {
         var mat = jdbc.sql("select m.number from fight_match f join mat m on m.id = f.mat_id where f.id = ?::uuid")
                 .param(matchId)
                 .query(Integer.class)

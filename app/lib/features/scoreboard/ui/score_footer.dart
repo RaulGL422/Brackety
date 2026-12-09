@@ -8,10 +8,10 @@ import 'board_scale.dart';
 import 'scoreboard_text.dart';
 import 'strip_buttons.dart';
 
-/// The foot (TN-6, option 1, Raul 2026-11-30): what the referee needs to read ("Último: +1
+/// The foot (TN-6, option 1, Raul 2026-11-30): what the mat manager needs to read ("Último: +1
 /// Derribar, Lucía", "Llama a los dos al tapiz"…) and, under it, the moment's action on the
 /// left and the correction always on the right, where the thumb goes by habit: Deshacer while
-/// it goes on (off before the start); Corregir on a tie waiting for the referee ([onCorrect]:
+/// it goes on (off before the start); Corregir on a tie waiting for the mat manager ([onCorrect]:
 /// the points again) and once finished ([onReopen]). [stacked]: the column beside the corners
 /// with height to spare: the action big and the correction under it, both full width (Raul,
 /// 2026-12-08).
@@ -44,7 +44,7 @@ class ScoreFooter extends StatelessWidget {
     if (view.finished) {
       return (l10n.correct, Icons.edit_outlined, onReopen, l10n.reopenMatch);
     }
-    if (view.needsRefereeDecision || view.needsExtraTime) {
+    if (view.needsMatManagerDecision || view.needsExtraTime) {
       return (l10n.correct, Icons.edit_outlined, onCorrect, null);
     }
     final target = view.started && view.review == null

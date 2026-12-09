@@ -40,7 +40,7 @@ class AdminEventResetTest extends AdminApiTestBase {
         var file = Files.write(
                 dir.resolve("f1.brackety"), json.writeValueAsBytes(packages.export(eventId, accountId("club1"))));
         // After the package: a match starts and a new group is made.
-        referee(match(young, 0, 1), "START", null, 0);
+        matManager(match(young, 0, 1), "START", null, 0);
         group("9-10", participants(10, "Otro"));
         var audit = rows("select count(*) from admin_audit");
         assertThat(audit).isPositive();

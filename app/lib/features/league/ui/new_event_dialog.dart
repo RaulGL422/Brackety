@@ -20,7 +20,7 @@ final _sportsProvider = FutureProvider.autoDispose<List<Sport>>(
 
 /// Creates a tournament or the first matchday of a league (name, day, sport and mats; the rare
 /// options folded away) and opens its panel: the caller is its club, and adds categories, people
-/// and referees there.
+/// and mat managers there.
 Future<void> showNewEventDialog(BuildContext context) =>
     showDialog<void>(context: context, builder: (_) => const _NewEventDialog());
 

@@ -33,14 +33,14 @@ class TestMatchesTest extends EventApiTest {
     private static final String DUEL = """
             {"name":"El duelo","matchSeconds":0,"pointsLimit":1,"scoring":{"actions":[{"value":1,"label":"Atrapar el kombo"}],
              "warningPoints":[0],"warningsToDisqualify":0,"superiorityGap":0,"pointsAfterTime":false,
-             "disqualificationScores":false,"oneHandWarnings":false,"finishes":[],"tiebreaks":["REFEREE"],
+             "disqualificationScores":false,"oneHandWarnings":false,"finishes":[],"tiebreaks":["MAT_MANAGER"],
              "classification":[]}}""";
     private static final String STANDING = """
             {"name":"Lucha pie","matchSeconds":45,"pointsLimit":3,"scoring":{"actions":[
              {"value":1,"label":"Sacar del cuadrado"},{"value":1,"label":"Llegar a la espalda"},
              {"value":1,"label":"Derribar"}],
              "warningPoints":[0],"warningsToDisqualify":0,"superiorityGap":0,"pointsAfterTime":true,
-             "disqualificationScores":false,"oneHandWarnings":false,"finishes":[],"tiebreaks":["REFEREE"],
+             "disqualificationScores":false,"oneHandWarnings":false,"finishes":[],"tiebreaks":["MAT_MANAGER"],
              "classification":[]}}""";
 
     @Autowired
@@ -266,14 +266,14 @@ class TestMatchesTest extends EventApiTest {
     // Over both tests: the first wins everything, the second and third win the same with the same points and no
     // warnings (each beats the other once), the last wins nothing.
     @Test
-    void aTieForSecondWaitsForTheRefereeAndTheirChoiceIsKept() throws Exception {
+    void aTieForSecondWaitsForTheMatManagerAndTheirChoiceIsKept() throws Exception {
         playGroup();
         var standings = "/api/v1/events/" + eventId + "/groups/" + group() + "/standings";
 
         call(get(standings), "ayudante1")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.complete").value(true))
-                .andExpect(jsonPath("$.awaitsReferee").value(true))
+                .andExpect(jsonPath("$.awaitsMatManager").value(true))
                 .andExpect(
                         jsonPath("$.rows[0].competitorId").value(fighters.get(0).toString()))
                 .andExpect(jsonPath("$.rows[0].wins").value(6))
@@ -291,7 +291,7 @@ class TestMatchesTest extends EventApiTest {
 
         call(put(tiebreak).content(order), "arbitro1")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.awaitsReferee").value(false))
+                .andExpect(jsonPath("$.awaitsMatManager").value(false))
                 .andExpect(
                         jsonPath("$.rows[1].competitorId").value(fighters.get(2).toString()))
                 .andExpect(jsonPath("$.rows[1].place").value(2))
@@ -305,7 +305,8 @@ class TestMatchesTest extends EventApiTest {
                 .isEqualTo(2);
     }
 
-    // A category whose ties go to a tiebreak match (Ajustes, «Podios y empates»): the referee adds it, it is fought on
+    // A category whose ties go to a tiebreak match (Ajustes, «Podios y empates»): the mat manager adds it, it is fought
+    // on
     // the group's mat and it only orders the tied ones.
     @Test
     void aTieOfACategoryWithTiebreakMatchesIsFoughtOnTheGroupsMat() throws Exception {
@@ -322,7 +323,7 @@ class TestMatchesTest extends EventApiTest {
 
         call(get(group + "/standings"), "club1")
                 .andExpect(jsonPath("$.pendingTie").value("MATCH"))
-                .andExpect(jsonPath("$.awaitsReferee").value(true))
+                .andExpect(jsonPath("$.awaitsMatManager").value(true))
                 .andExpect(jsonPath("$.rows[1].tied").value(true))
                 .andExpect(jsonPath("$.rows[3].place").value(3));
         call(
@@ -378,7 +379,7 @@ class TestMatchesTest extends EventApiTest {
     }
 
     @Test
-    void fewerWarningsBreakTheTieBeforeTheReferee() throws Exception {
+    void fewerWarningsBreakTheTieBeforeTheMatManager() throws Exception {
         playGroup();
         var warned = jdbc.sql("select id from fight_match where event_id = ? and red_participant_id = ? limit 1")
                 .params(eventId, fighters.get(1))
@@ -390,7 +391,7 @@ class TestMatchesTest extends EventApiTest {
                 .update();
 
         call(get("/api/v1/events/" + eventId + "/groups/" + group() + "/standings"), "club1")
-                .andExpect(jsonPath("$.awaitsReferee").value(false))
+                .andExpect(jsonPath("$.awaitsMatManager").value(false))
                 .andExpect(
                         jsonPath("$.rows[1].competitorId").value(fighters.get(2).toString()))
                 .andExpect(jsonPath("$.rows[1].place").value(2))
@@ -414,7 +415,7 @@ class TestMatchesTest extends EventApiTest {
                 .andExpect(jsonPath("$[0].groupId").value(group().toString()))
                 .andExpect(jsonPath("$[0].categoryName").value("4-6"))
                 .andExpect(jsonPath("$[0].finishedAt").isNotEmpty())
-                .andExpect(jsonPath("$[0].awaitsReferee").value(true))
+                .andExpect(jsonPath("$[0].awaitsMatManager").value(true))
                 .andExpect(jsonPath("$[0].places[0].name").value("Peque0 Prueba"))
                 .andExpect(jsonPath("$[0].places[0].place").value(1))
                 .andExpect(jsonPath("$[0].places[1].tied").value(true))

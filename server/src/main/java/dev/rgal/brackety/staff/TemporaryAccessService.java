@@ -40,7 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
  * a QR; scanning it signs them in to a temporary account that only exists in this event, with the permissions of its
  * role, while the phase lasts. The code works once and signing in closes any other session of that account. If the
  * session drops, they sign in again with the account's sign-in and password, shown next to the QR (Raul,
- * 2026-11-22: 15 QR for 3 referees). A phase created while it is open takes it with its mat. The club renews it (a
+ * 2026-11-22: 15 QR for 3 mat managers). A phase created while it is open takes it with its mat. The club renews it (a
  * new code and password, the old device out) or ends it at any moment.
  */
 @Service
@@ -113,16 +113,16 @@ class TemporaryAccessService implements TemporarySignIn {
                 .toList();
     }
 
-    /** {@code mat}: for a referee, the mat they take (it may have had another). */
+    /** {@code mat}: for a mat manager, the mat they take (it may have had another). */
     @Transactional
     public TemporaryAccessResponse create(UUID eventId, UUID accountId, String name, EventRole role, Integer mat) {
         access.require(eventId, accountId, EventRole.CLUB);
         phase.requireNotFinished(eventId);
         if (role == EventRole.CLUB) {
-            throw EventException.invalid("A QR access is for a helper or a referee.");
+            throw EventException.invalid("A QR access is for a helper or a mat manager.");
         }
-        if (mat != null && role != EventRole.REFEREE) {
-            throw EventException.invalid("Only a referee takes a mat.");
+        if (mat != null && role != EventRole.MAT_MANAGER) {
+            throw EventException.invalid("Only a mat manager takes a mat.");
         }
         if (accesses.countByEventId(eventId) >= MAX_PER_EVENT) {
             throw EventException.conflict("TOO_MANY_QR_ACCESSES", "This event has too many QR accesses.");
@@ -135,7 +135,7 @@ class TemporaryAccessService implements TemporarySignIn {
         staff.flush();
         names.put(eventId, account.getId(), name.strip());
         if (mat != null) {
-            events.assignReferee(eventId, mat, account.getId());
+            events.assignMatManager(eventId, mat, account.getId());
         }
         var raw = RandomTokens.newToken();
         var created = accesses.save(
@@ -202,7 +202,7 @@ class TemporaryAccessService implements TemporarySignIn {
         }
     }
 
-    /** A phase created while this one is open: its QR accesses go on to it, the referees with their mat. */
+    /** A phase created while this one is open: its QR accesses go on to it, the mat managers with their mat. */
     @EventListener
     void phaseCreated(PhaseCreated created) {
         var now = clock.instant();
@@ -214,9 +214,9 @@ class TemporaryAccessService implements TemporarySignIn {
             names.put(created.eventId(), accountId, temporary.getName());
             accesses.save(temporary.copyFor(created.eventId(), now));
             fromMats.stream()
-                    .filter(m -> accountId.equals(m.getRefereeAccountId()))
+                    .filter(m -> accountId.equals(m.getMatManagerAccountId()))
                     .findFirst()
-                    .ifPresent(m -> events.assignReferee(created.eventId(), m.getNumber(), accountId));
+                    .ifPresent(m -> events.assignMatManager(created.eventId(), m.getNumber(), accountId));
         }
     }
 
@@ -261,7 +261,7 @@ class TemporaryAccessService implements TemporarySignIn {
     private TemporaryAccessResponse response(
             TemporaryAccess a, List<Mat> eventMats, String signIn, String rawToken, String password) {
         var mat = eventMats.stream()
-                .filter(m -> a.getAccountId().equals(m.getRefereeAccountId()))
+                .filter(m -> a.getAccountId().equals(m.getMatManagerAccountId()))
                 .map(Mat::getNumber)
                 .findFirst()
                 .orElse(null);

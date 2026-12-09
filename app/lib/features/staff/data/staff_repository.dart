@@ -11,7 +11,7 @@ final staffRepositoryProvider = Provider<StaffRepository>(
 /// The roles a club invites (F1-5); the club itself is never invited.
 enum StaffRole {
   grouper('GROUPER'),
-  referee('REFEREE');
+  matManager('MAT_MANAGER');
 
   const StaffRole(this.wire);
 
@@ -72,7 +72,7 @@ class InvitationOffer {
   final bool forYou;
 }
 
-/// The event's helpers and referees with their own accounts (docs/modulos/ayudantes-permisos.md).
+/// The event's helpers and mat managers with their own accounts (docs/modulos/ayudantes-permisos.md).
 class StaffRepository {
   StaffRepository(this._dio);
 

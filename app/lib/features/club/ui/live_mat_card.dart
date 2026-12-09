@@ -10,7 +10,7 @@ import '../../events/state/events_providers.dart';
 import 'mat_forecast.dart';
 
 /// One mat in «Directo» (TN-2): its state on top, the match on it now with the score, then its test,
-/// group, next match, since when it runs, end, referee and progress as labelled values. A tap opens
+/// group, next match, since when it runs, end, mat manager and progress as labelled values. A tap opens
 /// its board.
 class LiveMatCard extends ConsumerWidget {
   const LiveMatCard({
@@ -29,7 +29,7 @@ class LiveMatCard extends ConsumerWidget {
   void _openBoard(BuildContext context) =>
       context.push('/club/mats/${mat.id}?number=${mat.number}');
 
-  /// Test (only with tests), group, next match, end, referee and progress.
+  /// Test (only with tests), group, next match, end, mat manager and progress.
   List<(String, String)> _values(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
@@ -59,7 +59,7 @@ class LiveMatCard extends ConsumerWidget {
         (l10n.liveSince, time.format(started)),
       if (mat.matchInProgress || mat.pendingMatches > 0)
         (l10n.liveEnds, time.format(mat.estimatedEnd)),
-      (l10n.liveReferee, mat.referee ?? l10n.matNoReferee),
+      (l10n.liveMatManager, mat.matManager ?? l10n.matNoMatManager),
       if (mat.total > 0)
         (l10n.liveProgress, l10n.liveOf(mat.played, mat.total)),
     ];
@@ -123,14 +123,14 @@ class LiveMatCard extends ConsumerWidget {
 
   String _note(AppLocalizations l10n) {
     if (mat.matchesInReview > 0) return l10n.liveInReviewHint;
-    if (mat.referee == null) return l10n.liveNoRefereeHint;
+    if (mat.matManager == null) return l10n.liveNoMatManagerHint;
     if (mat.total == 0) return l10n.liveNoGroupsHint;
     if (mat.next == null) return l10n.liveNothingQueued;
     return l10n.liveVs(mat.next!.red, mat.next!.blue);
   }
 }
 
-/// «Revisar» while a match is in review and, for the club, «Asignar árbitro» on a mat without one
+/// «Revisar» while a match is in review and, for the club, «Asignar encargado» on a mat without one
 /// (in «Tapices»). Disabling a mat is there too: «Directo» is only to watch.
 class _Actions extends ConsumerWidget {
   const _Actions({
@@ -147,7 +147,7 @@ class _Actions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final assigns =
-        mat.referee == null &&
+        mat.matManager == null &&
         (ref.watch(myEventProvider(eventId)).value?.isClub ?? false);
     if (!assigns && mat.matchesInReview == 0) {
       return const SizedBox.shrink();
@@ -161,7 +161,7 @@ class _Actions extends ConsumerWidget {
         children: [
           if (assigns)
             _Filled(
-              label: l10n.liveAssignReferee,
+              label: l10n.liveAssignMatManager,
               onPressed: () => context.replace('/events/$eventId/club/control'),
             ),
           if (mat.matchesInReview > 0)
@@ -188,7 +188,7 @@ class _Filled extends StatelessWidget {
   );
 }
 
-enum _State { live, review, noReferee, done, idle }
+enum _State { live, review, noMatManager, done, idle }
 
 class _Head extends StatelessWidget {
   const _Head({required this.mat});
@@ -198,7 +198,7 @@ class _Head extends StatelessWidget {
   _State get _state {
     if (mat.matchesInReview > 0) return _State.review;
     if (mat.matchInProgress) return _State.live;
-    if (mat.referee == null) return _State.noReferee;
+    if (mat.matManager == null) return _State.noMatManager;
     if (mat.total > 0 && mat.played == mat.total) return _State.done;
     return _State.idle;
   }
@@ -218,7 +218,7 @@ class _Head extends StatelessWidget {
     final label = switch (state) {
       _State.live => l10n.liveStateLive,
       _State.review => l10n.liveStateReview,
-      _State.noReferee => l10n.liveStateNoReferee,
+      _State.noMatManager => l10n.liveStateNoMatManager,
       _State.done => l10n.liveStateDone,
       _State.idle => l10n.liveStateIdle,
     };

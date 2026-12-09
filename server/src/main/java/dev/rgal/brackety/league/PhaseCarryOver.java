@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * What a new phase inherits from the one it comes from: the staff who last and their permissions, the mats (with
- * their referee if they stay), the categories, the clubs and the advanced options. The entries do not pass: each
+ * their mat manager if they stay), the categories, the clubs and the advanced options. The entries do not pass: each
  * person re-enrols.
  */
 @Component
@@ -55,8 +55,8 @@ class PhaseCarryOver {
         access.copyPermissions(from, to);
         var kept = lasting.stream().map(EventStaff::getAccountId).collect(Collectors.toSet());
         for (var mat : mats.findByEventIdOrderByNumber(from)) {
-            var referee = kept.contains(mat.getRefereeAccountId()) ? mat.getRefereeAccountId() : null;
-            mats.save(new Mat(to, mat.getNumber(), referee));
+            var matManager = kept.contains(mat.getMatManagerAccountId()) ? mat.getMatManagerAccountId() : null;
+            mats.save(new Mat(to, mat.getNumber(), matManager));
         }
         for (var c : categories.findByEventIdOrderByMinAge(from)) {
             categories.save(c.copyFor(to));

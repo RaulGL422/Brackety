@@ -33,8 +33,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
  * The Trofeo de Navidad halfway through the morning, so every screen has something to show from the start: mat 1
- * (4-7) on its second test with a match in progress, a tie the referee decided and a warning; mat 2 (8-10) finished,
- * one group with a three-way tie for the referee to break and the other with a disqualification; mat 3 (11-13) with a
+ * (4-7) on its second test with a match in progress, a tie the mat manager decided and a warning; mat 2 (8-10) finished,
+ * one group with a three-way tie for the mat manager to break and the other with a disqualification; mat 3 (11-13) with a
  * group just made and its first match in the club's review. Each band keeps children without a group, to make more by
  * hand.
  */
@@ -86,7 +86,7 @@ class ChristmasTrophyScenario implements Scenario {
     public String description() {
         return "XIV Trofeo de Navidad today, halfway: " + ChristmasTrophy.accounts()
                 + "; mat 1 on its second test with a match in progress, mat 2 finished with a three-way tie for the"
-                + " referee, mat 3 with a match in review; children without a group in every band";
+                + " mat manager, mat 3 with a match in review; children without a group in every band";
     }
 
     @Override
@@ -117,8 +117,8 @@ class ChristmasTrophyScenario implements Scenario {
                 case "Suelo (pañuelo)" -> {
                     day.send(band, match, MatchEventType.START, null, null, at);
                     if (i == 2) {
-                        // Nobody took the handkerchief: the referee chose.
-                        day.send(band, match, MatchEventType.REFEREE_DECISION, winner, null, at.plusSeconds(47));
+                        // Nobody took the handkerchief: the mat manager chose.
+                        day.send(band, match, MatchEventType.MAT_MANAGER_DECISION, winner, null, at.plusSeconds(47));
                     } else {
                         day.point(
                                 band,
@@ -144,7 +144,7 @@ class ChristmasTrophyScenario implements Scenario {
     }
 
     // Mat 2: both groups played to the end. The first, a cycle among three (each beats one and loses to another)
-    // with the same points: a three-way tie only the referee breaks. The second, in order, one disqualified.
+    // with the same points: a three-way tie only the mat manager breaks. The second, in order, one disqualified.
     private void middle(TrophyDay day, Trophy set, Instant start) {
         var band = BANDS.get(1);
         var made = start.plus(Duration.ofMinutes(5));

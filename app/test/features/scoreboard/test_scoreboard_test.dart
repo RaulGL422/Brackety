@@ -17,7 +17,7 @@ import '../../support/match_fakes.dart';
 import '../../support/offline_fakes.dart';
 
 /// The Trofeo de Navidad's tests on the scoreboard: which action scored, locks, the position
-/// reset, the referee's decision and a test with no clock (docs/competicion-2026-12-20.md).
+/// reset, the mat manager's decision and a test with no clock (docs/competicion-2026-12-20.md).
 void main() {
   const sizes = {
     'phone': Size(360, 800),
@@ -123,54 +123,61 @@ void main() {
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
     for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-      testWidgets('the referee says which +1 it was on $device, ${mode.name}', (
-        tester,
-      ) async {
-        setSize(tester, size);
-        final repository = await open(
-          tester,
-          matchView(
-            status: MatchStatus.inProgress,
-            scoring: standing,
-            test: 'Defensa y contraataque de pie',
-          ),
-          mode: mode,
-        );
+      testWidgets(
+        'the mat manager says which +1 it was on $device, ${mode.name}',
+        (tester) async {
+          setSize(tester, size);
+          final repository = await open(
+            tester,
+            matchView(
+              status: MatchStatus.inProgress,
+              scoring: standing,
+              test: 'Defensa y contraataque de pie',
+            ),
+            mode: mode,
+          );
 
-        // The whole name, shrunk on a phone rather than cut.
-        expect(find.text('Defensa y contraataque de pie'), findsOneWidget);
-        expect(
-          tester
-              .renderObject<RenderParagraph>(
-                find.text('Defensa y contraataque de pie'),
-              )
-              .didExceedMaxLines,
-          isFalse,
-        );
-        // What +1 can be, in its tooltip; the chooser asks which (Raul, 2026-12-08).
-        expect(
-          find.byTooltip('Sacar del cuadrado, Llegar a la espalda or Derribar'),
-          findsNWidgets(2),
-        );
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          // The whole name, shrunk on a phone rather than cut.
+          expect(find.text('Defensa y contraataque de pie'), findsOneWidget);
+          expect(
+            tester
+                .renderObject<RenderParagraph>(
+                  find.text('Defensa y contraataque de pie'),
+                )
+                .didExceedMaxLines,
+            isFalse,
+          );
+          // What +1 can be, in its tooltip; the chooser asks which (Raul, 2026-12-08).
+          expect(
+            find.byTooltip(
+              'Sacar del cuadrado, Llegar a la espalda or Derribar',
+            ),
+            findsNWidgets(2),
+          );
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 
-        await tester.tap(find.text('+1').first);
-        await settle(tester);
-        expect(
-          find.text('+1 for Ana Prueba: what did they do?'),
-          findsOneWidget,
-        );
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
-        await tester.tap(find.text('Derribar'));
-        await settle(tester);
+          await tester.tap(find.text('+1').first);
+          await settle(tester);
+          expect(
+            find.text('+1 for Ana Prueba: what did they do?'),
+            findsOneWidget,
+          );
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await tester.tap(find.text('Derribar'));
+          await settle(tester);
 
-        expect(repository.sent.last, (MatchAction.point, Side.red, 'Derribar'));
-        // Undo, now on, reads in both themes (the action colour once hid its text).
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox());
-      });
+          expect(repository.sent.last, (
+            MatchAction.point,
+            Side.red,
+            'Derribar',
+          ));
+          // Undo, now on, reads in both themes (the action colour once hid its text).
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox());
+        },
+      );
     }
 
     testWidgets(
@@ -217,7 +224,7 @@ void main() {
       },
     );
 
-    testWidgets('a tie the referee settles on $device', (tester) async {
+    testWidgets('a tie the mat manager settles on $device', (tester) async {
       setSize(tester, size);
       final start = DateTime(2027, 3, 10, 9, 57);
       final view = LocalMatch.project(
@@ -225,7 +232,7 @@ void main() {
           status: MatchStatus.pending,
           scoring: scoring(
             const [ScoringAction(value: 1, label: 'Punto')],
-            tiebreaks: const [Tiebreak.referee],
+            tiebreaks: const [Tiebreak.matManager],
           ),
         ),
         [
@@ -237,18 +244,18 @@ void main() {
       ).view;
       final repository = await open(tester, view);
 
-      expect(find.text("by the referee's decision"), findsNWidgets(2));
-      expect(find.text('Tie: the referee decides'), findsOneWidget);
+      expect(find.text("by the mat manager's decision"), findsNWidgets(2));
+      expect(find.text('Tie: the mat manager decides'), findsOneWidget);
       expect(find.text('+1'), findsNothing);
       await tester.tap(
-        find.bySemanticsLabel("Blue wins by the referee's decision"),
+        find.bySemanticsLabel("Blue wins by the mat manager's decision"),
       );
       await settle(tester);
       await tester.tap(find.text('Give the win'));
       await settle(tester);
 
       expect(repository.sent.last, (
-        MatchAction.refereeDecision,
+        MatchAction.matManagerDecision,
         Side.blue,
         null,
       ));
@@ -275,7 +282,7 @@ void main() {
       expect(find.text('First to 1 wins'), findsOneWidget);
       await tester.tap(find.text('Start'));
       await settle(tester);
-      // Running with nothing on the clock is not over: the referee still scores.
+      // Running with nothing on the clock is not over: the mat manager still scores.
       expect(find.text('Stop'), findsOneWidget);
       expect(find.bySemanticsLabel('No clock'), findsOneWidget);
       expect(find.textContaining('+1s'), findsNothing);

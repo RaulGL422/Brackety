@@ -167,7 +167,7 @@ class PodiumService {
                 categoryNames.get(group.getCategoryId()),
                 group.getMatId() == null ? null : matNumbers.get(group.getMatId()),
                 finished.finishedAt(),
-                finished.standings().awaitsReferee(),
+                finished.standings().awaitsMatManager(),
                 places);
     }
 }

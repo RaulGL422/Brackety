@@ -7,10 +7,10 @@ class MatOverview {
     required this.matchInProgress,
     required this.remaining,
     required this.estimatedEnd,
-    this.referee,
+    this.matManager,
     this.matchesInReview = 0,
     this.disabledAt,
-    this.disabledReferee,
+    this.disabledMatManager,
     this.current,
     this.next,
     this.played = 0,
@@ -22,7 +22,7 @@ class MatOverview {
   factory MatOverview.fromJson(Map<String, dynamic> json) => MatOverview(
     id: json['id'] as String,
     number: json['number'] as int,
-    referee: json['referee'] as String?,
+    matManager: json['matManager'] as String?,
     groups: json['groups'] as int,
     pendingMatches: json['pendingMatches'] as int,
     matchInProgress: json['matchInProgress'] as bool,
@@ -33,7 +33,7 @@ class MatOverview {
       final String at => DateTime.parse(at).toLocal(),
       _ => null,
     },
-    disabledReferee: json['disabledReferee'] as String?,
+    disabledMatManager: json['disabledMatManager'] as String?,
     current: MatMatch.maybe(json['current']),
     next: MatMatch.maybe(json['next']),
     played: json['played'] as int? ?? 0,
@@ -50,7 +50,7 @@ class MatOverview {
 
   final String id;
   final int number;
-  final String? referee;
+  final String? matManager;
   final int groups;
   final int pendingMatches;
   final bool matchInProgress;
@@ -63,8 +63,8 @@ class MatOverview {
   /// Out of use since then (F1-1); null while in use.
   final DateTime? disabledAt;
 
-  /// The referee it had, who gets it back on enabling it.
-  final String? disabledReferee;
+  /// The mat manager it had, who gets it back on enabling it.
+  final String? disabledMatManager;
 
   /// The match on it now and the one expected after.
   final MatMatch? current;

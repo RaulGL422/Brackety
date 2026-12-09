@@ -105,7 +105,7 @@ class SettingsIndex extends ConsumerWidget {
     final withoutTests = !settings.multipleTests || settings.tests.isEmpty
         ? 0
         : settings.categories.where((c) => c.testIds.isEmpty).length;
-    final withReferee = settings.matReferees.whereType<String>().length;
+    final withMatManager = settings.managersByMat.whereType<String>().length;
     final open = l10n.settingsMissingOpen;
     return [
       if (settings.categories.isEmpty)
@@ -122,10 +122,10 @@ class SettingsIndex extends ConsumerWidget {
           action: open,
           go: () => onOpen(SettingsSection.tests),
         ),
-      if (withReferee < settings.matReferees.length)
+      if (withMatManager < settings.managersByMat.length)
         (
-          title: l10n.settingsMissingReferees,
-          hint: l10n.liveOf(withReferee, settings.matReferees.length),
+          title: l10n.settingsMissingMatManagers,
+          hint: l10n.liveOf(withMatManager, settings.managersByMat.length),
           action: l10n.liveAssign,
           go: () => context.replace('/events/$eventId/club/control'),
         ),

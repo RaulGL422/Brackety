@@ -56,7 +56,7 @@ Pedido de Raul: buscar a fondo el código enrevesado, repetido u optimizable ant
 - `settings_tab.dart` mete reglas, tapices, staff, medidas, motivos y reglamento en un formulario plano (ya señalado en `eventos-ux.md`).
 
 ### 8. Base de datos
-- 17 claves foráneas sin índice. Importan: `event.owner_account_id`, `league.owner_account_id`, `participant.category_id`, `fight_group.category_id`, `fight_match.red_participant_id`/`blue_participant_id`, `mat.referee_account_id`, `modality_rules.modality_id`. Las de auditoría (`created_by`, `resolved_by`…) se notan al borrar cuentas.
+- 17 claves foráneas sin índice. Importan: `event.owner_account_id`, `league.owner_account_id`, `participant.category_id`, `fight_group.category_id`, `fight_match.red_participant_id`/`blue_participant_id`, `mat.mat_manager_account_id`, `modality_rules.modality_id`. Las de auditoría (`created_by`, `resolved_by`…) se notan al borrar cuentas.
 - 9 `drop constraint` + recrear `check` (sobre todo `admin_audit.action`): cada acción nueva pide migración.
 - Columnas de reglas de `event` (`match_seconds`, `points_limit`…) siguen en la BD sin usarse (M1, se borran en M6).
 - Reglas del backend sin cumplir: `updated_at` en tablas de negocio (1 columna en todo el esquema), borrado lógico de eventos (no existe) y paginación (0 `Pageable`).

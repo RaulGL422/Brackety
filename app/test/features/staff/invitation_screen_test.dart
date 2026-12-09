@@ -11,7 +11,7 @@ void main() {
     eventName: 'Liga Yoseikan · Fase 2',
     eventDate: DateTime(2027, 1, 24),
     organizer: 'C.D. Artes Marciales Vejer',
-    role: StaffRole.referee,
+    role: StaffRole.matManager,
     email: 'ana@example.test',
     forYou: forYou,
   );

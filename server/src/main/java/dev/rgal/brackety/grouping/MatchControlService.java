@@ -124,16 +124,16 @@ public class MatchControlService {
     }
 
     /**
-     * A referee moves one of their mat's pending matches to another mat: one already on it, or a team match of the
+     * A mat manager moves one of their mat's pending matches to another mat: one already on it, or a team match of the
      * pool that their mat would take next (its planned queue).
      */
     @Transactional
-    public void moveMatchAsReferee(UUID matchId, UUID matId, UUID accountId) {
+    public void moveMatchAsMatManager(UUID matchId, UUID matId, UUID accountId) {
         var match = matches.findById(matchId).orElseThrow(EventException::notFound);
         var eventId = match.getEventId();
         access.require(eventId, accountId, EventPermission.OWN_MAT);
         phase.requireInProgress(eventId);
-        var own = mats.findByEventIdAndRefereeAccountIdOrderByNumber(eventId, accountId).stream()
+        var own = mats.findByEventIdAndMatManagerAccountIdOrderByNumber(eventId, accountId).stream()
                 .map(Mat::getId)
                 .toList();
         var mine = match.getMatId() == null
@@ -235,10 +235,10 @@ public class MatchControlService {
     }
 
     /**
-     * The mat goes out of use (Raul, 2026-11-14): it loses its referee, each of its individual groups with matches to
+     * The mat goes out of use (Raul, 2026-11-14): it loses its mat manager, each of its individual groups with matches to
      * play goes with them to the mat {@code chosen} for it (group id → mat id) or else to the mat that will be free
      * first (as "Automatic" on creating a group); the pool's dispatch and plan leave it out. Matches sent to it
-     * by hand go back to their group's mat, or to the pool if their group has none. Assigning a referee in the
+     * by hand go back to their group's mat, or to the pool if their group has none. Assigning a mat manager in the
      * settings puts it back in use. Not while a match on it is in progress or in review.
      */
     @Transactional
@@ -300,7 +300,7 @@ public class MatchControlService {
     }
 
     /**
-     * A mat put out of use goes back in use with the referee it had (F1-1), as long as that referee is still one of
+     * A mat put out of use goes back in use with the mat manager it had (F1-1), as long as that mat manager is still one of
      * the event's and no other mat has taken them meanwhile. Groups that left it stay where they went.
      */
     @Transactional
@@ -312,21 +312,22 @@ public class MatchControlService {
         if (!mat.isDisabled()) {
             throw EventException.conflict("MAT_NOT_DISABLED", "This mat is in use.");
         }
-        var referee = mat.getDisabledRefereeAccountId();
-        if (referee == null || !access.has(eventId, referee, EventPermission.OWN_MAT)) {
+        var matManager = mat.getDisabledMatManagerAccountId();
+        if (matManager == null || !access.has(eventId, matManager, EventPermission.OWN_MAT)) {
             throw EventException.conflict(
-                    "REFEREE_GONE", "Its referee is no longer one of the event's: assign one in the settings.");
+                    "MAT_MANAGER_GONE", "Its mat manager is no longer one of the event's: assign one in the settings.");
         }
-        if (mats.findByEventIdOrderByNumber(eventId).stream().anyMatch(m -> referee.equals(m.getRefereeAccountId()))) {
+        if (mats.findByEventIdOrderByNumber(eventId).stream()
+                .anyMatch(m -> matManager.equals(m.getMatManagerAccountId()))) {
             throw EventException.conflict(
-                    "REFEREE_ON_OTHER_MAT", "Its referee is on another mat now: assign one in the settings.");
+                    "MAT_MANAGER_ON_OTHER_MAT", "Its mat manager is on another mat now: assign one in the settings.");
         }
         mat.enable();
         matSync.changed(eventId);
         log.info("Mat {} enabled by {}", mat.getNumber(), who(by));
     }
 
-    /** The referee may start it although someone in it has not had the least rest. Recorded with who and when. */
+    /** The mat manager may start it although someone in it has not had the least rest. Recorded with who and when. */
     @Transactional
     public void waiveRest(UUID eventId, UUID matchId, UUID by) {
         phase.requireInProgress(eventId);

@@ -1,11 +1,11 @@
 part of 'mat_board_screen.dart';
 
-/// The referee's «Combates» (Raul, 2026-12-07; it joins «Mi tapiz» and the queue of TN-4): the
+/// The mat manager's «Combates» (Raul, 2026-12-07; it joins «Mi tapiz» and the queue of TN-4): the
 /// match to play (or the one in progress) and its notices; then the queue in the order it will be
 /// played, under a heading per test; and the played ones folded at the end. On wide windows the
 /// match to play stays on the left and the queue scrolls on the right.
-class _RefereeBoard extends StatelessWidget {
-  const _RefereeBoard({
+class _MatManagerBoard extends StatelessWidget {
+  const _MatManagerBoard({
     required this.board,
     required this.onRefresh,
     required this.refresh,

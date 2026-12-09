@@ -154,7 +154,7 @@ class _Number extends StatelessWidget {
 /// One of a tie: its id and the name shown.
 typedef Tied = ({String id, String name});
 
-/// The tied ones in the order chosen by hand, best first: by the mat's referee or by the club.
+/// The tied ones in the order chosen by hand, best first: by the mat's mat manager or by the club.
 class TieOrder extends ConsumerStatefulWidget {
   const TieOrder({
     super.key,

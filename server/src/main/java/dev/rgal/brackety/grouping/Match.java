@@ -117,7 +117,7 @@ public class Match {
         return modalityId;
     }
 
-    /** Null for a team match waiting in the pool (MatchPool): it takes the mat whose referee starts it. */
+    /** Null for a team match waiting in the pool (MatchPool): it takes the mat whose mat manager starts it. */
     public UUID getMatId() {
         return matId;
     }
