@@ -33,7 +33,7 @@ GET /api/v1/events/{eventId}/league/standings | -
 GET /api/v1/events/{eventId}/mat-groups | control groups move_groups reviews view
 GET /api/v1/events/{eventId}/mats | control groups reviews view
 GET /api/v1/events/{eventId}/participants | participants
-GET /api/v1/events/{eventId}/participants/import/available | participants
+GET /api/v1/events/{eventId}/participants/groups | participants
 GET /api/v1/events/{eventId}/participants/{participantId}/record | participants
 GET /api/v1/events/{eventId}/phase | control device_import groups measures move_groups own_mat participants personal_data phase podiums reviews teams view
 GET /api/v1/events/{eventId}/podiums | control podiums reviews view
@@ -61,7 +61,6 @@ POST /api/v1/events/{eventId}/offline-ops/import | device_import
 POST /api/v1/events/{eventId}/participants | participants
 POST /api/v1/events/{eventId}/participants/import | participants
 POST /api/v1/events/{eventId}/participants/import/check | participants
-POST /api/v1/events/{eventId}/participants/import/read | participants
 POST /api/v1/events/{eventId}/phase/finish | phase
 POST /api/v1/events/{eventId}/phase/reopen | -
 POST /api/v1/events/{eventId}/phase/start | phase

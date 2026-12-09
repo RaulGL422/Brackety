@@ -2937,43 +2937,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importFormatTitle => 'Cómo debe ser la lista';
 
   @override
-  String get importFormatBody =>
-      'Una fila por alumno: nombre, apellidos, fecha de nacimiento (dd/mm/aaaa), estatura en cm (opcional) y categoría (opcional). Vale una o varias fotos, un CSV, un Excel, un TXT o el texto pegado.';
-
-  @override
   String get importTemplate => 'Descargar plantilla';
 
   @override
-  String get importPickPhotos => 'Elegir fotos';
-
-  @override
-  String get importPickFile => 'Elegir archivo';
-
-  @override
-  String get importPasteHint => 'O pega aquí la lista';
-
-  @override
   String get importConsent =>
-      'Confirmo que todos los alumnos de esta lista, y sus tutores si son menores, han aceptado inscribirse en este evento sin excepción, y que la lista se procesará con un servicio de IA externo (Anthropic) solo para leerla. Las imágenes y archivos no se guardan.';
-
-  @override
-  String get importRead => 'Leer lista';
-
-  @override
-  String get importReading => 'Leyendo la lista… puede tardar hasta un minuto.';
-
-  @override
-  String get importReadError =>
-      'No se ha podido leer la lista. Prueba con una foto más nítida o con un archivo.';
-
-  @override
-  String get importTooMany =>
-      'Has leído muchas listas en la última hora. Prueba más tarde.';
-
-  @override
-  String importInvalidFiles(int max) {
-    return 'Solo fotos (JPG, PNG, WebP), CSV, TXT o Excel: hasta $max archivos de 10 MB.';
-  }
+      'Confirmo que todos los alumnos de esta lista, y sus tutores si son menores, han aceptado inscribirse en este evento sin excepción.';
 
   @override
   String importSummary(int total, int errors, int warnings) {
@@ -4834,16 +4802,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Falta el consentimiento del tutor legal de un menor.';
 
   @override
-  String get errorImportFileCount => 'Envía entre 1 y 10 archivos.';
-
-  @override
-  String get errorImportFileSize => 'Cada archivo puede tener hasta 10 MB.';
-
-  @override
-  String get errorImportFileType =>
-      'Solo fotos (JPG, PNG, WebP), CSV, TXT o Excel.';
-
-  @override
   String get errorImportTooManyRows =>
       'Como mucho 200 personas por importación: divide la lista.';
 
@@ -6316,4 +6274,188 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errorNoTiebreakDue =>
       'Ningún empate de este grupo espera un combate de desempate.';
+
+  @override
+  String get importPickCsv => 'Elegir el CSV';
+
+  @override
+  String get importCsvBody =>
+      'Rellena la plantilla y guárdala como CSV (en Excel: Archivo > Guardar como > CSV). Se lee en este dispositivo y no se envía nada hasta revisar.';
+
+  @override
+  String importCsvRead(int count, String file) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alumnos leídos de $file',
+      one: '1 alumno leído de $file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCsvErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Corrige estas $count líneas del archivo y vuelve a elegirlo:',
+      one: 'Corrige esta línea del archivo y vuelve a elegirlo:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCsvLine(int line, String problem) {
+    return 'Línea $line: $problem';
+  }
+
+  @override
+  String get importCsvEmpty => 'el archivo está vacío';
+
+  @override
+  String importCsvHeader(String header) {
+    return 'la primera fila no es la de la plantilla ($header)';
+  }
+
+  @override
+  String get importCsvExtra => 'tiene más columnas que la plantilla';
+
+  @override
+  String importCsvSex(String value) {
+    return 'sexo «$value»: escribe Mujer u Hombre';
+  }
+
+  @override
+  String importCsvHeight(String value) {
+    return 'estatura «$value»: centímetros sin decimales, como 128';
+  }
+
+  @override
+  String importCsvWeight(String value) {
+    return 'peso «$value»: kilos con coma, como 27,5';
+  }
+
+  @override
+  String importReview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Revisar $count alumnos',
+      one: 'Revisar 1 alumno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importCheckError =>
+      'No se ha podido comprobar la lista. Inténtalo de nuevo.';
+
+  @override
+  String entriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inscritos',
+      one: '1 inscrito',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entriesSearch => 'Buscar por nombre';
+
+  @override
+  String get entriesRegister => 'Inscribir';
+
+  @override
+  String get entriesMore => 'Más acciones';
+
+  @override
+  String get entriesImportCsv => 'Importar desde CSV';
+
+  @override
+  String get entriesExport => 'Exportar inscripciones';
+
+  @override
+  String get entriesAll => 'Todos';
+
+  @override
+  String get entriesUngrouped => 'Sin grupo';
+
+  @override
+  String get entriesMissing => 'Faltan datos';
+
+  @override
+  String get entriesAnyCategory => 'Todas las categorías';
+
+  @override
+  String get entriesAnyClub => 'Todos los clubes';
+
+  @override
+  String get entriesNoMatch => 'Nadie coincide con la búsqueda o los filtros.';
+
+  @override
+  String get entriesPick => 'Elige a alguien de la lista para ver sus datos.';
+
+  @override
+  String get entriesNoHeight => 'Falta estatura';
+
+  @override
+  String get entriesNoWeight => 'Falta peso';
+
+  @override
+  String entriesAge(int age) {
+    return '$age años';
+  }
+
+  @override
+  String get entriesBirth => 'Nacimiento';
+
+  @override
+  String get entriesHeight => 'Estatura';
+
+  @override
+  String get entriesGroup => 'Grupo';
+
+  @override
+  String get entriesEdit => 'Editar';
+
+  @override
+  String get entriesDelete => 'Borrar inscripción';
+
+  @override
+  String get entriesDeleteBody =>
+      'Se borra su inscripción en este evento. No se puede deshacer.';
+
+  @override
+  String get entryStepPerson => 'Persona';
+
+  @override
+  String get entryStepCompetition => 'Competición';
+
+  @override
+  String get entryStepConfirm => 'Confirmar';
+
+  @override
+  String get entryNext => 'Siguiente';
+
+  @override
+  String get entryBack => 'Atrás';
+
+  @override
+  String entryByAge(String category) {
+    return 'Por edad le toca $category.';
+  }
+
+  @override
+  String get entryNoAgeCategory =>
+      'Ninguna categoría cubre su edad: elige una a mano.';
+
+  @override
+  String entryConsent(String privacy) {
+    return 'La persona inscrita (o su madre, padre o tutor si es menor) conoce la $privacy de Brackety y acepta que sus datos se guarden para gestionar el evento.';
+  }
+
+  @override
+  String get entryConsentRequired => 'Marca la casilla para inscribir.';
 }

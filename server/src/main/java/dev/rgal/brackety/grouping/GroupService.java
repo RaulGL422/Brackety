@@ -21,6 +21,7 @@ import dev.rgal.brackety.participant.Participant;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -134,6 +135,15 @@ public class GroupService {
                 })
                 .filter(c -> c.participants() > 0)
                 .toList();
+    }
+
+    /** The group number of each participant in one, for the entries list. */
+    @Transactional(readOnly = true)
+    Map<UUID, Integer> groupNumbers(UUID eventId, UUID accountId) {
+        access.require(eventId, accountId, EventPermission.PARTICIPANTS);
+        var numbers = new HashMap<UUID, Integer>();
+        roster.groupedIds(eventId).forEach((participant, group) -> numbers.put(participant, group.getNumber()));
+        return numbers;
     }
 
     /** A category's participants by name; those already in a group or team say which one and where. */

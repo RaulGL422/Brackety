@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/steps_bar.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../auth/ui/widgets/acceptance_checkbox.dart';
 import '../../events/data/club_repository.dart';
+import '../../events/data/event_category.dart';
 import '../../events/data/measure_rules.dart';
 import '../../events/data/participant.dart';
 import '../../events/data/sex.dart';
@@ -13,6 +16,7 @@ import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import '../../events/ui/measure_fields.dart';
 import '../../legal/ui/legal_links.dart';
+import 'category_choice.dart';
 import 'club_panel_screen.dart';
 import 'organizations_editor.dart';
 
@@ -25,15 +29,29 @@ int ageOn(DateTime birthDate, DateTime day) {
   return birthdayPassed ? age : age - 1;
 }
 
-/// Adds a student, or edits [participant]. Closes itself once saved.
+/// Adds a student, or edits [participant], in three steps: a dialog on wide screens, the whole screen on
+/// phones. Editing opens on the first step with everything filled in. Closes itself once saved.
 Future<void> showParticipantForm(
   BuildContext context,
   String eventId, {
   Participant? participant,
-}) => showDialog<void>(
-  context: context,
-  builder: (_) => _ParticipantForm(eventId: eventId, participant: participant),
-);
+}) {
+  final form = _ParticipantForm(eventId: eventId, participant: participant);
+  if (MediaQuery.sizeOf(context).width >= 600) {
+    return showDialog<void>(
+      context: context,
+      builder: (_) => Dialog(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520, maxHeight: 680),
+          child: form,
+        ),
+      ),
+    );
+  }
+  return Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => form));
+}
 
 class _ParticipantForm extends ConsumerStatefulWidget {
   const _ParticipantForm({required this.eventId, this.participant});
@@ -61,9 +79,12 @@ class _ParticipantFormState extends ConsumerState<_ParticipantForm> {
   );
   late DateTime? _birthDate = widget.participant?.birthDate;
   late Sex? _sex = widget.participant?.sex;
-  late bool _consent = widget.participant?.guardianConsent ?? false;
+  // Ticked once already: whoever entered them accepted it then.
+  late bool _consent =
+      widget.participant != null && !widget.participant!.needsGuardian;
   late String? _categoryId = widget.participant?.chosenCategoryId;
   late String? _organizationId = widget.participant?.organizationId;
+  var _step = 0;
   var _birthDateMissing = false;
   var _saving = false;
 
@@ -76,114 +97,238 @@ class _ParticipantFormState extends ConsumerState<_ParticipantForm> {
     super.dispose();
   }
 
-  bool get _isMinor {
-    final eventDate = ref.read(myEventProvider(widget.eventId)).value?.date;
-    return _birthDate != null &&
-        ageOn(_birthDate!, eventDate ?? DateTime.now()) < adultAge;
+  DateTime get _eventDate =>
+      ref.read(myEventProvider(widget.eventId)).value?.date ?? DateTime.now();
+
+  List<EventCategory> get _categories =>
+      ref.watch(eventSettingsProvider(widget.eventId)).value?.categories ?? [];
+
+  /// The category their age gives them on the event's day.
+  EventCategory? _ageCategory() {
+    final age = ageOn(_birthDate!, _eventDate);
+    return _categories
+        .where((c) => c.minAge <= age && age <= c.maxAge)
+        .firstOrNull;
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final wide = MediaQuery.sizeOf(context).width >= 600;
+    final title = Text(
+      widget.participant == null ? l10n.participantAdd : l10n.participantEdit,
+    );
+    final body = Form(
+      key: _form,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (wide)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.xl,
+                AppSpacing.xl,
+                0,
+              ),
+              child: DefaultTextStyle(
+                style: Theme.of(context).textTheme.headlineSmall!,
+                child: title,
+              ),
+            ),
+          StepsBar(
+            names: [
+              l10n.entryStepPerson,
+              l10n.entryStepCompetition,
+              l10n.entryStepConfirm,
+            ],
+            current: _step,
+            onBack: _saving ? null : (i) => setState(() => _step = i),
+          ),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.l),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: switch (_step) {
+                  0 => _person(l10n),
+                  1 => _competition(l10n),
+                  _ => _confirm(l10n),
+                },
+              ),
+            ),
+          ),
+          _actions(l10n),
+        ],
+      ),
+    );
+    if (wide) return body;
+    return Scaffold(
+      appBar: AppBar(title: title),
+      body: SafeArea(child: body),
+    );
+  }
+
+  List<Widget> _person(AppLocalizations l10n) {
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final measures =
-        ref.watch(myEventProvider(widget.eventId)).value?.measures ??
-        const MeasureRules();
-    final needsConsent = _isMinor && !_consent;
     String? required(String? v) =>
         v == null || v.trim().isEmpty ? l10n.fieldRequired : null;
-    return AlertDialog(
-      scrollable: true,
-      actionsOverflowDirection: VerticalDirection.up,
-      actionsOverflowButtonSpacing: 8,
-      title: Text(
-        widget.participant == null ? l10n.participantAdd : l10n.participantEdit,
+    return [
+      TextFormField(
+        controller: _firstName,
+        decoration: InputDecoration(labelText: l10n.firstName),
+        maxLength: 60,
+        textCapitalization: TextCapitalization.words,
+        validator: required,
       ),
-      content: SizedBox(
-        width: 400,
-        child: Form(
-          key: _form,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField(
-                  controller: _firstName,
-                  decoration: InputDecoration(labelText: l10n.firstName),
-                  maxLength: 60,
-                  textCapitalization: TextCapitalization.words,
-                  validator: required,
-                ),
-                TextFormField(
-                  controller: _lastName,
-                  decoration: InputDecoration(labelText: l10n.lastName),
-                  maxLength: 80,
-                  textCapitalization: TextCapitalization.words,
-                  validator: required,
-                ),
-                const SizedBox(height: AppSpacing.s),
-                InkWell(
-                  onTap: _pickBirthDate,
-                  child: InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: l10n.birthDate,
-                      errorText: _birthDateMissing ? l10n.fieldRequired : null,
-                      suffixIcon: const Icon(Icons.calendar_today_outlined),
-                    ),
-                    child: Text(
-                      _birthDate == null
-                          ? ''
-                          : DateFormat.yMd(locale).format(_birthDate!),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s),
-                SexField(
-                  initialValue: _sex,
-                  requiredText: l10n.fieldRequired,
-                  onChanged: (sex) => _sex = sex,
-                ),
-                if (measures.height != MeasureRequirement.off)
-                  HeightField(controller: _height),
-                if (measures.weight != MeasureRequirement.off)
-                  WeightField(controller: _weight),
-                const SizedBox(height: AppSpacing.s),
-                CategoryChoice(
-                  eventId: widget.eventId,
-                  value: _categoryId,
-                  onChanged: (id) => setState(() => _categoryId = id),
-                ),
-                OrganizationChoice(
-                  eventId: widget.eventId,
-                  value: _organizationId,
-                  onChanged: (id) => setState(() => _organizationId = id),
-                ),
-                if (_isMinor)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _consent,
-                    onChanged: (v) => setState(() => _consent = v ?? false),
-                    title: Text(l10n.guardianConsent),
-                    subtitle: Text(l10n.guardianConsentRequired),
-                  ),
-                const SizedBox(height: AppSpacing.s),
-                PrivacyNotice(message: l10n.participantPrivacyNotice),
-              ],
-            ),
+      TextFormField(
+        controller: _lastName,
+        decoration: InputDecoration(labelText: l10n.lastName),
+        maxLength: 80,
+        textCapitalization: TextCapitalization.words,
+        validator: required,
+      ),
+      const SizedBox(height: AppSpacing.s),
+      InkWell(
+        onTap: _pickBirthDate,
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: l10n.birthDate,
+            errorText: _birthDateMissing ? l10n.fieldRequired : null,
+            suffixIcon: const Icon(Icons.calendar_today_outlined),
+          ),
+          child: Text(
+            _birthDate == null
+                ? ''
+                : DateFormat.yMd(locale).format(_birthDate!),
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(CoreLocalizations.of(context).cancel),
-        ),
-        FilledButton(
-          onPressed: _saving || needsConsent ? null : _save,
-          child: Text(CoreLocalizations.of(context).save),
-        ),
-      ],
+      const SizedBox(height: AppSpacing.m),
+      SexField(
+        initialValue: _sex,
+        requiredText: l10n.fieldRequired,
+        onChanged: (sex) => _sex = sex,
+      ),
+    ];
+  }
+
+  List<Widget> _competition(AppLocalizations l10n) {
+    final measures =
+        ref.watch(myEventProvider(widget.eventId)).value?.measures ??
+        const MeasureRules();
+    final byAge = _ageCategory();
+    return [
+      OrganizationChoice(
+        eventId: widget.eventId,
+        value: _organizationId,
+        onChanged: (id) => setState(() => _organizationId = id),
+      ),
+      if (measures.height != MeasureRequirement.off)
+        HeightField(controller: _height),
+      if (measures.weight != MeasureRequirement.off)
+        WeightField(controller: _weight),
+      const SizedBox(height: AppSpacing.s),
+      CategoryChoice(
+        eventId: widget.eventId,
+        value: _categoryId,
+        onChanged: (id) => setState(() => _categoryId = id),
+      ),
+      const SizedBox(height: AppSpacing.s),
+      Text(
+        byAge == null ? l10n.entryNoAgeCategory : l10n.entryByAge(byAge.name),
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    ];
+  }
+
+  List<Widget> _confirm(AppLocalizations l10n) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final text = Theme.of(context).textTheme;
+    final age = ageOn(_birthDate!, _eventDate);
+    final category = _categoryId == null
+        ? _ageCategory()
+        : _categories.where((c) => c.id == _categoryId).firstOrNull;
+    final height = int.tryParse(_height.text.trim());
+    final weight = parseWeight(_weight.text);
+    return [
+      Text(
+        '${_firstName.text.trim()} ${_lastName.text.trim()}',
+        style: text.titleLarge,
+      ),
+      const SizedBox(height: AppSpacing.xs),
+      Text(
+        [
+          l10n.participantAgeCategory(age, category?.name ?? l10n.noCategory),
+          sexText(l10n, _sex),
+          if (height != null) l10n.heightCm(height),
+          if (weight != null) weightText(l10n, locale, weight),
+        ].join(' · '),
+        style: text.bodyMedium,
+      ),
+      const SizedBox(height: AppSpacing.l),
+      AcceptanceCheckbox(
+        boxed: true,
+        initialValue: _consent,
+        requiredText: l10n.entryConsentRequired,
+        onChanged: (v) => _consent = v,
+        title: PrivacyNotice(message: l10n.entryConsent),
+      ),
+    ];
+  }
+
+  Widget _actions(AppLocalizations l10n) {
+    final last = _step == 2;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.l,
+        0,
+        AppSpacing.l,
+        AppSpacing.l,
+      ),
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        spacing: AppSpacing.s,
+        runSpacing: AppSpacing.s,
+        children: [
+          TextButton(
+            onPressed: _saving
+                ? null
+                : () => _step == 0
+                      ? Navigator.pop(context)
+                      : setState(() => _step--),
+            child: Text(
+              _step == 0
+                  ? CoreLocalizations.of(context).cancel
+                  : l10n.entryBack,
+            ),
+          ),
+          FilledButton(
+            onPressed: _saving ? null : (last ? _save : _next),
+            child: Text(
+              !last
+                  ? l10n.entryNext
+                  : widget.participant == null
+                  ? l10n.entriesRegister
+                  : CoreLocalizations.of(context).save,
+            ),
+          ),
+        ],
+      ),
     );
+  }
+
+  void _next() {
+    final valid = _form.currentState!.validate();
+    if (_step == 0) {
+      setState(() => _birthDateMissing = _birthDate == null);
+      if (!valid || _birthDate == null || _sex == null) return;
+    } else if (!valid) {
+      return;
+    }
+    setState(() => _step++);
   }
 
   Future<void> _pickBirthDate() async {
@@ -205,9 +350,7 @@ class _ParticipantFormState extends ConsumerState<_ParticipantForm> {
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
-    final valid = _form.currentState!.validate();
-    setState(() => _birthDateMissing = _birthDate == null);
-    if (!valid || _birthDate == null || _sex == null) return;
+    if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
     try {
       await ref
@@ -221,7 +364,8 @@ class _ParticipantFormState extends ConsumerState<_ParticipantForm> {
             sex: _sex!,
             heightCm: int.tryParse(_height.text.trim()),
             weightKg: parseWeight(_weight.text),
-            guardianConsent: _isMinor && _consent,
+            // The box covers every guardian; the server asks for it of minors only.
+            guardianConsent: _consent,
             categoryId: _categoryId,
             organizationId: _organizationId,
           );
@@ -232,36 +376,5 @@ class _ParticipantFormState extends ConsumerState<_ParticipantForm> {
       setState(() => _saving = false);
       Toasts.of(context).show(saveErrorMessage(l10n, e), kind: ToastKind.error);
     }
-  }
-}
-
-/// "By age" (null) or a category of the event chosen for this participant.
-class CategoryChoice extends ConsumerWidget {
-  const CategoryChoice({
-    super.key,
-    required this.eventId,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String eventId;
-  final String? value;
-  final ValueChanged<String?> onChanged;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final categories =
-        ref.watch(eventSettingsProvider(eventId)).value?.categories ?? [];
-    return DropdownButtonFormField<String?>(
-      initialValue: categories.any((c) => c.id == value) ? value : null,
-      decoration: InputDecoration(labelText: l10n.categoryLabel),
-      items: [
-        DropdownMenuItem(child: Text(l10n.categoryByAge)),
-        for (final c in categories)
-          DropdownMenuItem(value: c.id, child: Text(c.name)),
-      ],
-      onChanged: onChanged,
-    );
   }
 }

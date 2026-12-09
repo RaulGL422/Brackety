@@ -429,8 +429,7 @@ function Set-ApiEnvironment([hashtable]$secrets, [string]$mode, [string]$package
         Remove-Item Env:BRACKETY_RESET_PACKAGE -ErrorAction SilentlyContinue
     }
     $env:LOGGING_FILE_NAME = Join-Path $data "api.log"
-    foreach ($offline in @("RESEND_API_KEY", "GOOGLE_CLIENT_ID", "CF_ACCESS_TEAM_DOMAIN", "CF_ACCESS_AUD",
-            "ANTHROPIC_API_KEY")) {
+    foreach ($offline in @("RESEND_API_KEY", "GOOGLE_CLIENT_ID", "CF_ACCESS_TEAM_DOMAIN", "CF_ACCESS_AUD")) {
         Remove-Item "env:$offline" -ErrorAction SilentlyContinue
     }
     # No Cloudflare Access here: the superadmin API and web answer only this laptop (loopback).

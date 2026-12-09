@@ -8,21 +8,20 @@ import 'package:intl/intl.dart';
 
 import '../../../core/download/file_download.dart';
 import '../../../core/error_codes.dart';
+import '../../../core/steps_bar.dart';
 import '../../../core/up_button.dart';
-import '../../../core/upload/file_upload.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/ui/measure_fields.dart';
-import '../../legal/ui/legal_links.dart';
+import '../data/import_csv.dart';
 import '../data/import_models.dart';
 import '../data/import_repository.dart';
+import 'csv_upload_step.dart';
 import 'issue_text.dart';
 import 'row_dialog.dart';
 import 'template_step.dart';
 
-const _maxFiles = 10;
-
-/// Bulk import (docs/modulos/importacion-alumnos.md): upload a list, review it, register it.
+/// Bulk import (docs/modulos/importacion-alumnos.md): the template, its CSV read on this device, review, register.
 class ImportScreen extends ConsumerStatefulWidget {
   const ImportScreen({super.key, required this.eventId});
 
@@ -33,9 +32,6 @@ class ImportScreen extends ConsumerStatefulWidget {
 }
 
 class _ImportScreenState extends ConsumerState<ImportScreen> {
-  final _text = TextEditingController();
-  var _files = <PickedFile>[];
-  var _consent = false;
   var _busy = false;
 
   /// Before uploading: the template and how to fill it.
@@ -44,43 +40,17 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   /// Null while uploading; the list under review afterwards.
   List<CheckedRow>? _rows;
 
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
   ImportRepository get _repository => ref.read(importRepositoryProvider);
 
-  Future<void> _pick({required bool photos}) async {
-    final picked = await ref.read(pickFilesProvider)(
-      accept: photos ? 'image/jpeg,image/png,image/webp' : '.csv,.txt,.xlsx',
-      multiple: photos,
-    );
-    if (picked.isEmpty) return;
-    setState(() => _files = [..._files, ...picked].take(_maxFiles).toList());
-  }
-
   Future<void> _downloadTemplate() async {
-    const template =
-        '﻿$templateHeader\r\n'
+    final template =
+        '﻿${importColumns.join(';')}\r\n'
         'Lucía;García López;12/03/2016;Mujer;128;27,5;\r\n';
     await ref.read(saveFileProvider)(
       'plantilla_alumnos.csv',
       utf8.encode(template),
       'text/csv',
     );
-  }
-
-  Future<void> _read() async {
-    await _run(() async {
-      final rows = await _repository.read(
-        widget.eventId,
-        files: _files,
-        text: _text.text,
-      );
-      setState(() => _rows = rows);
-    });
   }
 
   /// Sends the edited rows to be checked again.
@@ -120,11 +90,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       await action();
     } on DioException catch (e) {
       toasts.show(
-        errorMessage(l10n, e, switch (e.response?.statusCode) {
-          400 => l10n.importInvalidFiles(_maxFiles),
-          429 => l10n.importTooMany,
-          _ => l10n.importReadError,
-        }),
+        errorMessage(l10n, e, l10n.importCheckError),
         kind: ToastKind.error,
       );
     } finally {
@@ -158,15 +124,21 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ImportSteps(
+              StepsBar(
+                names: [
+                  l10n.importStepTemplate,
+                  l10n.importStepUpload,
+                  l10n.importStepReview,
+                ],
                 current: rows != null
                     ? 2
                     : _onTemplate
                     ? 0
                     : 1,
-                onTemplate: _busy
+                // Back to the template from the upload; the review starts over instead.
+                onBack: _busy || rows != null
                     ? null
-                    : () => setState(() => _onTemplate = true),
+                    : (_) => setState(() => _onTemplate = true),
               ),
               Expanded(
                 child: rows != null
@@ -176,99 +148,16 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                         onDownload: _downloadTemplate,
                         onNext: () => setState(() => _onTemplate = false),
                       )
-                    : _upload(context),
+                    : CsvUploadStep(
+                        busy: _busy,
+                        onDownload: _downloadTemplate,
+                        onReview: _change,
+                      ),
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-
-  Widget _upload(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final hasList = _files.isNotEmpty || _text.text.trim().isNotEmpty;
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.l),
-      children: [
-        Text(l10n.importFormatTitle, style: text.titleMedium),
-        const SizedBox(height: AppSpacing.s),
-        Text(l10n.importFormatBody),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            icon: const Icon(Icons.download_outlined),
-            label: Text(l10n.importTemplate),
-            onPressed: _downloadTemplate,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.m),
-        Wrap(
-          spacing: AppSpacing.m,
-          runSpacing: AppSpacing.s,
-          children: [
-            OutlinedButton.icon(
-              icon: const Icon(Icons.photo_library_outlined),
-              label: Text(l10n.importPickPhotos),
-              onPressed: _busy || _files.length >= _maxFiles
-                  ? null
-                  : () => _pick(photos: true),
-            ),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.upload_file_outlined),
-              label: Text(l10n.importPickFile),
-              onPressed: _busy || _files.length >= _maxFiles
-                  ? null
-                  : () => _pick(photos: false),
-            ),
-          ],
-        ),
-        for (final (i, f) in _files.indexed)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.insert_drive_file_outlined),
-            title: Text(f.name),
-            trailing: IconButton(
-              tooltip: l10n.importRemoveRow,
-              icon: const Icon(Icons.close),
-              onPressed: _busy
-                  ? null
-                  : () => setState(() => _files = [..._files]..removeAt(i)),
-            ),
-          ),
-        const SizedBox(height: AppSpacing.m),
-        TextField(
-          controller: _text,
-          enabled: !_busy,
-          minLines: 3,
-          maxLines: 8,
-          decoration: InputDecoration(labelText: l10n.importPasteHint),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: AppSpacing.m),
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          value: _consent,
-          onChanged: _busy ? null : (v) => setState(() => _consent = v!),
-          title: Text(l10n.importConsent, style: text.bodySmall),
-        ),
-        PrivacyNotice(message: l10n.importPrivacyNotice),
-        const SizedBox(height: AppSpacing.m),
-        if (_busy) ...[
-          Text(l10n.importReading, textAlign: TextAlign.center),
-          const SizedBox(height: AppSpacing.s),
-        ],
-        FilledButton.icon(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(AppSizes.touchTarget),
-          ),
-          icon: const Icon(Icons.document_scanner_outlined),
-          label: Text(l10n.importRead),
-          onPressed: hasList && _consent && !_busy ? _read : null,
-        ),
-      ],
     );
   }
 

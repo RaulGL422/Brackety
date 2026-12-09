@@ -4729,71 +4729,17 @@ abstract class AppLocalizations {
   /// **'Cómo debe ser la lista'**
   String get importFormatTitle;
 
-  /// No description provided for @importFormatBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Una fila por alumno: nombre, apellidos, fecha de nacimiento (dd/mm/aaaa), estatura en cm (opcional) y categoría (opcional). Vale una o varias fotos, un CSV, un Excel, un TXT o el texto pegado.'**
-  String get importFormatBody;
-
   /// No description provided for @importTemplate.
   ///
   /// In es, this message translates to:
   /// **'Descargar plantilla'**
   String get importTemplate;
 
-  /// No description provided for @importPickPhotos.
-  ///
-  /// In es, this message translates to:
-  /// **'Elegir fotos'**
-  String get importPickPhotos;
-
-  /// No description provided for @importPickFile.
-  ///
-  /// In es, this message translates to:
-  /// **'Elegir archivo'**
-  String get importPickFile;
-
-  /// No description provided for @importPasteHint.
-  ///
-  /// In es, this message translates to:
-  /// **'O pega aquí la lista'**
-  String get importPasteHint;
-
   /// No description provided for @importConsent.
   ///
   /// In es, this message translates to:
-  /// **'Confirmo que todos los alumnos de esta lista, y sus tutores si son menores, han aceptado inscribirse en este evento sin excepción, y que la lista se procesará con un servicio de IA externo (Anthropic) solo para leerla. Las imágenes y archivos no se guardan.'**
+  /// **'Confirmo que todos los alumnos de esta lista, y sus tutores si son menores, han aceptado inscribirse en este evento sin excepción.'**
   String get importConsent;
-
-  /// No description provided for @importRead.
-  ///
-  /// In es, this message translates to:
-  /// **'Leer lista'**
-  String get importRead;
-
-  /// No description provided for @importReading.
-  ///
-  /// In es, this message translates to:
-  /// **'Leyendo la lista… puede tardar hasta un minuto.'**
-  String get importReading;
-
-  /// No description provided for @importReadError.
-  ///
-  /// In es, this message translates to:
-  /// **'No se ha podido leer la lista. Prueba con una foto más nítida o con un archivo.'**
-  String get importReadError;
-
-  /// No description provided for @importTooMany.
-  ///
-  /// In es, this message translates to:
-  /// **'Has leído muchas listas en la última hora. Prueba más tarde.'**
-  String get importTooMany;
-
-  /// No description provided for @importInvalidFiles.
-  ///
-  /// In es, this message translates to:
-  /// **'Solo fotos (JPG, PNG, WebP), CSV, TXT o Excel: hasta {max} archivos de 10 MB.'**
-  String importInvalidFiles(int max);
 
   /// No description provided for @importSummary.
   ///
@@ -7596,24 +7542,6 @@ abstract class AppLocalizations {
   /// **'Falta el consentimiento del tutor legal de un menor.'**
   String get errorGuardianConsentRequired;
 
-  /// No description provided for @errorImportFileCount.
-  ///
-  /// In es, this message translates to:
-  /// **'Envía entre 1 y 10 archivos.'**
-  String get errorImportFileCount;
-
-  /// No description provided for @errorImportFileSize.
-  ///
-  /// In es, this message translates to:
-  /// **'Cada archivo puede tener hasta 10 MB.'**
-  String get errorImportFileSize;
-
-  /// No description provided for @errorImportFileType.
-  ///
-  /// In es, this message translates to:
-  /// **'Solo fotos (JPG, PNG, WebP), CSV, TXT o Excel.'**
-  String get errorImportFileType;
-
   /// No description provided for @errorImportTooManyRows.
   ///
   /// In es, this message translates to:
@@ -9833,6 +9761,270 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ningún empate de este grupo espera un combate de desempate.'**
   String get errorNoTiebreakDue;
+
+  /// No description provided for @importPickCsv.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir el CSV'**
+  String get importPickCsv;
+
+  /// No description provided for @importCsvBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Rellena la plantilla y guárdala como CSV (en Excel: Archivo > Guardar como > CSV). Se lee en este dispositivo y no se envía nada hasta revisar.'**
+  String get importCsvBody;
+
+  /// No description provided for @importCsvRead.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 alumno leído de {file}} other{{count} alumnos leídos de {file}}}'**
+  String importCsvRead(int count, String file);
+
+  /// No description provided for @importCsvErrors.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Corrige esta línea del archivo y vuelve a elegirlo:} other{Corrige estas {count} líneas del archivo y vuelve a elegirlo:}}'**
+  String importCsvErrors(int count);
+
+  /// No description provided for @importCsvLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea {line}: {problem}'**
+  String importCsvLine(int line, String problem);
+
+  /// No description provided for @importCsvEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'el archivo está vacío'**
+  String get importCsvEmpty;
+
+  /// No description provided for @importCsvHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'la primera fila no es la de la plantilla ({header})'**
+  String importCsvHeader(String header);
+
+  /// No description provided for @importCsvExtra.
+  ///
+  /// In es, this message translates to:
+  /// **'tiene más columnas que la plantilla'**
+  String get importCsvExtra;
+
+  /// No description provided for @importCsvSex.
+  ///
+  /// In es, this message translates to:
+  /// **'sexo «{value}»: escribe Mujer u Hombre'**
+  String importCsvSex(String value);
+
+  /// No description provided for @importCsvHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'estatura «{value}»: centímetros sin decimales, como 128'**
+  String importCsvHeight(String value);
+
+  /// No description provided for @importCsvWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'peso «{value}»: kilos con coma, como 27,5'**
+  String importCsvWeight(String value);
+
+  /// No description provided for @importReview.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Revisar 1 alumno} other{Revisar {count} alumnos}}'**
+  String importReview(int count);
+
+  /// No description provided for @importCheckError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido comprobar la lista. Inténtalo de nuevo.'**
+  String get importCheckError;
+
+  /// No description provided for @entriesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 inscrito} other{{count} inscritos}}'**
+  String entriesCount(int count);
+
+  /// No description provided for @entriesSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre'**
+  String get entriesSearch;
+
+  /// No description provided for @entriesRegister.
+  ///
+  /// In es, this message translates to:
+  /// **'Inscribir'**
+  String get entriesRegister;
+
+  /// No description provided for @entriesMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más acciones'**
+  String get entriesMore;
+
+  /// No description provided for @entriesImportCsv.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar desde CSV'**
+  String get entriesImportCsv;
+
+  /// No description provided for @entriesExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar inscripciones'**
+  String get entriesExport;
+
+  /// No description provided for @entriesAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get entriesAll;
+
+  /// No description provided for @entriesUngrouped.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin grupo'**
+  String get entriesUngrouped;
+
+  /// No description provided for @entriesMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan datos'**
+  String get entriesMissing;
+
+  /// No description provided for @entriesAnyCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las categorías'**
+  String get entriesAnyCategory;
+
+  /// No description provided for @entriesAnyClub.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los clubes'**
+  String get entriesAnyClub;
+
+  /// No description provided for @entriesNoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie coincide con la búsqueda o los filtros.'**
+  String get entriesNoMatch;
+
+  /// No description provided for @entriesPick.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige a alguien de la lista para ver sus datos.'**
+  String get entriesPick;
+
+  /// No description provided for @entriesNoHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta estatura'**
+  String get entriesNoHeight;
+
+  /// No description provided for @entriesNoWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta peso'**
+  String get entriesNoWeight;
+
+  /// No description provided for @entriesAge.
+  ///
+  /// In es, this message translates to:
+  /// **'{age} años'**
+  String entriesAge(int age);
+
+  /// No description provided for @entriesBirth.
+  ///
+  /// In es, this message translates to:
+  /// **'Nacimiento'**
+  String get entriesBirth;
+
+  /// No description provided for @entriesHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Estatura'**
+  String get entriesHeight;
+
+  /// No description provided for @entriesGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo'**
+  String get entriesGroup;
+
+  /// No description provided for @entriesEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get entriesEdit;
+
+  /// No description provided for @entriesDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar inscripción'**
+  String get entriesDelete;
+
+  /// No description provided for @entriesDeleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra su inscripción en este evento. No se puede deshacer.'**
+  String get entriesDeleteBody;
+
+  /// No description provided for @entryStepPerson.
+  ///
+  /// In es, this message translates to:
+  /// **'Persona'**
+  String get entryStepPerson;
+
+  /// No description provided for @entryStepCompetition.
+  ///
+  /// In es, this message translates to:
+  /// **'Competición'**
+  String get entryStepCompetition;
+
+  /// No description provided for @entryStepConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar'**
+  String get entryStepConfirm;
+
+  /// No description provided for @entryNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get entryNext;
+
+  /// No description provided for @entryBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Atrás'**
+  String get entryBack;
+
+  /// No description provided for @entryByAge.
+  ///
+  /// In es, this message translates to:
+  /// **'Por edad le toca {category}.'**
+  String entryByAge(String category);
+
+  /// No description provided for @entryNoAgeCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna categoría cubre su edad: elige una a mano.'**
+  String get entryNoAgeCategory;
+
+  /// No description provided for @entryConsent.
+  ///
+  /// In es, this message translates to:
+  /// **'La persona inscrita (o su madre, padre o tutor si es menor) conoce la {privacy} de Brackety y acepta que sus datos se guarden para gestionar el evento.'**
+  String entryConsent(String privacy);
+
+  /// No description provided for @entryConsentRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca la casilla para inscribir.'**
+  String get entryConsentRequired;
 }
 
 class _AppLocalizationsDelegate

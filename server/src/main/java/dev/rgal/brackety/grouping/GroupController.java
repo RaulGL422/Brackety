@@ -10,6 +10,7 @@ import dev.rgal.brackety.grouping.dto.CreateTeamRequest;
 import dev.rgal.brackety.grouping.dto.TeamResponse;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -45,6 +46,11 @@ class GroupController {
     List<CategoryParticipant> categoryParticipants(
             @PathVariable UUID eventId, @PathVariable UUID categoryId, @AuthenticationPrincipal Jwt jwt) {
         return groups.categoryParticipants(eventId, categoryId, CurrentAccount.id(jwt));
+    }
+
+    @GetMapping("/participants/groups")
+    Map<UUID, Integer> groupNumbers(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
+        return groups.groupNumbers(eventId, CurrentAccount.id(jwt));
     }
 
     @PostMapping("/groups")

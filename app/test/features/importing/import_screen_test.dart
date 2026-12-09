@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:brackety/core/download/file_download.dart';
 import 'package:brackety/core/upload/file_upload.dart';
 import 'package:brackety/features/importing/data/import_models.dart';
@@ -10,32 +12,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Answers like the server: a row is valid once its category is settled.
+/// Answers like the server: the first check of the CSV as [firstCheck], then every row valid.
 class FakeImportRepository implements ImportRepository {
-  FakeImportRepository(this.readRows);
+  FakeImportRepository(this.firstCheck);
 
-  final List<CheckedRow> readRows;
-  final sentFiles = <List<String>>[];
+  final List<CheckedRow> firstCheck;
   final checked = <List<ImportRow>>[];
   final registered = <List<ImportRow>>[];
   var refuseRegister = false;
 
   @override
-  Future<bool> isAvailable(String eventId) async => true;
-
-  @override
-  Future<List<CheckedRow>> read(
-    String eventId, {
-    required List<PickedFile> files,
-    required String text,
-  }) async {
-    sentFiles.add([for (final f in files) f.name]);
-    return readRows;
-  }
-
-  @override
   Future<List<CheckedRow>> check(String eventId, List<ImportRow> rows) async {
     checked.add(rows);
+    if (checked.length == 1) return firstCheck;
     return [for (final r in rows) _valid(r)];
   }
 
@@ -101,10 +90,17 @@ void main() {
     ),
   ];
 
+  final csv = utf8.encode(
+    'nombre;apellidos;fecha_nacimiento;sexo;estatura_cm;peso_kg;categoria\r\n'
+    'Ana;Prueba;01/01/2018;;130;;\r\n'
+    'Bea;Prueba;01/01/2018;;;;7-8\r\n',
+  );
+
   Future<FakeImportRepository> open(
     WidgetTester tester,
     Size size, {
     List<String>? saved,
+    List<int>? file,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -115,9 +111,8 @@ void main() {
         overrides: [
           importRepositoryProvider.overrideWithValue(repository),
           pickFilesProvider.overrideWithValue(
-            ({required accept, required multiple}) async => const [
-              PickedFile(name: 'lista1.jpg', bytes: [1]),
-              PickedFile(name: 'lista2.jpg', bytes: [2]),
+            ({required accept, required multiple}) async => [
+              PickedFile(name: 'lista.csv', bytes: file ?? csv),
             ],
           ),
           saveFileProvider.overrideWithValue(
@@ -166,9 +161,10 @@ void main() {
   }
 
   Future<void> readList(WidgetTester tester) async {
-    await tester.tap(find.text('Choose photos'));
+    await tester.tap(find.text('Choose the CSV'));
     await tester.pumpAndSettle();
-    final read = find.widgetWithText(FilledButton, 'Read list');
+    expect(find.text('2 students read from lista.csv'), findsOneWidget);
+    final read = find.widgetWithText(FilledButton, 'Review 2 students');
     await tester.scrollUntilVisible(
       read,
       200,
@@ -199,12 +195,16 @@ void main() {
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
     testWidgets(
-      'the club reads photos, settles a category and registers on $device',
+      'the club reads its CSV, settles a category and registers on $device',
       (tester) async {
         final repository = await open(tester, size);
         await readList(tester);
 
-        expect(repository.sentFiles.single, ['lista1.jpg', 'lista2.jpg']);
+        expect(repository.checked.single.map((r) => r.firstName), [
+          'Ana',
+          'Bea',
+        ]);
+        expect(repository.checked.single[1].categoryText, '7-8');
         expect(
           find.text('2 participants · 1 with errors · 1 to check'),
           findsOneWidget,
@@ -225,7 +225,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Use 7-8'));
         await tester.pumpAndSettle();
-        expect(repository.checked.single[1].categoryId, 'c78');
+        expect(repository.checked.last[1].categoryId, 'c78');
         expect(tester.widget<FilledButton>(register).onPressed, isNotNull);
 
         await tester.ensureVisible(register);
@@ -249,7 +249,7 @@ void main() {
     await tester.tap(find.text('Use 9-10'));
     await tester.pumpAndSettle();
 
-    final settled = repository.checked.single[1];
+    final settled = repository.checked.last[1];
     expect(settled.categoryId, isNull);
     expect(settled.categoryText, isNull);
   });
@@ -274,6 +274,33 @@ void main() {
     );
     expect(find.text('Already registered in the event'), findsOneWidget);
     expect(find.byType(ImportScreen), findsOneWidget);
+  });
+
+  testWidgets('a CSV with mistakes says which lines and sends nothing', (
+    tester,
+  ) async {
+    final repository = await open(
+      tester,
+      sizes['phone']!,
+      file: utf8.encode(
+        'nombre;apellidos;fecha_nacimiento;sexo;estatura_cm;peso_kg;categoria\n'
+        'Ana;Prueba;01/01/2018;Niña;;;\n',
+      ),
+    );
+
+    await tester.tap(find.text('Choose the CSV'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Line 2: sex «Niña»: write Mujer or Hombre'),
+      findsOneWidget,
+    );
+    final review = find.widgetWithText(FilledButton, 'Review 0 students');
+    await tester.ensureVisible(find.byType(CheckboxListTile));
+    await tester.tap(find.byType(CheckboxListTile));
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(review).onPressed, isNull);
+    expect(repository.checked, isEmpty);
   });
 
   testWidgets('the template downloads as a CSV', (tester) async {

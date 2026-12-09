@@ -60,7 +60,7 @@ Arreglo (formato 4, firmado):
 - Al abrir el tablero con red, el servidor da al dispositivo una clave propia: HMAC-SHA256 de un secreto del servidor con `evento|cuenta`. No se guarda en BD: se recalcula.
 - El dispositivo exporta `brackety-offline-ops;4;<cuenta>;<firma>`: firma HMAC del resto del archivo con esa clave.
 - El servidor recalcula la clave de esa cuenta, compara en tiempo constante y rechaza si no coincide. El autor de todas las filas es esa cuenta (se ignora `actor`); la cuenta debe poder puntuar en el evento y cada combate debe ser de su tapiz o tener ella `CONTROL`.
-- `at` debe caer entre el comienzo del evento y ahora (+1 min).
+- `at` debe caer entre el comienzo del evento (−10 min) y ahora (+10 min): margen para relojes de dispositivo desfasados.
 - Formatos 1-3: rechazados («Archivo sin firma: expórtalo otra vez con la app actualizada»).
 - `DEVICE_IMPORT` sigue haciendo falta para subirlo.
 
@@ -91,7 +91,7 @@ PC (lista + detalle)                              Móvil
 - Plantilla CSV con `nombre;apellidos;fecha_nacimiento;sexo;estatura_cm;peso_kg;categoria` y una fila de ejemplo. Se lee en el dispositivo: `;` o `,`, con o sin BOM, fechas `dd/mm/aaaa` o `aaaa-mm-dd`, sexo `Mujer/Hombre/M/H/F`, decimales con coma.
 - Errores de lectura (cabecera distinta, fila con columnas de más) se dicen con la línea, antes de enviar nada.
 - Revisar: las filas pasan por `/check` del servidor (las mismas reglas que hoy) y se ven con su estado; se arreglan, quitan o añaden; «Inscribir 24» solo sin errores.
-- Sin IA: ni fotos ni texto pegado. El botón sale siempre, haya o no clave de Anthropic.
+- Sin IA: ni fotos ni texto pegado. El botón sale siempre. Fuera la lectura con IA del servidor (Raul, 2026-12-09).
 
 ## 8. Resultados
 - Tres vistas, solo las que tienen sentido: **Por grupos** (finalizados, de los podios: oro, plata y bronces; «empate pendiente del encargado» si lo hay), **Por categoría** (una tarjeta por categoría con los 3 primeros y «Ver los 12»), **Global** (solo liga con clasificación global). Por defecto: competición con grupos → por grupos; liga → por categoría.
@@ -105,5 +105,6 @@ PC (lista + detalle)                              Móvil
 - «Descargas y copias»: exportar a medida, combates, horario, copia completa del evento y traer resultados del pabellón.
 
 ## 10. Hecho y pruebas
+- Secciones 1-5 y 8-9: #250 y #252. Secciones 6 y 7: #253. «Sin grupo» sale de `GET /participants/groups`.
 - Capturas en 360×800, 800×1280 y 1440×900, claro y oscuro, con el escenario `trofeo-navidad`.
 - Pendiente de Raul: prueba a mano (`pendientes.md`).

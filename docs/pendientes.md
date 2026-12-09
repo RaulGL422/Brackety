@@ -38,6 +38,7 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 Todo está fusionado; falta comprobarlo en debug o en la Pi.
 - [ ] QR de solo podios: en `trofeo-navidad`, crear un QR de ayudante con solo «Podios», escanearlo y ver que solo abre «Podios» (y `ayudante2`, igual).
 - [ ] Panel del club rediseñado (`producto/panel-club-rediseno-2.md`): «Podios y empates» y el podio propio de una categoría; categorías con combates repartidos y su bloque en Directo; un empate por medalla (decidir el puesto y combate de desempate); añadir tapiz con encargado por QR; importar con el texto para la IA. En móvil y escritorio, claro y oscuro.
+- [ ] Inscripciones e importar CSV (`producto/panel-club-rediseno.md`, 6 y 7): filtros y su número, detalle y borrar, inscribir y editar por pasos con la casilla; importar un CSV guardado desde Excel (con y sin «CSV UTF-8») y otro con un error, para ver la línea. En móvil y escritorio, claro y oscuro.
 - [ ] GR-10: subir el PDF del reglamento desde el iPhone (Safari) y abrirlo (#171).
 - [ ] GR-11: Ajustes con Guardar; añadir un tapiz, salir y volver (#170).
 - [ ] `auth` completo: registro, login y bloqueo, verificación, recuperación, Google, perfiles, cambio de email, borrado y restaurar, exportación; admin con superadmin (`modulos/auth.md`).
@@ -66,7 +67,6 @@ Todo está fusionado; falta comprobarlo en debug o en la Pi.
 - [ ] Debug en la Pi: segundo túnel, Access, variables `DEBUG_*` en GitHub y `.env.debug` (`09-despliegue.md`).
 - [ ] Antes del 13-12: comprar el SSD y pasar la BD (hoy en la SD); clave age guardada fuera de la Pi; copias cada hora a Google Drive (`09-despliegue-backups.md`). Neon, descartado de momento (`decisiones.md`).
 - [ ] Datos de la F1 a producción (`09-despliegue.md`) cuando estén SSD, backups y Cloudflare; elegir el email de la cuenta de la entidad.
-- [ ] Anthropic: aceptar el DPA y confirmar el plazo de conservación (`modulos/importacion-alumnos.md`).
 - [ ] Keystore propio para la APK (hoy firma con la clave debug).
 - [ ] Antes del lanzamiento: revisión legal profesional, Google Play (12 testers × 14 días), marca "Brackety" en OEPM.
 - [ ] Móvil de pruebas: autorizar la depuración USB.

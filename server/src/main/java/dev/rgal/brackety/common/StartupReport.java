@@ -44,7 +44,6 @@ class StartupReport {
                         has("brackety.legal.privacy-contact-email")
                                 ? "set"
                                 : "MISSING: events cannot be published nor go to their next phase"),
-                row("Participant import", has("ANTHROPIC_API_KEY") ? "on" : "off"),
                 row("Demo accounts", flag("brackety.demo.enabled") ? "ON (debug and the hall only)" : "off"),
                 row(
                         "Rate limit",
