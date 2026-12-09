@@ -6207,7 +6207,7 @@ abstract class AppLocalizations {
   /// No description provided for @recordOpen.
   ///
   /// In es, this message translates to:
-  /// **'Ver combates'**
+  /// **'Ver sus combates'**
   String get recordOpen;
 
   /// No description provided for @podiumPreset.
@@ -9641,6 +9641,162 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin encargado'**
   String get matRefereeNone;
+
+  /// No description provided for @importStepTemplate.
+  ///
+  /// In es, this message translates to:
+  /// **'Plantilla'**
+  String get importStepTemplate;
+
+  /// No description provided for @importStepUpload.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir'**
+  String get importStepUpload;
+
+  /// No description provided for @importStepReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisar'**
+  String get importStepReview;
+
+  /// No description provided for @importStepOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso {step} de {total}: {name}'**
+  String importStepOf(int step, int total, String name);
+
+  /// No description provided for @importTemplateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Rellena la plantilla'**
+  String get importTemplateTitle;
+
+  /// No description provided for @importTemplateBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Una fila por alumno. Rellénala con tu hoja de cálculo y guárdala como CSV, separado por punto y coma.'**
+  String get importTemplateBody;
+
+  /// No description provided for @importColColumn.
+  ///
+  /// In es, this message translates to:
+  /// **'Columna'**
+  String get importColColumn;
+
+  /// No description provided for @importColWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué poner'**
+  String get importColWhat;
+
+  /// No description provided for @importColExample.
+  ///
+  /// In es, this message translates to:
+  /// **'Ejemplo'**
+  String get importColExample;
+
+  /// No description provided for @importColRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Obligatorio'**
+  String get importColRequired;
+
+  /// No description provided for @importColBirth.
+  ///
+  /// In es, this message translates to:
+  /// **'Día/mes/año. Obligatorio'**
+  String get importColBirth;
+
+  /// No description provided for @importColSex.
+  ///
+  /// In es, this message translates to:
+  /// **'Mujer u Hombre (vale M, H o F)'**
+  String get importColSex;
+
+  /// No description provided for @importColIfAsked.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el evento lo pide'**
+  String get importColIfAsked;
+
+  /// No description provided for @importColWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el evento lo pide. Con coma o punto'**
+  String get importColWeight;
+
+  /// No description provided for @importColCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional: sin ella, la de su edad'**
+  String get importColCategory;
+
+  /// No description provided for @importColFirstNameExample.
+  ///
+  /// In es, this message translates to:
+  /// **'Lucía'**
+  String get importColFirstNameExample;
+
+  /// No description provided for @importColLastNameExample.
+  ///
+  /// In es, this message translates to:
+  /// **'García López'**
+  String get importColLastNameExample;
+
+  /// No description provided for @importColSexExample.
+  ///
+  /// In es, this message translates to:
+  /// **'Mujer'**
+  String get importColSexExample;
+
+  /// No description provided for @importColCategoryExample.
+  ///
+  /// In es, this message translates to:
+  /// **'8-10 años'**
+  String get importColCategoryExample;
+
+  /// No description provided for @importAiTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Tienes la lista en PDF, en una foto o en otro formato?'**
+  String get importAiTitle;
+
+  /// No description provided for @importAiBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes pedírselo a la IA que uses. Copia este texto y pégaselo junto con tu lista: te devolverá la plantilla rellena. Revisa el resultado antes de subirlo.'**
+  String get importAiBody;
+
+  /// No description provided for @importAiPrompt.
+  ///
+  /// In es, this message translates to:
+  /// **'Convierte la lista de alumnos que te adjunto (PDF, foto, Excel o texto) en un CSV para Brackety.\nUsa esta cabecera exacta, separada por punto y coma:\n{header}\nReglas:\n- Una fila por alumno, en el mismo orden que la lista.\n- fecha_nacimiento en formato dd/mm/aaaa.\n- sexo: Mujer u Hombre. Si la lista no lo dice, déjalo vacío: no lo deduzcas del nombre.\n- estatura_cm en centímetros y peso_kg en kilos con coma decimal (27,5), solo si aparecen.\n- categoria vacía, salvo que la lista la indique.\n- No inventes nada: si falta un dato, deja la celda vacía y avísame al final de qué alumnos faltan datos.\nDevuélveme el CSV en un bloque de texto para copiarlo, sin nada más dentro.'**
+  String importAiPrompt(String header);
+
+  /// No description provided for @importAiCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar el texto'**
+  String get importAiCopy;
+
+  /// No description provided for @importAiCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto copiado'**
+  String get importAiCopied;
+
+  /// No description provided for @importAiPrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'La lista tiene datos personales, a menudo de menores. Al pegarla en una IA, esos datos llegan a ese servicio: usa solo una que tu club pueda usar con estos datos.'**
+  String get importAiPrivacy;
+
+  /// No description provided for @importTemplateDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya la tengo rellena'**
+  String get importTemplateDone;
 }
 
 class _AppLocalizationsDelegate

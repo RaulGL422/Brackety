@@ -3955,7 +3955,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recordRivalDisqualified => 'Rival descalificado';
 
   @override
-  String get recordOpen => 'Ver combates';
+  String get recordOpen => 'Ver sus combates';
 
   @override
   String podiumPreset(int gold, int silver, int bronze) {
@@ -6199,4 +6199,90 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get matRefereeNone => 'Sin encargado';
+
+  @override
+  String get importStepTemplate => 'Plantilla';
+
+  @override
+  String get importStepUpload => 'Subir';
+
+  @override
+  String get importStepReview => 'Revisar';
+
+  @override
+  String importStepOf(int step, int total, String name) {
+    return 'Paso $step de $total: $name';
+  }
+
+  @override
+  String get importTemplateTitle => 'Rellena la plantilla';
+
+  @override
+  String get importTemplateBody =>
+      'Una fila por alumno. Rellénala con tu hoja de cálculo y guárdala como CSV, separado por punto y coma.';
+
+  @override
+  String get importColColumn => 'Columna';
+
+  @override
+  String get importColWhat => 'Qué poner';
+
+  @override
+  String get importColExample => 'Ejemplo';
+
+  @override
+  String get importColRequired => 'Obligatorio';
+
+  @override
+  String get importColBirth => 'Día/mes/año. Obligatorio';
+
+  @override
+  String get importColSex => 'Mujer u Hombre (vale M, H o F)';
+
+  @override
+  String get importColIfAsked => 'Si el evento lo pide';
+
+  @override
+  String get importColWeight => 'Si el evento lo pide. Con coma o punto';
+
+  @override
+  String get importColCategory => 'Opcional: sin ella, la de su edad';
+
+  @override
+  String get importColFirstNameExample => 'Lucía';
+
+  @override
+  String get importColLastNameExample => 'García López';
+
+  @override
+  String get importColSexExample => 'Mujer';
+
+  @override
+  String get importColCategoryExample => '8-10 años';
+
+  @override
+  String get importAiTitle =>
+      '¿Tienes la lista en PDF, en una foto o en otro formato?';
+
+  @override
+  String get importAiBody =>
+      'Puedes pedírselo a la IA que uses. Copia este texto y pégaselo junto con tu lista: te devolverá la plantilla rellena. Revisa el resultado antes de subirlo.';
+
+  @override
+  String importAiPrompt(String header) {
+    return 'Convierte la lista de alumnos que te adjunto (PDF, foto, Excel o texto) en un CSV para Brackety.\nUsa esta cabecera exacta, separada por punto y coma:\n$header\nReglas:\n- Una fila por alumno, en el mismo orden que la lista.\n- fecha_nacimiento en formato dd/mm/aaaa.\n- sexo: Mujer u Hombre. Si la lista no lo dice, déjalo vacío: no lo deduzcas del nombre.\n- estatura_cm en centímetros y peso_kg en kilos con coma decimal (27,5), solo si aparecen.\n- categoria vacía, salvo que la lista la indique.\n- No inventes nada: si falta un dato, deja la celda vacía y avísame al final de qué alumnos faltan datos.\nDevuélveme el CSV en un bloque de texto para copiarlo, sin nada más dentro.';
+  }
+
+  @override
+  String get importAiCopy => 'Copiar el texto';
+
+  @override
+  String get importAiCopied => 'Texto copiado';
+
+  @override
+  String get importAiPrivacy =>
+      'La lista tiene datos personales, a menudo de menores. Al pegarla en una IA, esos datos llegan a ese servicio: usa solo una que tu club pueda usar con estos datos.';
+
+  @override
+  String get importTemplateDone => 'Ya la tengo rellena';
 }
