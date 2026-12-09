@@ -9,11 +9,11 @@ Fuente: Raul, 2026-11-16. Las tareas salen de aquí hacia `roadmap.md`.
 
 ## Fallos (arreglar antes de la Fase 2)
 ### F1-1 · "Inhabilitar tapiz" no aparecía
-- Raul no lo encontró; no sabe si quedó en "desasignar árbitro".
-- Causa probable: la decisión del 2026-11-14 lo hizo sin estado en BD (inhabilitar = quitar árbitro). El tapiz no se ve "inhabilitado" y la acción queda escondida o se confunde con quitar al árbitro.
+- Raul no lo encontró; no sabe si quedó en "desasignar encargado".
+- Causa probable: la decisión del 2026-11-14 lo hizo sin estado en BD (inhabilitar = quitar encargado). El tapiz no se ve "inhabilitado" y la acción queda escondida o se confunde con quitar al encargado.
 - Propuesta: estado visible del tapiz (Activo / Inhabilitado), acción "Inhabilitar tapiz" en el menú del propio tapiz y "Reactivar". El tablero lo enseña atenuado con su motivo.
 - Aceptación: desde el tablero del club, en móvil y escritorio, se inhabilita un tapiz en 2 toques o menos, sus grupos se reparten y el tapiz sale marcado como inhabilitado.
-- Hecho (2026-11-16): el botón solo estaba como icono en la barra del tablero de cada tapiz. Ahora está a la vista en cada tarjeta de Tapices, el tapiz guarda su estado y «Reactivar tapiz» le devuelve su árbitro (`modulos/prototipo-f1.md`).
+- Hecho (2026-11-16): el botón solo estaba como icono en la barra del tablero de cada tapiz. Ahora está a la vista en cada tarjeta de Tapices, el tapiz guarda su estado y «Reactivar tapiz» le devuelve su encargado (`modulos/prototipo-f1.md`).
 
 ### F1-2 · Comodín elegido antes que un equipo normal se guardaba como normal
 - Gravedad **crítica**: cambia quién puntúa. Hubo que apañarlo in situ.
@@ -26,7 +26,7 @@ Fuente: Raul, 2026-11-16. Las tareas salen de aquí hacia `roadmap.md`.
 - Necesidad: dar un punto de la última acción cuando el reloj ya llegó a 0:00.
 - Propuesta: tras 0:00 el marcador sigue aceptando +1 y −1 hasta "Finalizar". La acción se guarda marcada `fuera de tiempo` (se ve en el historial, la ficha y el CSV).
 - Después de "Finalizar": corrección solo del club o del superadmin, con motivo y auditoría.
-- Respuesta de Raul (2026-11-17): el árbitro, hasta "Finalizar". Después, como ya es: "Reabrir combate" con motivo, en la línea de tiempo.
+- Respuesta de Raul (2026-11-17): el encargado, hasta "Finalizar". Después, como ya es: "Reabrir combate" con motivo, en la línea de tiempo.
 - Hecho (2026-11-17): `modulos/prototipo-f1.md`.
 
 ### F1-4 · Advertencias predefinidas y "Otro"
@@ -37,7 +37,7 @@ Fuente: Raul, 2026-11-16. Las tareas salen de aquí hacia `roadmap.md`.
 - Hecho (2026-11-17): lista por deporte, editable por evento; sin catálogo en BD (se guarda el texto, como antes). `modulos/prototipo-f1.md`.
 
 ### F1-5 · Cuentas propias para todo el staff
-- Renombrar árbitros por evento (`staffNames`) deja de servir: cada árbitro y ayudante entra con **su cuenta** y el club lo invita al evento.
+- Renombrar encargados por evento (`staffNames`) deja de servir: cada encargado y ayudante entra con **su cuenta** y el club lo invita al evento.
 - Depende de `ayudantes-permisos` (invitaciones, roles por evento) y de producción con emails reales.
 - Las cuentas genéricas (`arbitro1`…) quedan solo en debug y en los escenarios.
 - Hecho (2026-11-17): invitación por email a una cuenta completa (Raul). `modulos/ayudantes-permisos.md`, «Adelanto F1-5».
@@ -46,12 +46,12 @@ Fuente: Raul, 2026-11-16. Las tareas salen de aquí hacia `roadmap.md`.
 - La configuración y gran parte de la interfaz del evento no se entienden a la primera. Plan en `eventos-ux.md`.
 
 ### F1-7 · Tapiz terminado y fase que nunca se cierra (Raul, 2026-11-18)
-- Pedido: un grupo terminado deja libres su tapiz y su árbitro, y el historial guarda dónde se jugó y quién arbitró. En la F1, para quitar un tapiz con grupos terminados hubo que trasladar grupos.
+- Pedido: un grupo terminado deja libres su tapiz y su encargado, y el historial guarda dónde se jugó y quién arbitró. En la F1, para quitar un tapiz con grupos terminados hubo que trasladar grupos.
 - Ya cubierto por «Inhabilitar tapiz» (F1-1, v0.6.0, que en la F1 aún no existía): solo mueve los grupos con combates por jugar; los terminados se quedan donde se jugaron. Quitarlo del todo en Configuración sigue bloqueado si tuvo grupos; ahora el aviso lleva a inhabilitarlo (`MAT_HAS_GROUPS`; Raul: basta con inhabilitar).
 - Pedido: **comenzar y finalizar** el evento o la fase, también desde la pantalla de crear grupos. Una semana después de la F1 aún se podían crear grupos.
 - Respuestas de Raul (2026-11-18):
-  - Quién: el club, o los ayudantes con ese permiso. Los árbitros también son ayudantes. En «Personal» (Configuración del evento) se elige qué puede hacer cada ayudante.
-  - Finalizada: solo lectura para ayudantes y árbitros (ven grupos, resultados y fichas; no crean grupos, no puntúan, no mueven). El club puede **reabrir** con motivo, auditado.
+  - Quién: el club, o los ayudantes con ese permiso. Los encargados también son ayudantes. En «Personal» (Configuración del evento) se elige qué puede hacer cada ayudante.
+  - Finalizada: solo lectura para ayudantes y encargados (ven grupos, resultados y fichas; no crean grupos, no puntúan, no mueven). El club puede **reabrir** con motivo, auditado.
   - Si nadie la finaliza: se cierra sola al día siguiente si no quedan combates por jugar, y **manda un correo** al club (si quedan, le avisa).
   - Cuándo: ya, antes de la etapa 3, para llegar probado a la F2.
 - Idea de Raul: aprovechar mucho más el **correo** como herramienta (`modulos/notificaciones.md`).

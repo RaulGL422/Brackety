@@ -35,3 +35,4 @@ Anteriores:
 - 2026-12-08 · Podio y empates configurables («Podios y empates» en Ajustes): medallas por puesto y qué hacer si empatan (compartir, criterios en orden, combate o lo decide el club); valor del evento y cada categoría puede tener el suyo · Raul: no es cosa suya, el 20-12 es 1, 1 y 2 terceros.
 - 2026-12-08 · «Árbitro» pasa a «Encargado» en toda la app y en el código · Raul.
 - 2026-12-08 · Importar alumnos ofrece un texto para cualquier IA externa que rellene la plantilla, con aviso de datos personales; la app no usa IA · Raul.
+- 2026-12-09 · «Encargado» en inglés es «Mat manager» (`matManager`, `MAT_MANAGER`); también la decisión del combate («Decisión del encargado»); sin compatibilidad con apps instaladas (hay que actualizarlas); un `.brackety` anterior se sigue cargando; las cuentas de prueba `arbitroN` no cambian · Raul.

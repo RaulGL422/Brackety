@@ -36,7 +36,7 @@ Decidido por Raul: opción B, la lista de comprobación con el botón, solo para
 | 2 | Inscritos fuera de toda categoría | — (no sale) | Solo con varias categorías: «3 inscritos fuera de las categorías: no entrarán en ningún grupo» |
 | 3 | Medidas obligatorias que faltan | — | «5 sin estatura: no podrán entrar en un grupo» |
 | 4 | Reglas de los combates | Un deporte: «Combates de 1:00, a 15 puntos» (y «equipos de 3:00» si hay equipos). Varias pruebas: «Cada categoría con sus pruebas» | Varias pruebas: «2 categorías sin pruebas: jugarán con las reglas del evento» |
-| 5 | Tapices con árbitro | «3 tapices con árbitro» | «Tapiz 3 sin árbitro: no recibirá grupos»; ninguno: «Ningún tapiz tiene árbitro: no se pueden repartir grupos» |
+| 5 | Tapices con encargado | «3 tapices con encargado» | «Tapiz 3 sin encargado: no recibirá grupos»; ninguno: «Ningún tapiz tiene encargado: no se pueden repartir grupos» |
 | 6 | Quién hace los grupos | — | Sin ayudante con permiso de grupos: «Los grupos los haces tú» (nota, sin color de aviso) |
 | 7 | Liga, jornada 2 o siguiente | — | «12 de otras jornadas sin reinscribir», con «Reinscribir» (nota). Sin hacer |
 
@@ -53,17 +53,17 @@ Alternativas descartadas para «sin categorías»: avisar «Sin categorías no s
 
 **Restricciones**
 - Solo bloquea el contacto de privacidad del servidor (lo exige la API): botón desactivado y «No se puede comenzar: el servidor no tiene contacto de privacidad. Avisa a quien lo administra». La vista de la fase lo dice (`privacyContact`).
-- Todo lo demás avisa y deja comenzar: el día del evento se inscribe, se mide y se asignan árbitros sobre la marcha.
+- Todo lo demás avisa y deja comenzar: el día del evento se inscribe, se mide y se asignan encargados sobre la marcha.
 - Las correctas, como mucho tres líneas (1, 4 y 5); los avisos, todos. Sin avisos, el título dice «Todo listo para comenzar».
 - Salen de los ajustes y los inscritos del evento, como «Te falta para el día» de Ajustes; esa tarjeta sigue en Ajustes los días de antes.
 - Cabe en media pantalla; si no, se desplaza dentro.
 - Al pulsar no hay confirmación (como hoy): lo que haría falta confirmar ya está en la lista.
 
-## 3. Ayudantes y árbitros antes de comenzar
+## 3. Ayudantes y encargados antes de comenzar
 Decidido por Raul: sin franja; no entran al evento hasta que el club lo comience.
 - En Mis eventos su tarjeta se ve con un candado y no abre: «Se abre cuando el club lo comience». Al comenzar se abre sola (Mis eventos se refresca al volver y cada poco).
 - Excepción (Raul, 2026-12-06): quien inscribe entra antes al panel, solo a Inscripciones; quien mide o hace equipos, a Grupos. Lo demás (grupos, control, podios, su tapiz) espera.
 - El servidor ya rechaza lo demás antes de comenzar (`PHASE_NOT_STARTED`); esto solo cambia la app.
 
 ## 4. «Pendiente de ti» en Directo
-Decidido por Raul: opción 1. Hecho en `feat/trofeo-montaje`: sin la tarjeta; la revisión y el tapiz sin árbitro, en la tarjeta de su tapiz («Revisar», «Asignar árbitro»); «Sin grupo» es un número del resumen para quien puede hacer grupos.
+Decidido por Raul: opción 1. Hecho en `feat/trofeo-montaje`: sin la tarjeta; la revisión y el tapiz sin encargado, en la tarjeta de su tapiz («Revisar», «Asignar encargado»); «Sin grupo» es un número del resumen para quien puede hacer grupos.

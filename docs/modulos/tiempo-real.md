@@ -15,7 +15,7 @@ Actualizaciones casi instantáneas de marcador, llaves y cronómetro.
 `/api/v1/live` (ws en el portátil, wss en la Pi por el túnel). Cliente: `{"type":"auth","token":…}`, `{"type":"watch","topics":[…]}`. Servidor: `ready`, `watching` (temas permitidos), `changed` (`topics`), `ping`.
 
 ## Pantallas
-Marcador del árbitro, tablero, Tapices y Puntuaciones del club, combate visto por el club.
+Marcador del encargado, tablero, Tapices y Puntuaciones del club, combate visto por el club.
 
 ## Tests
 `ScoreboardLiveTest` (staff oye cambios de evento, tablero y combate; ajeno no; token malo; escritura rechazada no avisa). App: `polling_test` (cambio, ráfaga, socket caído, token caducado, segundo plano).

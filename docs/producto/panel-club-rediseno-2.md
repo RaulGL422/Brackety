@@ -44,4 +44,4 @@ Sigue a `panel-club-rediseno.md`. Lienzo aprobado por Raul el 2026-12-08 («esta
 
 ## Estado
 - Hecho en la rama; pendiente de probar a mano (`pendientes.md`).
-- Después, en otra rama: «Árbitro» pasa a «Encargado» en código, textos y BD.
+- Después, en otra rama: «Encargado» pasa a «Encargado» en código, textos y BD.

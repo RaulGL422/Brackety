@@ -20,7 +20,7 @@ Avisos por correo para que elija cuáles y en qué orden:
 2. Invitación al personal y aviso de aceptada · invitado / club.
 3. Resumen al terminar la fase: combates, revisiones pendientes, enlaces a PDF y CSV · club.
 4. Revisión de combate pendiente más de X minutos · club y quien tenga «Revisiones».
-5. Recordatorio el día antes: hora, tapiz asignado y enlace · personal y árbitros.
+5. Recordatorio el día antes: hora, tapiz asignado y enlace · personal y encargados.
 6. Te han asignado un tapiz o cambiado los permisos · esa persona.
 7. Fase reabierta, con el motivo · club y personal.
 8. Envío de resultados a direcciones que escribe el club.

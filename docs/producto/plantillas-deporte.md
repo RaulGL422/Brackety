@@ -19,10 +19,10 @@ Que cualquier modalidad y su forma de arbitrar se creen **desde la propia app**,
 - Reglamento PDF opcional.
 
 ### Arbitraje
-- Papeles por ubicación: árbitro central, jueces (cuántos), mesa o cronometrador.
-- Cómo se decide: árbitro único, mayoría de jueces, media de notas quitando la más alta y la más baja…
+- Papeles por ubicación: encargado central, jueces (cuántos), mesa o cronometrador.
+- Cómo se decide: encargado único, mayoría de jueces, media de notas quitando la más alta y la más baja…
 - Qué marca cada papel en su dispositivo y qué permisos lleva (enlaza con los permisos por persona de `modulos/ayudantes-permisos.md`).
-- Rotación: si el árbitro cambia por grupo, por combate o se queda todo el evento.
+- Rotación: si el encargado cambia por grupo, por combate o se queda todo el evento.
 
 ## Cómo se usa
 - **Crear** desde cero con un asistente, o **duplicar** una existente (la de Yoseikan tambo, la de un amigo, una pública) y cambiar lo que difiere.

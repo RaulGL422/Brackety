@@ -6,11 +6,11 @@ Pedido por Raul (2026-12-07) y aprobado en bloque («todo lo apruebo»). Rama `f
 | Antes | Ahora | Para qué |
 |---|---|---|
 | Directo | **Directo** | Mirar: cómo va el día, qué pasa en cada tapiz, últimos resultados |
-| — | **Tapices** | Configurar: árbitro, inhabilitar, grupos por tapiz, recuperar un dispositivo |
+| — | **Tapices** | Configurar: encargado, inhabilitar, grupos por tapiz, recuperar un dispositivo |
 | Inscripciones | **Inscripciones** | Lista, alta por pasos, importar CSV, exportar |
 | Resultados | **Resultados** | Por grupos, por categoría o global; solo exportar a medida |
 | Ajustes | **Ajustes** | Agrupado por temas; Descargas y copias pasa aquí |
-- Tapices solo para quien tiene `CONTROL` o es el club. Sale de Ajustes «Tapices y árbitros».
+- Tapices solo para quien tiene `CONTROL` o es el club. Sale de Ajustes «Tapices y encargados».
 - Fuera el icono de la barra superior (importar acciones): va a Tapices.
 
 ## 2. Franja del evento
@@ -38,23 +38,23 @@ PC                                              Móvil
 ```
 - **Previsión en PC**: el paso de las horas sale del tramo más corto y del total: 5, 10, 15, 30 o 60 min, el menor que deje las etiquetas a ≥ 72 px. Los extremos se redondean a ese paso, no a la hora. Líneas verticales suaves en cada marca, «Ahora» rotulado sobre su línea, filas de 40 px, leyenda con muestras (disputado, en curso, por disputar) en lugar de la frase. Cada tramo: «G2 · 4-7 años» y, en curso, su avance relleno.
 - **Previsión en móvil**: no hay eje (solapaba todo). Lista por tapiz: cabecera «Tapiz 1 · acaba 22:52» y una línea por grupo con estado (icono y palabra), grupo, categoría, horas y «12 de 18». Lo disputado se pliega en «3 grupos disputados».
-- **Tarjeta del tapiz** (solo mirar): estado, combate en curso con marcador grande y desde qué hora, prueba y grupo, siguiente, árbitro (solo su nombre), avance. Acciones: «Revisar» si hay revisión; nada más (inhabilitar y asignar van a Tapices; un tapiz sin árbitro enlaza a Tapices).
+- **Tarjeta del tapiz** (solo mirar): estado, combate en curso con marcador grande y desde qué hora, prueba y grupo, siguiente, encargado (solo su nombre), avance. Acciones: «Revisar» si hay revisión; nada más (inhabilitar y asignar van a Tapices; un tapiz sin encargado enlaza a Tapices).
 - «Prueba» solo si el evento tiene varias pruebas (ya es así en el dato; se revisa que no salga vacía).
 - **Últimos resultados**: los 8 últimos combates acabados de todos los tapices: hora, tapiz, ganador en negrita, marcador, duración. En PC, columna a la derecha de la rejilla; en móvil, debajo.
-- Árbitro: el nombre que puso el club; sin nombre, el usuario. Nunca el correo en Directo (lo ven ayudantes).
+- Encargado: el nombre que puso el club; sin nombre, el usuario. Nunca el correo en Directo (lo ven ayudantes).
 - Vocabulario: «disputados», no «jugados».
 
 ## 4. Tapices
 - Arriba: «Mover grupos entre tapices» (pantalla de grupos por tapiz de GR-4).
-- Una tarjeta por tapiz: número y estado (En uso, Inhabilitado desde 21:40, Sin árbitro); árbitro con «Cambiar» (diálogo con la lista, guarda al elegir) y acceso por QR; grupos asignados y avance; «Inhabilitar» o «Habilitar» al final, separado.
+- Una tarjeta por tapiz: número y estado (En uso, Inhabilitado desde 21:40, Sin encargado); encargado con «Cambiar» (diálogo con la lista, guarda al elegir) y acceso por QR; grupos asignados y avance; «Inhabilitar» o «Habilitar» al final, separado.
 - «Añadir tapiz» y «Quitar el último» al pie de la lista.
 - Tarjeta «Recuperar un dispositivo sin conexión»: qué es, «Subir archivo del dispositivo» y el resultado en la propia tarjeta (aplicadas, repetidas, a revisión, descartadas).
 
 ## 5. Importar acciones de un dispositivo: seguridad
 Fallos del formato 3 (sin firma):
 1. Quien tiene `DEVICE_IMPORT` puede escribir cualquier acción (puntos, descalificación, fin) en cualquier combate del evento.
-2. La columna `actor` se cree si es del personal: se puede atribuir una acción a otro árbitro.
-3. Un archivo exportado por un árbitro se puede editar (marcador) antes de subirlo; nada lo detecta.
+2. La columna `actor` se cree si es del personal: se puede atribuir una acción a otro encargado.
+3. Un archivo exportado por un encargado se puede editar (marcador) antes de subirlo; nada lo detecta.
 4. `at` es libre: acciones fechadas antes de comenzar o en el futuro.
 Arreglo (formato 4, firmado):
 - Al abrir el tablero con red, el servidor da al dispositivo una clave propia: HMAC-SHA256 de un secreto del servidor con `evento|cuenta`. No se guarda en BD: se recalcula.
@@ -94,7 +94,7 @@ PC (lista + detalle)                              Móvil
 - Sin IA: ni fotos ni texto pegado. El botón sale siempre, haya o no clave de Anthropic.
 
 ## 8. Resultados
-- Tres vistas, solo las que tienen sentido: **Por grupos** (finalizados, de los podios: oro, plata y bronces; «empate pendiente del árbitro» si lo hay), **Por categoría** (una tarjeta por categoría con los 3 primeros y «Ver los 12»), **Global** (solo liga con clasificación global). Por defecto: competición con grupos → por grupos; liga → por categoría.
+- Tres vistas, solo las que tienen sentido: **Por grupos** (finalizados, de los podios: oro, plata y bronces; «empate pendiente del encargado» si lo hay), **Por categoría** (una tarjeta por categoría con los 3 primeros y «Ver los 12»), **Global** (solo liga con clasificación global). Por defecto: competición con grupos → por grupos; liga → por categoría.
 - Buscador por nombre en lugar de ordenar por nombre. Fuera el desplegable.
 - Una sola acción: «Exportar clasificaciones» (a medida, `standings`).
 - Fila: puesto, nombre y su cifra principal con la etiqueta que le toca («4 victorias», «12 puntos»).
