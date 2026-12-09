@@ -9,6 +9,8 @@ import '../../events/data/mat_overview.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
+import '../../group_standings/data/group_result.dart';
+import '../../group_standings/state/group_standings_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
 import '../../offline/state/offline_sync.dart';
 import '../../phase/data/phase_repository.dart';
@@ -75,13 +77,23 @@ class _Live extends ConsumerWidget {
             : box.maxWidth >= 700
             ? 2
             : 1;
+        // A phone shows each mat's day inside its card, with a row to jump to a mat.
+        final phone = columns == 1;
+        final keys = {for (final m in mats) m.id: GlobalKey()};
         final grid = _Grid(
           columns: columns,
           children: [
             for (final mat in mats)
-              mat.isDisabled
-                  ? _DisabledMatCard(eventId: eventId, mat: mat)
-                  : LiveMatCard(eventId: eventId, mat: mat),
+              KeyedSubtree(
+                key: keys[mat.id],
+                child: mat.isDisabled
+                    ? _DisabledMatCard(eventId: eventId, mat: mat)
+                    : LiveMatCard(
+                        eventId: eventId,
+                        mat: mat,
+                        withForecast: phone,
+                      ),
+              ),
           ],
         );
         final results = _RecentResults(mats: mats);
@@ -97,8 +109,13 @@ class _Live extends ConsumerWidget {
               phase: phase,
             ),
             const SizedBox(height: AppSpacing.l),
-            DayTimeline(mats: inUse, now: now),
-            const SizedBox(height: AppSpacing.l),
+            if (phone && mats.length > 1) ...[
+              _MatJumps(mats: mats, keys: keys),
+              const SizedBox(height: AppSpacing.l),
+            ] else if (!phone) ...[
+              DayTimeline(mats: inUse, now: now),
+              const SizedBox(height: AppSpacing.l),
+            ],
             if (side)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,11 +128,176 @@ class _Live extends ConsumerWidget {
             else ...[
               grid,
               const SizedBox(height: AppSpacing.l),
+              SharedMatches(eventId: eventId),
               results,
             ],
+            if (side) SharedMatches(eventId: eventId),
           ],
         );
       },
+    );
+  }
+}
+
+/// «Tapiz 1 · Tapiz 2…» on a phone: a tap scrolls to that mat's card, its dot says how it is.
+class _MatJumps extends StatelessWidget {
+  const _MatJumps({required this.mats, required this.keys});
+
+  final List<MatOverview> mats;
+  final Map<String, GlobalKey> keys;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = BracketyColors.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Wrap(
+      spacing: AppSpacing.s,
+      runSpacing: AppSpacing.s,
+      children: [
+        for (final m in mats)
+          ActionChip(
+            avatar: Icon(
+              Icons.circle,
+              size: 10,
+              color: m.isDisabled
+                  ? scheme.outline
+                  : m.matchesInReview > 0 || m.referee == null
+                  ? colors.warning
+                  : colors.success,
+            ),
+            label: Text(l10n.matTitle(m.number)),
+            onPressed: () {
+              final target = keys[m.id]?.currentContext;
+              if (target != null) {
+                Scrollable.ensureVisible(
+                  target,
+                  duration: const Duration(milliseconds: 300),
+                );
+              }
+            },
+          ),
+      ],
+    );
+  }
+}
+
+/// The groups of categories whose matches go to the first free mat: how far each is, by category.
+/// Nothing when every group has its mat.
+class SharedMatches extends ConsumerWidget {
+  const SharedMatches({super.key, required this.eventId});
+
+  final String eventId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final groups = [
+      for (final g
+          in ref.watch(groupResultsProvider(eventId)).value ??
+              const <GroupResult>[])
+        if (g.matNumber == null && g.matches > 0) g,
+    ];
+    if (groups.isEmpty) return const SizedBox.shrink();
+    final left = groups.fold<int>(0, (sum, g) => sum + g.matches - g.played);
+    final byCategory = <String, List<GroupResult>>{};
+    for (final g in groups) {
+      (byCategory[g.categoryName ?? ''] ??= []).add(g);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.l),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.l),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.s,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.liveSharedTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                l10n.liveSharedLeft(left),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              Wrap(
+                spacing: AppSpacing.xl,
+                runSpacing: AppSpacing.m,
+                children: [
+                  for (final MapEntry(key: name, value: list)
+                      in byCategory.entries)
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: 240,
+                        maxWidth: 320,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: AppSpacing.xs,
+                        children: [
+                          Text(
+                            name,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          for (final g in list) _SharedRow(group: g),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SharedRow extends StatelessWidget {
+  const _SharedRow({required this.group});
+
+  final GroupResult group;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final done = group.state == GroupState.done;
+    final progress = done
+        ? l10n.resultsStateDone
+        : l10n.liveOf(group.played, group.matches);
+    return MergeSemantics(
+      child: Row(
+        spacing: AppSpacing.m,
+        children: [
+          SizedBox(
+            width: 80,
+            child: Text(l10n.resultsGroup(group.groupNumber)),
+          ),
+          Expanded(
+            child: ExcludeSemantics(
+              child: LinearProgressIndicator(
+                value: group.played / group.matches,
+                minHeight: 6,
+                color: done ? BracketyColors.of(context).success : null,
+                borderRadius: BorderRadius.circular(AppRadius.s),
+              ),
+            ),
+          ),
+          SizedBox(width: 72, child: Text(progress, textAlign: TextAlign.end)),
+        ],
+      ),
     );
   }
 }

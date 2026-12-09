@@ -1879,5 +1879,9 @@
   "importAiCopy": "Copy the text",
   "importAiCopied": "Text copied",
   "importAiPrivacy": "The list holds personal data, often of minors. Pasting it into an AI sends that data to that service: only use one your club may use with this data.",
-  "importTemplateDone": "I have it filled in"
+  "importTemplateDone": "I have it filled in",
+  "liveForecast": "Forecast",
+  "liveSharedTitle": "Spread matches",
+  "liveSharedLeft": "{count, plural, =0{All fought} =1{1 match left: the first free mat takes it} other{{count} matches left: the first free mat takes them}}",
+  "@liveSharedLeft": {"placeholders": {"count": {"type": "int"}}}
 }

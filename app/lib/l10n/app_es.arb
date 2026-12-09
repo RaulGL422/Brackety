@@ -2709,5 +2709,9 @@
   "importAiCopy": "Copiar el texto",
   "importAiCopied": "Texto copiado",
   "importAiPrivacy": "La lista tiene datos personales, a menudo de menores. Al pegarla en una IA, esos datos llegan a ese servicio: usa solo una que tu club pueda usar con estos datos.",
-  "importTemplateDone": "Ya la tengo rellena"
+  "importTemplateDone": "Ya la tengo rellena",
+  "liveForecast": "Previsión",
+  "liveSharedTitle": "Combates repartidos",
+  "liveSharedLeft": "{count, plural, =0{Todos disputados} =1{Queda 1 combate: lo coge el primer tapiz libre} other{Quedan {count} combates: los coge el primer tapiz libre}}",
+  "@liveSharedLeft": {"placeholders": {"count": {"type": "int"}}}
 }

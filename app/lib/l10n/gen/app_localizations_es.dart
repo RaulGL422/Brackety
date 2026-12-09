@@ -6285,4 +6285,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get importTemplateDone => 'Ya la tengo rellena';
+
+  @override
+  String get liveForecast => 'Previsión';
+
+  @override
+  String get liveSharedTitle => 'Combates repartidos';
+
+  @override
+  String liveSharedLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count combates: los coge el primer tapiz libre',
+      one: 'Queda 1 combate: lo coge el primer tapiz libre',
+      zero: 'Todos disputados',
+    );
+    return '$_temp0';
+  }
 }

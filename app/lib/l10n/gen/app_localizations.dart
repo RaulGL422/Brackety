@@ -9797,6 +9797,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ya la tengo rellena'**
   String get importTemplateDone;
+
+  /// No description provided for @liveForecast.
+  ///
+  /// In es, this message translates to:
+  /// **'Previsión'**
+  String get liveForecast;
+
+  /// No description provided for @liveSharedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Combates repartidos'**
+  String get liveSharedTitle;
+
+  /// No description provided for @liveSharedLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Todos disputados} =1{Queda 1 combate: lo coge el primer tapiz libre} other{Quedan {count} combates: los coge el primer tapiz libre}}'**
+  String liveSharedLeft(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -7,15 +7,24 @@ import 'package:intl/intl.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/mat_overview.dart';
 import '../../events/state/events_providers.dart';
+import 'day_timeline.dart';
 
 /// One mat in «Directo» (TN-2): its state on top, the match on it now with the score, then its test,
 /// group, next match, since when it runs, end, referee and progress as labelled values. A tap opens
 /// its board.
 class LiveMatCard extends ConsumerWidget {
-  const LiveMatCard({super.key, required this.eventId, required this.mat});
+  const LiveMatCard({
+    super.key,
+    required this.eventId,
+    required this.mat,
+    this.withForecast = false,
+  });
 
   final String eventId;
   final MatOverview mat;
+
+  /// On a phone the card carries its mat's day too, instead of a separate forecast.
+  final bool withForecast;
 
   void _openBoard(BuildContext context) =>
       context.push('/club/mats/${mat.id}?number=${mat.number}');
@@ -97,6 +106,12 @@ class LiveMatCard extends ConsumerWidget {
                     mat: mat,
                     onReview: () => _openBoard(context),
                   ),
+                  if (withForecast && mat.timeline.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.m),
+                    const Divider(height: 1),
+                    const SizedBox(height: AppSpacing.m),
+                    MatForecast(mat: mat, inCard: true),
+                  ],
                 ],
               ),
             ),
