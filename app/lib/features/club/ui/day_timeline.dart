@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -83,6 +85,34 @@ int timelineStep(Duration span, double width, {double minGap = 72}) {
   return steps.last;
 }
 
+const _minBar = 6.0;
+
+/// The lane of each stretch on its mat: groups that share time on a mat, or sit closer than
+/// [gap] pixels, stack one under the other instead of covering each other.
+List<int> timelineLanes(
+  List<Stretch> stretches,
+  double Function(DateTime) x, {
+  double gap = 4,
+}) {
+  final order = [for (var i = 0; i < stretches.length; i++) i]
+    ..sort((a, b) => stretches[a].from.compareTo(stretches[b].from));
+  final ends = <double>[];
+  final lanes = List.filled(stretches.length, 0);
+  for (final i in order) {
+    final from = x(stretches[i].from);
+    final to = math.max(x(stretches[i].to), from + _minBar);
+    final free = ends.indexWhere((end) => end + gap <= from);
+    final lane = free < 0 ? ends.length : free;
+    if (free < 0) {
+      ends.add(to);
+    } else {
+      ends[lane] = to;
+    }
+    lanes[i] = lane;
+  }
+  return lanes;
+}
+
 DateTime _floorTo(DateTime t, int minutes) {
   final day = DateTime(t.year, t.month, t.day);
   final m = t.difference(day).inMinutes;
@@ -101,7 +131,9 @@ class _Axis extends StatelessWidget {
   final List<Stretch> stretches;
   final DateTime now;
 
-  static const _rowHeight = 40.0;
+  static const _rowPadding = 6.0;
+  static const _barHeight = 28.0;
+  static const _laneGap = 4.0;
   static const _labelWidth = 80.0;
   static const _headHeight = 24.0;
 
@@ -195,7 +227,19 @@ class _Axis extends StatelessWidget {
         ];
         final showNow = !now.isBefore(start) && now.isBefore(end);
         final rows = mats.where((m) => m.timeline.isNotEmpty).toList();
-        final height = _headHeight + rows.length * _rowHeight;
+        final lanes = [for (final m in rows) timelineLanes(m.timeline, x)];
+        final rowHeights = [
+          for (final l in lanes)
+            2 * _rowPadding +
+                (l.reduce(math.max) + 1) * (_barHeight + _laneGap) -
+                _laneGap,
+        ];
+        final tops = <double>[];
+        var height = _headHeight;
+        for (final h in rowHeights) {
+          tops.add(height);
+          height += h;
+        }
         final muted = TextStyle(fontSize: 12, color: scheme.onSurfaceVariant);
         return SizedBox(
           height: height + (showNow ? 20 : 0),
@@ -208,9 +252,14 @@ class _Axis extends StatelessWidget {
                 Positioned(
                   left: 0,
                   right: 0,
-                  top: _headHeight + i * _rowHeight,
-                  height: _rowHeight,
-                  child: _MatRow(mat: mat, x: x, labelWidth: _labelWidth),
+                  top: tops[i],
+                  height: rowHeights[i],
+                  child: _MatRow(
+                    mat: mat,
+                    lanes: lanes[i],
+                    x: x,
+                    labelWidth: _labelWidth,
+                  ),
                 ),
               if (showNow) ..._nowLine(context, x(now), height, muted),
             ],
@@ -222,9 +271,15 @@ class _Axis extends StatelessWidget {
 }
 
 class _MatRow extends StatelessWidget {
-  const _MatRow({required this.mat, required this.x, required this.labelWidth});
+  const _MatRow({
+    required this.mat,
+    required this.lanes,
+    required this.x,
+    required this.labelWidth,
+  });
 
   final MatOverview mat;
+  final List<int> lanes;
   final double Function(DateTime) x;
   final double labelWidth;
 
@@ -250,12 +305,14 @@ class _MatRow extends StatelessWidget {
           Expanded(
             child: Stack(
               children: [
-                for (final s in mat.timeline)
+                for (final (i, s) in mat.timeline.indexed)
                   Positioned(
                     left: x(s.from),
-                    width: (x(s.to) - x(s.from)).clamp(6, double.infinity),
-                    top: 6,
-                    bottom: 6,
+                    width: math.max(x(s.to) - x(s.from), _minBar),
+                    top:
+                        _Axis._rowPadding +
+                        lanes[i] * (_Axis._barHeight + _Axis._laneGap),
+                    height: _Axis._barHeight,
                     child: TimelineBar(stretch: s),
                   ),
               ],
