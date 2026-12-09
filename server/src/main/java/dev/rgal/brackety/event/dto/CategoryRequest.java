@@ -32,34 +32,4 @@ public record CategoryRequest(
         @Min(30) @Max(1200) Integer matchSeconds,
         @Size(max = 10) List<@NotNull UUID> testIds,
         MatMode matMode,
-        PodiumRules podium) {
-
-    /** Without the mats and podium choices: they keep what the category had, and the podium follows the event. */
-    public CategoryRequest(
-            UUID id,
-            String name,
-            int minAge,
-            int maxAge,
-            Format format,
-            Integer teamSize,
-            Integer minGroupSize,
-            Integer maxGroupSize,
-            Boolean returnLeg,
-            Integer matchSeconds,
-            List<UUID> testIds) {
-        this(
-                id,
-                name,
-                minAge,
-                maxAge,
-                format,
-                teamSize,
-                minGroupSize,
-                maxGroupSize,
-                returnLeg,
-                matchSeconds,
-                testIds,
-                null,
-                null);
-    }
-}
+        PodiumRules podium) {}

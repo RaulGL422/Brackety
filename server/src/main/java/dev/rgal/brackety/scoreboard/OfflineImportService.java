@@ -31,6 +31,8 @@ import org.springframework.stereotype.Service;
 class OfflineImportService {
 
     private static final Logger log = LoggerFactory.getLogger(OfflineImportService.class);
+    // A device's clock may be off: without network it is not set for hours (review of #250).
+    private static final Duration CLOCK_MARGIN = Duration.ofMinutes(10);
 
     record Outcome(OfflineImportResponse response, Set<UUID> changedMatches) {}
 
@@ -128,8 +130,8 @@ class OfflineImportService {
     // Every row checked before any is applied: a wrong file changes nothing.
     private void checkRows(UUID eventId, UUID author, List<OfflineOpsCsv.Row> rows) {
         var controls = access.has(eventId, author, EventPermission.CONTROL);
-        var startedAt = events.get(eventId).getStartedAt();
-        var latest = clock.instant().plus(Duration.ofMinutes(1));
+        var earliest = events.get(eventId).getStartedAt().minus(CLOCK_MARGIN);
+        var latest = clock.instant().plus(CLOCK_MARGIN);
         for (var row : rows) {
             var match = matches.findById(row.matchId()).orElse(null);
             if (match == null || !match.getEventId().equals(eventId)) {
@@ -139,7 +141,7 @@ class OfflineImportService {
                 throw EventException.invalid(
                         "OPS_OTHER_MAT", "Line " + row.line() + ": the match is on a mat of another mat manager.");
             }
-            if (row.at().isBefore(startedAt) || row.at().isAfter(latest)) {
+            if (row.at().isBefore(earliest) || row.at().isAfter(latest)) {
                 throw EventException.invalid(
                         "OPS_OUT_OF_TIME", "Line " + row.line() + ": the action is outside the event's time.");
             }

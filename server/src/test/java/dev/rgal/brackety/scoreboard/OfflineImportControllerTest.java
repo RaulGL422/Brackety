@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import dev.rgal.brackety.common.OfflineOpsKeys;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -235,12 +236,47 @@ class OfflineImportControllerTest extends ScoreboardApiTest {
     }
 
     @Test
-    void anActionInTheFutureIsRefused() throws Exception {
-        var csv = signed(row(UUID.randomUUID(), "START", "", "", "11:00:00", 0));
+    void anActionFarFromTheEventsTimeIsRefused() throws Exception {
+        startedAtNine();
+
+        for (var time : List.of("11:00:00", "08:45:00")) {
+            importAs("club1", signed(row(UUID.randomUUID(), "START", "", "", time, 0)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("OPS_OUT_OF_TIME"));
+        }
+    }
+
+    // A device without network keeps its clock a few minutes off: its file still goes in.
+    @Test
+    void aDeviceClockAFewMinutesOffIsAccepted() throws Exception {
+        startedAtNine();
+        var csv = signed(row(UUID.randomUUID(), "START", "", "", "08:55:00", 0)
+                + row(UUID.randomUUID(), "POINT", "RED", "", "09:05:00", 1));
 
         importAs("club1", csv)
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("OPS_OUT_OF_TIME"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.applied").value(2));
+    }
+
+    // A match of a category that spreads its matches has no mat: any mat manager may have played it.
+    @Test
+    void aMatManagerSignsAMatchOfTheSharedMats() throws Exception {
+        jdbc.sql("update fight_match set mat_id = null where id = ?")
+                .param(match)
+                .update();
+        var csv = signedBy(accountId("arbitro2"), row(UUID.randomUUID(), "START", "", "", "09:00:00", 0));
+
+        importAs("club1", csv)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.applied").value(1));
+        call(get(path(match)), "club1")
+                .andExpect(jsonPath("$.timeline[0].actor").value("arbitro2"));
+    }
+
+    private void startedAtNine() {
+        jdbc.sql("update event set started_at = ?::timestamptz")
+                .param("2027-03-10T09:00:00Z")
+                .update();
     }
 
     @Test
