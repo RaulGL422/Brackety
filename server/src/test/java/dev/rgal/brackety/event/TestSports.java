@@ -58,7 +58,7 @@ public final class TestSports {
             "Llave con proyección",
             "Estrangular con el cinturón (gi)",
             "Técnica prohibida en U13 y U15",
-            "Ignorar al encargado o conducta antideportiva");
+            "Ignorar al árbitro o conducta antideportiva");
 
     private TestSports() {}
 }

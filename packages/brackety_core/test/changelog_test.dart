@@ -11,11 +11,11 @@ Lo que trae cada versión, para saber qué probar.
 ## Sin publicar (en debug)
 
 ### Nuevo
-- Encargado por QR que pierde la sesión: vuelve a entrar solo con la contraseña (#173).
+- Árbitro por QR que pierde la sesión: vuelve a entrar solo con la contraseña (#173).
 - Exportar a medida con vista previa (#191).
 
 ### Arreglos
-- Un tapiz sin encargado admite grupos (#169).
+- Un tapiz sin árbitro admite grupos (#169).
 
 ## 0.8.2 y anteriores
 En las etiquetas de GitHub.
@@ -30,7 +30,7 @@ void main() {
       expect(entries.first.release, 'Sin publicar (en debug)');
       expect(entries.first.kind, 'Nuevo');
       expect(entries.last.kind, 'Arreglos');
-      expect(entries.last.text, 'Un tapiz sin encargado admite grupos (#169).');
+      expect(entries.last.text, 'Un tapiz sin árbitro admite grupos (#169).');
     });
 
     test('is searched by every word, without case or accents', () {
@@ -40,7 +40,7 @@ void main() {
       ];
 
       expect(found('arbitro'), hasLength(2));
-      expect(found('ENCARGADO qr'), [entries.first.text]);
+      expect(found('ÁRBITRO qr'), [entries.first.text]);
       expect(found('arreglos tapiz'), [entries.last.text]);
       expect(found('#191'), [entries[1].text]);
       expect(found('  '), hasLength(3));

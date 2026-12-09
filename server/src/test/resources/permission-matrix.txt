@@ -12,7 +12,7 @@ DELETE /api/v1/events/{eventId}/teams/{teamId} | grouper club
 DELETE /api/v1/me | -
 DELETE /api/v1/me/identities/google | -
 DELETE /api/v1/me/password | -
-DELETE /api/v1/me/profiles/{type} | outsider matManager grouper club
+DELETE /api/v1/me/profiles/{type} | outsider mat_manager grouper club
 GET /api/v1/admin/auth/locks | superadmin
 GET /api/v1/admin/event-reset | superadmin
 GET /api/v1/admin/events | superadmin
@@ -21,8 +21,8 @@ GET /api/v1/admin/metrics | superadmin
 GET /api/v1/admin/organizers | superadmin
 GET /api/v1/admin/users | superadmin
 GET /api/v1/admin/users/{accountId} | superadmin
-GET /api/v1/events | outsider temporary matManager grouper club
-GET /api/v1/events/disciplines | outsider temporary matManager grouper club
+GET /api/v1/events | outsider temporary mat_manager grouper club
+GET /api/v1/events/disciplines | outsider temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/categories | grouper club
 GET /api/v1/events/{eventId}/categories/{categoryId}/participants | grouper club
 GET /api/v1/events/{eventId}/categories/{categoryId}/teams | grouper club
@@ -38,7 +38,7 @@ GET /api/v1/events/{eventId}/export/timeline.csv | club
 GET /api/v1/events/{eventId}/exports/audit | club
 GET /api/v1/events/{eventId}/exports/presets/{preset} | club
 GET /api/v1/events/{eventId}/exports/sheets | club
-GET /api/v1/events/{eventId}/groups/{groupId}/standings | temporary matManager grouper club
+GET /api/v1/events/{eventId}/groups/{groupId}/standings | temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/group-results | club
 GET /api/v1/events/{eventId}/invitations | club
 GET /api/v1/events/{eventId}/league | club
@@ -50,22 +50,22 @@ GET /api/v1/events/{eventId}/mats | grouper club
 GET /api/v1/events/{eventId}/participants | club
 GET /api/v1/events/{eventId}/participants/import/available | club
 GET /api/v1/events/{eventId}/participants/{participantId}/record | club
-GET /api/v1/events/{eventId}/phase | temporary matManager grouper club
+GET /api/v1/events/{eventId}/phase | temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/podiums | club
-GET /api/v1/events/{eventId}/rulebook | temporary matManager grouper club
-GET /api/v1/events/{eventId}/rulebook/info | temporary matManager grouper club
+GET /api/v1/events/{eventId}/rulebook | temporary mat_manager grouper club
+GET /api/v1/events/{eventId}/rulebook/info | temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/settings | club
 GET /api/v1/events/{eventId}/standings | club
 GET /api/v1/events/{eventId}/temporary-access | club
-GET /api/v1/info | anonymous outsider temporary matManager grouper club
-GET /api/v1/legal | anonymous outsider temporary matManager grouper club
-GET /api/v1/legal/{type} | anonymous outsider temporary matManager grouper club
-GET /api/v1/matches/{matchId} | matManager club
-GET /api/v1/mats/{matId}/board | matManager club
-GET /api/v1/me | outsider temporary matManager grouper club
+GET /api/v1/info | anonymous outsider temporary mat_manager grouper club
+GET /api/v1/legal | anonymous outsider temporary mat_manager grouper club
+GET /api/v1/legal/{type} | anonymous outsider temporary mat_manager grouper club
+GET /api/v1/matches/{matchId} | mat_manager club
+GET /api/v1/mats/{matId}/board | mat_manager club
+GET /api/v1/me | outsider temporary mat_manager grouper club
 GET /api/v1/me/export | -
-GET /api/v1/me/identities | outsider matManager grouper club
-PATCH /api/v1/me | outsider matManager grouper club
+GET /api/v1/me/identities | outsider mat_manager grouper club
+PATCH /api/v1/me | outsider mat_manager grouper club
 POST /api/v1/admin/auth/login | superadmin
 POST /api/v1/admin/event-reset | superadmin
 POST /api/v1/admin/events/{eventId}/clear-competition | superadmin
@@ -80,20 +80,20 @@ POST /api/v1/admin/users/{accountId}/delete | superadmin
 POST /api/v1/admin/users/{accountId}/suspend | superadmin
 POST /api/v1/admin/users/{accountId}/unsuspend | superadmin
 POST /api/v1/admin/users/{accountId}/support | superadmin | {"enabled":true,"reason":"Prueba"}
-POST /api/v1/auth/email/change/confirm | anonymous outsider temporary matManager grouper club
-POST /api/v1/auth/email/resend | anonymous outsider temporary matManager grouper club
-POST /api/v1/auth/email/verify | anonymous outsider temporary matManager grouper club
-POST /api/v1/auth/google | anonymous outsider temporary matManager grouper club
-POST /api/v1/auth/login | anonymous outsider temporary matManager grouper club
-POST /api/v1/auth/logout | anonymous outsider temporary matManager grouper club
-POST /api/v1/auth/password/forgot | anonymous outsider temporary matManager grouper club
-POST /api/v1/auth/password/reset | anonymous outsider temporary matManager grouper club
-POST /api/v1/auth/password/reset/check | anonymous outsider temporary matManager grouper club
+POST /api/v1/auth/email/change/confirm | anonymous outsider temporary mat_manager grouper club
+POST /api/v1/auth/email/resend | anonymous outsider temporary mat_manager grouper club
+POST /api/v1/auth/email/verify | anonymous outsider temporary mat_manager grouper club
+POST /api/v1/auth/google | anonymous outsider temporary mat_manager grouper club
+POST /api/v1/auth/login | anonymous outsider temporary mat_manager grouper club
+POST /api/v1/auth/logout | anonymous outsider temporary mat_manager grouper club
+POST /api/v1/auth/password/forgot | anonymous outsider temporary mat_manager grouper club
+POST /api/v1/auth/password/reset | anonymous outsider temporary mat_manager grouper club
+POST /api/v1/auth/password/reset/check | anonymous outsider temporary mat_manager grouper club
 POST /api/v1/auth/refresh | -
-POST /api/v1/auth/register | anonymous outsider temporary matManager grouper club
-POST /api/v1/auth/restore | anonymous outsider temporary matManager grouper club
-POST /api/v1/auth/temporary | anonymous outsider temporary matManager grouper club
-POST /api/v1/events | outsider matManager grouper club | {"name":"Otro","date":"2027-05-08","discipline":"TAMBO","mats":1}
+POST /api/v1/auth/register | anonymous outsider temporary mat_manager grouper club
+POST /api/v1/auth/restore | anonymous outsider temporary mat_manager grouper club
+POST /api/v1/auth/temporary | anonymous outsider temporary mat_manager grouper club
+POST /api/v1/events | outsider mat_manager grouper club | {"name":"Otro","date":"2027-05-08","discipline":"TAMBO","mats":1}
 POST /api/v1/events/{eventId}/categories/{categoryId}/teams | grouper club | {"participantIds":["{participantId}","{participant2}"]}
 POST /api/v1/events/{eventId}/control/matches/{matchId}/waive-rest | club
 POST /api/v1/events/{eventId}/control/mats/{matId}/disable | club | {"groupMats":{}}
@@ -102,7 +102,7 @@ POST /api/v1/events/{eventId}/control/team-members | club | {"participantId":"{t
 POST /api/v1/events/{eventId}/exports | club | {"sheet":"participants","columns":["firstName"]}
 POST /api/v1/events/{eventId}/exports/preview | club | {"sheet":"participants","columns":["firstName"]}
 POST /api/v1/events/{eventId}/groups | grouper club | {"categoryId":"{categoryId}","groups":[{"participantIds":["{free1}","{free2}","{free3}","{free4}"]}]}
-POST /api/v1/events/{eventId}/groups/{groupId}/tiebreak-matches | matManager club
+POST /api/v1/events/{eventId}/groups/{groupId}/tiebreak-matches | mat_manager club
 POST /api/v1/events/{eventId}/import/results | club | bytes
 POST /api/v1/events/{eventId}/invitations | club | {"email":"nuevo@example.test","role":"GROUPER"}
 POST /api/v1/events/{eventId}/league/phases | club | {"name":"Fase 2","date":"2027-04-10","discipline":"TAMBO","attendancePoints":10}
@@ -118,16 +118,16 @@ POST /api/v1/events/{eventId}/phase/start | club
 POST /api/v1/events/{eventId}/temporary-access | club | {"name":"Lucía","role":"GROUPER"}
 POST /api/v1/events/{eventId}/temporary-access/{accessId}/end | club
 POST /api/v1/events/{eventId}/temporary-access/{accessId}/renew | club
-POST /api/v1/invitations/accept | outsider matManager grouper club
-POST /api/v1/invitations/view | outsider matManager grouper club
-POST /api/v1/matches/{matchId}/events | matManager | {"type":"START","side":null,"reason":null,"knownEvents":0}
-POST /api/v1/matches/{matchId}/move | matManager | {"matId":"{mat2Id}"}
+POST /api/v1/invitations/accept | outsider mat_manager grouper club
+POST /api/v1/invitations/view | outsider mat_manager grouper club
+POST /api/v1/matches/{matchId}/events | mat_manager | {"type":"START","side":null,"reason":null,"knownEvents":0}
+POST /api/v1/matches/{matchId}/move | mat_manager | {"matId":"{mat2Id}"}
 POST /api/v1/matches/{matchId}/review | club | {"action":"DISCARD"}
-POST /api/v1/me/consents | outsider matManager grouper club | {"accepted":[{"document":"terms","version":"2026-11-04"}]}
-POST /api/v1/me/email | outsider matManager grouper club
-POST /api/v1/me/identities/google | outsider matManager grouper club
-POST /api/v1/me/profiles | outsider matManager grouper club
-POST /api/v1/me/reauth | outsider matManager grouper club
+POST /api/v1/me/consents | outsider mat_manager grouper club | {"accepted":[{"document":"terms","version":"2026-11-04"}]}
+POST /api/v1/me/email | outsider mat_manager grouper club
+POST /api/v1/me/identities/google | outsider mat_manager grouper club
+POST /api/v1/me/profiles | outsider mat_manager grouper club
+POST /api/v1/me/reauth | outsider mat_manager grouper club
 PUT /api/v1/events/{eventId}/exports/presets/{preset} | club | {"sheet":"standings","columns":["firstName"]}
 PUT /api/v1/admin/events/{eventId}/control/groups/{groupId}/mat | superadmin
 PUT /api/v1/admin/events/{eventId}/control/groups/{groupId}/order | superadmin
@@ -136,7 +136,7 @@ PUT /api/v1/events/{eventId}/categories | club | {"categories":[{"id":"{category
 PUT /api/v1/events/{eventId}/control/groups/{groupId}/mat | club | {"matId":"{mat2Id}"}
 PUT /api/v1/events/{eventId}/control/groups/{groupId}/order | club | {"matchIds":["{matchId}"]}
 PUT /api/v1/events/{eventId}/control/matches/{matchId}/mat | club | {"matId":"{mat2Id}"}
-PUT /api/v1/events/{eventId}/groups/{groupId}/tiebreak | matManager club | {"order":["{participantId}"]}
+PUT /api/v1/events/{eventId}/groups/{groupId}/tiebreak | mat_manager club | {"order":["{participantId}"]}
 PUT /api/v1/events/{eventId}/league | club | {"name":"Liga","podium":{"firsts":2,"seconds":2,"thirds":3},"categoryPodiums":[]}
 PUT /api/v1/events/{eventId}/measures | club | {"weight":"OPTIONAL","height":null}
 PUT /api/v1/events/{eventId}/organizations | club | {"organizations":[]}
