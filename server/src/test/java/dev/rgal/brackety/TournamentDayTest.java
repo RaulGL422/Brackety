@@ -287,7 +287,7 @@ class TournamentDayTest extends EventApiTest {
                 }
             }
             call("club1", post(events("/participants/import")).content("""
-                            {"rows":[%s],"consentVersion":"v1"}""".formatted(String.join(",", rows))))
+                            {"rows":[%s],"consentVersion":"v2"}""".formatted(String.join(",", rows))))
                     .expect(201);
         }
 

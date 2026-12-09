@@ -22,7 +22,6 @@ import 'package:brackety/features/events/state/club_providers.dart';
 import 'package:brackety/features/events/state/events_providers.dart';
 import 'package:brackety/features/grouping/data/grouping_models.dart';
 import 'package:brackety/features/grouping/state/grouping_providers.dart';
-import 'package:brackety/features/importing/data/import_repository.dart';
 import 'package:brackety/features/league/data/league_models.dart';
 import 'package:brackety/features/league/state/league_providers.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
@@ -333,7 +332,6 @@ void main() {
     bool globalStandings = true,
     FakeStaffRepository? staff,
     MyEvent? me,
-    bool importAvailable = false,
     List<ExportAuditEntry> audit = const [],
     String at = '/events/e1/club',
   }) async {
@@ -349,9 +347,6 @@ void main() {
             staff ?? FakeStaffRepository(),
           ),
           myEventsProvider.overrideWith((ref) async => [me ?? event]),
-          importAvailableProvider.overrideWith(
-            (ref, _) async => importAvailable,
-          ),
           temporaryAccessesProvider.overrideWith((ref, _) async => []),
           exportAuditProvider.overrideWith((ref, _) async => audit),
           leagueProvider.overrideWith(
@@ -966,7 +961,6 @@ void main() {
           size,
           repository: FakeClubRepository(settings),
           me: helperEvent({EventPermission.view, EventPermission.participants}),
-          importAvailable: true,
         );
 
         expect(find.text('Live'), findsWidgets);

@@ -12,7 +12,6 @@ import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import '../../events/ui/measure_fields.dart';
 import '../../events/ui/participant_record_sheet.dart';
-import '../../importing/data/import_repository.dart';
 import '../../league/ui/reenrol_dialog.dart';
 import 'club_panel_screen.dart';
 import 'participant_form.dart';
@@ -64,10 +63,7 @@ class ParticipantsTab extends ConsumerWidget {
                       label: Text(l10n.reenrolButton),
                       onPressed: () => showReenrolDialog(context, eventId),
                     ),
-                  // Only when this server can read lists (it has an Anthropic key).
-                  if (entersPeople &&
-                      (ref.watch(importAvailableProvider(eventId)).value ??
-                          false))
+                  if (entersPeople)
                     OutlinedButton.icon(
                       icon: const Icon(Icons.document_scanner_outlined),
                       label: Text(l10n.importButton),

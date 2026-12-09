@@ -3,10 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../data/import_csv.dart';
 
 /// The template's columns, as the server reads them: the header stays in Spanish in every language.
-const templateHeader =
-    'nombre;apellidos;fecha_nacimiento;sexo;estatura_cm;peso_kg;categoria';
 
 /// The three steps of an import, as a line at the top: where the club is and what follows.
 class ImportSteps extends StatelessWidget {
@@ -294,7 +293,7 @@ class _AiCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = BracketyColors.of(context);
-    final prompt = l10n.importAiPrompt(templateHeader);
+    final prompt = l10n.importAiPrompt(importColumns.join(';'));
     return _StepCard(
       children: [
         ListTile(

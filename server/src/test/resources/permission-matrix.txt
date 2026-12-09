@@ -48,7 +48,6 @@ GET /api/v1/events/{eventId}/league/standings | club
 GET /api/v1/events/{eventId}/mat-groups | grouper club
 GET /api/v1/events/{eventId}/mats | grouper club
 GET /api/v1/events/{eventId}/participants | club
-GET /api/v1/events/{eventId}/participants/import/available | club
 GET /api/v1/events/{eventId}/participants/{participantId}/record | club
 GET /api/v1/events/{eventId}/phase | temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/podiums | club
@@ -111,7 +110,6 @@ POST /api/v1/events/{eventId}/offline-ops/import | club | csv
 POST /api/v1/events/{eventId}/participants | club | {"firstName":"Nuevo","lastName":"Prueba","birthDate":"2021-03-01","sex":"MALE","guardianConsent":true,"categoryId":"{categoryId}"}
 POST /api/v1/events/{eventId}/participants/import | club | {"rows":[{"firstName":"Nuevo","lastName":"Prueba","birthDate":"2021-03-01","sex":"MALE","categoryId":"{categoryId}"}],"consentVersion":null}
 POST /api/v1/events/{eventId}/participants/import/check | club | {"rows":[{"firstName":"Nuevo","lastName":"Prueba","birthDate":"2021-03-01","sex":"MALE","categoryId":"{categoryId}"}],"consentVersion":null}
-POST /api/v1/events/{eventId}/participants/import/read | club | multipart text
 POST /api/v1/events/{eventId}/phase/finish | club
 POST /api/v1/events/{eventId}/phase/reopen | club | {"reason":"Corrección"}
 POST /api/v1/events/{eventId}/phase/start | club

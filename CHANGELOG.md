@@ -20,6 +20,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Marcador del árbitro rehecho para escritorio, tablet y móvil: textos y botones más grandes, «Sin tiempo» en vez de una raya, Deshacer con su palabra. Cada punto guarda por qué fue: con varias acciones, +N pregunta cuál («+4 Espalda») y se ve en el pie, Últimas acciones y Deshacer. Grappling ya separa cada acción (Montada, Espalda…), también en los eventos creados.
 
 ### Cambiado
+- Importar alumnos solo con la plantilla CSV, leída en el móvil u ordenador: los errores salen con su línea antes de enviar nada. Ya no hay fotos ni texto pegado, y el botón sale siempre.
 - Subir el archivo de un dispositivo sin conexión admite su reloj hasta 10 minutos desfasado (antes, 1 minuto por delante y nada por detrás).
 - «Árbitro» pasa a «Encargado» en toda la app (en inglés, «Mat manager»), también «Decisión del encargado». Las apps instaladas deben actualizarse.
 - Tapices: añadir tapiz y elegir encargado en un solo diálogo, con acceso QR para quien no tiene cuenta; guarda al momento. En móvil, cada tapiz de Directo lleva su previsión.

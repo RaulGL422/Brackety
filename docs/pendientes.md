@@ -65,7 +65,6 @@ Todo está fusionado; falta comprobarlo en debug o en la Pi.
 - [ ] Debug en la Pi: segundo túnel, Access, variables `DEBUG_*` en GitHub y `.env.debug` (`09-despliegue.md`).
 - [ ] Antes del 13-12: comprar el SSD y pasar la BD (hoy en la SD); clave age guardada fuera de la Pi; copias cada hora a Google Drive (`09-despliegue-backups.md`). Neon, descartado de momento (`decisiones.md`).
 - [ ] Datos de la F1 a producción (`09-despliegue.md`) cuando estén SSD, backups y Cloudflare; elegir el email de la cuenta de la entidad.
-- [ ] Anthropic: aceptar el DPA y confirmar el plazo de conservación (`modulos/importacion-alumnos.md`).
 - [ ] Keystore propio para la APK (hoy firma con la clave debug).
 - [ ] Antes del lanzamiento: revisión legal profesional, Google Play (12 testers × 14 días), marca "Brackety" en OEPM.
 - [ ] Móvil de pruebas: autorizar la depuración USB.

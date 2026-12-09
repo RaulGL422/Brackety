@@ -2923,43 +2923,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importFormatTitle => 'What the list should look like';
 
   @override
-  String get importFormatBody =>
-      'One row per participant: first name, last name, date of birth (dd/mm/yyyy), height in cm (optional) and category (optional). Photos, a CSV, an Excel or TXT file, or pasted text.';
-
-  @override
   String get importTemplate => 'Download template';
 
   @override
-  String get importPickPhotos => 'Choose photos';
-
-  @override
-  String get importPickFile => 'Choose a file';
-
-  @override
-  String get importPasteHint => 'Or paste the list here';
-
-  @override
   String get importConsent =>
-      'I confirm that every participant on this list, and their guardians if they are minors, agreed to register for this event without exception, and that the list will be processed by an external AI service (Anthropic) only to read it. Images and files are not kept.';
-
-  @override
-  String get importRead => 'Read list';
-
-  @override
-  String get importReading => 'Reading the list… it can take up to a minute.';
-
-  @override
-  String get importReadError =>
-      'The list could not be read. Try a sharper photo or a file.';
-
-  @override
-  String get importTooMany =>
-      'Too many lists read in the last hour. Try again later.';
-
-  @override
-  String importInvalidFiles(int max) {
-    return 'Only photos (JPG, PNG, WebP), CSV, TXT or Excel: up to $max files of 10 MB.';
-  }
+      'I confirm that every participant on this list, and their guardians if they are minors, agreed to register for this event without exception.';
 
   @override
   String importSummary(int total, int errors, int warnings) {
@@ -4782,16 +4750,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'A minor\'s guardian consent is missing.';
 
   @override
-  String get errorImportFileCount => 'Send between 1 and 10 files.';
-
-  @override
-  String get errorImportFileSize => 'Each file can be up to 10 MB.';
-
-  @override
-  String get errorImportFileType =>
-      'Photos (JPG, PNG, WebP), CSV, TXT or Excel only.';
-
-  @override
   String get errorImportTooManyRows =>
       'At most 200 people per import: split the list.';
 
@@ -6263,4 +6221,78 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorNoTiebreakDue =>
       'No tie in this group waits for a tiebreak match.';
+
+  @override
+  String get importPickCsv => 'Choose the CSV';
+
+  @override
+  String get importCsvBody =>
+      'Fill in the template and save it as CSV (in Excel: File > Save as > CSV). It is read on this device and nothing is sent until you review it.';
+
+  @override
+  String importCsvRead(int count, String file) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students read from $file',
+      one: '1 student read from $file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCsvErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fix these $count lines of the file and choose it again:',
+      one: 'Fix this line of the file and choose it again:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCsvLine(int line, String problem) {
+    return 'Line $line: $problem';
+  }
+
+  @override
+  String get importCsvEmpty => 'the file is empty';
+
+  @override
+  String importCsvHeader(String header) {
+    return 'the first row is not the template\'s ($header)';
+  }
+
+  @override
+  String get importCsvExtra => 'it has more columns than the template';
+
+  @override
+  String importCsvSex(String value) {
+    return 'sex «$value»: write Mujer or Hombre';
+  }
+
+  @override
+  String importCsvHeight(String value) {
+    return 'height «$value»: centimetres without decimals, like 128';
+  }
+
+  @override
+  String importCsvWeight(String value) {
+    return 'weight «$value»: kilos with a decimal comma, like 27,5';
+  }
+
+  @override
+  String importReview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Review $count students',
+      one: 'Review 1 student',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importCheckError => 'The list could not be checked. Try again.';
 }

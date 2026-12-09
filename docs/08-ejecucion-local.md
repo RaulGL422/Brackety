@@ -25,11 +25,6 @@ Cada escenario es una clase `Scenario` en `server/src/devdata/java/dev/rgal/brac
 - PowerShell: `irm -Method Post http://localhost:8080/api/v1/auth/dev/google-token -ContentType application/json -Body '{"subject":"s1","email":"a@example.test"}'`.
 - Solo existe en el lanzador local (`server/src/test`); en producción ese endpoint no existe.
 
-## Importación de alumnos local
-- Sin `ANTHROPIC_API_KEY` el botón de importar no aparece. `.\run-server.ps1 -LocalClaude` (o la run config `server · yoseikan-f1 + Claude local`, o `--brackety.import.local-cli=true`) lo activa con el `claude` y la sesión de quien desarrolla, con la suscripción y sin gastar API: **solo con listas ficticias** (las condiciones de la suscripción no cubren datos de terceros).
-- Solo en el lanzador local (perfil `local`, que no está en el jar de producción): en la Pi se ignora y avisa en el log. En ese modo `ANTHROPIC_API_KEY` no llega al `claude`, aunque exista en el entorno.
-- Modelo: `--brackety.import.model=…` (por defecto `claude-sonnet-5-5`).
-
 ## Superadmin local
 - Cloudflare Access simulado, como Google: la API local hace la comprobación real con una clave generada al arrancar y un filtro (`LocalAdminConfig`, solo en `server/src/test`) añade la cabecera que pondría Cloudflare si falta. La app admin funciona sin pasos extra.
 - Superadmin: `superadmin@example.test` / `brackety-demo` en `POST /api/v1/admin/auth/login`.
