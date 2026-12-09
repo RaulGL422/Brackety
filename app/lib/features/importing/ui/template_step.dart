@@ -31,7 +31,7 @@ class ImportSteps extends StatelessWidget {
       l10n.importStepUpload,
       l10n.importStepReview,
     ];
-    Widget step(int i) {
+    Widget step(int i, {required bool compact}) {
       final on = i == current;
       final dot = CircleAvatar(
         radius: 14,
@@ -56,7 +56,7 @@ class ImportSteps extends StatelessWidget {
       final content = Row(
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.s,
-        children: [dot, label],
+        children: [dot, if (on || !compact) label],
       );
       return Semantics(
         selected: on,
@@ -72,6 +72,7 @@ class ImportSteps extends StatelessWidget {
       );
     }
 
+    // A narrow phone names only the step it is on; the others keep their number.
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.l,
@@ -79,16 +80,18 @@ class ImportSteps extends StatelessWidget {
         AppSpacing.l,
         0,
       ),
-      child: Row(
-        children: [
-          for (var i = 0; i < names.length; i++) ...[
-            if (i > 0)
-              const Expanded(
-                child: Divider(indent: AppSpacing.s, endIndent: AppSpacing.s),
-              ),
-            step(i),
+      child: LayoutBuilder(
+        builder: (context, box) => Row(
+          children: [
+            for (var i = 0; i < names.length; i++) ...[
+              if (i > 0)
+                const Expanded(
+                  child: Divider(indent: AppSpacing.s, endIndent: AppSpacing.s),
+                ),
+              step(i, compact: box.maxWidth < 480),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

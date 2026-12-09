@@ -264,13 +264,11 @@ class _TieOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: selected && child != null
-            ? scheme.primaryContainer.withValues(alpha: .45)
-            : null,
-        borderRadius: BorderRadius.circular(AppRadius.m),
-      ),
+    return Material(
+      color: selected && child != null
+          ? scheme.primaryContainer.withValues(alpha: .45)
+          : Colors.transparent,
+      borderRadius: BorderRadius.circular(AppRadius.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
