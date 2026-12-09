@@ -6762,6 +6762,12 @@ abstract class AppLocalizations {
   /// **'Para quien ayuda sin cuenta en Brackety: escribe su nombre y que escanee el QR con su móvil. Entra sin registrarse, solo en este evento y mientras dure.'**
   String get qrAccessHint;
 
+  /// No description provided for @qrAccessPermissions.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué puede hacer: márcalo ahora o cámbialo luego en «Personal».'**
+  String get qrAccessPermissions;
+
   /// No description provided for @qrAccessName.
   ///
   /// In es, this message translates to:

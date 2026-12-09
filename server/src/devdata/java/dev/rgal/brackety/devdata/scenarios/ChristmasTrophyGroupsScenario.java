@@ -6,6 +6,7 @@ import dev.rgal.brackety.auth.account.VerifiedAccounts;
 import dev.rgal.brackety.devdata.DevScenario;
 import dev.rgal.brackety.devdata.Scenario;
 import dev.rgal.brackety.devdata.ScenarioContext;
+import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventRepository;
@@ -52,9 +53,20 @@ class ChristmasTrophyGroupsScenario implements Scenario {
             GroupService groups,
             ScoreboardService scoreboard,
             MatchRepository matches,
-            JdbcClient jdbc) {
+            JdbcClient jdbc,
+            EventAccess access) {
         this.trophy = new ChristmasTrophy(
-                accounts, newEvents, events, eventRepository, staff, mats, categories, clubs, eventClubs, participants);
+                accounts,
+                newEvents,
+                events,
+                eventRepository,
+                staff,
+                mats,
+                categories,
+                clubs,
+                eventClubs,
+                participants,
+                access);
         this.events = events;
         this.groups = groups;
         this.scoreboard = scoreboard;

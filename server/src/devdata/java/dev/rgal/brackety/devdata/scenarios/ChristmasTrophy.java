@@ -2,10 +2,12 @@ package dev.rgal.brackety.devdata.scenarios;
 
 import dev.rgal.brackety.auth.account.VerifiedAccounts;
 import dev.rgal.brackety.devdata.ScenarioContext;
+import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventOrganizationRepository;
+import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRepository;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.EventService;
@@ -30,6 +32,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -136,6 +139,7 @@ final class ChristmasTrophy {
     private final OrganizationRepository clubs;
     private final EventOrganizationRepository eventClubs;
     private final ParticipantRepository participants;
+    private final EventAccess access;
 
     ChristmasTrophy(
             VerifiedAccounts accounts,
@@ -147,7 +151,8 @@ final class ChristmasTrophy {
             EventCategoryRepository categories,
             OrganizationRepository clubs,
             EventOrganizationRepository eventClubs,
-            ParticipantRepository participants) {
+            ParticipantRepository participants,
+            EventAccess access) {
         this.accounts = accounts;
         this.newEvents = newEvents;
         this.events = events;
@@ -158,6 +163,7 @@ final class ChristmasTrophy {
         this.clubs = clubs;
         this.eventClubs = eventClubs;
         this.participants = participants;
+        this.access = access;
     }
 
     /**
@@ -174,7 +180,7 @@ final class ChristmasTrophy {
             Map<String, List<UUID>> people) {}
 
     static String accounts() {
-        return "club1, ayudante1, arbitro1-" + MATS + " (password = username)";
+        return "club1, ayudante1, ayudante2 (solo podios), arbitro1-" + MATS + " (password = username)";
     }
 
     /** {@code extra} more children in each band than the groups of the day test need, to make groups by hand. */
@@ -192,6 +198,11 @@ final class ChristmasTrophy {
         var testIds = addTests(eventId);
         var helper = accounts.helper("ayudante1");
         staff.save(new EventStaff(eventId, helper, EventRole.GROUPER));
+        // The medal table: sees the podiums and nothing else.
+        var podiums = accounts.helper("ayudante2");
+        staff.save(new EventStaff(eventId, podiums, EventRole.GROUPER));
+        staff.flush();
+        access.setPermissions(eventId, podiums, Set.of(EventPermission.PODIUMS));
         var matIds = new HashMap<Integer, UUID>();
         var matManagers = new HashMap<Integer, UUID>();
         for (int number = 1; number <= MATS; number++) {
