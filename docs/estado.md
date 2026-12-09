@@ -64,7 +64,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | Copias cada hora a Google Drive (rclone) | `09-despliegue-backups.md` | en pruebas: falta configurarlo en la Pi |
 | Servidor: banner y estado al arrancar | `09-despliegue.md` | en pruebas (#128) |
 | Debug: compilación numerada y `CHANGELOG.md` | `09-despliegue.md` | en pruebas (#197) |
-| Actualización obligatoria (web y admin) | `01-arquitectura.md` | en pruebas (#200) |
+| Actualización obligatoria (web y admin) | `01-arquitectura.md` | en pruebas (#200, recarga sin caché #256) |
 | Pantalla «Cambios» de debug con buscador | `modulos/entornos.md` | en pruebas (#201) |
 | Cuentas de soporte y Conexión solo para ellas | `modulos/superadmin-reportes.md` | en pruebas (#203) |
 | Fuera `maxGroupsPerMat` | `producto/calidad.md` | cerrado (#134) |
