@@ -126,18 +126,18 @@ StartCheck _rules(AppLocalizations l10n, EventSettings settings, String base) {
 
 StartCheck _mats(AppLocalizations l10n, EventSettings settings, String route) {
   final missing = [
-    for (final (i, referee) in settings.matReferees.indexed)
-      if (referee == null) i + 1,
+    for (final (i, matManager) in settings.managersByMat.indexed)
+      if (matManager == null) i + 1,
   ];
-  final total = settings.matReferees.length;
+  final total = settings.managersByMat.length;
   if (missing.isEmpty) {
     return (kind: CheckKind.done, text: l10n.checkMats(total), route: route);
   }
   return (
     kind: CheckKind.warning,
     text: missing.length == total
-        ? l10n.checkNoReferees
-        : l10n.checkMatsWithoutReferee(missing.length, missing.join(', ')),
+        ? l10n.checkNoMatManagers
+        : l10n.checkMatsWithoutMatManager(missing.length, missing.join(', ')),
     route: route,
   );
 }

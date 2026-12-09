@@ -57,7 +57,7 @@ List<Override> offlineOverrides({
   scoreboardRepositoryProvider.overrideWithValue(repository),
 ];
 
-/// The referee's queue for screen tests that are not about it: signed in, kept in memory and
+/// The mat manager's queue for screen tests that are not about it: signed in, kept in memory and
 /// with the device's clock on the demo event's day.
 List<Override> quietQueueOverrides() => [
   ...sessionOverrides(FakeAuthApi(signedIn: true)),

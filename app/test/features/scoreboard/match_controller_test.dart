@@ -16,7 +16,7 @@ import '../../support/fakes.dart';
 import '../../support/match_fakes.dart';
 import '../../support/offline_fakes.dart';
 
-// The referee's match goes through the device's queue on Android and on the web alike.
+// The mat manager's match goes through the device's queue on Android and on the web alike.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late FakeBell bell;

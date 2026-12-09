@@ -35,7 +35,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _busy = false;
   String? _error;
 
-  /// A QR referee's sign-in was offered, but someone else signs in on this device.
+  /// A QR mat manager's sign-in was offered, but someone else signs in on this device.
   bool _otherAccount = false;
 
   @override
@@ -120,7 +120,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final error = _error;
     final notice = ref.watch(sessionProvider.select((s) => s.notice));
     final expired = ref.watch(sessionProvider.select((s) => s.expired));
-    // A QR referee whose session dropped (GR-2): their sign-in shown, only the password to type,
+    // A QR mat manager whose session dropped (GR-2): their sign-in shown, only the password to type,
     // nothing about signing up or a forgotten password, which are not theirs.
     final qrSignIn = expired && !_otherAccount
         ? ref.watch(qrSignInProvider).value
@@ -211,7 +211,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-/// Why the referee is here and who they are: not an error of theirs, so no error colour; their
+/// Why the mat manager is here and who they are: not an error of theirs, so no error colour; their
 /// sign-in large, to read it against the club's paper if they doubt.
 class _QrSessionLost extends StatelessWidget {
   const _QrSessionLost({required this.signIn});

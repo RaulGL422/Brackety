@@ -209,7 +209,7 @@ abstract class AppLocalizations {
   /// No description provided for @controlDisableMatBody.
   ///
   /// In es, this message translates to:
-  /// **'Elige a qué tapiz va cada grupo con combates pendientes (Automático: el que acabe antes). Los combates de equipos se reparten entre los demás tapices. Para volver a usarlo, «Reactivar tapiz» le devuelve su árbitro.'**
+  /// **'Elige a qué tapiz va cada grupo con combates pendientes (Automático: el que acabe antes). Los combates de equipos se reparten entre los demás tapices. Para volver a usarlo, «Reactivar tapiz» le devuelve su encargado.'**
   String get controlDisableMatBody;
 
   /// No description provided for @controlMatAutomatic.
@@ -230,17 +230,17 @@ abstract class AppLocalizations {
   /// **'No hay otro tapiz en uso.'**
   String get controlNoOtherMat;
 
-  /// No description provided for @controlNoReferee.
+  /// No description provided for @controlNoMatManager.
   ///
   /// In es, this message translates to:
-  /// **'sin árbitro'**
-  String get controlNoReferee;
+  /// **'sin encargado'**
+  String get controlNoMatManager;
 
   /// No description provided for @controlMatOption.
   ///
   /// In es, this message translates to:
-  /// **'Tapiz {number} · {referee} · {pending, plural, =0{sin combates pendientes} =1{1 pendiente} other{{pending} pendientes}}'**
-  String controlMatOption(int number, String referee, int pending);
+  /// **'Tapiz {number} · {matManager} · {pending, plural, =0{sin combates pendientes} =1{1 pendiente} other{{pending} pendientes}}'**
+  String controlMatOption(int number, String matManager, int pending);
 
   /// No description provided for @controlMoveMatch.
   ///
@@ -1280,17 +1280,17 @@ abstract class AppLocalizations {
   /// **'Tapices'**
   String get eventMats;
 
-  /// No description provided for @eventMatNoReferee.
+  /// No description provided for @eventMatNoMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Tapiz {number}: sin árbitro'**
-  String eventMatNoReferee(int number);
+  /// **'Tapiz {number}: sin encargado'**
+  String eventMatNoMatManager(int number);
 
-  /// No description provided for @eventMatReferee.
+  /// No description provided for @eventMatManager.
   ///
   /// In es, this message translates to:
-  /// **'Tapiz {number}: {referee}'**
-  String eventMatReferee(int number, String referee);
+  /// **'Tapiz {number}: {matManager}'**
+  String eventMatManager(int number, String matManager);
 
   /// No description provided for @eventGroups.
   ///
@@ -1367,7 +1367,7 @@ abstract class AppLocalizations {
   /// No description provided for @matchResetBody.
   ///
   /// In es, this message translates to:
-  /// **'Se borran todas sus acciones y vuelve a estar pendiente, como si no hubiera empezado. El árbitro lo verá al actualizarse su tablero.'**
+  /// **'Se borran todas sus acciones y vuelve a estar pendiente, como si no hubiera empezado. El encargado lo verá al actualizarse su tablero.'**
   String get matchResetBody;
 
   /// No description provided for @matchResetDone.
@@ -1415,7 +1415,7 @@ abstract class AppLocalizations {
   /// No description provided for @competitionClearBody.
   ///
   /// In es, this message translates to:
-  /// **'Se borran todos los grupos, combates, puntuaciones y equipos. Se conservan la configuración, los tapices, los árbitros y los inscritos. No se puede deshacer.'**
+  /// **'Se borran todos los grupos, combates, puntuaciones y equipos. Se conservan la configuración, los tapices, los encargados y los inscritos. No se puede deshacer.'**
   String get competitionClearBody;
 
   /// No description provided for @competitionCleared.

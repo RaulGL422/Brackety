@@ -197,7 +197,7 @@ void main() {
     });
 
     testWidgets(
-      'the referee scores offline and the queue goes out on $device',
+      'the mat manager scores offline and the queue goes out on $device',
       (tester) async {
         server.down = true;
         saved();
@@ -295,7 +295,9 @@ void main() {
     });
   }
 
-  testWidgets('a match in review is locked for the referee', (tester) async {
+  testWidgets('a match in review is locked for the mat manager', (
+    tester,
+  ) async {
     saved();
     server.writeElsewhere('m1', MatchAction.start);
     server.views['m1'] = stamped(

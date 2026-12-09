@@ -179,7 +179,7 @@ void main() {
         id: 'x',
         name: 'Open',
         date: DateTime(2026),
-        roles: {EventRole.referee},
+        roles: {EventRole.matManager},
       ),
       phase('e1', 1, {EventRole.club}),
     ]);
@@ -215,7 +215,7 @@ void main() {
             (ref) async => [
               phase('e1', 1, {EventRole.club}),
               phase('e2', 2, {EventRole.club}),
-              phase('e3', 3, {EventRole.referee}),
+              phase('e3', 3, {EventRole.matManager}),
             ],
           ),
         ],

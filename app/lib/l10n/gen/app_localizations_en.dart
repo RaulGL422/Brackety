@@ -95,8 +95,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matsChange => 'Change';
 
   @override
-  String matsChooseReferee(int mat) {
-    return 'Referee of mat $mat';
+  String matsChooseMatManager(int mat) {
+    return 'Mat manager of mat $mat';
   }
 
   @override
@@ -112,7 +112,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importOpsHint =>
-      'If a referee\'s phone or tablet lost the connection, it saves its actions to a file from the cloud icon. Upload it here as it is, without opening or editing it: it is signed by that device.';
+      'If a mat manager\'s phone or tablet lost the connection, it saves its actions to a file from the cloud icon. Upload it here as it is, without opening or editing it: it is signed by that device.';
 
   @override
   String get importOpsPick => 'Upload the device\'s file';
@@ -127,7 +127,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importOpsOtherMat =>
-      'The file has matches of a mat that is not that referee\'s. Nothing was imported.';
+      'The file has matches of a mat that is not that mat manager\'s. Nothing was imported.';
 
   @override
   String get importOpsNotStaff =>
@@ -199,7 +199,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutRulebook =>
-      'The rulebook referees look up from their mat.';
+      'The rulebook mat managers look up from their mat.';
 
   @override
   String get settingsAboutCategories =>
@@ -215,7 +215,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutWarnings =>
-      'The reasons the referee picks from when warning.';
+      'The reasons the mat manager picks from when warning.';
 
   @override
   String get settingsAboutStaff => 'Who helps you and what each one may do.';
@@ -402,7 +402,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get controlDisableMatBody =>
-      'Choose the mat each group with pending matches goes to (Automatic: the one that ends first). Team matches go to the other mats. To use it again, \"Enable mat\" in Mats gives it back its referee.';
+      'Choose the mat each group with pending matches goes to (Automatic: the one that ends first). Team matches go to the other mats. To use it again, \"Enable mat\" in Mats gives it back its mat manager.';
 
   @override
   String controlMatDisabled(int groups, int pool) {
@@ -431,15 +431,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String controlMatEnabled(int number) {
-    return 'Mat $number back in use with its referee.';
+    return 'Mat $number back in use with its mat manager.';
   }
 
   @override
   String get controlMatNotDisabled => 'This mat is already in use.';
 
   @override
-  String get controlMatRefereeTaken =>
-      'Its referee is no longer free: assign one in Settings.';
+  String get controlMatManagerTaken =>
+      'Its mat manager is no longer free: assign one in Settings.';
 
   @override
   String get matDisabled => 'Out of use';
@@ -450,15 +450,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String matDisabledReferee(String name) {
-    return 'Referee: $name';
+  String matDisabledMatManager(String name) {
+    return 'Mat manager: $name';
   }
 
   @override
   String get controlNoOtherMat => 'No other mat is in use.';
 
   @override
-  String controlMatOption(int number, String referee, int pending) {
+  String controlMatOption(int number, String matManager, int pending) {
     String _temp0 = intl.Intl.pluralLogic(
       pending,
       locale: localeName,
@@ -466,7 +466,7 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 pending',
       zero: 'nothing pending',
     );
-    return 'Mat $number · $referee · $_temp0';
+    return 'Mat $number · $matManager · $_temp0';
   }
 
   @override
@@ -506,8 +506,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controlMoveMemberTo => 'To which team?';
 
   @override
-  String get settingsMatNeedsReferee =>
-      'That mat has matches to play: it cannot be left without a referee. Assign another referee or wait until they finish.';
+  String get settingsMatNeedsMatManager =>
+      'That mat has matches to play: it cannot be left without a mat manager. Assign another mat manager or wait until they finish.';
 
   @override
   String get refusalResting =>
@@ -558,7 +558,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rulebookHint =>
-      'The PDF with the full rulebook. Referees open it from their mat screen, also on the sports hall laptop (it travels in the event package).';
+      'The PDF with the full rulebook. Mat managers open it from their mat screen, also on the sports hall laptop (it travels in the event package).';
 
   @override
   String get rulebookNone => 'No rulebook';
@@ -737,7 +737,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileHelperHint =>
-      'Helps at events: groups, table or refereeing.';
+      'Helps at events: groups, table or running a mat.';
 
   @override
   String get profileExternal => 'External';
@@ -1076,11 +1076,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeRoleClub => 'You organize it';
 
   @override
-  String get homeRoleReferee => 'Referee';
+  String get homeRoleMatManager => 'Mat manager';
 
   @override
-  String homeRoleRefereeMat(int number) {
-    return 'Referee of mat $number';
+  String homeRoleMatManagerMat(int number) {
+    return 'Mat manager of mat $number';
   }
 
   @override
@@ -1132,7 +1132,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeEmptyOrganizer =>
-      'Leagues and competitions you organize, help at or referee will appear here.';
+      'Leagues and competitions you organize, help at or run a mat in will appear here.';
 
   @override
   String get homeEmptyHelper =>
@@ -1152,7 +1152,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newEventHint =>
-      'Categories, entries and referees are added afterwards from its panel.';
+      'Categories, entries and mat managers are added afterwards from its panel.';
 
   @override
   String get newEventName => 'Event name';
@@ -1226,7 +1226,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startFootReady =>
-      'Until it starts, no groups are made and nobody referees.';
+      'Until it starts, no groups are made and nobody runs a mat.';
 
   @override
   String get startFootWarnings => 'You can start anyway.';
@@ -1343,23 +1343,23 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count mats with a referee',
-      one: '1 mat with a referee',
+      other: '$count mats with a mat manager',
+      one: '1 mat with a mat manager',
     );
     return '$_temp0';
   }
 
   @override
-  String get checkNoReferees =>
-      'No mat has a referee: groups cannot be handed out';
+  String get checkNoMatManagers =>
+      'No mat has a mat manager: groups cannot be handed out';
 
   @override
-  String checkMatsWithoutReferee(int count, String mats) {
+  String checkMatsWithoutMatManager(int count, String mats) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Mats $mats without a referee: will get no groups',
-      one: 'Mat $mats without a referee: will get no groups',
+      other: 'Mats $mats without a mat manager: will get no groups',
+      one: 'Mat $mats without a mat manager: will get no groups',
     );
     return '$_temp0';
   }
@@ -1377,7 +1377,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleGrouper => 'Helper';
 
   @override
-  String get roleReferee => 'Referee';
+  String get roleMatManager => 'Mat manager';
 
   @override
   String get eventMakeGroups => 'Make groups';
@@ -1788,7 +1788,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endExtraTime => 'Ended in extra time';
 
   @override
-  String get endReferee => 'Referee\'s decision';
+  String get endMatManager => 'Mat manager\'s decision';
 
   @override
   String actionRefused(String detail) {
@@ -1906,12 +1906,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refusalMissingRequired => 'Score the actions it requires first.';
 
   @override
-  String get refusalNoRefereeDecision =>
-      'The referee only decides a tie at the end of the time.';
+  String get refusalNoMatManagerDecision =>
+      'The mat manager only decides a tie at the end of the time.';
 
   @override
-  String get refusalRefereePending =>
-      'Tied after every tiebreaker: the referee decides first.';
+  String get refusalMatManagerPending =>
+      'Tied after every tiebreaker: the mat manager decides first.';
 
   @override
   String get settingsMatchRules => 'Matches';
@@ -2081,7 +2081,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get matNoReferee => 'No referee';
+  String get matNoMatManager => 'No mat manager';
 
   @override
   String matEstimatedEnd(String time) {
@@ -2228,7 +2228,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRemoveMat => 'Remove the last mat';
 
   @override
-  String get settingsReferee => 'Referee';
+  String get settingsMatManager => 'Mat manager';
 
   @override
   String get settingsUnsaved => 'Unsaved changes';
@@ -2592,7 +2592,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prefsScoreboardHint =>
-      'For whoever referees or keeps the table. Each device can have its own.';
+      'For whoever runs a mat or keeps the table. Each device can have its own.';
 
   @override
   String get prefsBell => 'Bell';
@@ -3296,7 +3296,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refusalMatBusy => 'Another match is in progress on this mat.';
 
   @override
-  String get reviewBannerReferee =>
+  String get reviewBannerMatManager =>
       'Under the club\'s review: this match waits until the club applies or discards this phone\'s actions.';
 
   @override
@@ -3415,7 +3415,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsRemoveMatConfirm(int number) {
-    return 'Mat $number is removed; its referee is no longer assigned.';
+    return 'Mat $number is removed; its mat manager is no longer assigned.';
   }
 
   @override
@@ -3610,7 +3610,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leagueNewPhaseHint =>
-      'Mats with their referees, helpers, categories, clubs and scoreboard rules are copied from this phase. Entries start empty: you can then enter people from other phases.';
+      'Mats with their mat managers, helpers, categories, clubs and scoreboard rules are copied from this phase. Entries start empty: you can then enter people from other phases.';
 
   @override
   String get leaguePhaseName => 'Phase name';
@@ -3747,7 +3747,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffNameHint => 'Person\'s name';
 
   @override
-  String get staffReferee => 'referee';
+  String get staffMatManager => 'mat manager';
 
   @override
   String get staffHelper => 'helper';
@@ -3787,7 +3787,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tlExtraTime => 'Extra time won';
 
   @override
-  String get tlRefereeDecision => 'Referee\'s decision';
+  String get tlMatManagerDecision => 'Mat manager\'s decision';
 
   @override
   String get tlPositionReset => 'Position reset';
@@ -3969,11 +3969,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get warningReasonsSportHint =>
-      'The sport\'s. The referee picks one with a tap, or types another. Change the list for this event.';
+      'The sport\'s. The mat manager picks one with a tap, or types another. Change the list for this event.';
 
   @override
   String get warningReasonsHint =>
-      'This event\'s. The referee picks one with a tap, or types another.';
+      'This event\'s. The mat manager picks one with a tap, or types another.';
 
   @override
   String get warningReasonsAdd => 'New reason';
@@ -4220,7 +4220,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionMeasures => 'Record weights and heights';
 
   @override
-  String get permissionOwnMat => 'Referee their mat';
+  String get permissionOwnMat => 'Run their mat';
 
   @override
   String get permissionPhase => 'Start and finish the event';
@@ -4256,8 +4256,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qrAccessCreateHelper => 'Helper by QR';
 
   @override
-  String qrAccessCreateReferee(int mat) {
-    return 'Mat $mat referee by QR';
+  String qrAccessCreateMatManager(int mat) {
+    return 'Mat manager of mat $mat by QR';
   }
 
   @override
@@ -4298,11 +4298,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrAccessSectionHint =>
-      'Helpers and referees without an account. Each QR works once; if their session closes, they sign in again with their sign-in and password. They stop working when the phase ends; a phase you create before it ends keeps them.';
+      'Helpers and mat managers without an account. Each QR works once; if their session closes, they sign in again with their sign-in and password. They stop working when the phase ends; a phase you create before it ends keeps them.';
 
   @override
   String get qrAccessSectionHintCompetition =>
-      'Helpers and referees without an account. Each QR works once; if their session closes, they sign in again with their sign-in and password. They stop working when the event ends.';
+      'Helpers and mat managers without an account. Each QR works once; if their session closes, they sign in again with their sign-in and password. They stop working when the event ends.';
 
   @override
   String get qrAccessSignInLabel => 'Sign-in';
@@ -4315,20 +4315,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'If their session closes, they sign in with these in “Sign in”. Write them down: the password only shows now.';
 
   @override
-  String qrAccessMatsWithoutReferee(String mats) {
-    return 'Mats without a referee: $mats. Use the QR next to each mat.';
+  String qrAccessMatsWithoutMatManager(String mats) {
+    return 'Mats without a mat manager: $mats. Use the QR next to each mat.';
   }
 
   @override
   String get qrAccessNoGrouper => 'Nobody but the club can create groups.';
 
   @override
-  String qrAccessRefereeOf(int mat) {
-    return 'Mat $mat referee';
+  String qrAccessMatManagerOf(int mat) {
+    return 'Mat manager of mat $mat';
   }
 
   @override
-  String get qrAccessReferee => 'Referee';
+  String get qrAccessMatManager => 'Mat manager';
 
   @override
   String get qrAccessHelper => 'Helper';
@@ -4708,7 +4708,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorGroupNotOver =>
-      'The referee breaks a tie once every match of the group is over.';
+      'The mat manager breaks a tie once every match of the group is over.';
 
   @override
   String get errorNotTheTie => 'Order exactly those tied for first or second.';
@@ -4816,8 +4816,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'This mat has individual matches to play first.';
 
   @override
-  String get errorNoRefereeOnMats =>
-      'No mat has a referee yet: assign one in Settings.';
+  String get errorNoMatManagerOnMats =>
+      'No mat has a mat manager yet: assign one in Settings.';
 
   @override
   String get errorOrganizationDuplicate => 'Two clubs have the same name.';
@@ -4852,10 +4852,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Someone is not in another phase of the league or is already entered.';
 
   @override
-  String get errorRefereeGone => 'That referee is no longer in the event.';
+  String get errorMatManagerGone =>
+      'That mat manager is no longer in the event.';
 
   @override
-  String get errorRefereeWithoutMat => 'That referee no longer has a mat.';
+  String get errorMatManagerWithoutMat =>
+      'That mat manager no longer has a mat.';
 
   @override
   String get errorRulebookNotPdf => 'The rulebook must be a PDF.';
@@ -4883,11 +4885,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get positionResetShort => 'Reset';
 
   @override
-  String get refereeWins => 'Wins by decision';
+  String get matManagerWins => 'Wins by decision';
 
   @override
-  String refereeWinsFor(String corner) {
-    return '$corner wins by the referee\'s decision';
+  String matManagerWinsFor(String corner) {
+    return '$corner wins by the mat manager\'s decision';
   }
 
   @override
@@ -4959,7 +4961,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testActionsHint =>
-      'Each with its value. If several are worth the same, the referee picks which it was.';
+      'Each with its value. If several are worth the same, the mat manager picks which it was.';
 
   @override
   String get testAddAction => 'Add action';
@@ -5069,7 +5071,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tiebreakExtraTime => 'Extra time';
 
   @override
-  String get tiebreakReferee => 'Referee decides';
+  String get tiebreakMatManager => 'The mat manager decides';
 
   @override
   String get groupStandingsAction => 'Standings';
@@ -5085,7 +5087,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get standingsTieLater =>
-      'Provisional, with a tie: the referee will decide it when the group ends.';
+      'Provisional, with a tie: the mat manager will decide it when the group ends.';
 
   @override
   String standingsPlace(int place) {
@@ -5119,7 +5121,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get standingsTied => 'Tied';
 
   @override
-  String get standingsTieTitle => 'Tie: the referee decides the order';
+  String get standingsTieTitle => 'Tie: the mat manager decides the order';
 
   @override
   String get standingsTieHint =>
@@ -5188,7 +5190,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get decideByReferee => 'by the referee\'s decision';
+  String get decideByMatManager => 'by the mat manager\'s decision';
 
   @override
   String get decideByExtraTime => 'with the extra time';
@@ -5209,7 +5211,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteTimeUp => 'Time is up';
 
   @override
-  String get noteRefereeTie => 'Tie: the referee decides';
+  String get noteMatManagerTie => 'Tie: the mat manager decides';
 
   @override
   String get noteExtraTimeTie => 'Tie: the extra time decides';
@@ -5245,7 +5247,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get howExtraTime => 'in the extra time';
 
   @override
-  String get howReferee => 'by the referee\'s decision';
+  String get howMatManager => 'by the mat manager\'s decision';
 
   @override
   String get clockFinished => 'End';
@@ -5402,7 +5404,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveUngrouped => 'Without a group';
 
   @override
-  String get liveAssignReferee => 'Assign a referee';
+  String get liveAssignMatManager => 'Assign a mat manager';
 
   @override
   String get liveReview => 'Review';
@@ -5442,7 +5444,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveStateReview => 'In review';
 
   @override
-  String get liveStateNoReferee => 'No referee';
+  String get liveStateNoMatManager => 'No mat manager';
 
   @override
   String get liveStateIdle => 'Free';
@@ -5478,7 +5480,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveProgress => 'Progress';
 
   @override
-  String get liveReferee => 'Referee';
+  String get liveMatManager => 'Mat manager';
 
   @override
   String get liveEnds => 'Ends around';
@@ -5495,7 +5497,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveNoGroupsHint => 'No groups. The next group may come here.';
 
   @override
-  String get liveNoRefereeHint => 'It gets no groups until it has a referee.';
+  String get liveNoMatManagerHint =>
+      'It gets no groups until it has a mat manager.';
 
   @override
   String get liveInReviewHint =>
@@ -5530,7 +5533,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsMissingReferees => 'Mats with a referee';
+  String get settingsMissingMatManagers => 'Mats with a mat manager';
 
   @override
   String get settingsMissingParticipants => 'Enter students';
@@ -5585,7 +5588,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionWarningsHint =>
-      'What the referee picks when warning';
+      'What the mat manager picks when warning';
 
   @override
   String settingsSectionOrganizationsHint(int count) {
@@ -5600,7 +5603,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsSectionRulebookHint => 'The PDF referees open';
+  String get settingsSectionRulebookHint => 'The PDF mat managers open';
 
   @override
   String get settingsBackToIndex => 'Settings';
@@ -5634,8 +5637,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get podiumAwaitsReferee =>
-      'The referee still has to break a tie: do not hand out yet.';
+  String get podiumAwaitsMatManager =>
+      'The mat manager still has to break a tie: do not hand out yet.';
 
   @override
   String get optionWildcards => 'Wildcards';
@@ -5739,14 +5742,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matNoGroups => 'Out of use: takes no groups';
 
   @override
-  String matRefereeGroups(String referee, int groups) {
+  String matManagerGroups(String matManager, int groups) {
     String _temp0 = intl.Intl.pluralLogic(
       groups,
       locale: localeName,
       other: '$groups groups',
       one: '1 group',
     );
-    return '$referee · $_temp0';
+    return '$matManager · $_temp0';
   }
 
   @override
@@ -6082,37 +6085,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultsNoGroupsAction => 'Make groups';
 
   @override
-  String matRefereeTitle(int mat) {
-    return 'Lead of mat $mat';
+  String matManagerTitle(int mat) {
+    return 'Mat manager of mat $mat';
   }
 
   @override
-  String get matRefereeHint =>
-      'Whoever leads it opens the mat\'s screen and scores its matches.';
+  String get matManagerHint =>
+      'The mat manager opens the mat\'s screen and scores its matches.';
 
   @override
-  String get matRefereeHere => 'Leads this mat now';
+  String get matManagerHere => 'Manages this mat now';
 
   @override
-  String matRefereeFree(String user) {
+  String matManagerFree(String user) {
     return '$user. No mat';
   }
 
   @override
-  String matRefereeUser(String user) {
+  String matManagerUser(String user) {
     return 'Sign-in: $user';
   }
 
   @override
-  String get matRefereeNoName => 'No name given';
+  String get matManagerNoName => 'No name given';
 
   @override
-  String matRefereeElsewhere(int mat) {
-    return 'Leads mat $mat: it would be left without a lead';
+  String matManagerElsewhere(int mat) {
+    return 'Manages mat $mat: it would be left without a mat manager';
   }
 
   @override
-  String get matRefereeNoneHint =>
+  String get matManagerNoneHint =>
       'Nobody can score on this mat until you choose someone';
 
   @override
@@ -6146,7 +6149,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matQrShort => 'QR';
 
   @override
-  String get matRefereeNone => 'No lead';
+  String get matManagerNone => 'No mat manager';
 
   @override
   String get importStepTemplate => 'Template';

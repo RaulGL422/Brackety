@@ -82,7 +82,7 @@ class FakeAuthApi implements AuthApi {
   final bool jwt;
 
   /// The account signed in; the email of the last login.
-  String subject = 'referee@test.local';
+  String subject = 'matManager@test.local';
   bool emailVerified = true;
 
   DioException? loginError;

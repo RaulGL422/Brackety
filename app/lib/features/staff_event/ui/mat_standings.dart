@@ -9,8 +9,8 @@ import '../../group_standings/ui/standings_table.dart';
 import '../../match/data/mat_board.dart';
 import '../../offline/state/board_providers.dart';
 
-/// «Clasificación» inside the referee's event: every group on the mat with its whole table and,
-/// when a tie waits for the referee, its order right there. Two columns on wide windows.
+/// «Clasificación» inside the mat manager's event: every group on the mat with its whole table and,
+/// when a tie waits for the mat manager, its order right there. Two columns on wide windows.
 class MatStandings extends ConsumerWidget {
   const MatStandings({super.key, required this.eventId, required this.matId});
 

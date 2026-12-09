@@ -14,7 +14,7 @@ import 'mat_add_remove.dart';
 import 'mat_card.dart';
 
 /// «Tapices» (docs/producto/panel-club-rediseno.md, 4): everything to set the mats up, together.
-/// Who referees each one (saved on choosing), putting one out of use or back, moving groups between
+/// Who mat managers each one (saved on choosing), putting one out of use or back, moving groups between
 /// them, adding or removing mats and recovering a device that lost the network.
 class MatsTab extends ConsumerWidget {
   const MatsTab({super.key, required this.eventId});
@@ -30,7 +30,7 @@ class MatsTab extends ConsumerWidget {
         ? ref.watch(eventSettingsProvider(eventId)).value
         : null;
     final mats = overview.value ?? const <MatOverview>[];
-    final count = settings?.matReferees.length ?? mats.length;
+    final count = settings?.managersByMat.length ?? mats.length;
     final recovers = kIsWeb && (me?.can(EventPermission.deviceImport) ?? false);
     final movesGroups =
         (me?.can(EventPermission.moveGroups) ?? false) &&

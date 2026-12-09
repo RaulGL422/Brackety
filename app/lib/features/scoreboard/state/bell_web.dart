@@ -34,7 +34,7 @@ class _WebBell implements PlatformBell {
           .decodeAudioData(bytes.buffer.toJS)
           .toDart;
     } catch (_) {
-      // Without the sound the scoreboard still works; the referee sees the clock.
+      // Without the sound the scoreboard still works; the mat manager sees the clock.
     }
   }
 

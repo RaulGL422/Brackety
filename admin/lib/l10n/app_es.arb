@@ -20,13 +20,13 @@
   "controlDisableMat": "Inhabilitar tapiz",
   "controlDisableMatTitle": "¿Inhabilitar el tapiz {number}?",
   "@controlDisableMatTitle": {"placeholders": {"number": {"type": "int"}}},
-  "controlDisableMatBody": "Elige a qué tapiz va cada grupo con combates pendientes (Automático: el que acabe antes). Los combates de equipos se reparten entre los demás tapices. Para volver a usarlo, «Reactivar tapiz» le devuelve su árbitro.",
+  "controlDisableMatBody": "Elige a qué tapiz va cada grupo con combates pendientes (Automático: el que acabe antes). Los combates de equipos se reparten entre los demás tapices. Para volver a usarlo, «Reactivar tapiz» le devuelve su encargado.",
   "controlMatAutomatic": "Automático",
   "controlPickMat": "¿A qué tapiz?",
   "controlNoOtherMat": "No hay otro tapiz en uso.",
-  "controlNoReferee": "sin árbitro",
-  "controlMatOption": "Tapiz {number} · {referee} · {pending, plural, =0{sin combates pendientes} =1{1 pendiente} other{{pending} pendientes}}",
-  "@controlMatOption": {"placeholders": {"number": {"type": "int"}, "referee": {"type": "String"}, "pending": {"type": "int"}}},
+  "controlNoMatManager": "sin encargado",
+  "controlMatOption": "Tapiz {number} · {matManager} · {pending, plural, =0{sin combates pendientes} =1{1 pendiente} other{{pending} pendientes}}",
+  "@controlMatOption": {"placeholders": {"number": {"type": "int"}, "matManager": {"type": "String"}, "pending": {"type": "int"}}},
   "controlMoveMatch": "Mover este combate a otro tapiz",
   "controlWaiveRest": "Dejar empezar sin esperar el descanso",
   "controlWaiveRestTitle": "¿Empezar sin el descanso mínimo?",
@@ -311,8 +311,8 @@
   "eventBack": "Volver a los eventos",
   "eventEntries": "{count, plural, =1{1 inscrito} other{{count} inscritos}}",
   "eventMats": "Tapices",
-  "eventMatNoReferee": "Tapiz {number}: sin árbitro",
-  "eventMatReferee": "Tapiz {number}: {referee}",
+  "eventMatNoMatManager": "Tapiz {number}: sin encargado",
+  "eventMatManager": "Tapiz {number}: {matManager}",
   "eventGroups": "Grupos",
   "eventNoGroups": "Todavía no hay grupos.",
   "groupTitle": "Grupo {number}, {category}",
@@ -325,7 +325,7 @@
   "matchInReview": "En revisión",
   "matchReset": "Reiniciar",
   "matchResetTitle": "¿Reiniciar el combate {order}?",
-  "matchResetBody": "Se borran todas sus acciones y vuelve a estar pendiente, como si no hubiera empezado. El árbitro lo verá al actualizarse su tablero.",
+  "matchResetBody": "Se borran todas sus acciones y vuelve a estar pendiente, como si no hubiera empezado. El encargado lo verá al actualizarse su tablero.",
   "matchResetDone": "Combate reiniciado.",
   "groupDissolve": "Deshacer grupo",
   "groupDissolveTitle": "¿Deshacer el grupo {number}?",
@@ -333,7 +333,7 @@
   "groupDissolved": "Grupo {number} deshecho.",
   "competitionClear": "Vaciar la competición",
   "competitionClearTitle": "¿Vaciar la competición de {name}?",
-  "competitionClearBody": "Se borran todos los grupos, combates, puntuaciones y equipos. Se conservan la configuración, los tapices, los árbitros y los inscritos. No se puede deshacer.",
+  "competitionClearBody": "Se borran todos los grupos, combates, puntuaciones y equipos. Se conservan la configuración, los tapices, los encargados y los inscritos. No se puede deshacer.",
   "competitionCleared": "Competición vaciada: {groups, plural, =1{1 grupo} other{{groups} grupos}} y {teams, plural, =1{1 equipo} other{{teams} equipos}} borrados.",
   "reasonLabel": "Motivo",
   "reasonHelper": "Queda guardado en la auditoría.",
@@ -390,19 +390,19 @@
       }
     }
   },
-  "@eventMatNoReferee": {
+  "@eventMatNoMatManager": {
     "placeholders": {
       "number": {
         "type": "int"
       }
     }
   },
-  "@eventMatReferee": {
+  "@eventMatManager": {
     "placeholders": {
       "number": {
         "type": "int"
       },
-      "referee": {
+      "matManager": {
         "type": "String"
       }
     }

@@ -1,6 +1,6 @@
 import 'package:brackety/features/club/ui/group_results_view.dart';
 import 'package:brackety/features/club/ui/live_shared_matches.dart';
-import 'package:brackety/features/club/ui/mat_referee_dialog.dart';
+import 'package:brackety/features/club/ui/mat_manager_dialog.dart';
 import 'package:brackety/features/club/ui/podium_editor.dart';
 import 'package:brackety/features/events/data/club_repository.dart';
 import 'package:brackety/features/events/data/event_settings.dart';
@@ -48,8 +48,8 @@ void main() {
   final settings = EventSettings(
     name: 'Trofeo',
     date: DateTime(2026, 12, 20),
-    matReferees: const ['r1', null],
-    referees: const [
+    managersByMat: const ['r1', null],
+    matManagers: const [
       StaffMember(id: 'r1', username: 'arbitro1', personName: 'Juan Pérez'),
       StaffMember(id: 'r2', username: 'arbitro2', personName: 'Eva Gil'),
     ],
@@ -225,18 +225,18 @@ void main() {
     testWidgets('a new mat takes a lead, nobody or a QR access on $device', (
       tester,
     ) async {
-      RefereeChoice? choice;
+      MatManagerChoice? choice;
       await open(
         tester,
         size,
         Builder(
           builder: (context) => TextButton(
-            onPressed: () async => choice = await chooseMatReferee(
+            onPressed: () async => choice = await chooseMatManager(
               context,
               mat: 3,
               adding: true,
-              referees: settings.referees,
-              matReferees: settings.matReferees,
+              matManagers: settings.matManagers,
+              managersByMat: settings.managersByMat,
             ),
             child: const Text('open'),
           ),
@@ -251,8 +251,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Add mat 3'));
       await tester.pumpAndSettle();
-      expect(choice, isA<RefereePicked>());
-      expect((choice! as RefereePicked).id, 'r2');
+      expect(choice, isA<MatManagerPicked>());
+      expect((choice! as MatManagerPicked).id, 'r2');
 
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
@@ -262,8 +262,8 @@ void main() {
       await tester.ensureVisible(find.text('Create QR access'));
       await tester.tap(find.text('Create QR access'));
       await tester.pumpAndSettle();
-      expect(choice, isA<RefereeByQr>());
-      expect((choice! as RefereeByQr).name, 'Marta Gil');
+      expect(choice, isA<MatManagerByQr>());
+      expect((choice! as MatManagerByQr).name, 'Marta Gil');
       expect(tester.takeException(), isNull);
     });
 

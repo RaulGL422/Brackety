@@ -17,7 +17,7 @@ import '../../rulebook/rulebook.dart';
 import '../../rulebook/rulebook_ui.dart';
 import 'mat_standings.dart';
 
-/// The referee's event (Raul, 2026-12-07): the event's name over the mat's and the rulebook at
+/// The mat manager's event (Raul, 2026-12-07): the event's name over the mat's and the rulebook at
 /// hand in the header. On a phone or tablet, two tabs: «Combates» (what to play now and the
 /// queue) and «Clasificación» (every group's table, ties ordered there). On a desktop the matches
 /// fill the screen and «Clasificación» opens in a panel over the queue, leaving the match to play
@@ -113,7 +113,7 @@ class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
   ];
 }
 
-/// The event's name, small, over the mat's, large: the mat is what the referee checks.
+/// The event's name, small, over the mat's, large: the mat is what the mat manager checks.
 class _Title extends StatelessWidget {
   const _Title({required this.event, required this.mat});
 
@@ -149,7 +149,7 @@ class _Title extends StatelessWidget {
   }
 }
 
-/// Something else the club lets the referee do, and where it opens.
+/// Something else the club lets the mat manager do, and where it opens.
 typedef _Extra = (String label, String route);
 
 /// The two tabs on the band: full width on a phone, to the left on wider windows.
@@ -283,7 +283,7 @@ class _StandingsPanel extends StatelessWidget {
   }
 }
 
-/// The rulebook, where the referee looks first: with its word on wider windows, its icon on a
+/// The rulebook, where the mat manager looks first: with its word on wider windows, its icon on a
 /// phone. Nothing when the club has not uploaded one.
 class _RulebookAction extends ConsumerWidget {
   const _RulebookAction({required this.eventId, required this.labelled});

@@ -49,8 +49,8 @@ void main() {
   EventSettings settings({List<EventTest> tests = const []}) => EventSettings(
     name: 'Trofeo',
     date: DateTime(2026, 12, 20),
-    matReferees: const [null],
-    referees: const [],
+    managersByMat: const [null],
+    matManagers: const [],
     categories: const [
       EventCategory(id: 'c1', name: '4-7 años', minAge: 4, maxAge: 7),
       EventCategory(id: 'c2', name: '8-10 años', minAge: 8, maxAge: 10),

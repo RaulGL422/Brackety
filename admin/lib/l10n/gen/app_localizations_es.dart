@@ -78,7 +78,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get controlDisableMatBody =>
-      'Elige a qué tapiz va cada grupo con combates pendientes (Automático: el que acabe antes). Los combates de equipos se reparten entre los demás tapices. Para volver a usarlo, «Reactivar tapiz» le devuelve su árbitro.';
+      'Elige a qué tapiz va cada grupo con combates pendientes (Automático: el que acabe antes). Los combates de equipos se reparten entre los demás tapices. Para volver a usarlo, «Reactivar tapiz» le devuelve su encargado.';
 
   @override
   String get controlMatAutomatic => 'Automático';
@@ -90,10 +90,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get controlNoOtherMat => 'No hay otro tapiz en uso.';
 
   @override
-  String get controlNoReferee => 'sin árbitro';
+  String get controlNoMatManager => 'sin encargado';
 
   @override
-  String controlMatOption(int number, String referee, int pending) {
+  String controlMatOption(int number, String matManager, int pending) {
     String _temp0 = intl.Intl.pluralLogic(
       pending,
       locale: localeName,
@@ -101,7 +101,7 @@ class AppLocalizationsEs extends AppLocalizations {
       one: '1 pendiente',
       zero: 'sin combates pendientes',
     );
-    return 'Tapiz $number · $referee · $_temp0';
+    return 'Tapiz $number · $matManager · $_temp0';
   }
 
   @override
@@ -743,13 +743,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventMats => 'Tapices';
 
   @override
-  String eventMatNoReferee(int number) {
-    return 'Tapiz $number: sin árbitro';
+  String eventMatNoMatManager(int number) {
+    return 'Tapiz $number: sin encargado';
   }
 
   @override
-  String eventMatReferee(int number, String referee) {
-    return 'Tapiz $number: $referee';
+  String eventMatManager(int number, String matManager) {
+    return 'Tapiz $number: $matManager';
   }
 
   @override
@@ -798,7 +798,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get matchResetBody =>
-      'Se borran todas sus acciones y vuelve a estar pendiente, como si no hubiera empezado. El árbitro lo verá al actualizarse su tablero.';
+      'Se borran todas sus acciones y vuelve a estar pendiente, como si no hubiera empezado. El encargado lo verá al actualizarse su tablero.';
 
   @override
   String get matchResetDone => 'Combate reiniciado.';
@@ -830,7 +830,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get competitionClearBody =>
-      'Se borran todos los grupos, combates, puntuaciones y equipos. Se conservan la configuración, los tapices, los árbitros y los inscritos. No se puede deshacer.';
+      'Se borran todos los grupos, combates, puntuaciones y equipos. Se conservan la configuración, los tapices, los encargados y los inscritos. No se puede deshacer.';
 
   @override
   String competitionCleared(int groups, int teams) {

@@ -1,6 +1,6 @@
 import 'match_view.dart';
 
-/// A referee action waiting in the device's queue (docs/modulos/offline.md, "App (APK)").
+/// A mat manager action waiting in the device's queue (docs/modulos/offline.md, "App (APK)").
 /// [knownEvents]: the non-automatic actions the device knew of this match before it.
 /// [rejected]: the server refused it (a 4xx that is not a review); it stays to be seen.
 /// [account]: the account that queued it; null in queues saved before it was kept.

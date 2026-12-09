@@ -10,27 +10,27 @@ import '../data/staff_repository.dart';
 import '../data/temporary_access.dart';
 import 'qr_access.dart';
 
-/// The QR accesses of the event and what is still missing: a mat without referee, nobody for
-/// the groups. A helper by QR from here; a referee from the QR next to their mat.
+/// The QR accesses of the event and what is still missing: a mat without mat manager, nobody for
+/// the groups. A helper by QR from here; a mat manager from the QR next to their mat.
 class QrAccessSection extends ConsumerWidget {
   const QrAccessSection({
     super.key,
     required this.eventId,
-    required this.matReferees,
+    required this.managersByMat,
     required this.hasGrouper,
   });
 
   final String eventId;
-  final List<String?> matReferees;
+  final List<String?> managersByMat;
   final bool hasGrouper;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final withoutReferee = [
-      for (final (i, referee) in matReferees.indexed)
-        if (referee == null) i + 1,
+    final withoutMatManager = [
+      for (final (i, matManager) in managersByMat.indexed)
+        if (matManager == null) i + 1,
     ];
     final accesses = ref.watch(temporaryAccessesProvider(eventId)).value ?? [];
     return Column(
@@ -43,8 +43,10 @@ class QrAccessSection extends ConsumerWidget {
               : l10n.qrAccessSectionHint,
           style: text.bodySmall,
         ),
-        if (withoutReferee.isNotEmpty)
-          _Warning(l10n.qrAccessMatsWithoutReferee(withoutReferee.join(', '))),
+        if (withoutMatManager.isNotEmpty)
+          _Warning(
+            l10n.qrAccessMatsWithoutMatManager(withoutMatManager.join(', ')),
+          ),
         if (!hasGrouper) _Warning(l10n.qrAccessNoGrouper),
         for (final access in accesses)
           _AccessTile(eventId: eventId, access: access),
@@ -93,8 +95,8 @@ class _AccessTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final role = switch (access.mat) {
-      final int mat => l10n.qrAccessRefereeOf(mat),
-      null when access.role == StaffRole.referee => l10n.qrAccessReferee,
+      final int mat => l10n.qrAccessMatManagerOf(mat),
+      null when access.role == StaffRole.matManager => l10n.qrAccessMatManager,
       null => l10n.qrAccessHelper,
     };
     final status = access.ended

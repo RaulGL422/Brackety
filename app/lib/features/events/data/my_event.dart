@@ -1,6 +1,6 @@
 import 'measure_rules.dart';
 
-enum EventRole { club, grouper, referee }
+enum EventRole { club, grouper, matManager }
 
 /// Whether the club has started or finished a phase; an older server's events have not started.
 enum PhaseState {
@@ -16,7 +16,7 @@ enum PhaseState {
       values.where((s) => s.wire == wire).firstOrNull ?? notStarted;
 }
 
-/// What a helper or referee may do in an event, as the club chose (F1-7 C); the club may do all.
+/// What a helper or mat manager may do in an event, as the club chose (F1-7 C); the club may do all.
 enum EventPermission {
   view('VIEW'),
   groups('GROUPS'),
@@ -121,7 +121,7 @@ class MyEvent {
       can(EventPermission.participants) ||
       can(EventPermission.deviceImport);
 
-  /// The referee's mat, if any.
+  /// The mat manager's mat, if any.
   final String? matId;
   final int? matNumber;
 

@@ -69,7 +69,7 @@ class TemporaryAccessRepository {
     ];
   }
 
-  /// [mat]: for a referee, the mat they take.
+  /// [mat]: for a mat manager, the mat they take.
   Future<TemporaryAccess> create(
     String eventId, {
     required String name,

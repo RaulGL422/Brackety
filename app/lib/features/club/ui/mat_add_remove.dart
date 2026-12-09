@@ -13,7 +13,7 @@ import '../../events/state/events_providers.dart';
 import '../../staff/data/staff_repository.dart';
 import '../../staff/ui/qr_access.dart';
 import 'club_panel_screen.dart';
-import 'mat_referee_dialog.dart';
+import 'mat_manager_dialog.dart';
 
 class MatAddRemove extends ConsumerWidget {
   const MatAddRemove({
@@ -25,30 +25,30 @@ class MatAddRemove extends ConsumerWidget {
   final String eventId;
   final EventSettings settings;
 
-  /// A new mat at the end, with its referee now or later.
+  /// A new mat at the end, with its mat manager now or later.
   Future<void> _add(BuildContext context, WidgetRef ref, int count) async {
-    final choice = await chooseMatReferee(
+    final choice = await chooseMatManager(
       context,
       mat: count + 1,
       adding: true,
-      referees: settings.referees,
-      matReferees: settings.matReferees,
+      matManagers: settings.matManagers,
+      managersByMat: settings.managersByMat,
     );
     if (choice == null || !context.mounted) return;
     final id = switch (choice) {
-      RefereePicked(:final id) => id,
-      RefereeByQr() => null,
+      MatManagerPicked(:final id) => id,
+      MatManagerByQr() => null,
     };
-    await saveMatReferees(context, ref, eventId, settings, [
-      ...settings.matReferees,
+    await saveManagersByMat(context, ref, eventId, settings, [
+      ...settings.managersByMat,
       id,
     ]);
-    if (choice case RefereeByQr(:final name) when context.mounted) {
+    if (choice case MatManagerByQr(:final name) when context.mounted) {
       await createQrAccess(
         context,
         ref,
         eventId,
-        StaffRole.referee,
+        StaffRole.matManager,
         count + 1,
         name: name,
       );
@@ -58,7 +58,7 @@ class MatAddRemove extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final count = settings.matReferees.length;
+    final count = settings.managersByMat.length;
     return Wrap(
       spacing: AppSpacing.s,
       runSpacing: AppSpacing.s,
@@ -87,12 +87,12 @@ class MatAddRemove extends ConsumerWidget {
                     destructive: true,
                   );
                   if (!confirmed || !context.mounted) return;
-                  await saveMatReferees(
+                  await saveManagersByMat(
                     context,
                     ref,
                     eventId,
                     settings,
-                    settings.matReferees.sublist(0, count - 1),
+                    settings.managersByMat.sublist(0, count - 1),
                   );
                 },
         ),
@@ -101,13 +101,13 @@ class MatAddRemove extends ConsumerWidget {
   }
 }
 
-/// Saves the event's mats with their referees, the rest of its settings as they are.
-Future<void> saveMatReferees(
+/// Saves the event's mats with their mat managers, the rest of its settings as they are.
+Future<void> saveManagersByMat(
   BuildContext context,
   WidgetRef ref,
   String eventId,
   EventSettings settings,
-  List<String?> referees,
+  List<String?> matManagers,
 ) async {
   final l10n = AppLocalizations.of(context);
   final toasts = Toasts.of(context);
@@ -119,7 +119,7 @@ Future<void> saveMatReferees(
           eventId,
           name: settings.name,
           date: settings.date,
-          matReferees: referees,
+          managersByMat: matManagers,
           matchLength: settings.matchLength,
           pointsLimit: settings.pointsLimit,
           attendancePoints: settings.attendancePoints,
@@ -137,7 +137,7 @@ Future<void> saveMatReferees(
     );
   } on DioException catch (e) {
     toasts.show(switch (ApiError.from(e).code) {
-      'MAT_HAS_MATCHES' => l10n.settingsMatNeedsReferee,
+      'MAT_HAS_MATCHES' => l10n.settingsMatNeedsMatManager,
       'MAT_HAS_GROUPS' => l10n.settingsMatHasGroups,
       _ => saveErrorMessage(l10n, e),
     }, kind: ToastKind.error);

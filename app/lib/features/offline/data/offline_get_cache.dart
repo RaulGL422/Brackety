@@ -9,7 +9,7 @@ import 'offline_store.dart';
 
 /// The lists helpers and the club read (events, categories, participants, teams, mats, settings,
 /// standings) are kept on the device: without network they come from there at once, and the
-/// screens keep working (Raul, 2026-11-13). The referee's board and matches have their own cache.
+/// screens keep working (Raul, 2026-11-13). The mat manager's board and matches have their own cache.
 final _cached = RegExp(
   r'^/api/v1/(me/events|events/[^/]+/(categories(/[^/]+/(participants|teams))?|mats|settings|standings|participants))$',
 );

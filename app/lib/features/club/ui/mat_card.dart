@@ -15,7 +15,7 @@ import '../../staff/data/staff_repository.dart';
 import '../../staff/data/temporary_access.dart';
 import '../../staff/ui/qr_access.dart';
 import 'mat_add_remove.dart';
-import 'mat_referee_dialog.dart';
+import 'mat_manager_dialog.dart';
 
 /// A mat in «Tapices»: how it is, who leads it, how far it is and putting it out of use.
 class MatCard extends ConsumerWidget {
@@ -31,7 +31,7 @@ class MatCard extends ConsumerWidget {
   final int number;
   final MatOverview? overview;
 
-  /// Only for the club, who chooses the referees.
+  /// Only for the club, who chooses the mat managers.
   final EventSettings? settings;
 
   @override
@@ -39,12 +39,12 @@ class MatCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final mat = overview;
-    final refereeId = settings?.matReferees.elementAtOrNull(number - 1);
-    final referee = settings?.referees
-        .where((r) => r.id == refereeId)
+    final matManagerId = settings?.managersByMat.elementAtOrNull(number - 1);
+    final matManager = settings?.matManagers
+        .where((r) => r.id == matManagerId)
         .firstOrNull;
     final disabled = mat?.isDisabled ?? false;
-    final hasReferee = refereeId != null || mat?.referee != null;
+    final hasMatManager = matManagerId != null || mat?.matManager != null;
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -56,20 +56,22 @@ class MatCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _MatHeading(number: number, mat: mat, hasReferee: hasReferee),
+            _MatHeading(number: number, mat: mat, hasMatManager: hasMatManager),
             const SizedBox(height: AppSpacing.m),
-            Text(l10n.liveReferee, style: muted),
+            Text(l10n.liveMatManager, style: muted),
             Row(
               spacing: AppSpacing.s,
               children: [
                 Expanded(
-                  child: _RefereeName(
-                    member: referee,
-                    fallback: disabled ? mat?.disabledReferee : mat?.referee,
+                  child: _MatManagerName(
+                    member: matManager,
+                    fallback: disabled
+                        ? mat?.disabledMatManager
+                        : mat?.matManager,
                   ),
                 ),
                 if (settings != null && !disabled)
-                  ..._refereeActions(context, ref, refereeId),
+                  ..._matManagerActions(context, ref, matManagerId),
               ],
             ),
             if (mat != null && mat.total > 0) ...[
@@ -85,7 +87,7 @@ class MatCard extends ConsumerWidget {
                 ),
               ),
             ],
-            if (mat != null && (disabled || hasReferee) && _controls(ref))
+            if (mat != null && (disabled || hasMatManager) && _controls(ref))
               _Availability(eventId: eventId, mat: mat),
           ],
         ),
@@ -98,15 +100,15 @@ class MatCard extends ConsumerWidget {
       .contains(EventPermission.control);
 
   /// Show the QR again (only who came in by one has it) and choose who leads it.
-  List<Widget> _refereeActions(
+  List<Widget> _matManagerActions(
     BuildContext context,
     WidgetRef ref,
-    String? refereeId,
+    String? matManagerId,
   ) {
     final l10n = AppLocalizations.of(context);
     const size = Size(0, AppSizes.touchTarget);
     return [
-      if (_qr(ref, refereeId) case final qr?)
+      if (_qr(ref, matManagerId) case final qr?)
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(minimumSize: size),
           icon: const Icon(Icons.qr_code_2),
@@ -115,71 +117,72 @@ class MatCard extends ConsumerWidget {
         ),
       OutlinedButton(
         style: OutlinedButton.styleFrom(minimumSize: size),
-        onPressed: () => _chooseReferee(context, ref, refereeId),
-        child: Text(refereeId == null ? l10n.liveAssign : l10n.matsChange),
+        onPressed: () => _chooseMatManager(context, ref, matManagerId),
+        child: Text(matManagerId == null ? l10n.liveAssign : l10n.matsChange),
       ),
     ];
   }
 
   /// The QR access of who leads it, if they came in by one and it still works.
-  TemporaryAccess? _qr(WidgetRef ref, String? refereeId) => refereeId == null
+  TemporaryAccess? _qr(WidgetRef ref, String? matManagerId) =>
+      matManagerId == null
       ? null
       : ref
             .watch(temporaryAccessesProvider(eventId))
             .value
-            ?.where((a) => a.accountId == refereeId && !a.ended)
+            ?.where((a) => a.accountId == matManagerId && !a.ended)
             .firstOrNull;
 
-  Future<void> _chooseReferee(
+  Future<void> _chooseMatManager(
     BuildContext context,
     WidgetRef ref,
     String? current,
   ) async {
     final settings = this.settings!;
-    final choice = await chooseMatReferee(
+    final choice = await chooseMatManager(
       context,
       mat: number,
       adding: false,
-      referees: settings.referees,
-      matReferees: settings.matReferees,
+      matManagers: settings.matManagers,
+      managersByMat: settings.managersByMat,
     );
     if (choice == null || !context.mounted) return;
     switch (choice) {
-      case RefereeByQr(:final name):
+      case MatManagerByQr(:final name):
         await createQrAccess(
           context,
           ref,
           eventId,
-          StaffRole.referee,
+          StaffRole.matManager,
           number,
           name: name,
         );
-      case RefereePicked(:final id) when id != current:
-        // A referee leads one mat: taking this one leaves their other one free.
-        await saveMatReferees(context, ref, eventId, settings, [
-          for (final (i, r) in settings.matReferees.indexed)
+      case MatManagerPicked(:final id) when id != current:
+        // A mat manager leads one mat: taking this one leaves their other one free.
+        await saveManagersByMat(context, ref, eventId, settings, [
+          for (final (i, r) in settings.managersByMat.indexed)
             i == number - 1
                 ? id
                 : r == id
                 ? null
                 : r,
         ]);
-      case RefereePicked():
+      case MatManagerPicked():
     }
   }
 }
 
-/// «Tapiz 2» and how it is: in use, without a referee (a warning) or out of use since when.
+/// «Tapiz 2» and how it is: in use, without a mat manager (a warning) or out of use since when.
 class _MatHeading extends StatelessWidget {
   const _MatHeading({
     required this.number,
     required this.mat,
-    required this.hasReferee,
+    required this.hasMatManager,
   });
 
   final int number;
   final MatOverview? mat;
-  final bool hasReferee;
+  final bool hasMatManager;
 
   @override
   Widget build(BuildContext context) {
@@ -187,12 +190,12 @@ class _MatHeading extends StatelessWidget {
     final theme = Theme.of(context);
     final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
     final disabled = mat?.isDisabled ?? false;
-    final warn = !hasReferee && !disabled;
+    final warn = !hasMatManager && !disabled;
     final (icon, state) = disabled
         ? (Icons.block, l10n.matDisabledSince(time.format(mat!.disabledAt!)))
-        : hasReferee
+        : hasMatManager
         ? (Icons.check_circle_outline, l10n.matsInUse)
-        : (Icons.warning_amber, l10n.liveStateNoReferee);
+        : (Icons.warning_amber, l10n.liveStateNoMatManager);
     return MergeSemantics(
       child: Row(
         spacing: AppSpacing.m,
@@ -289,8 +292,8 @@ class _Availability extends ConsumerWidget {
 }
 
 /// The person's name, with the sign-in under it; just the sign-in when the club gave no name.
-class _RefereeName extends StatelessWidget {
-  const _RefereeName({this.member, this.fallback});
+class _MatManagerName extends StatelessWidget {
+  const _MatManagerName({this.member, this.fallback});
 
   final StaffMember? member;
   final String? fallback;
@@ -304,7 +307,7 @@ class _RefereeName extends StatelessWidget {
     );
     final m = member;
     if (m == null) {
-      return Text(fallback ?? l10n.matNoReferee, style: strong);
+      return Text(fallback ?? l10n.matNoMatManager, style: strong);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -83,7 +83,7 @@ void main() {
       .at(corner);
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets('the referee starts the clock and scores on $device', (
+    testWidgets('the mat manager starts the clock and scores on $device', (
       tester,
     ) async {
       tester.view.physicalSize = size;
@@ -282,7 +282,7 @@ void main() {
       played([for (var i = 0; i < 15; i++) (MatchAction.point, Side.red)]),
     );
 
-    // Under the clock how it ended; at the foot who wins if the referee finishes.
+    // Under the clock how it ended; at the foot who wins if the mat manager finishes.
     expect(find.text('Ended on points'), findsOneWidget);
     expect(find.text('Ana wins on points if you finish'), findsOneWidget);
     expect(
@@ -851,7 +851,7 @@ void main() {
     ('phone', sizes['phone']!, BottomSheet),
     ('desktop', sizes['desktop']!, Dialog),
   ]) {
-    testWidgets('the referee says why each point was scored on $device', (
+    testWidgets('the mat manager says why each point was scored on $device', (
       tester,
     ) async {
       tester.view.physicalSize = size;

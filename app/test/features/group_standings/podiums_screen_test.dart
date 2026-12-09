@@ -22,7 +22,7 @@ void main() {
       categoryName: '5-7',
       matNumber: 1,
       finishedAt: DateTime(2026, 12, 20, 11, 42),
-      awaitsReferee: true,
+      awaitsMatManager: true,
       places: const [
         PodiumPlace(
           place: 1,
@@ -51,7 +51,7 @@ void main() {
       categoryName: '8-10',
       matNumber: 2,
       finishedAt: DateTime(2026, 12, 20, 11, 5),
-      awaitsReferee: false,
+      awaitsMatManager: false,
       places: const [
         PodiumPlace(
           place: 1,

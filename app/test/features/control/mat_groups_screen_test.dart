@@ -31,7 +31,7 @@ void main() {
     MatGroups(
       matId: 'm1',
       number: 1,
-      referee: 'Juan',
+      matManager: 'Juan',
       groups: [
         GroupCard(
           id: 'g1',
@@ -59,7 +59,7 @@ void main() {
         ),
       ],
     ),
-    MatGroups(matId: 'm2', number: 2, referee: 'Luis', finishedGroups: 1),
+    MatGroups(matId: 'm2', number: 2, matManager: 'Luis', finishedGroups: 1),
     MatGroups(matId: 'm3', number: 3, disabled: true),
   ];
 
@@ -144,7 +144,7 @@ void main() {
     await tester.tap(find.byTooltip('Move group 1'));
     await tester.pumpAndSettle();
     // Neither the disabled mat nor the one it is already on.
-    expect(find.text('Mat 3 · No referee'), findsNothing);
+    expect(find.text('Mat 3 · No mat manager'), findsNothing);
     expect(find.text('Mat 1 · Juan'), findsNothing);
     await tester.tap(find.text('Mat 2 · Luis').last);
     await tester.pumpAndSettle();

@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/offline_fakes.dart';
 
-/// The referee's event (Raul, 2026-12-07): «Combates» and «Clasificación» as tabs on a phone
+/// The mat manager's event (Raul, 2026-12-07): «Combates» and «Clasificación» as tabs on a phone
 /// or tablet, «Clasificación» as a side panel on a desktop; the rulebook in the header and the
 /// rest of what the club allows under «Más».
 void main() {
@@ -60,7 +60,7 @@ void main() {
     recommendedMatchId: 'm3',
   );
 
-  MyEvent referee(Set<EventPermission> permissions, Set<EventRole> roles) =>
+  MyEvent matManager(Set<EventPermission> permissions, Set<EventRole> roles) =>
       MyEvent(
         id: 'e1',
         name: 'XIV Trofeo de Navidad',
@@ -87,7 +87,7 @@ void main() {
             (ref, group) async => const GroupStandings(
               groupNumber: 3,
               complete: false,
-              awaitsReferee: false,
+              awaitsMatManager: false,
               rows: [
                 StandingsRow(
                   competitorId: 'Ana',
@@ -121,13 +121,13 @@ void main() {
   }
 
   for (final device in ['phone', 'tablet']) {
-    testWidgets('a referee moves between the two tabs on $device', (
+    testWidgets('a mat manager moves between the two tabs on $device', (
       tester,
     ) async {
       await open(
         tester,
         sizes[device]!,
-        referee({EventPermission.ownMat}, {EventRole.referee}),
+        matManager({EventPermission.ownMat}, {EventRole.matManager}),
       );
 
       expect(find.text('XIV Trofeo de Navidad'), findsOneWidget);
@@ -155,7 +155,7 @@ void main() {
     await open(
       tester,
       sizes['desktop']!,
-      referee({EventPermission.ownMat}, {EventRole.referee}),
+      matManager({EventPermission.ownMat}, {EventRole.matManager}),
     );
 
     expect(find.byType(TabBar), findsNothing);
@@ -181,9 +181,9 @@ void main() {
     await open(
       tester,
       sizes['phone']!,
-      referee(
+      matManager(
         {EventPermission.ownMat, EventPermission.groups},
-        {EventRole.referee, EventRole.grouper},
+        {EventRole.matManager, EventRole.grouper},
       ),
     );
 

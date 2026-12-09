@@ -78,7 +78,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get controlDisableMatBody =>
-      'Choose the mat for each group with pending matches (Automatic: the one that finishes first). Team matches are shared among the other mats. To use it again, \"Enable mat\" gives it back its referee.';
+      'Choose the mat for each group with pending matches (Automatic: the one that finishes first). Team matches are shared among the other mats. To use it again, \"Enable mat\" gives it back its mat manager.';
 
   @override
   String get controlMatAutomatic => 'Automatic';
@@ -90,10 +90,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controlNoOtherMat => 'No other mat is in use.';
 
   @override
-  String get controlNoReferee => 'no referee';
+  String get controlNoMatManager => 'no mat manager';
 
   @override
-  String controlMatOption(int number, String referee, int pending) {
+  String controlMatOption(int number, String matManager, int pending) {
     String _temp0 = intl.Intl.pluralLogic(
       pending,
       locale: localeName,
@@ -101,7 +101,7 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 pending',
       zero: 'nothing pending',
     );
-    return 'Mat $number · $referee · $_temp0';
+    return 'Mat $number · $matManager · $_temp0';
   }
 
   @override
@@ -743,13 +743,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventMats => 'Mats';
 
   @override
-  String eventMatNoReferee(int number) {
-    return 'Mat $number: no referee';
+  String eventMatNoMatManager(int number) {
+    return 'Mat $number: no mat manager';
   }
 
   @override
-  String eventMatReferee(int number, String referee) {
-    return 'Mat $number: $referee';
+  String eventMatManager(int number, String matManager) {
+    return 'Mat $number: $matManager';
   }
 
   @override
@@ -798,7 +798,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchResetBody =>
-      'All its actions are deleted and it is pending again, as if it had never started. The referee sees it when their board refreshes.';
+      'All its actions are deleted and it is pending again, as if it had never started. The mat manager sees it when their board refreshes.';
 
   @override
   String get matchResetDone => 'Match restarted.';
@@ -830,7 +830,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get competitionClearBody =>
-      'Every group, match, score and team is deleted. The settings, mats, referees and entries stay. It cannot be undone.';
+      'Every group, match, score and team is deleted. The settings, mats, mat managers and entries stay. It cannot be undone.';
 
   @override
   String competitionCleared(int groups, int teams) {

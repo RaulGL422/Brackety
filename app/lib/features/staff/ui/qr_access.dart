@@ -115,7 +115,7 @@ class _NameDialogState extends State<_NameDialog> {
       title: Text(
         widget.mat == null
             ? l10n.qrAccessCreateHelper
-            : l10n.qrAccessCreateReferee(widget.mat!),
+            : l10n.qrAccessCreateMatManager(widget.mat!),
       ),
       content: SizedBox(
         width: 400,

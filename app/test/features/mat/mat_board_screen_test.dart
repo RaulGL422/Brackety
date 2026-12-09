@@ -176,7 +176,7 @@ void main() {
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
     testWidgets(
-      'the referee sees the match to play and what holds another on $device',
+      'the mat manager sees the match to play and what holds another on $device',
       (tester) async {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
@@ -204,7 +204,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Mat 2'), findsOneWidget);
-        // The number is what the referee checks: it shrinks, never gets cut.
+        // The number is what the mat manager checks: it shrinks, never gets cut.
         expect(
           tester.renderObject<RenderParagraph>(find.text('Mat 2')),
           isA<RenderParagraph>().having(
@@ -213,7 +213,7 @@ void main() {
             isFalse,
           ),
         );
-        // The count of what is left is the club's: the referee sees the queue itself.
+        // The count of what is left is the club's: the mat manager sees the queue itself.
         expect(find.text('2 to play'), findsNothing);
         expect(find.text('Recommended match'), findsOneWidget);
         expect(
@@ -525,7 +525,7 @@ void main() {
       expect(find.text('Team 1'), findsWidgets);
       // Each team with its people, to call them.
       expect(find.text('A1, B1, C1'), findsWidgets);
-      // How many matches a team has left is the club's business, not the referee's.
+      // How many matches a team has left is the club's business, not the mat manager's.
       expect(find.textContaining('more matches'), findsNothing);
       // Where a team is, in the tag of the match it holds.
       await tester.scrollUntilVisible(

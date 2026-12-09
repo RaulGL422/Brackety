@@ -206,7 +206,7 @@ void main() {
     },
   );
 
-  testWidgets('on a tie for the referee, Corregir brings the points back', (
+  testWidgets('on a tie for the mat manager, Corregir brings the points back', (
     tester,
   ) async {
     final start = DateTime(2027, 3, 10, 9, 57);
@@ -229,7 +229,7 @@ void main() {
           disqualificationScores: false,
           oneHandWarnings: false,
           finishes: [],
-          tiebreaks: [Tiebreak.referee],
+          tiebreaks: [Tiebreak.matManager],
         ),
       ),
       [

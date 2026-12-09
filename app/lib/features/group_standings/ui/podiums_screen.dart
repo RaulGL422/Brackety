@@ -103,8 +103,10 @@ class PodiumCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.l),
         side: BorderSide(
-          color: podium.awaitsReferee ? colors.warning : scheme.outlineVariant,
-          width: podium.awaitsReferee ? 2 : 1,
+          color: podium.awaitsMatManager
+              ? colors.warning
+              : scheme.outlineVariant,
+          width: podium.awaitsMatManager ? 2 : 1,
         ),
       ),
       child: Padding(
@@ -121,9 +123,9 @@ class PodiumCard extends StatelessWidget {
                 where,
                 style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
-            if (podium.awaitsReferee) ...[
+            if (podium.awaitsMatManager) ...[
               const SizedBox(height: AppSpacing.s),
-              _Waiting(text: l10n.podiumAwaitsReferee),
+              _Waiting(text: l10n.podiumAwaitsMatManager),
             ],
             const SizedBox(height: AppSpacing.s),
             for (final place in podium.places) _PlaceRow(place: place),

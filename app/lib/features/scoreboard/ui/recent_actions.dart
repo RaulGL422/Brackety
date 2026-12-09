@@ -6,7 +6,7 @@ import '../../match/data/match_view.dart';
 import '../../match/ui/undo_text.dart';
 import 'board_scale.dart';
 
-/// The last referee actions, newest first; the one Undo takes back is marked.
+/// The last mat manager actions, newest first; the one Undo takes back is marked.
 class RecentActions extends StatelessWidget {
   const RecentActions({super.key, required this.view});
 

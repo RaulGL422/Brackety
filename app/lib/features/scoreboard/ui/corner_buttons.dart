@@ -13,7 +13,7 @@ import 'point_buttons.dart';
 import 'scoreboard_text.dart';
 
 /// What a corner's win button does: a sport's [finish] (a submission, by name), the extra time
-/// or the referee's decision.
+/// or the mat manager's decision.
 typedef CornerChoice = ({MatchAction action, String? finish});
 
 /// The corner's buttons as in the design Raul approved (2026-12-08): one big +N per value, filled
@@ -22,8 +22,8 @@ typedef CornerChoice = ({MatchAction action, String? finish});
 /// −N one, as trophies. A +N with several actions asks which one scored; with one, it is saved
 /// with it at once. [canPoint]: the points, also when the clock already shows 0:00 (F1-3).
 /// [canSanction]: the flag and the wins. [canRemove]: taking points back is a correction, also
-/// once the time or the points ended the match. [extraTimeDue], [refereeDue]: a tie no tiebreak
-/// settled; the referee says who won, and only that. [locks]: what this corner cannot score now.
+/// once the time or the points ended the match. [extraTimeDue], [matManagerDue]: a tie no tiebreak
+/// settled; the mat manager says who won, and only that. [locks]: what this corner cannot score now.
 class CornerButtons extends StatelessWidget {
   const CornerButtons({
     super.key,
@@ -34,7 +34,7 @@ class CornerButtons extends StatelessWidget {
     required this.canSanction,
     required this.canRemove,
     required this.extraTimeDue,
-    this.refereeDue = false,
+    this.matManagerDue = false,
     this.locks = const {},
     this.short = false,
     required this.onPoint,
@@ -50,7 +50,7 @@ class CornerButtons extends StatelessWidget {
   final bool canSanction;
   final bool canRemove;
   final bool extraTimeDue;
-  final bool refereeDue;
+  final bool matManagerDue;
   final Map<String, ActionBlock> locks;
 
   /// Little height for the corner (a phone): lower rows, the flag and the finishes at the ends.
@@ -70,7 +70,7 @@ class CornerButtons extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final cornerLabel = cornerName(l10n, side);
     final color = cornerColor(side);
-    if (extraTimeDue || refereeDue) return _decide(l10n, color, cornerLabel);
+    if (extraTimeDue || matManagerDue) return _decide(l10n, color, cornerLabel);
     final k = BoardScale.of(context);
     final values = {for (final a in scoring.actions) a.value}.toList()..sort();
     final primary = (short ? 64.0 : 84.0) * k;
@@ -114,7 +114,7 @@ class CornerButtons extends StatelessWidget {
     );
   }
 
-  // A tie no tiebreak settled: the referee says who won, and only that.
+  // A tie no tiebreak settled: the mat manager says who won, and only that.
   Widget _decide(
     AppLocalizations l10n,
     CompetitorColor color,
@@ -122,12 +122,14 @@ class CornerButtons extends StatelessWidget {
   ) => DecideButton(
     color: color,
     name: corner.label(l10n),
-    how: refereeDue ? l10n.decideByReferee : l10n.decideByExtraTime,
-    semantics: refereeDue
-        ? l10n.refereeWinsFor(cornerLabel)
+    how: matManagerDue ? l10n.decideByMatManager : l10n.decideByExtraTime,
+    semantics: matManagerDue
+        ? l10n.matManagerWinsFor(cornerLabel)
         : l10n.extraTimeWonBy(cornerLabel),
     onPressed: () => onChoice((
-      action: refereeDue ? MatchAction.refereeDecision : MatchAction.extraTime,
+      action: matManagerDue
+          ? MatchAction.matManagerDecision
+          : MatchAction.extraTime,
       finish: null,
     )),
   );

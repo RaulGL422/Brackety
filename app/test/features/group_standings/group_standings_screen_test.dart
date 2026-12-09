@@ -21,7 +21,7 @@ class _Repository extends Fake implements GroupStandingsRepository {
     return current = GroupStandings(
       groupNumber: current.groupNumber,
       complete: true,
-      awaitsReferee: false,
+      awaitsMatManager: false,
       rows: [
         for (final (i, id) in order.indexed)
           _row(
@@ -52,7 +52,7 @@ StandingsRow _row(
   tied: tied,
 );
 
-/// The group's places counting every test, and the referee's order for a tie
+/// The group's places counting every test, and the mat manager's order for a tie
 /// (docs/producto/competicion-2026-12-20.md, step 4 and 5).
 void main() {
   const sizes = {
@@ -65,7 +65,7 @@ void main() {
   GroupStandings tie({bool complete = true}) => GroupStandings(
     groupNumber: 2,
     complete: complete,
-    awaitsReferee: complete,
+    awaitsMatManager: complete,
     pendingTie: complete ? PendingTie.decide : null,
     rows: [
       _row('a', 'Lucía García', tied: true),
@@ -110,7 +110,7 @@ void main() {
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
     for (final scale in [1.0, 2.0]) {
-      testWidgets('the referee orders a tie for first on $device '
+      testWidgets('the mat manager orders a tie for first on $device '
           'with text at ${scale * 100}%', (tester) async {
         final repository = await open(tester, tie(), size: size, scale: scale);
 
@@ -166,7 +166,7 @@ void main() {
 
     expect(
       find.text(
-        'Provisional, with a tie: the referee will decide it when the group ends.',
+        'Provisional, with a tie: the mat manager will decide it when the group ends.',
       ),
       findsOneWidget,
     );

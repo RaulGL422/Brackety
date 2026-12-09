@@ -52,7 +52,7 @@ class LiveBoard extends StatefulWidget {
 }
 
 class _LiveBoardState extends State<LiveBoard> {
-  /// On a tie waiting for the referee, "Corregir" brings the points back: one was missing.
+  /// On a tie waiting for the mat manager, "Corregir" brings the points back: one was missing.
   var _correcting = false;
 
   /// Below this a corner side by side (a phone on its side) has no height for tall buttons and
@@ -182,7 +182,7 @@ class _LiveBoardState extends State<LiveBoard> {
               corner: corner,
               scoring: view.scoring,
               extraTimeDue: view.needsExtraTime && deciding,
-              refereeDue: view.needsRefereeDecision && deciding,
+              matManagerDue: view.needsMatManagerDecision && deciding,
               locks: widget.locks(side),
               short: short,
               canPoint: scoring || overtime,
@@ -216,7 +216,7 @@ class _LiveBoardState extends State<LiveBoard> {
   }
 }
 
-/// The club has to review this match: the referee waits.
+/// The club has to review this match: the mat manager waits.
 class _ReviewBanner extends StatelessWidget {
   const _ReviewBanner();
 
@@ -233,7 +233,7 @@ class _ReviewBanner extends StatelessWidget {
             const SizedBox(width: AppSpacing.s),
             Expanded(
               child: Text(
-                AppLocalizations.of(context).reviewBannerReferee,
+                AppLocalizations.of(context).reviewBannerMatManager,
                 style: TextStyle(color: colors.onWarningContainer),
               ),
             ),

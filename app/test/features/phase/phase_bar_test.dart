@@ -56,12 +56,12 @@ class FakePhaseRepository extends PhaseRepository {
   }
 }
 
-/// Everything ready: one entry, one mat with its referee, a helper who makes groups.
+/// Everything ready: one entry, one mat with its mat manager, a helper who makes groups.
 final readySettings = EventSettings(
   name: 'Fase 1',
   date: DateTime(2027, 3, 10),
-  matReferees: const ['r1'],
-  referees: const [],
+  managersByMat: const ['r1'],
+  matManagers: const [],
   staff: const [
     StaffMember(
       id: 'h1',
@@ -338,8 +338,8 @@ void main() {
         settings: EventSettings(
           name: 'Open',
           date: DateTime(2027, 3, 10),
-          matReferees: const ['r1', null, null],
-          referees: const [],
+          managersByMat: const ['r1', null, null],
+          matManagers: const [],
           categories: const [
             EventCategory(id: 'c1', name: '4-7', minAge: 4, maxAge: 7),
             EventCategory(id: 'c2', name: '8-10', minAge: 8, maxAge: 10),
@@ -366,7 +366,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining('Mats 2, 3 without a referee'),
+        find.textContaining('Mats 2, 3 without a mat manager'),
         findsOneWidget,
       );
       expect(find.textContaining('you make them'), findsOneWidget);
@@ -392,8 +392,8 @@ void main() {
       settings: EventSettings(
         name: 'Trofeo',
         date: DateTime(2027, 3, 10),
-        matReferees: const ['r1'],
-        referees: const [],
+        managersByMat: const ['r1'],
+        matManagers: const [],
         categories: const [
           EventCategory(
             id: 'c1',

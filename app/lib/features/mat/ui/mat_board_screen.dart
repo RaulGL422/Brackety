@@ -26,7 +26,7 @@ part 'mat_queue.dart';
 part 'mat_queue_row.dart';
 
 /// A mat's board with its own header: the club watching it (with [readOnly] every match opens
-/// its timeline instead of the scoreboard) and a referee who opens it without the event's tabs.
+/// its timeline instead of the scoreboard) and a mat manager who opens it without the event's tabs.
 /// [matNumber] titles the screen before the board loads (or if it fails).
 class MatBoardScreen extends ConsumerWidget {
   const MatBoardScreen({
@@ -63,7 +63,7 @@ class MatBoardScreen extends ConsumerWidget {
           foregroundColor: colors.onBand,
           shape: const Border(),
           toolbarHeight: 80,
-          // On a narrow phone the number must shrink, never be cut: it is what the referee checks.
+          // On a narrow phone the number must shrink, never be cut: it is what the mat manager checks.
           title: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
@@ -76,7 +76,7 @@ class MatBoardScreen extends ConsumerWidget {
             if (eventId != null)
               RulebookButton(eventId: eventId, color: colors.onBand),
             if (!readOnly) const SyncStatusIcon(),
-            // GR-4: a referee the club lets move groups sees every mat's.
+            // GR-4: a mat manager the club lets move groups sees every mat's.
             if (eventId != null &&
                 (permissions.contains(EventPermission.moveGroups) ||
                     permissions.contains(EventPermission.control)))
@@ -113,13 +113,13 @@ class MatBoardScreen extends ConsumerWidget {
   }
 }
 
-/// The referee's board comes through the device's queue and cache ([localBoardProvider]).
+/// The mat manager's board comes through the device's queue and cache ([localBoardProvider]).
 AsyncValue<MatBoard> _watch(WidgetRef ref, String matId, bool readOnly) =>
     readOnly
     ? ref.watch(matBoardProvider(matId))
     : ref.watch(localBoardProvider(matId));
 
-/// The board without a header: the referee's matches (what to play now and the queue) or,
+/// The board without a header: the mat manager's matches (what to play now and the queue) or,
 /// with [readOnly], everything the club watches.
 class MatBoardBody extends ConsumerWidget {
   const MatBoardBody({super.key, required this.matId, this.readOnly = false});
@@ -137,7 +137,7 @@ class MatBoardBody extends ConsumerWidget {
     void reload() => readOnly
         ? ref.invalidate(matBoardProvider(matId))
         : ref.invalidate(cachedBoardProvider(matId));
-    // The referee moves matches on their own mat; watching, only the control panel changes anything.
+    // The mat manager moves matches on their own mat; watching, only the control panel changes anything.
     final controls =
         !readOnly ||
         switch (board.value?.eventId) {
@@ -161,7 +161,7 @@ class MatBoardBody extends ConsumerWidget {
                 onControl: controls ? reload : null,
               ),
             )
-          : _RefereeBoard(board: board, onRefresh: reload, refresh: refresh),
+          : _MatManagerBoard(board: board, onRefresh: reload, refresh: refresh),
     );
   }
 }
@@ -297,7 +297,7 @@ class _BoardList extends StatelessWidget {
       max(AppSpacing.l, (width - AppSizes.readingMaxWidth) / 2);
 }
 
-/// The menu of a pending match: the club's control panel, or the referee's move to another
+/// The menu of a pending match: the club's control panel, or the mat manager's move to another
 /// mat (it needs network: the server checks the match is theirs). Null without the event.
 Widget? _matchMenu(
   MatBoard board,
@@ -315,7 +315,7 @@ Widget? _matchMenu(
         )
       : board.offline
       ? null
-      : RefereeMoveMenu(board: board, match: match, onChanged: onChanged);
+      : MatManagerMoveMenu(board: board, match: match, onChanged: onChanged);
 }
 
 /// The club's menu of an individual group: groups of teams have no mat to change.
@@ -334,7 +334,7 @@ Widget? _groupMenu(MatBoard board, BoardGroup group, VoidCallback onChanged) {
   );
 }
 
-/// The event's mats changed a moment ago (one more or less, a referee, a mat out of use) and
+/// The event's mats changed a moment ago (one more or less, a mat manager, a mat out of use) and
 /// [mats] have not got it yet: say so, so nobody waits without knowing for whom. Nothing is
 /// blocked. It asks again every few seconds until they all have it.
 class _SyncingNotice extends StatefulWidget {
@@ -600,7 +600,7 @@ class _FeaturedMatch extends ConsumerWidget {
                         : l10n.matStartRecommended,
                   ),
                 ),
-                // Apart from the main button: it is rarely what the referee wants.
+                // Apart from the main button: it is rarely what the mat manager wants.
                 if (inProgress && !readOnly)
                   Align(
                     alignment: AlignmentDirectional.centerEnd,
@@ -824,7 +824,7 @@ String waitText(BuildContext context, BoardMatch match) {
 /// Where a pending fighter is now, in one short line; null when they are free with nothing else.
 /// Matches left only on [here], the mat on screen, do not name it again: two lines less per
 /// fighter on a phone.
-/// [withPending]: also how many matches they have left (the club; the referee does not need it).
+/// [withPending]: also how many matches they have left (the club; the mat manager does not need it).
 String? cornerText(
   BuildContext context,
   CornerState? state,

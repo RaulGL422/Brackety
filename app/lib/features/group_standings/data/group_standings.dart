@@ -21,12 +21,12 @@ enum PendingTie {
 }
 
 /// A group's places counting every test (Trofeo de Navidad). [complete]: every match is
-/// over. [awaitsReferee]: over, and a tie for a medal still waits ([pendingTie] says for what).
+/// over. [awaitsMatManager]: over, and a tie for a medal still waits ([pendingTie] says for what).
 class GroupStandings {
   const GroupStandings({
     required this.groupNumber,
     required this.complete,
-    required this.awaitsReferee,
+    required this.awaitsMatManager,
     required this.rows,
     this.pendingTie,
   });
@@ -34,7 +34,7 @@ class GroupStandings {
   factory GroupStandings.fromJson(Map<String, dynamic> json) => GroupStandings(
     groupNumber: json['groupNumber'] as int,
     complete: json['complete'] as bool,
-    awaitsReferee: json['awaitsReferee'] as bool,
+    awaitsMatManager: json['awaitsMatManager'] as bool,
     pendingTie: PendingTie.fromJson(json['pendingTie']),
     rows: [
       for (final r in json['rows'] as List)
@@ -44,7 +44,7 @@ class GroupStandings {
 
   final int groupNumber;
   final bool complete;
-  final bool awaitsReferee;
+  final bool awaitsMatManager;
   final PendingTie? pendingTie;
 
   /// Best first; the tied ones next to each other.
@@ -115,7 +115,7 @@ class GroupStandingsRepository {
     return GroupStandings.fromJson(response.data!);
   }
 
-  /// The referee's order for the tied ones, best first.
+  /// The mat manager's order for the tied ones, best first.
   Future<GroupStandings> decide(GroupRef group, List<String> order) async {
     final response = await _dio.put<Map<String, dynamic>>(
       '${_path(group)}/tiebreak',

@@ -6,7 +6,7 @@ import '../theme/tokens.dart';
 import 'changelog.dart';
 import 'changelog_provider.dart';
 
-/// What each debug build brings (`CHANGELOG.md`), with a search by words: «árbitro qr» keeps the
+/// What each debug build brings (`CHANGELOG.md`), with a search by words: «encargado qr» keeps the
 /// changes that say both. Without the file (not a debug image) it says where it lives.
 class ChangelogView extends ConsumerStatefulWidget {
   const ChangelogView({super.key});

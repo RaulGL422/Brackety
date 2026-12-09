@@ -11,7 +11,7 @@ import 'rulebook.dart';
 
 const _fileName = 'reglamento.pdf';
 
-/// On the referee's mat: opens the phase's rulebook. Hidden when the phase has none.
+/// On the mat manager's mat: opens the phase's rulebook. Hidden when the phase has none.
 class RulebookButton extends ConsumerWidget {
   const RulebookButton({super.key, required this.eventId, this.color});
 

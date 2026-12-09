@@ -61,8 +61,8 @@ class _FakeControl extends ControlRepository {
       calls.add('enableMat $eventId $matId');
 
   @override
-  Future<void> moveAsReferee(String matchId, String matId) async =>
-      calls.add('referee moves $matchId $matId');
+  Future<void> moveAsMatManager(String matchId, String matId) async =>
+      calls.add('mat manager moves $matchId $matId');
 }
 
 void main() {
@@ -108,10 +108,10 @@ void main() {
     recommendedMatchId: 'm1',
   );
 
-  MatOverview mat(String id, int number, String? referee) => MatOverview(
+  MatOverview mat(String id, int number, String? matManager) => MatOverview(
     id: id,
     number: number,
-    referee: referee,
+    matManager: matManager,
     groups: 1,
     pendingMatches: 2,
     matchInProgress: false,
@@ -168,7 +168,7 @@ void main() {
   setUp(() => control = _FakeControl());
 
   // On screen: the recommended m1, then m3 (available), then m2 (resting).
-  testWidgets('the club moves a pending match to a mat with a referee', (
+  testWidgets('the club moves a pending match to a mat with a mat manager', (
     tester,
   ) async {
     await open(tester);
@@ -177,7 +177,7 @@ void main() {
     await tester.tap(find.text('Move this match to another mat'));
     await tester.pumpAndSettle();
 
-    // Neither its own mat nor one without a referee.
+    // Neither its own mat nor one without a mat manager.
     expect(find.textContaining('Mat 2 ·'), findsNothing);
     expect(find.textContaining('Mat 3 ·'), findsNothing);
     await tester.tap(find.textContaining('Mat 1 · arbitro1'));
@@ -209,12 +209,12 @@ void main() {
   });
 
   testWidgets(
-    'the referee sends a match of their queue to a mat with a referee',
+    'the mat manager sends a match of their queue to a mat with a mat manager',
     (tester) async {
       tester.view.physicalSize = const Size(800, 1280);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final refereeBoard = MatBoard(
+      final matManagerBoard = MatBoard(
         eventId: 'e1',
         matNumber: 2,
         groups: board.groups,
@@ -232,7 +232,7 @@ void main() {
             clubEventsOverride,
             ...quietQueueOverrides(),
             cachedBoardProvider.overrideWith(
-              (ref, matId) async => refereeBoard,
+              (ref, matId) async => matManagerBoard,
             ),
             controlRepositoryProvider.overrideWithValue(control),
           ],
@@ -268,7 +268,7 @@ void main() {
       await tester.tap(find.text('Mat 1'));
       await tester.pumpAndSettle();
 
-      expect(control.calls, ['referee moves m3 mat1']);
+      expect(control.calls, ['mat manager moves m3 mat1']);
     },
   );
 
@@ -282,7 +282,7 @@ void main() {
 
     await tester.tap(find.byType(DropdownButtonFormField<String?>));
     await tester.pumpAndSettle();
-    // Neither itself nor a mat without a referee.
+    // Neither itself nor a mat without a mat manager.
     expect(find.text('Mat 3'), findsNothing);
     await tester.tap(find.text('Mat 1').last);
     await tester.pumpAndSettle();
@@ -311,7 +311,7 @@ void main() {
             matBoardProvider.overrideWith((ref, matId) async => withMats),
             controlRepositoryProvider.overrideWithValue(control),
             categoriesProvider.overrideWith((ref, _) async => const []),
-            // The referees are the club's settings: not needed to see the cards.
+            // The mat managers are the club's settings: not needed to see the cards.
             eventSettingsProvider.overrideWith(
               (ref, _) => Completer<EventSettings>().future,
             ),
@@ -328,7 +328,7 @@ void main() {
                   remaining: Duration.zero,
                   estimatedEnd: DateTime(2027, 3, 10, 12),
                   disabledAt: DateTime(2027, 3, 10, 10, 30),
-                  disabledReferee: 'arbitro3',
+                  disabledMatManager: 'arbitro3',
                 ),
               ],
             ),
@@ -369,7 +369,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(control.calls, ['enableMat e1 mat3']);
         expect(
-          find.text('Mat 3 back in use with its referee.'),
+          find.text('Mat 3 back in use with its mat manager.'),
           findsOneWidget,
         );
 

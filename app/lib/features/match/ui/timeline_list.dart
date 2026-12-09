@@ -8,7 +8,7 @@ import 'fighter_text.dart';
 import 'undo_text.dart';
 
 /// Every action of a match, oldest first: who, what, when and at which match time. For the
-/// referee ([markNextUndo]) the one that Undo would take back next is marked.
+/// mat manager ([markNextUndo]) the one that Undo would take back next is marked.
 class TimelineList extends StatelessWidget {
   const TimelineList({
     super.key,
@@ -95,7 +95,7 @@ String actionLabel(
   MatchAction.reopen => l10n.tlReopen,
   MatchAction.submission => l10n.tlSubmission,
   MatchAction.extraTime => l10n.tlExtraTime,
-  MatchAction.refereeDecision => l10n.tlRefereeDecision,
+  MatchAction.matManagerDecision => l10n.tlMatManagerDecision,
   MatchAction.positionReset => l10n.tlPositionReset,
 };
 
@@ -113,6 +113,6 @@ String endLabel(AppLocalizations l10n, EndReason? reason) => switch (reason) {
   EndReason.warnings => l10n.endWarnings,
   EndReason.submission => l10n.endSubmission,
   EndReason.extraTime => l10n.endExtraTime,
-  EndReason.referee => l10n.endReferee,
+  EndReason.matManager => l10n.endMatManager,
   EndReason.time || null => l10n.endTime,
 };

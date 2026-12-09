@@ -26,7 +26,7 @@ import 'warnings_sheet.dart';
 /// How long the "undone" message stays.
 const undoneNotice = Duration(seconds: 3);
 
-/// The referee's scoreboard for one match, from before the start to after the end (Raul's
+/// The mat manager's scoreboard for one match, from before the start to after the end (Raul's
 /// mobile design, option B, 2026-11-30): the band, both corners, the clock's strip and the foot.
 class ScoreboardScreen extends ConsumerWidget {
   const ScoreboardScreen({super.key, required this.matchId});
@@ -190,12 +190,12 @@ class ScoreboardScreen extends ConsumerWidget {
     if (side != null &&
         (action == MatchAction.submission ||
             action == MatchAction.extraTime ||
-            action == MatchAction.refereeDecision)) {
+            action == MatchAction.matManagerDecision)) {
       final cornerTitle = view.corner(side).title(l10n);
       final what =
           finish ??
-          (action == MatchAction.refereeDecision
-              ? l10n.endReferee
+          (action == MatchAction.matManagerDecision
+              ? l10n.endMatManager
               : l10n.tlExtraTime);
       final confirmed = await confirmAction(
         context,
@@ -313,8 +313,8 @@ class ScoreboardScreen extends ConsumerWidget {
         MatchRefusal.reasonNeeded => l10n.refusalReasonNeeded,
         MatchRefusal.locked => l10n.refusalLocked,
         MatchRefusal.missingRequired => l10n.refusalMissingRequired,
-        MatchRefusal.noRefereeDecision => l10n.refusalNoRefereeDecision,
-        MatchRefusal.refereePending => l10n.refusalRefereePending,
+        MatchRefusal.noMatManagerDecision => l10n.refusalNoMatManagerDecision,
+        MatchRefusal.matManagerPending => l10n.refusalMatManagerPending,
       };
 
   void _showTimeline(BuildContext context, MatchView view) {

@@ -19,7 +19,7 @@ class _FakeAccesses extends Fake implements TemporaryAccessRepository {
         id: 'a1',
         accountId: 'acc1',
         name: name,
-        role: StaffRole.referee,
+        role: StaffRole.matManager,
         mat: 2,
         waiting: !signedIn,
         ended: false,
@@ -93,7 +93,7 @@ void main() {
         final accesses = await open(
           tester,
           size,
-          const _CreateQr(role: StaffRole.referee, mat: 2),
+          const _CreateQr(role: StaffRole.matManager, mat: 2),
         );
 
         await tester.tap(find.byIcon(Icons.qr_code_2));
@@ -104,7 +104,11 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
 
-        expect(accesses.created.single, ('Juan Pérez', StaffRole.referee, 2));
+        expect(accesses.created.single, (
+          'Juan Pérez',
+          StaffRole.matManager,
+          2,
+        ));
         expect(find.byType(QrImageView), findsOneWidget);
         expect(find.text('Waiting for them to sign in…'), findsOneWidget);
         expect(find.text('qr-k3f9a2'), findsOneWidget);
@@ -140,7 +144,7 @@ void main() {
     expect(accesses.created, isEmpty);
   });
 
-  testWidgets('the section warns of mats without referee and no helper', (
+  testWidgets('the section warns of mats without mat manager and no helper', (
     tester,
   ) async {
     await open(
@@ -149,14 +153,16 @@ void main() {
       const SingleChildScrollView(
         child: QrAccessSection(
           eventId: 'e1',
-          matReferees: [null, 'r2', null],
+          managersByMat: [null, 'r2', null],
           hasGrouper: false,
         ),
       ),
     );
 
     expect(
-      find.text('Mats without a referee: 1, 3. Use the QR next to each mat.'),
+      find.text(
+        'Mats without a mat manager: 1, 3. Use the QR next to each mat.',
+      ),
       findsOneWidget,
     );
     expect(find.text('Nobody but the club can create groups.'), findsOneWidget);

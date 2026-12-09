@@ -58,7 +58,7 @@ class FakeClubRepository extends Fake implements ClubRepository {
 
   /// The `code` of the refusal, as the server's problem+json sends it.
   String? refuseCode;
-  final savedMatReferees = <List<String?>>[];
+  final savedManagersByMat = <List<String?>>[];
   final savedRules = <(Duration, int)>[];
   final savedGaps = <int>[];
   final savedAttendance = <int>[];
@@ -147,7 +147,7 @@ class FakeClubRepository extends Fake implements ClubRepository {
     String eventId, {
     required String name,
     required DateTime date,
-    required List<String?> matReferees,
+    required List<String?> managersByMat,
     required Duration matchLength,
     required int pointsLimit,
     required int attendancePoints,
@@ -162,15 +162,15 @@ class FakeClubRepository extends Fake implements ClubRepository {
     PodiumRules? podium,
   }) async {
     _refuse();
-    savedMatReferees.add(matReferees);
+    savedManagersByMat.add(managersByMat);
     savedGaps.add(superiorityGap);
     savedRules.add((matchLength, pointsLimit));
     savedAttendance.add(attendancePoints);
     return current = EventSettings(
       name: name,
       date: date,
-      matReferees: matReferees,
-      referees: current.referees,
+      managersByMat: managersByMat,
+      matManagers: current.matManagers,
       categories: current.categories,
       matchLength: matchLength,
       pointsLimit: pointsLimit,
@@ -233,13 +233,13 @@ void main() {
     teamCategories: true,
     name: 'Fase 1',
     date: DateTime(2026, 11, 14),
-    matReferees: const ['r1', null],
-    referees: const [
+    managersByMat: const ['r1', null],
+    matManagers: const [
       StaffMember(
         id: 'r1',
         username: 'arbitro1',
         personName: 'Juan Pérez',
-        roles: ['REFEREE'],
+        roles: ['MAT_MANAGER'],
       ),
     ],
     staff: const [
@@ -257,7 +257,7 @@ void main() {
         id: 'r1',
         username: 'arbitro1',
         personName: 'Juan Pérez',
-        roles: ['REFEREE'],
+        roles: ['MAT_MANAGER'],
       ),
     ],
     matchLength: const Duration(minutes: 3),
@@ -438,7 +438,7 @@ void main() {
               MatOverview(
                 id: 'm1',
                 number: 1,
-                referee: 'arbitro1',
+                matManager: 'arbitro1',
                 groups: 2,
                 pendingMatches: 9,
                 matchInProgress: true,
@@ -492,7 +492,7 @@ void main() {
               MatOverview(
                 id: 'm3',
                 number: 3,
-                referee: 'arbitro3',
+                matManager: 'arbitro3',
                 groups: 1,
                 pendingMatches: 1,
                 matchInProgress: false,
@@ -690,12 +690,12 @@ void main() {
       final review = tester.widget<Text>(find.text('In review'));
       final colors = BracketyColors.of(tester.element(find.text('In review')));
       expect(review.style?.color, colors.onWarningContainer);
-      // The mat without a referee says so and the club assigns one from its card.
-      await scrolledTo(tester, 'It gets no groups until it has a referee.');
-      expect(find.text('No referee'), findsWidgets);
-      await tester.ensureVisible(find.text('Assign a referee'));
+      // The mat without a mat manager says so and the club assigns one from its card.
+      await scrolledTo(tester, 'It gets no groups until it has a mat manager.');
+      expect(find.text('No mat manager'), findsWidgets);
+      await tester.ensureVisible(find.text('Assign a mat manager'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Assign a referee'));
+      await tester.tap(find.text('Assign a mat manager'));
       await tester.pumpAndSettle();
       expect(location(), '/events/e1/club/control');
       expect(tester.takeException(), isNull);
@@ -727,12 +727,12 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await pumpPanel(tester, size, repository: FakeClubRepository(settings));
-      await scrolledTo(tester, 'It gets no groups until it has a referee.');
+      await scrolledTo(tester, 'It gets no groups until it has a mat manager.');
       expect(tester.takeException(), isNull);
 
       router.go('/events/e1/club/settings');
       await tester.pumpAndSettle();
-      await scrolledTo(tester, 'The PDF referees open');
+      await scrolledTo(tester, 'The PDF mat managers open');
       expect(tester.takeException(), isNull);
     });
 
@@ -905,7 +905,7 @@ void main() {
       );
       await tester.tap(find.widgetWithText(FilledButton, 'Send invitation'));
       await tester.pumpAndSettle();
-      expect(staff.calls, ['invite ana@example.test REFEREE']);
+      expect(staff.calls, ['invite ana@example.test MAT_MANAGER']);
       expect(find.text('ana@example.test'), findsOneWidget);
 
       // Centred in the list: at its edges the bottom navigation covers them.
@@ -1062,8 +1062,8 @@ void main() {
       EventSettings(
         name: settings.name,
         date: settings.date,
-        matReferees: settings.matReferees,
-        referees: settings.referees,
+        managersByMat: settings.managersByMat,
+        matManagers: settings.matManagers,
         categories: settings.categories,
         matchLength: settings.matchLength,
         pointsLimit: settings.pointsLimit,
@@ -1110,7 +1110,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Add mat 3'));
       await tester.pumpAndSettle();
 
-      expect(repository.savedMatReferees, [
+      expect(repository.savedManagersByMat, [
         ['r1', null, null],
       ]);
       expect(find.byIcon(Icons.save_outlined), findsNothing);
@@ -1153,7 +1153,7 @@ void main() {
     await tester.pumpAndSettle();
     await tapSave(tester);
 
-    expect(repository.savedMatReferees, isEmpty);
+    expect(repository.savedManagersByMat, isEmpty);
     expect(
       find.text('Not saved. Check: Points difference that ends the match.'),
       findsOneWidget,
@@ -1246,7 +1246,7 @@ void main() {
 
     expect(repository.savedStaffNames, [('h1', 'Ana López')]);
     expect(
-      find.widgetWithText(TextField, 'arbitro1 · referee'),
+      find.widgetWithText(TextField, 'arbitro1 · mat manager'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
@@ -1263,13 +1263,13 @@ void main() {
     expect(find.textContaining('Mat 2 is removed'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(repository.savedMatReferees, isEmpty);
+    expect(repository.savedManagersByMat, isEmpty);
 
     await tester.tap(await scrolledTo(tester, 'Remove the last mat'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Remove the last mat'));
     await tester.pumpAndSettle();
-    expect(repository.savedMatReferees, [
+    expect(repository.savedManagersByMat, [
       ['r1'],
     ]);
   });
@@ -1364,8 +1364,8 @@ void main() {
         EventSettings(
           name: 'Open',
           date: DateTime(2026, 11, 14),
-          matReferees: const ['r1'],
-          referees: const [],
+          managersByMat: const ['r1'],
+          matManagers: const [],
           categories: const [],
           matchLength: const Duration(minutes: 1),
           pointsLimit: 15,

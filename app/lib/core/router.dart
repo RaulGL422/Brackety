@@ -116,7 +116,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   }
 
   // On the web the address follows every screen, also those opened with push: a reload comes
-  // back to the same screen (a referee to the scoreboard), not to the start.
+  // back to the same screen (a mat manager to the scoreboard), not to the start.
   GoRouter.optionURLReflectsImperativeAPIs = true;
 
   // The router asks for the session on every navigation; this tells it when to ask again.

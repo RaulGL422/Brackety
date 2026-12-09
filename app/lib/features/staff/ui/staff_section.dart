@@ -12,7 +12,7 @@ import '../data/staff_repository.dart';
 
 String staffRoleName(AppLocalizations l10n, StaffRole role) => switch (role) {
   StaffRole.grouper => l10n.staffHelper,
-  StaffRole.referee => l10n.staffReferee,
+  StaffRole.matManager => l10n.staffMatManager,
 };
 
 /// The club's pending invitations and the button to invite someone (F1-5).
@@ -96,7 +96,7 @@ class StaffInvitations extends ConsumerWidget {
   }
 }
 
-/// "Quitar" next to a helper or referee: one entry per role they have.
+/// "Quitar" next to a helper or mat manager: one entry per role they have.
 /// A whole 48 target: on the web the theme shrinks icon buttons to 40, too small next to a name field.
 final _fullTarget = IconButton.styleFrom(
   minimumSize: const Size(AppSizes.touchTarget, AppSizes.touchTarget),
@@ -172,7 +172,7 @@ String permissionName(AppLocalizations l10n, EventPermission p) => switch (p) {
   EventPermission.podiums => l10n.permissionPodiums,
 };
 
-/// What a helper or referee may do in the event (F1-7 C): the club ticks it here.
+/// What a helper or mat manager may do in the event (F1-7 C): the club ticks it here.
 class StaffPermissionsButton extends ConsumerWidget {
   const StaffPermissionsButton({
     super.key,
@@ -266,7 +266,7 @@ String staffErrorMessage(AppLocalizations l10n, DioException error) =>
       {'code': 'ALREADY_STAFF'} => l10n.staffErrorAlready,
       {'code': 'INVITATION_TOO_SOON'} => l10n.staffErrorTooSoon,
       {'code': 'TOO_MANY_INVITATIONS'} => l10n.staffErrorTooMany,
-      {'code': 'REFEREE_ON_MAT'} => l10n.staffErrorOnMat,
+      {'code': 'MAT_MANAGER_ON_MAT'} => l10n.staffErrorOnMat,
       _ => errorMessage(l10n, error, l10n.saveError),
     };
 
@@ -280,7 +280,7 @@ class _InviteDialog extends StatefulWidget {
 class _InviteDialogState extends State<_InviteDialog> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
-  var _role = StaffRole.referee;
+  var _role = StaffRole.matManager;
 
   @override
   void dispose() {

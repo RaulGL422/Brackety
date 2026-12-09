@@ -10,7 +10,7 @@ const footButtonHeight = 64.0;
 
 /// The one thing the moment asks for, in words, at the bottom left (TN-6): filled to go on
 /// (Empezar, Seguir, Finalizar, Siguiente combate), outlined to stop (Parar), so it also says
-/// whether the clock runs. None while a tie waits for the referee or the extra time; off in
+/// whether the clock runs. None while a tie waits for the mat manager or the extra time; off in
 /// review.
 class MainButton extends StatelessWidget {
   const MainButton({
@@ -48,7 +48,7 @@ class MainButton extends StatelessWidget {
         onPressed: onNext,
       );
     }
-    if (view.needsRefereeDecision || view.needsExtraTime) return null;
+    if (view.needsMatManagerDecision || view.needsExtraTime) return null;
     if (over) {
       return MainButton(
         label: (l10n) => l10n.stripFinish,

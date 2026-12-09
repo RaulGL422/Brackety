@@ -41,7 +41,7 @@ class AdminSide {
   final List<AdminMember> members;
 }
 
-/// A pending match in the order the mat's referee would be offered it.
+/// A pending match in the order the mat's mat manager would be offered it.
 class AdminPlannedMatch {
   const AdminPlannedMatch({
     required this.matchId,
@@ -158,7 +158,7 @@ class AdminMat {
   const AdminMat({
     required this.id,
     required this.number,
-    this.referee,
+    this.matManager,
     this.disabled = false,
     this.plan = const [],
   });
@@ -166,7 +166,7 @@ class AdminMat {
   factory AdminMat.fromJson(Map<String, dynamic> json) => AdminMat(
     id: json['id'] as String,
     number: json['number'] as int,
-    referee: json['referee'] as String?,
+    matManager: json['matManager'] as String?,
     disabled: json['disabled'] as bool? ?? false,
     plan: [
       for (final p in json['plan'] as List? ?? const [])
@@ -177,10 +177,10 @@ class AdminMat {
   final String id;
   final int number;
 
-  /// The referee's sign-in; null when the mat has none.
-  final String? referee;
+  /// The mat manager's sign-in; null when the mat has none.
+  final String? matManager;
 
-  /// Out of use (F1-1): "Enable" gives it back the referee it had.
+  /// Out of use (F1-1): "Enable" gives it back the mat manager it had.
   final bool disabled;
 
   /// Its pending matches in the order they would come up if all goes as planned.

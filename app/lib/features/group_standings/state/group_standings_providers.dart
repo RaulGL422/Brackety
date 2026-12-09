@@ -11,7 +11,7 @@ final groupStandingsProvider = FutureProvider.autoDispose
       (ref, group) => ref.watch(groupStandingsRepositoryProvider).load(group),
     );
 
-/// Live: a group appears as soon as its last match ends, and a tie once the referee decides.
+/// Live: a group appears as soon as its last match ends, and a tie once the mat manager decides.
 final podiumsProvider = FutureProvider.autoDispose.family<List<Podium>, String>(
   (ref, eventId) => liveReload(
     ref,
