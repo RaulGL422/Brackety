@@ -236,14 +236,10 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l10n.permissionsHint),
-            for (final p in EventPermission.values)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _chosen.contains(p),
-                title: Text(permissionName(l10n, p)),
-                onChanged: (on) =>
-                    setState(() => on! ? _chosen.add(p) : _chosen.remove(p)),
-              ),
+            PermissionChecklist(
+              chosen: _chosen,
+              onChanged: () => setState(() {}),
+            ),
           ],
         ),
       ),
@@ -256,6 +252,37 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
           onPressed: () => Navigator.pop(context, _chosen),
           child: Text(CoreLocalizations.of(context).save),
         ),
+      ],
+    );
+  }
+}
+
+/// One box per permission; ticking changes [chosen] in place.
+class PermissionChecklist extends StatelessWidget {
+  const PermissionChecklist({
+    super.key,
+    required this.chosen,
+    required this.onChanged,
+  });
+
+  final Set<EventPermission> chosen;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      children: [
+        for (final p in EventPermission.values)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: chosen.contains(p),
+            title: Text(permissionName(l10n, p)),
+            onChanged: (on) {
+              on! ? chosen.add(p) : chosen.remove(p);
+              onChanged();
+            },
+          ),
       ],
     );
   }

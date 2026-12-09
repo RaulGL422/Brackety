@@ -4309,6 +4309,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Para quien ayuda sin cuenta en Brackety: escribe su nombre y que escanee el QR con su móvil. Entra sin registrarse, solo en este evento y mientras dure.';
 
   @override
+  String get qrAccessPermissions =>
+      'Qué puede hacer: márcalo ahora o cámbialo luego en «Personal».';
+
+  @override
   String get qrAccessName => 'Nombre y apellidos';
 
   @override

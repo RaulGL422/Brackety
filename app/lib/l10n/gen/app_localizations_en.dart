@@ -4265,6 +4265,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'For someone helping without a Brackety account: type their name and let them scan the QR with their phone. They get in without signing up, only to this event and while it lasts.';
 
   @override
+  String get qrAccessPermissions =>
+      'What they may do: tick it now or change it later in «Staff».';
+
+  @override
   String get qrAccessName => 'Full name';
 
   @override
