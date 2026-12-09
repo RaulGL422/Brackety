@@ -41,7 +41,7 @@ class StaffController {
             @NotBlank @Email @Size(max = 254) String email,
             @NotNull EventRole role) {}
 
-    record PermissionsRequest(@NotNull Set<EventPermission> permissions) {}
+    record PermissionsRequest(@NotNull Set<@NotNull EventPermission> permissions) {}
 
     record TokenRequest(@NotBlank @Size(max = 100) String token) {}
 

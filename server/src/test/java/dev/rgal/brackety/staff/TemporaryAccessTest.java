@@ -246,12 +246,45 @@ class TemporaryAccessTest extends EventApiTest {
         as(token, get("/api/v1/events/" + eventId + "/mat-groups")).andExpect(status().isForbidden());
 
         // Whoever takes a mat runs it.
+        var mat1Before = mat1Manager();
         call(
                         post(accesses())
                                 .content(
                                         "{\"name\":\"X\",\"role\":\"MAT_MANAGER\",\"mat\":1,\"permissions\":[\"VIEW\"]}"),
                         "club1")
                 .andExpect(status().isBadRequest());
+        call(post(accesses()).content("{\"name\":\"X\",\"role\":\"GROUPER\",\"permissions\":[null]}"), "club1")
+                .andExpect(status().isBadRequest());
+        // Neither left anything behind: one access, one temporary account, mat 1 as it was.
+        assertThat(jdbc.sql("select count(*) from temporary_access")
+                        .query(Integer.class)
+                        .single())
+                .isOne();
+        assertThat(jdbc.sql("select count(*) from account where temporary")
+                        .query(Integer.class)
+                        .single())
+                .isOne();
+        assertThat(mat1Manager()).isEqualTo(mat1Before);
+
+        // A mat manager who also hands out the medals.
+        var manager = create(
+                "{\"name\":\"Ana\",\"role\":\"MAT_MANAGER\",\"mat\":1,\"permissions\":[\"OWN_MAT\",\"PODIUMS\"]}");
+        var managerId = JsonPath.<String>read(manager, "$.accountId");
+        call(get("/api/v1/events/" + eventId + "/settings"), "club1")
+                .andExpect(jsonPath("$.mats[0].matManagerId").value(managerId));
+        assertThat(jdbc.sql("select permissions from event_staff_permissions where account_id = ?::uuid")
+                        .param(managerId)
+                        .query(String.class)
+                        .single())
+                .isEqualTo("OWN_MAT,PODIUMS");
+    }
+
+    private String mat1Manager() {
+        return jdbc.sql("select mat_manager_account_id::text from mat where event_id = ? and number = 1")
+                .param(eventId)
+                .query(String.class)
+                .optional()
+                .orElse(null);
     }
 
     @Test

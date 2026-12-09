@@ -108,14 +108,14 @@ class _NameDialogState extends State<_NameDialog> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
   // A helper's QR says what they may do (Raul, 2026-12-09: one only for the podiums); a mat manager runs their mat.
+  // The role's defaults (EventPermission.defaults on the server): left as they are, nothing is sent.
+  static const _helperDefaults = {
+    EventPermission.groups,
+    EventPermission.teams,
+    EventPermission.measures,
+  };
   late final Set<EventPermission>? _permissions =
-      widget.role == StaffRole.grouper
-      ? {
-          EventPermission.groups,
-          EventPermission.teams,
-          EventPermission.measures,
-        }
-      : null;
+      widget.role == StaffRole.grouper ? {..._helperDefaults} : null;
 
   @override
   void dispose() {
@@ -125,7 +125,12 @@ class _NameDialogState extends State<_NameDialog> {
 
   void _submit() {
     if (_form.currentState?.validate() ?? false) {
-      Navigator.pop(context, (_name.text.trim(), _permissions));
+      final permissions = _permissions;
+      final changed =
+          permissions != null &&
+          !(permissions.length == _helperDefaults.length &&
+              permissions.containsAll(_helperDefaults));
+      Navigator.pop(context, (_name.text.trim(), changed ? permissions : null));
     }
   }
 

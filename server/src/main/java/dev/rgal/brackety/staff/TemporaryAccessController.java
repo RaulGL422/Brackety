@@ -39,7 +39,7 @@ class TemporaryAccessController {
             @NotBlank @Size(max = 120) String name,
             @NotNull EventRole role,
             @Min(1) @Max(99) Integer mat,
-            Set<EventPermission> permissions) {}
+            Set<@NotNull EventPermission> permissions) {}
 
     @GetMapping
     List<TemporaryAccessResponse> list(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
