@@ -48,16 +48,16 @@ class MatForecast extends StatelessWidget {
       children: [
         MergeSemantics(
           child: Row(
+            spacing: AppSpacing.m,
             children: [
-              Expanded(
-                child: Text(
-                  inCard ? l10n.liveForecast : l10n.matTitle(mat.number),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              Text(
+                inCard ? l10n.liveForecast : l10n.matTitle(mat.number),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              Flexible(
+              // The end on the right; it wraps there when the text is large.
+              Expanded(
                 child: Text(
                   busy
                       ? l10n.liveAgendaEnds(time.format(mat.estimatedEnd))

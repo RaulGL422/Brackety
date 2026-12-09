@@ -65,7 +65,7 @@ class CountStepper extends StatelessWidget {
       // Too narrow for the label beside the buttons: the buttons go under it.
       child: OverflowBar(
         alignment: MainAxisAlignment.spaceBetween,
-        overflowAlignment: OverflowBarAlignment.end,
+        overflowAlignment: OverflowBarAlignment.start,
         spacing: AppSpacing.s,
         overflowSpacing: AppSpacing.xs,
         children: [

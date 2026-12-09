@@ -195,28 +195,35 @@ class _MatHeading extends StatelessWidget {
         : (Icons.warning_amber, l10n.liveStateNoReferee);
     return MergeSemantics(
       child: Row(
-        spacing: AppSpacing.xs,
+        spacing: AppSpacing.m,
         children: [
-          Expanded(
-            child: Text(
-              l10n.matTitle(number),
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          Text(
+            l10n.matTitle(number),
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
           ),
-          Icon(
-            icon,
-            size: 18,
-            color: warn
-                ? BracketyColors.of(context).warning
-                : theme.colorScheme.onSurfaceVariant,
-          ),
-          Flexible(
-            child: Text(
-              state,
-              style: theme.textTheme.labelLarge,
-              textAlign: TextAlign.end,
+          // The state on the right; it wraps there when the text is large.
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              spacing: AppSpacing.xs,
+              children: [
+                Icon(
+                  icon,
+                  size: 18,
+                  color: warn
+                      ? BracketyColors.of(context).warning
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+                Flexible(
+                  child: Text(
+                    state,
+                    style: theme.textTheme.labelLarge,
+                    textAlign: TextAlign.end,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
