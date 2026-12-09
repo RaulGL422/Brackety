@@ -20,7 +20,7 @@ Sigue a `panel-club-rediseno.md`. Lienzo aprobado por Raul el 2026-12-08 («esta
 
 ## Datos
 - `event_options.podium` y `event_category.podium` (JSON; nulo = el por defecto o el del evento); `event_category.mat_mode` (`OWN`/`SHARED`); `event_options.shared_mats`. Migración `V20261209_1000__mats_and_podiums.sql`: los eventos con categorías por equipos conservan sus equipos repartidos.
-- `fight_match.tiebreak`: el combate de desempate solo ordena a los empatados; no suma a la clasificación.
+- `fight_match.tiebreak`: el combate de desempate solo ordena a los empatados; no suma a la clasificación. Usa la primera prueba de la categoría (si tiene).
 
 ## API
 - `PUT /events/{id}/settings` lleva `sharedMats` y `podium`; las categorías, `matMode` y `podium`. `PODIUM_INVALID` si no cuadra.

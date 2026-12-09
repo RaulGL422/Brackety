@@ -20,6 +20,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Marcador del árbitro rehecho para escritorio, tablet y móvil: textos y botones más grandes, «Sin tiempo» en vez de una raya, Deshacer con su palabra. Cada punto guarda por qué fue: con varias acciones, +N pregunta cuál («+4 Espalda») y se ve en el pie, Últimas acciones y Deshacer. Grappling ya separa cada acción (Montada, Espalda…), también en los eventos creados.
 
 ### Cambiado
+- Subir el archivo de un dispositivo sin conexión admite su reloj hasta 10 minutos desfasado (antes, 1 minuto por delante y nada por detrás).
 - «Árbitro» pasa a «Encargado» en toda la app (en inglés, «Mat manager»), también «Decisión del encargado». Las apps instaladas deben actualizarse.
 - Tapices: añadir tapiz y elegir encargado en un solo diálogo, con acceso QR para quien no tiene cuenta; guarda al momento. En móvil, cada tapiz de Directo lleva su previsión.
 - Crear grupos (ayudante): la tarjeta dice «Entrar al evento»; sin la franja «Evento en curso»; pestañas «Sin grupo» y «Grupos hechos» (en escritorio, al lado); tabla con Estatura y Peso que ordena tocando el título; «Por edad» arriba; el grupo nuevo se pliega y sus opciones muestran los tapices con los combates por disputar.
