@@ -6295,4 +6295,113 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importCheckError => 'The list could not be checked. Try again.';
+
+  @override
+  String entriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entriesSearch => 'Search by name';
+
+  @override
+  String get entriesRegister => 'Register';
+
+  @override
+  String get entriesMore => 'More actions';
+
+  @override
+  String get entriesImportCsv => 'Import from CSV';
+
+  @override
+  String get entriesExport => 'Export entries';
+
+  @override
+  String get entriesAll => 'All';
+
+  @override
+  String get entriesUngrouped => 'Not in a group';
+
+  @override
+  String get entriesMissing => 'Missing details';
+
+  @override
+  String get entriesAnyCategory => 'All categories';
+
+  @override
+  String get entriesAnyClub => 'All clubs';
+
+  @override
+  String get entriesNoMatch => 'Nobody matches the search or the filters.';
+
+  @override
+  String get entriesPick => 'Pick someone from the list to see their details.';
+
+  @override
+  String get entriesNoHeight => 'Height missing';
+
+  @override
+  String get entriesNoWeight => 'Weight missing';
+
+  @override
+  String entriesAge(int age) {
+    return '$age years old';
+  }
+
+  @override
+  String get entriesBirth => 'Birth date';
+
+  @override
+  String get entriesHeight => 'Height';
+
+  @override
+  String get entriesGroup => 'Group';
+
+  @override
+  String get entriesEdit => 'Edit';
+
+  @override
+  String get entriesDelete => 'Delete entry';
+
+  @override
+  String get entriesDeleteBody =>
+      'Their entry in this event is deleted. It cannot be undone.';
+
+  @override
+  String get entryStepPerson => 'Person';
+
+  @override
+  String get entryStepCompetition => 'Competition';
+
+  @override
+  String get entryStepConfirm => 'Confirm';
+
+  @override
+  String get entryNext => 'Next';
+
+  @override
+  String get entryBack => 'Back';
+
+  @override
+  String entryByAge(String category) {
+    return 'By age it is $category.';
+  }
+
+  @override
+  String get entryNoAgeCategory =>
+      'No category covers their age: choose one by hand.';
+
+  @override
+  String entryConsent(String privacy) {
+    return 'The registered person (or their mother, father or guardian if a minor) knows Brackety\'s $privacy and agrees that their data is kept to run the event.';
+  }
+
+  @override
+  String get entryConsentRequired => 'Tick the box to register.';
 }

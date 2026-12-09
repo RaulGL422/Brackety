@@ -28,6 +28,11 @@ final participantsProvider = FutureProvider.autoDispose
       (ref, eventId) => ref.watch(clubRepositoryProvider).participants(eventId),
     );
 
+final groupNumbersProvider = FutureProvider.autoDispose
+    .family<Map<String, int>, String>(
+      (ref, eventId) => ref.watch(clubRepositoryProvider).groupNumbers(eventId),
+    );
+
 final standingsProvider = FutureProvider.autoDispose
     .family<List<StandingRow>, String>(
       (ref, eventId) => liveReload(

@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/download/file_download.dart';
 import '../../../core/error_codes.dart';
+import '../../../core/steps_bar.dart';
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/state/club_providers.dart';
@@ -123,15 +124,21 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ImportSteps(
+              StepsBar(
+                names: [
+                  l10n.importStepTemplate,
+                  l10n.importStepUpload,
+                  l10n.importStepReview,
+                ],
                 current: rows != null
                     ? 2
                     : _onTemplate
                     ? 0
                     : 1,
-                onTemplate: _busy
+                // Back to the template from the upload; the review starts over instead.
+                onBack: _busy || rows != null
                     ? null
-                    : () => setState(() => _onTemplate = true),
+                    : (_) => setState(() => _onTemplate = true),
               ),
               Expanded(
                 child: rows != null

@@ -6345,4 +6345,113 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get importCheckError =>
       'No se ha podido comprobar la lista. Inténtalo de nuevo.';
+
+  @override
+  String entriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inscritos',
+      one: '1 inscrito',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entriesSearch => 'Buscar por nombre';
+
+  @override
+  String get entriesRegister => 'Inscribir';
+
+  @override
+  String get entriesMore => 'Más acciones';
+
+  @override
+  String get entriesImportCsv => 'Importar desde CSV';
+
+  @override
+  String get entriesExport => 'Exportar inscripciones';
+
+  @override
+  String get entriesAll => 'Todos';
+
+  @override
+  String get entriesUngrouped => 'Sin grupo';
+
+  @override
+  String get entriesMissing => 'Faltan datos';
+
+  @override
+  String get entriesAnyCategory => 'Todas las categorías';
+
+  @override
+  String get entriesAnyClub => 'Todos los clubes';
+
+  @override
+  String get entriesNoMatch => 'Nadie coincide con la búsqueda o los filtros.';
+
+  @override
+  String get entriesPick => 'Elige a alguien de la lista para ver sus datos.';
+
+  @override
+  String get entriesNoHeight => 'Falta estatura';
+
+  @override
+  String get entriesNoWeight => 'Falta peso';
+
+  @override
+  String entriesAge(int age) {
+    return '$age años';
+  }
+
+  @override
+  String get entriesBirth => 'Nacimiento';
+
+  @override
+  String get entriesHeight => 'Estatura';
+
+  @override
+  String get entriesGroup => 'Grupo';
+
+  @override
+  String get entriesEdit => 'Editar';
+
+  @override
+  String get entriesDelete => 'Borrar inscripción';
+
+  @override
+  String get entriesDeleteBody =>
+      'Se borra su inscripción en este evento. No se puede deshacer.';
+
+  @override
+  String get entryStepPerson => 'Persona';
+
+  @override
+  String get entryStepCompetition => 'Competición';
+
+  @override
+  String get entryStepConfirm => 'Confirmar';
+
+  @override
+  String get entryNext => 'Siguiente';
+
+  @override
+  String get entryBack => 'Atrás';
+
+  @override
+  String entryByAge(String category) {
+    return 'Por edad le toca $category.';
+  }
+
+  @override
+  String get entryNoAgeCategory =>
+      'Ninguna categoría cubre su edad: elige una a mano.';
+
+  @override
+  String entryConsent(String privacy) {
+    return 'La persona inscrita (o su madre, padre o tutor si es menor) conoce la $privacy de Brackety y acepta que sus datos se guarden para gestionar el evento.';
+  }
+
+  @override
+  String get entryConsentRequired => 'Marca la casilla para inscribir.';
 }

@@ -743,30 +743,34 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a minor cannot be saved without the guardian on $device', (
+    testWidgets('an entry is saved only with the privacy box on $device', (
       tester,
     ) async {
-      await pumpPanel(tester, size);
+      final repository = FakeClubRepository(settings);
+      await pumpPanel(tester, size, repository: repository);
+      await editLucia(tester);
 
-      await tester.tap(find.text('Entries'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Lucia Test'));
-      await tester.pumpAndSettle();
-
-      FilledButton save() => tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Save'),
-      );
-      expect(save().onPressed, isNull);
+      // Entered before the sex was asked: the first step waits for it.
+      await nextStep(tester);
+      expect(find.text('Person'), findsOneWidget);
+      await tester.tap(find.text('Female'));
+      await nextStep(tester);
+      expect(find.textContaining('By age it is'), findsOneWidget);
+      await nextStep(tester);
       expect(
-        find.text(
-          "The student's data is handled according to the privacy policy.",
-        ),
+        find.textContaining('agrees that their data is kept'),
         findsOneWidget,
       );
 
-      await tester.tap(find.text('The legal guardian agrees'));
-      await tester.pump();
-      expect(save().onPressed, isNotNull);
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tick the box to register.'), findsOneWidget);
+      expect(repository.savedParticipantSexes, isEmpty);
+
+      await tester.tap(find.byType(Checkbox));
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      expect(repository.savedParticipantSexes, [Sex.female]);
       expect(tester.takeException(), isNull);
     });
   }
@@ -776,32 +780,20 @@ void main() {
   ) async {
     final repository = FakeClubRepository(settings);
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
-    await tester.tap(find.text('Entries'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Lucia Test'));
-    await tester.pumpAndSettle();
+    await editLucia(tester);
+    await tester.tap(find.text('Female'));
+    await nextStep(tester);
 
-    expect(find.text('By age'), findsOneWidget);
     await tester.tap(find.text('By age'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('8-11').last);
     await tester.pumpAndSettle();
-    // Entered before the sex was asked: nothing is saved until the club picks it.
-    await tester.tap(find.text('The legal guardian agrees'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
-    await tester.pumpAndSettle();
-    expect(repository.savedParticipantCategories, isEmpty);
-    await tester.tap(find.text('The legal guardian agrees'));
-    await tester.ensureVisible(find.text('Female'));
-    await tester.tap(find.text('Female'));
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Weight in kg (optional)'),
       '32,5',
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('The legal guardian agrees'));
-    await tester.pump();
+    await nextStep(tester);
+    await tester.tap(find.byType(Checkbox));
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
@@ -970,10 +962,13 @@ void main() {
 
         await tester.tap(find.text('Entries').last);
         await tester.pumpAndSettle();
-        expect(find.text('Add student'), findsOneWidget);
-        // Who enters people also reads lists (Raul, 2026-11-24); re-enrolling stays the club's.
-        expect(find.text('Import participants'), findsOneWidget);
+        expect(find.text('Register'), findsOneWidget);
+        // Who enters people also imports lists (Raul, 2026-11-24); re-enrolling and exports stay the club's.
+        await tester.tap(find.byTooltip('More actions'));
+        await tester.pumpAndSettle();
+        expect(find.text('Import from CSV'), findsOneWidget);
         expect(find.text('Enter from other phases'), findsNothing);
+        expect(find.text('Export entries'), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );
@@ -990,7 +985,7 @@ void main() {
     );
 
     expect(find.byType(NavigationBar), findsNothing);
-    expect(find.text('Add student'), findsOneWidget);
+    expect(find.text('Register'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1068,20 +1063,16 @@ void main() {
       ),
     );
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
-    await tester.tap(find.text('Entries'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Lucia Test'));
-    await tester.pumpAndSettle();
+    await editLucia(tester);
+    await tester.tap(find.text('Male'));
+    await nextStep(tester);
 
     await tester.tap(find.text('No club'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Club Yoseikan Sevilla').last);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Male'));
-    await tester.tap(find.text('Male'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('The legal guardian agrees'));
-    await tester.pump();
+    await nextStep(tester);
+    await tester.tap(find.byType(Checkbox));
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
@@ -1990,4 +1981,21 @@ class _FileServer implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+/// Opens Lucia's entry (beside the list or on its own screen) and then its form.
+Future<void> editLucia(WidgetTester tester) async {
+  await tester.tap(find.text('Entries').last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Lucia Test'));
+  await tester.pumpAndSettle();
+  final edit = find.widgetWithText(OutlinedButton, 'Edit');
+  await tester.ensureVisible(edit);
+  await tester.tap(edit);
+  await tester.pumpAndSettle();
+}
+
+Future<void> nextStep(WidgetTester tester) async {
+  await tester.tap(find.widgetWithText(FilledButton, 'Next'));
+  await tester.pumpAndSettle();
 }

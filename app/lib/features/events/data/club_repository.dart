@@ -181,6 +181,14 @@ class ClubRepository {
     ];
   }
 
+  /// The group number of each participant already in one, by participant id.
+  Future<Map<String, int>> groupNumbers(String eventId) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/events/$eventId/participants/groups',
+    );
+    return response.data!.cast<String, int>();
+  }
+
   Future<List<Participant>> participants(String eventId) async {
     final response = await _dio.get<List<dynamic>>(
       '/api/v1/events/$eventId/participants',

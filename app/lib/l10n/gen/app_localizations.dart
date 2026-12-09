@@ -9833,6 +9833,192 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se ha podido comprobar la lista. Inténtalo de nuevo.'**
   String get importCheckError;
+
+  /// No description provided for @entriesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 inscrito} other{{count} inscritos}}'**
+  String entriesCount(int count);
+
+  /// No description provided for @entriesSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre'**
+  String get entriesSearch;
+
+  /// No description provided for @entriesRegister.
+  ///
+  /// In es, this message translates to:
+  /// **'Inscribir'**
+  String get entriesRegister;
+
+  /// No description provided for @entriesMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más acciones'**
+  String get entriesMore;
+
+  /// No description provided for @entriesImportCsv.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar desde CSV'**
+  String get entriesImportCsv;
+
+  /// No description provided for @entriesExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar inscripciones'**
+  String get entriesExport;
+
+  /// No description provided for @entriesAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get entriesAll;
+
+  /// No description provided for @entriesUngrouped.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin grupo'**
+  String get entriesUngrouped;
+
+  /// No description provided for @entriesMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan datos'**
+  String get entriesMissing;
+
+  /// No description provided for @entriesAnyCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las categorías'**
+  String get entriesAnyCategory;
+
+  /// No description provided for @entriesAnyClub.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los clubes'**
+  String get entriesAnyClub;
+
+  /// No description provided for @entriesNoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie coincide con la búsqueda o los filtros.'**
+  String get entriesNoMatch;
+
+  /// No description provided for @entriesPick.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige a alguien de la lista para ver sus datos.'**
+  String get entriesPick;
+
+  /// No description provided for @entriesNoHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta estatura'**
+  String get entriesNoHeight;
+
+  /// No description provided for @entriesNoWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta peso'**
+  String get entriesNoWeight;
+
+  /// No description provided for @entriesAge.
+  ///
+  /// In es, this message translates to:
+  /// **'{age} años'**
+  String entriesAge(int age);
+
+  /// No description provided for @entriesBirth.
+  ///
+  /// In es, this message translates to:
+  /// **'Nacimiento'**
+  String get entriesBirth;
+
+  /// No description provided for @entriesHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Estatura'**
+  String get entriesHeight;
+
+  /// No description provided for @entriesGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo'**
+  String get entriesGroup;
+
+  /// No description provided for @entriesEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get entriesEdit;
+
+  /// No description provided for @entriesDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar inscripción'**
+  String get entriesDelete;
+
+  /// No description provided for @entriesDeleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra su inscripción en este evento. No se puede deshacer.'**
+  String get entriesDeleteBody;
+
+  /// No description provided for @entryStepPerson.
+  ///
+  /// In es, this message translates to:
+  /// **'Persona'**
+  String get entryStepPerson;
+
+  /// No description provided for @entryStepCompetition.
+  ///
+  /// In es, this message translates to:
+  /// **'Competición'**
+  String get entryStepCompetition;
+
+  /// No description provided for @entryStepConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar'**
+  String get entryStepConfirm;
+
+  /// No description provided for @entryNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get entryNext;
+
+  /// No description provided for @entryBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Atrás'**
+  String get entryBack;
+
+  /// No description provided for @entryByAge.
+  ///
+  /// In es, this message translates to:
+  /// **'Por edad le toca {category}.'**
+  String entryByAge(String category);
+
+  /// No description provided for @entryNoAgeCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna categoría cubre su edad: elige una a mano.'**
+  String get entryNoAgeCategory;
+
+  /// No description provided for @entryConsent.
+  ///
+  /// In es, this message translates to:
+  /// **'La persona inscrita (o su madre, padre o tutor si es menor) conoce la {privacy} de Brackety y acepta que sus datos se guarden para gestionar el evento.'**
+  String entryConsent(String privacy);
+
+  /// No description provided for @entryConsentRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca la casilla para inscribir.'**
+  String get entryConsentRequired;
 }
 
 class _AppLocalizationsDelegate

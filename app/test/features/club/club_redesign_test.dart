@@ -1,3 +1,4 @@
+import 'package:brackety/core/steps_bar.dart';
 import 'package:brackety/features/club/ui/group_results_view.dart';
 import 'package:brackety/features/club/ui/live_shared_matches.dart';
 import 'package:brackety/features/club/ui/mat_manager_dialog.dart';
@@ -277,7 +278,10 @@ void main() {
           size,
           Column(
             children: [
-              ImportSteps(current: 0, onTemplate: () {}),
+              const StepsBar(
+                names: ['Template', 'Upload', 'Review'],
+                current: 0,
+              ),
               Expanded(
                 child: TemplateStep(
                   onDownload: () => downloads++,
