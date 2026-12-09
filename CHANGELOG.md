@@ -7,6 +7,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ## Sin publicar (en debug)
 
 ### Nuevo
+- Acceso por QR de ayudante: al crearlo se marcan sus permisos (p. ej. solo «Podios» para la mesa de medallas). En el Trofeo de Navidad, `ayudante2` solo ve los podios.
 - Ajustes > «Podios y empates»: cuántos primeros, segundos y terceros, y qué hacer si empatan (compartir, criterios en orden, combate de desempate o lo decide el club). Cada categoría puede tener el suyo.
 - Combates repartidos por categoría (opción avanzada): cada grupo en su tapiz o al primer tapiz libre. Directo enseña cómo van los repartidos.
 - Resultados > Por grupos: estado de cada grupo, «Provisional» mientras se juega y el empate pendiente para decidirlo o lanzar el desempate.

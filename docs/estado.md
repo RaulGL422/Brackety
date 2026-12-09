@@ -20,6 +20,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 - Montar el evento: hecho (`producto/montar-evento.md`, #246).
 - Panel del club, rediseño (`producto/panel-club-rediseno.md` y `-2.md`): hecho (#250).
 - «Árbitro» pasa a «Encargado» en app, código y BD (`decisiones.md`): hecho (#251).
+- Permisos al crear el QR de ayudante y `ayudante2` (solo podios) en el Trofeo: en pruebas (rama `feat/ayudantes-permisos`).
 - Esperando a Raul: puntuación de la F2 y las preguntas de `pendientes.md`.
 
 ## Módulos
