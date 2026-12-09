@@ -1,6 +1,7 @@
 package dev.rgal.brackety.event;
 
 import dev.rgal.brackety.event.EventCategory.Format;
+import dev.rgal.brackety.event.dto.EventSettingsRequest;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -56,22 +57,17 @@ public class EventOptionsService {
      * refused. Turning {@code sharedMats} off sends every new group to a mat; groups already waiting for the free mats
      * keep doing so.
      */
-    void update(
-            Event event,
-            Boolean multipleTests,
-            Boolean teamCategories,
-            Boolean wildcards,
-            Boolean sharedMats,
-            PodiumRules podium) {
+    void update(Event event, EventSettingsRequest request) {
         var current = of(event);
+        var podium = request.podium();
         if (podium != null && podium.problem() != null) {
             throw EventException.invalid("PODIUM_INVALID", podium.problem());
         }
         var wanted = new EventOptions(
-                Objects.requireNonNullElse(multipleTests, current.multipleTests()),
-                Objects.requireNonNullElse(teamCategories, current.teamCategories()),
-                Objects.requireNonNullElse(wildcards, current.wildcards()),
-                Objects.requireNonNullElse(sharedMats, current.sharedMats()),
+                Objects.requireNonNullElse(request.multipleTests(), current.multipleTests()),
+                Objects.requireNonNullElse(request.teamCategories(), current.teamCategories()),
+                Objects.requireNonNullElse(request.wildcards(), current.wildcards()),
+                Objects.requireNonNullElse(request.sharedMats(), current.sharedMats()),
                 Objects.requireNonNullElse(podium, current.podium()));
         var all = categories.findByEventIdOrderByMinAge(event.getId());
         if (current.teamCategories()

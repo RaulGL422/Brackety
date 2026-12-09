@@ -1,5 +1,6 @@
 package dev.rgal.brackety.grouping.dto;
 
+import dev.rgal.brackety.grouping.Competitor;
 import dev.rgal.brackety.grouping.Match;
 import java.time.Instant;
 import java.util.List;
@@ -32,7 +33,18 @@ public record MatBoardResponse(
      * are the team's names, or the participant's own.
      */
     public record Fighter(
-            UUID participantId, String name, boolean ghost, UUID teamId, Integer teamNumber, List<String> members) {}
+            UUID participantId, String name, boolean ghost, UUID teamId, Integer teamNumber, List<String> members) {
+
+        public static Fighter of(Competitor c, boolean ghost) {
+            return new Fighter(
+                    c.isTeam() ? null : c.id(),
+                    c.isTeam() ? String.join(", ", c.memberNames()) : c.name(),
+                    ghost,
+                    c.isTeam() ? c.id() : null,
+                    c.teamNumber(),
+                    c.memberNames());
+        }
+    }
 
     /** {@code createdBy}: who made the group ("Ana López (ayudante1)", or the sign-in alone). */
     public record BoardGroup(UUID id, int number, String categoryName, List<Fighter> members, String createdBy) {}

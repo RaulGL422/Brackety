@@ -200,7 +200,7 @@ class MatBoardService {
         var proposal = floor.proposals().get(matId);
         var recommended = proposal == null ? null : proposal.matchId();
 
-        BiFunction<UUID, UUID, Fighter> fighter = (groupId, id) -> fighter(
+        BiFunction<UUID, UUID, Fighter> fighter = (groupId, id) -> Fighter.of(
                 competitors.get(id), ghosts.getOrDefault(groupId, Set.of()).contains(id));
         return new MatBoardResponse(
                 matId,
@@ -279,16 +279,6 @@ class MatBoardService {
                 test == null ? null : test.number(),
                 test == null ? null : test.of(),
                 m.getFinishedAt());
-    }
-
-    private static Fighter fighter(Competitor c, boolean ghost) {
-        return new Fighter(
-                c.isTeam() ? null : c.id(),
-                c.isTeam() ? String.join(", ", c.memberNames()) : c.name(),
-                ghost,
-                c.isTeam() ? c.id() : null,
-                c.teamNumber(),
-                c.memberNames());
     }
 
     private void requireBoardAccess(Mat mat, UUID accountId) {

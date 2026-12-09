@@ -33,6 +33,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -262,53 +263,26 @@ class GroupStandingsService {
                 .filter(m -> m.getStatus() == Match.Status.FINISHED)
                 .toList();
         var counted = warnings.of(event, finished);
+        // A wildcard is no tally: only its rival's side counts.
         for (var m : finished) {
-            count(tallies.get(m.getRedId()), m, Side.RED, m.getRedScore(), m.getBlueScore(), counted.get(m.getId()));
-            count(tallies.get(m.getBlueId()), m, Side.BLUE, m.getBlueScore(), m.getRedScore(), counted.get(m.getId()));
+            var warned = counted.get(m.getId());
+            Optional.ofNullable(tallies.get(m.getRedId()))
+                    .ifPresent(t -> t.add(m, Side.RED, m.getRedScore(), m.getBlueScore(), warned));
+            Optional.ofNullable(tallies.get(m.getBlueId()))
+                    .ifPresent(t -> t.add(m, Side.BLUE, m.getBlueScore(), m.getRedScore(), warned));
         }
         var complete = finished.size() == regular.size();
-        var results = groupMatches.stream().map(GroupStandingsService::result).toList();
+        var results = groupMatches.stream().map(GroupRanking.Result::of).toList();
         var category = categories.findById(group.getCategoryId()).orElseThrow();
         var outcome = GroupRanking.rank(
                 new ArrayList<>(tallies.values()), results, options.podium(event, category), decision, complete);
         var rows = outcome.rows().stream()
-                .map(r -> {
-                    var c = competitors.get(r.tally().id);
-                    return new Row(
-                            r.tally().id,
-                            c == null ? null : c.name(),
-                            c == null ? null : c.teamNumber(),
-                            r.tally().wins,
-                            r.tally().points,
-                            r.tally().warnings,
-                            r.position(),
-                            r.medal(),
-                            r.tied());
-                })
+                .map(r -> r.row(competitors.get(r.tally().id)))
                 .toList();
         var pending = outcome.pending() == null
                 ? null
                 : GroupStandings.PendingTie.valueOf(outcome.pending().name());
         return new GroupStandings(group.getId(), group.getNumber(), complete, pending != null, pending, rows);
-    }
-
-    private static GroupRanking.Result result(Match m) {
-        var winner = Side.RED.name().equals(m.getWinnerSide())
-                ? m.getRedId()
-                : Side.BLUE.name().equals(m.getWinnerSide()) ? m.getBlueId() : null;
-        return new GroupRanking.Result(
-                m.getRedId(), m.getBlueId(), winner, m.isTiebreak(), m.getStatus() == Match.Status.FINISHED);
-    }
-
-    // A wildcard is no tally: only its rival's side counts.
-    private static void count(Tally tally, Match m, Side side, int score, int against, MatchWarnings.Count warned) {
-        if (tally == null) {
-            return;
-        }
-        tally.wins += side.name().equals(m.getWinnerSide()) ? 1 : 0;
-        tally.points += score;
-        tally.against += against;
-        tally.warnings += warned.of(side);
     }
 
     private Map<UUID, Integer> decision(UUID groupId) {

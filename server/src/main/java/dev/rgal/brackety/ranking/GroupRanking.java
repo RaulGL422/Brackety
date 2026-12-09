@@ -3,6 +3,11 @@ package dev.rgal.brackety.ranking;
 import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.PodiumRules.Criterion;
 import dev.rgal.brackety.event.PodiumRules.Tie;
+import dev.rgal.brackety.grouping.Competitor;
+import dev.rgal.brackety.grouping.Match;
+import dev.rgal.brackety.ranking.dto.GroupStandings;
+import dev.rgal.brackety.scoreboard.MatchWarnings;
+import dev.rgal.brackety.scoreboard.Side;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -30,10 +35,26 @@ final class GroupRanking {
         Tally(UUID id) {
             this.id = id;
         }
+
+        /** Adds one finished match, seen from {@code side}. */
+        void add(Match m, Side side, int score, int against, MatchWarnings.Count warned) {
+            wins += side.name().equals(m.getWinnerSide()) ? 1 : 0;
+            points += score;
+            this.against += against;
+            warnings += warned.of(side);
+        }
     }
 
     /** A finished match between two of the group, for head to head and tiebreaks. {@code winner}: null on a draw. */
-    record Result(UUID red, UUID blue, UUID winner, boolean tiebreak, boolean finished) {}
+    record Result(UUID red, UUID blue, UUID winner, boolean tiebreak, boolean finished) {
+        static Result of(Match m) {
+            var winner = Side.RED.name().equals(m.getWinnerSide())
+                    ? m.getRedId()
+                    : Side.BLUE.name().equals(m.getWinnerSide()) ? m.getBlueId() : null;
+            return new Result(
+                    m.getRedId(), m.getBlueId(), winner, m.isTiebreak(), m.getStatus() == Match.Status.FINISHED);
+        }
+    }
 
     /** What a tie still waits for, once the group is over. */
     enum Pending {
@@ -49,7 +70,21 @@ final class GroupRanking {
      * {@code position}: 1 for the best, shared by those level. {@code medal}: 1, 2, 3, or 0 for none. {@code tied}: in
      * a tie that waits for something.
      */
-    record Ranked(Tally tally, int position, int medal, boolean tied) {}
+    record Ranked(Tally tally, int position, int medal, boolean tied) {
+        /** As the club and the referee see it: {@code who} null for someone no longer entered. */
+        GroupStandings.Row row(Competitor who) {
+            return new GroupStandings.Row(
+                    tally.id,
+                    who == null ? null : who.name(),
+                    who == null ? null : who.teamNumber(),
+                    tally.wins,
+                    tally.points,
+                    tally.warnings,
+                    position,
+                    medal,
+                    tied);
+        }
+    }
 
     record Outcome(List<Ranked> rows, Pending pending) {}
 
