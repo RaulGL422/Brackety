@@ -30,6 +30,7 @@ La URL de la API llega solo por `API_BASE_URL` (`--dart-define-from-file=env/<de
 
 ## Accesibilidad, organización y seguridad del diseño (reglas duras)
 - Detalle y lista completa: `docs/07-diseno.md`, «Reglas duras». Una pantalla que no las cumple no se fusiona.
+- Propuestas: `.claude/rules/design-proposals.md`.
 - **Skill `frontend-design` obligatoria al empezar** a diseñar o cambiar una pantalla (antes de escribir el widget), no solo al final. Después, capturas con Playwright en 360×800, 800×1280 y 1440×900 antes de pedir revisión (`docs/producto/calidad.md`).
 - Cada pantalla tocada pasa en su widget test las guías de Flutter (`androidTapTargetGuideline`, `labeledTapTargetGuideline`, `textContrastGuideline`) y se prueba con texto al 200 % sin desbordes, en los 3 tamaños.
 - Se pueden crear pantallas nuevas o dividir una si así se ordena mejor la información: mejor dos pantallas claras que una saturada.
