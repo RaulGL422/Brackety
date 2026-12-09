@@ -6303,4 +6303,12 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorMatsShared =>
+      'Esta categoría reparte sus combates entre los tapices libres: sus grupos no eligen tapiz.';
+
+  @override
+  String get errorNoTiebreakDue =>
+      'Ningún empate de este grupo espera un combate de desempate.';
 }

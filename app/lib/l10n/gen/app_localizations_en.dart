@@ -6252,4 +6252,12 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorMatsShared =>
+      'This category spreads its matches over the free mats: its groups do not choose a mat.';
+
+  @override
+  String get errorNoTiebreakDue =>
+      'No tie in this group waits for a tiebreak match.';
 }

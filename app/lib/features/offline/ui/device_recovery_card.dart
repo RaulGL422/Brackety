@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/error_codes.dart';
 import '../../../core/upload/file_upload.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/api_error.dart';
@@ -50,14 +51,9 @@ class _DeviceRecoveryCardState extends ConsumerState<DeviceRecoveryCard> {
     } on DioException catch (e) {
       setState(() {
         _failed = true;
-        _outcome = switch (ApiError.from(e).code) {
-          'OPS_UNSIGNED' => l10n.importOpsUnsigned,
-          'OPS_BAD_SIGNATURE' => l10n.importOpsBadSignature,
-          'OPS_OTHER_MAT' => l10n.importOpsOtherMat,
-          'OPS_NOT_STAFF' => l10n.importOpsNotStaff,
-          'OPS_OUT_OF_TIME' => l10n.importOpsOutOfTime,
-          _ => l10n.importOpsError,
-        };
+        _outcome =
+            errorCodeMessage(l10n, ApiError.from(e).code) ??
+            l10n.importOpsError;
       });
     } finally {
       if (mounted) setState(() => _busy = false);

@@ -100,7 +100,7 @@ class MatBoardSimulationTest extends EventApiTest {
     }
 
     @Test
-    void aTeamGroupInThePoolAndAnIndividualGroupOfTheSameCategoryAreAllPlayed() throws Exception {
+    void aTeamGroupAndAnIndividualGroupOfASharedCategoryAreAllPlayedFromThePool() throws Exception {
         var people = participants(12, 15);
         var teams = new ArrayList<String>();
         for (int t = 0; t < 4; t++) {
@@ -113,7 +113,7 @@ class MatBoardSimulationTest extends EventApiTest {
         var played = new ArrayList<String>();
         for (int round = 0; round < 40 && played.size() < 12; round++) {
             if (round == 1) {
-                createGroup("15-16", individual(loners, null), 1);
+                createGroup("15-16", individual(loners, null), null);
             }
             played.addAll(playRound(List.of(1, 2, 3, 4, 5)));
         }
@@ -243,7 +243,7 @@ class MatBoardSimulationTest extends EventApiTest {
         return JsonPath.read(body, "$.id");
     }
 
-    /** {@code matNumber}: null for a group of teams, which goes to the pool of the free mats. */
+    /** {@code matNumber}: null for a group of a category that shares mats, which goes to the pool of the free mats. */
     private void createGroup(String category, String group, Integer matNumber) throws Exception {
         var mat = matNumber == null ? "null" : "\"" + matId(matNumber) + "\"";
         as("ayudante1", post("/api/v1/events/" + eventId + "/groups").content("""

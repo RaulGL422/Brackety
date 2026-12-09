@@ -9815,6 +9815,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =0{Todos disputados} =1{Queda 1 combate: lo coge el primer tapiz libre} other{Quedan {count} combates: los coge el primer tapiz libre}}'**
   String liveSharedLeft(int count);
+
+  /// No description provided for @errorMatsShared.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta categoría reparte sus combates entre los tapices libres: sus grupos no eligen tapiz.'**
+  String get errorMatsShared;
+
+  /// No description provided for @errorNoTiebreakDue.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún empate de este grupo espera un combate de desempate.'**
+  String get errorNoTiebreakDue;
 }
 
 class _AppLocalizationsDelegate

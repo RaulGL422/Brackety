@@ -2713,5 +2713,7 @@
   "liveForecast": "Previsión",
   "liveSharedTitle": "Combates repartidos",
   "liveSharedLeft": "{count, plural, =0{Todos disputados} =1{Queda 1 combate: lo coge el primer tapiz libre} other{Quedan {count} combates: los coge el primer tapiz libre}}",
-  "@liveSharedLeft": {"placeholders": {"count": {"type": "int"}}}
+  "@liveSharedLeft": {"placeholders": {"count": {"type": "int"}}},
+  "errorMatsShared": "Esta categoría reparte sus combates entre los tapices libres: sus grupos no eligen tapiz.",
+  "errorNoTiebreakDue": "Ningún empate de este grupo espera un combate de desempate."
 }

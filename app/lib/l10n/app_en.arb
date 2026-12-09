@@ -1883,5 +1883,7 @@
   "liveForecast": "Forecast",
   "liveSharedTitle": "Spread matches",
   "liveSharedLeft": "{count, plural, =0{All fought} =1{1 match left: the first free mat takes it} other{{count} matches left: the first free mat takes them}}",
-  "@liveSharedLeft": {"placeholders": {"count": {"type": "int"}}}
+  "@liveSharedLeft": {"placeholders": {"count": {"type": "int"}}},
+  "errorMatsShared": "This category spreads its matches over the free mats: its groups do not choose a mat.",
+  "errorNoTiebreakDue": "No tie in this group waits for a tiebreak match."
 }
