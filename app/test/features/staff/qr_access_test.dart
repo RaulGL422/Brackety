@@ -1,3 +1,4 @@
+import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/staff/data/staff_repository.dart';
 import 'package:brackety/features/staff/data/temporary_access.dart';
 import 'package:brackety/features/staff/ui/qr_access.dart';
@@ -12,6 +13,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 /// QR accesses without a server: [signedIn] is what the list answers after the code is created.
 class _FakeAccesses extends Fake implements TemporaryAccessRepository {
   final created = <(String, StaffRole, int?)>[];
+  Set<EventPermission>? permissions;
   var signedIn = false;
 
   TemporaryAccess _access(String name, {String? link, String? password}) =>
@@ -35,8 +37,10 @@ class _FakeAccesses extends Fake implements TemporaryAccessRepository {
     required String name,
     required StaffRole role,
     int? mat,
+    Set<EventPermission>? permissions,
   }) async {
     created.add((name, role, mat));
+    this.permissions = permissions;
     return _access(
       name,
       link: 'https://brackety.example/qr?code=abc',
@@ -142,6 +146,86 @@ void main() {
 
     expect(find.text('Required.'), findsOneWidget);
     expect(accesses.created, isEmpty);
+  });
+
+  testWidgets('a helper\'s QR only for the podiums', (tester) async {
+    final accesses = await open(
+      tester,
+      sizes['phone']!,
+      const _CreateQr(role: StaffRole.grouper),
+    );
+    await tester.tap(find.byIcon(Icons.qr_code_2));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Mesa');
+    for (final label in [
+      'Create and undo groups',
+      'Form teams',
+      'Record weights and heights',
+      'See the podiums of finished groups',
+    ]) {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+    }
+    await tester.tap(find.text('Create QR'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(accesses.permissions, {EventPermission.podiums});
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('the helper\'s QR dialog with its permissions on $device', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final accesses = await open(
+        tester,
+        size,
+        MediaQuery(
+          data: MediaQueryData(
+            size: size,
+            textScaler: const TextScaler.linear(2),
+          ),
+          child: const _CreateQr(role: StaffRole.grouper),
+        ),
+      );
+      await tester.tap(find.byIcon(Icons.qr_code_2));
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(CheckboxListTile),
+        findsNWidgets(EventPermission.values.length),
+      );
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+      // Untouched, the role's own: nothing is sent.
+      await tester.enterText(find.byType(TextFormField), 'Luis');
+      await tester.tap(find.text('Create QR'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(accesses.created, hasLength(1));
+      expect(accesses.permissions, isNull);
+      handle.dispose();
+    });
+  }
+
+  testWidgets('a mat manager\'s QR keeps their mat', (tester) async {
+    final accesses = await open(
+      tester,
+      sizes['phone']!,
+      const _CreateQr(role: StaffRole.matManager, mat: 1),
+    );
+    await tester.tap(find.byIcon(Icons.qr_code_2));
+    await tester.pumpAndSettle();
+    expect(find.byType(CheckboxListTile), findsNothing);
+    await tester.enterText(find.byType(TextFormField), 'Ana');
+    await tester.tap(find.text('Create QR'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(accesses.permissions, isNull);
   });
 
   testWidgets('the section warns of mats without mat manager and no helper', (

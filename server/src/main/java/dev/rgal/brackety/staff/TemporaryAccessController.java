@@ -1,6 +1,7 @@
 package dev.rgal.brackety.staff;
 
 import dev.rgal.brackety.common.CurrentAccount;
+import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.staff.dto.TemporaryAccessResponse;
 import jakarta.validation.Valid;
@@ -10,6 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -36,7 +38,8 @@ class TemporaryAccessController {
     record CreateRequest(
             @NotBlank @Size(max = 120) String name,
             @NotNull EventRole role,
-            @Min(1) @Max(99) Integer mat) {}
+            @Min(1) @Max(99) Integer mat,
+            Set<@NotNull EventPermission> permissions) {}
 
     @GetMapping
     List<TemporaryAccessResponse> list(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
@@ -47,7 +50,8 @@ class TemporaryAccessController {
     @ResponseStatus(HttpStatus.CREATED)
     TemporaryAccessResponse create(
             @PathVariable UUID eventId, @Valid @RequestBody CreateRequest request, @AuthenticationPrincipal Jwt jwt) {
-        return service.create(eventId, CurrentAccount.id(jwt), request.name(), request.role(), request.mat());
+        return service.create(
+                eventId, CurrentAccount.id(jwt), request.name(), request.role(), request.mat(), request.permissions());
     }
 
     @PostMapping("/{accessId}/renew")

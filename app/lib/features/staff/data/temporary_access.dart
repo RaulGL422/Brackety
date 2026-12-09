@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/state/session_controller.dart';
+import '../../events/data/my_event.dart';
 import 'staff_repository.dart';
 
 /// Someone let in by QR for this event (a temporary account). [signIn]: its account's sign-in;
@@ -69,16 +70,22 @@ class TemporaryAccessRepository {
     ];
   }
 
-  /// [mat]: for a mat manager, the mat they take.
+  /// [mat]: for a mat manager, the mat they take. [permissions]: null, those of the role.
   Future<TemporaryAccess> create(
     String eventId, {
     required String name,
     required StaffRole role,
     int? mat,
+    Set<EventPermission>? permissions,
   }) => _one(
     _dio.post<Map<String, dynamic>>(
       _base(eventId),
-      data: {'name': name, 'role': role.wire, 'mat': ?mat},
+      data: {
+        'name': name,
+        'role': role.wire,
+        'mat': ?mat,
+        'permissions': ?permissions?.map((p) => p.wire).toList(),
+      },
     ),
   );
 

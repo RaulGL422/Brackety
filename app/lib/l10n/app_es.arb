@@ -2002,6 +2002,7 @@
   "qrAccessCreateMatManager": "Encargado del tapiz {mat} por QR",
   "@qrAccessCreateMatManager": {"placeholders": {"mat": {"type": "int"}}},
   "qrAccessHint": "Para quien ayuda sin cuenta en Brackety: escribe su nombre y que escanee el QR con su móvil. Entra sin registrarse, solo en este evento y mientras dure.",
+  "qrAccessPermissions": "Qué puede hacer: márcalo ahora o cámbialo luego en «Personal».",
   "qrAccessName": "Nombre y apellidos",
   "qrAccessCreate": "Crear QR",
   "qrAccessPhaseFinished": "El evento ha terminado: ya no hay accesos por QR.",

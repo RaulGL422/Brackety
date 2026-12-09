@@ -10,6 +10,7 @@ import dev.rgal.brackety.auth.AuthIntegrationTest;
 import dev.rgal.brackety.auth.AuthService;
 import dev.rgal.brackety.auth.account.VerifiedAccounts;
 import dev.rgal.brackety.devdata.ScenarioContext;
+import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventRepository;
@@ -85,6 +86,9 @@ class ChristmasTrophyDayTest extends AuthIntegrationTest {
     @Autowired
     ParticipantRepository participants;
 
+    @Autowired
+    EventAccess access;
+
     private final Random random = new Random(2026);
     private final Map<String, String> tokens = new HashMap<>();
     private UUID eventId;
@@ -101,7 +105,8 @@ class ChristmasTrophyDayTest extends AuthIntegrationTest {
                         categories,
                         clubs,
                         eventClubs,
-                        participants)
+                        participants,
+                        access)
                 .setUp(new ScenarioContext(clock), 0);
         eventId = jdbc.sql("select id from event").query(UUID.class).single();
         // Nobody waits to rest between matches here: the order of the tests is what is under test.

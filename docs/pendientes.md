@@ -36,6 +36,7 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 ## 2. Pruebas a mano (Raul)
 - [ ] «Encargado» en lugar de «árbitro»: Tapices, Personal, QR, marcador (empate «Decide el encargado») y descargas; un `.brackety` exportado antes de la actualización arranca el pabellón con sus encargados. Actualizar todas las apps Android antes del 20-12.
 Todo está fusionado; falta comprobarlo en debug o en la Pi.
+- [ ] QR de solo podios: en `trofeo-navidad`, crear un QR de ayudante con solo «Podios», escanearlo y ver que solo abre «Podios» (y `ayudante2`, igual).
 - [ ] Panel del club rediseñado (`producto/panel-club-rediseno-2.md`): «Podios y empates» y el podio propio de una categoría; categorías con combates repartidos y su bloque en Directo; un empate por medalla (decidir el puesto y combate de desempate); añadir tapiz con encargado por QR; importar con el texto para la IA. En móvil y escritorio, claro y oscuro.
 - [ ] Inscripciones e importar CSV (`producto/panel-club-rediseno.md`, 6 y 7): filtros y su número, detalle y borrar, inscribir y editar por pasos con la casilla; importar un CSV guardado desde Excel (con y sin «CSV UTF-8») y otro con un error, para ver la línea. En móvil y escritorio, claro y oscuro.
 - [ ] GR-10: subir el PDF del reglamento desde el iPhone (Safari) y abrirlo (#171).

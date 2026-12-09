@@ -1293,6 +1293,7 @@
   "qrAccessCreateHelper": "Helper by QR",
   "qrAccessCreateMatManager": "Mat manager of mat {mat} by QR",
   "qrAccessHint": "For someone helping without a Brackety account: type their name and let them scan the QR with their phone. They get in without signing up, only to this event and while it lasts.",
+  "qrAccessPermissions": "What they may do: tick it now or change it later in «Staff».",
   "qrAccessName": "Full name",
   "qrAccessCreate": "Create QR",
   "qrAccessPhaseFinished": "The event is over: no more QR access.",

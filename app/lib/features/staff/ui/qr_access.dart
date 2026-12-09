@@ -9,9 +9,11 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/api_error.dart';
+import '../../events/data/my_event.dart';
 import '../../events/state/club_providers.dart';
 import '../data/staff_repository.dart';
 import '../data/temporary_access.dart';
+import 'staff_section.dart';
 
 Future<void> createQrAccess(
   BuildContext context,
@@ -23,15 +25,26 @@ Future<void> createQrAccess(
 }) async {
   final l10n = AppLocalizations.of(context);
   final toasts = Toasts.of(context);
-  name ??= await showDialog<String>(
-    context: context,
-    builder: (_) => _NameDialog(role: role, mat: mat),
-  );
-  if (name == null || !context.mounted) return;
+  Set<EventPermission>? permissions;
+  if (name == null) {
+    final chosen = await showDialog<(String, Set<EventPermission>?)>(
+      context: context,
+      builder: (_) => _NameDialog(role: role, mat: mat),
+    );
+    if (chosen == null) return;
+    (name, permissions) = chosen;
+  }
+  if (!context.mounted) return;
   try {
     final access = await ref
         .read(temporaryAccessRepositoryProvider)
-        .create(eventId, name: name, role: role, mat: mat);
+        .create(
+          eventId,
+          name: name,
+          role: role,
+          mat: mat,
+          permissions: permissions,
+        );
     refreshQrAccesses(ref, eventId);
     if (context.mounted) await showQr(context, eventId, access);
   } on DioException catch (e) {
@@ -94,6 +107,15 @@ class _NameDialog extends StatefulWidget {
 class _NameDialogState extends State<_NameDialog> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
+  // A helper's QR says what they may do (Raul, 2026-12-09: one only for the podiums); a mat manager runs their mat.
+  // The role's defaults (EventPermission.defaults on the server): left as they are, nothing is sent.
+  static const _helperDefaults = {
+    EventPermission.groups,
+    EventPermission.teams,
+    EventPermission.measures,
+  };
+  late final Set<EventPermission>? _permissions =
+      widget.role == StaffRole.grouper ? {..._helperDefaults} : null;
 
   @override
   void dispose() {
@@ -103,7 +125,12 @@ class _NameDialogState extends State<_NameDialog> {
 
   void _submit() {
     if (_form.currentState?.validate() ?? false) {
-      Navigator.pop(context, _name.text.trim());
+      final permissions = _permissions;
+      final changed =
+          permissions != null &&
+          !(permissions.length == _helperDefaults.length &&
+              permissions.containsAll(_helperDefaults));
+      Navigator.pop(context, (_name.text.trim(), changed ? permissions : null));
     }
   }
 
@@ -137,6 +164,13 @@ class _NameDialogState extends State<_NameDialog> {
                     v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
                 onFieldSubmitted: (_) => _submit(),
               ),
+              if (_permissions case final permissions?) ...[
+                Text(l10n.qrAccessPermissions),
+                PermissionChecklist(
+                  chosen: permissions,
+                  onChanged: () => setState(() {}),
+                ),
+              ],
             ],
           ),
         ),
