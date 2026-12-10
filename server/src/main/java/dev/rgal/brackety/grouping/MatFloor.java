@@ -5,6 +5,7 @@ import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.Mat;
 import dev.rgal.brackety.event.MatRepository;
+import dev.rgal.brackety.event.Modality;
 import dev.rgal.brackety.grouping.MatchDispatch.MatView;
 import dev.rgal.brackety.grouping.MatchRecommender.Candidate;
 import dev.rgal.brackety.grouping.MatchRecommender.Context;
@@ -209,7 +210,7 @@ class MatFloor {
                 busy,
                 Set.of(),
                 competitors.teamMembers(),
-                event.minRest(null),
+                Modality.minRest(event, null),
                 matchRest(event, eventMatches));
 
         var views = new HashMap<UUID, MatView>();
@@ -263,8 +264,8 @@ class MatFloor {
     private static Map<UUID, Duration> matchRest(Event event, List<Match> eventMatches) {
         var byMatch = new HashMap<UUID, Duration>();
         for (var m : eventMatches) {
-            var rest = m.isRestWaived() ? Duration.ZERO : event.minRest(m.getModalityId());
-            if (!rest.equals(event.minRest(null))) {
+            var rest = m.isRestWaived() ? Duration.ZERO : Modality.minRest(event, m.getModalityId());
+            if (!rest.equals(Modality.minRest(event, null))) {
                 byMatch.put(m.getId(), rest);
             }
         }

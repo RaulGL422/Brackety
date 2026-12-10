@@ -13,6 +13,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.MapKeyEnumerated;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -107,6 +108,15 @@ public class Modality {
         test.name = name;
         event.modalities().add(test);
         return test;
+    }
+
+    /** The least rest before a match of {@code modalityId}: its test's own (each test has its own), else the event's. */
+    public static Duration minRest(Event event, UUID modalityId) {
+        var rules = event.modalities().stream()
+                .filter(m -> m.getId().equals(modalityId))
+                .findFirst()
+                .orElse(event.modality());
+        return Duration.ofSeconds(rules.minRestSeconds);
     }
 
     /** {@code minRestSeconds} null keeps the rest it had. */

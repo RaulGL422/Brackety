@@ -4,6 +4,7 @@ import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventOrganizationRepository;
+import dev.rgal.brackety.event.Modality;
 import dev.rgal.brackety.grouping.Competitors;
 import dev.rgal.brackety.grouping.FightGroup;
 import dev.rgal.brackety.grouping.Match;
@@ -62,7 +63,7 @@ class MatchSurroundings {
         var clubs = organizations.findWithOrganizationByEventId(match.getEventId()).stream()
                 .collect(Collectors.toMap(
                         EventOrganization::getId, o -> o.getOrganization().getName()));
-        var rest = match.isRestWaived() ? Duration.ZERO : event.minRest(match.getModalityId());
+        var rest = match.isRestWaived() ? Duration.ZERO : Modality.minRest(event, match.getModalityId());
         return new Around(
                 progress(match, group, others),
                 fighter(competitors, match.getRedId(), others, clubs, rest),
