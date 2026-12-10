@@ -2830,5 +2830,14 @@
   "@standingsDoneTitle": {"placeholders": {"count": {"type": "int"}}},
   "standingsAllDone": "Todos los grupos del Tapiz {mat} han acabado",
   "@standingsAllDone": {"placeholders": {"mat": {"type": "int"}}},
-  "standingsAllDoneBody": "Están en «Acabados», plegados. Ábrelo para ver cada podio."
+  "standingsAllDoneBody": "Están en «Acabados», plegados. Ábrelo para ver cada podio.",
+  "watchLatest": "Lo último",
+  "watchWaitingNext": "Esperando el siguiente combate del {mat}. Te avisamos aquí al empezar.",
+  "@watchWaitingNext": {"placeholders": {"mat": {"type": "String"}}},
+  "watchNewMatch": "Ha empezado otro combate en el {mat}",
+  "@watchNewMatch": {"placeholders": {"mat": {"type": "String"}}},
+  "watchNewMatchWho": "Grupo {group}: {red} contra {blue}",
+  "@watchNewMatchWho": {"placeholders": {"group": {"type": "int"}, "red": {"type": "String"}, "blue": {"type": "String"}}},
+  "watchNewMatchOpen": "Ver el nuevo combate",
+  "watchStayHere": "Quedarme aquí"
 }

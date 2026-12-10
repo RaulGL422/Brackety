@@ -10307,6 +10307,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Están en «Acabados», plegados. Ábrelo para ver cada podio.'**
   String get standingsAllDoneBody;
+
+  /// No description provided for @watchLatest.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo último'**
+  String get watchLatest;
+
+  /// No description provided for @watchWaitingNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperando el siguiente combate del {mat}. Te avisamos aquí al empezar.'**
+  String watchWaitingNext(String mat);
+
+  /// No description provided for @watchNewMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Ha empezado otro combate en el {mat}'**
+  String watchNewMatch(String mat);
+
+  /// No description provided for @watchNewMatchWho.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo {group}: {red} contra {blue}'**
+  String watchNewMatchWho(int group, String red, String blue);
+
+  /// No description provided for @watchNewMatchOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el nuevo combate'**
+  String get watchNewMatchOpen;
+
+  /// No description provided for @watchStayHere.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedarme aquí'**
+  String get watchStayHere;
 }
 
 class _AppLocalizationsDelegate

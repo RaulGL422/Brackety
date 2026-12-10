@@ -6640,4 +6640,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get standingsAllDoneBody =>
       'They are under «Finished», folded. Open it to see each podium.';
+
+  @override
+  String get watchLatest => 'Latest';
+
+  @override
+  String watchWaitingNext(String mat) {
+    return 'Waiting for the next match on $mat. You will be told here when it starts.';
+  }
+
+  @override
+  String watchNewMatch(String mat) {
+    return 'Another match started on $mat';
+  }
+
+  @override
+  String watchNewMatchWho(int group, String red, String blue) {
+    return 'Group $group: $red against $blue';
+  }
+
+  @override
+  String get watchNewMatchOpen => 'Watch the new match';
+
+  @override
+  String get watchStayHere => 'Stay here';
 }

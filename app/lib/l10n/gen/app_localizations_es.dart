@@ -6702,4 +6702,28 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get standingsAllDoneBody =>
       'Están en «Acabados», plegados. Ábrelo para ver cada podio.';
+
+  @override
+  String get watchLatest => 'Lo último';
+
+  @override
+  String watchWaitingNext(String mat) {
+    return 'Esperando el siguiente combate del $mat. Te avisamos aquí al empezar.';
+  }
+
+  @override
+  String watchNewMatch(String mat) {
+    return 'Ha empezado otro combate en el $mat';
+  }
+
+  @override
+  String watchNewMatchWho(int group, String red, String blue) {
+    return 'Grupo $group: $red contra $blue';
+  }
+
+  @override
+  String get watchNewMatchOpen => 'Ver el nuevo combate';
+
+  @override
+  String get watchStayHere => 'Quedarme aquí';
 }

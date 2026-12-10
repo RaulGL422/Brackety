@@ -1988,5 +1988,11 @@
   "standingsInPlayTitle": "In play ({count})",
   "standingsDoneTitle": "Finished ({count})",
   "standingsAllDone": "Every group on Mat {mat} has finished",
-  "standingsAllDoneBody": "They are under «Finished», folded. Open it to see each podium."
+  "standingsAllDoneBody": "They are under «Finished», folded. Open it to see each podium.",
+  "watchLatest": "Latest",
+  "watchWaitingNext": "Waiting for the next match on {mat}. You will be told here when it starts.",
+  "watchNewMatch": "Another match started on {mat}",
+  "watchNewMatchWho": "Group {group}: {red} against {blue}",
+  "watchNewMatchOpen": "Watch the new match",
+  "watchStayHere": "Stay here"
 }
