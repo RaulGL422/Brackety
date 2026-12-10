@@ -8,13 +8,14 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/mat_overview.dart';
 import '../../events/state/events_providers.dart';
 import 'day_timeline.dart';
+import 'live_mat_ties.dart';
 
 part 'live_mat_head.dart';
 
 /// One mat in «Directo»: its state on top, then «Ahora» (the match on it, or why there is none),
 /// «Después» (the next match with its group) and «Todo el tapiz» (its matches and end), each value
 /// said once. A tap opens its board.
-class LiveMatCard extends StatelessWidget {
+class LiveMatCard extends ConsumerWidget {
   const LiveMatCard({
     super.key,
     required this.eventId,
@@ -32,10 +33,12 @@ class LiveMatCard extends StatelessWidget {
       context.push('/club/mats/${mat.id}?number=${mat.number}');
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final next = mat.next;
+    final ties = ref.watch(
+      liveTiesProvider((eventId: eventId, mat: mat.number)),
+    );
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: EdgeInsets.zero,
@@ -44,13 +47,15 @@ class LiveMatCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Head(mat: mat),
+            _Head(mat: mat, tie: ties.isNotEmpty),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.l),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpacing.l,
                 children: [
+                  for (final g in ties)
+                    LiveTieAlert(eventId: eventId, group: g),
                   _Section(
                     label: l10n.liveNow,
                     child: _Now(
@@ -71,24 +76,29 @@ class LiveMatCard extends StatelessWidget {
             ),
             if (mat.matManager case final name?) ...[
               const Divider(height: 1),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.l,
-                  vertical: AppSpacing.m,
-                ),
-                child: Text(
-                  l10n.liveMatManagerIs(name),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
+              _matManager(context, name),
             ],
           ],
         ),
       ),
     );
   }
+}
+
+Widget _matManager(BuildContext context, String name) {
+  final theme = Theme.of(context);
+  return Padding(
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppSpacing.l,
+      vertical: AppSpacing.m,
+    ),
+    child: Text(
+      AppLocalizations.of(context).liveMatManagerIs(name),
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    ),
+  );
 }
 
 /// A part of the card under its small title, so each value says what it is about.

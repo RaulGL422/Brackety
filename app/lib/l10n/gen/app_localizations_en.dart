@@ -6069,6 +6069,41 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tieAlertMatchTitle => 'Tiebreak match missing';
+
+  @override
+  String tieAlertPlace(String group, int place) {
+    return '$group: place $place is not settled.';
+  }
+
+  @override
+  String tieAlertWaits(String names) {
+    return '$names. The group\'s medals are waiting.';
+  }
+
+  @override
+  String get tieAlertDecide => 'Decide now';
+
+  @override
+  String tieDialogTitle(int number) {
+    return 'Tie in group $number';
+  }
+
+  @override
+  String get tieDialogLater => 'Decide later';
+
+  @override
+  String tiesWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ties to settle',
+      one: '1 tie to settle',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String resultsTieDecideAction(int place) {
     return 'Settle place $place';
   }

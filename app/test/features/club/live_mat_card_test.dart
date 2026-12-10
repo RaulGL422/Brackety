@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:brackety/features/club/ui/live_mat_card.dart';
+import 'package:brackety/features/club/ui/live_mat_ties.dart';
 import 'package:brackety/features/events/data/mat_overview.dart';
 import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/events/state/events_providers.dart';
+import 'package:brackety/features/group_standings/data/group_result.dart';
+import 'package:brackety/features/group_standings/data/group_standings.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
@@ -71,6 +74,7 @@ void main() {
     MatOverview mat, {
     Size size = const Size(1440, 900),
     bool withForecast = false,
+    List<GroupResult> ties = const [],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -81,6 +85,7 @@ void main() {
           myEventProvider.overrideWith(
             (ref, id) => Completer<MyEvent>().future,
           ),
+          liveTiesProvider.overrideWith((ref, at) => ties),
         ],
         child: MaterialApp(
           locale: const Locale('es'),
@@ -142,6 +147,43 @@ void main() {
     expect(find.text('Revisar resultado'), findsOneWidget);
     expect(find.text('Hugo contra Alba, Grupo 5, 4-7 años'), findsOneWidget);
     expect(find.text('Hugo'), findsNothing);
+  });
+
+  testWidgets('a tie that waits colours the head and comes first', (
+    tester,
+  ) async {
+    ResultRow row(String name) => ResultRow(
+      competitorId: name,
+      name: name,
+      position: 1,
+      place: 1,
+      tied: true,
+    );
+    await pump(
+      tester,
+      mat(played: 24, total: 24),
+      ties: [
+        GroupResult(
+          groupId: 'g3',
+          categoryId: 'c1',
+          categoryName: '8-10 años',
+          groupNumber: 3,
+          matNumber: 1,
+          state: GroupState.done,
+          played: 6,
+          matches: 6,
+          pendingTie: PendingTie.decide,
+          rows: [row('Lucía'), row('Leo')],
+        ),
+      ],
+    );
+    expect(find.text('Empate por decidir'), findsNWidgets(2));
+    expect(find.text('Acabado'), findsNothing);
+    expect(
+      find.text('Grupo 3, 8-10 años: el 1.º puesto está sin decidir.'),
+      findsOne,
+    );
+    expect(find.text('Decidir ahora'), findsOneWidget);
   });
 
   testWidgets('finished: how many and the last one, nothing queued', (

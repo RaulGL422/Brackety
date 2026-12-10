@@ -1,14 +1,18 @@
 part of 'live_mat_card.dart';
 
-enum _State { live, review, noMatManager, done, idle }
+enum _State { live, review, tie, noMatManager, done, idle }
 
 class _Head extends StatelessWidget {
-  const _Head({required this.mat});
+  const _Head({required this.mat, required this.tie});
 
   final MatOverview mat;
 
+  /// A finished group's tie waits: it goes before the match under way.
+  final bool tie;
+
   _State get _state {
     if (mat.matchesInReview > 0) return _State.review;
+    if (tie) return _State.tie;
     if (mat.matchInProgress) return _State.live;
     if (mat.matManager == null) return _State.noMatManager;
     if (mat.total > 0 && mat.played == mat.total) return _State.done;
@@ -18,6 +22,7 @@ class _Head extends StatelessWidget {
   String _label(AppLocalizations l10n, _State state) => switch (state) {
     _State.live => l10n.liveStateLive,
     _State.review => l10n.liveStateReview,
+    _State.tie => l10n.resultsStateTie,
     _State.noMatManager => l10n.liveStateNoMatManager,
     _State.done => l10n.liveStateDone,
     _State.idle => l10n.liveStateIdle,
@@ -33,6 +38,7 @@ class _Head extends StatelessWidget {
     final (background, foreground) = switch (state) {
       _State.live => (scheme.onSurface, scheme.surface),
       _State.review => (colors.warningContainer, colors.onWarningContainer),
+      _State.tie => (colors.warning, colors.warningContainer),
       _ => (scheme.surfaceContainerHighest, scheme.onSurface),
     };
     final label = _label(l10n, state);
@@ -82,7 +88,8 @@ class _Head extends StatelessWidget {
   }
 }
 
-/// The state also as a shape, not only as a colour: full dot under way, diamond in review, ring else.
+/// The state also as a shape, not only as a colour: full dot under way, diamond in review, warning
+/// sign for a tie, ring else.
 class _StateMark extends StatelessWidget {
   const _StateMark({required this.state, required this.color});
 
@@ -91,6 +98,7 @@ class _StateMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (state) {
+    _State.tie => Icon(Icons.warning_amber, size: 18, color: color),
     _State.review => Transform.rotate(
       angle: 0.785398,
       child: SizedBox.square(dimension: 9, child: ColoredBox(color: color)),
