@@ -83,9 +83,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get liveSince => 'Empezó a las';
-
-  @override
   String get matsMoveGroups => 'Mover grupos entre tapices';
 
   @override
@@ -5416,7 +5413,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get liveAssignMatManager => 'Asignar encargado';
 
   @override
-  String get liveReview => 'Revisar';
+  String get liveReview => 'Revisar resultado';
 
   @override
   String get liveAssign => 'Asignar';
@@ -5450,7 +5447,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get liveStateLive => 'En curso';
 
   @override
-  String get liveStateReview => 'En revisión';
+  String get liveStateReview => 'Parado: revisar';
 
   @override
   String get liveStateNoMatManager => 'Sin encargado';
@@ -5460,9 +5457,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get liveStateDone => 'Acabado';
-
-  @override
-  String get liveNext => 'Siguiente';
 
   @override
   String get liveGroup => 'Grupo';
@@ -5482,7 +5476,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String liveTestValue(String test, int number, int of) {
-    return '$test, $number de $of';
+    return '$test, prueba $number de $of';
   }
 
   @override
@@ -5490,9 +5484,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get liveMatManager => 'Encargado';
-
-  @override
-  String get liveEnds => 'Acaba hacia';
 
   @override
   String liveVs(String red, String blue) {
@@ -5508,11 +5499,57 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get liveNoMatManagerHint =>
-      'No recibe grupos hasta que tenga encargado.';
+      'Nadie puede arbitrar aquí hasta que le asignes un encargado.';
+
+  @override
+  String get liveSectionNext => 'Después';
+
+  @override
+  String get liveSectionMat => 'Todo el tapiz';
+
+  @override
+  String liveStartedAtTime(String time) {
+    return 'Empezó a las $time';
+  }
+
+  @override
+  String liveMatchesOf(int done, int all) {
+    return '$done de $all combates';
+  }
+
+  @override
+  String liveMatEnds(String time) {
+    return 'Termina hacia las $time';
+  }
+
+  @override
+  String liveDoneNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ha terminado sus $count combates.',
+      one: 'Ha terminado su único combate.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveLastAt(String time) {
+    return 'Último a las $time';
+  }
+
+  @override
+  String get liveIdleNote =>
+      'Sin combate. Esperando a que el encargado empiece el siguiente.';
+
+  @override
+  String liveMatManagerIs(String name) {
+    return 'Encargado: $name';
+  }
 
   @override
   String get liveInReviewHint =>
-      'Un móvil mandó un resultado que choca con el servidor: decide cuál vale.';
+      'Un móvil mandó un resultado distinto al del servidor. El tapiz no sigue hasta que decidas cuál vale.';
 
   @override
   String liveOpenBoard(int mat) {
@@ -6174,6 +6211,41 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get tieAlertMatchTitle => 'Falta el combate de desempate';
+
+  @override
+  String tieAlertPlace(String group, int place) {
+    return '$group: el $place.º puesto está sin decidir.';
+  }
+
+  @override
+  String tieAlertWaits(String names) {
+    return '$names. Las medallas del grupo esperan.';
+  }
+
+  @override
+  String get tieAlertDecide => 'Decidir ahora';
+
+  @override
+  String tieDialogTitle(int number) {
+    return 'Empate en el Grupo $number';
+  }
+
+  @override
+  String get tieDialogLater => 'Decidir después';
+
+  @override
+  String tiesWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count empates por decidir',
+      one: '1 empate por decidir',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String resultsTieDecideAction(int place) {
     return 'Decidir el $place.º puesto';
   }
@@ -6340,9 +6412,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get importTemplateDone => 'Ya la tengo rellena';
-
-  @override
-  String get liveForecast => 'Previsión';
 
   @override
   String get liveSharedTitle => 'Combates repartidos';

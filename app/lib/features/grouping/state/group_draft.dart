@@ -115,10 +115,13 @@ class DraftGroup {
         )
       : this;
 
-  /// The category allows [min] to [max]: a fresh draft, or a size outside it (the range changed
-  /// meanwhile), becomes the largest that still fits who is picked.
+  /// The category allows [min] to [max]: a fresh draft opens with 4, the usual group (Raul,
+  /// 2026-12-10), or the nearest size the range allows; a size outside it (the range changed
+  /// meanwhile) becomes the largest that still fits who is picked.
   DraftGroup fitTo(int min, int max) {
     if (_size != null && size >= min && size <= max) return this;
+    final usual = 4.clamp(min, max);
+    if (_size == null && canResize(usual)) return withSize(usual);
     for (var to = max; to >= min; to--) {
       if (canResize(to)) return withSize(to);
     }

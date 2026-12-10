@@ -7,6 +7,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ## Sin publicar (en debug)
 
 ### Nuevo
+- Empate por decidir a la vista: al acabar el último combate de un grupo empatado, el encargado ve una ventana para ordenar a los empatados; si la deja, queda un aviso ámbar arriba de Combates y un contador en Clasificación. El club lo ve y lo decide en la tarjeta del tapiz de Directo.
 - Inscripciones rehecha: buscador, filtros «Sin grupo» y «Faltan datos» con su número, categoría y club; avisos en ámbar; el detalle al lado en PC y a pantalla completa en móvil, con «Borrar inscripción» aparte. Importar, reinscribir y exportar en «⋮».
 - Inscribir por pasos (Persona, Competición, Confirmar), con la categoría que le toca por edad y una casilla de privacidad obligatoria para todos.
 - Podios: «Premios entregados» en cada grupo; lo entregado baja plegado con hora y quién, y se deshace. Lo ven todos y funciona sin red. También en Directo («Medallas por entregar»). Un grupo entregado no deja cambiar su resultado hasta deshacerlo.
@@ -31,12 +32,15 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Crear grupos (ayudante): la tarjeta dice «Entrar al evento»; sin la franja «Evento en curso»; pestañas «Sin grupo» y «Grupos hechos» (en escritorio, al lado); tabla con Estatura y Peso que ordena tocando el título; «Por edad» arriba; el grupo nuevo se pliega y sus opciones muestran los tapices con los combates por disputar.
 - Directo ya no tiene «Pendiente de ti»: la revisión y el tapiz sin árbitro van en la tarjeta de su tapiz, y «Sin grupo» es un número del resumen.
 - Pantalla del árbitro rediseñada: «Tapiz N» grande con el reglamento en la cabecera; en el móvil, pestañas Combates y Clasificación; en escritorio, la clasificación en un panel lateral. La cola, por prueba con su hora aproximada; lo que frena un combate, en una etiqueta que explica el porqué al pulsarla; la hora prevista de un combate, manteniendo pulsada su fila o pasando el ratón. Clasificación en tabla, con el desempate dentro.
+- Crear grupos abre con 4 huecos (el grupo habitual); 3 o 5, en «Opciones».
+- Directo: cada tapiz dice de qué habla cada dato («Ahora», «Después» con su grupo y «Todo el tapiz»); en revisión, el aviso y «Revisar resultado» arriba; en móvil, el avance de cada grupo.
 
 ### Arreglado
 - PC: la rueda del ratón también desplaza la página sobre los márgenes vacíos, no solo sobre el contenido.
 - Previsión del día en PC: los grupos que coinciden en un tapiz (o van muy seguidos) se apilan en carriles en vez de taparse.
 - Web y admin: «Actualizar» ya no puede abrir la versión vieja guardada en el navegador; pide la nueva al servidor.
 - Entrar con el QR de un encargado ya carga sus eventos (se quedaba en «No se pudieron cargar los datos» también al reintentar).
+- Marcador: dos luchadores con el mismo nombre ya no salen como «Gana Noa»; se añade el apellido hasta distinguirlos.
 
 ## 0.10.0 (2026-12-03)
 
@@ -48,6 +52,8 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ### Cambiado
 - Competiciones sin nada de liga (TN-1): sin «fase» en Mis eventos, Personal, QR ni descargas; sin puntos por asistir ni clasificación de liga. Una liga con solo su primera fase ya se ve como liga, con «Ver la liga».
 - Invitaciones: abrir el enlace con la cuenta invitada ya entra en el evento, sin pantalla de aceptar.
+
+- Directo: cada tapiz dice de qué habla cada dato («Ahora», «Después» con su grupo y «Todo el tapiz»); en revisión, el aviso y «Revisar resultado» arriba; en móvil, el avance de cada grupo.
 
 ### Arreglado
 - Resultados: el desplegable de categoría ya no se sale con el texto al 200 % (GR-11).

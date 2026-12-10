@@ -700,7 +700,7 @@ void main() {
       expect(
         await scrolledTo(
           tester,
-          size.width < 900 ? 'Forecast' : 'The day ahead',
+          size.width < 900 ? 'Whole mat' : 'The day ahead',
         ),
         findsWidgets,
       );
@@ -719,16 +719,24 @@ void main() {
       await tester.pump(const Duration(seconds: 9));
       await tester.pumpAndSettle();
 
-      final card = await scrolledTo(tester, 'Leo Test');
+      final card = await scrolledTo(
+        tester,
+        'Leo Test against Noa Test, Group 1, 4-7',
+      );
       expect(card, findsOneWidget);
-      expect(find.text('Ana Test against Bea Test'), findsWidgets);
+      expect(find.text('Ana Test'), findsWidgets);
       expect(find.text('Group 1, 4-7'), findsWidgets);
       // The mat in review says so on the warning colour, readable.
-      final review = tester.widget<Text>(find.text('In review'));
-      final colors = BracketyColors.of(tester.element(find.text('In review')));
+      final review = tester.widget<Text>(find.text('Stopped: review'));
+      final colors = BracketyColors.of(
+        tester.element(find.text('Stopped: review')),
+      );
       expect(review.style?.color, colors.onWarningContainer);
       // The mat without a mat manager says so and the club assigns one from its card.
-      await scrolledTo(tester, 'It gets no groups until it has a mat manager.');
+      await scrolledTo(
+        tester,
+        'Nobody can referee here until you assign a mat manager.',
+      );
       expect(find.text('No mat manager'), findsWidgets);
       await tester.ensureVisible(find.text('Assign a mat manager'));
       await tester.pumpAndSettle();
@@ -764,7 +772,10 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await pumpPanel(tester, size, repository: FakeClubRepository(settings));
-      await scrolledTo(tester, 'It gets no groups until it has a mat manager.');
+      await scrolledTo(
+        tester,
+        'Nobody can referee here until you assign a mat manager.',
+      );
       expect(tester.takeException(), isNull);
 
       router.go('/events/e1/club/settings');
