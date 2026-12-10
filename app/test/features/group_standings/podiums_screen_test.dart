@@ -1,5 +1,6 @@
 import 'package:brackety/features/group_standings/data/podium.dart';
 import 'package:brackety/features/group_standings/state/group_standings_providers.dart';
+import 'package:brackety/features/group_standings/state/podium_deliveries.dart';
 import 'package:brackety/features/group_standings/ui/podiums_screen.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
@@ -64,6 +65,20 @@ void main() {
         PodiumPlace(place: 3, name: 'Iván Mora', tied: false),
       ],
     ),
+    Podium(
+      groupId: 'g0',
+      groupNumber: 3,
+      categoryName: '11-13',
+      matNumber: 3,
+      finishedAt: DateTime(2026, 12, 20, 10, 40),
+      deliveredAt: DateTime(2026, 12, 20, 10, 52),
+      deliveredBy: 'ayudante2',
+      awaitsMatManager: false,
+      places: const [
+        PodiumPlace(place: 1, name: 'Noa López', tied: false),
+        PodiumPlace(place: 2, name: 'Daniel Pérez', tied: false),
+      ],
+    ),
   ];
 
   Future<void> open(
@@ -71,6 +86,7 @@ void main() {
     List<Podium> shown, {
     Size size = const Size(360, 800),
     double scale = 1,
+    _FakeDeliveries? deliveries,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -79,8 +95,14 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [podiumsProvider.overrideWith((ref, _) async => shown)],
+        overrides: [
+          podiumsProvider.overrideWith((ref, _) async => shown),
+          podiumDeliveriesProvider.overrideWith(
+            () => deliveries ?? _FakeDeliveries(),
+          ),
+        ],
         child: MaterialApp(
+          builder: (context, child) => ToastHost(child: child!),
           theme: lightTheme(),
           localizationsDelegates: const [
             AppLocalizations.delegate,
@@ -105,6 +127,11 @@ void main() {
         expect(find.text('Mat 1, finished at 11:42'), findsOneWidget);
         expect(find.text('Lucía García'), findsOneWidget);
         expect(find.textContaining('do not hand out yet'), findsOneWidget);
+        expect(find.text('2 to hand out · 1 handed out'), findsOneWidget);
+        expect(
+          find.text('Can be marked once the tie is decided'),
+          findsOneWidget,
+        );
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
@@ -121,6 +148,24 @@ void main() {
           tester.getTopLeft(find.text('8-10, group 1')).dy,
           greaterThanOrEqualTo(tester.getTopLeft(find.text('5-7, group 2')).dy),
         );
+        expect(find.text('Medals handed out'), findsOneWidget);
+
+        // What was handed out, folded at the end: one line, who and when, and Undo.
+        await tester.scrollUntilVisible(
+          find.text('Handed out (1)'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Noa López'), findsNothing);
+        await tester.tap(find.text('Handed out (1)'));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text('Handed out at 10:52 by ayudante2'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('11-13, group 3 · Mat 3'), findsOneWidget);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         expect(tester.takeException(), isNull);
         handle.dispose();
       });
@@ -134,4 +179,83 @@ void main() {
 
     expect(find.textContaining('No group has finished yet'), findsOneWidget);
   });
+
+  testWidgets('marking a group folds it away, with Undo on the notice and in '
+      'the list', (tester) async {
+    final deliveries = _FakeDeliveries();
+    await open(
+      tester,
+      podiums,
+      size: const Size(1440, 900),
+      deliveries: deliveries,
+    );
+
+    await tester.tap(find.text('Medals handed out'));
+    await tester.pumpAndSettle();
+
+    expect(deliveries.sent, [('g1', true)]);
+    expect(find.text('Medals handed out'), findsNothing);
+    expect(find.text('1 to hand out · 2 handed out'), findsOneWidget);
+    expect(find.text('8-10, group 1: handed out'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(deliveries.sent.last, ('g1', false));
+    expect(find.text('Medals handed out'), findsOneWidget);
+
+    // From the folded list, at any time; one marked without network says it is not sent yet.
+    deliveries.state = {'e1/g1': true};
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Handed out (2)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Not sent yet'), findsOneWidget);
+    await tester.tap(find.byTooltip('Undo: 11-13, group 3 · Mat 3'));
+    await tester.pumpAndSettle();
+    expect(deliveries.sent.last, ('g0', false));
+  });
+
+  testWidgets('a mark the server refuses comes back with a notice', (
+    tester,
+  ) async {
+    final deliveries = _FakeDeliveries(accept: false);
+    await open(tester, podiums, deliveries: deliveries);
+
+    await tester.scrollUntilVisible(
+      find.text('Medals handed out'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Medals handed out'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Could not mark it'), findsOneWidget);
+    expect(find.text('Medals handed out'), findsOneWidget);
+  });
+
+  testWidgets('with every group handed out it says so', (tester) async {
+    await open(tester, [podiums.last]);
+
+    expect(find.text('All handed out'), findsOneWidget);
+    expect(find.text('Handed out (1)'), findsOneWidget);
+  });
+}
+
+/// Keeps the marks in memory; [accept] false stands for the server refusing them.
+class _FakeDeliveries extends PodiumDeliveries {
+  _FakeDeliveries({this.accept = true});
+
+  final bool accept;
+  final sent = <(String, bool)>[];
+
+  @override
+  Map<String, bool> build() => const {};
+
+  @override
+  Future<bool> mark(String eventId, String groupId, bool delivered) async {
+    sent.add((groupId, delivered));
+    state = accept
+        ? {...state, '$eventId/$groupId': delivered}
+        : ({...state}..remove('$eventId/$groupId'));
+    return accept;
+  }
 }

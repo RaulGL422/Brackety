@@ -153,4 +153,11 @@ class GroupStandingsRepository {
         Podium.fromJson(p as Map<String, dynamic>),
     ];
   }
+
+  /// «Premios entregados», or undone. The same call twice changes nothing.
+  Future<void> deliver(String eventId, String groupId, bool delivered) =>
+      _dio.post<void>(
+        '/api/v1/events/$eventId/podiums/$groupId/delivered',
+        data: {'delivered': delivered},
+      );
 }

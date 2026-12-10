@@ -8820,6 +8820,78 @@ abstract class AppLocalizations {
   /// **'Acabó a las {time}'**
   String podiumAt(String time);
 
+  /// No description provided for @podiumsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{pending, plural, =1{1 por entregar} other{{pending} por entregar}} · {done, plural, =1{1 entregado} other{{done} entregados}}'**
+  String podiumsCount(int pending, int done);
+
+  /// No description provided for @podiumDeliver.
+  ///
+  /// In es, this message translates to:
+  /// **'Premios entregados'**
+  String get podiumDeliver;
+
+  /// No description provided for @podiumDeliverAfterTie.
+  ///
+  /// In es, this message translates to:
+  /// **'Se podrá marcar al decidir el empate'**
+  String get podiumDeliverAfterTie;
+
+  /// No description provided for @podiumsDelivered.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregados ({count})'**
+  String podiumsDelivered(int count);
+
+  /// No description provided for @podiumDeliveredBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregado a las {time} por {who}'**
+  String podiumDeliveredBy(String time, String who);
+
+  /// No description provided for @podiumDeliveredAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregado a las {time}'**
+  String podiumDeliveredAt(String time);
+
+  /// No description provided for @podiumDeliveryPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregado. Pendiente de enviar: se enviará al volver la conexión.'**
+  String get podiumDeliveryPending;
+
+  /// No description provided for @podiumDeliveredDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{group}: entregado'**
+  String podiumDeliveredDone(String group);
+
+  /// No description provided for @podiumDeliverRefused.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido marcar: puede que el grupo haya cambiado. Vuelve a mirarlo.'**
+  String get podiumDeliverRefused;
+
+  /// No description provided for @podiumsAllDelivered.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo entregado'**
+  String get podiumsAllDelivered;
+
+  /// No description provided for @podiumsAllDeliveredHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Los grupos que acaben aparecerán aquí solos.'**
+  String get podiumsAllDeliveredHint;
+
+  /// No description provided for @podiumUndoLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer: {group}'**
+  String podiumUndoLabel(String group);
+
   /// No description provided for @podiumAwaitsMatManager.
   ///
   /// In es, this message translates to:

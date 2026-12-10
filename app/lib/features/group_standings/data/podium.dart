@@ -1,5 +1,6 @@
 /// A finished group and who gets each medal, for the helper at the medal table.
 /// [awaitsMatManager]: a tie for first or second still waits for the mat manager, so the places may change.
+/// [deliveredAt], [deliveredBy]: medals handed out, when and by whom; null while not.
 class Podium {
   const Podium({
     required this.groupId,
@@ -9,6 +10,8 @@ class Podium {
     this.categoryName,
     this.matNumber,
     this.finishedAt,
+    this.deliveredAt,
+    this.deliveredBy,
   });
 
   factory Podium.fromJson(Map<String, dynamic> json) => Podium(
@@ -21,6 +24,11 @@ class Podium {
       _ => null,
     },
     awaitsMatManager: json['awaitsMatManager'] as bool,
+    deliveredAt: switch (json['deliveredAt']) {
+      final String at => DateTime.parse(at).toLocal(),
+      _ => null,
+    },
+    deliveredBy: json['deliveredBy'] as String?,
     places: [
       for (final p in json['places'] as List)
         PodiumPlace.fromJson(p as Map<String, dynamic>),
@@ -33,6 +41,8 @@ class Podium {
   final int? matNumber;
   final DateTime? finishedAt;
   final bool awaitsMatManager;
+  final DateTime? deliveredAt;
+  final String? deliveredBy;
 
   /// Best first: one first, one second and the rest third.
   final List<PodiumPlace> places;
