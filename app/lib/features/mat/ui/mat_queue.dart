@@ -4,20 +4,23 @@ part of 'mat_board_screen.dart';
 /// match to play (or the one in progress) and its notices; then the queue in the order it will be
 /// played, under a heading per test; and the played ones folded at the end. On wide windows the
 /// match to play stays on the left and the queue scrolls on the right.
-class _MatManagerBoard extends StatelessWidget {
+class _MatManagerBoard extends ConsumerWidget {
   const _MatManagerBoard({
+    required this.matId,
     required this.board,
     required this.onRefresh,
     required this.refresh,
   });
 
+  final String matId;
   final MatBoard board;
   final VoidCallback onRefresh;
   final Future<void> Function() refresh;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final ties = watchMatTies(context, ref, matId, board);
     final matches = board.matches;
     final toPlay = matches
         .where((m) => m.status != MatchStatus.finished)
@@ -37,6 +40,7 @@ class _MatManagerBoard extends StatelessWidget {
     final featured = running ?? recommended;
     final queue = toPlay.where((m) => m != featured).toList();
     final now = <Widget>[
+      for (final t in ties) matTieAlert(l10n, board, t),
       if (board.syncingMats.isNotEmpty && !board.offline)
         _SyncingNotice(mats: board.syncingMats, onRecheck: onRefresh),
       if (!board.offline) _RestEndRefresh(board: board, onRefresh: onRefresh),

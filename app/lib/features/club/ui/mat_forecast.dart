@@ -28,12 +28,10 @@ class MatAgenda extends StatelessWidget {
 }
 
 /// One mat's day as a list: what it played, what is under way and what follows, with its end.
-/// [inCard]: inside the mat's own card, so titled «Previsión» instead of with the mat.
 class MatForecast extends StatelessWidget {
-  const MatForecast({super.key, required this.mat, this.inCard = false});
+  const MatForecast({super.key, required this.mat});
 
   final MatOverview mat;
-  final bool inCard;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +49,7 @@ class MatForecast extends StatelessWidget {
             spacing: AppSpacing.m,
             children: [
               Text(
-                inCard ? l10n.liveForecast : l10n.matTitle(mat.number),
+                l10n.matTitle(mat.number),
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),

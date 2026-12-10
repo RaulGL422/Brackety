@@ -221,7 +221,7 @@ public class ScoreboardService {
             throw EventException.invalid("Say which fighter.");
         }
         if (NEED_REASON.contains(type) && reason.isEmpty()) {
-            throw EventException.invalid("A warning or disqualification needs a reason.");
+            throw EventException.invalid("This action needs a reason.");
         }
         var adjust = type == MatchEventType.CLOCK_ADJUST;
         if (adjust && (request.deltaMs() == null || request.deltaMs() == 0)) {

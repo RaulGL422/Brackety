@@ -11,6 +11,7 @@ import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
 import '../../home/data/league_overview.dart';
 import '../../home/ui/event_entry.dart';
+import '../../mat/state/mat_ties.dart';
 import '../../mat/ui/mat_board_screen.dart';
 import '../../offline/ui/sync_status_icon.dart';
 import '../../rulebook/rulebook.dart';
@@ -53,6 +54,7 @@ class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
     final size = WindowSize.of(context);
     final wide = size != WindowSize.compact;
     final desktop = size == WindowSize.expanded;
+    final ties = ref.watch(matTiesProvider(widget.matId)).length;
     final standings = MatStandings(
       eventId: widget.eventId,
       matId: widget.matId,
@@ -66,19 +68,13 @@ class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
         shape: const Border(),
         toolbarHeight: 80,
         title: _Title(event: event?.name, mat: widget.matNumber),
-        actions: [
-          const SyncStatusIcon(),
-          if (desktop)
-            _StandingsAction(open: _standingsOpen, onPressed: _toggleStandings),
-          _RulebookAction(eventId: widget.eventId, labelled: wide),
-          if (extras.isNotEmpty) _MoreMenu(extras: extras),
-          const SizedBox(width: AppSpacing.s),
-        ],
+        actions: _actions(extras, wide: wide, desktop: desktop, ties: ties),
         bottom: desktop
             ? null
             : _Tabs(
                 labels: [l10n.eventTabMatches, l10n.eventTabStandings],
                 wide: wide,
+                ties: ties,
               ),
       ),
       body: desktop
@@ -102,6 +98,24 @@ class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
           : DefaultTabController(length: 2, child: scaffold),
     );
   }
+
+  List<Widget> _actions(
+    List<_Extra> extras, {
+    required bool wide,
+    required bool desktop,
+    required int ties,
+  }) => [
+    const SyncStatusIcon(),
+    if (desktop)
+      _StandingsAction(
+        open: _standingsOpen,
+        ties: ties,
+        onPressed: _toggleStandings,
+      ),
+    _RulebookAction(eventId: widget.eventId, labelled: wide),
+    if (extras.isNotEmpty) _MoreMenu(extras: extras),
+    const SizedBox(width: AppSpacing.s),
+  ];
 
   List<_Extra> _extras(AppLocalizations l10n, MyEvent event) => [
     if (event.can(EventPermission.moveGroups) ||
@@ -154,10 +168,13 @@ typedef _Extra = (String label, String route);
 
 /// The two tabs on the band: full width on a phone, to the left on wider windows.
 class _Tabs extends StatelessWidget implements PreferredSizeWidget {
-  const _Tabs({required this.labels, required this.wide});
+  const _Tabs({required this.labels, required this.wide, required this.ties});
 
   final List<String> labels;
   final bool wide;
+
+  /// Ties waiting on the mat, counted on «Clasificación».
+  final int ties;
 
   @override
   Size get preferredSize => const Size.fromHeight(AppSizes.touchTarget);
@@ -179,7 +196,12 @@ class _Tabs extends StatelessWidget implements PreferredSizeWidget {
         dividerHeight: 0,
         labelStyle: Theme.of(context).textTheme.titleSmall,
         unselectedLabelStyle: Theme.of(context).textTheme.titleSmall,
-        tabs: [for (final l in labels) Tab(text: l)],
+        tabs: [
+          for (final (i, l) in labels.indexed)
+            Tab(
+              child: i == 1 ? _TieBadge(ties: ties, child: Text(l)) : Text(l),
+            ),
+        ],
       ),
     );
   }
@@ -187,9 +209,14 @@ class _Tabs extends StatelessWidget implements PreferredSizeWidget {
 
 /// «Clasificación» on a desktop: a button in the header that shows whether its panel is open.
 class _StandingsAction extends StatelessWidget {
-  const _StandingsAction({required this.open, required this.onPressed});
+  const _StandingsAction({
+    required this.open,
+    required this.ties,
+    required this.onPressed,
+  });
 
   final bool open;
+  final int ties;
   final VoidCallback onPressed;
 
   @override
@@ -206,10 +233,41 @@ class _StandingsAction extends StatelessWidget {
           foregroundColor: colors.onBand,
           backgroundColor: open ? colors.onBand.withValues(alpha: 0.16) : null,
         ),
-        icon: icon,
+        icon: _TieBadge(ties: ties, offset: null, child: icon),
         label: label,
         onPressed: onPressed,
       ),
+    );
+  }
+}
+
+/// The ties that wait on the mat, in the warning colours of their notice.
+class _TieBadge extends StatelessWidget {
+  const _TieBadge({
+    required this.ties,
+    required this.child,
+    this.offset = const Offset(16, -6),
+  });
+
+  final int ties;
+  final Widget child;
+
+  /// Past a tab's word; null, the corner of an icon.
+  final Offset? offset;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = BracketyColors.of(context);
+    return Badge(
+      isLabelVisible: ties > 0,
+      backgroundColor: colors.warning,
+      textColor: colors.warningContainer,
+      offset: offset,
+      label: Text(
+        '$ties',
+        semanticsLabel: AppLocalizations.of(context).tiesWaiting(ties),
+      ),
+      child: child,
     );
   }
 }

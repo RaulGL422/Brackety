@@ -83,9 +83,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get liveSince => 'Started at';
-
-  @override
   String get matsMoveGroups => 'Move groups between mats';
 
   @override
@@ -5369,7 +5366,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveAssignMatManager => 'Assign a mat manager';
 
   @override
-  String get liveReview => 'Review';
+  String get liveReview => 'Review result';
 
   @override
   String get liveAssign => 'Assign';
@@ -5403,7 +5400,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveStateLive => 'Under way';
 
   @override
-  String get liveStateReview => 'In review';
+  String get liveStateReview => 'Stopped: review';
 
   @override
   String get liveStateNoMatManager => 'No mat manager';
@@ -5413,9 +5410,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveStateDone => 'Done';
-
-  @override
-  String get liveNext => 'Next';
 
   @override
   String get liveGroup => 'Group';
@@ -5435,7 +5429,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String liveTestValue(String test, int number, int of) {
-    return '$test, $number of $of';
+    return '$test, test $number of $of';
   }
 
   @override
@@ -5443,9 +5437,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveMatManager => 'Mat manager';
-
-  @override
-  String get liveEnds => 'Ends around';
 
   @override
   String liveVs(String red, String blue) {
@@ -5460,11 +5451,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveNoMatManagerHint =>
-      'It gets no groups until it has a mat manager.';
+      'Nobody can referee here until you assign a mat manager.';
+
+  @override
+  String get liveSectionNext => 'Next';
+
+  @override
+  String get liveSectionMat => 'Whole mat';
+
+  @override
+  String liveStartedAtTime(String time) {
+    return 'Started at $time';
+  }
+
+  @override
+  String liveMatchesOf(int done, int all) {
+    return '$done of $all matches';
+  }
+
+  @override
+  String liveMatEnds(String time) {
+    return 'Ends around $time';
+  }
+
+  @override
+  String liveDoneNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'It has finished its $count matches.',
+      one: 'It has finished its only match.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveLastAt(String time) {
+    return 'Last one at $time';
+  }
+
+  @override
+  String get liveIdleNote =>
+      'No match. Waiting for the mat manager to start the next one.';
+
+  @override
+  String liveMatManagerIs(String name) {
+    return 'Mat manager: $name';
+  }
 
   @override
   String get liveInReviewHint =>
-      'A phone sent a result that clashes with the server: decide which one stands.';
+      'A phone sent a result that differs from the server\'s. The mat waits until you decide which one stands.';
 
   @override
   String liveOpenBoard(int mat) {
@@ -6032,6 +6069,41 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tieAlertMatchTitle => 'Tiebreak match missing';
+
+  @override
+  String tieAlertPlace(String group, int place) {
+    return '$group: place $place is not settled.';
+  }
+
+  @override
+  String tieAlertWaits(String names) {
+    return '$names. The group\'s medals are waiting.';
+  }
+
+  @override
+  String get tieAlertDecide => 'Decide now';
+
+  @override
+  String tieDialogTitle(int number) {
+    return 'Tie in group $number';
+  }
+
+  @override
+  String get tieDialogLater => 'Decide later';
+
+  @override
+  String tiesWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ties to settle',
+      one: '1 tie to settle',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String resultsTieDecideAction(int place) {
     return 'Settle place $place';
   }
@@ -6199,9 +6271,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importTemplateDone => 'I have it filled in';
-
-  @override
-  String get liveForecast => 'Forecast';
 
   @override
   String get liveSharedTitle => 'Spread matches';
