@@ -120,7 +120,7 @@ class _LiveState extends ConsumerState<_Live> {
             ),
             const SizedBox(height: AppSpacing.l),
             if (phone && mats.length > 1)
-              MatJumps(mats: mats, keys: _keys)
+              MatJumps(eventId: widget.eventId, mats: mats, keys: _keys)
             else if (!phone)
               DayTimeline(
                 mats: [

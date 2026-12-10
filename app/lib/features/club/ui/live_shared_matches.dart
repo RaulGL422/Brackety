@@ -6,18 +6,28 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/mat_overview.dart';
 import '../../group_standings/data/group_result.dart';
 import '../../group_standings/state/group_standings_providers.dart';
+import 'live_mat_ties.dart';
 
 /// «Tapiz 1 · Tapiz 2…» on a phone: a tap scrolls to that mat's card, its dot says how it is.
-class MatJumps extends StatelessWidget {
-  const MatJumps({super.key, required this.mats, required this.keys});
+class MatJumps extends ConsumerWidget {
+  const MatJumps({
+    super.key,
+    required this.eventId,
+    required this.mats,
+    required this.keys,
+  });
 
+  final String eventId;
   final List<MatOverview> mats;
   final Map<String, GlobalKey> keys;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = BracketyColors.of(context);
+    bool tie(MatOverview m) => ref
+        .watch(liveTiesProvider((eventId: eventId, mat: m.number)))
+        .isNotEmpty;
     final scheme = Theme.of(context).colorScheme;
     return Wrap(
       spacing: AppSpacing.s,
@@ -30,7 +40,7 @@ class MatJumps extends StatelessWidget {
               size: 10,
               color: m.isDisabled
                   ? scheme.outline
-                  : m.matchesInReview > 0 || m.matManager == null
+                  : m.matchesInReview > 0 || m.matManager == null || tie(m)
                   ? colors.warning
                   : colors.success,
             ),

@@ -9,12 +9,22 @@ import '../../match/ui/undo_text.dart';
 /// The words of the scoreboard around the buttons (the mobile design approved by Raul,
 /// 2026-11-30): the note under the clock, the foot and each corner's rest.
 
-/// How the notes name a fighter, as in the design ("Gana Lucía"): a person by the first
-/// name, a team as "Equipo N".
-String shortName(AppLocalizations l10n, Corner corner) =>
-    corner.teamNumber != null
-    ? corner.label(l10n)
-    : corner.name.split(' ').first;
+/// How the notes name [side]'s fighter, as in the design ("Gana Lucía"): a person by the first
+/// name, a team as "Equipo N". Two Noas on the mat: as many words as tell them apart ("Noa Díaz").
+String shortName(AppLocalizations l10n, MatchView view, Side side) {
+  final corner = view.corner(side);
+  if (corner.teamNumber != null) return corner.label(l10n);
+  final words = corner.name.split(' ');
+  final other = view
+      .corner(side == Side.red ? Side.blue : Side.red)
+      .name
+      .split(' ');
+  for (var n = 1; n < words.length; n++) {
+    final start = words.take(n).join(' ');
+    if (start != other.take(n).join(' ')) return start;
+  }
+  return corner.name;
+}
 
 /// "a, b o c".
 String orList(AppLocalizations l10n, List<String> items) => items.length < 2
@@ -45,7 +55,7 @@ String resultNote(AppLocalizations l10n, MatchView view) {
   return winner == null
       ? l10n.noteDraw(red, blue)
       : l10n.noteWins(
-          shortName(l10n, view.corner(winner)),
+          shortName(l10n, view, winner),
           winHow(l10n, view),
           red,
           blue,
@@ -81,7 +91,7 @@ String footerText(AppLocalizations l10n, MatchView view, {required bool over}) {
   final winner = view.winner;
   if (over && winner != null) {
     return l10n.footerWinsIfFinish(
-      shortName(l10n, view.corner(winner)),
+      shortName(l10n, view, winner),
       winHow(l10n, view),
     );
   }
@@ -94,11 +104,7 @@ String lastAction(AppLocalizations l10n, MatchView view, TimelineEntry e) {
   final side = e.side;
   if (e.action != MatchAction.point || side == null) return undoTarget(l10n, e);
   return l10n
-      .footerLastPoint(
-        e.points,
-        e.reason ?? '',
-        shortName(l10n, view.corner(side)),
-      )
+      .footerLastPoint(e.points, e.reason ?? '', shortName(l10n, view, side))
       .replaceAll('  ', ' ')
       .replaceAll(' ,', ',');
 }
