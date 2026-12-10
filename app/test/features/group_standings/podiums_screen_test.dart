@@ -180,6 +180,15 @@ void main() {
     expect(find.textContaining('No group has finished yet'), findsOneWidget);
   });
 
+  testWidgets(
+    'opened by a reload, with nothing behind, the way back is there',
+    (tester) async {
+      await open(tester, const []);
+
+      expect(find.byTooltip('Back to My events'), findsOneWidget);
+    },
+  );
+
   testWidgets('marking a group folds it away, with Undo on the notice and in '
       'the list', (tester) async {
     final deliveries = _FakeDeliveries();

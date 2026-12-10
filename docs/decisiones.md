@@ -41,5 +41,6 @@ Anteriores:
 - 2026-12-09 · Trofeo: del tercero abajo, todos bronce (en un grupo de 5, el 4.º y el 5.º); en Ajustes, 3 terceros. Cambia el «2 terceros» del 2026-12-08 · Raul.
 - 2026-12-10 · Cada prueba tiene su descanso mínimo (sin él, el del evento), sus advertencias (motivos de la lista global o propios, puntos por advertencia y descalificación) y, opcional, su PDF de reglamento; el global sigue aparte · Raul.
 - 2026-12-10 · «Premios entregados» en Podios: compartido, guarda quién y cuándo, se deshace, funciona sin red; lo entregado se pliega al final; también en Directo. Solo se entrega con el empate decidido y, entregado, el resultado no se edita hasta deshacerlo · Raul.
+- 2026-12-10 · Tapiz con varias categorías de pruebas distintas: cada categoría pasa a su siguiente prueba al acabar la suya, sin esperar a las demás del tapiz (antes el tapiz se quedaba sin recomendación si la otra estaba en descanso) · Raul.
 - 2026-12-10 · Crear grupos abre con 4 huecos dentro del rango de la categoría (antes, el máximo) · Raul.
 - 2026-12-09 · Empate por decidir: al acabar el grupo se abre sola la ventana para el encargado (una vez); luego aviso ámbar fijo en Combates y contador en Clasificación; no bloquea el siguiente combate, sin sonido ni vibración; el club también decide desde Directo; el árbitro sin encargo no lo ve · Raul.

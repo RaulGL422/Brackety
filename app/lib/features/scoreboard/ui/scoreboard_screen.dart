@@ -86,16 +86,25 @@ class ScoreboardScreen extends ConsumerWidget {
   ) => LiveBoard(
     view: view,
     locks: ref.read(matchControllerProvider(matchId).notifier).locks,
-    onAction: (action, {side, points = 1, finish, reason}) => _act(
-      context,
-      ref,
-      view,
-      action,
-      side: side,
-      points: points,
-      finish: finish,
-      reason: reason,
-    ),
+    onAction: (action, {side, points = 1, finish, reason}) async {
+      await _act(
+        context,
+        ref,
+        view,
+        action,
+        side: side,
+        points: points,
+        finish: finish,
+        reason: reason,
+      );
+      // Finalizar is confirmed first: then straight back to the mat, no «Siguiente combate» on
+      // top (Raul, 2026-12-10). Refused: stay, the toast says why.
+      final finished =
+          ref.read(matchControllerProvider(matchId)).value?.finished ?? false;
+      if (action == MatchAction.finish && finished && context.mounted) {
+        leave();
+      }
+    },
     onAdjust: (delta) =>
         _send(context, ref, MatchAction.clockAdjust, delta: delta),
     onFlag: (side) => _warn(context, ref, view, side),

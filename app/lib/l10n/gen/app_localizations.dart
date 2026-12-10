@@ -8106,18 +8106,6 @@ abstract class AppLocalizations {
   /// **'{corner} · {club}'**
   String cornerOfClub(String corner, String club);
 
-  /// No description provided for @cornerReady.
-  ///
-  /// In es, this message translates to:
-  /// **'Puede empezar'**
-  String get cornerReady;
-
-  /// No description provided for @cornerRested.
-  ///
-  /// In es, this message translates to:
-  /// **'Puede empezar: descansó {time}'**
-  String cornerRested(String time);
-
   /// No description provided for @winnerBadge.
   ///
   /// In es, this message translates to:
