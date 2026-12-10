@@ -8,6 +8,7 @@ export 'src/feedback/toast.dart';
 export 'src/l10n/localizations.dart';
 export 'src/layout/adaptive_scaffold.dart';
 export 'src/layout/adaptive_shell.dart';
+export 'src/layout/margin_scroll.dart';
 export 'src/layout/window_size.dart';
 export 'src/network/dio_provider.dart';
 export 'src/server_info/app_version.dart';

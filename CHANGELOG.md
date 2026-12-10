@@ -32,7 +32,10 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Pantalla del árbitro rediseñada: «Tapiz N» grande con el reglamento en la cabecera; en el móvil, pestañas Combates y Clasificación; en escritorio, la clasificación en un panel lateral. La cola, por prueba con su hora aproximada; lo que frena un combate, en una etiqueta que explica el porqué al pulsarla; la hora prevista de un combate, manteniendo pulsada su fila o pasando el ratón. Clasificación en tabla, con el desempate dentro.
 
 ### Arreglado
+- PC: la rueda del ratón también desplaza la página sobre los márgenes vacíos, no solo sobre el contenido.
+- Previsión del día en PC: los grupos que coinciden en un tapiz (o van muy seguidos) se apilan en carriles en vez de taparse.
 - Web y admin: «Actualizar» ya no puede abrir la versión vieja guardada en el navegador; pide la nueva al servidor.
+- Entrar con el QR de un encargado ya carga sus eventos (se quedaba en «No se pudieron cargar los datos» también al reintentar).
 
 ## 0.10.0 (2026-12-03)
 

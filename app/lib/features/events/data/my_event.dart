@@ -1,6 +1,18 @@
 import 'measure_rules.dart';
 
-enum EventRole { club, grouper, matManager }
+enum EventRole {
+  club('CLUB'),
+  grouper('GROUPER'),
+  matManager('MAT_MANAGER');
+
+  const EventRole(this.wire);
+
+  final String wire;
+
+  /// Null for one this app does not know yet: a newer server's.
+  static EventRole? fromWire(String wire) =>
+      values.where((r) => r.wire == wire).firstOrNull;
+}
 
 /// Whether the club has started or finished a phase; an older server's events have not started.
 enum PhaseState {
@@ -71,7 +83,7 @@ class MyEvent {
     date: DateTime.parse(json['date'] as String),
     roles: {
       for (final role in json['roles'] as List)
-        EventRole.values.byName((role as String).toLowerCase()),
+        ?EventRole.fromWire(role as String),
     },
     permissions: EventPermission.fromJson(json['permissions']),
     matId: json['matId'] as String?,

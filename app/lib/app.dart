@@ -38,9 +38,11 @@ class BracketyApp extends ConsumerWidget {
           hold: ref.watch(
             offlineSyncProvider.select((s) => s.pendingCount > 0),
           ),
-          child: _TextSize(
-            child: ToastHost(
-              child: DebugBanner(child: VerificationBanner(child: child!)),
+          child: MarginScroll(
+            child: _TextSize(
+              child: ToastHost(
+                child: DebugBanner(child: VerificationBanner(child: child!)),
+              ),
             ),
           ),
         ),
