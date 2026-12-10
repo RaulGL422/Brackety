@@ -5165,14 +5165,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get cornerReady => 'Puede empezar';
-
-  @override
-  String cornerRested(String time) {
-    return 'Puede empezar: descansó $time';
-  }
-
-  @override
   String get winnerBadge => 'Gana';
 
   @override

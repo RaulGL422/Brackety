@@ -22,7 +22,7 @@ Que cualquier pantalla o servicio se entienda sin haberlo escrito. El prototipo 
 5. Reglas automáticas para que no vuelva a pasar: `tools/code_metrics.py` (hecho, 2026-11-18) mide archivos largos, métodos de 60 líneas o más, features de la app en un ciclo de imports y código duplicado; el CI (trabajo `metrics`) falla si una cifra supera su límite en `tools/code_metrics.json`, y los límites solo bajan. Después: lints más estrictos en Flutter y ArchUnit en Java (fase L0 de `plan-limpieza.md`).
 
 ## 2. Pantallas ordenadas y revisión de diseño
-- Toda PR que cambie una pantalla pasa **la skill `frontend-design`** (plugin del proyecto) y capturas con Playwright en 360×800, 800×1280 y 1440×900 antes de pedir revisión (`.claude/rules/frontend-flutter.md`).
+- Toda PR que cambie una pantalla pasa **la skill `frontend-design`** (plugin del proyecto) y capturas con Playwright de las pantallas que cambia (no de toda la app) en 360×800, 800×1280 y 1440×900 antes de pedir revisión (`.claude/rules/frontend-flutter.md`).
 - Revisión completa (una vez, tras el refactor): todas las pantallas de app y admin contra `07-diseno.md`. Salida: lista priorizada y maquetas antes de programar.
 - Ya pendiente en `pendientes.md` (Diseño tras la Fase 1): anchos de escritorio, más información por pantalla, previsión del día por tapiz, sistema neutro en todas las pantallas y "Tapiz" según el deporte.
 - Arquitectura de la información del evento: `eventos-ux.md`.

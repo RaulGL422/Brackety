@@ -57,7 +57,8 @@ La URL de la API entra por `--dart-define-from-file=env/<destino>.json` (`API_BA
 - Gradle (Android) usa JDK 21 (`flutter config --jdk-dir`); el servidor, JDK 25.
 
 ## Navegador automatizado (Claude Code)
-- Plugin `playwright` del proyecto (`.claude/settings.json`): Claude abre app (5000) y admin (5001), recorre flujos y hace capturas en 360×800, 800×1280 y 1440×900.
+- Capturas: solo de las pantallas y estados que cambia la tarea, nunca recorridos de toda la app. `PWC=<ruta a playwright-core> node tools/ui_check.cjs --user club1 --path /events/<id>/podiums --wait Podios [--sizes 360x800,1440x900] [--dark]`: un solo inicio de sesión (la API limita los inicios por minuto), espera al texto y a que no quede indicador de carga (nunca esperas fijas) y falla si la consola muestra desbordes o excepciones. Salida en `build/ui-check/`.
+- Interacciones (pulsar, marcar) que la herramienta no cubre: script propio de un solo flujo, con las mismas esperas.
 - Flutter web pinta en un canvas: en debug y con `APP_ENV=dev`, `enableSemanticsForAutomation()` (de `brackety_core`) activa el árbol de semántica para que Playwright encuentre botones y campos por su etiqueta. En release sigue apagado.
 - Widgets sin texto visible (iconos): añadir `tooltip` o `Semantics(label:)` traducido; sirve también a lectores de pantalla.
 - No sustituye a los widget tests ni a la prueba manual de Raul.
