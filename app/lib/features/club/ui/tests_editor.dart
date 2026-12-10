@@ -65,6 +65,11 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
         fullscreenDialog: true,
         builder: (_) => TestPage(
           initial: initial,
+          eventId: widget.eventId,
+          eventRest: widget.settings.minRest,
+          eventReasons:
+              widget.settings.ownWarningReasons ??
+              widget.settings.sportWarningReasons,
           otherNames: [
             for (final (i, t) in _tests.indexed)
               if (i != index) t.name,

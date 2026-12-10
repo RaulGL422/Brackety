@@ -22,17 +22,25 @@ class _FakeRulebooks extends RulebookRepository {
   Future<String?> fileName(String eventId) async => name;
 
   @override
-  Future<List<int>?> pdf(String eventId) async => bytes;
+  Future<List<TestRulebook>> tests(String eventId) async => const [];
 
   @override
-  Future<void> upload(String eventId, String name, List<int> bytes) async {
+  Future<List<int>?> pdf(String eventId, [String? testId]) async => bytes;
+
+  @override
+  Future<void> upload(
+    String eventId,
+    String name,
+    List<int> bytes, [
+    String? testId,
+  ]) async {
     if (uploadError case final e?) throw e;
     this.name = name;
     this.bytes = bytes;
   }
 
   @override
-  Future<void> delete(String eventId) async {
+  Future<void> delete(String eventId, [String? testId]) async {
     name = null;
     bytes = null;
   }

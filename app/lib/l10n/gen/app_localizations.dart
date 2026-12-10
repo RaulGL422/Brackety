@@ -10217,6 +10217,144 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Marca la casilla para inscribir.'**
   String get entryConsentRequired;
+
+  /// No description provided for @testRulebookHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo para esta prueba. Si no subes ninguno, el encargado ve el reglamento general.'**
+  String get testRulebookHint;
+
+  /// No description provided for @testRestTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Descanso'**
+  String get testRestTitle;
+
+  /// No description provided for @testRest.
+  ///
+  /// In es, this message translates to:
+  /// **'Descanso mínimo entre combates (segundos)'**
+  String get testRest;
+
+  /// No description provided for @testRestHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El del evento son {seconds} s. Se puede cambiar aunque ya haya combates jugados.'**
+  String testRestHint(int seconds);
+
+  /// No description provided for @testRestInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Entre 0 y 600 segundos'**
+  String get testRestInvalid;
+
+  /// No description provided for @testWarningsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencias'**
+  String get testWarningsTitle;
+
+  /// No description provided for @testWarningPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos al rival por advertencia'**
+  String get testWarningPoints;
+
+  /// No description provided for @testWarningPointsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Separados por comas: la 1.ª, la 2.ª… La última se repite. Ejemplo: 0, 1, 2'**
+  String get testWarningPointsHint;
+
+  /// No description provided for @testWarningPointsInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Números de 0 a 20 separados por comas (hasta 10)'**
+  String get testWarningPointsInvalid;
+
+  /// No description provided for @testDisqualifyAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencias para descalificar'**
+  String get testDisqualifyAt;
+
+  /// No description provided for @testDisqualifyAtHint.
+  ///
+  /// In es, this message translates to:
+  /// **'0: nunca descalifica.'**
+  String get testDisqualifyAtHint;
+
+  /// No description provided for @testDisqualifyAtInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Entre 0 y 10'**
+  String get testDisqualifyAtInvalid;
+
+  /// No description provided for @testOwnReasons.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivos propios de esta prueba'**
+  String get testOwnReasons;
+
+  /// No description provided for @testOwnReasonsOn.
+  ///
+  /// In es, this message translates to:
+  /// **'El árbitro elige entre los de abajo.'**
+  String get testOwnReasonsOn;
+
+  /// No description provided for @testOwnReasonsOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa la lista global del evento (si la cambias, esta prueba la sigue):'**
+  String get testOwnReasonsOff;
+
+  /// No description provided for @testReasons.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivos'**
+  String get testReasons;
+
+  /// No description provided for @testReasonsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Uno por línea. «Otro» siempre se puede escribir a mano.'**
+  String get testReasonsHint;
+
+  /// No description provided for @testReasonsInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta 20 motivos de 60 letras como mucho'**
+  String get testReasonsInvalid;
+
+  /// No description provided for @testRulebookTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamento de la prueba'**
+  String get testRulebookTitle;
+
+  /// No description provided for @testRulebookAfterSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda la prueba para poder subir su reglamento.'**
+  String get testRulebookAfterSave;
+
+  /// No description provided for @rulebookNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora en tu tapiz'**
+  String get rulebookNow;
+
+  /// No description provided for @rulebookGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamento general'**
+  String get rulebookGeneral;
+
+  /// No description provided for @rulebookGeneralHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para las pruebas sin reglamento propio'**
+  String get rulebookGeneralHint;
 }
 
 class _AppLocalizationsDelegate
