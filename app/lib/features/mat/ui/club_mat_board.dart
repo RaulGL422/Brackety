@@ -60,7 +60,8 @@ class _BoardList extends StatelessWidget {
               ),
             ),
           if (running.isEmpty)
-            toPlay.isEmpty && played.isNotEmpty
+            // A mat on the team pool keeps taking matches: never finished.
+            toPlay.isEmpty && played.isNotEmpty && !board.teamPool
                 ? _MatState(
                     title: l10n.clubMatDone(board.matNumber),
                     body: lastAt == null
@@ -79,7 +80,7 @@ class _BoardList extends StatelessWidget {
           _RestEndRefresh(board: board, onRefresh: onRefresh),
           if (board.teamPool)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.m),
+              padding: const EdgeInsets.only(top: AppSpacing.m),
               child: Text(l10n.matTeamPoolNotice, style: text.bodySmall),
             ),
           Padding(

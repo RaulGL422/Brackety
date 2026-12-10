@@ -41,8 +41,9 @@ void main() {
         : null,
   );
 
-  MatBoard board(List<BoardMatch> matches) => MatBoard(
+  MatBoard board(List<BoardMatch> matches, {bool teamPool = false}) => MatBoard(
     matNumber: 1,
+    teamPool: teamPool,
     groups: [
       const BoardGroup(
         id: 'g1',
@@ -132,5 +133,17 @@ void main() {
     expect(find.text('Mat 1 finished'), findsOneWidget);
     expect(find.text('The last one finished at 11:42.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a mat on the team pool is never finished: it waits', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      board([match('m1', MatchStatus.finished)], teamPool: true),
+    );
+
+    expect(find.text('Waiting for a match'), findsOneWidget);
+    expect(find.text('Mat 1 finished'), findsNothing);
   });
 }
