@@ -192,7 +192,7 @@ class _SectionTitle extends StatelessWidget {
         textBaseline: TextBaseline.alphabetic,
         spacing: AppSpacing.s,
         children: [
-          Text(title, style: text.titleMedium),
+          Flexible(child: Text(title, style: text.titleMedium)),
           Text(
             '$count',
             style: text.titleMedium?.copyWith(

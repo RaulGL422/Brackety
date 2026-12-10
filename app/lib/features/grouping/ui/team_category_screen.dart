@@ -379,6 +379,11 @@ class _TeamGroupsState extends ConsumerState<_TeamGroups> {
       matId: null,
       refresh: () => _refresh(ref, widget.categoryKey),
       label: label,
+      members: [
+        for (final id in _group.members)
+          for (final t in teams)
+            if (t.id == id) (name: l10n.teamName(t.number), club: null),
+      ],
     );
     if (!mounted) return;
     setState(() {

@@ -318,12 +318,27 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repository.created.single.members, ['p0', 'p1', 'p2', 'p3']);
-      // A notice, not a dialog: the helper goes on with the next group.
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text('Group created: Group 1 · Mat 2'), findsOneWidget);
-      expect(find.text('Undo'), findsWidgets);
+      // The new group, big (Raul, 2026-12-10): number, mat and who is in it, with Undo.
+      expect(find.text('Group 1 created'), findsOneWidget);
+      expect(find.text('Goes to Mat 2'), findsOneWidget);
+      for (final name in ['Ana', 'Bea', 'Carla', 'Diego']) {
+        expect(
+          find.descendant(
+            of: find.byType(Dialog),
+            matching: find.text('$name Prueba'),
+          ),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('Undo'), findsOneWidget);
       expect(repository.createdOnMat.single, isNull);
       expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+      await tester.tap(find.text('Create the next group'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsNothing);
     });
   }
 
@@ -822,6 +837,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(repository.createdOnMat.single, 'm1');
+        await tester.tap(find.text('Create the next group'));
+        await tester.pumpAndSettle();
         // Back to automatic for the next group.
         await openOptions(tester);
         expect(tester.widget<MatList>(find.byType(MatList)).matId, isNull);

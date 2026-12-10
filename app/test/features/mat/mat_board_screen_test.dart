@@ -376,6 +376,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.text('To be fought'));
+    await tester.pumpAndSettle();
 
     final waiting = tester.widget<ListTile>(
       matchTile('Carla', 'Diego · Wildcard'),

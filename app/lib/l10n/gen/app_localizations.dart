@@ -2384,12 +2384,6 @@ abstract class AppLocalizations {
   /// **'En curso'**
   String get matInProgress;
 
-  /// No description provided for @matPending.
-  ///
-  /// In es, this message translates to:
-  /// **'Otros combates disponibles'**
-  String get matPending;
-
   /// No description provided for @matAfterTest.
   ///
   /// In es, this message translates to:
@@ -2503,12 +2497,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Volver al marcador'**
   String get matBackToScoreboard;
-
-  /// No description provided for @matWatch.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver el combate'**
-  String get matWatch;
 
   /// No description provided for @matGroups.
   ///
@@ -5969,12 +5957,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Hay un combate en curso: el siguiente se podrá empezar cuando acabe.'**
   String get matOneAtATime;
-
-  /// No description provided for @matQueued.
-  ///
-  /// In es, this message translates to:
-  /// **'Pendientes'**
-  String get matQueued;
 
   /// No description provided for @keepMatch.
   ///
@@ -10205,6 +10187,162 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Marca la casilla para inscribir.'**
   String get entryConsentRequired;
+
+  /// No description provided for @groupCreatedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo {number} creado'**
+  String groupCreatedTitle(int number);
+
+  /// No description provided for @groupCreatedPeople.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 integrante} other{{count} integrantes}}'**
+  String groupCreatedPeople(int count);
+
+  /// No description provided for @groupCreatedGoesTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Va al {mat}'**
+  String groupCreatedGoesTo(String mat);
+
+  /// No description provided for @groupCreatedLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Queda 1 sin grupo en {category}.} other{Quedan {count} sin grupo en {category}.}}'**
+  String groupCreatedLeft(int count, String category);
+
+  /// No description provided for @groupCreatedAllDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los de {category} tienen grupo.'**
+  String groupCreatedAllDone(String category);
+
+  /// No description provided for @groupCreatedNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear el siguiente grupo'**
+  String get groupCreatedNext;
+
+  /// No description provided for @groupCreatedOtherCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a otra categoría'**
+  String get groupCreatedOtherCategory;
+
+  /// No description provided for @clubMatLive.
+  ///
+  /// In es, this message translates to:
+  /// **'En directo'**
+  String get clubMatLive;
+
+  /// No description provided for @clubMatWatchFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en pantalla completa'**
+  String get clubMatWatchFull;
+
+  /// No description provided for @clubMatScore.
+  ///
+  /// In es, this message translates to:
+  /// **'Rojo {red}, azul {blue}'**
+  String clubMatScore(int red, int blue);
+
+  /// No description provided for @clubMatWaiting.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperando combate'**
+  String get clubMatWaiting;
+
+  /// No description provided for @clubMatWaitingBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando el encargado empiece el siguiente, lo verás aquí en directo.'**
+  String get clubMatWaitingBody;
+
+  /// No description provided for @clubMatLastFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Último acabado a las {time}'**
+  String clubMatLastFinished(String time);
+
+  /// No description provided for @clubMatDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapiz {number} acabado'**
+  String clubMatDone(int number);
+
+  /// No description provided for @clubMatDoneBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El último acabó a las {time}.'**
+  String clubMatDoneBody(String time);
+
+  /// No description provided for @standingsTiesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate por decidir ({count})'**
+  String standingsTiesTitle(int count);
+
+  /// No description provided for @standingsInPlayTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'En juego ({count})'**
+  String standingsInPlayTitle(int count);
+
+  /// No description provided for @standingsDoneTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acabados ({count})'**
+  String standingsDoneTitle(int count);
+
+  /// No description provided for @standingsAllDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los grupos del Tapiz {mat} han acabado'**
+  String standingsAllDone(int mat);
+
+  /// No description provided for @standingsAllDoneBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Están en «Acabados», plegados. Ábrelo para ver cada podio.'**
+  String get standingsAllDoneBody;
+
+  /// No description provided for @watchLatest.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo último'**
+  String get watchLatest;
+
+  /// No description provided for @watchWaitingNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperando el siguiente combate del {mat}. Te avisamos aquí al empezar.'**
+  String watchWaitingNext(String mat);
+
+  /// No description provided for @watchNewMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Ha empezado otro combate en el {mat}'**
+  String watchNewMatch(String mat);
+
+  /// No description provided for @watchNewMatchWho.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo {group}: {red} contra {blue}'**
+  String watchNewMatchWho(int group, String red, String blue);
+
+  /// No description provided for @watchNewMatchOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el nuevo combate'**
+  String get watchNewMatchOpen;
+
+  /// No description provided for @watchStayHere.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedarme aquí'**
+  String get watchStayHere;
 
   /// No description provided for @notFoundTitle.
   ///

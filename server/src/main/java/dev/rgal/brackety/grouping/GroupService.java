@@ -6,6 +6,8 @@ import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
 import dev.rgal.brackety.event.EventOptionsService;
+import dev.rgal.brackety.event.EventOrganization;
+import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.event.EventService;
@@ -62,6 +64,7 @@ public class GroupService {
     private final Clock clock;
     private final StaffNames staffNames;
     private final EventOptionsService options;
+    private final EventOrganizationRepository organizations;
 
     GroupService(
             FightGroupRepository groups,
@@ -81,7 +84,9 @@ public class GroupService {
             Clock clock,
             StaffNames staffNames,
             EventPhase phase,
-            EventOptionsService options) {
+            EventOptionsService options,
+            EventOrganizationRepository organizations) {
+        this.organizations = organizations;
         this.phase = phase;
         this.groups = groups;
         this.members = members;
@@ -158,6 +163,8 @@ public class GroupService {
                 mats.findByEventIdOrderByNumber(eventId).stream().collect(Collectors.toMap(Mat::getId, Mat::getNumber));
         var started = new HashSet<>(groups.startedIds(eventId));
         var labels = staffNames.labels(eventId);
+        var clubs = organizations.findWithOrganizationByEventId(eventId).stream()
+                .collect(Collectors.toMap(EventOrganization::getId, EventOrganization::getName));
         return roster.inCategory(event, category).stream()
                 .map(p -> {
                     var group = grouped.get(p.getId());
@@ -173,7 +180,8 @@ public class GroupService {
                             teamNumbers.get(p.getId()),
                             group == null ? null : group.getId(),
                             group != null && started.contains(group.getId()),
-                            group == null ? null : labels.get(group.getCreatedBy()));
+                            group == null ? null : labels.get(group.getCreatedBy()),
+                            p.getOrganizationId() == null ? null : clubs.get(p.getOrganizationId()));
                 })
                 .toList();
     }

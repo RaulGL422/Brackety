@@ -1533,9 +1533,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matInProgress => 'In progress';
 
   @override
-  String get matPending => 'Other available matches';
-
-  @override
   String matAfterTest(String test) {
     return 'When $test is over';
   }
@@ -1600,9 +1597,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matBackToScoreboard => 'Back to the scoreboard';
-
-  @override
-  String get matWatch => 'Watch the match';
 
   @override
   String get matGroups => 'Groups on this mat';
@@ -3760,9 +3754,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get matOneAtATime =>
       'A match is in progress: the next one can start when it ends.';
-
-  @override
-  String get matQueued => 'Pending';
 
   @override
   String get keepMatch => 'Keep the match';
@@ -6549,6 +6540,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryConsentRequired => 'Tick the box to register.';
+
+  @override
+  String groupCreatedTitle(int number) {
+    return 'Group $number created';
+  }
+
+  @override
+  String groupCreatedPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupCreatedGoesTo(String mat) {
+    return 'Goes to $mat';
+  }
+
+  @override
+  String groupCreatedLeft(int count, String category) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count left without a group in $category.',
+      one: '1 left without a group in $category.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupCreatedAllDone(String category) {
+    return 'Everyone in $category has a group.';
+  }
+
+  @override
+  String get groupCreatedNext => 'Create the next group';
+
+  @override
+  String get groupCreatedOtherCategory => 'Go to another category';
+
+  @override
+  String get clubMatLive => 'Live';
+
+  @override
+  String get clubMatWatchFull => 'Watch full screen';
+
+  @override
+  String clubMatScore(int red, int blue) {
+    return 'Red $red, blue $blue';
+  }
+
+  @override
+  String get clubMatWaiting => 'Waiting for a match';
+
+  @override
+  String get clubMatWaitingBody =>
+      'When the mat manager starts the next one, you will see it here live.';
+
+  @override
+  String clubMatLastFinished(String time) {
+    return 'Last one finished at $time';
+  }
+
+  @override
+  String clubMatDone(int number) {
+    return 'Mat $number finished';
+  }
+
+  @override
+  String clubMatDoneBody(String time) {
+    return 'The last one finished at $time.';
+  }
+
+  @override
+  String standingsTiesTitle(int count) {
+    return 'Tie to decide ($count)';
+  }
+
+  @override
+  String standingsInPlayTitle(int count) {
+    return 'In play ($count)';
+  }
+
+  @override
+  String standingsDoneTitle(int count) {
+    return 'Finished ($count)';
+  }
+
+  @override
+  String standingsAllDone(int mat) {
+    return 'Every group on Mat $mat has finished';
+  }
+
+  @override
+  String get standingsAllDoneBody =>
+      'They are under «Finished», folded. Open it to see each podium.';
+
+  @override
+  String get watchLatest => 'Latest';
+
+  @override
+  String watchWaitingNext(String mat) {
+    return 'Waiting for the next match on $mat. You will be told here when it starts.';
+  }
+
+  @override
+  String watchNewMatch(String mat) {
+    return 'Another match started on $mat';
+  }
+
+  @override
+  String watchNewMatchWho(int group, String red, String blue) {
+    return 'Group $group: $red against $blue';
+  }
+
+  @override
+  String get watchNewMatchOpen => 'Watch the new match';
+
+  @override
+  String get watchStayHere => 'Stay here';
 
   @override
   String get notFoundTitle => 'This page does not exist';
