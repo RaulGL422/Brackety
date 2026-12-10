@@ -7,6 +7,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ## Sin publicar (en debug)
 
 ### Nuevo
+- Empate por decidir a la vista: al acabar el último combate de un grupo empatado, el encargado ve una ventana para ordenar a los empatados; si la deja, queda un aviso ámbar arriba de Combates y un contador en Clasificación. El club lo ve y lo decide en la tarjeta del tapiz de Directo.
 - Inscripciones rehecha: buscador, filtros «Sin grupo» y «Faltan datos» con su número, categoría y club; avisos en ámbar; el detalle al lado en PC y a pantalla completa en móvil, con «Borrar inscripción» aparte. Importar, reinscribir y exportar en «⋮».
 - Inscribir por pasos (Persona, Competición, Confirmar), con la categoría que le toca por edad y una casilla de privacidad obligatoria para todos.
 - Acceso por QR de ayudante: al crearlo se marcan sus permisos (p. ej. solo «Podios» para la mesa de medallas). En el Trofeo de Navidad, `ayudante2` solo ve los podios.

@@ -21,6 +21,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 - Panel del club, rediseño (`producto/panel-club-rediseno.md` y `-2.md`): hecho (#250, #252); Inscripciones e importar CSV sin IA (#253).
 - «Árbitro» pasa a «Encargado» en app, código y BD (`decisiones.md`): hecho (#251).
 - Permisos al crear el QR de ayudante y `ayudante2` (solo podios) en el Trofeo: en pruebas (#254).
+- Aviso de empate por decidir (ventana al acabar el grupo, aviso fijo en Combates, contador en Clasificación y Directo): en pruebas (`feat/tie-alert`).
 - Esperando a Raul: puntuación de la F2 y las preguntas de `pendientes.md`.
 
 ## Módulos
