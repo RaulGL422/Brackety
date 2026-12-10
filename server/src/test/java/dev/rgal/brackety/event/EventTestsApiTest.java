@@ -108,6 +108,36 @@ class EventTestsApiTest extends EventApiTest {
     }
 
     @Test
+    void eachTestHasItsOwnWarningReasonsAndRulebook() throws Exception {
+        var ids = ids(tests("[" + DUEL.replace("\"name\"", "\"warningReasons\":[\"Morder\",\" morder\"],\"name\"") + ","
+                        + STANDING + "]")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].warningReasons[0]").value("Morder"))
+                .andExpect(jsonPath("$[0].warningReasons.length()").value(1))
+                .andExpect(jsonPath("$[1].warningReasons").doesNotExist()));
+
+        var pdf = "%PDF-1.7 duelo".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        var upload = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart(
+                org.springframework.http.HttpMethod.PUT, "/api/v1/events/" + eventId + "/rulebook/tests/" + ids.get(0));
+        upload.file(new org.springframework.mock.web.MockMultipartFile("file", "Duelo.pdf", "application/pdf", pdf));
+        var token = auth.login("club1", "club1", "127.0.0.1").accessToken();
+        mvc.perform(upload.header(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        // Every role sees which tests have one and reads it; the other test follows the event's.
+        call(get("/api/v1/events/" + eventId + "/rulebook/tests"), "arbitro1")
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].testId").value(ids.get(0).toString()))
+                .andExpect(jsonPath("$[0].fileName").value("Duelo.pdf"));
+        call(get("/api/v1/events/" + eventId + "/rulebook/tests/" + ids.get(0)), "arbitro1")
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .bytes(pdf));
+        call(get("/api/v1/events/" + eventId + "/rulebook/tests/" + ids.get(1)), "arbitro1")
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void aTestSomeCategoryFightsCannotBeRemoved() throws Exception {
         var ids = ids(tests("[" + DUEL + "]"));
         category("[\"%s\"]".formatted(ids.getFirst())).andExpect(status().isOk());

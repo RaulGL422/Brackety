@@ -15,6 +15,7 @@ import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.MapKeyEnumerated;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -52,6 +53,10 @@ public class Modality {
 
     @JdbcTypeCode(SqlTypes.JSON)
     private ScoringRules scoring;
+
+    /** A test's own warning reasons; null follows the event's list. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<String> warningReasons;
 
     protected Modality() {}
 
@@ -125,6 +130,24 @@ public class Modality {
         this.minRestSeconds = Objects.requireNonNullElse(minRestSeconds, this.minRestSeconds);
         rules.put(Format.INDIVIDUAL, individual);
         this.scoring = scoring;
+    }
+
+    public List<String> getOwnWarningReasons() {
+        return warningReasons == null ? null : List.copyOf(warningReasons);
+    }
+
+    /** Null: the event's list again. */
+    public void setWarningReasons(List<String> reasons) {
+        warningReasons = reasons == null ? null : ReasonList.clean(reasons);
+    }
+
+    /** The reasons a referee picks from in a match of {@code modalityId}: its test's own, else the event's. */
+    public static List<String> warningReasons(Event event, UUID modalityId) {
+        return event.tests().stream()
+                .filter(m -> m.getId().equals(modalityId) && m.warningReasons != null)
+                .findFirst()
+                .map(Modality::getOwnWarningReasons)
+                .orElseGet(event::warningReasons);
     }
 
     /** The same rules, for the next phase of a league. */

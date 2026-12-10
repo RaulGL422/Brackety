@@ -30,6 +30,7 @@ import dev.rgal.brackety.event.OrganizationRepository;
 import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.RulebookService;
 import dev.rgal.brackety.event.StaffNames;
+import dev.rgal.brackety.event.TestRulebook;
 import dev.rgal.brackety.event.sport.SportCatalog;
 import dev.rgal.brackety.event.sport.SportVersion;
 import dev.rgal.brackety.eventpackage.EventPackage.Category;
@@ -194,7 +195,9 @@ public class EventPackageService {
         var eventOrganizations = organizations.findByEventIdOrderByName(eventId);
         var organizationNames = eventOrganizations.stream()
                 .collect(Collectors.toMap(EventOrganization::getId, EventOrganization::getName));
-        var settings = settings(event, options.of(event, eventCategories));
+        var testBooks =
+                rulebooks.findTests(eventId).stream().collect(Collectors.toMap(TestRulebook::getModalityId, r -> r));
+        var settings = settings(event, options.of(event, eventCategories), testBooks);
         var testNames = event.tests().stream().collect(Collectors.toMap(Modality::getId, Modality::getName));
         var result = new EventPackage(
                 EventPackage.versionFor(settings),
@@ -325,13 +328,25 @@ public class EventPackageService {
         event.setWarningReasons(settings.warningReasons());
         for (var t : settings.testsOrEmpty()) {
             Modality.addTest(
-                    event,
-                    t.name().strip(),
-                    new FormatRules(t.matchSeconds(), t.pointsLimit()),
-                    t.scoring(),
-                    t.minRestSeconds());
+                            event,
+                            t.name().strip(),
+                            new FormatRules(t.matchSeconds(), t.pointsLimit()),
+                            t.scoring(),
+                            t.minRestSeconds())
+                    .setWarningReasons(t.warningReasons());
         }
         event = events.saveAndFlush(event);
+        for (var t : settings.testsOrEmpty()) {
+            if (t.rulebook() != null) {
+                var name = t.name().strip();
+                var testId = event.tests().stream()
+                        .filter(m -> m.getName().equals(name))
+                        .findFirst()
+                        .orElseThrow()
+                        .getId();
+                rulebooks.putTest(event.getId(), testId, t.rulebook().fileName(), pdf(t.rulebook()));
+            }
+        }
         for (var member : p.staff()) {
             staff.save(new EventStaff(event.getId(), accountIds.get(member.username()), member.role()));
         }
@@ -377,13 +392,7 @@ public class EventPackageService {
             participants.save(newParticipant(event.getId(), entry, categoryIds, organizationIds));
         }
         if (p.rulebook() != null) {
-            byte[] pdf;
-            try {
-                pdf = Base64.getDecoder().decode(p.rulebook().pdf());
-            } catch (IllegalArgumentException e) {
-                throw EventException.invalid("The rulebook in the file is damaged.");
-            }
-            rulebooks.put(event.getId(), p.rulebook().fileName(), pdf);
+            rulebooks.put(event.getId(), p.rulebook().fileName(), pdf(p.rulebook()));
         }
         if (p.results() != null && !p.results().isEmpty()) {
             participants.flush();
@@ -706,7 +715,22 @@ public class EventPackageService {
     }
 
     // The mats' and podium choices only when not the defaults, so packages without them stay as they were.
-    private static Settings settings(Event event, EventOptions eventOptions) {
+    private static byte[] pdf(EventPackage.RulebookEntry rulebook) {
+        try {
+            return Base64.getDecoder().decode(rulebook.pdf());
+        } catch (IllegalArgumentException e) {
+            throw EventException.invalid("The rulebook in the file is damaged.");
+        }
+    }
+
+    private static EventPackage.RulebookEntry rulebookEntry(TestRulebook r) {
+        return r == null
+                ? null
+                : new EventPackage.RulebookEntry(
+                        r.getFileName(), Base64.getEncoder().encodeToString(r.getContent()));
+    }
+
+    private static Settings settings(Event event, EventOptions eventOptions, Map<UUID, TestRulebook> testBooks) {
         return new Settings(
                 event.getName(),
                 event.getEventDate(),
@@ -728,7 +752,9 @@ public class EventPackageService {
                                 t.individual().matchSeconds(),
                                 t.individual().pointsLimit(),
                                 t.scoring(),
-                                t.getMinRestSeconds()))
+                                t.getMinRestSeconds(),
+                                t.getOwnWarningReasons(),
+                                rulebookEntry(testBooks.get(t.getId()))))
                         .toList(),
                 eventOptions.sharedMats() ? Boolean.TRUE : null,
                 eventOptions.podium().equals(PodiumRules.DEFAULT) ? null : eventOptions.podium());

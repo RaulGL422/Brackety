@@ -68,7 +68,8 @@ class EventTestService {
         for (var t : requested) {
             var individual = new FormatRules(t.matchSeconds(), t.pointsLimit());
             if (t.id() == null) {
-                Modality.addTest(event, t.name().strip(), individual, t.scoring(), t.minRestSeconds());
+                Modality.addTest(event, t.name().strip(), individual, t.scoring(), t.minRestSeconds())
+                        .setWarningReasons(t.warningReasons());
                 continue;
             }
             var test = current.get(t.id());
@@ -79,6 +80,8 @@ class EventTestService {
                         "TEST_RULES_LOCKED", "A test with matches already started only changes its name.");
             }
             test.updateTest(t.name().strip(), individual, t.scoring(), t.minRestSeconds());
+            // Only names: changing them never touches a score.
+            test.setWarningReasons(t.warningReasons());
         }
         eventRepository.flush();
         return event.tests().stream().map(TestResponse::of).toList();
