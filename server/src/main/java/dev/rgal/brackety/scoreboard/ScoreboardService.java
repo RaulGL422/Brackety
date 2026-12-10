@@ -12,6 +12,7 @@ import dev.rgal.brackety.event.Mat;
 import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.grouping.Competitor;
 import dev.rgal.brackety.grouping.CompetitorDirectory;
+import dev.rgal.brackety.grouping.FightGroup;
 import dev.rgal.brackety.grouping.FightGroupRepository;
 import dev.rgal.brackety.grouping.GroupMember;
 import dev.rgal.brackety.grouping.GroupMemberRepository;
@@ -255,6 +256,9 @@ public class ScoreboardService {
                     MATCH_STALE, "The match changed on another device: check the scoreboard and try again.");
         }
         writer.append(match, event, history, action, now, true, true).ifPresent(refusal -> {
+            if (FightGroup.DELIVERED_DETAIL.equals(refusal.detail())) {
+                throw EventException.conflict(FightGroup.MEDALS_DELIVERED, refusal.detail());
+            }
             throw switch (refusal.cause()) {
                 case AGE -> EventException.invalid(refusal.detail());
                 // MAT_BUSY, FIGHTER_BUSY, FIGHTER_RESTING…: the same names the review shows.

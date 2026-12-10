@@ -1,5 +1,6 @@
 package dev.rgal.brackety.grouping;
 
+import dev.rgal.brackety.event.EventException;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -9,6 +10,11 @@ import java.util.UUID;
 
 @Entity
 public class FightGroup {
+
+    /** Its medals are handed out: its results are locked until «Entregado» is undone (Raul, 2026-12-10). */
+    public static final String MEDALS_DELIVERED = "MEDALS_DELIVERED";
+
+    public static final String DELIVERED_DETAIL = "The group's medals are handed out: undo it in the podiums first.";
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -20,6 +26,8 @@ public class FightGroup {
     private int number;
     private UUID createdBy;
     private Instant createdAt;
+    private Instant deliveredAt;
+    private UUID deliveredBy;
 
     protected FightGroup() {}
 
@@ -62,5 +70,32 @@ public class FightGroup {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public Instant getDeliveredAt() {
+        return deliveredAt;
+    }
+
+    public UUID getDeliveredBy() {
+        return deliveredBy;
+    }
+
+    /** Medals handed out; marking it again keeps who did it first. */
+    public void deliver(UUID accountId, Instant now) {
+        if (deliveredAt == null) {
+            deliveredAt = now;
+            deliveredBy = accountId;
+        }
+    }
+
+    public void requireNotDelivered() {
+        if (deliveredAt != null) {
+            throw EventException.conflict(MEDALS_DELIVERED, DELIVERED_DETAIL);
+        }
+    }
+
+    public void undeliver() {
+        deliveredAt = null;
+        deliveredBy = null;
     }
 }

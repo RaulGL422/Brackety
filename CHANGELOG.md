@@ -10,6 +10,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Empate por decidir a la vista: al acabar el último combate de un grupo empatado, el encargado ve una ventana para ordenar a los empatados; si la deja, queda un aviso ámbar arriba de Combates y un contador en Clasificación. El club lo ve y lo decide en la tarjeta del tapiz de Directo.
 - Inscripciones rehecha: buscador, filtros «Sin grupo» y «Faltan datos» con su número, categoría y club; avisos en ámbar; el detalle al lado en PC y a pantalla completa en móvil, con «Borrar inscripción» aparte. Importar, reinscribir y exportar en «⋮».
 - Inscribir por pasos (Persona, Competición, Confirmar), con la categoría que le toca por edad y una casilla de privacidad obligatoria para todos.
+- Podios: «Premios entregados» en cada grupo; lo entregado baja plegado con hora y quién, y se deshace. Lo ven todos y funciona sin red. También en Directo («Medallas por entregar»). Un grupo entregado no deja cambiar su resultado hasta deshacerlo.
 - Acceso por QR de ayudante: al crearlo se marcan sus permisos (p. ej. solo «Podios» para la mesa de medallas). En el Trofeo de Navidad, `ayudante2` solo ve los podios.
 - Ajustes > «Podios y empates»: cuántos primeros, segundos y terceros, y qué hacer si empatan (compartir, criterios en orden, combate de desempate o lo decide el club). Cada categoría puede tener el suyo.
 - Combates repartidos por categoría (opción avanzada): cada grupo en su tapiz o al primer tapiz libre. Directo enseña cómo van los repartidos.

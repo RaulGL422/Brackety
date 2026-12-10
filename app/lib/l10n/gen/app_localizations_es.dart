@@ -5685,6 +5685,98 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get errorMedalsDelivered =>
+      'Las medallas de este grupo ya se entregaron y su resultado no se puede cambiar. Si hace falta, deshaz «Entregado» en Podios.';
+
+  @override
+  String get liveMedalsTitle => 'Medallas por entregar';
+
+  @override
+  String get liveMedalsDeliver => 'Entregados';
+
+  @override
+  String get liveMedalsNotYet => 'Aún no';
+
+  @override
+  String get liveMedalsTieWaits => 'Falta el desempate del encargado';
+
+  @override
+  String liveMedalsOpen(int count) {
+    return 'Ver podios y entregados ($count)';
+  }
+
+  @override
+  String liveMedalsAllDone(int count) {
+    return 'Medallas: todo entregado ($count)';
+  }
+
+  @override
+  String get liveMedalsSeePodiums => 'Ver podios';
+
+  @override
+  String podiumsCount(int pending, int done) {
+    String _temp0 = intl.Intl.pluralLogic(
+      pending,
+      locale: localeName,
+      other: '$pending por entregar',
+      one: '1 por entregar',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      done,
+      locale: localeName,
+      other: '$done entregados',
+      one: '1 entregado',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get podiumDeliver => 'Premios entregados';
+
+  @override
+  String get podiumDeliverAfterTie => 'Se podrá marcar al decidir el empate';
+
+  @override
+  String podiumsDelivered(int count) {
+    return 'Entregados ($count)';
+  }
+
+  @override
+  String podiumDeliveredBy(String time, String who) {
+    return 'Entregado a las $time por $who';
+  }
+
+  @override
+  String podiumDeliveredAt(String time) {
+    return 'Entregado a las $time';
+  }
+
+  @override
+  String get podiumDeliveryPending =>
+      'Entregado. Pendiente de enviar: se enviará al volver la conexión.';
+
+  @override
+  String podiumDeliveredDone(String group) {
+    return '$group: entregado';
+  }
+
+  @override
+  String get podiumDeliverRefused =>
+      'No se ha podido marcar: puede que el grupo haya cambiado. Vuelve a mirarlo.';
+
+  @override
+  String get podiumsAllDelivered => 'Todo entregado';
+
+  @override
+  String get podiumsAllDeliveredHint =>
+      'Los grupos que acaben aparecerán aquí solos.';
+
+  @override
+  String podiumUndoLabel(String group) {
+    return 'Deshacer: $group';
+  }
+
+  @override
   String get podiumAwaitsMatManager =>
       'Falta el desempate del encargado: no entregues aún.';
 

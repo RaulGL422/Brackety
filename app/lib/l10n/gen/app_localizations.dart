@@ -8856,6 +8856,126 @@ abstract class AppLocalizations {
   /// **'Acabó a las {time}'**
   String podiumAt(String time);
 
+  /// No description provided for @errorMedalsDelivered.
+  ///
+  /// In es, this message translates to:
+  /// **'Las medallas de este grupo ya se entregaron y su resultado no se puede cambiar. Si hace falta, deshaz «Entregado» en Podios.'**
+  String get errorMedalsDelivered;
+
+  /// No description provided for @liveMedalsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Medallas por entregar'**
+  String get liveMedalsTitle;
+
+  /// No description provided for @liveMedalsDeliver.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregados'**
+  String get liveMedalsDeliver;
+
+  /// No description provided for @liveMedalsNotYet.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no'**
+  String get liveMedalsNotYet;
+
+  /// No description provided for @liveMedalsTieWaits.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el desempate del encargado'**
+  String get liveMedalsTieWaits;
+
+  /// No description provided for @liveMedalsOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver podios y entregados ({count})'**
+  String liveMedalsOpen(int count);
+
+  /// No description provided for @liveMedalsAllDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Medallas: todo entregado ({count})'**
+  String liveMedalsAllDone(int count);
+
+  /// No description provided for @liveMedalsSeePodiums.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver podios'**
+  String get liveMedalsSeePodiums;
+
+  /// No description provided for @podiumsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{pending, plural, =1{1 por entregar} other{{pending} por entregar}} · {done, plural, =1{1 entregado} other{{done} entregados}}'**
+  String podiumsCount(int pending, int done);
+
+  /// No description provided for @podiumDeliver.
+  ///
+  /// In es, this message translates to:
+  /// **'Premios entregados'**
+  String get podiumDeliver;
+
+  /// No description provided for @podiumDeliverAfterTie.
+  ///
+  /// In es, this message translates to:
+  /// **'Se podrá marcar al decidir el empate'**
+  String get podiumDeliverAfterTie;
+
+  /// No description provided for @podiumsDelivered.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregados ({count})'**
+  String podiumsDelivered(int count);
+
+  /// No description provided for @podiumDeliveredBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregado a las {time} por {who}'**
+  String podiumDeliveredBy(String time, String who);
+
+  /// No description provided for @podiumDeliveredAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregado a las {time}'**
+  String podiumDeliveredAt(String time);
+
+  /// No description provided for @podiumDeliveryPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregado. Pendiente de enviar: se enviará al volver la conexión.'**
+  String get podiumDeliveryPending;
+
+  /// No description provided for @podiumDeliveredDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{group}: entregado'**
+  String podiumDeliveredDone(String group);
+
+  /// No description provided for @podiumDeliverRefused.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido marcar: puede que el grupo haya cambiado. Vuelve a mirarlo.'**
+  String get podiumDeliverRefused;
+
+  /// No description provided for @podiumsAllDelivered.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo entregado'**
+  String get podiumsAllDelivered;
+
+  /// No description provided for @podiumsAllDeliveredHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Los grupos que acaben aparecerán aquí solos.'**
+  String get podiumsAllDeliveredHint;
+
+  /// No description provided for @podiumUndoLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer: {group}'**
+  String podiumUndoLabel(String group);
+
   /// No description provided for @podiumAwaitsMatManager.
   ///
   /// In es, this message translates to:

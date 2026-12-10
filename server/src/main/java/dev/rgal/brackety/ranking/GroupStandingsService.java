@@ -165,6 +165,7 @@ class GroupStandingsService {
     GroupStandings decide(UUID eventId, UUID groupId, UUID accountId, List<UUID> order) {
         var group = group(eventId, groupId);
         requireMatManagerOf(eventId, group, accountId);
+        group.requireNotDelivered();
         var event = events.get(eventId);
         var undecided = standings(event, group, false);
         if (!undecided.complete()) {
@@ -199,6 +200,7 @@ class GroupStandingsService {
         phase.requireInProgress(eventId);
         var group = group(eventId, groupId);
         requireMatManagerOf(eventId, group, accountId);
+        group.requireNotDelivered();
         var groupMatches = matches.lockByGroupId(groupId);
         var event = events.lock(eventId);
         var current = standings(event, group, true);

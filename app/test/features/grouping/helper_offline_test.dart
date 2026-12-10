@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:brackety/features/auth/state/session_controller.dart';
+import 'package:brackety/features/group_standings/state/podium_deliveries.dart';
 import 'package:brackety/features/grouping/state/helper_queue.dart';
 import 'package:brackety/features/offline/data/offline_get_cache.dart';
 import 'package:brackety/features/offline/data/offline_store.dart';
@@ -106,6 +107,43 @@ void main() {
     final before = server.gets;
     expect((await api.get<Object?>(path)).data, isNotNull);
     expect(server.gets, before);
+  });
+
+  test('«Premios entregados» without network: the last mark goes when the '
+      'server answers again', () async {
+    final container = device();
+    final deliveries = container.read(podiumDeliveriesProvider.notifier);
+    container.read(offlineSyncProvider);
+    server.down = true;
+
+    expect(await deliveries.mark('e1', 'g1', true), isTrue);
+    expect(await deliveries.mark('e1', 'g1', false), isTrue);
+    await deliveries.mark('e1', 'g2', true);
+    expect(container.read(podiumDeliveriesProvider), {
+      'e1/g1': false,
+      'e1/g2': true,
+    });
+    expect(store.docs['podium-deliveries'], hasLength(2));
+
+    server.down = false;
+    container.read(offlineSyncProvider.notifier).reportResponse();
+    await pumpEventQueue();
+
+    expect(server.posted, [
+      '/api/v1/events/e1/podiums/g1/delivered',
+      '/api/v1/events/e1/podiums/g2/delivered',
+    ]);
+    expect(container.read(podiumDeliveriesProvider), isEmpty);
+    expect(store.docs['podium-deliveries'], isEmpty);
+  });
+
+  test('a delivery the server refuses is dropped and reported', () async {
+    final container = device();
+    final deliveries = container.read(podiumDeliveriesProvider.notifier);
+    server.postStatus = 409;
+
+    expect(await deliveries.mark('e1', 'g1', true), isFalse);
+    expect(container.read(podiumDeliveriesProvider), isEmpty);
   });
 
   test(

@@ -39,5 +39,6 @@ Anteriores:
 - 2026-12-09 · Importar alumnos lee el CSV en el dispositivo; fuera la lectura con IA del servidor y Anthropic como encargado; consentimiento v2 · Raul.
 - 2026-12-09 · El QR de ayudante enseña los permisos y el club marca los que quiera al crearlo (p. ej. solo «Podios» para ver resultados); el de encargado sigue con su tapiz · Raul.
 - 2026-12-09 · Trofeo: del tercero abajo, todos bronce (en un grupo de 5, el 4.º y el 5.º); en Ajustes, 3 terceros. Cambia el «2 terceros» del 2026-12-08 · Raul.
+- 2026-12-10 · «Premios entregados» en Podios: compartido, guarda quién y cuándo, se deshace, funciona sin red; lo entregado se pliega al final; también en Directo. Solo se entrega con el empate decidido y, entregado, el resultado no se edita hasta deshacerlo · Raul.
 - 2026-12-10 · Crear grupos abre con 4 huecos dentro del rango de la categoría (antes, el máximo) · Raul.
 - 2026-12-09 · Empate por decidir: al acabar el grupo se abre sola la ventana para el encargado (una vez); luego aviso ámbar fijo en Combates y contador en Clasificación; no bloquea el siguiente combate, sin sonido ni vibración; el club también decide desde Directo; el árbitro sin encargo no lo ve · Raul.
