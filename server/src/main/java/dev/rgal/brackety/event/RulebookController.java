@@ -81,12 +81,12 @@ class RulebookController {
     }
 
     /** The tests with a rulebook of their own; the others follow the event's. */
-    record TestRulebookInfo(UUID testId, String fileName, int sizeBytes) {}
+    record TestRulebookInfo(UUID testId, String testName, String fileName, int sizeBytes) {}
 
     @GetMapping("/tests")
     List<TestRulebookInfo> testInfo(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
         return rulebooks.testInfo(eventId, CurrentAccount.id(jwt)).stream()
-                .map(i -> new TestRulebookInfo(i.getTestId(), i.getFileName(), i.getSizeBytes()))
+                .map(i -> new TestRulebookInfo(i.getTestId(), i.getTestName(), i.getFileName(), i.getSizeBytes()))
                 .toList();
     }
 

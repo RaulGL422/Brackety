@@ -128,6 +128,7 @@ class EventTestsApiTest extends EventApiTest {
         call(get("/api/v1/events/" + eventId + "/rulebook/tests"), "arbitro1")
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].testId").value(ids.get(0).toString()))
+                .andExpect(jsonPath("$[0].testName").value("El duelo"))
                 .andExpect(jsonPath("$[0].fileName").value("Duelo.pdf"));
         call(get("/api/v1/events/" + eventId + "/rulebook/tests/" + ids.get(0)), "arbitro1")
                 .andExpect(status().isOk())
