@@ -5,6 +5,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 («Versión 0.8.2-dev.87 (8c525af)»): el número sube con cada fusión en `development`.
 
 ## Sin publicar (en debug)
+- Tapiz con dos categorías de pruebas distintas: cada una pasa a su siguiente prueba sin esperar a la otra; el tapiz ya no se queda sin combate recomendado.
 
 ### Nuevo
 - Empate por decidir a la vista: al acabar el último combate de un grupo empatado, el encargado ve una ventana para ordenar a los empatados; si la deja, queda un aviso ámbar arriba de Combates y un contador en Clasificación. El club lo ve y lo decide en la tarjeta del tapiz de Directo.

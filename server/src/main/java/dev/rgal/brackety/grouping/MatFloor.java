@@ -88,7 +88,9 @@ class MatFloor {
                 return Wait.RESERVED;
             }
             var onMat = views.get(matId).individual();
-            return m.getMatId() != null && c.stage() > MatchRecommender.firstStage(onMat) ? Wait.LATER_TEST : null;
+            return m.getMatId() != null && c.stage() > MatchRecommender.firstStage(onMat, c.category())
+                    ? Wait.LATER_TEST
+                    : null;
         }
 
         /** Another mat whose proposed match has someone of {@code m}. */
@@ -262,7 +264,7 @@ class MatFloor {
                 event.modality().matchSeconds(teams) + event.modality().getChangeoverSeconds());
     }
 
-    // Its stage: where its test is in its category's tests.
+    // Its stage: where its test is in its category's tests; categories on one mat move on to their next test apart.
     static Candidate candidate(Match m, FightGroup group, Map<UUID, List<UUID>> tests) {
         var stage = m.getModalityId() == null
                 ? 0
@@ -274,7 +276,8 @@ class MatFloor {
                 m.getOrderIndex(),
                 m.getRedId(),
                 m.getBlueId(),
-                Math.max(stage, 0));
+                Math.max(stage, 0),
+                group.getCategoryId());
     }
 
     private static Instant later(Instant a, Instant b) {

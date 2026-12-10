@@ -93,13 +93,7 @@ class MixedTestsMatTest extends EventApiTest {
     void eachCategoryPlaysItsOwnTestsInItsOrderAndTheGroupsTakeTurns() throws Exception {
         var played = new ArrayList<String>();
         for (var next = recommended(); next != null; next = recommended()) {
-            played.add(jdbc.sql(
-                            "select c.name || ' ' || mo.name from fight_match m join fight_group g on g.id = m.group_id"
-                                    + " join event_category c on c.id = g.category_id join modality mo on mo.id = m.modality_id"
-                                    + " where m.id = ?")
-                    .param(next)
-                    .query(String.class)
-                    .single());
+            played.add(testOf(next));
             jdbc.sql("update fight_match set status = 'FINISHED', started_at = ?, finished_at = ?, winner_side = 'RED',"
                             + " end_reason = 'POINTS' where id = ?")
                     .params(
@@ -119,6 +113,45 @@ class MixedTestsMatTest extends EventApiTest {
         assertThat(big.subList(6, 12)).containsOnly("7-8 Suelo");
         // Neither group waits for the other to finish: both start at once.
         assertThat(played.subList(0, 2)).containsExactlyInAnyOrder("4-6 Duelo", "7-8 Pie");
+    }
+
+    // Raul, 2026-12-10: a category moves on to its next test without waiting for the others on its mat.
+    @Test
+    void aCategoryWhoseFirstTestIsOverIsNotHeldBackByAnotherThatIsResting() throws Exception {
+        finish("4-6", "Duelo", 6, clock.instant().minusSeconds(3600));
+        finish("7-8", "Pie", 4, clock.instant());
+
+        var next = recommended();
+
+        assertThat(next).isNotNull();
+        assertThat(testOf(next)).isEqualTo("4-6 Pie");
+        var board = call(get("/api/v1/mats/" + mat + "/board"), "club1")
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        List<String> smallPie =
+                JsonPath.read(board, "$.matches[?(@.test == 'Pie' && @.status == 'PENDING')].waitReason");
+        assertThat(smallPie).contains("RESTING").doesNotContain("LATER_TEST");
+        List<String> bigGround = JsonPath.read(board, "$.matches[?(@.test == 'Suelo')].waitReason");
+        assertThat(bigGround).hasSize(6).doesNotContainNull();
+    }
+
+    private void finish(String category, String test, int matches, java.time.Instant at) {
+        jdbc.sql("update fight_match set status = 'FINISHED', started_at = ?, finished_at = ?, winner_side = 'RED',"
+                        + " end_reason = 'POINTS' where id in (select m.id from fight_match m join fight_group g"
+                        + " on g.id = m.group_id join event_category c on c.id = g.category_id join modality mo"
+                        + " on mo.id = m.modality_id where c.name = ? and mo.name = ? order by m.order_index limit ?)")
+                .params(Timestamp.from(at), Timestamp.from(at), category, test, matches)
+                .update();
+    }
+
+    private String testOf(UUID match) {
+        return jdbc.sql("select c.name || ' ' || mo.name from fight_match m join fight_group g on g.id = m.group_id"
+                        + " join event_category c on c.id = g.category_id join modality mo on mo.id = m.modality_id"
+                        + " where m.id = ?")
+                .param(match)
+                .query(String.class)
+                .single();
     }
 
     private UUID recommended() throws Exception {

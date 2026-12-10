@@ -5,7 +5,6 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 ## 1. Preguntas para Raul
 ### Producto
 - [ ] Combate de desempate: hoy usa la primera prueba de la categoría. ¿Elegir la prueba al lanzarlo?
-- [ ] Tapiz con categorías de pruebas distintas (`MixedTestsMatTest`): el «paso de prueba» es del tapiz, por posición. Si lo que queda de la 1.ª prueba de una está en descanso, el tapiz no recomienda nada aunque la otra tenga su 2.ª lista. ¿Que cada categoría avance sola?
 - [ ] GR-2 (cuando Raul pueda; el arreglo no la espera): probar en debug con el iPhone (Safari) el QR abierto desde la cámara y desde una web lectora; volver a entrar con usuario y contraseña. Debug ya preparado (2026-11-22): `ACCESS_TTL=1m`, cuenta `club1`/`club1`, evento «Open de Grappling». Al acabar, quitar `ACCESS_TTL` de `deploy/.env.debug` en la Pi (copia en `.env.debug.bak-gr2`) y `./deploy.sh debug`.
 - [ ] Puntuación de la F2 (armas) y escalas de la F3 (`reglamentos/yoseikan-2027.md`, sección de abajo).
 - [ ] Correos: elegir de la lista propuesta (`modulos/notificaciones.md`, «Propuesta a Raul») y si vale enviar resultados por correo; llevan datos de menores (`06-legal-rgpd.md`).

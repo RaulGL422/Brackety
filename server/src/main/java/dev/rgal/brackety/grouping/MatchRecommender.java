@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -15,8 +16,9 @@ import java.util.function.ToLongFunction;
  * Picks the match a mat manager should run next on a mat (docs/modulos/prototipo-f1.md):
  *
  * <ol>
- *   <li>only the mat's earliest test still pending: a mat plays its tests in order, the next one once every match of
- *       the current one is played (Trofeo de Navidad); without tests, all are of the same;
+ *   <li>only each category's earliest test still pending on the mat: a category plays its tests in order, the next one
+ *       once every match of the current one is played (Trofeo de Navidad), whatever the other categories on the mat
+ *       are playing; without tests, all are of the same;
  *   <li>never one with a fighter who is fighting right now on any mat (a wildcard can be elsewhere), nor one with a
  *       fighter who has not had the least rest since their last match; a team is busy or resting when any of its
  *       members is;
@@ -32,12 +34,17 @@ final class MatchRecommender {
 
     /**
      * {@code red} and {@code blue}: a participant's or a team's id. {@code stage}: the place of its test in its
-     * category's (0 without tests).
+     * {@code category}'s (0 without tests).
      */
-    record Candidate(UUID matchId, UUID groupId, int groupNumber, int order, UUID red, UUID blue, int stage) {
+    record Candidate(
+            UUID matchId, UUID groupId, int groupNumber, int order, UUID red, UUID blue, int stage, UUID category) {
 
         Candidate(UUID matchId, UUID groupId, int groupNumber, int order, UUID red, UUID blue) {
-            this(matchId, groupId, groupNumber, order, red, blue, 0);
+            this(matchId, groupId, groupNumber, order, red, blue, 0, null);
+        }
+
+        Candidate(UUID matchId, UUID groupId, int groupNumber, int order, UUID red, UUID blue, int stage) {
+            this(matchId, groupId, groupNumber, order, red, blue, stage, null);
         }
     }
 
@@ -176,9 +183,8 @@ final class MatchRecommender {
     private MatchRecommender() {}
 
     static Optional<Candidate> recommend(List<Candidate> pending, Context ctx) {
-        var stage = firstStage(pending);
         var options = pending.stream()
-                .filter(c -> c.stage() == stage && ctx.isFree(c) && ctx.isReady(c))
+                .filter(c -> c.stage() == firstStage(pending, c.category()) && ctx.isFree(c) && ctx.isReady(c))
                 .toList();
         var rested = options.stream().filter(ctx::isRested).toList();
         if (!rested.isEmpty()) {
@@ -194,9 +200,13 @@ final class MatchRecommender {
                         .thenComparingInt(Candidate::order));
     }
 
-    /** The earliest test of {@code pending}: the one its mat plays now. */
-    static int firstStage(List<Candidate> pending) {
-        return pending.stream().mapToInt(Candidate::stage).min().orElse(0);
+    /** The earliest test of {@code category} in {@code pending}: the one it plays now on its mat. */
+    static int firstStage(List<Candidate> pending, UUID category) {
+        return pending.stream()
+                .filter(c -> Objects.equals(c.category(), category))
+                .mapToInt(Candidate::stage)
+                .min()
+                .orElse(0);
     }
 
     private static List<Candidate> keepMax(List<Candidate> options, ToLongFunction<Candidate> value, long tolerance) {
