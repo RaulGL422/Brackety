@@ -121,7 +121,7 @@ void main() {
     expect(find.textContaining('test 3 of 3'), findsOneWidget);
     expect(find.text('Red · C.D. Ejemplo'), findsOneWidget);
     expect(find.text('Blue'), findsOneWidget);
-    expect(find.textContaining('Ready: rested 3:'), findsOneWidget);
+    expect(find.textContaining('Ready'), findsNothing);
     expect(find.textContaining('Resting until'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await expectLater(tester, meetsGuideline(textContrastGuideline));
@@ -271,7 +271,7 @@ void main() {
     expect(orList(l10n, ['a']), 'a');
     final now = DateTime(2027, 3, 10, 11);
     final rested = corner('x');
-    expect(restNote(l10n, rested, now), 'Puede empezar');
+    expect(restNote(l10n, rested, now), isNull);
     final resting = Corner(
       participantId: 'x',
       name: 'x',
