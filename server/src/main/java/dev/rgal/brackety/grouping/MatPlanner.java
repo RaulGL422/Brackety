@@ -131,7 +131,7 @@ public class MatPlanner {
                     Set.of(),
                     start.teamMembers(),
                     start.minRest(),
-                    start.restWaived());
+                    start.matchRest());
             var views = floor.mats().stream()
                     .map(mat -> new MatView(
                             mat.getId(),

@@ -64,7 +64,8 @@ public record EventSettingsResponse(
     }
 
     /** A test of the event (Trofeo de Navidad): {@code matchSeconds} 0, no clock; {@code pointsLimit} 0, no limit. */
-    public record TestResponse(UUID id, String name, int matchSeconds, int pointsLimit, ScoringRules scoring) {
+    public record TestResponse(
+            UUID id, String name, int matchSeconds, int pointsLimit, ScoringRules scoring, int minRestSeconds) {
 
         public static TestResponse of(Modality m) {
             return new TestResponse(
@@ -72,7 +73,8 @@ public record EventSettingsResponse(
                     m.getName(),
                     m.individual().matchSeconds(),
                     m.individual().pointsLimit(),
-                    m.scoring());
+                    m.scoring(),
+                    m.getMinRestSeconds());
         }
     }
 

@@ -21,5 +21,6 @@ public record TestsRequest(@NotNull @Size(max = 20) List<@NotNull @Valid Test> t
             @NotBlank @Size(max = 60) String name,
             @Min(0) @Max(1200) int matchSeconds,
             @Min(0) @Max(100) int pointsLimit,
-            @NotNull @Valid ScoringRules scoring) {}
+            @NotNull @Valid ScoringRules scoring,
+            @Min(0) @Max(600) Integer minRestSeconds) {}
 }

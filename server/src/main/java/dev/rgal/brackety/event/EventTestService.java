@@ -68,7 +68,7 @@ class EventTestService {
         for (var t : requested) {
             var individual = new FormatRules(t.matchSeconds(), t.pointsLimit());
             if (t.id() == null) {
-                Modality.addTest(event, t.name().strip(), individual, t.scoring());
+                Modality.addTest(event, t.name().strip(), individual, t.scoring(), t.minRestSeconds());
                 continue;
             }
             var test = current.get(t.id());
@@ -78,7 +78,7 @@ class EventTestService {
                 throw EventException.conflict(
                         "TEST_RULES_LOCKED", "A test with matches already started only changes its name.");
             }
-            test.updateTest(t.name().strip(), individual, t.scoring());
+            test.updateTest(t.name().strip(), individual, t.scoring(), t.minRestSeconds());
         }
         eventRepository.flush();
         return event.tests().stream().map(TestResponse::of).toList();

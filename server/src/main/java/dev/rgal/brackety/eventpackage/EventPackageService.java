@@ -324,7 +324,12 @@ public class EventPackageService {
         event.setMeasureRequirements(settings.weightRequirement(), settings.heightRequirement());
         event.setWarningReasons(settings.warningReasons());
         for (var t : settings.testsOrEmpty()) {
-            Modality.addTest(event, t.name().strip(), new FormatRules(t.matchSeconds(), t.pointsLimit()), t.scoring());
+            Modality.addTest(
+                    event,
+                    t.name().strip(),
+                    new FormatRules(t.matchSeconds(), t.pointsLimit()),
+                    t.scoring(),
+                    t.minRestSeconds());
         }
         event = events.saveAndFlush(event);
         for (var member : p.staff()) {
@@ -722,7 +727,8 @@ public class EventPackageService {
                                 t.getName(),
                                 t.individual().matchSeconds(),
                                 t.individual().pointsLimit(),
-                                t.scoring()))
+                                t.scoring(),
+                                t.getMinRestSeconds()))
                         .toList(),
                 eventOptions.sharedMats() ? Boolean.TRUE : null,
                 eventOptions.podium().equals(PodiumRules.DEFAULT) ? null : eventOptions.podium());

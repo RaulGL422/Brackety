@@ -15,6 +15,7 @@ import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.MapKeyEnumerated;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -86,10 +87,11 @@ public class Modality {
     }
 
     /**
-     * Adds a test to {@code event}, after the others (Trofeo de Navidad): its name, length, limit and scoring; the
-     * rest, the changeover and the team rules are the event's.
+     * Adds a test to {@code event}, after the others (Trofeo de Navidad): its name, length, limit, scoring and rest
+     * (null: the event's); the changeover and the team rules are the event's.
      */
-    public static Modality addTest(Event event, String name, FormatRules individual, ScoringRules scoring) {
+    public static Modality addTest(
+            Event event, String name, FormatRules individual, ScoringRules scoring, Integer minRestSeconds) {
         var own = event.modality();
         var test = new Modality(
                 event.modalities().stream()
@@ -99,7 +101,7 @@ public class Modality {
                         + 1,
                 individual,
                 own.team(),
-                own.getMinRestSeconds(),
+                Objects.requireNonNullElse(minRestSeconds, own.getMinRestSeconds()),
                 own.getChangeoverSeconds(),
                 scoring);
         test.name = name;
@@ -107,8 +109,10 @@ public class Modality {
         return test;
     }
 
-    void updateTest(String name, FormatRules individual, ScoringRules scoring) {
+    /** {@code minRestSeconds} null keeps the rest it had. */
+    void updateTest(String name, FormatRules individual, ScoringRules scoring, Integer minRestSeconds) {
         this.name = name;
+        this.minRestSeconds = Objects.requireNonNullElse(minRestSeconds, this.minRestSeconds);
         rules.put(Format.INDIVIDUAL, individual);
         this.scoring = scoring;
     }

@@ -262,7 +262,7 @@ final class ChristmasTrophy {
     private HashMap<String, UUID> addTests(UUID eventId) {
         var event = events.get(eventId);
         for (var test : TESTS) {
-            Modality.addTest(event, test.name(), new FormatRules(test.seconds(), test.limit()), test.scoring());
+            Modality.addTest(event, test.name(), new FormatRules(test.seconds(), test.limit()), test.scoring(), null);
         }
         var saved = eventRepository.saveAndFlush(event);
         var ids = new HashMap<String, UUID>();

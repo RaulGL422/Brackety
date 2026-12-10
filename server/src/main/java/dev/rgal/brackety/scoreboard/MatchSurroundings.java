@@ -62,9 +62,7 @@ class MatchSurroundings {
         var clubs = organizations.findWithOrganizationByEventId(match.getEventId()).stream()
                 .collect(Collectors.toMap(
                         EventOrganization::getId, o -> o.getOrganization().getName()));
-        var rest = match.isRestWaived()
-                ? Duration.ZERO
-                : Duration.ofSeconds(event.modality().getMinRestSeconds());
+        var rest = match.isRestWaived() ? Duration.ZERO : event.minRest(match.getModalityId());
         return new Around(
                 progress(match, group, others),
                 fighter(competitors, match.getRedId(), others, clubs, rest),

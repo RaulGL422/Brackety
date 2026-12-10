@@ -13,6 +13,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
@@ -247,6 +248,15 @@ public class Event {
     /** Its own rules; the modalities after it are its tests (Trofeo de Navidad). */
     public Modality modality() {
         return modalities.getFirst();
+    }
+
+    /** The least rest before a match of {@code modalityId}: its test's own (each test has its own), else the event's. */
+    public Duration minRest(UUID modalityId) {
+        var rules = modalities.stream()
+                .filter(m -> m.getId().equals(modalityId))
+                .findFirst()
+                .orElse(modality());
+        return Duration.ofSeconds(rules.getMinRestSeconds());
     }
 
     public List<Modality> tests() {

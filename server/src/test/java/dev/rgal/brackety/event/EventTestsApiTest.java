@@ -74,6 +74,40 @@ class EventTestsApiTest extends EventApiTest {
     }
 
     @Test
+    void eachTestHasItsOwnRestAndLeavingItOutKeepsIt() throws Exception {
+        var eventRest = jdbc.sql("select min_rest_seconds from event where id = ?")
+                .param(eventId)
+                .query(Integer.class)
+                .single();
+        var ids = ids(tests("[" + DUEL.replace("\"name\"", "\"minRestSeconds\":90,\"name\"") + "," + STANDING + "]")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].minRestSeconds").value(90))
+                .andExpect(jsonPath("$[1].minRestSeconds").value(eventRest)));
+
+        // A client that does not send it keeps the one it had; another value changes only that test.
+        tests("[{\"id\":\"%s\",%s,{\"id\":\"%s\",\"minRestSeconds\":15,%s]"
+                        .formatted(
+                                ids.get(0),
+                                DUEL.strip().substring(1),
+                                ids.get(1),
+                                STANDING.strip().substring(1)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].minRestSeconds").value(90))
+                .andExpect(jsonPath("$[1].minRestSeconds").value(15));
+        call(get("/api/v1/events/" + eventId + "/settings"), "club1")
+                .andExpect(jsonPath("$.minRestSeconds").value(eventRest))
+                .andExpect(jsonPath("$.tests[0].minRestSeconds").value(90));
+        assertThat(jdbc.sql("select min_rest_seconds from modality where id = ?")
+                        .param(ids.get(1))
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(15);
+
+        tests("[" + DUEL.replace("\"name\"", "\"minRestSeconds\":601,\"name\"") + "]")
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void aTestSomeCategoryFightsCannotBeRemoved() throws Exception {
         var ids = ids(tests("[" + DUEL + "]"));
         category("[\"%s\"]".formatted(ids.getFirst())).andExpect(status().isOk());
