@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/medal.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/podium.dart';
 import '../state/group_standings_providers.dart';
 import '../state/podium_deliveries.dart';
+import 'podium_card.dart';
 
 /// Widest a group's card grows; wider windows put several side by side.
 const _cardWidth = 440.0;
@@ -104,7 +104,7 @@ class _Podiums extends ConsumerWidget {
     final deliveries = ref.read(podiumDeliveriesProvider.notifier);
     if (delivered) {
       toasts.show(
-        l10n.podiumDeliveredDone(_title(l10n, podium)),
+        l10n.podiumDeliveredDone(podiumTitle(l10n, podium)),
         kind: ToastKind.success,
         action: (
           label: l10n.undo,
@@ -117,6 +117,12 @@ class _Podiums extends ConsumerWidget {
       toasts.show(l10n.podiumDeliverRefused, kind: ToastKind.error);
     }
   }
+
+  static Widget _sized(double width, Podium p, Future<void> Function() mark) =>
+      SizedBox(
+        width: width,
+        child: PodiumCard(podium: p, onDelivered: () => unawaited(mark())),
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -157,14 +163,7 @@ class _Podiums extends ConsumerWidget {
                   runSpacing: AppSpacing.l,
                   children: [
                     for (final p in pending)
-                      SizedBox(
-                        width: width,
-                        child: PodiumCard(
-                          podium: p,
-                          onDelivered: () =>
-                              unawaited(_mark(context, ref, p, true)),
-                        ),
-                      ),
+                      _sized(width, p, () => _mark(context, ref, p, true)),
                   ],
                 ),
               if (done.isNotEmpty) ...[
@@ -185,11 +184,6 @@ class _Podiums extends ConsumerWidget {
     );
   }
 }
-
-String _title(AppLocalizations l10n, Podium podium) =>
-    podium.categoryName == null
-    ? l10n.bandGroup(podium.groupNumber)
-    : l10n.podiumGroup(podium.categoryName!, podium.groupNumber);
 
 /// «Entregados (N)», folded: one line each with who marked it; opened, its medals.
 class _Delivered extends StatelessWidget {
@@ -260,7 +254,7 @@ class _DeliveredRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final title = [
-      _title(l10n, podium),
+      podiumTitle(l10n, podium),
       if (podium.matNumber != null) l10n.bandMat(podium.matNumber!),
     ].join(' · ');
     return DecoratedBox(
@@ -288,164 +282,8 @@ class _DeliveredRow extends StatelessWidget {
           AppSpacing.l,
           AppSpacing.s,
         ),
-        children: [for (final place in podium.places) _PlaceRow(place: place)],
-      ),
-    );
-  }
-}
-
-/// A finished group: where and when it ended and its places; outlined in amber while a tie waits.
-class PodiumCard extends StatelessWidget {
-  const PodiumCard({
-    super.key,
-    required this.podium,
-    required this.onDelivered,
-  });
-
-  final Podium podium;
-  final VoidCallback onDelivered;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final colors = BracketyColors.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final title = _title(l10n, podium);
-    final when = podium.finishedAt == null
-        ? null
-        : DateFormat.Hm(locale).format(podium.finishedAt!);
-    final where = switch ((podium.matNumber, when)) {
-      (final mat?, final at?) => l10n.podiumMatAt(mat, at),
-      (final mat?, null) => l10n.bandMat(mat),
-      (null, final at?) => l10n.podiumAt(at),
-      _ => null,
-    };
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.l),
-        side: BorderSide(
-          color: podium.awaitsMatManager
-              ? colors.warning
-              : scheme.outlineVariant,
-          width: podium.awaitsMatManager ? 2 : 1,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.l),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(title, style: text.titleMedium),
-            ),
-            if (where != null)
-              Text(
-                where,
-                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-              ),
-            if (podium.awaitsMatManager) ...[
-              const SizedBox(height: AppSpacing.s),
-              _Waiting(text: l10n.podiumAwaitsMatManager),
-            ],
-            const SizedBox(height: AppSpacing.s),
-            for (final place in podium.places) _PlaceRow(place: place),
-            const SizedBox(height: AppSpacing.s),
-            if (podium.awaitsMatManager)
-              OutlinedButton(
-                onPressed: null,
-                child: Text(l10n.podiumDeliverAfterTie),
-              )
-            else
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: colors.success,
-                  foregroundColor: colors.onSuccess,
-                  minimumSize: const Size.fromHeight(48),
-                ),
-                onPressed: onDelivered,
-                icon: const Icon(Icons.check),
-                label: Text(l10n.podiumDeliver),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Waiting extends StatelessWidget {
-  const _Waiting({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = BracketyColors.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.warningContainer,
-        borderRadius: BorderRadius.circular(AppRadius.s),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.s),
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: colors.onWarningContainer),
-        ),
-      ),
-    );
-  }
-}
-
-/// The medal and the name, large, to read out; the club or the team's people below.
-class _PlaceRow extends StatelessWidget {
-  const _PlaceRow({required this.place});
-
-  final PodiumPlace place;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final name = place.teamNumber == null
-        ? place.name
-        : l10n.teamName(place.teamNumber!);
-    final detail = [
-      if (place.members.isNotEmpty) place.members.join(', '),
-      ?place.club,
-    ].join('\n');
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PlaceBadge(place: place.place),
-          const SizedBox(width: AppSpacing.m),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: text.titleLarge),
-                if (detail.isNotEmpty)
-                  Text(
-                    detail,
-                    style: text.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          if (place.tied)
-            Tooltip(
-              message: l10n.standingsTied,
-              child: const Icon(Icons.balance),
-            ),
+          for (final place in podium.places) PodiumPlaceRow(place: place),
         ],
       ),
     );
