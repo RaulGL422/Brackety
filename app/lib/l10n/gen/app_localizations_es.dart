@@ -1538,9 +1538,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get matInProgress => 'En curso';
 
   @override
-  String get matPending => 'Otros combates disponibles';
-
-  @override
   String matAfterTest(String test) {
     return 'Cuando acabe $test';
   }
@@ -1611,9 +1608,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get matBackToScoreboard => 'Volver al marcador';
-
-  @override
-  String get matWatch => 'Ver el combate';
 
   @override
   String get matGroups => 'Grupos en este tapiz';
@@ -3783,9 +3777,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get matOneAtATime =>
       'Hay un combate en curso: el siguiente se podrá empezar cuando acabe.';
-
-  @override
-  String get matQueued => 'Pendientes';
 
   @override
   String get keepMatch => 'Seguir con el combate';
@@ -6688,4 +6679,140 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rulebookGeneralHint => 'Para las pruebas sin reglamento propio';
+  String groupCreatedTitle(int number) {
+    return 'Grupo $number creado';
+  }
+
+  @override
+  String groupCreatedPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count integrantes',
+      one: '1 integrante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupCreatedGoesTo(String mat) {
+    return 'Va al $mat';
+  }
+
+  @override
+  String groupCreatedLeft(int count, String category) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count sin grupo en $category.',
+      one: 'Queda 1 sin grupo en $category.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupCreatedAllDone(String category) {
+    return 'Todos los de $category tienen grupo.';
+  }
+
+  @override
+  String get groupCreatedNext => 'Crear el siguiente grupo';
+
+  @override
+  String get groupCreatedOtherCategory => 'Ir a otra categoría';
+
+  @override
+  String get clubMatLive => 'En directo';
+
+  @override
+  String get clubMatWatchFull => 'Ver en pantalla completa';
+
+  @override
+  String clubMatScore(int red, int blue) {
+    return 'Rojo $red, azul $blue';
+  }
+
+  @override
+  String get clubMatWaiting => 'Esperando combate';
+
+  @override
+  String get clubMatWaitingBody =>
+      'Cuando el encargado empiece el siguiente, lo verás aquí en directo.';
+
+  @override
+  String clubMatLastFinished(String time) {
+    return 'Último acabado a las $time';
+  }
+
+  @override
+  String clubMatDone(int number) {
+    return 'Tapiz $number acabado';
+  }
+
+  @override
+  String clubMatDoneBody(String time) {
+    return 'El último acabó a las $time.';
+  }
+
+  @override
+  String standingsTiesTitle(int count) {
+    return 'Empate por decidir ($count)';
+  }
+
+  @override
+  String standingsInPlayTitle(int count) {
+    return 'En juego ($count)';
+  }
+
+  @override
+  String standingsDoneTitle(int count) {
+    return 'Acabados ($count)';
+  }
+
+  @override
+  String standingsAllDone(int mat) {
+    return 'Todos los grupos del Tapiz $mat han acabado';
+  }
+
+  @override
+  String get standingsAllDoneBody =>
+      'Están en «Acabados», plegados. Ábrelo para ver cada podio.';
+
+  @override
+  String get watchLatest => 'Lo último';
+
+  @override
+  String watchWaitingNext(String mat) {
+    return 'Esperando el siguiente combate del $mat. Te avisamos aquí al empezar.';
+  }
+
+  @override
+  String watchNewMatch(String mat) {
+    return 'Ha empezado otro combate en el $mat';
+  }
+
+  @override
+  String watchNewMatchWho(int group, String red, String blue) {
+    return 'Grupo $group: $red contra $blue';
+  }
+
+  @override
+  String get watchNewMatchOpen => 'Ver el nuevo combate';
+
+  @override
+  String get watchStayHere => 'Quedarme aquí';
+
+  @override
+  String get notFoundTitle => 'Esta página no existe';
+
+  @override
+  String notFoundBody(String path) {
+    return 'La dirección $path no lleva a ninguna pantalla. Puede que el enlace esté mal copiado o que la pantalla haya cambiado de sitio.';
+  }
+
+  @override
+  String get notFoundToEvents => 'Ir a Mis eventos';
+
+  @override
+  String get notFoundToStart => 'Ir al inicio';
 }

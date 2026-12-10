@@ -8,6 +8,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ### Nuevo
 - Ajustes › Pruebas: cada prueba tiene su propio descanso mínimo, sus puntos y su límite de advertencias, sus motivos (o la lista global) y su PDF de reglamento. El encargado, en Reglamento, ve primero el de la prueba que se juega en su tapiz.
+- Página «Esta página no existe» para una dirección que no lleva a ninguna pantalla, con la dirección y un botón a Mis eventos.
 - Empate por decidir a la vista: al acabar el último combate de un grupo empatado, el encargado ve una ventana para ordenar a los empatados; si la deja, queda un aviso ámbar arriba de Combates y un contador en Clasificación. El club lo ve y lo decide en la tarjeta del tapiz de Directo.
 - Inscripciones rehecha: buscador, filtros «Sin grupo» y «Faltan datos» con su número, categoría y club; avisos en ámbar; el detalle al lado en PC y a pantalla completa en móvil, con «Borrar inscripción» aparte. Importar, reinscribir y exportar en «⋮».
 - Inscribir por pasos (Persona, Competición, Confirmar), con la categoría que le toca por edad y una casilla de privacidad obligatoria para todos.
@@ -26,6 +27,10 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Marcador del árbitro rehecho para escritorio, tablet y móvil: textos y botones más grandes, «Sin tiempo» en vez de una raya, Deshacer con su palabra. Cada punto guarda por qué fue: con varias acciones, +N pregunta cuál («+4 Espalda») y se ve en el pie, Últimas acciones y Deshacer. Grappling ya separa cada acción (Montada, Espalda…), también en los eventos creados.
 
 ### Cambiado
+- Combate en pantalla completa: las dos esquinas a color con club, marcador grande y advertencias; el reloj debajo y «Lo último» al lado en escritorio. Si empieza otro combate en el mismo tapiz, una banda ofrece ir a él.
+- Mi tapiz › Clasificación: primero los empates por decidir (en ámbar), luego los grupos en juego y al final «Acabados», plegado, con el podio de cada grupo en una línea.
+- Panel del club › tapiz: sin «Combate recomendado». Si no hay combate en marcha, «Esperando combate»; cuando el encargado lo empieza, se ve en directo con el marcador. «Por disputar» y «Disputados» salen plegados.
+- Al crear un grupo sale una ventana grande con su número, el tapiz al que va y sus integrantes con su club; sigue pudiendo deshacerse.
 - Marcador: tras confirmar «Finalizar» vuelve directamente al tapiz; fuera la nota «Puede empezar» de cada esquina (sigue «Descansando hasta las…»).
 - Importar alumnos solo con la plantilla CSV, leída en el móvil u ordenador: los errores salen con su línea antes de enviar nada. Ya no hay fotos ni texto pegado, y el botón sale siempre.
 - Subir el archivo de un dispositivo sin conexión admite su reloj hasta 10 minutos desfasado (antes, 1 minuto por delante y nada por detrás).

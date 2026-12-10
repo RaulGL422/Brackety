@@ -74,3 +74,6 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | Plugins `playwright` y `frontend-design` | `08-ejecucion-local.md` | cerrado (#54) |
 | Plantillas de deporte y arbitraje | `producto/plantillas-deporte.md` | paso 1 hecho (deportes como plantillas en BD); sin editor; preguntas en `pendientes.md` |
 | Grappling FELODA (G1-G5) | `producto/grappling.md` | G1-G4 fusionadas (#151, #153-#158); G5 hecha |
+| Trofeo: grupo creado, tapiz del club, pantalla completa, Clasificación | `producto/competicion-2026-12-20.md` | en PR (#274) |
+| Pruebas: descanso, advertencias y reglamento propios | `producto/competicion-2026-12-20.md` | en PR (#270) |
+| Página 404 | — | en PR (#273) |

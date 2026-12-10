@@ -24,6 +24,7 @@ import '../../scoreboard/ui/match_corrections.dart';
 
 import 'mat_tie_alerts.dart';
 
+part 'club_mat_board.dart';
 part 'mat_queue.dart';
 part 'mat_queue_row.dart';
 
@@ -171,137 +172,6 @@ class MatBoardBody extends ConsumerWidget {
             ),
     );
   }
-}
-
-/// What the club watches on a mat: the match in progress, the next one, what comes later, what
-/// is finished and the groups on it, each match opening its timeline.
-class _BoardList extends StatelessWidget {
-  const _BoardList({
-    required this.board,
-    required this.onRefresh,
-    this.onControl,
-  });
-
-  final MatBoard board;
-
-  /// Loads the board again.
-  final VoidCallback onRefresh;
-
-  /// With the control panel, pending matches and groups get its menu.
-  final VoidCallback? onControl;
-
-  static const readOnly = true;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final byStatus = {
-      for (final status in MatchStatus.values)
-        status: board.matches.where((m) => m.status == status).toList(),
-    };
-    final recommended = board.matches
-        .where((m) => m.id == board.recommendedMatchId)
-        .firstOrNull;
-    final busy = byStatus[MatchStatus.inProgress]!.isNotEmpty;
-    // With a match in progress nothing is put forward: one match at a time on a mat.
-    final others = byStatus[MatchStatus.pending]!
-        .where((m) => busy || m.id != board.recommendedMatchId)
-        .toList();
-    final available = others.where((m) => m.available).toList();
-    final waiting = others.where((m) => !m.available).toList();
-    Widget section(String title) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xl, bottom: AppSpacing.s),
-      child: Text(title, style: text.titleMedium),
-    );
-    return LayoutBuilder(
-      builder: (context, constraints) => ListView(
-        padding: EdgeInsets.fromLTRB(
-          _gutter(constraints.maxWidth),
-          AppSpacing.l,
-          _gutter(constraints.maxWidth),
-          AppSpacing.xxl,
-        ),
-        children: [
-          for (final m in byStatus[MatchStatus.inProgress]!)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.l),
-              child: _FeaturedMatch(
-                board: board,
-                match: m,
-                readOnly: readOnly,
-                inProgress: true,
-              ),
-            ),
-          if (board.syncingMats.isNotEmpty)
-            _SyncingNotice(mats: board.syncingMats, onRecheck: onRefresh),
-          _RestEndRefresh(board: board, onRefresh: onRefresh),
-          if (board.teamPool)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.m),
-              child: Text(l10n.matTeamPoolNotice, style: text.bodySmall),
-            ),
-          if (busy)
-            Text(l10n.matOneAtATime)
-          else if (recommended == null)
-            Text(l10n.matNoneAvailable)
-          else
-            _FeaturedMatch(
-              board: board,
-              match: recommended,
-              readOnly: readOnly,
-              onControl: onControl,
-            ),
-          if (available.isNotEmpty) ...[
-            // With a match in progress none of them can start yet: not "available".
-            section(busy ? l10n.matQueued : l10n.matPending),
-            _MatchList(
-              board: board,
-              matches: available,
-              readOnly: readOnly,
-              onControl: onControl,
-            ),
-          ],
-          if (waiting.isNotEmpty) ...[
-            section(l10n.matWaitingTitle),
-            _MatchList(
-              board: board,
-              matches: waiting,
-              readOnly: readOnly,
-              onControl: onControl,
-            ),
-          ],
-          if (byStatus[MatchStatus.finished]!.isNotEmpty) ...[
-            section(l10n.matFinished),
-            _MatchList(
-              board: board,
-              matches: byStatus[MatchStatus.finished]!,
-              readOnly: readOnly,
-            ),
-          ],
-          section(l10n.matGroups),
-          Wrap(
-            spacing: AppSpacing.s,
-            runSpacing: AppSpacing.s,
-            children: [
-              for (final g in board.groups)
-                _GroupCard(
-                  group: g,
-                  eventId: board.eventId,
-                  control: onControl == null || board.eventId == null
-                      ? null
-                      : _groupMenu(board, g, onControl!),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// On wide windows the board keeps a reading width instead of stretching.
-  static double _gutter(double width) =>
-      max(AppSpacing.l, (width - AppSizes.readingMaxWidth) / 2);
 }
 
 /// The menu of a pending match: the club's control panel, or the mat manager's move to another
@@ -550,7 +420,9 @@ class _FeaturedMatch extends ConsumerWidget {
                   ),
                   Expanded(
                     child: Text(
-                      inProgress ? l10n.matInProgress : l10n.matRecommended,
+                      inProgress
+                          ? (readOnly ? l10n.clubMatLive : l10n.matInProgress)
+                          : l10n.matRecommended,
                       style: text.titleSmall?.copyWith(color: onBand),
                     ),
                   ),
@@ -586,6 +458,19 @@ class _FeaturedMatch extends ConsumerWidget {
                       ),
                   ],
                 ),
+                if (readOnly)
+                  Semantics(
+                    label: l10n.clubMatScore(match.redScore, match.blueScore),
+                    child: ExcludeSemantics(
+                      child: Text(
+                        '${match.redScore} – ${match.blueScore}',
+                        textAlign: TextAlign.center,
+                        style: text.displaySmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
                 _Facts(match: match, group: group),
                 if (!inProgress && !readOnly)
                   Text(
@@ -601,7 +486,7 @@ class _FeaturedMatch extends ConsumerWidget {
                   ),
                   child: Text(
                     readOnly
-                        ? l10n.matWatch
+                        ? l10n.clubMatWatchFull
                         : inProgress
                         ? l10n.matBackToScoreboard
                         : l10n.matStartRecommended,

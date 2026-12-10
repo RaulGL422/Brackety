@@ -84,6 +84,13 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
       matId: _matId,
       refresh: _refresh,
       label: l10n.queuedGroupLabel(names),
+      members: [
+        for (final id in _group.members)
+          for (final p in all)
+            if (p.id == id) (name: p.fullName, club: p.club),
+      ],
+      category: widget.categoryName,
+      left: all.where((p) => !p.isTaken && !_group.contains(p.id)).length,
     );
     if (!mounted) return;
     setState(() {

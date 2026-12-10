@@ -74,8 +74,20 @@ class GroupControllerTest extends EventApiTest {
                 .andExpect(jsonPath("$.matches[*].red.participantId", contains(ids(0, 2, 0, 1, 0, 1))))
                 .andExpect(jsonPath("$.matches[*].blue.participantId", contains(ids(1, 3, 2, 3, 3, 2))))
                 .andExpect(jsonPath("$.recommendedMatchId").value(matchId(0, 1)));
+        // Each one says their club: the helper's notice of a new group names them so (Raul, 2026-12-10).
+        var club = jdbc.sql("select o.name from event_organization eo join organization o on o.id = eo.organization_id"
+                        + " where eo.event_id = ? limit 1")
+                .param(eventId)
+                .query(String.class)
+                .single();
+        jdbc.sql("update participant set organization_id = (select id from event_organization where event_id = ?"
+                        + " limit 1) where id = ?")
+                .param(eventId)
+                .param(sevens.getFirst())
+                .update();
         call(get(event() + "/categories/" + categoryId("7-8") + "/participants"), "ayudante2")
                 .andExpect(jsonPath("$[0].firstName").value("Alumno0"))
+                .andExpect(jsonPath("$[0].club").value(club))
                 .andExpect(jsonPath("$[0].groupNumber").value(1))
                 .andExpect(jsonPath("$[0].matNumber").value(1))
                 .andExpect(jsonPath("$[8].groupNumber").doesNotExist());
