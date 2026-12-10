@@ -10205,6 +10205,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Marca la casilla para inscribir.'**
   String get entryConsentRequired;
+
+  /// No description provided for @notFoundTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta página no existe'**
+  String get notFoundTitle;
+
+  /// No description provided for @notFoundBody.
+  ///
+  /// In es, this message translates to:
+  /// **'La dirección {path} no lleva a ninguna pantalla. Puede que el enlace esté mal copiado o que la pantalla haya cambiado de sitio.'**
+  String notFoundBody(String path);
+
+  /// No description provided for @notFoundToEvents.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a Mis eventos'**
+  String get notFoundToEvents;
+
+  /// No description provided for @notFoundToStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir al inicio'**
+  String get notFoundToStart;
 }
 
 class _AppLocalizationsDelegate

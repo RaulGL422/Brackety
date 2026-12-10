@@ -6549,4 +6549,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryConsentRequired => 'Tick the box to register.';
+
+  @override
+  String get notFoundTitle => 'This page does not exist';
+
+  @override
+  String notFoundBody(String path) {
+    return 'The address $path leads to no screen. The link may be mistyped or the screen may have moved.';
+  }
+
+  @override
+  String get notFoundToEvents => 'Go to My events';
+
+  @override
+  String get notFoundToStart => 'Go to the start';
 }

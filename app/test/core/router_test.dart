@@ -101,6 +101,46 @@ void main() {
 
     expect(at, '/');
   });
+
+  for (final (device, size) in [
+    ('phone', const Size(360, 800)),
+    ('tablet', const Size(800, 1280)),
+    ('desktop', const Size(1440, 900)),
+  ]) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets(
+        'an address that leads nowhere says so and goes back to the events '
+        'on $device at ${scale * 100}%',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(tester.view.reset);
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          final handle = tester.ensureSemantics();
+
+          await openAt(
+            tester,
+            '/events/x/nothing',
+            FakeAuthApi(signedIn: true),
+          );
+
+          expect(find.text('This page does not exist'), findsOneWidget);
+          expect(find.textContaining('/events/x/nothing'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+          await tester.ensureVisible(find.text('Go to My events'));
+          await tester.tap(find.text('Go to My events'));
+          await tester.pumpAndSettle();
+          expect(location(tester), '/');
+          handle.dispose();
+        },
+      );
+    }
+  }
 }
 
 String location(WidgetTester tester) =>

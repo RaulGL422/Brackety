@@ -6611,4 +6611,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get entryConsentRequired => 'Marca la casilla para inscribir.';
+
+  @override
+  String get notFoundTitle => 'Esta página no existe';
+
+  @override
+  String notFoundBody(String path) {
+    return 'La dirección $path no lleva a ninguna pantalla. Puede que el enlace esté mal copiado o que la pantalla haya cambiado de sitio.';
+  }
+
+  @override
+  String get notFoundToEvents => 'Ir a Mis eventos';
+
+  @override
+  String get notFoundToStart => 'Ir al inicio';
 }
