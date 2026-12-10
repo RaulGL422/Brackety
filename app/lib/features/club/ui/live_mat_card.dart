@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/mat_overview.dart';
 import '../../events/state/events_providers.dart';
+import 'live_mat_ties.dart';
 import 'mat_forecast.dart';
 
 /// One mat in «Directo» (TN-2): its state on top, the match on it now with the score, then its test,
@@ -83,6 +84,7 @@ class LiveMatCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  LiveMatTies(eventId: eventId, mat: mat.number),
                   if (mat.current case final current?)
                     _Score(match: current)
                   else
