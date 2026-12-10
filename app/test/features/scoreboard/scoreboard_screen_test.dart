@@ -52,6 +52,17 @@ void main() {
   ) async {
     final repository = FakeScoreboardRepository(view);
     final bell = FakeBell();
+    final router = GoRouter(
+      initialLocation: '/matches/m1',
+      routes: [
+        GoRoute(
+          path: '/matches/:id',
+          builder: (_, _) => const ScoreboardScreen(matchId: 'm1'),
+        ),
+        GoRoute(path: '/mats/:id', builder: (_, _) => const Text('board')),
+      ],
+    );
+    addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -59,7 +70,8 @@ void main() {
           scoreboardRepositoryProvider.overrideWithValue(repository),
           bellProvider.overrideWithValue(bell),
         ],
-        child: MaterialApp(
+        child: MaterialApp.router(
+          routerConfig: router,
           builder: (_, child) => ToastHost(child: child!),
           theme: lightTheme(),
           localizationsDelegates: const [
@@ -67,7 +79,6 @@ void main() {
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const ScoreboardScreen(matchId: 'm1'),
         ),
       ),
     );
@@ -308,10 +319,8 @@ void main() {
     await settle(tester);
 
     expect(repository.sent.single.$1, MatchAction.finish);
-    // Finished, the scoreboard stays: the end, who won, and the next match.
-    expect(find.text('End'), findsOneWidget);
-    expect(find.text('Match saved'), findsOneWidget);
-    expect(find.text('Next match'), findsOneWidget);
+    // Confirmed: straight back to the mat, no «Siguiente combate» to tap.
+    expect(find.text('board'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -478,7 +487,7 @@ void main() {
       // Before the start each corner says it is ready; no buttons yet (Raul's design).
       await open(tester, matchView());
       expect(find.text('+1'), findsNothing);
-      expect(find.text('Ready'), findsNWidgets(2));
+      expect(find.text('Ready'), findsNothing);
       expect(find.text('Call both to the mat'), findsOneWidget);
 
       // Started once and stopped again: scoring is allowed.

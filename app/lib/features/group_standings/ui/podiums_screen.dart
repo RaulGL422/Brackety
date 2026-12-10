@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/podium.dart';
 import '../state/group_standings_providers.dart';
@@ -29,7 +30,11 @@ class PodiumsScreen extends ConsumerWidget {
     final provider = podiumsProvider(eventId);
     final marks = ref.watch(podiumDeliveriesProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.podiumsTitle)),
+      appBar: AppBar(
+        leading: UpButton(label: l10n.eventsTitle, fallback: '/'),
+        leadingWidth: UpButton.leadingWidth(context),
+        title: Text(l10n.podiumsTitle),
+      ),
       body: AsyncView(
         value: ref.watch(provider),
         onRetry: () => ref.invalidate(provider),

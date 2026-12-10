@@ -35,6 +35,7 @@ import '../features/staff/ui/invitation_screen.dart';
 import '../features/staff/ui/qr_sign_in_screen.dart';
 import '../features/staff_event/ui/staff_event_screen.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'up_button.dart';
 
 // Email links land here whatever the session (the server builds them, docs/modulos/auth.md).
 const _anySession = {
@@ -235,6 +236,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/changelog',
         builder: (context, _) => Scaffold(
           appBar: AppBar(
+            leading: UpButton(
+              label: AppLocalizations.of(context).back,
+              isPlace: false,
+              fallback: '/app-settings',
+            ),
+            leadingWidth: UpButton.leadingWidth(context),
             title: Text(CoreLocalizations.of(context).changelogTitle),
           ),
           body: const ChangelogView(),
@@ -244,6 +251,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/connection',
         builder: (context, _) => Scaffold(
           appBar: AppBar(
+            leading: UpButton(
+              label: AppLocalizations.of(context).back,
+              isPlace: false,
+              fallback: '/',
+            ),
+            leadingWidth: UpButton.leadingWidth(context),
             title: Text(AppLocalizations.of(context).navConnection),
           ),
           body: const ConnectionScreen(),
