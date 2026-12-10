@@ -6611,4 +6611,47 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get entryConsentRequired => 'Marca la casilla para inscribir.';
+
+  @override
+  String groupCreatedTitle(int number) {
+    return 'Grupo $number creado';
+  }
+
+  @override
+  String groupCreatedPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count integrantes',
+      one: '1 integrante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupCreatedGoesTo(String mat) {
+    return 'Va al $mat';
+  }
+
+  @override
+  String groupCreatedLeft(int count, String category) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count sin grupo en $category.',
+      one: 'Queda 1 sin grupo en $category.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupCreatedAllDone(String category) {
+    return 'Todos los de $category tienen grupo.';
+  }
+
+  @override
+  String get groupCreatedNext => 'Crear el siguiente grupo';
+
+  @override
+  String get groupCreatedOtherCategory => 'Ir a otra categoría';
 }

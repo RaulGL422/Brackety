@@ -10205,6 +10205,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Marca la casilla para inscribir.'**
   String get entryConsentRequired;
+
+  /// No description provided for @groupCreatedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo {number} creado'**
+  String groupCreatedTitle(int number);
+
+  /// No description provided for @groupCreatedPeople.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 integrante} other{{count} integrantes}}'**
+  String groupCreatedPeople(int count);
+
+  /// No description provided for @groupCreatedGoesTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Va al {mat}'**
+  String groupCreatedGoesTo(String mat);
+
+  /// No description provided for @groupCreatedLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Queda 1 sin grupo en {category}.} other{Quedan {count} sin grupo en {category}.}}'**
+  String groupCreatedLeft(int count, String category);
+
+  /// No description provided for @groupCreatedAllDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los de {category} tienen grupo.'**
+  String groupCreatedAllDone(String category);
+
+  /// No description provided for @groupCreatedNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear el siguiente grupo'**
+  String get groupCreatedNext;
+
+  /// No description provided for @groupCreatedOtherCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a otra categoría'**
+  String get groupCreatedOtherCategory;
 }
 
 class _AppLocalizationsDelegate

@@ -1971,5 +1971,12 @@
   "entryNoAgeCategory": "No category covers their age: choose one by hand.",
   "entryConsent": "The registered person (or their mother, father or guardian if a minor) knows Brackety's {privacy} and agrees that their data is kept to run the event.",
   "@entryConsent": {"placeholders": {"privacy": {"type": "String"}}},
-  "entryConsentRequired": "Tick the box to register."
+  "entryConsentRequired": "Tick the box to register.",
+  "groupCreatedTitle": "Group {number} created",
+  "groupCreatedPeople": "{count, plural, =1{1 member} other{{count} members}}",
+  "groupCreatedGoesTo": "Goes to {mat}",
+  "groupCreatedLeft": "{count, plural, =1{1 left without a group in {category}.} other{{count} left without a group in {category}.}}",
+  "groupCreatedAllDone": "Everyone in {category} has a group.",
+  "groupCreatedNext": "Create the next group",
+  "groupCreatedOtherCategory": "Go to another category"
 }

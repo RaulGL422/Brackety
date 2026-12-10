@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/api_error.dart';
 import '../../match/ui/mat_label.dart';
@@ -11,6 +12,7 @@ import '../data/grouping_repository.dart';
 import '../state/group_draft.dart';
 import '../state/grouping_providers.dart';
 import '../state/helper_queue.dart';
+import 'group_created_dialog.dart';
 
 /// The group sizes of a category (GR-5), from the categories list; 4 to 4 until it loads. Watching it
 /// rebuilds the screen when the club changes them.
@@ -25,9 +27,10 @@ import '../state/helper_queue.dart';
       : (category.minGroupSize, category.maxGroupSize);
 }
 
-/// Sends the group to [matId], or to the mat the server picks if null, and shows which one. Calls
-/// [refresh] after creating it or on a conflict (someone else took a participant or team, or the
-/// mat lost its mat manager); returns whether it was created.
+/// Sends the group to [matId], or to the mat the server picks if null, and shows it big: its number,
+/// [category], mat and [members], with how many are [left] without a group. Calls [refresh] after
+/// creating it or on a conflict (someone else took a participant or team, or the mat lost its mat
+/// manager); returns whether it was created.
 Future<bool> createGroup(
   BuildContext context,
   WidgetRef ref, {
@@ -37,6 +40,9 @@ Future<bool> createGroup(
   required String? matId,
   required VoidCallback refresh,
   required String label,
+  required List<CreatedMember> members,
+  String? category,
+  int? left,
 }) async {
   final l10n = AppLocalizations.of(context);
   final toasts = Toasts.of(context);
@@ -45,29 +51,43 @@ Future<bool> createGroup(
         .read(groupingRepositoryProvider)
         .create(eventId, categoryId, group, matId: matId);
     refresh();
-    // A notice with «Deshacer», not a dialog: the helper goes on with the next group at once.
-    final groups = created.groupNumbers.map(l10n.draftGroup).join(', ');
-    toasts.show(
-      l10n.groupsCreatedOn(
-        l10n.groupsCreatedTitle(created.groupNumbers.length),
-        groups,
-        matLabel(l10n, created.matNumber),
-      ),
-      kind: ToastKind.success,
-      action: created.groupIds.length != 1 || !context.mounted
-          ? null
-          : (
-              label: l10n.undo,
-              onPressed: () => undoGroup(
-                context,
-                ref,
-                eventId: eventId,
-                groupId: created.groupIds.single,
-                number: created.groupNumbers.single,
-                refresh: refresh,
-              ),
-            ),
+    if (!context.mounted) return true;
+    if (created.groupIds.length != 1) {
+      final groups = created.groupNumbers.map(l10n.draftGroup).join(', ');
+      toasts.show(
+        l10n.groupsCreatedOn(
+          l10n.groupsCreatedTitle(created.groupNumbers.length),
+          groups,
+          matLabel(l10n, created.matNumber),
+        ),
+        kind: ToastKind.success,
+      );
+      return true;
+    }
+    final choice = await showGroupCreated(
+      context,
+      number: created.groupNumbers.single,
+      category: category,
+      matNumber: created.matNumber,
+      members: members,
+      left: left,
+      canUndo: true,
     );
+    if (!context.mounted) return true;
+    switch (choice) {
+      case GroupCreatedChoice.undo:
+        await undoGroup(
+          context,
+          ref,
+          eventId: eventId,
+          groupId: created.groupIds.single,
+          number: created.groupNumbers.single,
+          refresh: refresh,
+        );
+      case GroupCreatedChoice.next when left == 0:
+        UpButton.go(context, '/events/$eventId/categories');
+      case _:
+    }
     return true;
   } on DioException catch (e) {
     // Without network it waits on the device and goes when the server answers again.

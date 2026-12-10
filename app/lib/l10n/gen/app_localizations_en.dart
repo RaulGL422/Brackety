@@ -6549,4 +6549,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryConsentRequired => 'Tick the box to register.';
+
+  @override
+  String groupCreatedTitle(int number) {
+    return 'Group $number created';
+  }
+
+  @override
+  String groupCreatedPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupCreatedGoesTo(String mat) {
+    return 'Goes to $mat';
+  }
+
+  @override
+  String groupCreatedLeft(int count, String category) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count left without a group in $category.',
+      one: '1 left without a group in $category.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupCreatedAllDone(String category) {
+    return 'Everyone in $category has a group.';
+  }
+
+  @override
+  String get groupCreatedNext => 'Create the next group';
+
+  @override
+  String get groupCreatedOtherCategory => 'Go to another category';
 }

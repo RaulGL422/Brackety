@@ -2800,5 +2800,17 @@
   "entryNoAgeCategory": "Ninguna categoría cubre su edad: elige una a mano.",
   "entryConsent": "La persona inscrita (o su madre, padre o tutor si es menor) conoce la {privacy} de Brackety y acepta que sus datos se guarden para gestionar el evento.",
   "@entryConsent": {"placeholders": {"privacy": {"type": "String"}}},
-  "entryConsentRequired": "Marca la casilla para inscribir."
+  "entryConsentRequired": "Marca la casilla para inscribir.",
+  "groupCreatedTitle": "Grupo {number} creado",
+  "@groupCreatedTitle": {"placeholders": {"number": {"type": "int"}}},
+  "groupCreatedPeople": "{count, plural, =1{1 integrante} other{{count} integrantes}}",
+  "@groupCreatedPeople": {"placeholders": {"count": {"type": "int"}}},
+  "groupCreatedGoesTo": "Va al {mat}",
+  "@groupCreatedGoesTo": {"placeholders": {"mat": {"type": "String"}}},
+  "groupCreatedLeft": "{count, plural, =1{Queda 1 sin grupo en {category}.} other{Quedan {count} sin grupo en {category}.}}",
+  "@groupCreatedLeft": {"placeholders": {"count": {"type": "int"}, "category": {"type": "String"}}},
+  "groupCreatedAllDone": "Todos los de {category} tienen grupo.",
+  "@groupCreatedAllDone": {"placeholders": {"category": {"type": "String"}}},
+  "groupCreatedNext": "Crear el siguiente grupo",
+  "groupCreatedOtherCategory": "Ir a otra categoría"
 }
