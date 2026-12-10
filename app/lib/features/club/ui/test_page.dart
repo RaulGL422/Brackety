@@ -9,6 +9,7 @@ import '../../match/data/scoring.dart';
 import '../../rulebook/rulebook_ui.dart';
 import 'action_dialog.dart';
 import 'ordered_picker.dart';
+import 'test_action_tile.dart';
 
 /// One test of the event, full screen: name, length (0: no clock), points limit, the actions
 /// that score, the tiebreakers and, its own (Raul, 2026-12-10), the least rest, the warnings and
@@ -350,7 +351,7 @@ class _TestPageState extends State<TestPage> {
     Text(l10n.testActions, style: text.titleMedium),
     Text(l10n.testActionsHint, style: text.bodySmall),
     for (final (i, a) in _actions.indexed)
-      _ActionTile(
+      TestActionTile(
         action: a,
         onTap: () => _editAction(i),
         onRemove: _actions.length == 1 ? null : () => _removeAction(i),
@@ -380,42 +381,4 @@ class _TestPageState extends State<TestPage> {
     trailing: const Icon(Icons.edit_outlined),
     onTap: _pickTiebreaks,
   );
-}
-
-/// "+3 Montada lateral", and how often and after what, when it has limits.
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.action,
-    required this.onTap,
-    required this.onRemove,
-  });
-
-  final ScoringAction action;
-  final VoidCallback onTap;
-  final VoidCallback? onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final limits = [
-      if (action.repeat == Repeat.once) l10n.lockOnce,
-      if (action.repeat == Repeat.until)
-        action.unlockedBy.isEmpty
-            ? l10n.repeatUntil
-            : l10n.lockUntil(action.unlockedBy.join(', ')),
-      if (action.requires.isNotEmpty)
-        l10n.lockRequires(action.requires.join(', ')),
-    ];
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text('+${action.value} ${action.label}'),
-      subtitle: limits.isEmpty ? null : Text(limits.join('\n')),
-      onTap: onTap,
-      trailing: IconButton(
-        tooltip: l10n.actionRemove,
-        icon: const Icon(Icons.delete_outline),
-        onPressed: onRemove,
-      ),
-    );
-  }
 }

@@ -13,11 +13,9 @@ import '../../home/data/league_overview.dart';
 import '../../home/ui/event_entry.dart';
 import '../../mat/state/mat_ties.dart';
 import '../../mat/ui/mat_board_screen.dart';
-import '../../match/data/mat_board.dart';
-import '../../offline/state/board_providers.dart';
 import '../../offline/ui/sync_status_icon.dart';
-import '../../rulebook/rulebook_ui.dart';
 import 'mat_standings.dart';
+import 'rulebook_action.dart';
 
 /// The mat manager's event (Raul, 2026-12-07): the event's name over the mat's and the rulebook at
 /// hand in the header. On a phone or tablet, two tabs: «Combates» (what to play now and the
@@ -113,7 +111,7 @@ class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
         ties: ties,
         onPressed: _toggleStandings,
       ),
-    _RulebookAction(
+    RulebookAction(
       eventId: widget.eventId,
       matId: widget.matId,
       labelled: wide,
@@ -342,54 +340,6 @@ class _StandingsPanel extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The rulebook, where the mat manager looks first: with its word on wider windows, its icon on a
-/// phone. Nothing when the club has not uploaded one.
-class _RulebookAction extends ConsumerWidget {
-  const _RulebookAction({
-    required this.eventId,
-    required this.matId,
-    required this.labelled,
-  });
-
-  final String eventId;
-  final String matId;
-  final bool labelled;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = BracketyColors.of(context);
-    if (!hasRulebooks(ref, eventId)) return const SizedBox.shrink();
-    // The test played now on the mat: its rulebook goes first.
-    final matches = ref.watch(localBoardProvider(matId)).value?.matches;
-    final current =
-        (matches
-                    ?.where((m) => m.status == MatchStatus.inProgress)
-                    .firstOrNull ??
-                matches
-                    ?.where((m) => m.status == MatchStatus.pending)
-                    .firstOrNull)
-            ?.test;
-    void open() => openRulebooks(context, ref, eventId, currentTest: current);
-    if (!labelled) {
-      return IconButton(
-        icon: const Icon(Icons.menu_book_outlined),
-        color: colors.onBand,
-        tooltip: AppLocalizations.of(context).rulebookOpen,
-        onPressed: open,
-      );
-    }
-    return TextButton.icon(
-      style: TextButton.styleFrom(
-        foregroundColor: colors.onBand,
-        minimumSize: const Size(0, AppSizes.touchTarget),
-      ),
-      icon: const Icon(Icons.menu_book_outlined),
-      label: Text(AppLocalizations.of(context).eventTabRulebook),
-      onPressed: open,
     );
   }
 }
