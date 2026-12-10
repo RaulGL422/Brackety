@@ -2,6 +2,7 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../state/group_standings_providers.dart';
 import 'standings_table.dart';
@@ -27,6 +28,8 @@ class GroupStandingsScreen extends ConsumerWidget {
     final standings = ref.watch(provider);
     return Scaffold(
       appBar: AppBar(
+        leading: UpButton(label: l10n.eventsTitle, fallback: '/'),
+        leadingWidth: UpButton.leadingWidth(context),
         title: Text(
           standings.value == null
               ? l10n.groupStandingsAction

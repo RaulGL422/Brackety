@@ -127,14 +127,10 @@ List<String> pointReasons(MatchView view, Side side) {
   ];
 }
 
-/// Before the match: "Puede empezar: descansó 1:20", or until when they rest.
-String restNote(AppLocalizations l10n, Corner corner, DateTime now) {
+/// Before the match: until when a corner still rests; nothing once they can fight (Raul,
+/// 2026-12-10: «Puede empezar» was noise).
+String? restNote(AppLocalizations l10n, Corner corner, DateTime now) {
   final ready = corner.readyAt;
-  if (ready != null && ready.isAfter(now)) {
-    return l10n.cornerResting(DateFormat.Hm().format(ready.toLocal()));
-  }
-  final last = corner.lastMatchEnd;
-  return last == null
-      ? l10n.cornerReady
-      : l10n.cornerRested(clockText(now.difference(last)));
+  if (ready == null || !ready.isAfter(now)) return null;
+  return l10n.cornerResting(DateFormat.Hm().format(ready.toLocal()));
 }
