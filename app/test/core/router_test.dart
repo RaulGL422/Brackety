@@ -103,8 +103,8 @@ void main() {
   });
 
   for (final (device, size) in [
-    ('phone', Size(360, 800)),
-    ('tablet', Size(800, 1280)),
+    ('phone', const Size(360, 800)),
+    ('tablet', const Size(800, 1280)),
     ('desktop', Size(1440, 900)),
   ]) {
     for (final scale in [1.0, 2.0]) {
