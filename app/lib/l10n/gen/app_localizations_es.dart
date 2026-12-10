@@ -6679,6 +6679,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rulebookGeneralHint => 'Para las pruebas sin reglamento propio';
+
+  @override
   String groupCreatedTitle(int number) {
     return 'Grupo $number creado';
   }

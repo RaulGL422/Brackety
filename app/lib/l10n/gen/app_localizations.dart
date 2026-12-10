@@ -10325,6 +10325,7 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Para las pruebas sin reglamento propio'**
   String get rulebookGeneralHint;
+
   /// No description provided for @groupCreatedTitle.
   ///
   /// In es, this message translates to:

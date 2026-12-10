@@ -1991,7 +1991,7 @@
   "testRulebookAfterSave": "Save the test to upload its rulebook.",
   "rulebookNow": "Now on your mat",
   "rulebookGeneral": "General rulebook",
-  "rulebookGeneralHint": "For the tests without their own"
+  "rulebookGeneralHint": "For the tests without their own",
   "groupCreatedTitle": "Group {number} created",
   "groupCreatedPeople": "{count, plural, =1{1 member} other{{count} members}}",
   "groupCreatedGoesTo": "Goes to {mat}",

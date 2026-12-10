@@ -2821,7 +2821,7 @@
   "testRulebookAfterSave": "Guarda la prueba para poder subir su reglamento.",
   "rulebookNow": "Ahora en tu tapiz",
   "rulebookGeneral": "Reglamento general",
-  "rulebookGeneralHint": "Para las pruebas sin reglamento propio"
+  "rulebookGeneralHint": "Para las pruebas sin reglamento propio",
   "groupCreatedTitle": "Grupo {number} creado",
   "@groupCreatedTitle": {"placeholders": {"number": {"type": "int"}}},
   "groupCreatedPeople": "{count, plural, =1{1 integrante} other{{count} integrantes}}",
