@@ -22,6 +22,8 @@ import '../../offline/ui/sync_status_icon.dart';
 import '../../rulebook/rulebook_ui.dart';
 import '../../scoreboard/ui/match_corrections.dart';
 
+import 'mat_tie_alerts.dart';
+
 part 'mat_queue.dart';
 part 'mat_queue_row.dart';
 
@@ -161,7 +163,12 @@ class MatBoardBody extends ConsumerWidget {
                 onControl: controls ? reload : null,
               ),
             )
-          : _MatManagerBoard(board: board, onRefresh: reload, refresh: refresh),
+          : _MatManagerBoard(
+              matId: matId,
+              board: board,
+              onRefresh: reload,
+              refresh: refresh,
+            ),
     );
   }
 }

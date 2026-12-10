@@ -6,6 +6,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../group_standings/data/group_result.dart';
 import '../../group_standings/data/group_standings.dart';
 import '../../group_standings/ui/standings_table.dart';
+import '../../group_standings/ui/tie_alert.dart';
 
 class GroupResultCard extends StatelessWidget {
   const GroupResultCard({
@@ -274,8 +275,11 @@ class _TieBox extends StatelessWidget {
 
   String _text(AppLocalizations l10n, List<String> names, int place) =>
       switch (pending) {
-        PendingTie.decide => l10n.resultsTieDecide(_list(l10n, names), place),
-        PendingTie.match => l10n.resultsTieMatch(_list(l10n, names), place),
+        PendingTie.decide => l10n.resultsTieDecide(
+          tieNames(l10n, names),
+          place,
+        ),
+        PendingTie.match => l10n.resultsTieMatch(tieNames(l10n, names), place),
         PendingTie.matchRunning => l10n.tiebreakMatchRunning,
       };
 
@@ -293,51 +297,19 @@ class _TieBox extends StatelessWidget {
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, AppSizes.touchTarget),
         ),
-        onPressed: () => _decide(context, ref, names, tied, place),
+        onPressed: () => decideTie(
+          context,
+          group: ref,
+          number: group.groupNumber,
+          tied: [
+            for (final (i, r) in tied.indexed)
+              (id: r.competitorId, name: names[i], place: place),
+          ],
+        ),
         child: Text(AppLocalizations.of(context).resultsTieDecideAction(place)),
       ),
       PendingTie.match => TiebreakMatchButton(group: ref),
       PendingTie.matchRunning => const SizedBox.shrink(),
-    },
-  );
-
-  static String _list(AppLocalizations l10n, List<String> names) =>
-      names.length < 2
-      ? names.join()
-      : l10n.listTwo(names.sublist(0, names.length - 1).join(', '), names.last);
-
-  Future<void> _decide(
-    BuildContext context,
-    GroupRef ref,
-    List<String> names,
-    List<ResultRow> tied,
-    int place,
-  ) => showDialog<void>(
-    context: context,
-    builder: (dialog) {
-      final l10n = AppLocalizations.of(dialog);
-      return AlertDialog(
-        scrollable: true,
-        title: Text(l10n.resultsTieDecideAction(place)),
-        content: SizedBox(
-          width: 420,
-          child: TieOrder(
-            group: ref,
-            showTitle: false,
-            tied: [
-              for (final (i, r) in tied.indexed)
-                (id: r.competitorId, name: names[i]),
-            ],
-            onSaved: () => Navigator.of(dialog).pop(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(),
-            child: Text(CoreLocalizations.of(dialog).cancel),
-          ),
-        ],
-      );
     },
   );
 }
