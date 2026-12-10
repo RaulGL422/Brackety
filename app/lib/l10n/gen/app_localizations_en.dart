@@ -1533,9 +1533,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matInProgress => 'In progress';
 
   @override
-  String get matPending => 'Other available matches';
-
-  @override
   String matAfterTest(String test) {
     return 'When $test is over';
   }
@@ -1600,9 +1597,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matBackToScoreboard => 'Back to the scoreboard';
-
-  @override
-  String get matWatch => 'Watch the match';
 
   @override
   String get matGroups => 'Groups on this mat';
@@ -3760,9 +3754,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get matOneAtATime =>
       'A match is in progress: the next one can start when it ends.';
-
-  @override
-  String get matQueued => 'Pending';
 
   @override
   String get keepMatch => 'Keep the match';
@@ -6592,4 +6583,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupCreatedOtherCategory => 'Go to another category';
+
+  @override
+  String get clubMatLive => 'Live';
+
+  @override
+  String get clubMatWatchFull => 'Watch full screen';
+
+  @override
+  String clubMatScore(int red, int blue) {
+    return 'Red $red, blue $blue';
+  }
+
+  @override
+  String get clubMatWaiting => 'Waiting for a match';
+
+  @override
+  String get clubMatWaitingBody =>
+      'When the mat manager starts the next one, you will see it here live.';
+
+  @override
+  String clubMatLastFinished(String time) {
+    return 'Last one finished at $time';
+  }
+
+  @override
+  String clubMatDone(int number) {
+    return 'Mat $number finished';
+  }
+
+  @override
+  String clubMatDoneBody(String time) {
+    return 'The last one finished at $time.';
+  }
 }

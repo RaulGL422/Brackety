@@ -598,7 +598,6 @@
   },
   "matRecommended": "Combate recomendado",
   "matInProgress": "En curso",
-  "matPending": "Otros combates disponibles",
   "matAfterTest": "Cuando acabe {test}",
   "@matAfterTest": {"placeholders": {"test": {"type": "String"}}},
   "matAroundTime": "Hacia las {time}",
@@ -629,7 +628,6 @@
 
   "matOpenScoreboard": "Abrir el marcador",
   "matBackToScoreboard": "Volver al marcador",
-  "matWatch": "Ver el combate",
   "matGroups": "Grupos en este tapiz",
   "matFinished": "Disputados",
   "matWaiting": "Un luchador está combatiendo ahora",
@@ -1853,7 +1851,6 @@
   "tlMatManagerDecision": "Decisión del encargado",
   "tlPositionReset": "Posición reiniciada",
   "matOneAtATime": "Hay un combate en curso: el siguiente se podrá empezar cuando acabe.",
-  "matQueued": "Pendientes",
   "keepMatch": "Seguir con el combate",
   "watchClockRunning": "Reloj en marcha",
   "watchClockStopped": "Reloj parado",
@@ -2812,5 +2809,17 @@
   "groupCreatedAllDone": "Todos los de {category} tienen grupo.",
   "@groupCreatedAllDone": {"placeholders": {"category": {"type": "String"}}},
   "groupCreatedNext": "Crear el siguiente grupo",
-  "groupCreatedOtherCategory": "Ir a otra categoría"
+  "groupCreatedOtherCategory": "Ir a otra categoría",
+  "clubMatLive": "En directo",
+  "clubMatWatchFull": "Ver en pantalla completa",
+  "clubMatScore": "Rojo {red}, azul {blue}",
+  "@clubMatScore": {"placeholders": {"red": {"type": "int"}, "blue": {"type": "int"}}},
+  "clubMatWaiting": "Esperando combate",
+  "clubMatWaitingBody": "Cuando el encargado empiece el siguiente, lo verás aquí en directo.",
+  "clubMatLastFinished": "Último acabado a las {time}",
+  "@clubMatLastFinished": {"placeholders": {"time": {"type": "String"}}},
+  "clubMatDone": "Tapiz {number} acabado",
+  "@clubMatDone": {"placeholders": {"number": {"type": "int"}}},
+  "clubMatDoneBody": "El último acabó a las {time}.",
+  "@clubMatDoneBody": {"placeholders": {"time": {"type": "String"}}}
 }

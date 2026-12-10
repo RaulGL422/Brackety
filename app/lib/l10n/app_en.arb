@@ -475,7 +475,6 @@
   "matGroupHeader": "Group {number} · {category}",
   "matRecommended": "Recommended match",
   "matInProgress": "In progress",
-  "matPending": "Other available matches",
   "matAfterTest": "When {test} is over",
   "matAroundTime": "Around {time}",
   "matNothingToPlay": "Nothing to play",
@@ -502,7 +501,6 @@
   },
   "matOpenScoreboard": "Open the scoreboard",
   "matBackToScoreboard": "Back to the scoreboard",
-  "matWatch": "Watch the match",
   "matGroups": "Groups on this mat",
   "matFinished": "Fought",
   "matResting": "Resting until {time}",
@@ -1158,7 +1156,6 @@
   "tlMatManagerDecision": "Mat manager's decision",
   "tlPositionReset": "Position reset",
   "matOneAtATime": "A match is in progress: the next one can start when it ends.",
-  "matQueued": "Pending",
   "keepMatch": "Keep the match",
   "watchClockRunning": "Clock running",
   "watchClockStopped": "Clock stopped",
@@ -1978,5 +1975,13 @@
   "groupCreatedLeft": "{count, plural, =1{1 left without a group in {category}.} other{{count} left without a group in {category}.}}",
   "groupCreatedAllDone": "Everyone in {category} has a group.",
   "groupCreatedNext": "Create the next group",
-  "groupCreatedOtherCategory": "Go to another category"
+  "groupCreatedOtherCategory": "Go to another category",
+  "clubMatLive": "Live",
+  "clubMatWatchFull": "Watch full screen",
+  "clubMatScore": "Red {red}, blue {blue}",
+  "clubMatWaiting": "Waiting for a match",
+  "clubMatWaitingBody": "When the mat manager starts the next one, you will see it here live.",
+  "clubMatLastFinished": "Last one finished at {time}",
+  "clubMatDone": "Mat {number} finished",
+  "clubMatDoneBody": "The last one finished at {time}."
 }

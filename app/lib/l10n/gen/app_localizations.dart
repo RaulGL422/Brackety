@@ -2384,12 +2384,6 @@ abstract class AppLocalizations {
   /// **'En curso'**
   String get matInProgress;
 
-  /// No description provided for @matPending.
-  ///
-  /// In es, this message translates to:
-  /// **'Otros combates disponibles'**
-  String get matPending;
-
   /// No description provided for @matAfterTest.
   ///
   /// In es, this message translates to:
@@ -2503,12 +2497,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Volver al marcador'**
   String get matBackToScoreboard;
-
-  /// No description provided for @matWatch.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver el combate'**
-  String get matWatch;
 
   /// No description provided for @matGroups.
   ///
@@ -5969,12 +5957,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Hay un combate en curso: el siguiente se podrá empezar cuando acabe.'**
   String get matOneAtATime;
-
-  /// No description provided for @matQueued.
-  ///
-  /// In es, this message translates to:
-  /// **'Pendientes'**
-  String get matQueued;
 
   /// No description provided for @keepMatch.
   ///
@@ -10247,6 +10229,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ir a otra categoría'**
   String get groupCreatedOtherCategory;
+
+  /// No description provided for @clubMatLive.
+  ///
+  /// In es, this message translates to:
+  /// **'En directo'**
+  String get clubMatLive;
+
+  /// No description provided for @clubMatWatchFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en pantalla completa'**
+  String get clubMatWatchFull;
+
+  /// No description provided for @clubMatScore.
+  ///
+  /// In es, this message translates to:
+  /// **'Rojo {red}, azul {blue}'**
+  String clubMatScore(int red, int blue);
+
+  /// No description provided for @clubMatWaiting.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperando combate'**
+  String get clubMatWaiting;
+
+  /// No description provided for @clubMatWaitingBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando el encargado empiece el siguiente, lo verás aquí en directo.'**
+  String get clubMatWaitingBody;
+
+  /// No description provided for @clubMatLastFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Último acabado a las {time}'**
+  String clubMatLastFinished(String time);
+
+  /// No description provided for @clubMatDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapiz {number} acabado'**
+  String clubMatDone(int number);
+
+  /// No description provided for @clubMatDoneBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El último acabó a las {time}.'**
+  String clubMatDoneBody(String time);
 }
 
 class _AppLocalizationsDelegate

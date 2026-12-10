@@ -1538,9 +1538,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get matInProgress => 'En curso';
 
   @override
-  String get matPending => 'Otros combates disponibles';
-
-  @override
   String matAfterTest(String test) {
     return 'Cuando acabe $test';
   }
@@ -1611,9 +1608,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get matBackToScoreboard => 'Volver al marcador';
-
-  @override
-  String get matWatch => 'Ver el combate';
 
   @override
   String get matGroups => 'Grupos en este tapiz';
@@ -3783,9 +3777,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get matOneAtATime =>
       'Hay un combate en curso: el siguiente se podrá empezar cuando acabe.';
-
-  @override
-  String get matQueued => 'Pendientes';
 
   @override
   String get keepMatch => 'Seguir con el combate';
@@ -6654,4 +6645,37 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get groupCreatedOtherCategory => 'Ir a otra categoría';
+
+  @override
+  String get clubMatLive => 'En directo';
+
+  @override
+  String get clubMatWatchFull => 'Ver en pantalla completa';
+
+  @override
+  String clubMatScore(int red, int blue) {
+    return 'Rojo $red, azul $blue';
+  }
+
+  @override
+  String get clubMatWaiting => 'Esperando combate';
+
+  @override
+  String get clubMatWaitingBody =>
+      'Cuando el encargado empiece el siguiente, lo verás aquí en directo.';
+
+  @override
+  String clubMatLastFinished(String time) {
+    return 'Último acabado a las $time';
+  }
+
+  @override
+  String clubMatDone(int number) {
+    return 'Tapiz $number acabado';
+  }
+
+  @override
+  String clubMatDoneBody(String time) {
+    return 'El último acabó a las $time.';
+  }
 }

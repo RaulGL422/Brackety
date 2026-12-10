@@ -25,6 +25,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Marcador del árbitro rehecho para escritorio, tablet y móvil: textos y botones más grandes, «Sin tiempo» en vez de una raya, Deshacer con su palabra. Cada punto guarda por qué fue: con varias acciones, +N pregunta cuál («+4 Espalda») y se ve en el pie, Últimas acciones y Deshacer. Grappling ya separa cada acción (Montada, Espalda…), también en los eventos creados.
 
 ### Cambiado
+- Panel del club › tapiz: sin «Combate recomendado». Si no hay combate en marcha, «Esperando combate»; cuando el encargado lo empieza, se ve en directo con el marcador. «Por disputar» y «Disputados» salen plegados.
 - Al crear un grupo sale una ventana grande con su número, el tapiz al que va y sus integrantes con su club; sigue pudiendo deshacerse.
 - Marcador: tras confirmar «Finalizar» vuelve directamente al tapiz; fuera la nota «Puede empezar» de cada esquina (sigue «Descansando hasta las…»).
 - Importar alumnos solo con la plantilla CSV, leída en el móvil u ordenador: los errores salen con su línea antes de enviar nada. Ya no hay fotos ni texto pegado, y el botón sale siempre.

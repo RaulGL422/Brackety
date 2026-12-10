@@ -163,16 +163,19 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // The club's list of what is still to fight starts folded.
+    await tester.tap(find.text('To be fought'));
+    await tester.pumpAndSettle();
   }
 
   setUp(() => control = _FakeControl());
 
-  // On screen: the recommended m1, then m3 (available), then m2 (resting).
+  // Unfolded, in the board's order: m1, m2 (resting), m3.
   testWidgets('the club moves a pending match to a mat with a mat manager', (
     tester,
   ) async {
     await open(tester);
-    await tester.tap(find.byTooltip('Change').at(2));
+    await tester.tap(find.byTooltip('Change').at(1));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Move this match to another mat'));
     await tester.pumpAndSettle();
@@ -189,7 +192,7 @@ void main() {
 
   testWidgets('letting a match skip the rest asks first', (tester) async {
     await open(tester);
-    await tester.tap(find.byTooltip('Change').at(2));
+    await tester.tap(find.byTooltip('Change').at(1));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Let it start without waiting for the rest'));
     await tester.pumpAndSettle();
@@ -199,7 +202,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(control.calls, isEmpty);
 
-    await tester.tap(find.byTooltip('Change').at(2));
+    await tester.tap(find.byTooltip('Change').at(1));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Let it start without waiting for the rest'));
     await tester.pumpAndSettle();
