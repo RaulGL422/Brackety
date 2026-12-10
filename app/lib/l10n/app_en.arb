@@ -1971,5 +1971,10 @@
   "entryNoAgeCategory": "No category covers their age: choose one by hand.",
   "entryConsent": "The registered person (or their mother, father or guardian if a minor) knows Brackety's {privacy} and agrees that their data is kept to run the event.",
   "@entryConsent": {"placeholders": {"privacy": {"type": "String"}}},
-  "entryConsentRequired": "Tick the box to register."
+  "entryConsentRequired": "Tick the box to register.",
+  "notFoundTitle": "This page does not exist",
+  "notFoundBody": "The address {path} leads to no screen. The link may be mistyped or the screen may have moved.",
+  "@notFoundBody": {"placeholders": {"path": {"type": "String"}}},
+  "notFoundToEvents": "Go to My events",
+  "notFoundToStart": "Go to the start"
 }

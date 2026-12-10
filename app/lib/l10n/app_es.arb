@@ -2800,5 +2800,10 @@
   "entryNoAgeCategory": "Ninguna categoría cubre su edad: elige una a mano.",
   "entryConsent": "La persona inscrita (o su madre, padre o tutor si es menor) conoce la {privacy} de Brackety y acepta que sus datos se guarden para gestionar el evento.",
   "@entryConsent": {"placeholders": {"privacy": {"type": "String"}}},
-  "entryConsentRequired": "Marca la casilla para inscribir."
+  "entryConsentRequired": "Marca la casilla para inscribir.",
+  "notFoundTitle": "Esta página no existe",
+  "notFoundBody": "La dirección {path} no lleva a ninguna pantalla. Puede que el enlace esté mal copiado o que la pantalla haya cambiado de sitio.",
+  "@notFoundBody": {"placeholders": {"path": {"type": "String"}}},
+  "notFoundToEvents": "Ir a Mis eventos",
+  "notFoundToStart": "Ir al inicio"
 }
