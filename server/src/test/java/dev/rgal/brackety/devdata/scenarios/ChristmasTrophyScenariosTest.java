@@ -11,6 +11,7 @@ import dev.rgal.brackety.devdata.Scenario;
 import dev.rgal.brackety.devdata.ScenarioContext;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategoryRepository;
+import dev.rgal.brackety.event.EventOptionsService;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventRepository;
 import dev.rgal.brackety.event.EventService;
@@ -91,6 +92,9 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
     @Autowired
     EventAccess access;
 
+    @Autowired
+    EventOptionsService options;
+
     @Test
     void halfwayEveryMatShowsADifferentMomentOfTheDay() throws Exception {
         load(new ChristmasTrophyScenario(
@@ -108,7 +112,8 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
                 scoreboard,
                 matches,
                 jdbc,
-                access));
+                access,
+                options));
 
         assertThat(statuses(1)).containsEntry("FINISHED", 21).containsEntry("IN_PROGRESS", 1);
         assertThat(statuses(2)).containsOnlyKeys("FINISHED").containsEntry("FINISHED", 24);
@@ -163,7 +168,8 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
                 scoreboard,
                 matches,
                 jdbc,
-                access));
+                access,
+                options));
 
         assertThat(count("fight_group")).isEqualTo(5);
         assertThat(count("fight_match where status <> 'PENDING'")).isZero();
