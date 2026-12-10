@@ -38,11 +38,7 @@ class PodiumsScreen extends ConsumerWidget {
             : _Podiums(
                 eventId: eventId,
                 podiums: podiums,
-                marks: {
-                  for (final MapEntry(:key, :value) in marks.entries)
-                    if (key.startsWith('$eventId/'))
-                      key.substring(eventId.length + 1): value,
-                },
+                marks: marksOf(marks, eventId),
               ),
       ),
     );
@@ -91,50 +87,23 @@ class _Podiums extends ConsumerWidget {
   final List<Podium> podiums;
   final Map<String, bool> marks;
 
-  bool _delivered(Podium p) => marks[p.groupId] ?? p.deliveredAt != null;
+  bool _delivered(Podium p) => isDelivered(p, marks);
 
-  Future<void> _mark(
-    BuildContext context,
-    WidgetRef ref,
-    Podium podium,
-    bool delivered,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final toasts = Toasts.of(context);
-    final deliveries = ref.read(podiumDeliveriesProvider.notifier);
-    if (delivered) {
-      toasts.show(
-        l10n.podiumDeliveredDone(podiumTitle(l10n, podium)),
-        kind: ToastKind.success,
-        action: (
-          label: l10n.undo,
-          onPressed: () =>
-              unawaited(deliveries.mark(eventId, podium.groupId, false)),
-        ),
-      );
-    }
-    if (!await deliveries.mark(eventId, podium.groupId, delivered)) {
-      toasts.show(l10n.podiumDeliverRefused, kind: ToastKind.error);
-    }
-  }
-
-  static Widget _sized(double width, Podium p, Future<void> Function() mark) =>
+  Widget _sized(BuildContext context, WidgetRef ref, double width, Podium p) =>
       SizedBox(
         width: width,
-        child: PodiumCard(podium: p, onDelivered: () => unawaited(mark())),
+        child: PodiumCard(
+          podium: p,
+          onDelivered: () =>
+              unawaited(markDelivered(context, ref, eventId, p, true)),
+        ),
       );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final pending = [
-      for (final p in podiums)
-        if (!_delivered(p)) p,
-    ];
-    final done = [
-      for (final p in podiums)
-        if (_delivered(p)) p,
-    ];
+    final pending = podiums.where((p) => !_delivered(p)).toList();
+    final done = podiums.where(_delivered).toList();
     return LayoutBuilder(
       builder: (context, constraints) {
         final room = constraints.maxWidth - 2 * AppSpacing.l;
@@ -162,8 +131,7 @@ class _Podiums extends ConsumerWidget {
                   spacing: AppSpacing.l,
                   runSpacing: AppSpacing.l,
                   children: [
-                    for (final p in pending)
-                      _sized(width, p, () => _mark(context, ref, p, true)),
+                    for (final p in pending) _sized(context, ref, width, p),
                   ],
                 ),
               if (done.isNotEmpty) ...[
@@ -174,7 +142,8 @@ class _Podiums extends ConsumerWidget {
                     for (final p in done)
                       if (marks.containsKey(p.groupId)) p.groupId,
                   },
-                  onUndo: (p) => unawaited(_mark(context, ref, p, false)),
+                  onUndo: (p) =>
+                      unawaited(markDelivered(context, ref, eventId, p, false)),
                 ),
               ],
             ],
@@ -182,6 +151,37 @@ class _Podiums extends ConsumerWidget {
         );
       },
     );
+  }
+}
+
+/// Handed out, on the server or marked on this device ([marks]: groupId → delivered).
+bool isDelivered(Podium p, Map<String, bool> marks) =>
+    marks[p.groupId] ?? p.deliveredAt != null;
+
+/// Marks it (or undoes it) with a notice to undo; says so when the server refuses it.
+Future<void> markDelivered(
+  BuildContext context,
+  WidgetRef ref,
+  String eventId,
+  Podium podium,
+  bool delivered,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final toasts = Toasts.of(context);
+  final deliveries = ref.read(podiumDeliveriesProvider.notifier);
+  if (delivered) {
+    toasts.show(
+      l10n.podiumDeliveredDone(podiumTitle(l10n, podium)),
+      kind: ToastKind.success,
+      action: (
+        label: l10n.undo,
+        onPressed: () =>
+            unawaited(deliveries.mark(eventId, podium.groupId, false)),
+      ),
+    );
+  }
+  if (!await deliveries.mark(eventId, podium.groupId, delivered)) {
+    toasts.show(l10n.podiumDeliverRefused, kind: ToastKind.error);
   }
 }
 

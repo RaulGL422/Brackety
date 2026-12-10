@@ -9,6 +9,7 @@ import '../../events/data/mat_overview.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
+import '../../group_standings/ui/live_medals.dart';
 import '../../grouping/state/grouping_providers.dart';
 import '../../offline/state/offline_sync.dart';
 import '../../phase/data/phase_repository.dart';
@@ -91,6 +92,14 @@ class _LiveState extends ConsumerState<_Live> {
     ],
   );
 
+  /// Beside the mats on a wide window: the medals to hand out above the last results.
+  Widget _aside(Widget results) => Column(
+    children: [
+      LiveMedals(eventId: widget.eventId),
+      results,
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final now = ref.watch(deviceClockProvider)();
@@ -136,13 +145,13 @@ class _LiveState extends ConsumerState<_Live> {
                 spacing: AppSpacing.l,
                 children: [
                   Expanded(child: _grid(columns)),
-                  SizedBox(width: 360, child: results),
+                  SizedBox(width: 360, child: _aside(results)),
                 ],
               )
             else ...[
               _grid(columns),
               const SizedBox(height: AppSpacing.l),
-              SharedMatches(eventId: eventId),
+              _aside(SharedMatches(eventId: eventId)),
               results,
             ],
             if (side) SharedMatches(eventId: eventId),

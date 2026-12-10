@@ -5652,6 +5652,31 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las medallas de este grupo ya se entregaron y su resultado no se puede cambiar. Si hace falta, deshaz «Entregado» en Podios.';
 
   @override
+  String get liveMedalsTitle => 'Medallas por entregar';
+
+  @override
+  String get liveMedalsDeliver => 'Entregados';
+
+  @override
+  String get liveMedalsNotYet => 'Aún no';
+
+  @override
+  String get liveMedalsTieWaits => 'Falta el desempate del encargado';
+
+  @override
+  String liveMedalsOpen(int count) {
+    return 'Ver podios y entregados ($count)';
+  }
+
+  @override
+  String liveMedalsAllDone(int count) {
+    return 'Medallas: todo entregado ($count)';
+  }
+
+  @override
+  String get liveMedalsSeePodiums => 'Ver podios';
+
+  @override
   String podiumsCount(int pending, int done) {
     String _temp0 = intl.Intl.pluralLogic(
       pending,

@@ -14,6 +14,12 @@ import 'group_standings_providers.dart';
 final podiumDeliveriesProvider =
     NotifierProvider<PodiumDeliveries, Map<String, bool>>(PodiumDeliveries.new);
 
+/// This event's marks waiting on the device: groupId → delivered.
+Map<String, bool> marksOf(Map<String, bool> all, String eventId) => {
+  for (final MapEntry(:key, :value) in all.entries)
+    if (key.startsWith('$eventId/')) key.substring(eventId.length + 1): value,
+};
+
 /// The medal table keeps marking without network (Raul, 2026-12-10): the marks wait on the device
 /// and go when the background check finds the server again.
 class PodiumDeliveries extends Notifier<Map<String, bool>> {

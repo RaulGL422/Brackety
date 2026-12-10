@@ -5603,6 +5603,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'This group\'s medals are handed out, so its result cannot change. If you must, undo «Handed out» in Podiums.';
 
   @override
+  String get liveMedalsTitle => 'Medals to hand out';
+
+  @override
+  String get liveMedalsDeliver => 'Handed out';
+
+  @override
+  String get liveMedalsNotYet => 'Not yet';
+
+  @override
+  String get liveMedalsTieWaits => 'The mat manager still has to break a tie';
+
+  @override
+  String liveMedalsOpen(int count) {
+    return 'See podiums and handed out ($count)';
+  }
+
+  @override
+  String liveMedalsAllDone(int count) {
+    return 'Medals: all handed out ($count)';
+  }
+
+  @override
+  String get liveMedalsSeePodiums => 'See podiums';
+
+  @override
   String podiumsCount(int pending, int done) {
     return '$pending to hand out · $done handed out';
   }

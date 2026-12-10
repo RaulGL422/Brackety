@@ -20,6 +20,9 @@ import 'package:brackety/features/events/data/staff_member.dart';
 import 'package:brackety/features/events/data/standing_row.dart';
 import 'package:brackety/features/events/state/club_providers.dart';
 import 'package:brackety/features/events/state/events_providers.dart';
+import 'package:brackety/features/group_standings/data/podium.dart' as medals;
+import 'package:brackety/features/group_standings/state/group_standings_providers.dart';
+import 'package:brackety/features/group_standings/state/podium_deliveries.dart';
 import 'package:brackety/features/grouping/data/grouping_models.dart';
 import 'package:brackety/features/grouping/state/grouping_providers.dart';
 import 'package:brackety/features/league/data/league_models.dart';
@@ -428,6 +431,31 @@ void main() {
               ),
             ],
           ),
+          podiumsProvider.overrideWith(
+            (ref, _) async => [
+              medals.Podium(
+                groupId: 'g1',
+                groupNumber: 1,
+                categoryName: '4-7',
+                matNumber: 1,
+                finishedAt: DateTime(2026, 12, 20, 11, 42),
+                awaitsMatManager: false,
+                places: const [
+                  medals.PodiumPlace(place: 1, name: 'Ana Test', tied: false),
+                  medals.PodiumPlace(place: 2, name: 'Bea Test', tied: false),
+                ],
+              ),
+              const medals.Podium(
+                groupId: 'g2',
+                groupNumber: 2,
+                categoryName: '4-7',
+                matNumber: 1,
+                awaitsMatManager: true,
+                places: [],
+              ),
+            ],
+          ),
+          podiumDeliveriesProvider.overrideWith(_MemoryDeliveries.new),
           matsOverviewProvider.overrideWith(
             (ref, _) async => [
               MatOverview(
@@ -676,6 +704,20 @@ void main() {
         ),
         findsWidgets,
       );
+
+      // The medals still to hand out, marked from here; a tie waits for the mat manager.
+      await scrolledTo(tester, 'Medals to hand out');
+      expect(find.text('2 to hand out · 0 handed out'), findsOneWidget);
+      expect(find.text('Not yet'), findsOneWidget);
+      await tester.ensureVisible(find.text('Handed out'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Handed out'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 to hand out · 1 handed out'), findsOneWidget);
+      expect(find.text('See podiums and handed out (1)'), findsOneWidget);
+      // The notice with Undo goes on its own.
+      await tester.pump(const Duration(seconds: 9));
+      await tester.pumpAndSettle();
 
       final card = await scrolledTo(tester, 'Leo Test');
       expect(card, findsOneWidget);
@@ -1998,4 +2040,16 @@ Future<void> editLucia(WidgetTester tester) async {
 Future<void> nextStep(WidgetTester tester) async {
   await tester.tap(find.widgetWithText(FilledButton, 'Next'));
   await tester.pumpAndSettle();
+}
+
+/// Marks kept in memory, as accepted by the server.
+class _MemoryDeliveries extends PodiumDeliveries {
+  @override
+  Map<String, bool> build() => const {};
+
+  @override
+  Future<bool> mark(String eventId, String groupId, bool delivered) async {
+    state = {...state, '$eventId/$groupId': delivered};
+    return true;
+  }
 }

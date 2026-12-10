@@ -8826,6 +8826,48 @@ abstract class AppLocalizations {
   /// **'Las medallas de este grupo ya se entregaron y su resultado no se puede cambiar. Si hace falta, deshaz «Entregado» en Podios.'**
   String get errorMedalsDelivered;
 
+  /// No description provided for @liveMedalsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Medallas por entregar'**
+  String get liveMedalsTitle;
+
+  /// No description provided for @liveMedalsDeliver.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregados'**
+  String get liveMedalsDeliver;
+
+  /// No description provided for @liveMedalsNotYet.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no'**
+  String get liveMedalsNotYet;
+
+  /// No description provided for @liveMedalsTieWaits.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el desempate del encargado'**
+  String get liveMedalsTieWaits;
+
+  /// No description provided for @liveMedalsOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver podios y entregados ({count})'**
+  String liveMedalsOpen(int count);
+
+  /// No description provided for @liveMedalsAllDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Medallas: todo entregado ({count})'**
+  String liveMedalsAllDone(int count);
+
+  /// No description provided for @liveMedalsSeePodiums.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver podios'**
+  String get liveMedalsSeePodiums;
+
   /// No description provided for @podiumsCount.
   ///
   /// In es, this message translates to:
