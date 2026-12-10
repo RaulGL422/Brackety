@@ -605,9 +605,11 @@ void main() {
       final repository = await pumpRange(tester, size);
       await openOptions(tester);
 
-      expect(find.text('Slot 5'), findsOneWidget);
+      // It opens with the usual group of 4, within the category's 3 to 5.
+      expect(find.text('Slot 4'), findsOneWidget);
+      expect(find.text('Slot 5'), findsNothing);
       expect(
-        find.textContaining('5 to go', findRichText: true),
+        find.textContaining('4 to go', findRichText: true),
         findsOneWidget,
       );
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -634,7 +636,7 @@ void main() {
       );
       await tester.tap(three);
       await tester.pump();
-      expect(find.text('Slot 5'), findsOneWidget);
+      expect(find.text('Diego P.'), findsOneWidget);
       await tester.tap(find.text('Diego P.'));
       await tester.pump();
       await tester.tap(three);
@@ -657,6 +659,14 @@ void main() {
 
   testWidgets('a group of 5 fits a phone with text at 200 %', (tester) async {
     await pumpRange(tester, sizes['phone']!);
+    await openOptions(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SegmentedButton<int>),
+        matching: find.text('5'),
+      ),
+    );
+    await tester.pump();
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpAndSettle();
