@@ -38,3 +38,4 @@ Anteriores:
 - 2026-12-09 · «Encargado» en inglés es «Mat manager» (`matManager`, `MAT_MANAGER`); también la decisión del combate («Decisión del encargado»); sin compatibilidad con apps instaladas (hay que actualizarlas); un `.brackety` anterior se sigue cargando; las cuentas de prueba `arbitroN` no cambian · Raul.
 - 2026-12-09 · Importar alumnos lee el CSV en el dispositivo; fuera la lectura con IA del servidor y Anthropic como encargado; consentimiento v2 · Raul.
 - 2026-12-09 · El QR de ayudante enseña los permisos y el club marca los que quiera al crearlo (p. ej. solo «Podios» para ver resultados); el de encargado sigue con su tapiz · Raul.
+- 2026-12-10 · «Premios entregados» en Podios: compartido, guarda quién y cuándo, se deshace, funciona sin red; lo entregado se pliega al final; también en Directo · Raul.
