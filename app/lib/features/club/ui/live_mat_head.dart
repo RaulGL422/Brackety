@@ -63,11 +63,13 @@ class _Head extends StatelessWidget {
                 spacing: AppSpacing.s,
                 children: [
                   _StateMark(state: state, color: foreground),
-                  Text(
-                    label,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: foreground,
-                      fontWeight: FontWeight.w700,
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: foreground,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
