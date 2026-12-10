@@ -2839,5 +2839,10 @@
   "watchNewMatchWho": "Grupo {group}: {red} contra {blue}",
   "@watchNewMatchWho": {"placeholders": {"group": {"type": "int"}, "red": {"type": "String"}, "blue": {"type": "String"}}},
   "watchNewMatchOpen": "Ver el nuevo combate",
-  "watchStayHere": "Quedarme aquí"
+  "watchStayHere": "Quedarme aquí",
+  "notFoundTitle": "Esta página no existe",
+  "notFoundBody": "La dirección {path} no lleva a ninguna pantalla. Puede que el enlace esté mal copiado o que la pantalla haya cambiado de sitio.",
+  "@notFoundBody": {"placeholders": {"path": {"type": "String"}}},
+  "notFoundToEvents": "Ir a Mis eventos",
+  "notFoundToStart": "Ir al inicio"
 }

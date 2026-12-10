@@ -1994,5 +1994,10 @@
   "watchNewMatch": "Another match started on {mat}",
   "watchNewMatchWho": "Group {group}: {red} against {blue}",
   "watchNewMatchOpen": "Watch the new match",
-  "watchStayHere": "Stay here"
+  "watchStayHere": "Stay here",
+  "notFoundTitle": "This page does not exist",
+  "notFoundBody": "The address {path} leads to no screen. The link may be mistyped or the screen may have moved.",
+  "@notFoundBody": {"placeholders": {"path": {"type": "String"}}},
+  "notFoundToEvents": "Go to My events",
+  "notFoundToStart": "Go to the start"
 }
