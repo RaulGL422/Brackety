@@ -43,7 +43,18 @@ void main() {
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(body: LiveMatTies(eventId: 'e1', mat: 1)),
+          home: Scaffold(
+            body: Consumer(
+              builder: (context, ref, _) => ListView(
+                children: [
+                  for (final g in ref.watch(
+                    liveTiesProvider((eventId: 'e1', mat: 1)),
+                  ))
+                    LiveTieAlert(eventId: 'e1', group: g),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

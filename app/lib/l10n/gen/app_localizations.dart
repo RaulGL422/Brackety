@@ -194,12 +194,6 @@ abstract class AppLocalizations {
   /// **'Duró {length}'**
   String liveResultLength(String length);
 
-  /// No description provided for @liveSince.
-  ///
-  /// In es, this message translates to:
-  /// **'Empezó a las'**
-  String get liveSince;
-
   /// No description provided for @matsMoveGroups.
   ///
   /// In es, this message translates to:
@@ -8499,7 +8493,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveReview.
   ///
   /// In es, this message translates to:
-  /// **'Revisar'**
+  /// **'Revisar resultado'**
   String get liveReview;
 
   /// No description provided for @liveAssign.
@@ -8559,7 +8553,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveStateReview.
   ///
   /// In es, this message translates to:
-  /// **'En revisión'**
+  /// **'Parado: revisar'**
   String get liveStateReview;
 
   /// No description provided for @liveStateNoMatManager.
@@ -8579,12 +8573,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Acabado'**
   String get liveStateDone;
-
-  /// No description provided for @liveNext.
-  ///
-  /// In es, this message translates to:
-  /// **'Siguiente'**
-  String get liveNext;
 
   /// No description provided for @liveGroup.
   ///
@@ -8613,7 +8601,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveTestValue.
   ///
   /// In es, this message translates to:
-  /// **'{test}, {number} de {of}'**
+  /// **'{test}, prueba {number} de {of}'**
   String liveTestValue(String test, int number, int of);
 
   /// No description provided for @liveProgress.
@@ -8627,12 +8615,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Encargado'**
   String get liveMatManager;
-
-  /// No description provided for @liveEnds.
-  ///
-  /// In es, this message translates to:
-  /// **'Acaba hacia'**
-  String get liveEnds;
 
   /// No description provided for @liveVs.
   ///
@@ -8655,13 +8637,67 @@ abstract class AppLocalizations {
   /// No description provided for @liveNoMatManagerHint.
   ///
   /// In es, this message translates to:
-  /// **'No recibe grupos hasta que tenga encargado.'**
+  /// **'Nadie puede arbitrar aquí hasta que le asignes un encargado.'**
   String get liveNoMatManagerHint;
+
+  /// No description provided for @liveSectionNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Después'**
+  String get liveSectionNext;
+
+  /// No description provided for @liveSectionMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo el tapiz'**
+  String get liveSectionMat;
+
+  /// No description provided for @liveStartedAtTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezó a las {time}'**
+  String liveStartedAtTime(String time);
+
+  /// No description provided for @liveMatchesOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {all} combates'**
+  String liveMatchesOf(int done, int all);
+
+  /// No description provided for @liveMatEnds.
+  ///
+  /// In es, this message translates to:
+  /// **'Termina hacia las {time}'**
+  String liveMatEnds(String time);
+
+  /// No description provided for @liveDoneNote.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Ha terminado su único combate.} other{Ha terminado sus {count} combates.}}'**
+  String liveDoneNote(int count);
+
+  /// No description provided for @liveLastAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Último a las {time}'**
+  String liveLastAt(String time);
+
+  /// No description provided for @liveIdleNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin combate. Esperando a que el encargado empiece el siguiente.'**
+  String get liveIdleNote;
+
+  /// No description provided for @liveMatManagerIs.
+  ///
+  /// In es, this message translates to:
+  /// **'Encargado: {name}'**
+  String liveMatManagerIs(String name);
 
   /// No description provided for @liveInReviewHint.
   ///
   /// In es, this message translates to:
-  /// **'Un móvil mandó un resultado que choca con el servidor: decide cuál vale.'**
+  /// **'Un móvil mandó un resultado distinto al del servidor. El tapiz no sigue hasta que decidas cuál vale.'**
   String get liveInReviewHint;
 
   /// No description provided for @liveOpenBoard.
@@ -9773,12 +9809,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ya la tengo rellena'**
   String get importTemplateDone;
-
-  /// No description provided for @liveForecast.
-  ///
-  /// In es, this message translates to:
-  /// **'Previsión'**
-  String get liveForecast;
 
   /// No description provided for @liveSharedTitle.
   ///

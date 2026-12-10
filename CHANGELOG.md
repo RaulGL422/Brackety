@@ -31,6 +31,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Crear grupos (ayudante): la tarjeta dice «Entrar al evento»; sin la franja «Evento en curso»; pestañas «Sin grupo» y «Grupos hechos» (en escritorio, al lado); tabla con Estatura y Peso que ordena tocando el título; «Por edad» arriba; el grupo nuevo se pliega y sus opciones muestran los tapices con los combates por disputar.
 - Directo ya no tiene «Pendiente de ti»: la revisión y el tapiz sin árbitro van en la tarjeta de su tapiz, y «Sin grupo» es un número del resumen.
 - Pantalla del árbitro rediseñada: «Tapiz N» grande con el reglamento en la cabecera; en el móvil, pestañas Combates y Clasificación; en escritorio, la clasificación en un panel lateral. La cola, por prueba con su hora aproximada; lo que frena un combate, en una etiqueta que explica el porqué al pulsarla; la hora prevista de un combate, manteniendo pulsada su fila o pasando el ratón. Clasificación en tabla, con el desempate dentro.
+- Directo: cada tapiz dice de qué habla cada dato («Ahora», «Después» con su grupo y «Todo el tapiz»); en revisión, el aviso y «Revisar resultado» arriba; en móvil, el avance de cada grupo.
 
 ### Arreglado
 - PC: la rueda del ratón también desplaza la página sobre los márgenes vacíos, no solo sobre el contenido.
@@ -48,6 +49,8 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ### Cambiado
 - Competiciones sin nada de liga (TN-1): sin «fase» en Mis eventos, Personal, QR ni descargas; sin puntos por asistir ni clasificación de liga. Una liga con solo su primera fase ya se ve como liga, con «Ver la liga».
 - Invitaciones: abrir el enlace con la cuenta invitada ya entra en el evento, sin pantalla de aceptar.
+
+- Directo: cada tapiz dice de qué habla cada dato («Ahora», «Después» con su grupo y «Todo el tapiz»); en revisión, el aviso y «Revisar resultado» arriba; en móvil, el avance de cada grupo.
 
 ### Arreglado
 - Resultados: el desplegable de categoría ya no se sale con el texto al 200 % (GR-11).
