@@ -101,7 +101,7 @@ class PodiumService {
         var finished = standings.finished(event).stream()
                 .filter(f -> f.group().getId().equals(groupId))
                 .findFirst()
-                .orElseThrow(() -> EventException.conflict("GROUP_NOT_FINISHED", "The group is not finished."));
+                .orElseThrow(() -> EventException.conflict("GROUP_NOT_OVER", "The group is not over."));
         if (finished.standings().awaitsMatManager()) {
             throw EventException.conflict("PODIUM_AWAITS_MAT_MANAGER", "A tie waits for the mat manager.");
         }

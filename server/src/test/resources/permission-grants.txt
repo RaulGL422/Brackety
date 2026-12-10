@@ -64,6 +64,7 @@ POST /api/v1/events/{eventId}/participants/import/check | participants
 POST /api/v1/events/{eventId}/phase/finish | phase
 POST /api/v1/events/{eventId}/phase/reopen | -
 POST /api/v1/events/{eventId}/phase/start | phase
+POST /api/v1/events/{eventId}/podiums/{groupId}/delivered | control podiums reviews view
 POST /api/v1/events/{eventId}/temporary-access | -
 POST /api/v1/events/{eventId}/temporary-access/{accessId}/end | -
 POST /api/v1/events/{eventId}/temporary-access/{accessId}/renew | -

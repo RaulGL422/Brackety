@@ -67,6 +67,7 @@ String? errorCodeMessage(AppLocalizations l10n, String? code) => switch (code) {
   'PHASE_FINISHED' => l10n.phaseFinishedError,
   'PHASE_NOT_FINISHED' => l10n.errorPhaseNotFinished,
   'PHASE_NOT_STARTED' => l10n.phaseNotStartedError,
+  'PODIUM_AWAITS_MAT_MANAGER' => l10n.podiumAwaitsMatManager,
   'PODIUM_INVALID' => l10n.podiumInvalid,
   'PODIUM_TWICE' => l10n.errorPodiumTwice,
   'POINTS_LIMIT_LOCKED' => l10n.errorPointsLimitLocked,

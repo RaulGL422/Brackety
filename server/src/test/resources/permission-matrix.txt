@@ -114,6 +114,7 @@ POST /api/v1/events/{eventId}/participants/import/check | club | {"rows":[{"firs
 POST /api/v1/events/{eventId}/phase/finish | club
 POST /api/v1/events/{eventId}/phase/reopen | club | {"reason":"Corrección"}
 POST /api/v1/events/{eventId}/phase/start | club
+POST /api/v1/events/{eventId}/podiums/{groupId}/delivered | club | {"delivered":true}
 POST /api/v1/events/{eventId}/temporary-access | club | {"name":"Lucía","role":"GROUPER"}
 POST /api/v1/events/{eventId}/temporary-access/{accessId}/end | club
 POST /api/v1/events/{eventId}/temporary-access/{accessId}/renew | club
