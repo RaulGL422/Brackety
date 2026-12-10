@@ -517,6 +517,28 @@ class TestMatchesTest extends EventApiTest {
                 .andExpect(jsonPath("$[0].deliveredAt").isNotEmpty())
                 .andExpect(jsonPath("$[0].deliveredBy").value("ayudante1"));
 
+        // Handed out, its results are locked: no tie decision, no reopened match.
+        var group = "/api/v1/events/" + eventId + "/groups/" + group();
+        call(
+                        put(group + "/tiebreak")
+                                .content("{\"order\":[\"%s\",\"%s\"]}".formatted(fighters.get(2), fighters.get(1))),
+                        "club1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MEDALS_DELIVERED"));
+        call(post(group + "/tiebreak-matches"), "club1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MEDALS_DELIVERED"));
+        var reopen = post("/api/v1/matches/" + warned + "/events")
+                .content("{\"type\":\"REOPEN\",\"reason\":\"Punto sin anotar\",\"knownEvents\":1}");
+        call(reopen, "arbitro1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MEDALS_DELIVERED"));
+        assertThat(jdbc.sql("select count(*) from match_event where match_id = ?")
+                        .param(warned)
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(1);
+
         call(post(delivered).content("{\"delivered\":false}"), "club1").andExpect(status().isNoContent());
         call(get(podiums), "ayudante1")
                 .andExpect(jsonPath("$[0].deliveredAt").doesNotExist())
@@ -526,6 +548,9 @@ class TestMatchesTest extends EventApiTest {
                         .query(Integer.class)
                         .single())
                 .isEqualTo(1);
+        // Undone, it can be edited again: the lock is gone, whatever else the rules say.
+        call(post(group + "/tiebreak-matches"), "club1")
+                .andExpect(jsonPath("$.code").value("NO_TIEBREAK_DUE"));
 
         call(post(podiums + "/" + UUID.randomUUID() + "/delivered").content(yes), "club1")
                 .andExpect(status().isNotFound());

@@ -5648,6 +5648,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get errorMedalsDelivered =>
+      'Las medallas de este grupo ya se entregaron y su resultado no se puede cambiar. Si hace falta, deshaz «Entregado» en Podios.';
+
+  @override
   String podiumsCount(int pending, int done) {
     String _temp0 = intl.Intl.pluralLogic(
       pending,

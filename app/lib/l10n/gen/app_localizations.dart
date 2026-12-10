@@ -8820,6 +8820,12 @@ abstract class AppLocalizations {
   /// **'Acabó a las {time}'**
   String podiumAt(String time);
 
+  /// No description provided for @errorMedalsDelivered.
+  ///
+  /// In es, this message translates to:
+  /// **'Las medallas de este grupo ya se entregaron y su resultado no se puede cambiar. Si hace falta, deshaz «Entregado» en Podios.'**
+  String get errorMedalsDelivered;
+
   /// No description provided for @podiumsCount.
   ///
   /// In es, this message translates to:

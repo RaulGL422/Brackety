@@ -49,6 +49,7 @@ String? errorCodeMessage(AppLocalizations l10n, String? code) => switch (code) {
   'MAT_HAS_MATCHES' => l10n.settingsMatNeedsMatManager,
   'MAT_NOT_DISABLED' => l10n.controlMatNotDisabled,
   'MEASURES_MISSING' => l10n.measuresMissingError,
+  'MEDALS_DELIVERED' => l10n.errorMedalsDelivered,
   'NOT_THE_TIE' => l10n.errorNotTheTie,
   'NO_OTHER_MAT' => l10n.controlNoOtherMat,
   'NO_MAT_MANAGER_ON_MATS' => l10n.errorNoMatManagerOnMats,

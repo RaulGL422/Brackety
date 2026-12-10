@@ -1688,6 +1688,7 @@
   "podiumGroup": "{category}, group {number}",
   "podiumMatAt": "Mat {mat}, finished at {time}",
   "podiumAt": "Finished at {time}",
+  "errorMedalsDelivered": "This group's medals are handed out, so its result cannot change. If you must, undo «Handed out» in Podiums.",
   "podiumsCount": "{pending} to hand out · {done} handed out",
   "@podiumsCount": {"placeholders": {"pending": {"type": "int"}, "done": {"type": "int"}}},
   "podiumDeliver": "Medals handed out",

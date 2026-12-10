@@ -5599,6 +5599,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get errorMedalsDelivered =>
+      'This group\'s medals are handed out, so its result cannot change. If you must, undo «Handed out» in Podiums.';
+
+  @override
   String podiumsCount(int pending, int done) {
     return '$pending to hand out · $done handed out';
   }
