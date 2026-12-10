@@ -73,6 +73,7 @@ Todo está fusionado; falta comprobarlo en debug o en la Pi.
 
 ## 4. Antes de cada jornada en el pabellón
 - [ ] Categorías reales cargadas y `DEMO_ACCOUNTS_ENABLED=false` con datos reales.
+- [ ] Trofeo 20-12 en la Pi: Ajustes con comodines y «Podios y empates» con 3 terceros.
 - [ ] Portátil con BitLocker; punto de acceso con clave larga solo para el staff, sin ahorro de energía (máx. 8 dispositivos). El portátil usa el punto de acceso del iPhone y lo comparte (`modulos/servidor-local.md`).
 - [ ] Móviles del staff: Android con la APK instalada; los iPhone usan la web (sin offline completo).
 - [ ] Tras la jornada: borrar `brackety-data*`, el `.brackety` y las descargas del portátil.

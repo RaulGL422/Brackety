@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * An event's advanced options (docs/producto/montar-evento.md). Until set, an event has on what it already uses: its
@@ -46,6 +47,8 @@ public class EventOptionsService {
         return new EventOptions(!event.tests().isEmpty(), teams, true, teams, null);
     }
 
+    // Its own transaction when the caller has none (scenarios, tests): otherwise the change to a found row is lost.
+    @Transactional
     public void set(UUID eventId, EventOptions options) {
         rows.findById(eventId)
                 .orElseGet(() -> rows.save(new EventOptionsRow(eventId)))

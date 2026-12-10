@@ -5,6 +5,8 @@ import dev.rgal.brackety.devdata.ScenarioContext;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
+import dev.rgal.brackety.event.EventOptions;
+import dev.rgal.brackety.event.EventOptionsService;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventPermission;
@@ -18,6 +20,7 @@ import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.event.Modality;
 import dev.rgal.brackety.event.Modality.FormatRules;
 import dev.rgal.brackety.event.OrganizationRepository;
+import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.ScoringRules;
 import dev.rgal.brackety.event.ScoringRules.Action;
 import dev.rgal.brackety.event.ScoringRules.Repeat;
@@ -140,6 +143,7 @@ final class ChristmasTrophy {
     private final EventOrganizationRepository eventClubs;
     private final ParticipantRepository participants;
     private final EventAccess access;
+    private final EventOptionsService options;
 
     ChristmasTrophy(
             VerifiedAccounts accounts,
@@ -152,7 +156,8 @@ final class ChristmasTrophy {
             OrganizationRepository clubs,
             EventOrganizationRepository eventClubs,
             ParticipantRepository participants,
-            EventAccess access) {
+            EventAccess access,
+            EventOptionsService options) {
         this.accounts = accounts;
         this.newEvents = newEvents;
         this.events = events;
@@ -164,6 +169,7 @@ final class ChristmasTrophy {
         this.eventClubs = eventClubs;
         this.participants = participants;
         this.access = access;
+        this.options = options;
     }
 
     /**
@@ -196,6 +202,22 @@ final class ChristmasTrophy {
         // Its own age bands below, in place of «Todas las edades».
         categories.deleteAll(categories.findByEventIdOrderByMinAge(eventId));
         var testIds = addTests(eventId);
+        // As the real one is set up: wildcards, and from the third down every child is a bronze (Raul, 2026-12-09:
+        // the fifth of a group of 5 too; groups have at most 5).
+        options.set(
+                eventId,
+                new EventOptions(
+                        true,
+                        false,
+                        true,
+                        false,
+                        new PodiumRules(
+                                1,
+                                1,
+                                3,
+                                PodiumRules.DEFAULT.tie(),
+                                PodiumRules.DEFAULT.criteria(),
+                                PodiumRules.DEFAULT.fallback())));
         var helper = accounts.helper("ayudante1");
         staff.save(new EventStaff(eventId, helper, EventRole.GROUPER));
         // The medal table: sees the podiums and nothing else.
