@@ -479,6 +479,64 @@ class TestMatchesTest extends EventApiTest {
                 .andExpect(status().isForbidden());
     }
 
+    // «Premios entregados»: anyone who sees the podiums marks it, everyone sees who and when, and it can be undone.
+    @Test
+    void theMedalTableMarksAGroupDeliveredAndUndoesIt() throws Exception {
+        playGroup();
+        var podiums = "/api/v1/events/" + eventId + "/podiums";
+        var delivered = podiums + "/" + group() + "/delivered";
+        var yes = "{\"delivered\":true}";
+        call(
+                        put("/api/v1/events/" + eventId + "/staff/" + accountId("ayudante1") + "/permissions")
+                                .content("{\"permissions\":[\"PODIUMS\"]}"),
+                        "club1")
+                .andExpect(status().is2xxSuccessful());
+
+        call(post(delivered).content(yes), "ayudante1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PODIUM_AWAITS_MAT_MANAGER"));
+
+        var warned = jdbc.sql("select id from fight_match where event_id = ? and red_participant_id = ? limit 1")
+                .params(eventId, fighters.get(1))
+                .query(UUID.class)
+                .single();
+        jdbc.sql("insert into match_event (id, match_id, position, type, side, reason, at, clock_ms)"
+                        + " values (?, ?, 1, 'WARNING', 'RED', 'Agarre', now(), 0)")
+                .params(UUID.randomUUID(), warned)
+                .update();
+
+        call(post(delivered).content(yes), "ayudante1").andExpect(status().isNoContent());
+        // Sent again from a device that was offline: still the first one who marked it.
+        call(post(delivered).content(yes), "club1").andExpect(status().isNoContent());
+        assertThat(jdbc.sql("select delivered_by from fight_group where id = ?")
+                        .param(group())
+                        .query(UUID.class)
+                        .single())
+                .isEqualTo(accountId("ayudante1"));
+        call(get(podiums), "club1")
+                .andExpect(jsonPath("$[0].deliveredAt").isNotEmpty())
+                .andExpect(jsonPath("$[0].deliveredBy").value("ayudante1"));
+
+        call(post(delivered).content("{\"delivered\":false}"), "club1").andExpect(status().isNoContent());
+        call(get(podiums), "ayudante1")
+                .andExpect(jsonPath("$[0].deliveredAt").doesNotExist())
+                .andExpect(jsonPath("$[0].deliveredBy").doesNotExist());
+        assertThat(jdbc.sql("select count(*) from fight_group where id = ? and delivered_by is null")
+                        .param(group())
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(1);
+
+        call(post(podiums + "/" + UUID.randomUUID() + "/delivered").content(yes), "club1")
+                .andExpect(status().isNotFound());
+        call(
+                        put("/api/v1/events/" + eventId + "/staff/" + accountId("ayudante1") + "/permissions")
+                                .content("{\"permissions\":[]}"),
+                        "club1")
+                .andExpect(status().is2xxSuccessful());
+        call(post(delivered).content(yes), "ayudante1").andExpect(status().isForbidden());
+    }
+
     // The strongest wins; between the second and third fighters, the duel goes to one and standing to the other.
     private void playGroup() {
         var rows = jdbc.sql("select id, red_participant_id, blue_participant_id, order_index from fight_match"

@@ -20,6 +20,8 @@ public class FightGroup {
     private int number;
     private UUID createdBy;
     private Instant createdAt;
+    private Instant deliveredAt;
+    private UUID deliveredBy;
 
     protected FightGroup() {}
 
@@ -62,5 +64,26 @@ public class FightGroup {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public Instant getDeliveredAt() {
+        return deliveredAt;
+    }
+
+    public UUID getDeliveredBy() {
+        return deliveredBy;
+    }
+
+    /** Medals handed out; marking it again keeps who did it first. */
+    public void deliver(UUID accountId, Instant now) {
+        if (deliveredAt == null) {
+            deliveredAt = now;
+            deliveredBy = accountId;
+        }
+    }
+
+    public void undeliver() {
+        deliveredAt = null;
+        deliveredBy = null;
     }
 }

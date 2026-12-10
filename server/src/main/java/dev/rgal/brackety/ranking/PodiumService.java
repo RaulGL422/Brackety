@@ -4,18 +4,22 @@ import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
+import dev.rgal.brackety.event.EventException;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.Mat;
 import dev.rgal.brackety.event.MatRepository;
+import dev.rgal.brackety.event.StaffNames;
 import dev.rgal.brackety.grouping.CompetitorDirectory;
 import dev.rgal.brackety.grouping.Competitors;
+import dev.rgal.brackety.grouping.FightGroupRepository;
 import dev.rgal.brackety.participant.ParticipantService;
 import dev.rgal.brackety.ranking.GroupStandingsService.GroupState;
 import dev.rgal.brackety.ranking.dto.GroupResult;
 import dev.rgal.brackety.ranking.dto.GroupStandings;
 import dev.rgal.brackety.ranking.dto.Podium;
+import java.time.Clock;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -39,6 +43,9 @@ class PodiumService {
     private final EventCategoryRepository categories;
     private final MatRepository mats;
     private final EventOrganizationRepository organizations;
+    private final FightGroupRepository groups;
+    private final StaffNames staffNames;
+    private final Clock clock;
 
     PodiumService(
             EventService events,
@@ -47,7 +54,10 @@ class PodiumService {
             CompetitorDirectory directory,
             EventCategoryRepository categories,
             MatRepository mats,
-            EventOrganizationRepository organizations) {
+            EventOrganizationRepository organizations,
+            FightGroupRepository groups,
+            StaffNames staffNames,
+            Clock clock) {
         this.events = events;
         this.access = access;
         this.standings = standings;
@@ -55,6 +65,9 @@ class PodiumService {
         this.categories = categories;
         this.mats = mats;
         this.organizations = organizations;
+        this.groups = groups;
+        this.staffNames = staffNames;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -65,9 +78,34 @@ class PodiumService {
                 .collect(Collectors.toMap(EventCategory::getId, EventCategory::getName));
         var matNumbers = matNumbers(eventId);
         var clubs = ParticipantService.organizationNames(organizations, eventId);
+        var who = staffNames.shortLabels(eventId);
         return standings.finished(event).stream()
-                .map(f -> podium(f, competitors, categoryNames, matNumbers, clubs))
+                .map(f -> podium(f, competitors, categoryNames, matNumbers, clubs, who))
                 .toList();
+    }
+
+    /**
+     * Medals of a finished group handed out, or undone. Anyone who sees the podiums may; a tie still waiting for
+     * the mat manager may not be marked.
+     */
+    @Transactional
+    void deliver(UUID eventId, UUID groupId, UUID accountId, boolean delivered) {
+        var event = readable(eventId, accountId);
+        var group = groups.findById(groupId)
+                .filter(g -> g.getEventId().equals(eventId))
+                .orElseThrow(EventException::notFound);
+        if (!delivered) {
+            group.undeliver();
+            return;
+        }
+        var finished = standings.finished(event).stream()
+                .filter(f -> f.group().getId().equals(groupId))
+                .findFirst()
+                .orElseThrow(() -> EventException.conflict("GROUP_NOT_FINISHED", "The group is not finished."));
+        if (finished.standings().awaitsMatManager()) {
+            throw EventException.conflict("PODIUM_AWAITS_MAT_MANAGER", "A tie waits for the mat manager.");
+        }
+        group.deliver(accountId, clock.instant());
     }
 
     /** Every group, by category (youngest first) and number. */
@@ -149,7 +187,8 @@ class PodiumService {
             Competitors competitors,
             Map<UUID, String> categoryNames,
             Map<UUID, Integer> matNumbers,
-            Map<UUID, String> clubs) {
+            Map<UUID, String> clubs,
+            Map<UUID, String> who) {
         var group = finished.group();
         // Only who gets a medal goes to the medal table.
         var places = finished.standings().rows().stream()
@@ -168,6 +207,8 @@ class PodiumService {
                 group.getMatId() == null ? null : matNumbers.get(group.getMatId()),
                 finished.finishedAt(),
                 finished.standings().awaitsMatManager(),
-                places);
+                places,
+                group.getDeliveredAt(),
+                group.getDeliveredBy() == null ? null : who.get(group.getDeliveredBy()));
     }
 }
