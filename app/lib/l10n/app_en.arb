@@ -1983,5 +1983,10 @@
   "clubMatWaitingBody": "When the mat manager starts the next one, you will see it here live.",
   "clubMatLastFinished": "Last one finished at {time}",
   "clubMatDone": "Mat {number} finished",
-  "clubMatDoneBody": "The last one finished at {time}."
+  "clubMatDoneBody": "The last one finished at {time}.",
+  "standingsTiesTitle": "Tie to decide ({count})",
+  "standingsInPlayTitle": "In play ({count})",
+  "standingsDoneTitle": "Finished ({count})",
+  "standingsAllDone": "Every group on Mat {mat} has finished",
+  "standingsAllDoneBody": "They are under «Finished», folded. Open it to see each podium."
 }

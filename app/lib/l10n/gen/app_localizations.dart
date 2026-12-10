@@ -10277,6 +10277,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El último acabó a las {time}.'**
   String clubMatDoneBody(String time);
+
+  /// No description provided for @standingsTiesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate por decidir ({count})'**
+  String standingsTiesTitle(int count);
+
+  /// No description provided for @standingsInPlayTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'En juego ({count})'**
+  String standingsInPlayTitle(int count);
+
+  /// No description provided for @standingsDoneTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acabados ({count})'**
+  String standingsDoneTitle(int count);
+
+  /// No description provided for @standingsAllDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los grupos del Tapiz {mat} han acabado'**
+  String standingsAllDone(int mat);
+
+  /// No description provided for @standingsAllDoneBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Están en «Acabados», plegados. Ábrelo para ver cada podio.'**
+  String get standingsAllDoneBody;
 }
 
 class _AppLocalizationsDelegate

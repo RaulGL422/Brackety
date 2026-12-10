@@ -6616,4 +6616,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String clubMatDoneBody(String time) {
     return 'The last one finished at $time.';
   }
+
+  @override
+  String standingsTiesTitle(int count) {
+    return 'Tie to decide ($count)';
+  }
+
+  @override
+  String standingsInPlayTitle(int count) {
+    return 'In play ($count)';
+  }
+
+  @override
+  String standingsDoneTitle(int count) {
+    return 'Finished ($count)';
+  }
+
+  @override
+  String standingsAllDone(int mat) {
+    return 'Every group on Mat $mat has finished';
+  }
+
+  @override
+  String get standingsAllDoneBody =>
+      'They are under «Finished», folded. Open it to see each podium.';
 }

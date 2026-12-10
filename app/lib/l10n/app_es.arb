@@ -2821,5 +2821,14 @@
   "clubMatDone": "Tapiz {number} acabado",
   "@clubMatDone": {"placeholders": {"number": {"type": "int"}}},
   "clubMatDoneBody": "El último acabó a las {time}.",
-  "@clubMatDoneBody": {"placeholders": {"time": {"type": "String"}}}
+  "@clubMatDoneBody": {"placeholders": {"time": {"type": "String"}}},
+  "standingsTiesTitle": "Empate por decidir ({count})",
+  "@standingsTiesTitle": {"placeholders": {"count": {"type": "int"}}},
+  "standingsInPlayTitle": "En juego ({count})",
+  "@standingsInPlayTitle": {"placeholders": {"count": {"type": "int"}}},
+  "standingsDoneTitle": "Acabados ({count})",
+  "@standingsDoneTitle": {"placeholders": {"count": {"type": "int"}}},
+  "standingsAllDone": "Todos los grupos del Tapiz {mat} han acabado",
+  "@standingsAllDone": {"placeholders": {"mat": {"type": "int"}}},
+  "standingsAllDoneBody": "Están en «Acabados», plegados. Ábrelo para ver cada podio."
 }
