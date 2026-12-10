@@ -53,8 +53,8 @@ Cada permiso permitido/denegado, delegación de un nivel, cambios en directo, au
 - Permiso `PODIUMS`: ve los grupos acabados y quién recibe cada medalla, nada más (ni alumnos ni clasificación de un grupo en juego).
 - API: `GET /events/{id}/podiums` (podios, ver, panel de control, revisiones; el club). Cada grupo con todos sus combates acabados, el último arriba: categoría, grupo, tapiz, hora de fin, si espera el desempate del encargado y los puestos (1, 2 y terceros) con club o miembros del equipo.
 - App: «Podios» en Mis eventos (y en «Más» de un encargado con el permiso); se actualiza sola. Un empate sin decidir avisa «no entregues aún».
-- «Premios entregados» (Raul, 2026-12-10): quien ve los podios marca un grupo; baja a «Entregados (N)», plegado, con hora y quién; se deshace. Compartido (`POST /events/{id}/podiums/{grupo}/delivered` con `delivered`, idempotente; 409 con empate sin decidir) y sin red (cola `podium-deliveries`).
-- Tests: `TestMatchesTest` (podios, permiso y entregados), `podiums_screen_test`, `helper_offline_test`.
+- «Premios entregados» (Raul, 2026-12-10): quien ve los podios marca un grupo; baja a «Entregados (N)», plegado, con hora y quién; se deshace. Compartido (`POST /events/{id}/podiums/{grupo}/delivered` con `delivered`, idempotente; 409 con empate sin decidir) y sin red (cola `podium-deliveries`). Entregado, su resultado queda bloqueado (`MEDALS_DELIVERED` al reabrir un combate o decidir o lanzar el desempate) hasta deshacerlo. En Directo, «Medallas por entregar» con su botón.
+- Tests: `TestMatchesTest` (podios, permiso y entregados), `podiums_screen_test`, `helper_offline_test`, `club_panel_screen_test` (Directo).
 
 ## Adelanto: acceso por QR (Raul, 2026-11-20)
 - Para quien ayuda sin cuenta (o la usará una sola vez): el club escribe su nombre y le enseña un QR. Al escanearlo entra en una **cuenta temporal** de ese evento, sin registrarse.

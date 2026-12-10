@@ -22,7 +22,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 - «Árbitro» pasa a «Encargado» en app, código y BD (`decisiones.md`): hecho (#251).
 - Permisos al crear el QR de ayudante y `ayudante2` (solo podios) en el Trofeo: en pruebas (#254).
 - Simulación del Trofeo ampliada (caos, todos los desempates en grupos de 3/4/5, opciones del escenario guardadas): #262.
-- «Premios entregados» en Podios (compartido, deshacer, sin red): en curso (#263); falta Directo, esperando la propuesta.
+- «Premios entregados» en Podios (compartido, deshacer, sin red): Podios, Directo y resultado bloqueado al entregar: en pruebas (#263).
 - Esperando a Raul: puntuación de la F2 y las preguntas de `pendientes.md`.
 
 ## Módulos

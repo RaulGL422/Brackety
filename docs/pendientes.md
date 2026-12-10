@@ -4,8 +4,6 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 
 ## 1. Preguntas para Raul
 ### Producto
-- [ ] Podios: si el encargado cambia el resultado de un grupo ya entregado, ¿vuelve a «por entregar» con aviso? Hoy se queda entregado.
-- [ ] Directo: aprobar el bloque «Medallas por entregar» (canvas «Podios: marcar «Entregado»»).
 - [ ] Combate de desempate: hoy usa la primera prueba de la categoría. ¿Elegir la prueba al lanzarlo?
 - [ ] GR-2 (cuando Raul pueda; el arreglo no la espera): probar en debug con el iPhone (Safari) el QR abierto desde la cámara y desde una web lectora; volver a entrar con usuario y contraseña. Debug ya preparado (2026-11-22): `ACCESS_TTL=1m`, cuenta `club1`/`club1`, evento «Open de Grappling». Al acabar, quitar `ACCESS_TTL` de `deploy/.env.debug` en la Pi (copia en `.env.debug.bak-gr2`) y `./deploy.sh debug`.
 - [ ] Puntuación de la F2 (armas) y escalas de la F3 (`reglamentos/yoseikan-2027.md`, sección de abajo).
@@ -38,7 +36,7 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 ## 2. Pruebas a mano (Raul)
 - [ ] «Encargado» en lugar de «árbitro»: Tapices, Personal, QR, marcador (empate «Decide el encargado») y descargas; un `.brackety` exportado antes de la actualización arranca el pabellón con sus encargados. Actualizar todas las apps Android antes del 20-12.
 Todo está fusionado; falta comprobarlo en debug o en la Pi.
-- [ ] «Premios entregados»: en `trofeo-navidad` con `ayudante2`, marcar un grupo, deshacerlo (aviso y lista), y marcar en modo avión: al volver la red lo ve el club.
+- [ ] «Premios entregados»: en `trofeo-navidad` con `ayudante2`, marcar un grupo (en Podios y en Directo con `club1`), deshacerlo (aviso y lista), marcar en modo avión (al volver la red lo ve el club) y ver que el encargado no puede reabrir un combate de un grupo entregado.
 - [ ] QR de solo podios: en `trofeo-navidad`, crear un QR de ayudante con solo «Podios», escanearlo y ver que solo abre «Podios» (y `ayudante2`, igual).
 - [ ] Panel del club rediseñado (`producto/panel-club-rediseno-2.md`): «Podios y empates» y el podio propio de una categoría; categorías con combates repartidos y su bloque en Directo; un empate por medalla (decidir el puesto y combate de desempate); añadir tapiz con encargado por QR; importar con el texto para la IA. En móvil y escritorio, claro y oscuro.
 - [ ] Inscripciones e importar CSV (`producto/panel-club-rediseno.md`, 6 y 7): filtros y su número, detalle y borrar, inscribir y editar por pasos con la casilla; importar un CSV guardado desde Excel (con y sin «CSV UTF-8») y otro con un error, para ver la línea. En móvil y escritorio, claro y oscuro.
