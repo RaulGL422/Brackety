@@ -94,31 +94,7 @@ class _GroupCreated extends StatelessWidget {
                           fontWeight: done ? FontWeight.w700 : null,
                         ),
                       ),
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AppSpacing.s,
-                      runSpacing: AppSpacing.s,
-                      children: [
-                        if (canUndo)
-                          TextButton(
-                            onPressed: () =>
-                                Navigator.of(context)
-                                    .pop(GroupCreatedChoice.undo),
-                            child: Text(l10n.undo),
-                          ),
-                        FilledButton(
-                          onPressed: () =>
-                              Navigator.of(context)
-                                  .pop(GroupCreatedChoice.next),
-                          child: Text(
-                            done
-                                ? l10n.groupCreatedOtherCategory
-                                : l10n.groupCreatedNext,
-                          ),
-                        ),
-                      ],
-                    ),
+                    _Actions(canUndo: canUndo, done: done),
                   ],
                 ),
               ),
@@ -126,6 +102,37 @@ class _GroupCreated extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _Actions extends StatelessWidget {
+  const _Actions({required this.canUndo, required this.done});
+
+  final bool canUndo;
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.s,
+      runSpacing: AppSpacing.s,
+      children: [
+        if (canUndo)
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(GroupCreatedChoice.undo),
+            child: Text(l10n.undo),
+          ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(GroupCreatedChoice.next),
+          child: Text(
+            done ? l10n.groupCreatedOtherCategory : l10n.groupCreatedNext,
+          ),
+        ),
+      ],
     );
   }
 }
