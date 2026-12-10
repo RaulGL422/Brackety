@@ -5,7 +5,6 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 («Versión 0.8.2-dev.87 (8c525af)»): el número sube con cada fusión en `development`.
 
 ## Sin publicar (en debug)
-- Tapiz con dos categorías de pruebas distintas: cada una pasa a su siguiente prueba sin esperar a la otra; el tapiz ya no se queda sin combate recomendado.
 
 ### Nuevo
 - Empate por decidir a la vista: al acabar el último combate de un grupo empatado, el encargado ve una ventana para ordenar a los empatados; si la deja, queda un aviso ámbar arriba de Combates y un contador en Clasificación. El club lo ve y lo decide en la tarjeta del tapiz de Directo.
@@ -38,6 +37,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Directo: cada tapiz dice de qué habla cada dato («Ahora», «Después» con su grupo y «Todo el tapiz»); en revisión, el aviso y «Revisar resultado» arriba; en móvil, el avance de cada grupo.
 
 ### Arreglado
+- Tapiz con dos categorías de pruebas distintas: cada una pasa a su siguiente prueba sin esperar a la otra; el tapiz ya no se queda sin combate recomendado.
 - Podios, Clasificación del grupo, Novedades y Conexión: al recargar la página sale la flecha de volver.
 - PC: la rueda del ratón también desplaza la página sobre los márgenes vacíos, no solo sobre el contenido.
 - Previsión del día en PC: los grupos que coinciden en un tapiz (o van muy seguidos) se apilan en carriles en vez de taparse.
