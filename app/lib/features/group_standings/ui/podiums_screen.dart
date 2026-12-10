@@ -268,14 +268,21 @@ class _DeliveredRow extends StatelessWidget {
         subtitle: Text(detail),
         textColor: scheme.onSurfaceVariant,
         collapsedTextColor: scheme.onSurfaceVariant,
-        trailing: Tooltip(
-          message: l10n.podiumUndoLabel(title),
-          child: OutlinedButton.icon(
-            onPressed: onUndo,
-            icon: const Icon(Icons.undo),
-            label: Text(l10n.undo),
-          ),
-        ),
+        // On a phone the word would squeeze the group's line: the icon, with its label.
+        trailing: MediaQuery.sizeOf(context).width < 600
+            ? IconButton.outlined(
+                tooltip: l10n.podiumUndoLabel(title),
+                onPressed: onUndo,
+                icon: const Icon(Icons.undo),
+              )
+            : Tooltip(
+                message: l10n.podiumUndoLabel(title),
+                child: OutlinedButton.icon(
+                  onPressed: onUndo,
+                  icon: const Icon(Icons.undo),
+                  label: Text(l10n.undo),
+                ),
+              ),
         childrenPadding: const EdgeInsets.fromLTRB(
           AppSpacing.l,
           0,

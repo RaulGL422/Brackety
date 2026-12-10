@@ -95,8 +95,15 @@ class _DeliverButton extends StatelessWidget {
     final colors = BracketyColors.of(context);
     if (!enabled) {
       return OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.m,
+            vertical: AppSpacing.s,
+          ),
+        ),
         onPressed: null,
-        child: Text(l10n.podiumDeliverAfterTie),
+        child: Text(l10n.podiumDeliverAfterTie, textAlign: TextAlign.center),
       );
     }
     return FilledButton.icon(
