@@ -37,6 +37,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Previsión del día en PC: los grupos que coinciden en un tapiz (o van muy seguidos) se apilan en carriles en vez de taparse.
 - Web y admin: «Actualizar» ya no puede abrir la versión vieja guardada en el navegador; pide la nueva al servidor.
 - Entrar con el QR de un encargado ya carga sus eventos (se quedaba en «No se pudieron cargar los datos» también al reintentar).
+- Marcador: dos luchadores con el mismo nombre ya no salen como «Gana Noa»; se añade el apellido hasta distinguirlos.
 
 ## 0.10.0 (2026-12-03)
 
