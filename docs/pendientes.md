@@ -32,6 +32,7 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 - [ ] Aviso "tu email ha cambiado": sin canal de soporte no hay recuperación si lo cambió un atacante. Definir con el email de privacidad.
 - [ ] Exportación de datos sin el `sub` de Google: confirmarlo en la revisión legal.
 - [ ] Endpoints E1-E3 y CSP completa: `producto/auditoria-endpoints.md` y `auditoria-seguridad.md`.
+- Pantalla de la grada: ¿saltar sola al combate nuevo del tapiz pasados unos segundos? Hoy solo con botón (2026-12-10).
 
 ## 2. Pruebas a mano (Raul)
 - [ ] «Encargado» en lugar de «árbitro»: Tapices, Personal, QR, marcador (empate «Decide el encargado») y descargas; un `.brackety` exportado antes de la actualización arranca el pabellón con sus encargados. Actualizar todas las apps Android antes del 20-12.
