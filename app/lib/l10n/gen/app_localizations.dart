@@ -9444,6 +9444,48 @@ abstract class AppLocalizations {
   /// **'{names} empatan por el {place}.º puesto. Se desempata con un combate entre ellos en el mismo tapiz.'**
   String resultsTieMatch(String names, int place);
 
+  /// No description provided for @tieAlertMatchTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el combate de desempate'**
+  String get tieAlertMatchTitle;
+
+  /// No description provided for @tieAlertPlace.
+  ///
+  /// In es, this message translates to:
+  /// **'{group}: el {place}.º puesto está sin decidir.'**
+  String tieAlertPlace(String group, int place);
+
+  /// No description provided for @tieAlertWaits.
+  ///
+  /// In es, this message translates to:
+  /// **'{names}. Las medallas del grupo esperan.'**
+  String tieAlertWaits(String names);
+
+  /// No description provided for @tieAlertDecide.
+  ///
+  /// In es, this message translates to:
+  /// **'Decidir ahora'**
+  String get tieAlertDecide;
+
+  /// No description provided for @tieDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Empate en el Grupo {number}'**
+  String tieDialogTitle(int number);
+
+  /// No description provided for @tieDialogLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Decidir después'**
+  String get tieDialogLater;
+
+  /// No description provided for @tiesWaiting.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 empate por decidir} other{{count} empates por decidir}}'**
+  String tiesWaiting(int count);
+
   /// No description provided for @resultsTieDecideAction.
   ///
   /// In es, this message translates to:

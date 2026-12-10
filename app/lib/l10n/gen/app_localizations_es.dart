@@ -6082,6 +6082,41 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get tieAlertMatchTitle => 'Falta el combate de desempate';
+
+  @override
+  String tieAlertPlace(String group, int place) {
+    return '$group: el $place.º puesto está sin decidir.';
+  }
+
+  @override
+  String tieAlertWaits(String names) {
+    return '$names. Las medallas del grupo esperan.';
+  }
+
+  @override
+  String get tieAlertDecide => 'Decidir ahora';
+
+  @override
+  String tieDialogTitle(int number) {
+    return 'Empate en el Grupo $number';
+  }
+
+  @override
+  String get tieDialogLater => 'Decidir después';
+
+  @override
+  String tiesWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count empates por decidir',
+      one: '1 empate por decidir',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String resultsTieDecideAction(int place) {
     return 'Decidir el $place.º puesto';
   }
