@@ -92,9 +92,9 @@ class PodiumDeliveries extends Notifier<Map<String, bool>> {
     ref.invalidate(podiumsProvider(eventId));
     final podiums = ref.listen(podiumsProvider(eventId).future, (_, _) {});
     try {
-      await podiums.read();
+      await podiums.read().timeout(const Duration(seconds: 10));
     } on Object {
-      // Without the list the server's mark still holds; the next reload shows it.
+      // Without the list in time the server already has the mark; the next reload shows it.
     } finally {
       podiums.close();
     }

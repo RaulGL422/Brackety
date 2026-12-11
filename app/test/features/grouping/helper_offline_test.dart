@@ -127,7 +127,7 @@ void main() {
 
     server.down = false;
     container.read(offlineSyncProvider.notifier).reportResponse();
-    await pumpEventQueue();
+    await pumpEventQueue(times: 200);
 
     expect(server.posted, [
       '/api/v1/events/e1/podiums/g1/delivered',
