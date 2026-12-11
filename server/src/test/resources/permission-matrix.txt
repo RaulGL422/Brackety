@@ -7,6 +7,7 @@ DELETE /api/v1/events/{eventId}/invitations/{invitationId} | club
 DELETE /api/v1/events/{eventId}/exports/presets/{preset} | club
 DELETE /api/v1/events/{eventId}/participants/{participantId} | club
 DELETE /api/v1/events/{eventId}/rulebook | club
+DELETE /api/v1/events/{eventId}/rulebook/tests/{testId} | club
 DELETE /api/v1/events/{eventId}/staff/{accountId} | club | ?role=GROUPER
 DELETE /api/v1/events/{eventId}/teams/{teamId} | grouper club
 DELETE /api/v1/me | -
@@ -54,6 +55,8 @@ GET /api/v1/events/{eventId}/phase | temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/podiums | club
 GET /api/v1/events/{eventId}/rulebook | temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/rulebook/info | temporary mat_manager grouper club
+GET /api/v1/events/{eventId}/rulebook/tests | temporary mat_manager grouper club
+GET /api/v1/events/{eventId}/rulebook/tests/{testId} | temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/settings | club
 GET /api/v1/events/{eventId}/standings | club
 GET /api/v1/events/{eventId}/temporary-access | club
@@ -143,6 +146,7 @@ PUT /api/v1/events/{eventId}/organizations | club | {"organizations":[]}
 PUT /api/v1/events/{eventId}/participants/{participantId} | club | {"firstName":"Ana","lastName":"Prueba","birthDate":"2021-03-01","sex":"FEMALE","guardianConsent":true,"categoryId":"{categoryId}"}
 PUT /api/v1/events/{eventId}/participants/{participantId}/measures | grouper club | {"heightCm":120,"weightKg":25.5}
 PUT /api/v1/events/{eventId}/rulebook | club | multipart file
+PUT /api/v1/events/{eventId}/rulebook/tests/{testId} | club | multipart file
 PUT /api/v1/events/{eventId}/settings | club | {"name":"Fase 1","date":"2027-03-10","managersByMat":{managersByMat}}
 PUT /api/v1/events/{eventId}/staff/{accountId}/name | club | {"name":"Juan"}
 PUT /api/v1/events/{eventId}/staff/{accountId}/permissions | club | {"permissions":["OWN_MAT"]}

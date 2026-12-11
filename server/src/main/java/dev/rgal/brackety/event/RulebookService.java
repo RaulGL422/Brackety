@@ -88,9 +88,10 @@ public class RulebookService {
     @Transactional
     public void deleteTest(UUID eventId, UUID testId, UUID accountId) {
         access.require(eventId, accountId, EventRole.CLUB);
-        if (isTestOf(eventId, testId)) {
-            testRulebooks.deleteById(testId);
+        if (!isTestOf(eventId, testId)) {
+            throw EventException.notFound();
         }
+        testRulebooks.deleteById(testId);
     }
 
     /** No access check: also for loading a package. */

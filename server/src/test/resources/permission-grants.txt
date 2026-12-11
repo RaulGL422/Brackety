@@ -6,6 +6,7 @@ DELETE /api/v1/events/{eventId}/groups/{groupId} | groups
 DELETE /api/v1/events/{eventId}/invitations/{invitationId} | -
 DELETE /api/v1/events/{eventId}/participants/{participantId} | participants
 DELETE /api/v1/events/{eventId}/rulebook | -
+DELETE /api/v1/events/{eventId}/rulebook/tests/{testId} | -
 DELETE /api/v1/events/{eventId}/staff/{accountId} | -
 DELETE /api/v1/events/{eventId}/teams/{teamId} | teams
 GET /api/v1/events/{eventId}/categories | groups measures participants teams view
@@ -39,6 +40,8 @@ GET /api/v1/events/{eventId}/phase | control device_import groups measures move_
 GET /api/v1/events/{eventId}/podiums | control podiums reviews view
 GET /api/v1/events/{eventId}/rulebook | control device_import groups measures move_groups own_mat participants personal_data phase podiums reviews teams view
 GET /api/v1/events/{eventId}/rulebook/info | control device_import groups measures move_groups own_mat participants personal_data phase podiums reviews teams view
+GET /api/v1/events/{eventId}/rulebook/tests | control device_import groups measures move_groups own_mat participants personal_data phase podiums reviews teams view
+GET /api/v1/events/{eventId}/rulebook/tests/{testId} | control device_import groups measures move_groups own_mat participants personal_data phase podiums reviews teams view
 GET /api/v1/events/{eventId}/settings | participants
 GET /api/v1/events/{eventId}/standings | -
 GET /api/v1/events/{eventId}/temporary-access | -
@@ -83,6 +86,7 @@ PUT /api/v1/events/{eventId}/organizations | -
 PUT /api/v1/events/{eventId}/participants/{participantId} | participants
 PUT /api/v1/events/{eventId}/participants/{participantId}/measures | measures
 PUT /api/v1/events/{eventId}/rulebook | -
+PUT /api/v1/events/{eventId}/rulebook/tests/{testId} | -
 PUT /api/v1/events/{eventId}/settings | -
 PUT /api/v1/events/{eventId}/staff/{accountId}/name | -
 PUT /api/v1/events/{eventId}/staff/{accountId}/permissions | -
