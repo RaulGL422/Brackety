@@ -69,18 +69,19 @@ public class EventService {
                         EventStaff::getEventId,
                         Collectors.mapping(
                                 EventStaff::getRole, Collectors.toCollection(() -> EnumSet.noneOf(EventRole.class)))));
-        var leagueNames = new HashMap<UUID, String>();
         var saved = access.savedPermissionsOf(accountId);
         // Their first mat in each event, by number.
         var matByEvent = new HashMap<UUID, Mat>();
         mats.findByMatManagerAccountIdOrderByNumber(accountId).forEach(m -> matByEvent.putIfAbsent(m.getEventId(), m));
         var noWildcards = options.withoutWildcards(rolesByEvent.keySet());
-        var outlines = new HashMap<UUID, LeagueOutline.Outline>();
-        return events.findAllById(rolesByEvent.keySet()).stream()
+        var mine = events.findAllById(rolesByEvent.keySet());
+        var outlines = leagueOutline.of(
+                mine.stream().map(Event::getLeagueId).distinct().toList());
+        return mine.stream()
                 .sorted(Comparator.comparing(Event::getEventDate).reversed())
                 .map(event -> {
                     var mat = Optional.ofNullable(matByEvent.get(event.getId()));
-                    var outline = outlines.computeIfAbsent(event.getLeagueId(), leagueOutline::of);
+                    var outline = outlines.get(event.getLeagueId());
                     var club = rolesByEvent.get(event.getId()).contains(EventRole.CLUB);
                     return new MyEventResponse(
                             event.getId(),
@@ -91,7 +92,7 @@ public class EventService {
                             mat.map(Mat::getId).orElse(null),
                             mat.map(Mat::getNumber).orElse(null),
                             event.getLeagueId(),
-                            leagueNames.computeIfAbsent(event.getLeagueId(), events::leagueName),
+                            outline.name(),
                             event.getKind(),
                             event.getPhaseNumber(),
                             event.weightRequirement(),
