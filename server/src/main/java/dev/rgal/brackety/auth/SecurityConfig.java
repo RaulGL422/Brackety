@@ -70,9 +70,11 @@ public class SecurityConfig {
         "/api/v1/me/**",
         "/api/v1/invitations/**",
         "/api/v1/events/*/invitations/**",
-        "/api/v1/events/*/temporary-access/**"
+        "/api/v1/events/*/temporary-access/**",
+        "/api/v1/drafts/**"
     };
-    static final String[] PERMANENT_ONLY_POST = {"/api/v1/events", "/api/v1/events/*/league/**"};
+    static final String[] PERMANENT_ONLY_POST = {"/api/v1/events", "/api/v1/events/setup", "/api/v1/events/*/league/**"
+    };
 
     static final String ADMIN_PATHS = "/api/v1/admin/**";
     static final String ADMIN_LOGIN_PATH = "/api/v1/admin/auth/login";

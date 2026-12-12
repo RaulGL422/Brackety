@@ -20,13 +20,13 @@ import org.junit.jupiter.api.Test;
  * The creation assistant (docs/producto/asistente-eventos.md): a whole event at once, tests that say who plays them
  * and how, variants per category, drafts, the league's plan and the next phase with what the club brings.
  */
-class EventSetupApiTest extends EventApiTest {
+public class EventSetupApiTest extends EventApiTest {
 
-    static final String SCORING = """
+    public static final String SCORING = """
             {"actions":[{"value":1,"label":"Punto"}],"warningPoints":[0],"warningsToDisqualify":0,"superiorityGap":0,
              "pointsAfterTime":true,"disqualificationScores":false,"oneHandWarnings":false,"finishes":[],
              "tiebreaks":["MAT_MANAGER"],"classification":[]}""";
-    static final String FORMAT = """
+    public static final String FORMAT = """
             {"teamSize":null,"minGroupSize":3,"maxGroupSize":5,"returnLeg":false,"matMode":"OWN"}""";
 
     static String league(String plays) {

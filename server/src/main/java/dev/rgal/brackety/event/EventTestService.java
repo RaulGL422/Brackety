@@ -67,6 +67,8 @@ public class EventTestService {
             throw EventException.conflict("TEST_IN_USE", "A test some category fights cannot be removed.");
         }
         event.modalities().removeAll(removed);
+        // Gone before a new test takes its place: Hibernate would insert first.
+        eventRepository.flush();
         if (!requested.isEmpty()) {
             options.set(eventId, options.of(event).withMultipleTests());
         }
@@ -83,7 +85,7 @@ public class EventTestService {
         plays.plays(requested, bases);
         eventRepository.flush();
         plays.removeStale();
-        updateOptions(event, plays, !request.tests().isEmpty(), request.wildcards());
+        updateOptions(event, plays, request.wildcards());
         eventRepository.flush();
         return event.modalities().stream().skip(1).map(TestResponse::of).toList();
     }
@@ -111,11 +113,8 @@ public class EventTestService {
 
     // Teams, shared mats and wildcards show where the tests use them.
     // What the tests use turns on by itself: no separate option to remember (docs/producto/asistente-eventos.md).
-    private void updateOptions(Event event, TestPlays plays, boolean anyTest, Boolean wildcards) {
+    private void updateOptions(Event event, TestPlays plays, Boolean wildcards) {
         var eventOptions = options.of(event);
-        if (anyTest) {
-            eventOptions = eventOptions.withMultipleTests();
-        }
         if (plays.anyTeams()) {
             eventOptions = eventOptions.withTeamCategories();
         }
