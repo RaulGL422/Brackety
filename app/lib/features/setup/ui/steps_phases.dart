@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
 import '../../league/data/league_models.dart';
+import '../../league/ui/phase_fields.dart';
 import '../data/setup_draft.dart';
 import 'setup_widgets.dart';
 
@@ -84,31 +85,7 @@ class _PhasesStepState extends State<PhasesStep> {
           }),
         ),
         const SizedBox(height: AppSpacing.l),
-        SetupSection(
-          title: l10n.setupPhaseN(1),
-          children: [
-            DateButton(
-              label: l10n.setupDate,
-              value: d.date,
-              onChanged: (v) => _set(() => d.date = v),
-            ),
-            const SizedBox(height: AppSpacing.m),
-            _PlaceField(
-              value: d.place,
-              onChanged: (v) {
-                d.place = v;
-                widget.changed();
-              },
-            ),
-            const SizedBox(height: AppSpacing.m),
-            Text(l10n.setupMatsLabel),
-            const SizedBox(height: AppSpacing.xs),
-            MatsChooser(
-              value: d.mats,
-              onChanged: (v) => _set(() => d.mats = v),
-            ),
-          ],
-        ),
+        _first(l10n),
         for (final p in d.phases)
           PlannedPhaseCard(
             key: ValueKey(p.number),
@@ -119,131 +96,28 @@ class _PhasesStepState extends State<PhasesStep> {
       ],
     );
   }
-}
 
-class _PlaceField extends StatefulWidget {
-  const _PlaceField({required this.value, required this.onChanged});
-
-  final String value;
-  final ValueChanged<String> onChanged;
-
-  @override
-  State<_PlaceField> createState() => _PlaceFieldState();
-}
-
-class _PlaceFieldState extends State<_PlaceField> {
-  late final _controller = TextEditingController(text: widget.value);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return TextField(
-      controller: _controller,
-      maxLength: 120,
-      decoration: InputDecoration(
-        labelText: l10n.setupPlace,
-        helperText: l10n.setupOptional,
+  /// The phase created now.
+  Widget _first(AppLocalizations l10n) => SetupSection(
+    title: l10n.setupPhaseN(1),
+    children: [
+      DateButton(
+        label: l10n.setupDate,
+        value: d.date,
+        onChanged: (v) => _set(() => d.date = v),
       ),
-      onChanged: widget.onChanged,
-    );
-  }
-}
-
-/// A phase to prepare later: its name and, if known, sport, date, place and mats. Also in the
-/// league's panel, to change what is planned.
-class PlannedPhaseCard extends StatefulWidget {
-  const PlannedPhaseCard({
-    super.key,
-    required this.phase,
-    required this.sports,
-    required this.onChanged,
-  });
-
-  final PlannedPhase phase;
-
-  /// Null when every phase has the league's sport.
-  final List<Sport>? sports;
-  final ValueChanged<PlannedPhase> onChanged;
-
-  @override
-  State<PlannedPhaseCard> createState() => _PlannedPhaseCardState();
-}
-
-class _PlannedPhaseCardState extends State<PlannedPhaseCard> {
-  late final _name = TextEditingController(text: widget.phase.name);
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  PlannedPhase _with({
-    String? name,
-    String? Function()? discipline,
-    DateTime? Function()? date,
-    String? Function()? place,
-    int? Function()? mats,
-  }) {
-    final p = widget.phase;
-    return PlannedPhase(
-      number: p.number,
-      name: name ?? p.name,
-      discipline: discipline == null ? p.discipline : discipline(),
-      date: date == null ? p.date : date(),
-      place: place == null ? p.place : place(),
-      mats: mats == null ? p.mats : mats(),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final p = widget.phase;
-    return SetupSection(
-      title: l10n.setupPhaseN(p.number),
-      children: [
-        TextField(
-          controller: _name,
-          maxLength: 120,
-          decoration: InputDecoration(labelText: l10n.setupPhaseName),
-          onChanged: (v) => widget.onChanged(_with(name: v)),
-        ),
-        if (widget.sports != null) ...[
-          SportField(
-            sports: widget.sports!,
-            value: p.discipline,
-            playableOnly: false,
-            onChanged: (v) => widget.onChanged(_with(discipline: () => v)),
-          ),
-          const SizedBox(height: AppSpacing.m),
-        ],
-        DateButton(
-          label: l10n.setupDate,
-          value: p.date,
-          optional: true,
-          onChanged: (v) => widget.onChanged(_with(date: () => v)),
-        ),
-        const SizedBox(height: AppSpacing.m),
-        _PlaceField(
-          value: p.place ?? '',
-          onChanged: (v) =>
-              widget.onChanged(_with(place: () => v.trim().isEmpty ? null : v)),
-        ),
-        const SizedBox(height: AppSpacing.m),
-        Text(l10n.setupMatsLabel),
-        const SizedBox(height: AppSpacing.xs),
-        MatsChooser(
-          value: p.mats,
-          onChanged: (v) => widget.onChanged(_with(mats: () => v)),
-        ),
-      ],
-    );
-  }
+      const SizedBox(height: AppSpacing.m),
+      PlaceField(
+        value: d.place,
+        onChanged: (v) {
+          d.place = v;
+          widget.changed();
+        },
+      ),
+      const SizedBox(height: AppSpacing.m),
+      Text(l10n.setupMatsLabel),
+      const SizedBox(height: AppSpacing.xs),
+      MatsChooser(value: d.mats, onChanged: (v) => _set(() => d.mats = v)),
+    ],
+  );
 }

@@ -24,6 +24,7 @@ class CategoriesEditor extends ConsumerStatefulWidget {
     this.teams = false,
     this.sharedMats = false,
     this.eventPodium = PodiumRules.standard,
+    this.format = true,
   });
 
   final String eventId;
@@ -37,6 +38,9 @@ class CategoriesEditor extends ConsumerStatefulWidget {
 
   /// What a category without its own follows, and where its own starts from.
   final PodiumRules eventPodium;
+
+  /// See [CategoryDialog.format].
+  final bool format;
 
   @override
   ConsumerState<CategoriesEditor> createState() => _CategoriesEditorState();
@@ -89,6 +93,7 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
         teams: widget.teams,
         sharedMats: widget.sharedMats,
         eventPodium: widget.eventPodium,
+        format: widget.format,
       ),
     );
     if (edited == null) return;

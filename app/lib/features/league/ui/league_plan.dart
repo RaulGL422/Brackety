@@ -8,11 +8,10 @@ import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
-import '../../setup/ui/setup_widgets.dart';
-import '../../setup/ui/steps_phases.dart';
 import '../data/league_models.dart';
 import '../data/league_repository.dart';
 import '../state/league_providers.dart';
+import 'phase_fields.dart';
 
 /// The phases still to come: how many there will be, what is known of each, and closing the
 /// league when it is over.

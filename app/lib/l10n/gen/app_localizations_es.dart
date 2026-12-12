@@ -1190,30 +1190,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Varias jornadas que suman; esta es la primera.';
 
   @override
-  String get advancedOptions => 'Opciones avanzadas';
-
-  @override
-  String get advancedOptionsSummary => 'Varias pruebas, equipos, tapices';
-
-  @override
-  String get optionMultipleTests => 'Varias pruebas por categoría';
-
-  @override
-  String get optionMultipleTestsHint =>
-      'Cada categoría juega sus pruebas en orden, como en el Trofeo de Navidad.';
-
-  @override
-  String get optionTeamCategories => 'Categorías por equipos';
-
-  @override
-  String get optionTeamCategoriesHint =>
-      'Añade la duración y los puntos de los combates por equipos.';
-
-  @override
-  String get optionMultipleTestsInUse =>
-      'No se puede apagar: una categoría con grupos juega sus pruebas.';
-
-  @override
   String get optionTeamCategoriesInUse =>
       'No se puede apagar: hay categorías por equipos. Pásalas a individuales o bórralas antes.';
 
@@ -5000,7 +4976,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get testsByCategoryHint =>
-      'Toca una categoría para elegir sus pruebas y su orden. Con grupos hechos ya no cambian.';
+      'Toca una categoría con varias pruebas para cambiar su orden. Quién juega cada prueba se elige dentro de la prueba.';
 
   @override
   String get testsNone => 'Reglas del evento';
@@ -5764,13 +5740,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Falta el desempate del encargado: no entregues aún.';
 
   @override
-  String get optionWildcards => 'Comodines';
-
-  @override
-  String get optionWildcardsHint =>
-      'Completar un grupo con alguien que ya tiene grupo. Sus combates no le puntúan.';
-
-  @override
   String get errorWildcardsOff =>
       'Este evento no usa comodines: el club puede activarlos en Ajustes.';
 
@@ -6080,13 +6049,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get podiumInvalid =>
       'Revisa el podio: hace falta al menos un primero y como mucho 16 medallas.';
-
-  @override
-  String get optionSharedMats => 'Elegir por categoría cómo van a los tapices';
-
-  @override
-  String get optionSharedMatsHint =>
-      'Una categoría puede repartir sus combates entre los tapices libres en vez de dar a cada grupo el suyo. Apagado, cada grupo va a su tapiz.';
 
   @override
   String get categoryMats => 'Tapices';

@@ -83,7 +83,7 @@ public class EventTestService {
         plays.plays(requested, bases);
         eventRepository.flush();
         plays.removeStale();
-        updateOptions(event, plays, request.wildcards());
+        updateOptions(event, plays, !request.tests().isEmpty(), request.wildcards());
         eventRepository.flush();
         return event.modalities().stream().skip(1).map(TestResponse::of).toList();
     }
@@ -110,8 +110,12 @@ public class EventTestService {
     }
 
     // Teams, shared mats and wildcards show where the tests use them.
-    private void updateOptions(Event event, TestPlays plays, Boolean wildcards) {
+    // What the tests use turns on by itself: no separate option to remember (docs/producto/asistente-eventos.md).
+    private void updateOptions(Event event, TestPlays plays, boolean anyTest, Boolean wildcards) {
         var eventOptions = options.of(event);
+        if (anyTest) {
+            eventOptions = eventOptions.withMultipleTests();
+        }
         if (plays.anyTeams()) {
             eventOptions = eventOptions.withTeamCategories();
         }

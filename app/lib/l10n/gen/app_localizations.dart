@@ -1934,48 +1934,6 @@ abstract class AppLocalizations {
   /// **'Varias jornadas que suman; esta es la primera.'**
   String get newEventLeagueHint;
 
-  /// No description provided for @advancedOptions.
-  ///
-  /// In es, this message translates to:
-  /// **'Opciones avanzadas'**
-  String get advancedOptions;
-
-  /// No description provided for @advancedOptionsSummary.
-  ///
-  /// In es, this message translates to:
-  /// **'Varias pruebas, equipos, tapices'**
-  String get advancedOptionsSummary;
-
-  /// No description provided for @optionMultipleTests.
-  ///
-  /// In es, this message translates to:
-  /// **'Varias pruebas por categoría'**
-  String get optionMultipleTests;
-
-  /// No description provided for @optionMultipleTestsHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Cada categoría juega sus pruebas en orden, como en el Trofeo de Navidad.'**
-  String get optionMultipleTestsHint;
-
-  /// No description provided for @optionTeamCategories.
-  ///
-  /// In es, this message translates to:
-  /// **'Categorías por equipos'**
-  String get optionTeamCategories;
-
-  /// No description provided for @optionTeamCategoriesHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Añade la duración y los puntos de los combates por equipos.'**
-  String get optionTeamCategoriesHint;
-
-  /// No description provided for @optionMultipleTestsInUse.
-  ///
-  /// In es, this message translates to:
-  /// **'No se puede apagar: una categoría con grupos juega sus pruebas.'**
-  String get optionMultipleTestsInUse;
-
   /// No description provided for @optionTeamCategoriesInUse.
   ///
   /// In es, this message translates to:
@@ -7857,7 +7815,7 @@ abstract class AppLocalizations {
   /// No description provided for @testsByCategoryHint.
   ///
   /// In es, this message translates to:
-  /// **'Toca una categoría para elegir sus pruebas y su orden. Con grupos hechos ya no cambian.'**
+  /// **'Toca una categoría con varias pruebas para cambiar su orden. Quién juega cada prueba se elige dentro de la prueba.'**
   String get testsByCategoryHint;
 
   /// No description provided for @testsNone.
@@ -8952,18 +8910,6 @@ abstract class AppLocalizations {
   /// **'Falta el desempate del encargado: no entregues aún.'**
   String get podiumAwaitsMatManager;
 
-  /// No description provided for @optionWildcards.
-  ///
-  /// In es, this message translates to:
-  /// **'Comodines'**
-  String get optionWildcards;
-
-  /// No description provided for @optionWildcardsHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Completar un grupo con alguien que ya tiene grupo. Sus combates no le puntúan.'**
-  String get optionWildcardsHint;
-
   /// No description provided for @errorWildcardsOff.
   ///
   /// In es, this message translates to:
@@ -9389,18 +9335,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Revisa el podio: hace falta al menos un primero y como mucho 16 medallas.'**
   String get podiumInvalid;
-
-  /// No description provided for @optionSharedMats.
-  ///
-  /// In es, this message translates to:
-  /// **'Elegir por categoría cómo van a los tapices'**
-  String get optionSharedMats;
-
-  /// No description provided for @optionSharedMatsHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Una categoría puede repartir sus combates entre los tapices libres en vez de dar a cada grupo el suyo. Apagado, cada grupo va a su tapiz.'**
-  String get optionSharedMatsHint;
 
   /// No description provided for @categoryMats.
   ///

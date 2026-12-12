@@ -127,8 +127,7 @@ Future<void> saveManagersByMat(
           teamPointsLimit: settings.teamPointsLimit,
           minRest: settings.minRest,
           superiorityGap: settings.superiorityGap,
-          multipleTests: settings.multipleTests,
-          teamCategories: settings.teamCategories,
+          place: settings.place,
         );
     toasts.show(
       saved,

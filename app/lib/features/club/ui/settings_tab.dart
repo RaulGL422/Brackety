@@ -15,7 +15,6 @@ import '../../events/data/settings_input.dart';
 import '../../events/data/staff_member.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
-import '../../events/ui/advanced_options.dart';
 import '../../league/state/league_providers.dart';
 import '../../staff/ui/qr_access_section.dart';
 import '../../staff/ui/staff_section.dart';
@@ -67,10 +66,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
   late final _attendance = TextEditingController(
     text: '${_saved.attendancePoints}',
   );
-  late var _multipleTests = _saved.multipleTests;
-  late var _teamCategories = _saved.teamCategories;
-  late var _wildcards = _saved.wildcards;
-  late var _sharedMats = _saved.sharedMats;
+  late final _place = TextEditingController(text: _saved.place ?? '');
   final _form = GlobalKey<FormState>();
   var _saving = false;
 
@@ -84,6 +80,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
     _gap.dispose();
     _minRest.dispose();
     _attendance.dispose();
+    _place.dispose();
     super.dispose();
   }
 
@@ -107,10 +104,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
       _gap.text.trim() != _limitText(_saved.superiorityGap) ||
       _minRest.text.trim() != '${_saved.minRest.inSeconds}' ||
       _attendance.text.trim() != '${_saved.attendancePoints}' ||
-      _multipleTests != _saved.multipleTests ||
-      _teamCategories != _saved.teamCategories ||
-      _wildcards != _saved.wildcards ||
-      _sharedMats != _saved.sharedMats;
+      _place.text.trim() != (_saved.place ?? '');
 
   void _change(VoidCallback update) {
     setState(update);
@@ -160,6 +154,13 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
             child: Text(DateFormat.yMMMMd(locale).format(_date)),
           ),
         ),
+        TextFormField(
+          controller: _place,
+          decoration: InputDecoration(labelText: l10n.setupPlace),
+          maxLength: 120,
+          onChanged: (_) => _change(() {}),
+          onFieldSubmitted: (_) => _save(),
+        ),
         const SizedBox(height: AppSpacing.xl),
         Text(l10n.settingsMatchRules, style: text.titleMedium),
         const SizedBox(height: AppSpacing.s),
@@ -192,7 +193,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
           onChanged: (_) => _change(() {}),
           onFieldSubmitted: (_) => _save(),
         ),
-        if (_teamCategories) ...[
+        if (_saved.teamCategories) ...[
           const SizedBox(height: AppSpacing.m),
           TextFormField(
             controller: _teamLength,
@@ -272,27 +273,6 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
             onFieldSubmitted: (_) => _save(),
           ),
         ],
-        const SizedBox(height: AppSpacing.l),
-        AdvancedOptions(
-          multipleTests: _multipleTests,
-          teamCategories: _teamCategories,
-          wildcards: _wildcards,
-          sharedMats: _sharedMats,
-          // Wildcards on is what every older event has: it alone leaves them folded.
-          initiallyExpanded:
-              _saved.multipleTests ||
-              _saved.teamCategories ||
-              _saved.sharedMats,
-          onChanged: _saving
-              ? null
-              : ({multipleTests, teamCategories, wildcards, sharedMats}) =>
-                    _change(() {
-                      _multipleTests = multipleTests ?? _multipleTests;
-                      _teamCategories = teamCategories ?? _teamCategories;
-                      _wildcards = wildcards ?? _wildcards;
-                      _sharedMats = sharedMats ?? _sharedMats;
-                    }),
-        ),
       ],
     );
   }
@@ -364,10 +344,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
             teamPointsLimit: teamLimit,
             minRest: parseMinRest(_minRest.text)!,
             superiorityGap: gap,
-            multipleTests: _multipleTests,
-            teamCategories: _teamCategories,
-            wildcards: _wildcards,
-            sharedMats: _sharedMats,
+            place: _place.text.trim().isEmpty ? null : _place.text.trim(),
           );
       if (!mounted) return;
       _saved = saved;
@@ -387,8 +364,6 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
       toasts.show(switch (ApiError.from(e).code) {
         'MAT_HAS_MATCHES' => l10n.settingsMatNeedsMatManager,
         'MAT_HAS_GROUPS' => l10n.settingsMatHasGroups,
-        'TEAM_CATEGORIES_EXIST' => l10n.optionTeamCategoriesInUse,
-        'TESTS_IN_USE' => l10n.optionMultipleTestsInUse,
         _ when rulesChanged && e.response?.statusCode == 409 =>
           l10n.settingsMatchRulesConflict,
         _ => saveErrorMessage(l10n, e),
@@ -410,10 +385,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
     _gap.text = _limitText(_saved.superiorityGap);
     _minRest.text = '${_saved.minRest.inSeconds}';
     _attendance.text = '${_saved.attendancePoints}';
-    _multipleTests = _saved.multipleTests;
-    _teamCategories = _saved.teamCategories;
-    _wildcards = _saved.wildcards;
-    _sharedMats = _saved.sharedMats;
+    _place.text = _saved.place ?? '';
   }
 }
 

@@ -1185,30 +1185,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Several matchdays that add up; this is the first.';
 
   @override
-  String get advancedOptions => 'Advanced options';
-
-  @override
-  String get advancedOptionsSummary => 'Several tests, teams, mats';
-
-  @override
-  String get optionMultipleTests => 'Several tests per category';
-
-  @override
-  String get optionMultipleTestsHint =>
-      'Each category plays its tests in order, as in the Christmas Trophy.';
-
-  @override
-  String get optionTeamCategories => 'Team categories';
-
-  @override
-  String get optionTeamCategoriesHint =>
-      'Adds the length and points of team matches.';
-
-  @override
-  String get optionMultipleTestsInUse =>
-      'Cannot turn it off: a category with groups plays its tests.';
-
-  @override
   String get optionTeamCategoriesInUse =>
       'Cannot turn it off: there are team categories. Make them individual or delete them first.';
 
@@ -4951,7 +4927,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testsByCategoryHint =>
-      'Tap a category to pick its tests and their order. Once it has groups they stay.';
+      'Tap a category with several tests to change their order. Who plays each test is chosen inside the test.';
 
   @override
   String get testsNone => 'Event\'s rules';
@@ -5703,13 +5679,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The mat manager still has to break a tie: do not hand out yet.';
 
   @override
-  String get optionWildcards => 'Wildcards';
-
-  @override
-  String get optionWildcardsHint =>
-      'Fill a group in with someone who already has one. Their matches do not score for them.';
-
-  @override
   String get errorWildcardsOff =>
       'This event does not use wildcards: the club can turn them on in Settings.';
 
@@ -6018,13 +5987,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get podiumInvalid =>
       'Check the podium: it needs at least one first and at most 16 medals.';
-
-  @override
-  String get optionSharedMats => 'Choose per category how it uses the mats';
-
-  @override
-  String get optionSharedMatsHint =>
-      'A category can spread its matches over the free mats instead of giving each group its own. Off, each group goes to its mat.';
 
   @override
   String get categoryMats => 'Mats';

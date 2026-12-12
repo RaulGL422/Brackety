@@ -157,10 +157,7 @@ class FakeClubRepository extends Fake implements ClubRepository {
     required int teamPointsLimit,
     required Duration minRest,
     required int superiorityGap,
-    bool? multipleTests,
-    bool? teamCategories,
-    bool? wildcards,
-    bool? sharedMats,
+    required String? place,
     PodiumRules? podium,
   }) async {
     _refuse();
@@ -183,10 +180,10 @@ class FakeClubRepository extends Fake implements ClubRepository {
       minRest: minRest,
       superiorityGap: superiorityGap,
       tests: current.tests,
-      multipleTests: multipleTests ?? current.multipleTests,
-      teamCategories: teamCategories ?? current.teamCategories,
-      wildcards: wildcards ?? current.wildcards,
-      sharedMats: sharedMats ?? current.sharedMats,
+      teamCategories: current.teamCategories,
+      wildcards: current.wildcards,
+      sharedMats: current.sharedMats,
+      place: place,
       podium: podium ?? current.podium,
     );
   }
@@ -1393,11 +1390,9 @@ void main() {
     expect(repository.savedGaps.last, 15);
   });
 
-  // docs/producto/montar-evento.md: tests and teams stay hidden until their option is on.
+  // docs/producto/asistente-eventos.md: the place, made in the assistant, is edited here.
   for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets('the advanced options show tests and teams on $device', (
-      tester,
-    ) async {
+    testWidgets('the event keeps its place on $device', (tester) async {
       final repository = FakeClubRepository(
         EventSettings(
           name: 'Open',
@@ -1411,40 +1406,15 @@ void main() {
         ),
       );
       await pumpPanel(tester, size, repository: repository);
-      await openSettings(tester, '');
-      expect(find.text('Tests'), findsNothing);
       await openSettings(tester, 'event');
-      expect(find.text('Teams: match length (min:s)'), findsNothing);
-
-      for (final text in ['Advanced options', 'Wildcards']) {
-        await scrolledTo(tester, text);
-        await tester.ensureVisible(find.text(text));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(text));
-        await tester.pumpAndSettle();
-      }
-      // Just above, already built: the save bar now sits under the list.
-      await tester.ensureVisible(find.text('Team categories'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Team categories'));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Teams: match length (min:s)'),
-        -200,
-        scrollable: find
-            .descendant(
-              of: find.byType(ListView).last,
-              matching: find.byType(Scrollable),
-            )
-            .first,
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Place'),
+        '  Sports hall  ',
       );
-      expect(find.text('Teams: match length (min:s)'), findsOneWidget);
+      await tester.pumpAndSettle();
       await tapSave(tester);
 
-      expect(repository.current.teamCategories, isTrue);
-      expect(repository.current.multipleTests, isFalse);
-      // An older event has them on: unticked, the club turns them off.
-      expect(repository.current.wildcards, isFalse);
+      expect(repository.current.place, 'Sports hall');
       expect(tester.takeException(), isNull);
     });
   }

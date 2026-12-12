@@ -86,28 +86,23 @@ Future<TestSource?> pickTestSource(
           ListTile(
             leading: const Icon(Icons.add),
             title: Text(l10n.setupBlankTest),
-            onTap: () => Navigator.of(context).pop(
-              FromTests([
-                EventTest(
-                  name: '',
-                  matchLength: const Duration(minutes: 2),
-                  pointsLimit: 0,
-                  scoring: {
-                    ...blankScoring,
-                    'actions': [
-                      ScoringAction(
-                        value: 1,
-                        label: l10n.setupPointAction,
-                      ).toJson(),
-                    ],
-                  },
-                ),
-              ]),
-            ),
+            onTap: () => Navigator.of(context)
+                .pop(FromTests([_blank(blankScoring, l10n.setupPointAction)])),
           ),
         ],
       ),
     );
+  },
+);
+
+/// A test of its own: two minutes, one action worth a point.
+EventTest _blank(Map<String, dynamic> scoring, String point) => EventTest(
+  name: '',
+  matchLength: const Duration(minutes: 2),
+  pointsLimit: 0,
+  scoring: {
+    ...scoring,
+    'actions': [ScoringAction(value: 1, label: point).toJson()],
   },
 );
 
@@ -176,45 +171,51 @@ class _CopyScreenState extends ConsumerState<_CopyScreen> {
         ],
       ),
       body: tests == null
-          ? ListView(
-              children: [
-                if (events.isEmpty)
-                  ListTile(title: Text(l10n.setupCopyNoEvents)),
-                for (final e in events)
-                  ListTile(
-                    title: Text(e.name),
-                    subtitle: Text(e.leagueName),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => setState(() => _eventId = e.id),
-                  ),
-                if (settings?.isLoading ?? false)
-                  const Padding(
-                    padding: EdgeInsets.all(AppSpacing.l),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-              ],
-            )
-          : ListView(
-              children: [
-                if (tests.isEmpty) ListTile(title: Text(l10n.setupCopyNoTests)),
-                for (final (i, t) in tests.indexed)
-                  CheckboxListTile(
-                    value: _chosen.contains(i),
-                    title: Text(t.name),
-                    subtitle: Text(
-                      [
-                        for (final p in t.plays ?? const <TestPlay>[])
-                          names[p.category],
-                      ].whereType<String>().join(', '),
-                    ),
-                    onChanged: (on) => setState(
-                      () => on! ? _chosen.add(i) : _chosen.remove(i),
-                    ),
-                  ),
-              ],
-            ),
+          ? _events(l10n, events, settings?.isLoading ?? false)
+          : _tests(l10n, tests, names),
     );
   }
+
+  Widget _events(AppLocalizations l10n, List<MyEvent> events, bool loading) =>
+      ListView(
+        children: [
+          if (events.isEmpty) ListTile(title: Text(l10n.setupCopyNoEvents)),
+          for (final e in events)
+            ListTile(
+              title: Text(e.name),
+              subtitle: Text(e.leagueName),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => setState(() => _eventId = e.id),
+            ),
+          if (loading)
+            const Padding(
+              padding: EdgeInsets.all(AppSpacing.l),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+        ],
+      );
+
+  Widget _tests(
+    AppLocalizations l10n,
+    List<EventTest> tests,
+    Map<String?, String> names,
+  ) => ListView(
+    children: [
+      if (tests.isEmpty) ListTile(title: Text(l10n.setupCopyNoTests)),
+      for (final (i, t) in tests.indexed)
+        CheckboxListTile(
+          value: _chosen.contains(i),
+          title: Text(t.name),
+          subtitle: Text(
+            [for (final p in t.plays ?? const <TestPlay>[]) names[p.category]]
+                .whereType<String>()
+                .join(', '),
+          ),
+          onChanged: (on) =>
+              setState(() => on! ? _chosen.add(i) : _chosen.remove(i)),
+        ),
+    ],
+  );
 
   /// A new test here: its categories by name, only those this event has.
   EventTest _copy(EventTest t, Map<String?, String> names) => EventTest(

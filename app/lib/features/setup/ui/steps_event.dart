@@ -5,6 +5,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../club/ui/podium_fields.dart';
 import '../../events/data/measure_rules.dart';
 import '../../league/data/league_models.dart';
+import '../../league/ui/phase_fields.dart';
 import '../data/setup_draft.dart';
 import 'podium_sheet.dart';
 import 'setup_widgets.dart';
@@ -127,81 +128,10 @@ class _EventStepState extends State<EventStep> {
             widget.changed();
           },
         ),
-        if (!league) ...[
-          const SizedBox(height: AppSpacing.s),
-          DateButton(
-            label: l10n.setupDate,
-            value: d.date,
-            onChanged: (v) {
-              d.date = v;
-              widget.changed();
-            },
-          ),
-          const SizedBox(height: AppSpacing.l),
-          TextField(
-            controller: _place,
-            maxLength: 120,
-            decoration: InputDecoration(
-              labelText: l10n.setupPlace,
-              helperText: l10n.setupOptional,
-            ),
-            onChanged: (v) {
-              d.place = v;
-              widget.changed();
-            },
-          ),
-          const SizedBox(height: AppSpacing.s),
-          SportField(
-            sports: widget.sports,
-            value: d.discipline,
-            onChanged: (v) {
-              d.discipline = v;
-              widget.changed();
-            },
-          ),
-          const SizedBox(height: AppSpacing.l),
-          if (d.mode == SetupMode.tournament) ...[
-            Text(l10n.setupMatsLabel),
-            const SizedBox(height: AppSpacing.xs),
-            MatsChooser(
-              value: d.mats,
-              onChanged: (v) => setState(() {
-                d.mats = v;
-                widget.changed();
-              }),
-            ),
-            const SizedBox(height: AppSpacing.l),
-          ],
-        ],
+        if (!league) ..._when(l10n),
         if (!phase) ...[
           _Medals(draft: d, changed: widget.changed),
-          SetupSection(
-            title: l10n.measuresTitle,
-            children: [
-              Text(
-                l10n.measuresHint,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.m),
-              _Requirement(
-                label: l10n.measureHeight,
-                value: d.height,
-                onChanged: (v) => setState(() {
-                  d.height = v;
-                  widget.changed();
-                }),
-              ),
-              const SizedBox(height: AppSpacing.m),
-              _Requirement(
-                label: l10n.measureWeight,
-                value: d.weight,
-                onChanged: (v) => setState(() {
-                  d.weight = v;
-                  widget.changed();
-                }),
-              ),
-            ],
-          ),
+          _measures(context, l10n),
         ],
         if (league)
           SwitchListTile(
@@ -216,6 +146,78 @@ class _EventStepState extends State<EventStep> {
       ],
     );
   }
+
+  List<Widget> _when(AppLocalizations l10n) => [
+    const SizedBox(height: AppSpacing.s),
+    DateButton(
+      label: l10n.setupDate,
+      value: d.date,
+      onChanged: (v) {
+        d.date = v;
+        widget.changed();
+      },
+    ),
+    const SizedBox(height: AppSpacing.l),
+    TextField(
+      controller: _place,
+      maxLength: 120,
+      decoration: InputDecoration(
+        labelText: l10n.setupPlace,
+        helperText: l10n.setupOptional,
+      ),
+      onChanged: (v) {
+        d.place = v;
+        widget.changed();
+      },
+    ),
+    const SizedBox(height: AppSpacing.s),
+    SportField(
+      sports: widget.sports,
+      value: d.discipline,
+      onChanged: (v) {
+        d.discipline = v;
+        widget.changed();
+      },
+    ),
+    const SizedBox(height: AppSpacing.l),
+    if (d.mode == SetupMode.tournament) ...[
+      Text(l10n.setupMatsLabel),
+      const SizedBox(height: AppSpacing.xs),
+      MatsChooser(
+        value: d.mats,
+        onChanged: (v) => setState(() {
+          d.mats = v;
+          widget.changed();
+        }),
+      ),
+      const SizedBox(height: AppSpacing.l),
+    ],
+  ];
+
+  Widget _measures(BuildContext context, AppLocalizations l10n) => SetupSection(
+    title: l10n.measuresTitle,
+    children: [
+      Text(l10n.measuresHint, style: Theme.of(context).textTheme.bodySmall),
+      const SizedBox(height: AppSpacing.m),
+      _Requirement(
+        label: l10n.measureHeight,
+        value: d.height,
+        onChanged: (v) => setState(() {
+          d.height = v;
+          widget.changed();
+        }),
+      ),
+      const SizedBox(height: AppSpacing.m),
+      _Requirement(
+        label: l10n.measureWeight,
+        value: d.weight,
+        onChanged: (v) => setState(() {
+          d.weight = v;
+          widget.changed();
+        }),
+      ),
+    ],
+  );
 }
 
 class _Requirement extends StatelessWidget {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../league/data/league_models.dart';
 import '../../league/data/league_repository.dart';
+import '../../league/ui/phase_fields.dart';
 import '../data/setup_draft.dart';
 import 'setup_widgets.dart';
 
@@ -143,30 +144,16 @@ class EntriesStep extends ConsumerWidget {
               (draft.entries == EntriesChoice.some &&
                   draft.chosen.contains(c.personId))),
     );
-    Widget choice(EntriesChoice value, String title, String hint) =>
-        RadioListTile<EntriesChoice>(
-          contentPadding: EdgeInsets.zero,
-          value: value,
-          // ignore: deprecated_member_use
-          groupValue: draft.entries,
-          // ignore: deprecated_member_use
-          onChanged: (v) {
-            draft.entries = v!;
-            changed();
-          },
-          title: Text(title),
-          subtitle: Text(hint),
-        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         StepHeading(title: l10n.setupEntriesTitle, hint: l10n.reenrolHint),
-        choice(
+        _choice(
           EntriesChoice.all,
           l10n.setupEntriesAll(candidates.length),
           l10n.setupEntriesAllHint,
         ),
-        choice(
+        _choice(
           EntriesChoice.some,
           l10n.setupEntriesSome,
           l10n.setupEntriesChosen(draft.chosen.length),
@@ -175,25 +162,12 @@ class EntriesStep extends ConsumerWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton.icon(
-              onPressed: () async {
-                final picked = await Navigator.of(context).push<List<String>>(
-                  MaterialPageRoute(
-                    fullscreenDialog: true,
-                    builder: (_) => _ChoosePeople(
-                      candidates: candidates,
-                      chosen: draft.chosen,
-                    ),
-                  ),
-                );
-                if (picked == null) return;
-                draft.chosen = picked;
-                changed();
-              },
+              onPressed: () => _choose(context, candidates),
               icon: const Icon(Icons.checklist),
               label: Text(l10n.setupEntriesChoose),
             ),
           ),
-        choice(
+        _choice(
           EntriesChoice.none,
           l10n.setupEntriesNone,
           l10n.setupEntriesNoneHint,
@@ -211,6 +185,37 @@ class EntriesStep extends ConsumerWidget {
           ),
       ],
     );
+  }
+
+  Widget _choice(EntriesChoice value, String title, String hint) =>
+      RadioListTile<EntriesChoice>(
+        contentPadding: EdgeInsets.zero,
+        value: value,
+        // ignore: deprecated_member_use
+        groupValue: draft.entries,
+        // ignore: deprecated_member_use
+        onChanged: (v) {
+          draft.entries = v!;
+          changed();
+        },
+        title: Text(title),
+        subtitle: Text(hint),
+      );
+
+  Future<void> _choose(
+    BuildContext context,
+    List<LeagueCandidate> candidates,
+  ) async {
+    final picked = await Navigator.of(context).push<List<String>>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) =>
+            _ChoosePeople(candidates: candidates, chosen: draft.chosen),
+      ),
+    );
+    if (picked == null) return;
+    draft.chosen = picked;
+    changed();
   }
 }
 
@@ -243,8 +248,6 @@ class _ChoosePeopleState extends State<_ChoosePeople> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final visible = _visible;
-    final categories = {for (final c in widget.candidates) ?c.categoryName}
-        .toList();
     final allVisible = visible.every((c) => _chosen.contains(c.personId));
     return Scaffold(
       appBar: AppBar(
@@ -271,26 +274,7 @@ class _ChoosePeopleState extends State<_ChoosePeople> {
               onChanged: (v) => setState(() => _query = v),
             ),
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-            child: Row(
-              spacing: AppSpacing.s,
-              children: [
-                ChoiceChip(
-                  label: Text(l10n.setupEntriesEveryCategory),
-                  selected: _category == null,
-                  onSelected: (_) => setState(() => _category = null),
-                ),
-                for (final c in categories)
-                  ChoiceChip(
-                    label: Text(c),
-                    selected: _category == c,
-                    onSelected: (_) => setState(() => _category = c),
-                  ),
-              ],
-            ),
-          ),
+          _categoryChips(l10n),
           CheckboxListTile(
             value: visible.isNotEmpty && allVisible,
             title: Text(
@@ -307,31 +291,59 @@ class _ChoosePeopleState extends State<_ChoosePeople> {
             }),
           ),
           const Divider(height: 1),
-          Expanded(
-            child: ListView(
-              children: [
-                for (final c in visible)
-                  CheckboxListTile(
-                    value: _chosen.contains(c.personId),
-                    title: Text('${c.firstName} ${c.lastName}'),
-                    subtitle: Text(
-                      [
-                        ?c.categoryName,
-                        ?c.organizationName,
-                        l10n.reenrolLastPhase(c.lastPhase),
-                      ].join(' · '),
-                    ),
-                    onChanged: (on) => setState(
-                      () => on!
-                          ? _chosen.add(c.personId)
-                          : _chosen.remove(c.personId),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          _list(l10n, visible),
         ],
       ),
     );
   }
+
+  Widget _categoryChips(AppLocalizations l10n) {
+    final categories = {for (final c in widget.candidates) ?c.categoryName}
+        .toList();
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+      child: Row(
+        spacing: AppSpacing.s,
+        children: [
+          ChoiceChip(
+            label: Text(l10n.setupEntriesEveryCategory),
+            selected: _category == null,
+            onSelected: (_) => setState(() => _category = null),
+          ),
+          for (final c in categories)
+            ChoiceChip(
+              label: Text(c),
+              selected: _category == c,
+              onSelected: (_) => setState(() => _category = c),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _list(AppLocalizations l10n, List<LeagueCandidate> visible) =>
+      Expanded(
+        child: ListView(
+          children: [
+            for (final c in visible)
+              CheckboxListTile(
+                value: _chosen.contains(c.personId),
+                title: Text('${c.firstName} ${c.lastName}'),
+                subtitle: Text(
+                  [
+                    ?c.categoryName,
+                    ?c.organizationName,
+                    l10n.reenrolLastPhase(c.lastPhase),
+                  ].join(' · '),
+                ),
+                onChanged: (on) => setState(
+                  () => on!
+                      ? _chosen.add(c.personId)
+                      : _chosen.remove(c.personId),
+                ),
+              ),
+          ],
+        ),
+      );
 }

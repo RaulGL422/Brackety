@@ -232,25 +232,24 @@ class _CategoryDialogState extends State<_CategoryDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(core.cancel),
         ),
-        FilledButton(
-          onPressed: () {
-            if (!_form.currentState!.validate()) return;
-            final problem = _check(l10n);
-            if (problem != null) {
-              Toasts.of(context).show(problem, kind: ToastKind.error);
-              return;
-            }
-            Navigator.of(context).pop(
-              SetupCategory(
-                name: _name.text.trim(),
-                minAge: int.parse(_min.text),
-                maxAge: _max.text.trim().isEmpty ? 120 : int.parse(_max.text),
-              ),
-            );
-          },
-          child: Text(core.save),
-        ),
+        FilledButton(onPressed: () => _done(l10n), child: Text(core.save)),
       ],
+    );
+  }
+
+  void _done(AppLocalizations l10n) {
+    if (!_form.currentState!.validate()) return;
+    final problem = _check(l10n);
+    if (problem != null) {
+      Toasts.of(context).show(problem, kind: ToastKind.error);
+      return;
+    }
+    Navigator.of(context).pop(
+      SetupCategory(
+        name: _name.text.trim(),
+        minAge: int.parse(_min.text),
+        maxAge: _max.text.trim().isEmpty ? 120 : int.parse(_max.text),
+      ),
     );
   }
 }

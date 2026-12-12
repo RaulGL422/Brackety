@@ -63,7 +63,6 @@ class ClubRepository {
   Future<EventSettings> saveOptions(
     String eventId,
     EventSettings current, {
-    bool? sharedMats,
     PodiumRules? podium,
   }) => saveSettings(
     eventId,
@@ -77,7 +76,7 @@ class ClubRepository {
     teamPointsLimit: current.teamPointsLimit,
     minRest: current.minRest,
     superiorityGap: current.superiorityGap,
-    sharedMats: sharedMats,
+    place: current.place,
     podium: podium,
   );
 
@@ -93,10 +92,7 @@ class ClubRepository {
     required int teamPointsLimit,
     required Duration minRest,
     required int superiorityGap,
-    bool? multipleTests,
-    bool? teamCategories,
-    bool? wildcards,
-    bool? sharedMats,
+    required String? place,
     PodiumRules? podium,
   }) async {
     final response = await _dio.put<Map<String, dynamic>>(
@@ -112,11 +108,8 @@ class ClubRepository {
         'teamPointsLimit': teamPointsLimit,
         'minRestSeconds': minRest.inSeconds,
         'superiorityGap': superiorityGap,
+        'place': place,
         // Null keeps what the event has.
-        'multipleTests': ?multipleTests,
-        'teamCategories': ?teamCategories,
-        'wildcards': ?wildcards,
-        'sharedMats': ?sharedMats,
         'podium': ?podium?.sendable.toJson(),
       },
     );

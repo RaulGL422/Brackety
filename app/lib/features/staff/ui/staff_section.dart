@@ -201,15 +201,21 @@ class StaffPermissionsButton extends ConsumerWidget {
       icon: const Icon(Icons.admin_panel_settings_outlined),
       onPressed: () async {
         final toasts = Toasts.of(context);
-        final chosen = await showDialog<Set<EventPermission>>(
+        final league = !ref.read(isCompetitionProvider(eventId));
+        final chosen = await showDialog<_Chosen>(
           context: context,
-          builder: (_) => _PermissionsDialog(member: member),
+          builder: (_) => _PermissionsDialog(member: member, league: league),
         );
         if (chosen == null) return;
         try {
           await ref
               .read(staffRepositoryProvider)
-              .setPermissions(eventId, member.id, chosen);
+              .setPermissions(
+                eventId,
+                member.id,
+                chosen.permissions,
+                thisPhaseOnly: league ? chosen.thisPhaseOnly : null,
+              );
           toasts.show(l10n.permissionsSaved, kind: ToastKind.success);
         } on DioException catch (e) {
           toasts.show(staffErrorMessage(l10n, e), kind: ToastKind.error);
@@ -220,10 +226,15 @@ class StaffPermissionsButton extends ConsumerWidget {
   }
 }
 
+typedef _Chosen = ({Set<EventPermission> permissions, bool thisPhaseOnly});
+
 class _PermissionsDialog extends StatefulWidget {
-  const _PermissionsDialog({required this.member});
+  const _PermissionsDialog({required this.member, required this.league});
 
   final StaffMember member;
+
+  /// A league's phase: whether they stay for the next phases can change too.
+  final bool league;
 
   @override
   State<_PermissionsDialog> createState() => _PermissionsDialogState();
@@ -231,6 +242,7 @@ class _PermissionsDialog extends StatefulWidget {
 
 class _PermissionsDialogState extends State<_PermissionsDialog> {
   late final _chosen = {...widget.member.permissions};
+  late var _thisPhaseOnly = widget.member.thisPhaseOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -244,6 +256,13 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (widget.league) ...[
+              PhaseScopeField(
+                value: _thisPhaseOnly,
+                onChanged: (v) => setState(() => _thisPhaseOnly = v),
+              ),
+              const SizedBox(height: AppSpacing.m),
+            ],
             Text(l10n.permissionsHint),
             PermissionChecklist(
               chosen: _chosen,
@@ -258,7 +277,10 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
           child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(
-          onPressed: () => Navigator.pop(context, _chosen),
+          onPressed: () => Navigator.pop<_Chosen>(context, (
+            permissions: _chosen,
+            thisPhaseOnly: _thisPhaseOnly,
+          )),
           child: Text(CoreLocalizations.of(context).save),
         ),
       ],

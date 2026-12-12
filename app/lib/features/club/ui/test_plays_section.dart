@@ -12,22 +12,16 @@ import 'action_dialog.dart';
 typedef TestCategory = ({String key, String label});
 
 /// «Cómo se compite» (docs/producto/asistente-eventos.md): alone or in teams, group sizes, a
-/// return leg, a mat per group or the free mats, and whether helpers may fill with wildcards.
+/// return leg, a mat per group or the free mats.
 class TestFormatSection extends StatelessWidget {
   const TestFormatSection({
     super.key,
     required this.format,
     required this.onChanged,
-    this.wildcards,
-    this.onWildcards,
   });
 
   final TestFormat format;
   final ValueChanged<TestFormat> onChanged;
-
-  /// Event-wide: shown with the format, the only place it is set.
-  final bool? wildcards;
-  final ValueChanged<bool>? onWildcards;
 
   Widget _stepper(
     AppLocalizations l10n,
@@ -46,6 +40,21 @@ class TestFormatSection extends StatelessWidget {
     onChanged: onChanged,
   );
 
+  static Widget _twoWays(
+    bool value,
+    String off,
+    String on,
+    ValueChanged<bool> onChanged,
+  ) => SegmentedButton<bool>(
+    showSelectedIcon: false,
+    segments: [
+      ButtonSegment(value: false, label: Text(off)),
+      ButtonSegment(value: true, label: Text(on)),
+    ],
+    selected: {value},
+    onSelectionChanged: (s) => onChanged(s.first),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -61,15 +70,11 @@ class TestFormatSection extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
-        SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: false, label: Text(l10n.categoryIndividual)),
-            ButtonSegment(value: true, label: Text(l10n.testFormatTeams)),
-          ],
-          selected: {f.teamSize != null},
-          onSelectionChanged: (s) =>
-              onChanged(f.copyWith(teamSize: () => s.first ? 3 : null)),
+        _twoWays(
+          f.teamSize != null,
+          l10n.categoryIndividual,
+          l10n.testFormatTeams,
+          (on) => onChanged(f.copyWith(teamSize: () => on ? 3 : null)),
         ),
         if (f.teamSize != null)
           _stepper(l10n, l10n.testTeamSize, f.teamSize!, 2, 5, (v) {
@@ -99,23 +104,12 @@ class TestFormatSection extends StatelessWidget {
           onChanged: (v) => onChanged(f.copyWith(returnLeg: v)),
         ),
         Text(l10n.testMatsTitle, style: Theme.of(context).textTheme.labelLarge),
-        SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: false, label: Text(l10n.testMatsOwn)),
-            ButtonSegment(value: true, label: Text(l10n.testMatsShared)),
-          ],
-          selected: {f.sharedMats},
-          onSelectionChanged: (s) => onChanged(f.copyWith(sharedMats: s.first)),
+        _twoWays(
+          f.sharedMats,
+          l10n.testMatsOwn,
+          l10n.testMatsShared,
+          (on) => onChanged(f.copyWith(sharedMats: on)),
         ),
-        if (wildcards != null)
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.testWildcards),
-            subtitle: Text(l10n.testWildcardsHint),
-            value: wildcards!,
-            onChanged: onWildcards,
-          ),
       ],
     );
   }
@@ -288,30 +282,7 @@ class _VariantDialogState extends State<_VariantDialog> {
               ],
               onChanged: (v) => setState(() => _team = v),
             ),
-            TextFormField(
-              controller: _length,
-              decoration: InputDecoration(
-                labelText: l10n.testLength,
-                helperText: l10n.testVariantEmptyHint,
-              ),
-              validator: (v) =>
-                  (v ?? '').trim().isEmpty || parseTestLength(v!) != null
-                  ? null
-                  : l10n.testLengthInvalid,
-            ),
-            TextFormField(
-              controller: _limit,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: l10n.testLimit,
-                helperText: l10n.testVariantEmptyHint,
-              ),
-              validator: (v) =>
-                  (v ?? '').trim().isEmpty ||
-                      parsePointsLimit(v!, max: 100) != null
-                  ? null
-                  : l10n.settingsPointsLimitInvalid,
-            ),
+            ..._rules(l10n),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.testVariantOwnActions),
@@ -320,31 +291,7 @@ class _VariantDialogState extends State<_VariantDialog> {
                 () => _actions = on ? [...widget.baseActions] : null,
               ),
             ),
-            if (own != null) ...[
-              for (final a in {...widget.baseActions, ...own})
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  value: own.any((x) => x.label == a.label),
-                  title: Text('${a.value > 0 ? '+' : ''}${a.value} ${a.label}'),
-                  onChanged: (on) => setState(
-                    () => _actions = on!
-                        ? [...own, a]
-                        : [
-                            for (final x in own)
-                              if (x.label != a.label) x,
-                          ],
-                  ),
-                ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: _addAction,
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.testAddAction),
-                ),
-              ),
-            ],
+            if (own != null) ..._ownActions(l10n, own),
           ],
         ),
       ),
@@ -353,26 +300,76 @@ class _VariantDialogState extends State<_VariantDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(core.cancel),
         ),
-        FilledButton(
-          onPressed: () {
-            if (!_form.currentState!.validate()) return;
-            Navigator.of(context).pop(
-              TestPlay(
-                category: widget.play.category,
-                teamSize: _team,
-                matchLength: _length.text.trim().isEmpty
-                    ? null
-                    : parseTestLength(_length.text),
-                pointsLimit: _limit.text.trim().isEmpty
-                    ? null
-                    : parsePointsLimit(_limit.text, max: 100),
-                actions: own == null || own.isEmpty ? null : own,
-              ),
-            );
-          },
-          child: Text(core.save),
-        ),
+        FilledButton(onPressed: () => _done(own), child: Text(core.save)),
       ],
     );
   }
+
+  List<Widget> _ownActions(AppLocalizations l10n, List<ScoringAction> own) => [
+    for (final a in {...widget.baseActions, ...own})
+      CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        dense: true,
+        value: own.any((x) => x.label == a.label),
+        title: Text('${a.value > 0 ? '+' : ''}${a.value} ${a.label}'),
+        onChanged: (on) => setState(
+          () => _actions = on!
+              ? [...own, a]
+              : [
+                  for (final x in own)
+                    if (x.label != a.label) x,
+                ],
+        ),
+      ),
+    Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        onPressed: _addAction,
+        icon: const Icon(Icons.add),
+        label: Text(l10n.testAddAction),
+      ),
+    ),
+  ];
+
+  void _done(List<ScoringAction>? own) {
+    if (!_form.currentState!.validate()) return;
+    Navigator.of(context).pop(
+      TestPlay(
+        category: widget.play.category,
+        teamSize: _team,
+        matchLength: _length.text.trim().isEmpty
+            ? null
+            : parseTestLength(_length.text),
+        pointsLimit: _limit.text.trim().isEmpty
+            ? null
+            : parsePointsLimit(_limit.text, max: 100),
+        actions: own == null || own.isEmpty ? null : own,
+      ),
+    );
+  }
+
+  List<Widget> _rules(AppLocalizations l10n) => [
+    TextFormField(
+      controller: _length,
+      decoration: InputDecoration(
+        labelText: l10n.testLength,
+        helperText: l10n.testVariantEmptyHint,
+      ),
+      validator: (v) => (v ?? '').trim().isEmpty || parseTestLength(v!) != null
+          ? null
+          : l10n.testLengthInvalid,
+    ),
+    TextFormField(
+      controller: _limit,
+      keyboardType: TextInputType.number,
+      decoration: InputDecoration(
+        labelText: l10n.testLimit,
+        helperText: l10n.testVariantEmptyHint,
+      ),
+      validator: (v) =>
+          (v ?? '').trim().isEmpty || parsePointsLimit(v!, max: 100) != null
+          ? null
+          : l10n.settingsPointsLimitInvalid,
+    ),
+  ];
 }

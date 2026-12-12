@@ -72,41 +72,46 @@ class _PodiumSheetState extends State<_PodiumSheet> {
                 value: _podium,
                 onChanged: (v) => setState(() => _podium = v),
               ),
-              if (widget.categories.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.xl),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.setupMedalsByCategory,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-                Text(l10n.setupMedalsByCategoryHint),
-                for (final c in widget.categories) ...[
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(c),
-                    subtitle: Text(
-                      _own.containsKey(c)
-                          ? podiumSummary(l10n, _own[c]!)
-                          : l10n.setupMedalsAsEvent,
-                    ),
-                    value: _own.containsKey(c),
-                    onChanged: (on) =>
-                        setState(() => on ? _own[c] = _podium : _own.remove(c)),
-                  ),
-                  if (_own.containsKey(c))
-                    PodiumFields(
-                      value: _own[c]!,
-                      framed: false,
-                      onChanged: (v) => setState(() => _own[c] = v),
-                    ),
-                ],
-              ],
+              if (widget.categories.isNotEmpty) ..._byCategory(context),
             ],
           ),
         ),
       ),
     );
+  }
+
+  List<Widget> _byCategory(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return [
+      const SizedBox(height: AppSpacing.xl),
+      Semantics(
+        header: true,
+        child: Text(
+          l10n.setupMedalsByCategory,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      ),
+      Text(l10n.setupMedalsByCategoryHint),
+      for (final c in widget.categories) ...[
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(c),
+          subtitle: Text(
+            _own.containsKey(c)
+                ? podiumSummary(l10n, _own[c]!)
+                : l10n.setupMedalsAsEvent,
+          ),
+          value: _own.containsKey(c),
+          onChanged: (on) =>
+              setState(() => on ? _own[c] = _podium : _own.remove(c)),
+        ),
+        if (_own.containsKey(c))
+          PodiumFields(
+            value: _own[c]!,
+            framed: false,
+            onChanged: (v) => setState(() => _own[c] = v),
+          ),
+      ],
+    ];
   }
 }

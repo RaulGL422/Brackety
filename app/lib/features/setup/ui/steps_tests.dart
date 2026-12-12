@@ -7,6 +7,7 @@ import '../../club/ui/test_page.dart';
 import '../../club/ui/test_plays_section.dart';
 import '../../events/data/event_test.dart';
 import '../../league/data/league_models.dart';
+import '../../league/ui/phase_fields.dart';
 import '../data/setup_draft.dart';
 import 'setup_widgets.dart';
 import 'test_sources.dart';
@@ -153,55 +154,19 @@ class TestsStep extends StatelessWidget {
                   : l10n.setupTestsEmpty,
             ),
           ),
-        for (final (i, t) in draft.tests.indexed)
-          Card(
-            margin: const EdgeInsets.only(bottom: AppSpacing.s),
-            child: ListTile(
-              title: Text(t.name),
-              subtitle: Text(
-                '${_summary(l10n, t)}\n${l10n.setupTestPlayedBy([for (final p in t.plays ?? const <TestPlay>[]) p.category].join(', '))}',
-              ),
-              isThreeLine: true,
-              onTap: () => _edit(context, i),
-              trailing: IconButton(
-                tooltip: l10n.testRemove,
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () {
-                  draft.tests = [...draft.tests]..removeAt(i);
-                  changed();
-                },
-              ),
-            ),
-          ),
+        for (final (i, t) in draft.tests.indexed) _card(context, l10n, i, t),
         const SizedBox(height: AppSpacing.s),
-        Wrap(
-          spacing: AppSpacing.s,
-          runSpacing: AppSpacing.s,
-          children: [
-            FilledButton.icon(
-              onPressed: () => _add(context),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.setupTemplateTitle),
-            ),
-          ],
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FilledButton.icon(
+            onPressed: () => _add(context),
+            icon: const Icon(Icons.add),
+            label: Text(l10n.setupTemplateTitle),
+          ),
         ),
         if (ordered.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
-          SetupSection(
-            title: l10n.setupOrderTitle,
-            children: [
-              for (final c in ordered)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(c),
-                  subtitle: Text(draft.testsOf(c).join(' → ')),
-                  trailing: TextButton(
-                    onPressed: () => _order(context, c),
-                    child: Text(l10n.setupOrder),
-                  ),
-                ),
-            ],
-          ),
+          _orderSection(context, l10n, ordered),
         ],
         if (draft.mode != SetupMode.phase)
           SwitchListTile(
@@ -217,4 +182,49 @@ class TestsStep extends StatelessWidget {
       ],
     );
   }
+
+  Widget _card(
+    BuildContext context,
+    AppLocalizations l10n,
+    int i,
+    EventTest t,
+  ) => Card(
+    margin: const EdgeInsets.only(bottom: AppSpacing.s),
+    child: ListTile(
+      title: Text(t.name),
+      subtitle: Text(
+        '${_summary(l10n, t)}\n${l10n.setupTestPlayedBy([for (final p in t.plays ?? const <TestPlay>[]) p.category].join(', '))}',
+      ),
+      isThreeLine: true,
+      onTap: () => _edit(context, i),
+      trailing: IconButton(
+        tooltip: l10n.testRemove,
+        icon: const Icon(Icons.delete_outline),
+        onPressed: () {
+          draft.tests = [...draft.tests]..removeAt(i);
+          changed();
+        },
+      ),
+    ),
+  );
+
+  Widget _orderSection(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<String> ordered,
+  ) => SetupSection(
+    title: l10n.setupOrderTitle,
+    children: [
+      for (final c in ordered)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(c),
+          subtitle: Text(draft.testsOf(c).join(' → ')),
+          trailing: TextButton(
+            onPressed: () => _order(context, c),
+            child: Text(l10n.setupOrder),
+          ),
+        ),
+    ],
+  );
 }

@@ -171,16 +171,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     final sports = ref.watch(setupSportsProvider).value;
     final d = _draft;
     if (d == null || sports == null || (from != null && settings == null)) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: const Center(child: CircularProgressIndicator()),
-      );
+      return const _Loading();
     }
     final phaseCategories = [
       for (final c in settings?.categories ?? const <EventCategory>[]) c.name,
     ];
     final wide = WindowSize.of(context) == WindowSize.expanded;
-    final last = d.step >= _steps.length - 1;
     final body = SetupStepBody(
       step: _step,
       draft: d,
@@ -214,50 +210,68 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         body: Column(
           children: [
             if (!wide) _CompactProgress(steps: _steps, current: d.step),
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (wide)
-                    SetupRail(steps: _steps, current: d.step, onTap: _go),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(AppSpacing.l),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 720),
-                          child: body,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            _Bar(
-              busy: _busy,
-              wide: wide,
-              canBack: d.step > 0,
-              next: last
-                  ? switch (d.mode) {
-                      SetupMode.league => l10n.newEventCreateLeague,
-                      SetupMode.tournament => l10n.setupCreateTournament,
-                      SetupMode.phase => l10n.setupPrepare,
-                    }
-                  : l10n.setupNext,
-              onBack: () => _go(d.step - 1),
-              onSave: _saveAndLeave,
-              onNext: last
-                  ? () => _finish(phaseCategories)
-                  : () => _go(d.step + 1),
-              blocked:
-                  last && setupProblems(l10n, d, phaseCategories).isNotEmpty,
-            ),
+            _content(wide, d, body),
+            _bar(l10n, d, wide, phaseCategories),
           ],
         ),
       ),
     );
   }
+
+  Widget _content(bool wide, SetupDraft d, Widget body) => Expanded(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (wide) SetupRail(steps: _steps, current: d.step, onTap: _go),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.l),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: body,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _bar(
+    AppLocalizations l10n,
+    SetupDraft d,
+    bool wide,
+    List<String> phaseCategories,
+  ) {
+    final last = d.step >= _steps.length - 1;
+    return _Bar(
+      busy: _busy,
+      wide: wide,
+      canBack: d.step > 0,
+      next: last
+          ? switch (d.mode) {
+              SetupMode.league => l10n.newEventCreateLeague,
+              SetupMode.tournament => l10n.setupCreateTournament,
+              SetupMode.phase => l10n.setupPrepare,
+            }
+          : l10n.setupNext,
+      onBack: () => _go(d.step - 1),
+      onSave: _saveAndLeave,
+      onNext: last ? () => _finish(phaseCategories) : () => _go(d.step + 1),
+      blocked: last && setupProblems(l10n, d, phaseCategories).isNotEmpty,
+    );
+  }
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(),
+    body: const Center(child: CircularProgressIndicator()),
+  );
 }
 
 class _CompactProgress extends StatelessWidget {

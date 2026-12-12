@@ -105,47 +105,31 @@ class _PersonSheetState extends State<_PersonSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(_qr ? l10n.personQrTitle : l10n.personInviteTitle),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.s),
-            child: FilledButton(
-              onPressed: _submit,
-              child: Text(_qr ? l10n.personCreateQr : l10n.personSendInvite),
-            ),
+          FilledButton(
+            onPressed: _submit,
+            child: Text(_qr ? l10n.personCreateQr : l10n.personSendInvite),
           ),
+          const SizedBox(width: AppSpacing.s),
         ],
       ),
       body: Form(
         key: _form,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
+            constraints: const BoxConstraints(
+              maxWidth: AppSizes.readingMaxWidth,
+            ),
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.l),
               children: [
                 if (widget.qr == null) ...[
-                  SegmentedButton<bool>(
-                    showSelectedIcon: false,
-                    segments: [
-                      ButtonSegment(
-                        value: false,
-                        icon: const Icon(Icons.mail_outline),
-                        label: Text(l10n.personByEmail),
-                      ),
-                      ButtonSegment(
-                        value: true,
-                        icon: const Icon(Icons.qr_code),
-                        label: Text(l10n.personByQr),
-                      ),
-                    ],
-                    selected: {_qr},
-                    onSelectionChanged: (s) => setState(() => _qr = s.first),
-                  ),
+                  _how(l10n),
                   const SizedBox(height: AppSpacing.l),
                 ],
                 Text(
@@ -153,80 +137,111 @@ class _PersonSheetState extends State<_PersonSheet> {
                   style: text.bodyMedium,
                 ),
                 const SizedBox(height: AppSpacing.m),
-                if (!_qr)
-                  TextFormField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    decoration: InputDecoration(labelText: l10n.personEmail),
-                    validator: (v) => _emailShape.hasMatch(v?.trim() ?? '')
-                        ? null
-                        : l10n.personEmailInvalid,
-                  ),
-                TextFormField(
-                  controller: _name,
-                  maxLength: 80,
-                  decoration: InputDecoration(
-                    labelText: l10n.personName,
-                    helperText: _qr ? null : l10n.setupOptional,
-                  ),
-                  validator: (v) => _qr && (v?.trim().isEmpty ?? true)
-                      ? l10n.fieldRequired
-                      : null,
-                ),
+                ..._who(l10n),
                 if (widget.league && !_qr) ...[
                   const SizedBox(height: AppSpacing.m),
                   Text(l10n.personScope, style: text.titleMedium),
-                  SegmentedButton<bool>(
-                    showSelectedIcon: false,
-                    segments: [
-                      ButtonSegment(
-                        value: false,
-                        label: Text(l10n.personAllPhases),
-                      ),
-                      ButtonSegment(
-                        value: true,
-                        label: Text(l10n.personThisPhase),
-                      ),
-                    ],
-                    selected: {_thisPhaseOnly},
-                    onSelectionChanged: (s) =>
-                        setState(() => _thisPhaseOnly = s.first),
+                  PhaseScopeField(
+                    value: _thisPhaseOnly,
+                    onChanged: (v) => setState(() => _thisPhaseOnly = v),
                   ),
                 ],
                 const SizedBox(height: AppSpacing.l),
                 Text(l10n.personWhatTheyDo, style: text.titleMedium),
                 const SizedBox(height: AppSpacing.s),
-                Wrap(
-                  spacing: AppSpacing.s,
-                  runSpacing: AppSpacing.s,
-                  children: [
-                    for (final p in PermissionPreset.values)
-                      ChoiceChip(
-                        label: Text(presetName(l10n, p)),
-                        selected:
-                            _permissions.length == p.permissions.length &&
-                            _permissions.containsAll(p.permissions),
-                        onSelected: (_) =>
-                            setState(() => _permissions = {...p.permissions}),
-                      ),
-                  ],
-                ),
+                _presets(l10n),
                 const SizedBox(height: AppSpacing.s),
-                for (final p in EventPermission.values)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _permissions.contains(p),
-                    title: Text(permissionName(l10n, p)),
-                    onChanged: (on) => setState(
-                      () => on! ? _permissions.add(p) : _permissions.remove(p),
-                    ),
-                  ),
+                PermissionChecklist(
+                  chosen: _permissions,
+                  onChanged: () => setState(() {}),
+                ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _presets(AppLocalizations l10n) => Wrap(
+    spacing: AppSpacing.s,
+    runSpacing: AppSpacing.s,
+    children: [
+      for (final p in PermissionPreset.values)
+        ChoiceChip(
+          label: Text(presetName(l10n, p)),
+          selected:
+              _permissions.length == p.permissions.length &&
+              _permissions.containsAll(p.permissions),
+          onSelected: (_) => setState(() => _permissions = {...p.permissions}),
+        ),
+    ],
+  );
+
+  List<Widget> _who(AppLocalizations l10n) => [
+    if (!_qr)
+      TextFormField(
+        controller: _email,
+        keyboardType: TextInputType.emailAddress,
+        autofillHints: const [AutofillHints.email],
+        decoration: InputDecoration(labelText: l10n.personEmail),
+        validator: (v) => _emailShape.hasMatch(v?.trim() ?? '')
+            ? null
+            : l10n.personEmailInvalid,
+      ),
+    TextFormField(
+      controller: _name,
+      maxLength: 80,
+      decoration: InputDecoration(
+        labelText: l10n.personName,
+        helperText: _qr ? null : l10n.setupOptional,
+      ),
+      validator: (v) =>
+          _qr && (v?.trim().isEmpty ?? true) ? l10n.fieldRequired : null,
+    ),
+  ];
+
+  Widget _how(AppLocalizations l10n) => SegmentedButton<bool>(
+    showSelectedIcon: false,
+    segments: [
+      ButtonSegment(
+        value: false,
+        icon: const Icon(Icons.mail_outline),
+        label: Text(l10n.personByEmail),
+      ),
+      ButtonSegment(
+        value: true,
+        icon: const Icon(Icons.qr_code),
+        label: Text(l10n.personByQr),
+      ),
+    ],
+    selected: {_qr},
+    onSelectionChanged: (s) => setState(() => _qr = s.first),
+  );
+}
+
+/// In a league: whether a helper comes back in the next phases or helps only in this one.
+class PhaseScopeField extends StatelessWidget {
+  const PhaseScopeField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SegmentedButton<bool>(
+      showSelectedIcon: false,
+      segments: [
+        ButtonSegment(value: false, label: Text(l10n.personAllPhases)),
+        ButtonSegment(value: true, label: Text(l10n.personThisPhase)),
+      ],
+      selected: {value},
+      onSelectionChanged: (s) => onChanged(s.first),
     );
   }
 }

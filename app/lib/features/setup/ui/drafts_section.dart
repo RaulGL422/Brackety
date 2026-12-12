@@ -58,22 +58,29 @@ class DraftsSection extends ConsumerWidget {
                 trailing: IconButton(
                   tooltip: l10n.draftsDelete,
                   icon: const Icon(Icons.delete_outline),
-                  onPressed: () async {
-                    final confirmed = await confirmAction(
-                      context,
-                      body: l10n.draftsDeleteConfirm(d.title),
-                      confirmLabel: l10n.draftsDelete,
-                      destructive: true,
-                    );
-                    if (!confirmed) return;
-                    await ref.read(setupRepositoryProvider).deleteDraft(d.id);
-                    ref.invalidate(draftsProvider);
-                  },
+                  onPressed: () => _delete(context, ref, d),
                 ),
               ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _delete(
+    BuildContext context,
+    WidgetRef ref,
+    DraftSummary draft,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await confirmAction(
+      context,
+      body: l10n.draftsDeleteConfirm(draft.title),
+      confirmLabel: l10n.draftsDelete,
+      destructive: true,
+    );
+    if (!confirmed) return;
+    await ref.read(setupRepositoryProvider).deleteDraft(draft.id);
+    ref.invalidate(draftsProvider);
   }
 }
