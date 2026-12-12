@@ -11609,6 +11609,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Una de las categorías ya no existe o está repetida. Vuelve a abrir el evento y prueba otra vez.'**
   String get errorUnknownCategory;
+
+  /// No description provided for @settingsRulesInTests.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada prueba tiene su duración, sus puntos y su diferencia: se cambian en Ajustes › Pruebas.'**
+  String get settingsRulesInTests;
 }
 
 class _AppLocalizationsDelegate

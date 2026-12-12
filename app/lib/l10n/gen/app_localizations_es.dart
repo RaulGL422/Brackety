@@ -7508,4 +7508,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errorUnknownCategory =>
       'Una de las categorías ya no existe o está repetida. Vuelve a abrir el evento y prueba otra vez.';
+
+  @override
+  String get settingsRulesInTests =>
+      'Cada prueba tiene su duración, sus puntos y su diferencia: se cambian en Ajustes › Pruebas.';
 }

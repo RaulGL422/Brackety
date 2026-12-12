@@ -8,6 +8,7 @@ import 'package:brackety/features/club/ui/participant_form.dart';
 import 'package:brackety/features/events/data/club_repository.dart';
 import 'package:brackety/features/events/data/event_category.dart';
 import 'package:brackety/features/events/data/event_settings.dart';
+import 'package:brackety/features/events/data/event_test.dart';
 import 'package:brackety/features/events/data/export_audit_entry.dart';
 import 'package:brackety/features/events/data/mat_overview.dart';
 import 'package:brackety/features/events/data/my_event.dart';
@@ -28,6 +29,7 @@ import 'package:brackety/features/grouping/state/grouping_providers.dart';
 import 'package:brackety/features/league/data/league_models.dart';
 import 'package:brackety/features/league/state/league_providers.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
+import 'package:brackety/features/match/data/scoring.dart';
 import 'package:brackety/features/offline/state/offline_sync.dart';
 import 'package:brackety/features/staff/data/staff_repository.dart';
 import 'package:brackety/features/staff/data/temporary_access.dart';
@@ -1389,6 +1391,39 @@ void main() {
     await tapSave(tester);
     expect(repository.savedRules.last.$2, 0);
     expect(repository.savedGaps.last, 15);
+  });
+
+  // Raul, 2026-12-12: with tests, each test has its rules; the event's stay hidden.
+  testWidgets('an event with tests leaves its match rules to them', (
+    tester,
+  ) async {
+    final repository = FakeClubRepository(
+      EventSettings(
+        name: 'Open',
+        date: DateTime(2026, 11, 14),
+        managersByMat: const ['r1'],
+        matManagers: const [],
+        categories: const [],
+        matchLength: const Duration(minutes: 1),
+        pointsLimit: 15,
+        attendancePoints: 0,
+        tests: [
+          EventTest(
+            id: 't1',
+            name: 'Suelo',
+            matchLength: const Duration(minutes: 2),
+            pointsLimit: 0,
+            scoring: Scoring.tambo.toJson(),
+          ),
+        ],
+      ),
+    );
+    await pumpPanel(tester, const Size(360, 800), repository: repository);
+    await openSettings(tester, 'event');
+
+    expect(find.text('Individual: match length (min:s)'), findsNothing);
+    expect(find.textContaining('Settings › Tests'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   // docs/producto/asistente-eventos.md: the place, made in the assistant, is edited here.

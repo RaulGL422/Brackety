@@ -44,7 +44,8 @@ y «Nueva fase» de `montar-evento.md` y `modulos/liga-fases.md`.
 - Pantalla de la liga: número de fases, cada fase prevista editable y «Cerrar la liga» / «Volver a abrir».
 
 ## Editar después (Ajustes)
-- Evento y reglas: nombre, fecha y **lugar**.
+- Evento y reglas: nombre, fecha y **lugar**. Con pruebas, sin las reglas de combate del evento (son de
+  cada prueba); queda el descanso mínimo.
 - Pruebas: la misma página de prueba que el asistente (categorías que la juegan, formato, variantes);
   «Pruebas de cada categoría» solo ordena. Comodines aquí.
 - Categorías: nombre, edades y medallas. Un evento antiguo sin pruebas sigue diciendo en la categoría

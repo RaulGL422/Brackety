@@ -51,3 +51,4 @@ Anteriores:
 - 2026-12-12 · Fuera las opciones avanzadas: varias pruebas, equipos y tapices repartidos se activan con lo que usan las pruebas; los comodines van con las pruebas · Raul.
 - 2026-12-12 · Liga con número de fases y fases previstas; sin número, Mis eventos pregunta «¿Sigue la liga?»; cerrar la liga solo la pasa a Finalizados y se puede reabrir; los puntos por asistir no se piden al crear (10 en liga) · Raul.
 - 2026-12-12 · Las cuentas QR no crean eventos ni borradores · seguridad (lo destapó la matriz de permisos).
+- 2026-12-12 · Comodines apagados por defecto en los eventos nuevos; con pruebas, Ajustes › Evento y reglas oculta las reglas de combate del evento (duración, puntos, diferencia) y deja el descanso · Raul.

@@ -7438,4 +7438,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorUnknownCategory =>
       'One of the categories no longer exists or is repeated. Open the event again and try again.';
+
+  @override
+  String get settingsRulesInTests =>
+      'Each test has its own length, points and gap: change them in Settings › Tests.';
 }

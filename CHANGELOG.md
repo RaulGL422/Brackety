@@ -24,6 +24,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Preparar la fase siguiente con el mismo asistente: qué se trae de la anterior (equipo, tapices, categorías, clubes, medidas, pruebas) y a quién se inscribe.
 - Equipo sin «Papel»: cada persona con sus permisos y, en liga, «Todas las fases» o «Solo esta fase» (también editable después).
 - Lugar del evento, en el asistente y en Ajustes › Evento y reglas.
+- Con pruebas, Ajustes › Evento y reglas ya no enseña la duración, los puntos ni la diferencia del evento: son de cada prueba.
 - Un evento nuevo trae la categoría «Todas las edades»: la primera categoría que crees la sustituye.
 - Franja de comenzar con la lista de lo que falta: solo el día del evento y solo para quien puede comenzarlo. Lo correcto en tres líneas, todos los avisos y el bloqueo si el servidor no tiene contacto de privacidad.
 - Ayudantes y árbitros no entran al evento hasta que el club lo comienza; quien inscribe, mide o hace equipos sí, solo a eso.

@@ -2206,5 +2206,6 @@
   "errorStaffEmailRequired": "A team member's email is missing.",
   "errorStaffNameRequired": "A QR team member's name is missing.",
   "errorTooManyDrafts": "You already have 20 drafts: delete one to save another.",
-  "errorUnknownCategory": "One of the categories no longer exists or is repeated. Open the event again and try again."
+  "errorUnknownCategory": "One of the categories no longer exists or is repeated. Open the event again and try again.",
+  "settingsRulesInTests": "Each test has its own length, points and gap: change them in Settings › Tests."
 }

@@ -3082,5 +3082,6 @@
   "errorStaffEmailRequired": "Falta el email de una persona del equipo.",
   "errorStaffNameRequired": "Falta el nombre de una persona del equipo con acceso por QR.",
   "errorTooManyDrafts": "Ya tienes 20 borradores: borra alguno para guardar otro.",
-  "errorUnknownCategory": "Una de las categorías ya no existe o está repetida. Vuelve a abrir el evento y prueba otra vez."
+  "errorUnknownCategory": "Una de las categorías ya no existe o está repetida. Vuelve a abrir el evento y prueba otra vez.",
+  "settingsRulesInTests": "Cada prueba tiene su duración, sus puntos y su diferencia: se cambian en Ajustes › Pruebas."
 }
