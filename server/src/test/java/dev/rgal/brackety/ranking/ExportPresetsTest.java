@@ -12,7 +12,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import dev.rgal.brackety.event.EventApiTest;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 /** Each download of the app opens the custom export with its settings (docs/producto/exportaciones-descargas.md). */
@@ -107,12 +106,7 @@ class ExportPresetsTest extends EventApiTest {
 
     @Test
     void aCompetitionHasNoLeagueDownloads() throws Exception {
-        var body = call(post("/api/v1/events").content("""
-                        {"name":"Open","date":"2027-05-08","discipline":"GRAPPLING","mats":1}"""), "club1")
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-        var open = UUID.fromString(JsonPath.read(body, "$.eventId"));
+        var open = newEvent("club1", "Open", "GRAPPLING", 1);
 
         call(get("/api/v1/events/" + open + "/exports/presets/league-pdf"), "club1")
                 .andExpect(status().isBadRequest())

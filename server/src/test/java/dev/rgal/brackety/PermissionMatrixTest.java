@@ -268,16 +268,7 @@ class PermissionMatrixTest extends EventApiTest {
                 .param(rival)
                 .update();
         var token = "Bearer " + login(rival, PASSWORD);
-        var created = mvc.perform(post("/api/v1/events")
-                        .header(HttpHeaders.AUTHORIZATION, token)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"name":"Rival","date":"2027-05-08","discipline":"TAMBO","mats":2}"""))
-                .andExpect(status().isCreated())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-        var own = UUID.fromString(JsonPath.read(created, "$.eventId"));
+        var own = newEvent(rival, "Rival", "TAMBO", 2);
         startPhase(own);
         ids.put("eventId", own.toString());
         var before = snapshot(eventId);

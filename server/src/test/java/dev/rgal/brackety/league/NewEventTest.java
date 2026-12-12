@@ -8,9 +8,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.jayway.jsonpath.JsonPath;
 import dev.rgal.brackety.event.EventApiTest;
-import java.util.UUID;
+import dev.rgal.brackety.league.dto.LeagueDtos.NewEventRequest;
+import dev.rgal.brackety.setup.EventSetupApiTest;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 
 /** A standalone event (docs/producto/grappling.md, G4): a league of one phase with its sport's rules and its mats. */
@@ -18,15 +19,12 @@ class NewEventTest extends EventApiTest {
 
     @Test
     void anAccountCreatesAGrapplingEventAndRunsIt() throws Exception {
-        var body = call(post("/api/v1/events").content("""
-                        {"name":" Open de grappling ","date":"2027-05-08","discipline":"GRAPPLING","mats":3}"""), "arbitro1")
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("Open de grappling"))
-                .andExpect(jsonPath("$.number").value(1))
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-        var event = UUID.fromString(JsonPath.read(body, "$.eventId"));
+        var created = newEvents.create(
+                accountId("arbitro1"),
+                new NewEventRequest(" Open de grappling ", LocalDate.of(2027, 5, 8), "GRAPPLING", 3));
+        assertThat(created.name()).isEqualTo("Open de grappling");
+        assertThat(created.number()).isEqualTo(1);
+        var event = created.eventId();
 
         // Its creator is its club, whatever they are in other events.
         call(get("/api/v1/events"), "arbitro1")
@@ -69,11 +67,12 @@ class NewEventTest extends EventApiTest {
     }
 
     @Test
-    void aSportWithoutAScoreboardOrNoMatsIsRefused() throws Exception {
-        call(post("/api/v1/events").content("""
-                        {"name":"Suelo","date":"2027-05-08","discipline":"GROUND","mats":1}"""), "club1").andExpect(status().isBadRequest());
-        call(post("/api/v1/events").content("""
-                        {"name":"Sin tapices","date":"2027-05-08","discipline":"TAMBO","mats":0}"""), "club1").andExpect(status().isBadRequest());
+    void aSportWithoutAScoreboardIsRefused() throws Exception {
+        call(post("/api/v1/events/setup").content("""
+                        {"kind":"COMPETITION","name":"Suelo","date":"2027-05-08","discipline":"GROUND","mats":1,
+                         "categories":[{"name":"4-6","minAge":4,"maxAge":6}],
+                         "tests":[{"name":"Suelo","matchSeconds":60,"pointsLimit":0,"scoring":%s,"plays":[{"category":"4-6"}]}]}""".formatted(EventSetupApiTest.SCORING)), "club1")
+                .andExpect(status().isBadRequest());
     }
 
     @Test

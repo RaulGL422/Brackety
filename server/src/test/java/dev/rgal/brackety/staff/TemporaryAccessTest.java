@@ -74,7 +74,7 @@ class TemporaryAccessTest extends EventApiTest {
         as(token, get("/api/v1/events")).andExpect(jsonPath("$[0].id").value(eventId.toString()));
         as(token, get("/api/v1/me")).andExpect(jsonPath("$.temporary").value(true));
         // Nothing outside its event: no events of its own, no account changes.
-        as(token, post("/api/v1/events").content("""
+        as(token, post("/api/v1/events/setup").content("""
                         {"name":"Mío","date":"2027-05-08","discipline":"TAMBO","mats":1}""")).andExpect(status().isForbidden());
         as(token, patch("/api/v1/me").content("{\"locale\":\"en\"}")).andExpect(status().isForbidden());
         // Nor the club's settings.

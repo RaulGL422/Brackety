@@ -134,7 +134,7 @@ class AccessTokenAttacksTest extends EventApiTest {
         for (var mat : mats(rival)) {
             assertThat(status(get("/api/v1/mats/" + mat + "/board"), qr)).isIn(403, 404);
         }
-        assertThat(status(post("/api/v1/events").content("""
+        assertThat(status(post("/api/v1/events/setup").content("""
                                         {"name":"Mío","date":"2027-05-08","discipline":"TAMBO","mats":1}"""), qr)).isIn(401, 403);
     }
 
@@ -159,11 +159,7 @@ class AccessTokenAttacksTest extends EventApiTest {
         jdbc.sql("update account set email_verified = true where email = ?")
                 .param(rival)
                 .update();
-        var created = body(
-                post("/api/v1/events").content("""
-                        {"name":"Rival","date":"2027-05-08","discipline":"TAMBO","mats":2}"""),
-                auth.login(rival, PASSWORD, "127.0.0.1").accessToken());
-        var id = UUID.fromString(JsonPath.read(created, "$.eventId"));
+        var id = newEvent(rival, "Rival", "TAMBO", 2);
         startPhase(id);
         return id;
     }

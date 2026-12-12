@@ -77,25 +77,22 @@ public final class LeagueDtos {
     }
 
     /**
-     * A new event with {@code mats} mats and no mat manager yet. {@code kind}: a single-day competition (null) or the first
-     * phase of a league. The rest are the advanced options (docs/producto/montar-evento.md); null leaves them off, and
-     * {@code attendancePoints} and {@code globalStandings} only count in a league (null: 10 points, no global one).
+     * A new event with {@code mats} mats and no mat manager yet, as the assistant and the scenarios start it.
+     * {@code kind}: a single-day competition (null) or the first phase of a league; {@code globalStandings} only counts
+     * in a league.
      */
     public record NewEventRequest(
-            @NotBlank @Size(max = 120) String name,
-            @NotNull LocalDate date,
-            @NotBlank @Size(max = 40) String discipline,
-            @Min(1) @Max(20) int mats,
+            String name,
+            LocalDate date,
+            String discipline,
+            int mats,
             EventKind kind,
-            Boolean multipleTests,
-            Boolean teamCategories,
-            @Min(0) @Max(100) Integer attendancePoints,
-            Boolean globalStandings,
-            Boolean wildcards) {
+            boolean multipleTests,
+            boolean globalStandings) {
 
-        /** A competition with nothing advanced: the scenarios' and the tests' usual event. */
+        /** A competition with nothing more: the scenarios' usual event. */
         public NewEventRequest(String name, LocalDate date, String discipline, int mats) {
-            this(name, date, discipline, mats, null, null, null, null, null, null);
+            this(name, date, discipline, mats, null, false, false);
         }
     }
 

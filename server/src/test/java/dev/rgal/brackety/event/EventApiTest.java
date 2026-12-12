@@ -4,6 +4,9 @@ import dev.rgal.brackety.auth.AuthIntegrationTest;
 import dev.rgal.brackety.auth.AuthService;
 import dev.rgal.brackety.auth.account.AccountRepository;
 import dev.rgal.brackety.demo.DemoSetup;
+import dev.rgal.brackety.league.NewEventService;
+import dev.rgal.brackety.league.dto.LeagueDtos.NewEventRequest;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +30,9 @@ public abstract class EventApiTest extends AuthIntegrationTest {
 
     @Autowired
     protected DemoSetup demo;
+
+    @Autowired
+    protected NewEventService newEvents;
 
     protected UUID eventId;
 
@@ -53,6 +59,15 @@ public abstract class EventApiTest extends AuthIntegrationTest {
 
     protected UUID accountId(String username) {
         return accounts.findByEmail(username).orElseThrow().getId();
+    }
+
+    /** Another event, started as the assistant starts it, with {@code username} as its club. */
+    protected UUID newEvent(String username, NewEventRequest request) {
+        return newEvents.create(accountId(username), request).eventId();
+    }
+
+    protected UUID newEvent(String username, String name, String discipline, int mats) {
+        return newEvent(username, new NewEventRequest(name, LocalDate.of(2027, 5, 8), discipline, mats));
     }
 
     protected ResultActions call(MockHttpServletRequestBuilder request, String username) throws Exception {
