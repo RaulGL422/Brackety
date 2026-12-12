@@ -11106,12 +11106,6 @@ abstract class AppLocalizations {
   /// **'Crear acceso por QR'**
   String get setupCreateQr;
 
-  /// No description provided for @setupMatsPhaseHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Cada fase puede tener más o menos tapices.'**
-  String get setupMatsPhaseHint;
-
   /// No description provided for @setupMatsAsBefore.
   ///
   /// In es, this message translates to:
@@ -11148,17 +11142,59 @@ abstract class AppLocalizations {
   /// **'Menos quien entró por QR o era solo para esa fase.'**
   String get setupCarryStaffHint;
 
-  /// No description provided for @setupCarryMats.
+  /// No description provided for @setupMatsManagersTitle.
   ///
   /// In es, this message translates to:
-  /// **'Tapices con sus encargados'**
-  String get setupCarryMats;
+  /// **'Tapices y encargados'**
+  String get setupMatsManagersTitle;
 
-  /// No description provided for @setupCarryMatsHint.
+  /// No description provided for @setupMatsManagersHint.
   ///
   /// In es, this message translates to:
-  /// **'Cada tapiz con el mismo encargado, si viene.'**
-  String get setupCarryMatsHint;
+  /// **'Cada fase puede tener más o menos tapices. El encargado se puede cambiar luego en Ajustes › Tapices.'**
+  String get setupMatsManagersHint;
+
+  /// No description provided for @setupMatAsBefore.
+  ///
+  /// In es, this message translates to:
+  /// **'Como en la fase anterior'**
+  String get setupMatAsBefore;
+
+  /// No description provided for @setupMatChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiado'**
+  String get setupMatChanged;
+
+  /// No description provided for @setupMatNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo en esta fase'**
+  String get setupMatNew;
+
+  /// No description provided for @setupMatTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} · Tapiz {number}'**
+  String setupMatTaken(String name, int number);
+
+  /// No description provided for @setupMatsNoStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'No traes el equipo de la fase anterior, así que aún no hay a quién elegir. Invítalo en Ajustes › Equipo y elige los encargados en Ajustes › Tapices.'**
+  String get setupMatsNoStaff;
+
+  /// No description provided for @setupMatsNobodyCan.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie del equipo que traes puede llevar un tapiz. Dale el permiso «Llevar su tapiz» en Ajustes › Equipo y elige los encargados en Ajustes › Tapices.'**
+  String get setupMatsNobodyCan;
+
+  /// No description provided for @setupMatsSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{mats, plural, =1{1 tapiz} other{{mats} tapices}} · {managed} con encargado'**
+  String setupMatsSummary(int mats, int managed);
 
   /// No description provided for @setupCarryCategories.
   ///

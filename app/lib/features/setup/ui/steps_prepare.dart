@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../league/data/league_models.dart';
 import '../../league/data/league_repository.dart';
-import '../../league/ui/phase_fields.dart';
 import '../data/setup_draft.dart';
 import 'setup_widgets.dart';
 
@@ -17,60 +16,6 @@ final nextPhaseCandidatesProvider = FutureProvider.autoDispose
           .candidates(eventId, forNext: true),
     );
 
-/// «Tapices (opcional)»: as many as the phase before, or another number.
-class MatsStep extends StatelessWidget {
-  const MatsStep({
-    super.key,
-    required this.draft,
-    required this.previousMats,
-    required this.changed,
-  });
-
-  final SetupDraft draft;
-  final int previousMats;
-  final VoidCallback changed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        StepHeading(title: l10n.setupMatsLabel, hint: l10n.setupMatsPhaseHint),
-        SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(
-              value: false,
-              label: Text(l10n.setupMatsAsBefore(previousMats)),
-            ),
-            ButtonSegment(value: true, label: Text(l10n.setupMatsOther)),
-          ],
-          selected: {draft.mats != null},
-          onSelectionChanged: (s) {
-            draft.mats = s.first ? previousMats : null;
-            changed();
-          },
-        ),
-        if (draft.mats != null) ...[
-          const SizedBox(height: AppSpacing.m),
-          numberStepper(
-            context,
-            label: l10n.newEventMats,
-            value: draft.mats!,
-            max: 20,
-            onChanged: (v) {
-              draft.mats = v;
-              changed();
-            },
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// «Qué se trae» from the phase before. Tests stay behind unless asked (Raul, 2026-12-12).
 class CarryStep extends StatelessWidget {
   const CarryStep({super.key, required this.draft, required this.changed});
 
@@ -98,7 +43,6 @@ class CarryStep extends StatelessWidget {
       children: [
         StepHeading(title: l10n.setupCarryTitle, hint: l10n.setupCarryHint),
         part('staff', l10n.setupCarryStaff, l10n.setupCarryStaffHint),
-        part('mats', l10n.setupCarryMats, l10n.setupCarryMatsHint),
         part(
           'categories',
           l10n.setupCarryCategories,

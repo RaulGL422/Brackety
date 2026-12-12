@@ -78,3 +78,4 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | Pruebas: descanso, advertencias y reglamento propios | `producto/competicion-2026-12-20.md` | en pruebas (#270) |
 | Página 404 | — | en pruebas (#273) |
 | Asistente de eventos, liga por fases (plan, entre fases, cerrar), borradores | `producto/asistente-eventos.md` | en pruebas (#276) |
+| Preparar fase: encargado de cada tapiz | `producto/asistente-eventos.md` | en PR (#278) |

@@ -1,7 +1,9 @@
 package dev.rgal.brackety.setup;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -196,7 +198,7 @@ public class EventSetupApiTest extends EventApiTest {
 
         var phase = call(post("/api/v1/events/" + eventId + "/league/phases").content("""
                                         {"name":"Fase 2","date":"2027-01-24","place":"Dos Hermanas","discipline":"TAMBO",
-                                         "mats":3,"carry":{"staff":true,"mats":false,"categories":true,
+                                         "mats":3,"matManagers":[null,null,null],"carry":{"staff":true,"categories":true,
                                          "organizations":true,"measures":true,"tests":true}}"""), "club1")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.number").value(2))
@@ -225,6 +227,50 @@ public class EventSetupApiTest extends EventApiTest {
         call(get("/api/v1/events/" + next + "/league"), "club1")
                 .andExpect(jsonPath("$.plan", hasSize(1)))
                 .andExpect(jsonPath("$.plan[0].number").value(3));
+    }
+
+    // «Tapices y encargados»: each mat's manager from the team that comes, never one on two mats (Raul, 2026-12-13).
+    @Test
+    void theNextPhaseGivesEachMatTheManagerTheClubPicks() throws Exception {
+        var first = accountId("arbitro1");
+        var second = accountId("arbitro2");
+        var before = events();
+        call(
+                        post("/api/v1/events/" + eventId + "/league/phases")
+                                .content(phase("[\"%s\",\"%s\"]".formatted(first, first))),
+                        "club1")
+                .andExpect(status().isBadRequest());
+        call(
+                        post("/api/v1/events/" + eventId + "/league/phases")
+                                .content(phase("[\"%s\"]".formatted(accountId("ayudante1")))),
+                        "club1")
+                .andExpect(status().isBadRequest());
+        assertThat(events()).isEqualTo(before);
+
+        var created = call(
+                        post("/api/v1/events/" + eventId + "/league/phases")
+                                .content(phase("[\"%s\",null,\"%s\"]".formatted(second, first))),
+                        "club1")
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        UUID next = UUID.fromString(JsonPath.read(created, "$.eventId"));
+        var managers = new java.util.ArrayList<UUID>();
+        jdbc.sql("select mat_manager_account_id from mat where event_id = ? order by number")
+                .param(next)
+                .query(rs -> {
+                    managers.add(rs.getObject(1, UUID.class));
+                });
+        assertThat(managers).containsExactly(second, null, first, null);
+        call(get("/api/v1/events/" + next + "/settings"), "club1")
+                .andExpect(jsonPath("$.mats[?(@.number == 1)].matManagerId").value(hasItem(second.toString())))
+                .andExpect(jsonPath("$.mats[?(@.number == 2)].matManagerId").value(hasItem(nullValue())));
+    }
+
+    private static String phase(String matManagers) {
+        return """
+                {"name":"Fase 2","date":"2027-01-24","discipline":"TAMBO","mats":4,"matManagers":%s}""".formatted(matManagers);
     }
 
     @Test

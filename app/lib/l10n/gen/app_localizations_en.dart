@@ -7115,9 +7115,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupCreateQr => 'Create a QR access';
 
   @override
-  String get setupMatsPhaseHint => 'Each phase may have more or fewer mats.';
-
-  @override
   String setupMatsAsBefore(int count) {
     return 'As before ($count)';
   }
@@ -7140,11 +7137,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'Except QR accesses and whoever was for that phase only.';
 
   @override
-  String get setupCarryMats => 'Mats with their managers';
+  String get setupMatsManagersTitle => 'Mats and managers';
 
   @override
-  String get setupCarryMatsHint =>
-      'Each mat with the same manager, if they come.';
+  String get setupMatsManagersHint =>
+      'Each phase can have more or fewer mats. You can change the manager later in Settings › Mats.';
+
+  @override
+  String get setupMatAsBefore => 'As in the phase before';
+
+  @override
+  String get setupMatChanged => 'Changed';
+
+  @override
+  String get setupMatNew => 'New in this phase';
+
+  @override
+  String setupMatTaken(String name, int number) {
+    return '$name · Mat $number';
+  }
+
+  @override
+  String get setupMatsNoStaff =>
+      'You are not bringing the team of the phase before, so there is nobody to pick yet. Invite them in Settings › Team and pick the managers in Settings › Mats.';
+
+  @override
+  String get setupMatsNobodyCan =>
+      'Nobody in the team you bring can run a mat. Give them «Run their mat» in Settings › Team and pick the managers in Settings › Mats.';
+
+  @override
+  String setupMatsSummary(int mats, int managed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mats,
+      locale: localeName,
+      other: '$mats mats',
+      one: '1 mat',
+    );
+    return '$_temp0 · $managed with a manager';
+  }
 
   @override
   String get setupCarryCategories => 'Categories';

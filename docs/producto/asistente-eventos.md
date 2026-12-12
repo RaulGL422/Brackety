@@ -30,8 +30,10 @@ y «Nueva fase» de `montar-evento.md` y `modulos/liga-fases.md`.
 ## Preparar la fase siguiente
 - Desde la pantalla de la liga o la tarjeta «Entre fases» de Mis eventos.
 - Datos con lo que la liga ya sabe de esa fase. Pruebas: nuevas o copiadas de la fase anterior.
-  «Qué se trae»: equipo, tapices con sus encargados, categorías, clubes y medidas (sí por defecto) y
-  pruebas (no por defecto).
+  «Qué se trae»: equipo, categorías, clubes y medidas (sí por defecto) y pruebas (no por defecto).
+- «Tapices y encargados», tras «Qué se trae»: cuántos tapices y el encargado de cada uno, entre el
+  equipo que viene con «Llevar su tapiz». Empieza como en la fase anterior; un tapiz nuevo, sin
+  encargado. Nadie en dos tapices; sin QR (se hace en Ajustes › Tapices).
 - Inscritos: todos los de la liga, a elegir (buscador, filtro por categoría, marcar lo visible) o nadie.
   Con menores, el consentimiento de tutores.
 
@@ -69,4 +71,3 @@ y «Nueva fase» de `montar-evento.md` y `modulos/liga-fases.md`.
 
 ## Fuera por ahora
 - Reglas de Suelo, Derribos y Expresión técnica: las da Raul (`pendientes.md`).
-- Elegir el encargado de cada tapiz al preparar la fase: solo vienen con «Tapices con sus encargados».

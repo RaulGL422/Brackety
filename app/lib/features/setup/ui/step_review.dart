@@ -1,4 +1,3 @@
-import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -8,6 +7,7 @@ import '../../league/data/league_models.dart';
 import '../../league/ui/phase_fields.dart';
 import '../data/setup_draft.dart';
 import 'setup_widgets.dart';
+import 'steps_mats.dart';
 
 /// What still stops the assistant, each with the step where it is fixed.
 List<({SetupStep step, String text})> setupProblems(
@@ -63,6 +63,7 @@ class ReviewStep extends StatelessWidget {
     required this.draft,
     required this.sports,
     required this.phaseCategories,
+    this.previous = const PreviousMats([], []),
     required this.goTo,
     this.error,
   });
@@ -70,6 +71,7 @@ class ReviewStep extends StatelessWidget {
   final SetupDraft draft;
   final List<Sport> sports;
   final List<String> phaseCategories;
+  final PreviousMats previous;
   final ValueChanged<SetupStep> goTo;
 
   /// The last try failed: why, and that nothing was created.
@@ -83,11 +85,11 @@ class ReviewStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         StepHeading(title: l10n.setupReviewTitle, hint: l10n.setupReviewHint),
-        if (error != null) _Notice(text: error!, problem: true),
+        if (error != null) SetupNotice(text: error!, problem: true),
         for (final p in setupProblems(l10n, d, phaseCategories))
-          _Notice(text: p.text, problem: true, onTap: () => goTo(p.step)),
+          SetupNotice(text: p.text, problem: true, onTap: () => goTo(p.step)),
         for (final w in setupWarnings(l10n, d, phaseCategories))
-          _Notice(text: w.text, onTap: () => goTo(w.step)),
+          SetupNotice(text: w.text, onTap: () => goTo(w.step)),
         SetupSection(
           title: d.name.isEmpty ? l10n.setupNoName : d.name,
           children: _rows(context, l10n),
@@ -165,6 +167,7 @@ class ReviewStep extends StatelessWidget {
 
   List<Widget> _phaseRows(AppLocalizations l10n) {
     final d = draft;
+    final managers = previous.of(d);
     Widget row(SetupStep step, String title, String value) =>
         _row(l10n, step, title, value);
     return [
@@ -176,6 +179,14 @@ class ReviewStep extends StatelessWidget {
             if (d.carries(e)) _carryName(l10n, e),
         ].join(', '),
       ),
+      row(
+        SetupStep.mats,
+        l10n.setupMatsManagersTitle,
+        l10n.setupMatsSummary(
+          managers.length,
+          managers.where((m) => m != null).length,
+        ),
+      ),
       row(SetupStep.entries, l10n.setupEntriesTitle, switch (d.entries) {
         EntriesChoice.all => l10n.setupEntriesAllShort,
         EntriesChoice.some => l10n.setupEntriesChosen(d.chosen.length),
@@ -186,39 +197,9 @@ class ReviewStep extends StatelessWidget {
 
   static String _carryName(AppLocalizations l10n, String key) => switch (key) {
     'staff' => l10n.setupCarryStaff,
-    'mats' => l10n.setupCarryMats,
     'categories' => l10n.setupCarryCategories,
     'organizations' => l10n.setupCarryClubs,
     'measures' => l10n.setupCarryMeasures,
     _ => l10n.setupCarryTests,
   };
-}
-
-class _Notice extends StatelessWidget {
-  const _Notice({required this.text, this.problem = false, this.onTap});
-
-  final String text;
-  final bool problem;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.s),
-      color: problem ? scheme.errorContainer : scheme.surfaceContainerHigh,
-      child: ListTile(
-        leading: Icon(
-          problem ? Icons.error_outline : Icons.info_outline,
-          color: problem ? scheme.onErrorContainer : null,
-        ),
-        title: Text(
-          text,
-          style: TextStyle(color: problem ? scheme.onErrorContainer : null),
-        ),
-        trailing: onTap == null ? null : const Icon(Icons.chevron_right),
-        onTap: onTap,
-      ),
-    );
-  }
 }

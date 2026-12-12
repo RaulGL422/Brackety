@@ -7,6 +7,7 @@ import '../data/setup_draft.dart';
 import 'step_review.dart';
 import 'steps_categories.dart';
 import 'steps_event.dart';
+import 'steps_mats.dart';
 import 'steps_phases.dart';
 import 'steps_prepare.dart';
 import 'steps_team.dart';
@@ -19,7 +20,7 @@ String stepName(AppLocalizations l10n, SetupStep step) => switch (step) {
   SetupStep.categories => l10n.setupCategoriesTitle,
   SetupStep.tests => l10n.setupTestsTitle,
   SetupStep.team => l10n.setupTeamTitle,
-  SetupStep.mats => l10n.testMatsTitle,
+  SetupStep.mats => l10n.setupMatsManagersTitle,
   SetupStep.carry => l10n.setupCarryTitle,
   SetupStep.entries => l10n.setupEntriesTitle,
   SetupStep.review => l10n.setupReviewTitle,
@@ -36,7 +37,7 @@ class SetupStepBody extends StatelessWidget {
     required this.onKind,
     required this.goTo,
     required this.phaseCategories,
-    required this.previousMats,
+    this.previous = const PreviousMats([], []),
     this.phaseNumber,
     this.error,
   });
@@ -48,7 +49,7 @@ class SetupStepBody extends StatelessWidget {
   final ValueChanged<SetupMode> onKind;
   final ValueChanged<SetupStep> goTo;
   final List<String> phaseCategories;
-  final int previousMats;
+  final PreviousMats previous;
   final int? phaseNumber;
   final String? error;
 
@@ -78,7 +79,7 @@ class SetupStepBody extends StatelessWidget {
     SetupStep.team => TeamStep(draft: draft, changed: changed),
     SetupStep.mats => MatsStep(
       draft: draft,
-      previousMats: previousMats,
+      previous: previous,
       changed: changed,
     ),
     SetupStep.carry => CarryStep(draft: draft, changed: changed),
@@ -91,6 +92,7 @@ class SetupStepBody extends StatelessWidget {
       draft: draft,
       sports: sports,
       phaseCategories: phaseCategories,
+      previous: previous,
       goTo: goTo,
       error: error,
     ),

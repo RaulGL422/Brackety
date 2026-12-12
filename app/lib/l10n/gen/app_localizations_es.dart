@@ -7179,9 +7179,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get setupCreateQr => 'Crear acceso por QR';
 
   @override
-  String get setupMatsPhaseHint => 'Cada fase puede tener más o menos tapices.';
-
-  @override
   String setupMatsAsBefore(int count) {
     return 'Como la anterior ($count)';
   }
@@ -7204,11 +7201,44 @@ class AppLocalizationsEs extends AppLocalizations {
       'Menos quien entró por QR o era solo para esa fase.';
 
   @override
-  String get setupCarryMats => 'Tapices con sus encargados';
+  String get setupMatsManagersTitle => 'Tapices y encargados';
 
   @override
-  String get setupCarryMatsHint =>
-      'Cada tapiz con el mismo encargado, si viene.';
+  String get setupMatsManagersHint =>
+      'Cada fase puede tener más o menos tapices. El encargado se puede cambiar luego en Ajustes › Tapices.';
+
+  @override
+  String get setupMatAsBefore => 'Como en la fase anterior';
+
+  @override
+  String get setupMatChanged => 'Cambiado';
+
+  @override
+  String get setupMatNew => 'Nuevo en esta fase';
+
+  @override
+  String setupMatTaken(String name, int number) {
+    return '$name · Tapiz $number';
+  }
+
+  @override
+  String get setupMatsNoStaff =>
+      'No traes el equipo de la fase anterior, así que aún no hay a quién elegir. Invítalo en Ajustes › Equipo y elige los encargados en Ajustes › Tapices.';
+
+  @override
+  String get setupMatsNobodyCan =>
+      'Nadie del equipo que traes puede llevar un tapiz. Dale el permiso «Llevar su tapiz» en Ajustes › Equipo y elige los encargados en Ajustes › Tapices.';
+
+  @override
+  String setupMatsSummary(int mats, int managed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mats,
+      locale: localeName,
+      other: '$mats tapices',
+      one: '1 tapiz',
+    );
+    return '$_temp0 · $managed con encargado';
+  }
 
   @override
   String get setupCarryCategories => 'Categorías';

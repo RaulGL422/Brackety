@@ -20,7 +20,6 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 - [ ] Configuración del evento (Raul, 2026-11-21): da pereza configurar. Jugar con tamaños, subsecciones (desplegables) y mostrar según importancia; lo secundario, oculto tras interruptores. Rediseño en `producto/eventos-ux.md`.
 - [ ] Probar a mano (Raul) el asistente (`producto/asistente-eventos.md`): crear liga y torneo, borrador en otro dispositivo, variantes, preparar la Fase 2, «¿Sigue la liga?», cerrar y reabrir; franja B el día del evento.
 - [ ] Asistente: reglas de Suelo, Derribos y Expresión técnica (las da Raul).
-- [ ] Preparar fase: elegir el encargado de cada tapiz (hoy solo con «Tapices con sus encargados»).
 - [ ] Montar el evento, lo que queda (`producto/montar-evento.md`): comprobación 7 de la franja (liga, reinscribir); «Todas las edades» se guarda en español y en inglés se ve así; tests de servidor de `TESTS_IN_USE` con grupos, «Todas las edades» con grupos, opciones en la jornada 2 y `privacyContact` falso.
 - [ ] Foto de perfil (Raul, 2026-11-26): poder ponerla en la cuenta (hoy, iniciales). Las fotos nunca son públicas (`06-legal-rgpd.md`): ¿quién la ve? ¿y en perfiles de menores?
 - [ ] Gestión del club (`producto/gestion-club.md`): ¿se amplía el alcance? Si se cobra o factura: forma jurídica, asesor y contratos.

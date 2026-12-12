@@ -23,7 +23,7 @@ enum SetupStep {
   static List<SetupStep> of(SetupMode mode) => switch (mode) {
     SetupMode.league => [kind, event, phases, categories, tests, team, review],
     SetupMode.tournament => [kind, event, categories, tests, team, review],
-    SetupMode.phase => [event, tests, mats, carry, entries, review],
+    SetupMode.phase => [event, tests, carry, mats, entries, review],
   };
 }
 
@@ -146,6 +146,7 @@ class SetupDraft {
         for (final p in j['staff'] as List? ?? const [])
           SetupPerson.fromJson(p as Map<String, dynamic>),
       ]
+      ..matManagers = (j['matManagers'] as List?)?.cast<String?>()
       ..carry = {
         for (final e in (j['carry'] as Map? ?? const {}).entries)
           e.key as String: e.value as bool,
@@ -195,8 +196,11 @@ class SetupDraft {
   bool wildcards = false;
   List<SetupPerson> staff = [];
 
-  /// «Qué se trae»: staff, mats, categories, organizations, measures, tests.
+  /// «Qué se trae»: staff, categories, organizations, measures, tests.
   Map<String, bool> carry = {};
+
+  /// Each mat's manager the club picked; null: as in the phase before.
+  List<String?>? matManagers;
   EntriesChoice entries = EntriesChoice.all;
 
   /// Person ids chosen to enter again, with [EntriesChoice.some].
@@ -205,7 +209,6 @@ class SetupDraft {
 
   static const carryDefaults = {
     'staff': true,
-    'mats': true,
     'categories': true,
     'organizations': true,
     'measures': true,
@@ -213,6 +216,22 @@ class SetupDraft {
   };
 
   bool carries(String part) => carry[part] ?? carryDefaults[part]!;
+
+  /// Who leads each mat: the club's pick or the phase before's, only among
+  /// [coming] (the team that comes and may run a mat), each on one mat.
+  List<String?> managersFor(List<String?> before, Set<String> coming) {
+    final picked = matManagers ?? before;
+    final taken = <String>{};
+    return [
+      for (var i = 0; i < (mats ?? before.length); i++)
+        switch (picked.elementAtOrNull(i)) {
+          final String id
+              when carries('staff') && coming.contains(id) && taken.add(id) =>
+            id,
+          _ => null,
+        },
+    ];
+  }
 
   /// The categories a test can name: the assistant's, or those the phase brings.
   List<String> categoryNames(List<String> fromPhase) => mode == SetupMode.phase
@@ -262,6 +281,7 @@ class SetupDraft {
     'wildcards': wildcards,
     'staff': [for (final p in staff) p.toJson()],
     'carry': carry,
+    'matManagers': matManagers,
     'entries': entries.name,
     'chosen': chosen,
     'guardianConsent': guardianConsent,
@@ -306,12 +326,14 @@ class SetupDraft {
   Map<String, dynamic> toPrepareRequest(
     String? draftId,
     List<String> fromPhase,
+    List<String?> managers,
   ) => {
     'name': name.trim(),
     'date': _day(date),
     'place': place.trim(),
     'discipline': discipline,
     'mats': mats,
+    'matManagers': managers,
     'carry': {...carryDefaults, ...carry},
     if (tests.isNotEmpty) ...{
       'tests': [for (final t in tests) t.toJson(byName: true)],
