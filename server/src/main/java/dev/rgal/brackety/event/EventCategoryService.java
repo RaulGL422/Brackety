@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** The club sets the event's categories: age bands and whether they compete individually or as teams. */
 @Service
-class EventCategoryService {
+public class EventCategoryService {
 
     private final EventCategoryRepository categories;
     private final EventService events;
@@ -34,7 +34,7 @@ class EventCategoryService {
     }
 
     @Transactional
-    List<CategoryResponse> update(UUID eventId, UUID accountId, CategoriesRequest request) {
+    public List<CategoryResponse> update(UUID eventId, UUID accountId, CategoriesRequest request) {
         access.require(eventId, accountId, EventRole.CLUB);
         // Same lock as group and team creation, so none is made for a category being changed.
         events.lock(eventId);
@@ -45,7 +45,7 @@ class EventCategoryService {
         requested.forEach(EventCategoryService::check);
         checkNoOverlap(requested);
         var event = events.get(eventId);
-        var tests = event.tests().stream().map(Modality::getId).toList();
+        var tests = List.copyOf(Modality.names(event).keySet());
         requested.forEach(c -> checkTests(c, tests));
         if (requested.stream().anyMatch(c -> c.format() == Format.TEAM)) {
             options.set(eventId, options.of(event).withTeamCategories());

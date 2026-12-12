@@ -18,7 +18,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -57,6 +59,14 @@ public class Modality {
     /** A test's own warning reasons; null follows the event's list. */
     @JdbcTypeCode(SqlTypes.JSON)
     private List<String> warningReasons;
+
+    /**
+     * A category's own version of a test (docs/producto/asistente-eventos.md): the test it varies and the category
+     * that plays it so. Same name, rest and reasons as its test; its own length, limit and actions.
+     */
+    private UUID variantOf;
+
+    private UUID categoryId;
 
     protected Modality() {}
 
@@ -143,11 +153,65 @@ public class Modality {
 
     /** The reasons a referee picks from in a match of {@code modalityId}: its test's own, else the event's. */
     public static List<String> warningReasons(Event event, UUID modalityId) {
-        return event.tests().stream()
+        return event.modalities().stream()
+                .skip(1)
                 .filter(m -> m.getId().equals(modalityId) && m.warningReasons != null)
                 .findFirst()
                 .map(Modality::getOwnWarningReasons)
                 .orElseGet(event::warningReasons);
+    }
+
+    /** {@code base}'s version for one category, after the event's other modalities. */
+    public static Modality addVariant(
+            Event event, Modality base, UUID categoryId, FormatRules rules, ScoringRules scoring) {
+        var variant = addTest(event, base.name, rules, scoring, base.minRestSeconds);
+        variant.variantOf = base.id;
+        variant.categoryId = categoryId;
+        variant.follow(base);
+        return variant;
+    }
+
+    /** A variant keeps its test's name, rest and reasons; its rules are its own, the same for individuals and teams. */
+    void updateVariant(Modality base, FormatRules rules, ScoringRules scoring) {
+        this.scoring = scoring;
+        rules(rules);
+        follow(base);
+    }
+
+    private void follow(Modality base) {
+        name = base.name;
+        minRestSeconds = base.minRestSeconds;
+        warningReasons = base.warningReasons;
+    }
+
+    /** One length and limit for the test, whatever the format: a category that differs has its variant. */
+    void rules(FormatRules rules) {
+        this.rules.put(Format.INDIVIDUAL, rules);
+        this.rules.put(Format.TEAM, rules);
+    }
+
+    public boolean isVariant() {
+        return variantOf != null;
+    }
+
+    public UUID getVariantOf() {
+        return variantOf;
+    }
+
+    public UUID getCategoryId() {
+        return categoryId;
+    }
+
+    /** Any modality of the event by id, variants included. */
+    public static Optional<Modality> find(Event event, UUID modalityId) {
+        return event.modalities().stream()
+                .filter(m -> m.getId().equals(modalityId))
+                .findFirst();
+    }
+
+    /** Each test's name by id, variants included (they carry their test's name). */
+    public static Map<UUID, String> names(Event event) {
+        return event.modalities().stream().skip(1).collect(Collectors.toMap(Modality::getId, Modality::getName));
     }
 
     /** The same rules, for the next phase of a league. */

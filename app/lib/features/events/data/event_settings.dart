@@ -28,6 +28,8 @@ class EventSettings {
     this.ownWarningReasons,
     this.sportWarningReasons = const [],
     this.tests = const [],
+    this.variants = const [],
+    this.place,
     this.scoring = const {},
     this.multipleTests = false,
     this.teamCategories = false,
@@ -89,7 +91,15 @@ class EventSettings {
       sportWarningReasons: [
         for (final r in reasons?['sport'] as List? ?? const []) r as String,
       ],
-      tests: _tests(json['tests'] as List?),
+      tests: [
+        for (final t in _tests(json['tests'] as List?))
+          if (t.variantOf == null) t,
+      ],
+      variants: [
+        for (final t in _tests(json['tests'] as List?))
+          if (t.variantOf != null) t,
+      ],
+      place: json['place'] as String?,
       scoring: json['scoring'] as Map<String, dynamic>? ?? const {},
       multipleTests: json['multipleTests'] as bool? ?? false,
       teamCategories: json['teamCategories'] as bool? ?? false,
@@ -149,6 +159,12 @@ class EventSettings {
 
   /// The event's tests (Trofeo de Navidad); empty: every match on the event's own rules.
   final List<EventTest> tests;
+
+  /// Each category's own version of a test, when it has one (docs/producto/asistente-eventos.md).
+  final List<EventTest> variants;
+
+  /// Where it is held; null: not said.
+  final String? place;
 
   /// The event's own scoring rules, as the server sent them: a new test starts from them.
   final Map<String, dynamic> scoring;

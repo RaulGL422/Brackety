@@ -197,8 +197,8 @@ public class EventPackageService {
                 .collect(Collectors.toMap(EventOrganization::getId, EventOrganization::getName));
         var testBooks =
                 rulebooks.findTests(eventId).stream().collect(Collectors.toMap(TestRulebook::getModalityId, r -> r));
-        var settings = settings(event, options.of(event, eventCategories), testBooks);
-        var testNames = event.tests().stream().collect(Collectors.toMap(Modality::getId, Modality::getName));
+        var settings = settings(event, options.of(event, eventCategories), testBooks, categoryNames);
+        var testNames = Modality.names(event);
         var result = new EventPackage(
                 EventPackage.versionFor(settings),
                 clock.instant(),
@@ -327,6 +327,9 @@ public class EventPackageService {
         event.setMeasureRequirements(settings.weightRequirement(), settings.heightRequirement());
         event.setWarningReasons(settings.warningReasons());
         for (var t : settings.testsOrEmpty()) {
+            if (t.category() != null) {
+                continue;
+            }
             Modality.addTest(
                             event,
                             t.name().strip(),
@@ -370,6 +373,7 @@ public class EventPackageService {
             category = categories.save(category);
             categoryIds.put(category.getName(), category.getId());
         }
+        addVariants(event, settings.testsOrEmpty(), categoryIds);
         if (settings.sharedMats() != null || settings.podium() != null) {
             var unset = options.of(event);
             options.set(
@@ -730,7 +734,11 @@ public class EventPackageService {
                         r.getFileName(), Base64.getEncoder().encodeToString(r.getContent()));
     }
 
-    private static Settings settings(Event event, EventOptions eventOptions, Map<UUID, TestRulebook> testBooks) {
+    private static Settings settings(
+            Event event,
+            EventOptions eventOptions,
+            Map<UUID, TestRulebook> testBooks,
+            Map<UUID, String> categoryNames) {
         return new Settings(
                 event.getName(),
                 event.getEventDate(),
@@ -746,7 +754,9 @@ public class EventPackageService {
                 event.getOwnHeightRequirement(),
                 event.getOwnWarningReasons(),
                 event.modality().scoring(),
-                event.tests().stream()
+                Modality.names(event).keySet().stream()
+                        .map(id -> Modality.find(event, id).orElseThrow())
+                        .sorted(Comparator.comparingInt(Modality::getPosition))
                         .map(t -> new TestEntry(
                                 t.getName(),
                                 t.individual().matchSeconds(),
@@ -754,10 +764,41 @@ public class EventPackageService {
                                 t.scoring(),
                                 t.getMinRestSeconds(),
                                 t.getOwnWarningReasons(),
-                                rulebookEntry(testBooks.get(t.getId()))))
+                                t.isVariant() ? null : rulebookEntry(testBooks.get(t.getId())),
+                                t.isVariant() ? categoryNames.get(t.getCategoryId()) : null))
                         .toList(),
                 eventOptions.sharedMats() ? Boolean.TRUE : null,
                 eventOptions.podium().equals(PodiumRules.DEFAULT) ? null : eventOptions.podium());
+    }
+
+    /** Each category's variant goes in its test's place in that category's order. */
+    private void addVariants(Event event, List<TestEntry> tests, Map<String, UUID> categoryIds) {
+        var variants = tests.stream().filter(t -> t.category() != null).toList();
+        if (variants.isEmpty()) {
+            return;
+        }
+        for (var t : variants) {
+            var base = event.tests().stream()
+                    .filter(m -> m.getName().equals(t.name().strip()))
+                    .findFirst()
+                    .orElseThrow(() -> new InvalidEventPackageException("variant of unknown test " + t.name()));
+            var categoryId = categoryIds.get(t.category().strip());
+            if (categoryId == null) {
+                throw new InvalidEventPackageException("variant of unknown category " + t.category());
+            }
+            Modality.addVariant(
+                    event, base, categoryId, new FormatRules(t.matchSeconds(), t.pointsLimit()), t.scoring());
+        }
+        var saved = events.saveAndFlush(event);
+        var all = Modality.names(saved).keySet().stream()
+                .map(id -> Modality.find(saved, id).orElseThrow())
+                .toList();
+        for (var variant : all.stream().filter(Modality::isVariant).toList()) {
+            var category = categories.findById(variant.getCategoryId()).orElseThrow();
+            category.setTestIds(category.getTestIds().stream()
+                    .map(id -> id.equals(variant.getVariantOf()) ? variant.getId() : id)
+                    .toList());
+        }
     }
 
     // A category names its tests; they must be the event's.

@@ -14,13 +14,15 @@ class CategoryDialog extends StatefulWidget {
     super.key,
     this.initial,
     required this.teams,
-    required this.sharedMats,
     required this.eventPodium,
+    this.format = true,
   });
 
   final EventCategory? initial;
+
+  /// How it competes: only in an event without tests; with them it is each test's.
+  final bool format;
   final bool teams;
-  final bool sharedMats;
   final PodiumRules eventPodium;
 
   @override
@@ -157,57 +159,59 @@ class _CategoryDialogState extends State<CategoryDialog> {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.m),
-                TextFormField(
-                  controller: _length,
-                  decoration: InputDecoration(
-                    labelText: l10n.categoryMatchLength,
-                    helperText: l10n.categoryMatchLengthHint,
-                    helperMaxLines: 3,
+                if (widget.format) ...[
+                  const SizedBox(height: AppSpacing.m),
+                  TextFormField(
+                    controller: _length,
+                    decoration: InputDecoration(
+                      labelText: l10n.categoryMatchLength,
+                      helperText: l10n.categoryMatchLengthHint,
+                      helperMaxLines: 3,
+                    ),
+                    keyboardType: TextInputType.datetime,
+                    validator: (v) =>
+                        v == null ||
+                            v.trim().isEmpty ||
+                            parseMatchLength(v) != null
+                        ? null
+                        : l10n.settingsMatchLengthInvalid,
                   ),
-                  keyboardType: TextInputType.datetime,
-                  validator: (v) =>
-                      v == null ||
-                          v.trim().isEmpty ||
-                          parseMatchLength(v) != null
-                      ? null
-                      : l10n.settingsMatchLengthInvalid,
-                ),
-                // A team category stays editable as one even if the option went off.
-                if (widget.teams || _teamSize != null)
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.categoryByTeams),
-                    value: _teamSize != null,
-                    onChanged: (on) =>
-                        setState(() => _teamSize = on ? 3 : null),
+                  // A team category stays editable as one even if the option went off.
+                  if (widget.teams || _teamSize != null)
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.categoryByTeams),
+                      value: _teamSize != null,
+                      onChanged: (on) =>
+                          setState(() => _teamSize = on ? 3 : null),
+                    ),
+                  // Teams are always of 2 or 3 (Raul, 2026-11-13): nothing to choose.
+                  CategoryGroupsField(
+                    min: _minGroup,
+                    max: _maxGroup,
+                    returnLeg: _returnLeg,
+                    onChanged: (min, max, returnLeg) => setState(() {
+                      _minGroup = min;
+                      _maxGroup = max;
+                      _returnLeg = returnLeg;
+                    }),
                   ),
-                // Teams are always of 2 or 3 (Raul, 2026-11-13): nothing to choose.
-                CategoryGroupsField(
-                  min: _minGroup,
-                  max: _maxGroup,
-                  returnLeg: _returnLeg,
-                  onChanged: (min, max, returnLeg) => setState(() {
-                    _minGroup = min;
-                    _maxGroup = max;
-                    _returnLeg = returnLeg;
-                  }),
-                ),
-                // A spread category kept its choice if the option went off: still shown to undo it.
-                if (widget.sharedMats || _matMode == MatMode.shared) ...[
-                  const Divider(height: AppSpacing.xl),
-                  _Choice<MatMode>(
-                    label: l10n.categoryMats,
-                    value: _matMode,
-                    options: {
-                      MatMode.own: l10n.categoryMatsOwn,
-                      MatMode.shared: l10n.categoryMatsShared,
-                    },
-                    hint:
-                        '${_matMode == MatMode.shared ? l10n.categoryMatsSharedHint : l10n.categoryMatsOwnHint} '
-                        '${l10n.categoryMatsLater}',
-                    onChanged: (m) => setState(() => _matMode = m),
-                  ),
+                  // No option to turn on any more: without tests the category says it here.
+                  ...[
+                    const Divider(height: AppSpacing.xl),
+                    _Choice<MatMode>(
+                      label: l10n.categoryMats,
+                      value: _matMode,
+                      options: {
+                        MatMode.own: l10n.categoryMatsOwn,
+                        MatMode.shared: l10n.categoryMatsShared,
+                      },
+                      hint:
+                          '${_matMode == MatMode.shared ? l10n.categoryMatsSharedHint : l10n.categoryMatsOwnHint} '
+                          '${l10n.categoryMatsLater}',
+                      onChanged: (m) => setState(() => _matMode = m),
+                    ),
+                  ],
                 ],
                 const Divider(height: AppSpacing.xl),
                 _Choice<bool>(

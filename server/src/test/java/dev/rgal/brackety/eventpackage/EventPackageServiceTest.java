@@ -2,6 +2,9 @@ package dev.rgal.brackety.eventpackage;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import dev.rgal.brackety.auth.account.ProfileType;
 import dev.rgal.brackety.event.EventAccess;
@@ -13,6 +16,7 @@ import dev.rgal.brackety.event.RulebookService;
 import dev.rgal.brackety.event.TestSports;
 import dev.rgal.brackety.participant.Participant;
 import dev.rgal.brackety.participant.ParticipantRepository;
+import dev.rgal.brackety.setup.EventSetupApiTest;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -284,6 +288,35 @@ class EventPackageServiceTest extends EventApiTest {
                 .singleElement()
                 .extracting(EventPackage.Category::matchSeconds)
                 .isEqualTo(240);
+    }
+
+    // docs/producto/asistente-eventos.md: a category's own variant of a test goes with its category.
+    @Test
+    void aCategorysVariantTravelsWithItsCategory() throws Exception {
+        call(
+                        put("/api/v1/events/" + eventId + "/tests").content("""
+                        {"tests":[{"name":"Suelo","matchSeconds":60,"pointsLimit":0,"scoring":%s,"format":%s,
+                          "plays":[{"categoryId":"%s","matchSeconds":30},{"categoryId":"%s"}]}]}""".formatted(
+                                        EventSetupApiTest.SCORING,
+                                        EventSetupApiTest.FORMAT,
+                                        categoryId("7-8"),
+                                        categoryId("9-10"))),
+                        "club1")
+                .andExpect(status().isOk());
+        var exported = packages.export(eventId, accountId("club1"));
+        emptyDatabase();
+
+        var loaded =
+                packages.export(packages.load(json.writeValueAsBytes(exported)).eventId(), accountId("club1"));
+
+        assertThat(loaded.event().tests()).isEqualTo(exported.event().tests());
+        assertThat(loaded.event().tests())
+                .extracting(EventPackage.TestEntry::category, EventPackage.TestEntry::matchSeconds)
+                .containsExactly(tuple(null, 60), tuple("7-8", 30));
+        assertThat(loaded.categories())
+                .filteredOn(c -> List.of("7-8", "9-10").contains(c.name()))
+                .extracting(EventPackage.Category::tests)
+                .containsExactly(List.of("Suelo"), List.of("Suelo"));
     }
 
     @Test

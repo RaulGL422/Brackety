@@ -3,6 +3,8 @@
 Decidido con Raul (2026-12-06) y hecho en `feat/trofeo-montaje` (#246). Maquetas en el lienzo «Brackety · Trofeo» (artifact de Claude).
 
 ## 1. Crear: lo raro, en «Opciones avanzadas»
+> Superado (2026-12-12): crear es el asistente de `asistente-eventos.md` y las opciones avanzadas desaparecen (se activan solas con las pruebas).
+
 Decidido por Raul: lo raro va en casillas dentro de «Opciones avanzadas», no a la vista. Sin campos de número ahí: descanso y diferencia siguen en Ajustes → Evento y reglas. El paso a paso tras crear, para más adelante.
 
 **A la vista en «Nuevo evento»**: tipo (Liga o Torneo), nombre, fecha (en liga, la de la 1.ª jornada), deporte y tapices. Una liga nace con 10 puntos por asistir (se cambian en Ajustes).

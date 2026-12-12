@@ -74,7 +74,7 @@ class TemporaryAccessRepository {
   Future<TemporaryAccess> create(
     String eventId, {
     required String name,
-    required StaffRole role,
+    StaffRole? role,
     int? mat,
     Set<EventPermission>? permissions,
   }) => _one(
@@ -82,7 +82,7 @@ class TemporaryAccessRepository {
       _base(eventId),
       data: {
         'name': name,
-        'role': role.wire,
+        'role': ?role?.wire,
         'mat': ?mat,
         'permissions': ?permissions?.map((p) => p.wire).toList(),
       },

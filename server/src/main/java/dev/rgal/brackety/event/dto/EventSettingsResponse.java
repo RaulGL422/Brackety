@@ -36,7 +36,8 @@ public record EventSettingsResponse(
         WarningReasons warningReasons,
         ScoringRules scoring,
         List<TestResponse> tests,
-        @JsonUnwrapped EventOptions options) {
+        @JsonUnwrapped EventOptions options,
+        String place) {
 
     /** For a helper: everything but who the staff are and their sign-ins. */
     public EventSettingsResponse withoutStaff() {
@@ -60,10 +61,14 @@ public record EventSettingsResponse(
                 warningReasons,
                 scoring,
                 tests,
-                options);
+                options,
+                place);
     }
 
-    /** A test of the event (Trofeo de Navidad): {@code matchSeconds} 0, no clock; {@code pointsLimit} 0, no limit. */
+    /**
+     * A test of the event (Trofeo de Navidad): {@code matchSeconds} 0, no clock; {@code pointsLimit} 0, no limit. A
+     * category's variant has {@code variantOf} (its test) and {@code categoryId}.
+     */
     public record TestResponse(
             UUID id,
             String name,
@@ -71,7 +76,9 @@ public record EventSettingsResponse(
             int pointsLimit,
             ScoringRules scoring,
             int minRestSeconds,
-            List<String> warningReasons) {
+            List<String> warningReasons,
+            UUID variantOf,
+            UUID categoryId) {
 
         public static TestResponse of(Modality m) {
             return new TestResponse(
@@ -81,7 +88,9 @@ public record EventSettingsResponse(
                     m.individual().pointsLimit(),
                     m.scoring(),
                     m.getMinRestSeconds(),
-                    m.getOwnWarningReasons());
+                    m.getOwnWarningReasons(),
+                    m.getVariantOf(),
+                    m.getCategoryId());
         }
     }
 
@@ -96,10 +105,16 @@ public record EventSettingsResponse(
 
     /**
      * {@code personName}: who is behind the account in this event, set by the club; null until then. {@code roles}:
-     * the account's roles in the event. {@code permissions}: what the club lets them do (F1-7 C).
+     * the account's roles in the event. {@code permissions}: what the club lets them do (F1-7 C). {@code thisPhaseOnly}: a
+     * new phase does not bring them.
      */
     public record StaffMember(
-            UUID id, String username, String personName, List<EventRole> roles, Set<EventPermission> permissions) {}
+            UUID id,
+            String username,
+            String personName,
+            List<EventRole> roles,
+            Set<EventPermission> permissions,
+            boolean thisPhaseOnly) {}
 
     /**
      * {@code teamSize} is null in an individual category. {@code allAges}: the one the event was born with, which the

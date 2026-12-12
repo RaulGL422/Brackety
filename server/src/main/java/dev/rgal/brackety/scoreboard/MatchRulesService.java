@@ -47,9 +47,6 @@ class MatchRulesService {
 
     /** The match's test, or the event's own rules when it has none. */
     static Modality modalityOf(Event event, Match match) {
-        return event.tests().stream()
-                .filter(m -> m.getId().equals(match.getModalityId()))
-                .findFirst()
-                .orElse(event.modality());
+        return Modality.find(event, match.getModalityId()).orElse(event.modality());
     }
 }

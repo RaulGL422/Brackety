@@ -222,16 +222,19 @@ class EventResultsTransfer {
                         .update();
             }
         }
+        // A category's variant of a test has the test's name: «name|category», the test itself «name|null».
         var tests = new HashMap<String, UUID>();
-        jdbc.sql("select id, name from modality where event_id = ? and position > 1")
+        jdbc.sql("select id, name, category_id from modality where event_id = ? and position > 1")
                 .param(eventId)
                 .query(rs -> {
-                    tests.put(rs.getString("name"), uuid(rs, "id"));
+                    tests.put(rs.getString("name") + "|" + rs.getObject("category_id"), uuid(rs, "id"));
                 });
         var groups = new HashMap<Integer, UUID>();
+        var groupCategories = new HashMap<Integer, UUID>();
         for (var g : results.groups()) {
             var id = UUID.randomUUID();
             groups.put(g.number(), id);
+            groupCategories.put(g.number(), categories.get(g.categoryName()));
             jdbc.sql("insert into fight_group (id, event_id, category_id, mat_id, number, created_by, created_at)"
                             + " values (?, ?, ?, ?, ?, ?, ?)")
                     .params(
@@ -284,7 +287,7 @@ class EventResultsTransfer {
                             m.reviewReason(),
                             m.winnerSide(),
                             m.endReason(),
-                            m.test() == null ? null : required(tests, m.test(), "match test"),
+                            m.test() == null ? null : test(tests, m.test(), groupCategories.get(m.groupNumber())),
                             Boolean.TRUE.equals(m.tiebreak()))
                     .update();
             var actionIds = new HashMap<Integer, UUID>();
@@ -329,6 +332,11 @@ class EventResultsTransfer {
 
     private static UUID team(Map<Integer, UUID> teams, SideEntry side) {
         return side.teamNumber() == null ? null : required(teams, side.teamNumber(), "match team");
+    }
+
+    private static UUID test(Map<String, UUID> tests, String name, UUID categoryId) {
+        var variant = tests.get(name + "|" + categoryId);
+        return variant != null ? variant : required(tests, name + "|null", "match test");
     }
 
     private static <K> UUID required(Map<K, UUID> ids, K key, String what) {

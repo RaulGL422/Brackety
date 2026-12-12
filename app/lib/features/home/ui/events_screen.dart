@@ -1,6 +1,7 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../appearance/data/device_prefs.dart';
@@ -9,9 +10,10 @@ import '../../auth/data/registration.dart';
 import '../../auth/state/account_controller.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
-import '../../league/ui/new_event_dialog.dart';
+import '../../setup/ui/drafts_section.dart';
 import '../data/league_overview.dart';
 import 'account_menu.dart';
+import 'between_phases_card.dart';
 import 'finished_list.dart';
 import 'league_cards.dart';
 
@@ -127,6 +129,7 @@ class _Sections extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const DraftsSection(),
             if (sections.live.isNotEmpty)
               _Section(
                 title: l10n.homeLive,
@@ -142,7 +145,10 @@ class _Sections extends ConsumerWidget {
                 columns: wide ? 2 : 1,
                 children: [
                   for (final league in sections.upcoming)
-                    UpcomingCard(league: league),
+                    if (league.stage == LeagueStage.between)
+                      BetweenPhasesCard(league: league)
+                    else
+                      UpcomingCard(league: league),
                 ],
               ),
             // This device may hide them («Ajustes de la app»).
@@ -295,7 +301,7 @@ class _Empty extends StatelessWidget {
             FilledButton.icon(
               icon: const Icon(Icons.add),
               label: Text(l10n.homeCreateFirst),
-              onPressed: () => showNewEventDialog(context),
+              onPressed: () => context.push('/events/new'),
             ),
           ],
           const SizedBox(height: AppSpacing.xxxl),
@@ -322,7 +328,7 @@ class _NewEventButton extends StatelessWidget {
         ),
         icon: const Icon(Icons.add),
         label: Text(l10n.newEventButton),
-        onPressed: () => showNewEventDialog(context),
+        onPressed: () => context.push('/events/new'),
       );
     }
     return FloatingActionButton.extended(
@@ -333,7 +339,7 @@ class _NewEventButton extends StatelessWidget {
       ),
       icon: const Icon(Icons.add),
       label: Text(l10n.newEventButton),
-      onPressed: () => showNewEventDialog(context),
+      onPressed: () => context.push('/events/new'),
     );
   }
 }

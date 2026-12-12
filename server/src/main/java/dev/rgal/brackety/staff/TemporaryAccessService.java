@@ -46,7 +46,7 @@ import org.springframework.transaction.annotation.Transactional;
  * new code and password, the old device out) or ends it at any moment.
  */
 @Service
-class TemporaryAccessService implements TemporarySignIn {
+public class TemporaryAccessService implements TemporarySignIn {
 
     /** QR accesses an event may create: a whole hall's staff, not an account factory. */
     static final int MAX_PER_EVENT = 60;
@@ -124,6 +124,12 @@ class TemporaryAccessService implements TemporarySignIn {
             UUID eventId, UUID accountId, String name, EventRole role, Integer mat, Set<EventPermission> permissions) {
         access.require(eventId, accountId, EventRole.CLUB);
         phase.requireNotFinished(eventId);
+        // Without a role, by what they may do (docs/producto/asistente-eventos.md: everyone is a helper).
+        if (role == null) {
+            role = mat != null || (permissions != null && permissions.contains(EventPermission.OWN_MAT))
+                    ? EventRole.MAT_MANAGER
+                    : EventRole.GROUPER;
+        }
         if (role == EventRole.CLUB) {
             throw EventException.invalid("A QR access is for a helper or a mat manager.");
         }
