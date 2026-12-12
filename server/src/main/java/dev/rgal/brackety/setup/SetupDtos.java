@@ -103,7 +103,7 @@ public final class SetupDtos {
 
     /**
      * The next phase of the league (docs/producto/asistente-eventos.md, «Preparar la fase»). {@code attendancePoints}
-     * and {@code mats} null: as the phase before; {@code carry} null: everything but the tests. {@code tests} null: the
+     * and {@code mats} null: as the phase before; {@code matManagers}: each mat's, in order (null: each keeps its own if they come); {@code carry} null: everything but the tests. {@code tests} null: the
      * tests come with {@code carry.tests()}, or it has none yet. {@code reenrol}: people of other phases to enter.
      */
     public record PrepareRequest(
@@ -113,6 +113,7 @@ public final class SetupDtos {
             @NotBlank @Size(max = 40) String discipline,
             @Min(0) @Max(100) Integer attendancePoints,
             @Min(0) @Max(20) Integer mats,
+            @Size(max = 20) List<UUID> matManagers,
             Carry carry,
             @Size(max = 20) List<@NotNull @Valid SetupTest> tests,
             @Size(max = 30) Map<@NotBlank String, @NotNull @Size(max = 20) List<@NotBlank String>> order,

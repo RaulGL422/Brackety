@@ -34,3 +34,38 @@ class StepHeading extends StatelessWidget {
     );
   }
 }
+
+/// A line that says what is missing ([problem]) or what to know.
+class SetupNotice extends StatelessWidget {
+  const SetupNotice({
+    super.key,
+    required this.text,
+    this.problem = false,
+    this.onTap,
+  });
+
+  final String text;
+  final bool problem;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: AppSpacing.s),
+      color: problem ? scheme.errorContainer : scheme.surfaceContainerHigh,
+      child: ListTile(
+        leading: Icon(
+          problem ? Icons.error_outline : Icons.info_outline,
+          color: problem ? scheme.onErrorContainer : null,
+        ),
+        title: Text(
+          text,
+          style: TextStyle(color: problem ? scheme.onErrorContainer : null),
+        ),
+        trailing: onTap == null ? null : const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
+}

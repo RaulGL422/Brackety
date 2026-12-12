@@ -13,6 +13,7 @@ import dev.rgal.brackety.event.Mat;
 import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.league.dto.LeagueDtos.Carry;
 import java.util.HashSet;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
@@ -48,14 +49,15 @@ public class PhaseCarryOver {
 
     /** As before the assistant: everything but the tests. */
     void copy(Event source, UUID to) {
-        copy(source, to, Carry.DEFAULT, null);
+        copy(source, to, Carry.DEFAULT, null, null);
     }
 
     /**
      * What «Qué se trae» says (docs/producto/asistente-eventos.md). {@code mats}: how many the new phase has (null: as
-     * many as this one); with {@code carry.mats()} each keeps its mat manager if they come too.
+     * many as this one). {@code matManagers}: each mat's, in order (null: each keeps its own if they come too); the
+     * caller checks them once the team is in.
      */
-    public void copy(Event source, UUID to, Carry carry, Integer matCount) {
+    public void copy(Event source, UUID to, Carry carry, Integer matCount, List<UUID> matManagers) {
         var from = source.getId();
         options.set(to, options.of(source));
         var kept = new HashSet<UUID>();
@@ -71,10 +73,15 @@ public class PhaseCarryOver {
         var sourceMats = mats.findByEventIdOrderByNumber(from);
         var count = matCount == null ? sourceMats.size() : matCount;
         for (int number = 1; number <= count; number++) {
-            var matManager = carry.mats() && number <= sourceMats.size()
-                    ? sourceMats.get(number - 1).getMatManagerAccountId()
-                    : null;
-            mats.save(new Mat(to, number, kept.contains(matManager) ? matManager : null));
+            UUID matManager;
+            if (matManagers != null) {
+                matManager = number <= matManagers.size() ? matManagers.get(number - 1) : null;
+            } else {
+                var before =
+                        number <= sourceMats.size() ? sourceMats.get(number - 1).getMatManagerAccountId() : null;
+                matManager = kept.contains(before) ? before : null;
+            }
+            mats.save(new Mat(to, number, matManager));
         }
         if (carry.categories()) {
             for (var c : categories.findByEventIdOrderByMinAge(from)) {

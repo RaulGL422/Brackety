@@ -172,7 +172,8 @@ public class EventService {
         return settingsView.of(event);
     }
 
-    private void requireEventMatManagers(UUID eventId, List<UUID> managersByMat) {
+    /** Each mat's manager, if any, is one of the event's and on no other mat. */
+    public void requireEventMatManagers(UUID eventId, List<UUID> managersByMat) {
         var assigned = managersByMat.stream().filter(Objects::nonNull).toList();
         if (!matManagerIds(eventId).containsAll(assigned)) {
             throw EventException.invalid("Only the event's mat managers can be assigned to a mat.");

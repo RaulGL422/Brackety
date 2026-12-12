@@ -1,5 +1,6 @@
 package dev.rgal.brackety.setup;
 
+import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
@@ -97,8 +98,7 @@ class PhasePreparation {
         if (!carry.measures()) {
             phase.setMeasureRequirements(null, null);
         }
-        carryOver.copy(source, phase.getId(), carry, request.mats());
-        events.flush();
+        bringOver(source, phase.getId(), carry, request);
         var sourceCategories = categories.findByEventIdOrderByMinAge(source.getId());
         if (request.tests() != null && !request.tests().isEmpty()) {
             tests.apply(phase.getId(), accountId, request.tests(), request.order(), null);
@@ -131,5 +131,14 @@ class PhasePreparation {
         }
         publisher.publishEvent(new PhaseCreated(eventId, phase.getId()));
         return PhaseResponse.of(phase, added);
+    }
+
+    // The mats' managers are checked once their team is in the new phase.
+    private void bringOver(Event source, UUID phaseId, Carry carry, PrepareRequest request) {
+        carryOver.copy(source, phaseId, carry, request.mats(), request.matManagers());
+        events.flush();
+        if (request.matManagers() != null) {
+            eventService.requireEventMatManagers(phaseId, request.matManagers());
+        }
     }
 }

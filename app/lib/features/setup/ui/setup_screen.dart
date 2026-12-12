@@ -16,6 +16,7 @@ import '../data/setup_draft.dart';
 import '../data/setup_repository.dart';
 import 'setup_steps.dart';
 import 'step_review.dart';
+import 'steps_mats.dart';
 import 'steps_prepare.dart';
 
 /// The creation assistant (docs/producto/asistente-eventos.md): a new league or tournament, or
@@ -130,7 +131,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         }
         final id = await repository.prepare(
           d.fromEventId!,
-          d.toPrepareRequest(_draftId, phaseCategories),
+          d.toPrepareRequest(
+            _draftId,
+            phaseCategories,
+            PreviousMats.of(
+              ref.read(eventSettingsProvider(d.fromEventId!)).value,
+            ).of(d),
+          ),
         );
         _refresh();
         if (mounted) context.go('/events/$id/club');
@@ -176,6 +183,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     final phaseCategories = [
       for (final c in settings?.categories ?? const <EventCategory>[]) c.name,
     ];
+    final previous = PreviousMats.of(settings);
     final wide = WindowSize.of(context) == WindowSize.expanded;
     final body = SetupStepBody(
       step: _step,
@@ -185,7 +193,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       onKind: (mode) => setState(() => _draft = d.as(mode)),
       goTo: (s) => _go(_steps.indexOf(s)),
       phaseCategories: phaseCategories,
-      previousMats: settings?.managersByMat.length ?? 0,
+      previous: previous,
       phaseNumber: league?.nextNumber,
       error: _error,
     );

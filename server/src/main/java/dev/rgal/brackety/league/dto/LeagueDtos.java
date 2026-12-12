@@ -152,13 +152,12 @@ public final class LeagueDtos {
 
     /**
      * What a new phase brings from the one before (docs/producto/asistente-eventos.md, «Qué se trae»): the staff and
-     * their permissions, the mats with their mat managers, the categories, the clubs, the measures asked and the
+     * their permissions, the categories, the clubs, the measures asked and the
      * tests. Each phase prepares its own tests unless the club brings them.
      */
-    public record Carry(
-            boolean staff, boolean mats, boolean categories, boolean organizations, boolean measures, boolean tests) {
+    public record Carry(boolean staff, boolean categories, boolean organizations, boolean measures, boolean tests) {
 
-        public static final Carry DEFAULT = new Carry(true, true, true, true, true, false);
+        public static final Carry DEFAULT = new Carry(true, true, true, true, false);
     }
 
     /** Someone from another phase of the league not entered in this one; their latest entry. */
