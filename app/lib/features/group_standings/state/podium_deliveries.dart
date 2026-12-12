@@ -75,14 +75,28 @@ class PodiumDeliveries extends Notifier<Map<String, bool>> {
           if (key == only) accepted = false;
         }
         if (!ref.mounted) return accepted;
+        // The mark stays until the new list arrives: dropped first, the old one shows for a moment.
+        await _reload(eventId);
+        if (!ref.mounted) return accepted;
         // A newer mark of the same group made meanwhile still has to go.
         if (state[key] == value) state = {...state}..remove(key);
         await _save();
-        ref.invalidate(podiumsProvider(eventId));
       }
       return accepted;
     } finally {
       _sending = false;
+    }
+  }
+
+  Future<void> _reload(String eventId) async {
+    ref.invalidate(podiumsProvider(eventId));
+    final podiums = ref.listen(podiumsProvider(eventId).future, (_, _) {});
+    try {
+      await podiums.read().timeout(const Duration(seconds: 10));
+    } on Object {
+      // Without the list in time the server already has the mark; the next reload shows it.
+    } finally {
+      podiums.close();
     }
   }
 

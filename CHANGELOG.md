@@ -43,6 +43,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Directo: cada tapiz dice de qué habla cada dato («Ahora», «Después» con su grupo y «Todo el tapiz»); en revisión, el aviso y «Revisar resultado» arriba; en móvil, el avance de cada grupo.
 
 ### Arreglado
+- Podios: «Premios entregados» ya no parpadea entre puesto y quitado al marcarlo; la marca se queda hasta que llega la lista nueva del servidor.
 - Tapiz con dos categorías de pruebas distintas: cada una pasa a su siguiente prueba sin esperar a la otra; el tapiz ya no se queda sin combate recomendado.
 - Podios, Clasificación del grupo, Novedades y Conexión: al recargar la página sale la flecha de volver.
 - PC: la rueda del ratón también desplaza la página sobre los márgenes vacíos, no solo sobre el contenido.
