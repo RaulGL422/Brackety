@@ -2,6 +2,7 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../club/ui/measures_editor.dart';
 import '../../club/ui/podium_fields.dart';
 import '../../events/data/measure_rules.dart';
 import '../../league/data/league_models.dart';
@@ -231,34 +232,18 @@ class _Requirement extends StatelessWidget {
   final MeasureRequirement value;
   final ValueChanged<MeasureRequirement> onChanged;
 
+  // As «Ajustes → Peso y estatura» (MeasuresEditor).
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: AppSpacing.xs),
-        SegmentedButton<MeasureRequirement>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(
-              value: MeasureRequirement.off,
-              label: Text(l10n.requirementOff),
-            ),
-            ButtonSegment(
-              value: MeasureRequirement.optional,
-              label: Text(l10n.requirementOptional),
-            ),
-            ButtonSegment(
-              value: MeasureRequirement.required,
-              label: Text(l10n.requirementRequired),
-            ),
-          ],
-          selected: {value},
-          onSelectionChanged: (s) => onChanged(s.first),
-        ),
+    return DropdownButtonFormField<MeasureRequirement>(
+      initialValue: value,
+      decoration: InputDecoration(labelText: label),
+      items: [
+        for (final r in MeasureRequirement.values)
+          DropdownMenuItem(value: r, child: Text(requirementText(l10n, r))),
       ],
+      onChanged: (r) => onChanged(r!),
     );
   }
 }

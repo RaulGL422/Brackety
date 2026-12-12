@@ -40,6 +40,7 @@ class _LeaguePlanSectionState extends ConsumerState<LeaguePlanSection> {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final played = league.phases.length;
     final count = league.plannedPhases;
+    final plan = _plan(l10n);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
       child: Column(
@@ -55,7 +56,7 @@ class _LeaguePlanSectionState extends ConsumerState<LeaguePlanSection> {
             hint: count == null ? l10n.leaguePlanOpenHint : null,
             onChanged: _saving ? (_) {} : (n) => _save(n, _fit(l10n, n)),
           ),
-          for (final p in league.plan)
+          for (final p in plan)
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: CircleAvatar(child: Text('${p.number}')),
@@ -71,7 +72,7 @@ class _LeaguePlanSectionState extends ConsumerState<LeaguePlanSection> {
                 ].join(' · '),
               ),
               trailing: const Icon(Icons.edit_outlined),
-              onTap: _saving ? null : () => _edit(p),
+              onTap: _saving ? null : () => _edit(p, plan),
             ),
           const SizedBox(height: AppSpacing.s),
           Align(
@@ -102,7 +103,14 @@ class _LeaguePlanSectionState extends ConsumerState<LeaguePlanSection> {
     ];
   }
 
-  Future<void> _edit(PlannedPhase phase) async {
+  /// Every phase still to come, also those the club knows nothing of yet.
+  List<PlannedPhase> _plan(AppLocalizations l10n) =>
+      switch (league.plannedPhases) {
+        final count? => _fit(l10n, count),
+        null => league.plan,
+      };
+
+  Future<void> _edit(PlannedPhase phase, List<PlannedPhase> plan) async {
     var edited = phase;
     final saved = await showDialog<bool>(
       context: context,
@@ -131,7 +139,7 @@ class _LeaguePlanSectionState extends ConsumerState<LeaguePlanSection> {
     );
     if (saved != true) return;
     await _save(league.plannedPhases ?? phase.number, [
-      for (final p in league.plan) p.number == phase.number ? edited : p,
+      for (final p in plan) p.number == phase.number ? edited : p,
     ]);
   }
 

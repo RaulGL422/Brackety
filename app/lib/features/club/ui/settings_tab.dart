@@ -154,6 +154,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
             child: Text(DateFormat.yMMMMd(locale).format(_date)),
           ),
         ),
+        const SizedBox(height: AppSpacing.m),
         TextFormField(
           controller: _place,
           decoration: InputDecoration(labelText: l10n.setupPlace),
