@@ -70,14 +70,12 @@ public class NewEventService {
         var now = clock.instant();
         var kind = Objects.requireNonNullElse(request.kind(), EventKind.COMPETITION);
         var league = new League(accountId, name, now);
-        if (kind == EventKind.LEAGUE && Boolean.TRUE.equals(request.globalStandings())) {
+        if (kind == EventKind.LEAGUE && request.globalStandings()) {
             league.update(name, league.getPodium(), true);
         }
         league = leagues.save(league);
         // Attendance points only make sense across the phases of a league.
-        var attendance = kind == EventKind.LEAGUE
-                ? Objects.requireNonNullElse(request.attendancePoints(), LEAGUE_ATTENDANCE_POINTS)
-                : 0;
+        var attendance = kind == EventKind.LEAGUE ? LEAGUE_ATTENDANCE_POINTS : 0;
         var event = new Event(
                 accountId,
                 league.getId(),
@@ -90,14 +88,7 @@ public class NewEventService {
                 sport.rules().modality(),
                 now);
         event = events.save(event);
-        options.set(
-                event.getId(),
-                new EventOptions(
-                        Boolean.TRUE.equals(request.multipleTests()),
-                        Boolean.TRUE.equals(request.teamCategories()),
-                        Boolean.TRUE.equals(request.wildcards()),
-                        false,
-                        null));
+        options.set(event.getId(), new EventOptions(request.multipleTests(), false, false, false, null));
         staff.save(new EventStaff(event.getId(), accountId, EventRole.CLUB));
         for (int number = 1; number <= request.mats(); number++) {
             mats.save(new Mat(event.getId(), number, null));

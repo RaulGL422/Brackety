@@ -2,23 +2,24 @@ package dev.rgal.brackety.event;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import dev.rgal.brackety.league.dto.LeagueDtos.NewEventRequest;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** Creating an event with its kind and advanced options, and its «Todas las edades» (docs/producto/montar-evento.md). */
+/** A new event with its kind and options, and its «Todas las edades» until the club makes its categories. */
 class NewEventOptionsTest extends EventApiTest {
 
     @Test
     void aLeagueIsBornWithItsOptionsAndOneCategoryForAllAges() throws Exception {
-        var event = create("""
-                {"name":"Liga Tambo","date":"2027-01-24","discipline":"TAMBO","mats":2,"kind":"LEAGUE",
-                 "multipleTests":true,"globalStandings":true}""");
+        var event = newEvent(
+                "arbitro1",
+                new NewEventRequest("Liga Tambo", LocalDate.of(2027, 1, 24), "TAMBO", 2, EventKind.LEAGUE, true, true));
 
         call(get("/api/v1/events/" + event + "/settings"), "arbitro1")
                 .andExpect(jsonPath("$.attendancePoints").value(10))
@@ -41,8 +42,7 @@ class NewEventOptionsTest extends EventApiTest {
 
     @Test
     void theClubsFirstCategoryReplacesTheOneForAllAges() throws Exception {
-        var event = create("""
-                {"name":"Open","date":"2027-01-24","discipline":"TAMBO","mats":1}""");
+        var event = newEvent("arbitro1", "Open", "TAMBO", 1);
         var allAges = UUID.fromString(JsonPath.read(
                 call(get("/api/v1/events/" + event + "/settings"), "arbitro1")
                         .andReturn()
@@ -63,8 +63,7 @@ class NewEventOptionsTest extends EventApiTest {
 
     @Test
     void renamedItIsTheClubsOwnAndStays() throws Exception {
-        var event = create("""
-                {"name":"Open","date":"2027-01-24","discipline":"TAMBO","mats":1}""");
+        var event = newEvent("arbitro1", "Open", "TAMBO", 1);
         var allAges = JsonPath.read(
                 call(get("/api/v1/events/" + event + "/settings"), "arbitro1")
                         .andReturn()
@@ -86,8 +85,7 @@ class NewEventOptionsTest extends EventApiTest {
 
     @Test
     void teamCategoriesStayOnWhileOneIsATeamOne() throws Exception {
-        var event = create("""
-                {"name":"Open","date":"2027-01-24","discipline":"TAMBO","mats":1}""");
+        var event = newEvent("arbitro1", "Open", "TAMBO", 1);
 
         // Making a team category turns the option on by itself.
         call(put("/api/v1/events/" + event + "/categories").content("""
@@ -103,8 +101,8 @@ class NewEventOptionsTest extends EventApiTest {
 
     @Test
     void turningTestsOffLeavesNoCategoryWithTests() throws Exception {
-        var event = create("""
-                {"name":"Trofeo","date":"2027-01-24","discipline":"TAMBO","mats":1,"multipleTests":true}""");
+        var event = newEvent(
+                "arbitro1", new NewEventRequest("Trofeo", LocalDate.of(2027, 1, 24), "TAMBO", 1, null, true, false));
         var test = JsonPath.<String>read(
                 call(
                                 put("/api/v1/events/" + event + "/tests")
@@ -141,8 +139,7 @@ class NewEventOptionsTest extends EventApiTest {
 
     @Test
     void wildcardsAreOffInANewEventAndTheClubTurnsThemOn() throws Exception {
-        var event = create("""
-                {"name":"Open","date":"2027-01-24","discipline":"TAMBO","mats":1}""");
+        var event = newEvent("arbitro1", "Open", "TAMBO", 1);
         call(get("/api/v1/events"), "arbitro1")
                 .andExpect(jsonPath("$[?(@.id == '%s')].wildcards".formatted(event))
                         .value(false));
@@ -160,8 +157,7 @@ class NewEventOptionsTest extends EventApiTest {
     // Ajustes, «Podios y empates» and «Elegir por categoría cómo van a los tapices» (Raul, 2026-12-08).
     @Test
     void theClubSetsTheEventsPodiumAndSharedMatsAndACategoryItsOwn() throws Exception {
-        var event = create("""
-                {"name":"Open","date":"2027-01-24","discipline":"TAMBO","mats":1}""");
+        var event = newEvent("arbitro1", "Open", "TAMBO", 1);
         call(get("/api/v1/events/" + event + "/settings"), "arbitro1")
                 .andExpect(jsonPath("$.sharedMats").value(false))
                 .andExpect(jsonPath("$.podium.firsts").value(1))
@@ -216,20 +212,10 @@ class NewEventOptionsTest extends EventApiTest {
 
     @Test
     void thePhaseSaysWhetherTheServerHasAPrivacyContact() throws Exception {
-        var event = create("""
-                {"name":"Open","date":"2027-01-24","discipline":"TAMBO","mats":1}""");
+        var event = newEvent("arbitro1", "Open", "TAMBO", 1);
 
         call(get("/api/v1/events/" + event + "/phase"), "arbitro1")
                 .andExpect(jsonPath("$.state").value("NOT_STARTED"))
                 .andExpect(jsonPath("$.privacyContact").value(true));
-    }
-
-    private UUID create(String json) throws Exception {
-        var body = call(post("/api/v1/events").content(json), "arbitro1")
-                .andExpect(status().isCreated())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-        return UUID.fromString(JsonPath.read(body, "$.eventId"));
     }
 }

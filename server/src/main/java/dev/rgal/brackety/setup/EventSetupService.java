@@ -82,10 +82,7 @@ class EventSetupService {
                         request.mats(),
                         request.kind(),
                         true,
-                        false,
-                        null,
-                        league && Boolean.TRUE.equals(request.globalStandings()),
-                        false));
+                        league && Boolean.TRUE.equals(request.globalStandings())));
         var eventId = created.eventId();
         var event = events.get(eventId);
         event.setup().setPlace(request.place());

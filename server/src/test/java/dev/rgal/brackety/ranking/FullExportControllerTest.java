@@ -71,13 +71,7 @@ class FullExportControllerTest extends EventApiTest {
 
     @Test
     void aCompetitionsDownloadsNeverTalkOfPhasesNorLeague() throws Exception {
-        var body = call(post("/api/v1/events").content("""
-                        {"name":"Open de grappling","date":"2027-05-08","discipline":"GRAPPLING","mats":1}"""), "club1")
-                .andExpect(status().isCreated())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-        var open = UUID.fromString(JsonPath.read(body, "$.eventId"));
+        var open = newEvent("club1", "Open de grappling", "GRAPPLING", 1);
 
         var response = call(get("/api/v1/events/" + open + "/export/full"), "club1")
                 .andExpect(status().isOk())

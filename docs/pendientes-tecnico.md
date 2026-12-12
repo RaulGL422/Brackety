@@ -19,7 +19,6 @@ Lo técnico que espera, sin fecha. Parte de `pendientes.md` (secciones 5 y 7). L
 - [ ] Backup en Windows si el portátil llega a ser servidor fijo.
 - [ ] Web sin conexión completa por https (la app guardada en el navegador); en http del pabellón no es posible.
 - [ ] Antes de borrar `docs/` (repositorio público): pasar lo imprescindible a `CLAUDE.md` o a un README.
-- [ ] Quitar `POST /api/v1/events`: la app crea con el asistente (`POST /api/v1/events/setup`); lo usan aún muchos tests como preparación.
 
 ## Por investigar
 - Sambo: confirmar con su reglamento oficial qué cabe ya en `ScoringRules` (escalera de amonestaciones, victoria total, último en puntuar) y qué falta (inmovilizaciones con cronómetro). Las hojas imprimen «Sumisión» para cualquier acción de victoria.
