@@ -1,6 +1,8 @@
 package dev.rgal.brackety.league.dto;
 
+import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventKind;
+import dev.rgal.brackety.event.PhaseState;
 import dev.rgal.brackety.event.sport.SportVersion;
 import dev.rgal.brackety.league.Podium;
 import jakarta.validation.Valid;
@@ -29,14 +31,49 @@ public final class LeagueDtos {
             List<CategoryPodiumDto> categoryPodiums,
             List<PhaseResponse> phases,
             List<String> categoryNames,
-            List<DisciplineResponse> disciplines) {}
+            List<DisciplineResponse> disciplines,
+            Integer plannedPhases,
+            boolean closed,
+            List<PlannedPhase> plan) {}
+
+    /**
+     * A phase still to prepare (docs/producto/asistente-eventos.md): what the club knows of it; all but its number and
+     * name may be unknown yet.
+     */
+    public record PlannedPhase(
+            @Min(2) @Max(20) int number,
+            @NotBlank @Size(max = 120) String name,
+            LocalDate date,
+            @Size(max = 120) String place,
+            @Size(max = 40) String discipline,
+            @Min(1) @Max(20) Integer mats) {}
 
     public record CategoryPodiumDto(
             @NotBlank @Size(max = 40) String categoryName,
             @NotNull @Valid Podium podium) {}
 
     public record PhaseResponse(
-            UUID eventId, int number, String name, LocalDate date, String discipline, int participants) {}
+            UUID eventId,
+            int number,
+            String name,
+            LocalDate date,
+            String discipline,
+            int participants,
+            PhaseState state,
+            String place) {
+
+        public static PhaseResponse of(Event e, int participants) {
+            return new PhaseResponse(
+                    e.getId(),
+                    e.getPhaseNumber(),
+                    e.getName(),
+                    e.getEventDate(),
+                    e.getSport().code(),
+                    participants,
+                    e.phaseState(),
+                    e.setup().getPlace());
+        }
+    }
 
     /**
      * A new event with {@code mats} mats and no mat manager yet. {@code kind}: a single-day competition (null) or the first
@@ -73,18 +110,31 @@ public final class LeagueDtos {
         }
     }
 
+    /** {@code plannedPhases} and {@code plan}: null keeps them; the plan holds the phases still to prepare. */
     public record LeagueRequest(
             @NotBlank @Size(max = 120) String name,
             @NotNull @Valid Podium podium,
             @NotNull @Size(max = 30) List<@NotNull @Valid CategoryPodiumDto> categoryPodiums,
-            Boolean globalStandings) {}
+            Boolean globalStandings,
+            @Min(1) @Max(20) Integer plannedPhases,
+            @Size(max = 19) List<@NotNull @Valid PlannedPhase> plan) {
 
-    /** The next phase: it copies the mats with their mat managers, the staff, categories and organizations. */
-    public record NewPhaseRequest(
-            @NotBlank @Size(max = 120) String name,
-            @NotNull LocalDate date,
-            @NotBlank @Size(max = 40) String discipline,
-            @Min(0) @Max(100) int attendancePoints) {}
+        public LeagueRequest(
+                String name, Podium podium, List<CategoryPodiumDto> categoryPodiums, Boolean globalStandings) {
+            this(name, podium, categoryPodiums, globalStandings, null, null);
+        }
+    }
+
+    /**
+     * What a new phase brings from the one before (docs/producto/asistente-eventos.md, «Qué se trae»): the staff and
+     * their permissions, the mats with their mat managers, the categories, the clubs, the measures asked and the
+     * tests. Each phase prepares its own tests unless the club brings them.
+     */
+    public record Carry(
+            boolean staff, boolean mats, boolean categories, boolean organizations, boolean measures, boolean tests) {
+
+        public static final Carry DEFAULT = new Carry(true, true, true, true, true, false);
+    }
 
     /** Someone from another phase of the league not entered in this one; their latest entry. */
     public record Candidate(

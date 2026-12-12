@@ -6,20 +6,17 @@ import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
-import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventRepository;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.EventService;
-import dev.rgal.brackety.event.PhaseCreated;
 import dev.rgal.brackety.event.sport.SportCatalog;
 import dev.rgal.brackety.league.dto.LeagueDtos.Candidate;
 import dev.rgal.brackety.league.dto.LeagueDtos.CategoryPodiumDto;
 import dev.rgal.brackety.league.dto.LeagueDtos.DisciplineResponse;
 import dev.rgal.brackety.league.dto.LeagueDtos.LeagueRequest;
 import dev.rgal.brackety.league.dto.LeagueDtos.LeagueResponse;
-import dev.rgal.brackety.league.dto.LeagueDtos.NewPhaseRequest;
 import dev.rgal.brackety.league.dto.LeagueDtos.PhaseResponse;
 import dev.rgal.brackety.league.dto.LeagueDtos.ReenrolRequest;
 import dev.rgal.brackety.league.dto.LeagueDtos.ReenrolResponse;
@@ -49,6 +46,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class LeagueService {
 
     private final LeagueRepository leagues;
+    private final LeaguePlanner planner;
     private final CategoryPodiumRepository podiums;
     private final EventRepository events;
     private final EventService eventService;
@@ -64,6 +62,7 @@ public class LeagueService {
 
     LeagueService(
             LeagueRepository leagues,
+            LeaguePlanner planner,
             CategoryPodiumRepository podiums,
             EventRepository events,
             EventService eventService,
@@ -77,6 +76,7 @@ public class LeagueService {
             LegalService legal,
             Clock clock) {
         this.leagues = leagues;
+        this.planner = planner;
         this.podiums = podiums;
         this.events = events;
         this.eventService = eventService;
@@ -115,32 +115,19 @@ public class LeagueService {
         for (var c : request.categoryPodiums()) {
             podiums.save(new CategoryPodium(league.getId(), c.categoryName().strip(), c.podium()));
         }
+        if (request.plannedPhases() != null) {
+            planner.plan(league, request.plannedPhases(), request.plan() == null ? List.of() : request.plan());
+        }
         return response(league);
     }
 
-    /** Creates the next phase from this one's configuration; it has no entries yet. Returns its event id. */
+    /** «Cerrar la liga»: it goes to «Finalizados»; results can still be corrected. Open again with {@code closed} false. */
     @Transactional
-    public PhaseResponse createPhase(UUID eventId, UUID accountId, NewPhaseRequest request) {
+    public LeagueResponse close(UUID eventId, UUID accountId, boolean closed) {
         access.require(eventId, accountId, EventRole.CLUB);
-        legal.requirePrivacyContact();
-        var sport = sports.playable(request.discipline());
-        var source = eventService.get(eventId);
-        if (source.getKind() == EventKind.COMPETITION) {
-            throw EventException.conflict("COMPETITION_HAS_NO_PHASES", "A competition is a single event.");
-        }
-        var phases = events.findByLeagueIdOrderByPhaseNumber(source.getLeagueId());
-        var number = phases.getLast().getPhaseNumber() + 1;
-        var phase = events.save(source.nextPhase(
-                number, sport, request.name().strip(), request.date(), request.attendancePoints(), clock.instant()));
-        carryOver.copy(source, phase.getId());
-        publisher.publishEvent(new PhaseCreated(eventId, phase.getId()));
-        return new PhaseResponse(
-                phase.getId(),
-                number,
-                phase.getName(),
-                phase.getEventDate(),
-                phase.getSport().code(),
-                0);
+        var league = leagueOf(eventId);
+        league.setClosedAt(closed ? clock.instant() : null);
+        return response(league);
     }
 
     /** People of the other phases not entered in this one, with their latest entry, by name. */
@@ -243,12 +230,12 @@ public class LeagueService {
                 .collect(Collectors.toMap(Event::getId, Event::getPhaseNumber));
     }
 
-    private League leagueOf(UUID eventId) {
+    public League leagueOf(UUID eventId) {
         var event = eventService.get(eventId);
         return leagues.findById(event.getLeagueId()).orElseThrow(EventException::notFound);
     }
 
-    private LeagueResponse response(League league) {
+    public LeagueResponse response(League league) {
         var phases = events.findByLeagueIdOrderByPhaseNumber(league.getId());
         var counts = participants
                 .findByEventIdIn(phases.stream().map(Event::getId).toList())
@@ -269,15 +256,13 @@ public class LeagueService {
                         .map(c -> new CategoryPodiumDto(c.getCategoryName(), c.getPodium()))
                         .toList(),
                 phases.stream()
-                        .map(e -> new PhaseResponse(
-                                e.getId(),
-                                e.getPhaseNumber(),
-                                e.getName(),
-                                e.getEventDate(),
-                                e.getSport().code(),
-                                counts.getOrDefault(e.getId(), 0L).intValue()))
+                        .map(e -> PhaseResponse.of(
+                                e, counts.getOrDefault(e.getId(), 0L).intValue()))
                         .toList(),
                 categoryNames,
-                sports.latest().stream().map(DisciplineResponse::of).toList());
+                sports.latest().stream().map(DisciplineResponse::of).toList(),
+                league.getPlannedPhases(),
+                league.getClosedAt() != null,
+                planner.ahead(league));
     }
 }

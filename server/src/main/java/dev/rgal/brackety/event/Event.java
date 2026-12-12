@@ -2,6 +2,7 @@ package dev.rgal.brackety.event;
 
 import dev.rgal.brackety.event.sport.SportVersion;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -18,12 +19,13 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Its match rules live in its modalities ({@link Modality}), never here. */
+/** Its match rules live in its modalities ({@link Modality}), never here. Own* getters: null follows the sport. */
 @Entity
 public class Event {
 
@@ -66,6 +68,9 @@ public class Event {
 
     private Instant finishedAt;
     private Instant autoCloseWarnedAt;
+
+    @Embedded
+    private EventSetup setup = new EventSetup();
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "event_id", nullable = false)
@@ -127,6 +132,10 @@ public class Event {
         return kind;
     }
 
+    public EventSetup setup() {
+        return setup != null ? setup : (setup = new EventSetup());
+    }
+
     public PhaseState phaseState() {
         if (finishedAt != null) {
             return PhaseState.FINISHED;
@@ -142,19 +151,13 @@ public class Event {
         return finishedAt;
     }
 
-    public Instant getAutoCloseWarnedAt() {
-        return autoCloseWarnedAt;
-    }
-
     void start(Instant now) {
         startedAt = now;
     }
 
     /** Results played elsewhere (the hall's laptop) came in: the phase started with their first group. */
     public void startedElsewhere(Instant firstGroupAt) {
-        if (startedAt == null) {
-            startedAt = firstGroupAt;
-        }
+        startedAt = startedAt == null ? firstGroupAt : startedAt;
     }
 
     void finish(Instant now) {
@@ -167,24 +170,24 @@ public class Event {
         autoCloseWarnedAt = null;
     }
 
-    void autoCloseWarned(Instant now) {
-        autoCloseWarnedAt = now;
+    /** Whether this is the first warning since it was opened; later days do not warn again. */
+    boolean autoCloseWarned(Instant now) {
+        var first = autoCloseWarnedAt == null;
+        autoCloseWarnedAt = first ? now : autoCloseWarnedAt;
+        return first;
     }
 
     /** Whether weight is asked: the event's own choice, or its sport's. */
     public MeasureRequirement weightRequirement() {
-        return weightRequirement != null
-                ? weightRequirement
-                : sportVersion.rules().weight();
+        return Objects.requireNonNullElse(
+                weightRequirement, sportVersion.rules().weight());
     }
 
     public MeasureRequirement heightRequirement() {
-        return heightRequirement != null
-                ? heightRequirement
-                : sportVersion.rules().height();
+        return Objects.requireNonNullElse(
+                heightRequirement, sportVersion.rules().height());
     }
 
-    /** Null: as the sport says. */
     public MeasureRequirement getOwnWeightRequirement() {
         return weightRequirement;
     }
@@ -200,7 +203,6 @@ public class Event {
                 : sportVersion.rules().warningReasons();
     }
 
-    /** Null: as the sport says. */
     public List<String> getOwnWarningReasons() {
         return warningReasons == null ? null : List.copyOf(warningReasons);
     }
@@ -210,7 +212,6 @@ public class Event {
         warningReasons = reasons == null ? null : ReasonList.clean(reasons);
     }
 
-    /** Null follows the sport. */
     public void setMeasureRequirements(MeasureRequirement weight, MeasureRequirement height) {
         this.weightRequirement = weight;
         this.heightRequirement = height;
@@ -244,16 +245,15 @@ public class Event {
         return eventDate;
     }
 
-    /** Its own rules; the modalities after it are its tests (Trofeo de Navidad). */
+    /** Its own rules; the modalities after it are its tests (Trofeo de Navidad), tests() without their variants. */
     public Modality modality() {
         return modalities.getFirst();
     }
 
     public List<Modality> tests() {
-        return List.copyOf(modalities.subList(1, modalities.size()));
+        return modalities.stream().skip(1).filter(m -> !m.isVariant()).toList();
     }
 
-    // The event's services add and remove its tests here.
     List<Modality> modalities() {
         return modalities;
     }

@@ -1,13 +1,7 @@
 package dev.rgal.brackety.event;
 
-import dev.rgal.brackety.auth.account.Account;
-import dev.rgal.brackety.auth.account.AccountRepository;
 import dev.rgal.brackety.event.dto.EventSettingsRequest;
 import dev.rgal.brackety.event.dto.EventSettingsResponse;
-import dev.rgal.brackety.event.dto.EventSettingsResponse.CategoryResponse;
-import dev.rgal.brackety.event.dto.EventSettingsResponse.MatSettings;
-import dev.rgal.brackety.event.dto.EventSettingsResponse.StaffMember;
-import dev.rgal.brackety.event.dto.EventSettingsResponse.TestResponse;
 import dev.rgal.brackety.event.dto.MeasureRules;
 import dev.rgal.brackety.event.dto.MeasureRulesRequest;
 import dev.rgal.brackety.event.dto.MyEventResponse;
@@ -32,33 +26,30 @@ public class EventService {
     private final EventStaffRepository staff;
     private final MatRepository mats;
     private final EventCategoryRepository categories;
-    private final EventOrganizationRepository organizations;
-    private final AccountRepository accounts;
-    private final StaffNames staffNames;
+    private final EventSettingsView settingsView;
     private final EventAccess access;
     private final MatSync matSync;
     private final EventOptionsService options;
+    private final LeagueOutline leagueOutline;
 
     EventService(
             EventRepository events,
             EventStaffRepository staff,
             MatRepository mats,
             EventCategoryRepository categories,
-            EventOrganizationRepository organizations,
-            AccountRepository accounts,
+            EventSettingsView settingsView,
             EventAccess access,
-            StaffNames staffNames,
             MatSync matSync,
-            EventOptionsService options) {
+            EventOptionsService options,
+            LeagueOutline leagueOutline) {
+        this.leagueOutline = leagueOutline;
         this.matSync = matSync;
         this.options = options;
-        this.staffNames = staffNames;
+        this.settingsView = settingsView;
         this.events = events;
         this.staff = staff;
         this.mats = mats;
         this.categories = categories;
-        this.organizations = organizations;
-        this.accounts = accounts;
         this.access = access;
     }
 
@@ -84,10 +75,13 @@ public class EventService {
         var matByEvent = new HashMap<UUID, Mat>();
         mats.findByMatManagerAccountIdOrderByNumber(accountId).forEach(m -> matByEvent.putIfAbsent(m.getEventId(), m));
         var noWildcards = options.withoutWildcards(rolesByEvent.keySet());
+        var outlines = new HashMap<UUID, LeagueOutline.Outline>();
         return events.findAllById(rolesByEvent.keySet()).stream()
                 .sorted(Comparator.comparing(Event::getEventDate).reversed())
                 .map(event -> {
                     var mat = Optional.ofNullable(matByEvent.get(event.getId()));
+                    var outline = outlines.computeIfAbsent(event.getLeagueId(), leagueOutline::of);
+                    var club = rolesByEvent.get(event.getId()).contains(EventRole.CLUB);
                     return new MyEventResponse(
                             event.getId(),
                             event.getName(),
@@ -103,7 +97,16 @@ public class EventService {
                             event.weightRequirement(),
                             event.heightRequirement(),
                             event.phaseState(),
-                            !noWildcards.contains(event.getId()));
+                            !noWildcards.contains(event.getId()),
+                            event.setup().getPlace(),
+                            outline.plannedPhases(),
+                            outline.closed(),
+                            club
+                                    ? outline.ahead().stream()
+                                            .map(p -> new MyEventResponse.PlannedPhase(
+                                                    p.number(), p.name(), p.date(), p.place(), p.discipline()))
+                                            .toList()
+                                    : List.of());
                 })
                 .toList();
     }
@@ -113,9 +116,9 @@ public class EventService {
         // Whoever adds participants needs the categories; the staff and their emails are the club's alone.
         access.require(eventId, accountId, EventPermission.PARTICIPANTS);
         if (!access.roles(eventId, accountId).contains(EventRole.CLUB)) {
-            return settings(get(eventId)).withoutStaff();
+            return settingsView.of(get(eventId)).withoutStaff();
         }
-        return settings(get(eventId));
+        return settingsView.of(get(eventId));
     }
 
     /** Whether the event asks for weight and height; null follows its sport. */
@@ -164,7 +167,8 @@ public class EventService {
                 rules.superiorityGap());
         updateMats(eventId, current, matManagers);
         options.update(event, request);
-        return settings(event);
+        event.setup().setPlace(request.place());
+        return settingsView.of(event);
     }
 
     private void requireEventMatManagers(UUID eventId, List<UUID> managersByMat) {
@@ -237,54 +241,6 @@ public class EventService {
                 .orElseThrow(EventException::notFound);
         mat.assignMatManager(matManagerAccountId);
         matSync.changed(eventId);
-    }
-
-    private EventSettingsResponse settings(Event event) {
-        var eventCategories = categories.findByEventIdOrderByMinAge(event.getId());
-        var names = staffNames.names(event.getId());
-        var saved = access.savedPermissions(event.getId());
-        var rolesByAccount = staff.findByEventId(event.getId()).stream()
-                .collect(Collectors.groupingBy(
-                        EventStaff::getAccountId, Collectors.mapping(EventStaff::getRole, Collectors.toList())));
-        // Everyone but the club itself, by sign-in.
-        var people = accounts.findAllById(rolesByAccount.keySet()).stream()
-                .filter(a -> !rolesByAccount.get(a.getId()).contains(EventRole.CLUB))
-                .sorted(Comparator.comparing(Account::getEmail))
-                .map(a -> new StaffMember(
-                        a.getId(),
-                        a.getEmail(),
-                        names.get(a.getId()),
-                        rolesByAccount.get(a.getId()).stream().sorted().toList(),
-                        EventAccess.permissions(EnumSet.copyOf(rolesByAccount.get(a.getId())), saved.get(a.getId()))))
-                .toList();
-        var matManagers = people.stream()
-                .filter(p -> p.permissions().contains(EventPermission.OWN_MAT))
-                .toList();
-        return new EventSettingsResponse(
-                event.getName(),
-                event.getEventDate(),
-                event.modality().individual().matchSeconds(),
-                event.modality().individual().pointsLimit(),
-                mats.findByEventIdOrderByNumber(event.getId()).stream()
-                        .map(m -> new MatSettings(m.getId(), m.getNumber(), m.getMatManagerAccountId()))
-                        .toList(),
-                matManagers,
-                people,
-                eventCategories.stream()
-                        .map(c -> event.tests().isEmpty() ? CategoryResponse.of(c, List.of()) : CategoryResponse.of(c))
-                        .toList(),
-                EventOrganizationService.list(organizations, event.getId()),
-                event.getAttendancePoints(),
-                event.getPhaseNumber(),
-                event.getSport().code(),
-                event.modality().team().matchSeconds(),
-                event.modality().team().pointsLimit(),
-                event.modality().getMinRestSeconds(),
-                MeasureRules.of(event),
-                WarningReasons.of(event),
-                event.modality().scoring(),
-                event.tests().stream().map(TestResponse::of).toList(),
-                options.of(event, eventCategories));
     }
 
     private List<UUID> matManagerIds(UUID eventId) {

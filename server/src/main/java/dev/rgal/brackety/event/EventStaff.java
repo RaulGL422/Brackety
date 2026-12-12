@@ -21,6 +21,9 @@ public class EventStaff {
     @Enumerated(EnumType.STRING)
     private EventRole role;
 
+    /** For this phase only: a new phase of the league does not bring them. */
+    private boolean thisPhaseOnly;
+
     protected EventStaff() {}
 
     public EventStaff(UUID eventId, UUID accountId, EventRole role) {
@@ -35,6 +38,14 @@ public class EventStaff {
 
     public UUID getAccountId() {
         return accountId;
+    }
+
+    public boolean isThisPhaseOnly() {
+        return thisPhaseOnly;
+    }
+
+    public void setThisPhaseOnly(boolean thisPhaseOnly) {
+        this.thisPhaseOnly = thisPhaseOnly;
     }
 
     public EventRole getRole() {

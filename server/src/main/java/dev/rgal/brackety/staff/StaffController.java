@@ -37,11 +37,14 @@ class StaffController {
         this.service = service;
     }
 
+    /** {@code role} null: by the permissions (docs/producto/asistente-eventos.md: everyone is a helper). */
     record InviteRequest(
             @NotBlank @Email @Size(max = 254) String email,
-            @NotNull EventRole role) {}
+            EventRole role,
+            Set<@NotNull EventPermission> permissions,
+            Boolean thisPhaseOnly) {}
 
-    record PermissionsRequest(@NotNull Set<@NotNull EventPermission> permissions) {}
+    record PermissionsRequest(@NotNull Set<@NotNull EventPermission> permissions, Boolean thisPhaseOnly) {}
 
     record TokenRequest(@NotBlank @Size(max = 100) String token) {}
 
@@ -56,7 +59,13 @@ class StaffController {
     @ResponseStatus(HttpStatus.CREATED)
     InvitationResponse invite(
             @PathVariable UUID eventId, @Valid @RequestBody InviteRequest request, @AuthenticationPrincipal Jwt jwt) {
-        return service.invite(eventId, CurrentAccount.id(jwt), request.email(), request.role());
+        return service.invite(
+                eventId,
+                CurrentAccount.id(jwt),
+                request.email(),
+                request.role(),
+                request.permissions(),
+                Boolean.TRUE.equals(request.thisPhaseOnly()));
     }
 
     @DeleteMapping("/api/v1/events/{eventId}/invitations/{invitationId}")
@@ -81,7 +90,8 @@ class StaffController {
             @PathVariable UUID accountId,
             @Valid @RequestBody PermissionsRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        return service.permissions(eventId, CurrentAccount.id(jwt), accountId, request.permissions());
+        return service.permissions(
+                eventId, CurrentAccount.id(jwt), accountId, request.permissions(), request.thisPhaseOnly());
     }
 
     @PostMapping("/api/v1/invitations/view")
