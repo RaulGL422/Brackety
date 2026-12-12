@@ -77,4 +77,4 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | Trofeo: grupo creado, tapiz del club, pantalla completa, Clasificación | `producto/competicion-2026-12-20.md` | en pruebas (#274) |
 | Pruebas: descanso, advertencias y reglamento propios | `producto/competicion-2026-12-20.md` | en pruebas (#270) |
 | Página 404 | — | en pruebas (#273) |
-| Asistente de eventos, liga por fases (plan, entre fases, cerrar), borradores | `producto/asistente-eventos.md` | en PR (`feat/asistente-eventos`) |
+| Asistente de eventos, liga por fases (plan, entre fases, cerrar), borradores | `producto/asistente-eventos.md` | en PR (#276) |
