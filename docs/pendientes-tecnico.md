@@ -1,6 +1,6 @@
 # Pendientes técnicos
 
-Lo técnico que espera, sin fecha. Parte de `pendientes.md` (sección 5). Lo hecho se borra.
+Lo técnico que espera, sin fecha. Parte de `pendientes.md` (secciones 5 y 7). Lo hecho se borra.
 
 - [ ] Producción: IP real de `CF-Connecting-IP` confiando solo en el túnel; Content-Security-Policy en nginx probada contra el despliegue real. (Revisión 2026-12-04: el rate limit por IP no es falsificable hoy; no exponer `api` fuera del túnel ni añadir `trustedProxies` a Tomcat.)
 - [ ] `perfiles-menores`: las URLs de fotos nunca adivinables (id opaco, autorización por evento y permiso, nada servido como estático). Diseñarlo así desde el inicio por el RGPD; hoy no hay fotos en el servidor.
@@ -19,3 +19,10 @@ Lo técnico que espera, sin fecha. Parte de `pendientes.md` (sección 5). Lo hec
 - [ ] Backup en Windows si el portátil llega a ser servidor fijo.
 - [ ] Web sin conexión completa por https (la app guardada en el navegador); en http del pabellón no es posible.
 - [ ] Antes de borrar `docs/` (repositorio público): pasar lo imprescindible a `CLAUDE.md` o a un README.
+- [ ] Quitar `POST /api/v1/events`: la app crea con el asistente (`POST /api/v1/events/setup`); lo usan aún muchos tests como preparación.
+
+## Por investigar
+- Sambo: confirmar con su reglamento oficial qué cabe ya en `ScoringRules` (escalera de amonestaciones, victoria total, último en puntuar) y qué falta (inmovilizaciones con cronómetro). Las hojas imprimen «Sumisión» para cualquier acción de victoria.
+- [ ] Otras plantillas de deporte (judo, karate, taekwondo, fútbol) al llegar a `puntuacion`.
+- [ ] Doble eliminación y repesca al llegar a `torneo`.
+- [ ] Registro de tratamientos y plantilla de registro de brechas (RGPD).

@@ -45,3 +45,9 @@ Anteriores:
 - 2026-12-10 · Tapiz con varias categorías de pruebas distintas: cada categoría pasa a su siguiente prueba al acabar la suya, sin esperar a las demás del tapiz (antes el tapiz se quedaba sin recomendación si la otra estaba en descanso) · Raul.
 - 2026-12-10 · Crear grupos abre con 4 huecos dentro del rango de la categoría (antes, el máximo) · Raul.
 - 2026-12-09 · Empate por decidir: al acabar el grupo se abre sola la ventana para el encargado (una vez); luego aviso ámbar fijo en Combates y contador en Clasificación; no bloquea el siguiente combate, sin sonido ni vibración; el club también decide desde Directo; el árbitro sin encargo no lo ve · Raul.
+- 2026-12-12 · Crear liga o torneo con un asistente por pasos (borrador en el servidor, creación de una vez y atómica con los mismos servicios que Ajustes); preparar cada fase con el mismo asistente; todo lo creado se edita en Ajustes · Raul.
+- 2026-12-12 · Cómo se compite (equipos, grupos, ida y vuelta, tapices) es de cada prueba y se guarda en sus categorías; una categoría puede tener su variante de la prueba (también otras acciones); las categorías son solo nombre y edades · Raul.
+- 2026-12-12 · Sin «Papel» en el equipo: cada persona lleva sus permisos; en liga, «Todas las fases» o «Solo esta fase», editable después · Raul.
+- 2026-12-12 · Fuera las opciones avanzadas: varias pruebas, equipos y tapices repartidos se activan con lo que usan las pruebas; los comodines van con las pruebas · Raul.
+- 2026-12-12 · Liga con número de fases y fases previstas; sin número, Mis eventos pregunta «¿Sigue la liga?»; cerrar la liga solo la pasa a Finalizados y se puede reabrir; los puntos por asistir no se piden al crear (10 en liga) · Raul.
+- 2026-12-12 · Las cuentas QR no crean eventos ni borradores · seguridad (lo destapó la matriz de permisos).

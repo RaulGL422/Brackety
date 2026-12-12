@@ -15,15 +15,20 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Podios: «Premios entregados» en cada grupo; lo entregado baja plegado con hora y quién, y se deshace. Lo ven todos y funciona sin red. También en Directo («Medallas por entregar»). Un grupo entregado no deja cambiar su resultado hasta deshacerlo.
 - Acceso por QR de ayudante: al crearlo se marcan sus permisos (p. ej. solo «Podios» para la mesa de medallas). En el Trofeo de Navidad, `ayudante2` solo ve los podios.
 - Ajustes > «Podios y empates»: cuántos primeros, segundos y terceros, y qué hacer si empatan (compartir, criterios en orden, combate de desempate o lo decide el club). Cada categoría puede tener el suyo.
-- Combates repartidos por categoría (opción avanzada): cada grupo en su tapiz o al primer tapiz libre. Directo enseña cómo van los repartidos.
+- Combates repartidos por categoría (se elige en cada prueba): cada grupo en su tapiz o al primer tapiz libre. Directo enseña cómo van los repartidos.
 - Resultados > Por grupos: estado de cada grupo, «Provisional» mientras se juega y el empate pendiente para decidirlo o lanzar el desempate.
 - Importar empieza por la plantilla, con un texto para pedir a una IA que la rellene y el aviso de datos personales.
-- «Nuevo evento» pide si es liga o torneo y pliega en «Opciones avanzadas» las casillas «Varias pruebas por categoría» y «Categorías por equipos» (en liga, también la clasificación global). Las mismas casillas están en Ajustes, en Evento y reglas; apagadas, no se ven Pruebas ni los campos de equipos.
+- «Nuevo evento» es un asistente por pasos para liga o torneo: datos, fases (liga), categorías (nombre y edades), pruebas (de la plantilla del deporte, copiadas de otro evento o en blanco) con las categorías que las juegan y cómo compiten, equipo y revisar. «Guardar borrador y salir» en cualquier paso; los borradores salen en Mis eventos y se siguen en otro dispositivo.
+- Cada prueba dice cómo se compite (solo o por equipos, grupos, ida y vuelta, tapices) y una categoría puede tener su variante (equipos, tiempo, límite o acciones propias). Ya no hay «Opciones avanzadas»: lo que usan las pruebas se activa solo.
+- Liga por fases: número de fases y lo que se sepa de cada una (fecha, lugar, deporte), editable en la pantalla de la liga. Entre fases, Mis eventos enseña la siguiente y «Preparar la Fase N»; sin número de fases pregunta «¿Sigue la liga?». «Cerrar la liga» la pasa a Finalizados y se puede volver a abrir.
+- Preparar la fase siguiente con el mismo asistente: qué se trae de la anterior (equipo, tapices, categorías, clubes, medidas, pruebas) y a quién se inscribe.
+- Equipo sin «Papel»: cada persona con sus permisos y, en liga, «Todas las fases» o «Solo esta fase» (también editable después).
+- Lugar del evento, en el asistente y en Ajustes › Evento y reglas.
 - Un evento nuevo trae la categoría «Todas las edades»: la primera categoría que crees la sustituye.
 - Franja de comenzar con la lista de lo que falta: solo el día del evento y solo para quien puede comenzarlo. Lo correcto en tres líneas, todos los avisos y el bloqueo si el servidor no tiene contacto de privacidad.
 - Ayudantes y árbitros no entran al evento hasta que el club lo comienza; quien inscribe, mide o hace equipos sí, solo a eso.
 - Escenarios `trofeo-navidad` (a media mañana) y `trofeo-navidad-grupos`.
-- «Comodines» en Opciones avanzadas (al crear y en Ajustes), apagada en los eventos nuevos: sin ella el ayudante no ve la opción de comodín.
+- «Comodines» en Ajustes › Pruebas (y en el asistente), apagada en los eventos nuevos: sin ella el ayudante no ve la opción de comodín.
 - Marcador del árbitro rehecho para escritorio, tablet y móvil: textos y botones más grandes, «Sin tiempo» en vez de una raya, Deshacer con su palabra. Cada punto guarda por qué fue: con varias acciones, +N pregunta cuál («+4 Espalda») y se ve en el pie, Últimas acciones y Deshacer. Grappling ya separa cada acción (Montada, Espalda…), también en los eventos creados.
 
 ### Cambiado

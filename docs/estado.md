@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-02. Única fuente de "qué está hecho". El detalle de cada cosa vive en su doc; aquí solo el estado.
+Última actualización: 2026-12-12. Única fuente de "qué está hecho". El detalle de cada cosa vive en su doc; aquí solo el estado.
 
 - **Momento**: Fase 1 de la liga jugada el 2026-11-14 con éxito. Pausa para organizarse y limpiar (`producto/roadmap.md`).
 - **Próximos hitos**: competición el 2026-12-20 y Fase 2 el 2027-01-24.
@@ -74,6 +74,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | Plugins `playwright` y `frontend-design` | `08-ejecucion-local.md` | cerrado (#54) |
 | Plantillas de deporte y arbitraje | `producto/plantillas-deporte.md` | paso 1 hecho (deportes como plantillas en BD); sin editor; preguntas en `pendientes.md` |
 | Grappling FELODA (G1-G5) | `producto/grappling.md` | G1-G4 fusionadas (#151, #153-#158); G5 hecha |
-| Trofeo: grupo creado, tapiz del club, pantalla completa, Clasificación | `producto/competicion-2026-12-20.md` | en PR (#274) |
-| Pruebas: descanso, advertencias y reglamento propios | `producto/competicion-2026-12-20.md` | en PR (#270) |
-| Página 404 | — | en PR (#273) |
+| Trofeo: grupo creado, tapiz del club, pantalla completa, Clasificación | `producto/competicion-2026-12-20.md` | en pruebas (#274) |
+| Pruebas: descanso, advertencias y reglamento propios | `producto/competicion-2026-12-20.md` | en pruebas (#270) |
+| Página 404 | — | en pruebas (#273) |
+| Asistente de eventos, liga por fases (plan, entre fases, cerrar), borradores | `producto/asistente-eventos.md` | en PR (`feat/asistente-eventos`) |
