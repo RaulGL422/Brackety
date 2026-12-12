@@ -57,6 +57,7 @@ final class MatchRecommender {
      * @param justFought people of the last match finished on this mat
      * @param teamMembers the members of each team; every other id is a single participant
      * @param minRest the least time between the end of a person's match and the start of their next one
+     * @param matchRest the matches whose least rest is another: its test's own, or none when the club waived it
      */
     record Context(
             Instant now,
@@ -68,9 +69,9 @@ final class MatchRecommender {
             Set<UUID> justFought,
             Map<UUID, Set<UUID>> teamMembers,
             Duration minRest,
-            Set<UUID> restWaived) {
+            Map<UUID, Duration> matchRest) {
 
-        /** {@code restWaived}: matches the club let start without the least rest. */
+        /** Every match with the same least rest. */
         Context(
                 Instant now,
                 Duration slot,
@@ -91,7 +92,7 @@ final class MatchRecommender {
                     justFought,
                     teamMembers,
                     minRest,
-                    Set.of());
+                    Map.of());
         }
 
         Context forMat(Duration slot, Set<UUID> justFought) {
@@ -105,7 +106,7 @@ final class MatchRecommender {
                     justFought,
                     teamMembers,
                     minRest,
-                    restWaived);
+                    matchRest);
         }
 
         Context alsoBusy(Set<UUID> more) {
@@ -121,7 +122,7 @@ final class MatchRecommender {
                     justFought,
                     teamMembers,
                     minRest,
-                    restWaived);
+                    matchRest);
         }
 
         boolean isFree(Candidate c) {
@@ -132,14 +133,20 @@ final class MatchRecommender {
             return people(c).stream().noneMatch(justFought::contains);
         }
 
+        /** The least rest before {@code matchId}. */
+        Duration restOf(UUID matchId) {
+            return matchRest.getOrDefault(matchId, minRest);
+        }
+
         /** When every person of the match has had the least rest: {@code Instant.MIN} if nobody has fought. */
         Instant readyAt(Candidate c) {
-            if (restWaived.contains(c.matchId())) {
+            var rest = restOf(c.matchId());
+            if (rest.isZero()) {
                 return Instant.MIN;
             }
             return people(c).stream()
                     .filter(lastFought::containsKey)
-                    .map(p -> lastFought.get(p).plus(minRest))
+                    .map(p -> lastFought.get(p).plus(rest))
                     .max(Comparator.naturalOrder())
                     .orElse(Instant.MIN);
         }

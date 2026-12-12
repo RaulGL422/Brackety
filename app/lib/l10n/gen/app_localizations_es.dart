@@ -6604,6 +6604,83 @@ class AppLocalizationsEs extends AppLocalizations {
   String get entryConsentRequired => 'Marca la casilla para inscribir.';
 
   @override
+  String get testRulebookHint =>
+      'Solo para esta prueba. Si no subes ninguno, el encargado ve el reglamento general.';
+
+  @override
+  String get testRestTitle => 'Descanso';
+
+  @override
+  String get testRest => 'Descanso mínimo entre combates (segundos)';
+
+  @override
+  String testRestHint(int seconds) {
+    return 'El del evento son $seconds s. Se puede cambiar aunque ya haya combates jugados.';
+  }
+
+  @override
+  String get testRestInvalid => 'Entre 0 y 600 segundos';
+
+  @override
+  String get testWarningsTitle => 'Advertencias';
+
+  @override
+  String get testWarningPoints => 'Puntos al rival por advertencia';
+
+  @override
+  String get testWarningPointsHint =>
+      'Separados por comas: la 1.ª, la 2.ª… La última se repite. Ejemplo: 0, 1, 2';
+
+  @override
+  String get testWarningPointsInvalid =>
+      'Números de 0 a 20 separados por comas (hasta 10)';
+
+  @override
+  String get testDisqualifyAt => 'Advertencias para descalificar';
+
+  @override
+  String get testDisqualifyAtHint => '0: nunca descalifica.';
+
+  @override
+  String get testDisqualifyAtInvalid => 'Entre 0 y 10';
+
+  @override
+  String get testOwnReasons => 'Motivos propios de esta prueba';
+
+  @override
+  String get testOwnReasonsOn => 'El árbitro elige entre los de abajo.';
+
+  @override
+  String get testOwnReasonsOff =>
+      'Usa la lista global del evento (si la cambias, esta prueba la sigue):';
+
+  @override
+  String get testReasons => 'Motivos';
+
+  @override
+  String get testReasonsHint =>
+      'Uno por línea. «Otro» siempre se puede escribir a mano.';
+
+  @override
+  String get testReasonsInvalid => 'Hasta 20 motivos de 60 letras como mucho';
+
+  @override
+  String get testRulebookTitle => 'Reglamento de la prueba';
+
+  @override
+  String get testRulebookAfterSave =>
+      'Guarda la prueba para poder subir su reglamento.';
+
+  @override
+  String get rulebookNow => 'Ahora en tu tapiz';
+
+  @override
+  String get rulebookGeneral => 'Reglamento general';
+
+  @override
+  String get rulebookGeneralHint => 'Para las pruebas sin reglamento propio';
+
+  @override
   String groupCreatedTitle(int number) {
     return 'Grupo $number creado';
   }

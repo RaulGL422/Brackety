@@ -11,6 +11,8 @@ class EventTest {
     required this.matchLength,
     required this.pointsLimit,
     required this.scoring,
+    this.minRestSeconds,
+    this.warningReasons,
   });
 
   factory EventTest.fromJson(Map<String, dynamic> json) => EventTest(
@@ -19,6 +21,8 @@ class EventTest {
     matchLength: Duration(seconds: json['matchSeconds'] as int),
     pointsLimit: json['pointsLimit'] as int,
     scoring: json['scoring'] as Map<String, dynamic>,
+    minRestSeconds: json['minRestSeconds'] as int?,
+    warningReasons: (json['warningReasons'] as List?)?.cast<String>(),
   );
 
   /// A new test on the event's own rules, with a single +1.
@@ -39,6 +43,18 @@ class EventTest {
   final int pointsLimit;
   final Map<String, dynamic> scoring;
 
+  /// Its least rest; null (a new test) takes the event's.
+  final int? minRestSeconds;
+
+  /// Its own warning reasons; null follows the event's list.
+  final List<String>? warningReasons;
+
+  List<int> get warningPoints => [
+    for (final p in scoring['warningPoints'] as List? ?? const [0]) p as int,
+  ];
+
+  int get warningsToDisqualify => scoring['warningsToDisqualify'] as int? ?? 0;
+
   List<ScoringAction> get actions => [
     for (final a in scoring['actions'] as List)
       ScoringAction.fromJson(a as Map<String, dynamic>),
@@ -58,13 +74,21 @@ class EventTest {
     required List<ScoringAction> actions,
     required List<Tiebreak> tiebreaks,
     required bool pointsAfterTime,
+    required int? minRestSeconds,
+    required List<String>? warningReasons,
+    required List<int> warningPoints,
+    required int warningsToDisqualify,
   }) => EventTest(
     id: id,
     name: name,
     matchLength: matchLength,
     pointsLimit: pointsLimit,
+    minRestSeconds: minRestSeconds,
+    warningReasons: warningReasons,
     scoring: {
       ...scoring,
+      'warningPoints': warningPoints,
+      'warningsToDisqualify': warningsToDisqualify,
       'actions': [for (final a in actions) a.toJson()],
       'tiebreaks': [for (final t in tiebreaks) t.wire],
       'pointsAfterTime': pointsAfterTime,
@@ -77,5 +101,7 @@ class EventTest {
     'matchSeconds': matchLength.inSeconds,
     'pointsLimit': pointsLimit,
     'scoring': scoring,
+    'minRestSeconds': minRestSeconds,
+    'warningReasons': warningReasons,
   };
 }

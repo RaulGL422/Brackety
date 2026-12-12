@@ -6542,6 +6542,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entryConsentRequired => 'Tick the box to register.';
 
   @override
+  String get testRulebookHint =>
+      'For this test only. Without one, the mat manager sees the general rulebook.';
+
+  @override
+  String get testRestTitle => 'Rest';
+
+  @override
+  String get testRest => 'Least rest between matches (seconds)';
+
+  @override
+  String testRestHint(int seconds) {
+    return 'The event\'s is $seconds s. It can change even with matches already played.';
+  }
+
+  @override
+  String get testRestInvalid => 'Between 0 and 600 seconds';
+
+  @override
+  String get testWarningsTitle => 'Warnings';
+
+  @override
+  String get testWarningPoints => 'Points to the rival per warning';
+
+  @override
+  String get testWarningPointsHint =>
+      'Comma separated: the 1st, the 2nd… The last one repeats. Example: 0, 1, 2';
+
+  @override
+  String get testWarningPointsInvalid =>
+      'Numbers from 0 to 20, comma separated (up to 10)';
+
+  @override
+  String get testDisqualifyAt => 'Warnings to disqualify';
+
+  @override
+  String get testDisqualifyAtHint => '0: never disqualifies.';
+
+  @override
+  String get testDisqualifyAtInvalid => 'Between 0 and 10';
+
+  @override
+  String get testOwnReasons => 'Reasons of this test';
+
+  @override
+  String get testOwnReasonsOn => 'The referee picks from the ones below.';
+
+  @override
+  String get testOwnReasonsOff =>
+      'Uses the event\'s global list (if you change it, this test follows it):';
+
+  @override
+  String get testReasons => 'Reasons';
+
+  @override
+  String get testReasonsHint =>
+      'One per line. «Other» can always be typed by hand.';
+
+  @override
+  String get testReasonsInvalid => 'Up to 20 reasons of at most 60 letters';
+
+  @override
+  String get testRulebookTitle => 'Rulebook of the test';
+
+  @override
+  String get testRulebookAfterSave => 'Save the test to upload its rulebook.';
+
+  @override
+  String get rulebookNow => 'Now on your mat';
+
+  @override
+  String get rulebookGeneral => 'General rulebook';
+
+  @override
+  String get rulebookGeneralHint => 'For the tests without their own';
+
+  @override
   String groupCreatedTitle(int number) {
     return 'Group $number created';
   }

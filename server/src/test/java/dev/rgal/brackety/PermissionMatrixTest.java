@@ -490,6 +490,16 @@ class PermissionMatrixTest extends EventApiTest {
                         .file(new MockMultipartFile("file", "reglamento.pdf", "application/pdf", PDF))
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + login("club1", "club1")))
                 .andExpect(status().isOk());
+        call(put("/api/v1/events/" + eventId + "/tests").content("""
+                        {"tests":[{"name":"El duelo","matchSeconds":0,"pointsLimit":1,"scoring":{
+                         "actions":[{"value":1,"label":"Atrapar el kombo"}],"warningPoints":[0],"warningsToDisqualify":0,
+                         "superiorityGap":0,"pointsAfterTime":false,"disqualificationScores":false,
+                         "oneHandWarnings":false,"finishes":[],"tiebreaks":["MAT_MANAGER"],"classification":[]}}]}"""), "club1").andExpect(status().isOk());
+        ids.put("testId", one("select id from modality where event_id = ? and position > 1", eventId));
+        mvc.perform(multipart(HttpMethod.PUT, "/api/v1/events/" + eventId + "/rulebook/tests/" + ids.get("testId"))
+                        .file(new MockMultipartFile("file", "prueba.pdf", "application/pdf", PDF))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + login("club1", "club1")))
+                .andExpect(status().is2xxSuccessful());
         return new Fixture(ids, tokens(ids));
     }
 

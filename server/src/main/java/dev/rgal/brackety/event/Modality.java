@@ -13,8 +13,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.MapKeyEnumerated;
+import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -51,6 +54,10 @@ public class Modality {
     @JdbcTypeCode(SqlTypes.JSON)
     private ScoringRules scoring;
 
+    /** A test's own warning reasons; null follows the event's list. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<String> warningReasons;
+
     protected Modality() {}
 
     Modality(
@@ -86,10 +93,11 @@ public class Modality {
     }
 
     /**
-     * Adds a test to {@code event}, after the others (Trofeo de Navidad): its name, length, limit and scoring; the
-     * rest, the changeover and the team rules are the event's.
+     * Adds a test to {@code event}, after the others (Trofeo de Navidad): its name, length, limit, scoring and rest
+     * (null: the event's); the changeover and the team rules are the event's.
      */
-    public static Modality addTest(Event event, String name, FormatRules individual, ScoringRules scoring) {
+    public static Modality addTest(
+            Event event, String name, FormatRules individual, ScoringRules scoring, Integer minRestSeconds) {
         var own = event.modality();
         var test = new Modality(
                 event.modalities().stream()
@@ -99,7 +107,7 @@ public class Modality {
                         + 1,
                 individual,
                 own.team(),
-                own.getMinRestSeconds(),
+                Objects.requireNonNullElse(minRestSeconds, own.getMinRestSeconds()),
                 own.getChangeoverSeconds(),
                 scoring);
         test.name = name;
@@ -107,10 +115,39 @@ public class Modality {
         return test;
     }
 
-    void updateTest(String name, FormatRules individual, ScoringRules scoring) {
+    /** The least rest before a match of {@code modalityId}: its test's own (each test has its own), else the event's. */
+    public static Duration minRest(Event event, UUID modalityId) {
+        var rules = event.modalities().stream()
+                .filter(m -> m.getId().equals(modalityId))
+                .findFirst()
+                .orElse(event.modality());
+        return Duration.ofSeconds(rules.minRestSeconds);
+    }
+
+    /** {@code minRestSeconds} null keeps the rest it had. */
+    void updateTest(String name, FormatRules individual, ScoringRules scoring, Integer minRestSeconds) {
         this.name = name;
+        this.minRestSeconds = Objects.requireNonNullElse(minRestSeconds, this.minRestSeconds);
         rules.put(Format.INDIVIDUAL, individual);
         this.scoring = scoring;
+    }
+
+    public List<String> getOwnWarningReasons() {
+        return warningReasons == null ? null : List.copyOf(warningReasons);
+    }
+
+    /** Null: the event's list again. */
+    public void setWarningReasons(List<String> reasons) {
+        warningReasons = reasons == null ? null : ReasonList.clean(reasons);
+    }
+
+    /** The reasons a referee picks from in a match of {@code modalityId}: its test's own, else the event's. */
+    public static List<String> warningReasons(Event event, UUID modalityId) {
+        return event.tests().stream()
+                .filter(m -> m.getId().equals(modalityId) && m.warningReasons != null)
+                .findFirst()
+                .map(Modality::getOwnWarningReasons)
+                .orElseGet(event::warningReasons);
     }
 
     /** The same rules, for the next phase of a league. */

@@ -5,6 +5,7 @@ import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.Mat;
 import dev.rgal.brackety.event.MatRepository;
+import dev.rgal.brackety.event.Modality;
 import dev.rgal.brackety.grouping.MatchDispatch.MatView;
 import dev.rgal.brackety.grouping.MatchRecommender.Candidate;
 import dev.rgal.brackety.grouping.MatchRecommender.Context;
@@ -143,7 +144,7 @@ class MatFloor {
                     fightingOn = matNumber(other.getMatId());
                     var end = other.getStartedAt()
                             .plusSeconds(event.modality().matchSeconds(other.isTeamMatch()))
-                            .plus(context.minRest());
+                            .plus(context.restOf(m.getId()));
                     freeAt = later(freeAt, end);
                 } else if (other.getStatus() == Match.Status.PENDING && other.getMatId() != null) {
                     pendingMats.add(matNumber(other.getMatId()));
@@ -211,11 +212,8 @@ class MatFloor {
                 busy,
                 Set.of(),
                 competitors.teamMembers(),
-                Duration.ofSeconds(event.modality().getMinRestSeconds()),
-                eventMatches.stream()
-                        .filter(Match::isRestWaived)
-                        .map(Match::getId)
-                        .collect(Collectors.toSet()));
+                Modality.minRest(event, null),
+                matchRest(event, eventMatches));
 
         var views = new HashMap<UUID, MatView>();
         for (var mat : eventMats) {
@@ -262,6 +260,18 @@ class MatFloor {
     static Duration slot(Event event, boolean teams) {
         return Duration.ofSeconds(
                 event.modality().matchSeconds(teams) + event.modality().getChangeoverSeconds());
+    }
+
+    // Each test its own rest (Raul, 2026-12-10); a waived match none.
+    private static Map<UUID, Duration> matchRest(Event event, List<Match> eventMatches) {
+        var byMatch = new HashMap<UUID, Duration>();
+        for (var m : eventMatches) {
+            var rest = m.isRestWaived() ? Duration.ZERO : Modality.minRest(event, m.getModalityId());
+            if (!rest.equals(Modality.minRest(event, null))) {
+                byMatch.put(m.getId(), rest);
+            }
+        }
+        return byMatch;
     }
 
     // Its stage: where its test is in its category's tests; categories on one mat move on to their next test apart.

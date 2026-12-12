@@ -127,7 +127,10 @@ public record EventPackage(
             @NotBlank @Size(max = 60) String name,
             @Min(0) @Max(1200) int matchSeconds,
             @Min(0) @Max(100) int pointsLimit,
-            @NotNull @Valid ScoringRules scoring) {}
+            @NotNull @Valid ScoringRules scoring,
+            @Min(0) @Max(600) Integer minRestSeconds,
+            @Size(max = 20) List<@NotBlank @Size(max = 60) String> warningReasons,
+            @Valid RulebookEntry rulebook) {}
 
     public record LeagueEntry(
             @NotBlank @Size(max = 120) String name,

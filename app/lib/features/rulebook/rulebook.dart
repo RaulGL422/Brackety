@@ -5,12 +5,30 @@ import '../auth/data/api_error.dart';
 import '../auth/state/session_controller.dart';
 
 /// The phase's full rulebook (a PDF the club uploads; docs/modulos/prototipo-f1.md).
+typedef TestRulebook = ({String testId, String testName, String fileName});
+
 class RulebookRepository {
   RulebookRepository(this._dio);
 
   final Dio _dio;
 
-  static String path(String eventId) => '/api/v1/events/$eventId/rulebook';
+  /// The event's rulebook or, with [testId], that test's own.
+  static String path(String eventId, [String? testId]) => testId == null
+      ? '/api/v1/events/$eventId/rulebook'
+      : '/api/v1/events/$eventId/rulebook/tests/$testId';
+
+  /// The tests with a rulebook of their own, in the event's order.
+  Future<List<TestRulebook>> tests(String eventId) async {
+    final response = await _dio.get<List<dynamic>>('${path(eventId)}/tests');
+    return [
+      for (final t in response.data!.cast<Map<String, dynamic>>())
+        (
+          testId: t['testId'] as String,
+          testName: t['testName'] as String,
+          fileName: t['fileName'] as String,
+        ),
+    ];
+  }
 
   /// Its file name, or null when the phase has none.
   Future<String?> fileName(String eventId) async {
@@ -21,10 +39,10 @@ class RulebookRepository {
   }
 
   /// Null when the phase has none.
-  Future<List<int>?> pdf(String eventId) async {
+  Future<List<int>?> pdf(String eventId, [String? testId]) async {
     try {
       final response = await _dio.get<List<int>>(
-        path(eventId),
+        path(eventId, testId),
         options: Options(responseType: ResponseType.bytes),
       );
       return response.data;
@@ -34,15 +52,20 @@ class RulebookRepository {
     }
   }
 
-  Future<void> upload(String eventId, String name, List<int> bytes) =>
-      _dio.put<void>(
-        path(eventId),
-        data: FormData.fromMap({
-          'file': MultipartFile.fromBytes(bytes, filename: name),
-        }),
-      );
+  Future<void> upload(
+    String eventId,
+    String name,
+    List<int> bytes, [
+    String? testId,
+  ]) => _dio.put<void>(
+    path(eventId, testId),
+    data: FormData.fromMap({
+      'file': MultipartFile.fromBytes(bytes, filename: name),
+    }),
+  );
 
-  Future<void> delete(String eventId) => _dio.delete<void>(path(eventId));
+  Future<void> delete(String eventId, [String? testId]) =>
+      _dio.delete<void>(path(eventId, testId));
 }
 
 final rulebookRepositoryProvider = Provider<RulebookRepository>(
@@ -58,3 +81,15 @@ final rulebookNameProvider = FutureProvider.autoDispose.family<String?, String>(
 final rulebookPdfProvider = FutureProvider.family<List<int>?, String>(
   (ref, eventId) => ref.watch(rulebookRepositoryProvider).pdf(eventId),
 );
+
+final testRulebooksProvider = FutureProvider.autoDispose
+    .family<List<TestRulebook>, String>(
+      (ref, eventId) => ref.watch(rulebookRepositoryProvider).tests(eventId),
+    );
+
+/// A test's own rulebook, kept once loaded like the event's.
+final testRulebookPdfProvider =
+    FutureProvider.family<List<int>?, ({String eventId, String testId})>(
+      (ref, key) =>
+          ref.watch(rulebookRepositoryProvider).pdf(key.eventId, key.testId),
+    );

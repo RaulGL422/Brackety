@@ -10,6 +10,7 @@ import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.Mat;
 import dev.rgal.brackety.event.MatRepository;
+import dev.rgal.brackety.event.Modality;
 import dev.rgal.brackety.grouping.Competitor;
 import dev.rgal.brackety.grouping.CompetitorDirectory;
 import dev.rgal.brackety.grouping.FightGroup;
@@ -342,7 +343,7 @@ public class ScoreboardService {
                 now,
                 match.isInReview() ? review(match, pending, actors) : null,
                 match.getStatus() == Match.Status.PENDING ? around.readyAt(now) : null,
-                event.warningReasons(),
+                Modality.warningReasons(event, match.getModalityId()),
                 rules.scoring(),
                 state.winner(now).orElse(null),
                 state.needsExtraTime(now),

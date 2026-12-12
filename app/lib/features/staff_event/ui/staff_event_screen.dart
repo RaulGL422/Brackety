@@ -14,9 +14,8 @@ import '../../home/ui/event_entry.dart';
 import '../../mat/state/mat_ties.dart';
 import '../../mat/ui/mat_board_screen.dart';
 import '../../offline/ui/sync_status_icon.dart';
-import '../../rulebook/rulebook.dart';
-import '../../rulebook/rulebook_ui.dart';
 import 'mat_standings.dart';
+import 'rulebook_action.dart';
 
 /// The mat manager's event (Raul, 2026-12-07): the event's name over the mat's and the rulebook at
 /// hand in the header. On a phone or tablet, two tabs: «Combates» (what to play now and the
@@ -112,7 +111,11 @@ class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
         ties: ties,
         onPressed: _toggleStandings,
       ),
-    _RulebookAction(eventId: widget.eventId, labelled: wide),
+    RulebookAction(
+      eventId: widget.eventId,
+      matId: widget.matId,
+      labelled: wide,
+    ),
     if (extras.isNotEmpty) _MoreMenu(extras: extras),
     const SizedBox(width: AppSpacing.s),
   ];
@@ -337,34 +340,6 @@ class _StandingsPanel extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The rulebook, where the mat manager looks first: with its word on wider windows, its icon on a
-/// phone. Nothing when the club has not uploaded one.
-class _RulebookAction extends ConsumerWidget {
-  const _RulebookAction({required this.eventId, required this.labelled});
-
-  final String eventId;
-  final bool labelled;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = BracketyColors.of(context);
-    if (!labelled) {
-      return RulebookButton(eventId: eventId, color: colors.onBand);
-    }
-    final pdf = ref.watch(rulebookPdfProvider(eventId));
-    if (pdf case AsyncData(value: null)) return const SizedBox.shrink();
-    return TextButton.icon(
-      style: TextButton.styleFrom(
-        foregroundColor: colors.onBand,
-        minimumSize: const Size(0, AppSizes.touchTarget),
-      ),
-      icon: const Icon(Icons.menu_book_outlined),
-      label: Text(AppLocalizations.of(context).eventTabRulebook),
-      onPressed: () => openRulebook(context, ref, eventId),
     );
   }
 }

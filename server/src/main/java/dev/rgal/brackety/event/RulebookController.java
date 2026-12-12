@@ -5,6 +5,7 @@ import dev.rgal.brackety.common.CurrentAccount;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -45,15 +46,19 @@ class RulebookController {
     @GetMapping
     ResponseEntity<byte[]> pdf(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
         var rulebook = rulebooks.get(eventId, CurrentAccount.id(jwt));
+        return pdf(rulebook.getFileName(), rulebook.getContent());
+    }
+
+    private static ResponseEntity<byte[]> pdf(String fileName, byte[] content) {
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
                 .header(
                         HttpHeaders.CONTENT_DISPOSITION,
                         ContentDisposition.inline()
-                                .filename(rulebook.getFileName(), StandardCharsets.UTF_8)
+                                .filename(fileName, StandardCharsets.UTF_8)
                                 .build()
                                 .toString())
-                .body(rulebook.getContent());
+                .body(content);
     }
 
     @GetMapping("/info")
@@ -73,6 +78,43 @@ class RulebookController {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** The tests with a rulebook of their own; the others follow the event's. */
+    record TestRulebookInfo(UUID testId, String testName, String fileName, int sizeBytes) {}
+
+    @GetMapping("/tests")
+    List<TestRulebookInfo> testInfo(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
+        return rulebooks.testInfo(eventId, CurrentAccount.id(jwt)).stream()
+                .map(i -> new TestRulebookInfo(i.getTestId(), i.getTestName(), i.getFileName(), i.getSizeBytes()))
+                .toList();
+    }
+
+    @GetMapping("/tests/{testId}")
+    ResponseEntity<byte[]> testPdf(
+            @PathVariable UUID eventId, @PathVariable UUID testId, @AuthenticationPrincipal Jwt jwt) {
+        var rulebook = rulebooks.getTest(eventId, testId, CurrentAccount.id(jwt));
+        return pdf(rulebook.getFileName(), rulebook.getContent());
+    }
+
+    @PutMapping(path = "/tests/{testId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void uploadTest(
+            @PathVariable UUID eventId,
+            @PathVariable UUID testId,
+            @RequestParam("file") MultipartFile file,
+            @AuthenticationPrincipal Jwt jwt) {
+        try {
+            rulebooks.uploadTest(eventId, testId, CurrentAccount.id(jwt), file.getOriginalFilename(), file.getBytes());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    @DeleteMapping("/tests/{testId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteTest(@PathVariable UUID eventId, @PathVariable UUID testId, @AuthenticationPrincipal Jwt jwt) {
+        rulebooks.deleteTest(eventId, testId, CurrentAccount.id(jwt));
     }
 
     @DeleteMapping

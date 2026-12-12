@@ -7,6 +7,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ## Sin publicar (en debug)
 
 ### Nuevo
+- Ajustes › Pruebas: cada prueba tiene su propio descanso mínimo, sus puntos y su límite de advertencias, sus motivos (o la lista global) y su PDF de reglamento. El encargado, en Reglamento, ve primero el de la prueba que se juega en su tapiz.
 - Página «Esta página no existe» para una dirección que no lleva a ninguna pantalla, con la dirección y un botón a Mis eventos.
 - Empate por decidir a la vista: al acabar el último combate de un grupo empatado, el encargado ve una ventana para ordenar a los empatados; si la deja, queda un aviso ámbar arriba de Combates y un contador en Clasificación. El club lo ve y lo decide en la tarjeta del tapiz de Directo.
 - Inscripciones rehecha: buscador, filtros «Sin grupo» y «Faltan datos» con su número, categoría y club; avisos en ámbar; el detalle al lado en PC y a pantalla completa en móvil, con «Borrar inscripción» aparte. Importar, reinscribir y exportar en «⋮».
