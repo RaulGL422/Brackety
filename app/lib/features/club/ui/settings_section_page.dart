@@ -79,7 +79,7 @@ class SettingsSectionPage extends StatelessWidget {
         categories: settings.categories,
         // Without tests (an older event) the category still says how it competes.
         teams: true,
-        sharedMats: settings.sharedMats || settings.tests.isEmpty,
+        sharedMats: settings.sharedMats,
         eventPodium: settings.podium,
         format: settings.tests.isEmpty,
       ),

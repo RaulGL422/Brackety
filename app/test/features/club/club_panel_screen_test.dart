@@ -942,7 +942,8 @@ void main() {
       );
       await tester.tap(find.widgetWithText(FilledButton, 'Send invitation'));
       await tester.pumpAndSettle();
-      expect(staff.calls, ['invite ana@example.test MAT_MANAGER']);
+      // No role to pick: the default permissions make a helper (docs/producto/asistente-eventos.md).
+      expect(staff.calls, ['invite ana@example.test GROUPER']);
       expect(find.text('ana@example.test'), findsOneWidget);
 
       // Centred in the list: at its edges the bottom navigation covers them.

@@ -353,14 +353,17 @@ class _Bar extends StatelessWidget {
                   child: Text(l10n.setupSaveDraft),
                 ),
               const Spacer(),
-              FilledButton(
-                onPressed: busy || blocked ? null : onNext,
-                child: busy
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(next),
+              // Large text: the main button shrinks before the bar overflows.
+              Flexible(
+                child: FilledButton(
+                  onPressed: busy || blocked ? null : onNext,
+                  child: busy
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(next, overflow: TextOverflow.ellipsis),
+                ),
               ),
             ],
           ),

@@ -91,7 +91,6 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
       builder: (_) => CategoryDialog(
         initial: index == null ? null : _categories[index],
         teams: widget.teams,
-        sharedMats: widget.sharedMats,
         eventPodium: widget.eventPodium,
         format: widget.format,
       ),

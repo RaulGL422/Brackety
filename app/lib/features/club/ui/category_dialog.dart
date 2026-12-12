@@ -14,7 +14,6 @@ class CategoryDialog extends StatefulWidget {
     super.key,
     this.initial,
     required this.teams,
-    required this.sharedMats,
     required this.eventPodium,
     this.format = true,
   });
@@ -24,7 +23,6 @@ class CategoryDialog extends StatefulWidget {
   /// How it competes: only in an event without tests; with them it is each test's.
   final bool format;
   final bool teams;
-  final bool sharedMats;
   final PodiumRules eventPodium;
 
   @override
@@ -198,8 +196,8 @@ class _CategoryDialogState extends State<CategoryDialog> {
                       _returnLeg = returnLeg;
                     }),
                   ),
-                  // A spread category kept its choice if the option went off: still shown to undo it.
-                  if (widget.sharedMats || _matMode == MatMode.shared) ...[
+                  // No option to turn on any more: without tests the category says it here.
+                  ...[
                     const Divider(height: AppSpacing.xl),
                     _Choice<MatMode>(
                       label: l10n.categoryMats,
