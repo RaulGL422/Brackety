@@ -62,7 +62,11 @@ class SetupStepBody extends StatelessWidget {
       changed: changed,
       phaseNumber: phaseNumber,
     ),
-    SetupStep.phases => PhasesStep(draft: draft, sports: sports, changed: changed),
+    SetupStep.phases => PhasesStep(
+      draft: draft,
+      sports: sports,
+      changed: changed,
+    ),
     SetupStep.categories => CategoriesStep(draft: draft, changed: changed),
     SetupStep.tests => TestsStep(
       draft: draft,
@@ -121,8 +125,12 @@ class SetupRail extends StatelessWidget {
               selectedTileColor: scheme.secondaryContainer,
               leading: CircleAvatar(
                 radius: 14,
-                backgroundColor: i < current ? scheme.primary : scheme.surfaceContainerHighest,
-                foregroundColor: i < current ? scheme.onPrimary : scheme.onSurface,
+                backgroundColor: i < current
+                    ? scheme.primary
+                    : scheme.surfaceContainerHighest,
+                foregroundColor: i < current
+                    ? scheme.onPrimary
+                    : scheme.onSurface,
                 child: i < current
                     ? const Icon(Icons.check, size: 16)
                     : Text('${i + 1}'),

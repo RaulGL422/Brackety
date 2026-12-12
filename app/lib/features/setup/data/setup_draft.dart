@@ -29,7 +29,11 @@ enum SetupStep {
 
 /// A category: only its name and ages; each test says how it plays (Raul, 2026-12-12).
 class SetupCategory {
-  SetupCategory({required this.name, required this.minAge, required this.maxAge});
+  SetupCategory({
+    required this.name,
+    required this.minAge,
+    required this.maxAge,
+  });
 
   factory SetupCategory.fromJson(Map<String, dynamic> json) => SetupCategory(
     name: json['name'] as String,
@@ -113,8 +117,12 @@ class SetupDraft {
         for (final e in (j['categoryPodiums'] as Map? ?? const {}).entries)
           e.key as String: PodiumRules.maybeFromJson(e.value)!,
       }
-      ..weight = MeasureRequirement.fromJson(j['weight']) ?? MeasureRequirement.optional
-      ..height = MeasureRequirement.fromJson(j['height']) ?? MeasureRequirement.optional
+      ..weight =
+          MeasureRequirement.fromJson(j['weight']) ??
+          MeasureRequirement.optional
+      ..height =
+          MeasureRequirement.fromJson(j['height']) ??
+          MeasureRequirement.optional
       ..sameSport = j['sameSport'] as bool? ?? true
       ..plannedPhases = j['plannedPhases'] as int? ?? 4
       ..phases = [
@@ -221,7 +229,9 @@ class SetupDraft {
         if (t.plays?.any((p) => p.category == category) ?? false) t.name,
     ];
     final own = order[category];
-    if (own == null || own.toSet().length != playing.toSet().length || !own.toSet().containsAll(playing)) {
+    if (own == null ||
+        own.toSet().length != playing.toSet().length ||
+        !own.toSet().containsAll(playing)) {
       return playing;
     }
     return own;
@@ -293,7 +303,10 @@ class SetupDraft {
   };
 
   /// POST /api/v1/events/{fromEventId}/league/phases.
-  Map<String, dynamic> toPrepareRequest(String? draftId, List<String> fromPhase) => {
+  Map<String, dynamic> toPrepareRequest(
+    String? draftId,
+    List<String> fromPhase,
+  ) => {
     'name': name.trim(),
     'date': _day(date),
     'place': place.trim(),

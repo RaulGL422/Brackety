@@ -1,4 +1,5 @@
 import '../../events/data/my_event.dart';
+
 /// A sport to pick (docs/producto/plantillas-deporte.md): its [code] in the API, its names by
 /// language, and whether it has a scoreboard yet ([available]); the others are listed for later.
 class Sport {

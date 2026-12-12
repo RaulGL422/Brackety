@@ -98,7 +98,11 @@ class CarryStep extends StatelessWidget {
         StepHeading(title: l10n.setupCarryTitle, hint: l10n.setupCarryHint),
         part('staff', l10n.setupCarryStaff, l10n.setupCarryStaffHint),
         part('mats', l10n.setupCarryMats, l10n.setupCarryMatsHint),
-        part('categories', l10n.setupCarryCategories, l10n.setupCarryCategoriesHint),
+        part(
+          'categories',
+          l10n.setupCarryCategories,
+          l10n.setupCarryCategoriesHint,
+        ),
         part('organizations', l10n.setupCarryClubs, l10n.setupCarryClubsHint),
         part('measures', l10n.setupCarryMeasures, l10n.setupCarryMeasuresHint),
         part(
@@ -189,7 +193,11 @@ class EntriesStep extends ConsumerWidget {
               label: Text(l10n.setupEntriesChoose),
             ),
           ),
-        choice(EntriesChoice.none, l10n.setupEntriesNone, l10n.setupEntriesNoneHint),
+        choice(
+          EntriesChoice.none,
+          l10n.setupEntriesNone,
+          l10n.setupEntriesNoneHint,
+        ),
         if (minors.isNotEmpty && draft.entries != EntriesChoice.none)
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
@@ -235,9 +243,8 @@ class _ChoosePeopleState extends State<_ChoosePeople> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final visible = _visible;
-    final categories = {
-      for (final c in widget.candidates) ?c.categoryName,
-    }.toList();
+    final categories = {for (final c in widget.candidates) ?c.categoryName}
+        .toList();
     final allVisible = visible.every((c) => _chosen.contains(c.personId));
     return Scaffold(
       appBar: AppBar(
@@ -293,7 +300,9 @@ class _ChoosePeopleState extends State<_ChoosePeople> {
             ),
             onChanged: (_) => setState(() {
               for (final c in visible) {
-                allVisible ? _chosen.remove(c.personId) : _chosen.add(c.personId);
+                allVisible
+                    ? _chosen.remove(c.personId)
+                    : _chosen.add(c.personId);
               }
             }),
           ),

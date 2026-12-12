@@ -15,8 +15,11 @@ class _Repository extends Fake implements ClubRepository {
   List<EventCategory>? categories;
 
   @override
-  Future<List<EventTest>> saveTests(String eventId, List<EventTest> t) async =>
-      tests = t;
+  Future<List<EventTest>> saveTests(
+    String eventId,
+    List<EventTest> t, {
+    bool? wildcards,
+  }) async => tests = t;
 
   @override
   Future<List<EventCategory>> saveCategories(

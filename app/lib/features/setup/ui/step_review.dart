@@ -44,9 +44,15 @@ List<({SetupStep step, String text})> setupWarnings(
         (step: SetupStep.tests, text: l10n.setupWarnCategoryWithoutTests(c)),
   for (final t in d.tests)
     if (t.plays?.isEmpty ?? true)
-      (step: SetupStep.tests, text: l10n.setupWarnTestWithoutCategories(t.name)),
+      (
+        step: SetupStep.tests,
+        text: l10n.setupWarnTestWithoutCategories(t.name),
+      ),
   if (d.mode != SetupMode.phase && d.mats == null)
-    (step: d.mode == SetupMode.league ? SetupStep.phases : SetupStep.event, text: l10n.setupWarnNoMats),
+    (
+      step: d.mode == SetupMode.league ? SetupStep.phases : SetupStep.event,
+      text: l10n.setupWarnNoMats,
+    ),
 ];
 
 /// «Revisar»: everything at a glance, each line with «Cambiar».
@@ -91,8 +97,10 @@ class ReviewStep extends StatelessWidget {
       children: [
         StepHeading(title: l10n.setupReviewTitle, hint: l10n.setupReviewHint),
         if (error != null) _Notice(text: error!, problem: true),
-        for (final p in problems) _Notice(text: p.text, problem: true, onTap: () => goTo(p.step)),
-        for (final w in warnings) _Notice(text: w.text, onTap: () => goTo(w.step)),
+        for (final p in problems)
+          _Notice(text: p.text, problem: true, onTap: () => goTo(p.step)),
+        for (final w in warnings)
+          _Notice(text: w.text, onTap: () => goTo(w.step)),
         SetupSection(
           title: d.name.isEmpty ? l10n.setupNoName : d.name,
           children: [
@@ -100,7 +108,9 @@ class ReviewStep extends StatelessWidget {
               d.mode == SetupMode.league ? SetupStep.phases : SetupStep.event,
               l10n.setupDate,
               [
-                d.date == null ? l10n.setupNoDate : DateFormat.yMMMMd(locale).format(d.date!),
+                d.date == null
+                    ? l10n.setupNoDate
+                    : DateFormat.yMMMMd(locale).format(d.date!),
                 if (d.place.trim().isNotEmpty) d.place.trim(),
               ].join(' · '),
             ),
@@ -116,7 +126,11 @@ class ReviewStep extends StatelessWidget {
                 l10n.setupReviewPhases(d.plannedPhases),
               ),
             if (d.mode != SetupMode.phase) ...[
-              row(SetupStep.event, l10n.setupMedals, podiumSummary(l10n, d.podium)),
+              row(
+                SetupStep.event,
+                l10n.setupMedals,
+                podiumSummary(l10n, d.podium),
+              ),
               row(
                 SetupStep.categories,
                 l10n.setupCategoriesTitle,
@@ -126,13 +140,17 @@ class ReviewStep extends StatelessWidget {
             row(
               SetupStep.tests,
               l10n.setupTestsTitle,
-              d.tests.isEmpty ? '—' : [for (final t in d.tests) t.name].join(', '),
+              d.tests.isEmpty
+                  ? '—'
+                  : [for (final t in d.tests) t.name].join(', '),
             ),
             if (d.mode != SetupMode.phase)
               row(
                 SetupStep.team,
                 l10n.setupTeamTitle,
-                d.staff.isEmpty ? '—' : [for (final p in d.staff) p.label].join(', '),
+                d.staff.isEmpty
+                    ? '—'
+                    : [for (final p in d.staff) p.label].join(', '),
               ),
             if (d.mode == SetupMode.phase) ...[
               row(
@@ -143,7 +161,8 @@ class ReviewStep extends StatelessWidget {
                     if (d.carries(e)) _carryName(l10n, e),
                 ].join(', '),
               ),
-              row(SetupStep.entries, l10n.setupEntriesTitle, switch (d.entries) {
+              row(SetupStep.entries, l10n.setupEntriesTitle, switch (d
+                  .entries) {
                 EntriesChoice.all => l10n.setupEntriesAllShort,
                 EntriesChoice.some => l10n.setupEntriesChosen(d.chosen.length),
                 EntriesChoice.none => l10n.setupEntriesNone,

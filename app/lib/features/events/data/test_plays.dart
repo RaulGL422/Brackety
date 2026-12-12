@@ -30,7 +30,12 @@ EventTest _withPlays(EventSettings s, EventTest t) {
   );
   return t.withPlays(format, [
     for (final c in playing)
-      _play(c, t, format, variants.where((v) => v.categoryId == c.id).firstOrNull),
+      _play(
+        c,
+        t,
+        format,
+        variants.where((v) => v.categoryId == c.id).firstOrNull,
+      ),
   ]);
 }
 
@@ -55,5 +60,7 @@ TestPlay _play(
 
 bool _same(List<ScoringAction> a, List<ScoringAction> b) =>
     a.length == b.length &&
-    [for (var i = 0; i < a.length; i++) a[i].toJson().toString() == b[i].toJson().toString()]
-        .every((same) => same);
+    [
+      for (var i = 0; i < a.length; i++)
+        a[i].toJson().toString() == b[i].toJson().toString(),
+    ].every((same) => same);

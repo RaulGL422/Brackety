@@ -57,7 +57,9 @@ class CategoriesStep extends StatelessWidget {
             p.category == from ? _renamed(p, to) : p,
         ]),
     ];
-    if (draft.order.containsKey(from)) draft.order[to] = draft.order.remove(from)!;
+    if (draft.order.containsKey(from)) {
+      draft.order[to] = draft.order.remove(from)!;
+    }
     final medals = draft.categoryPodiums.remove(from);
     if (medals != null) draft.categoryPodiums[to] = medals;
   }
@@ -162,12 +164,16 @@ class _CategoryDialogState extends State<_CategoryDialog> {
   String? _check(AppLocalizations l10n) {
     final min = int.tryParse(_min.text) ?? -1;
     final max = _max.text.trim().isEmpty ? 120 : int.tryParse(_max.text) ?? -1;
-    if (min < 0 || max < 0 || min > 120 || max > 120) return l10n.setupAgesInvalid;
+    if (min < 0 || max < 0 || min > 120 || max > 120) {
+      return l10n.setupAgesInvalid;
+    }
     if (min > max) return l10n.errorCategoryAgesInverted;
     final name = _name.text.trim().toLowerCase();
     for (final c in widget.taken) {
       if (c.name.toLowerCase() == name) return l10n.setupCategoryNameTaken;
-      if (min <= c.maxAge && max >= c.minAge) return l10n.errorCategoryAgesOverlap;
+      if (min <= c.maxAge && max >= c.minAge) {
+        return l10n.errorCategoryAgesOverlap;
+      }
     }
     return null;
   }
@@ -178,7 +184,9 @@ class _CategoryDialogState extends State<_CategoryDialog> {
     final core = CoreLocalizations.of(context);
     final numbers = [FilteringTextInputFormatter.digitsOnly];
     return AlertDialog(
-      title: Text(widget.initial == null ? l10n.categoryAdd : l10n.categoryEdit),
+      title: Text(
+        widget.initial == null ? l10n.categoryAdd : l10n.categoryEdit,
+      ),
       content: Form(
         key: _form,
         child: Column(

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/data/event_category.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import '../../league/data/league_models.dart';
@@ -40,10 +41,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     super.initState();
     _draftId = widget.draftId;
     if (widget.draftId != null) {
-      ref.read(setupRepositoryProvider).draft(widget.draftId!).then(
-        (d) => mounted ? setState(() => _draft = d) : null,
-        onError: (_) => mounted ? setState(() => _draft = _fresh()) : null,
-      );
+      ref
+          .read(setupRepositoryProvider)
+          .draft(widget.draftId!)
+          .then(
+            (d) => mounted ? setState(() => _draft = d) : null,
+            onError: (_) => mounted ? setState(() => _draft = _fresh()) : null,
+          );
     } else if (widget.fromEventId == null) {
       _draft = _fresh();
     }
@@ -77,11 +81,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     _error = null;
   });
 
-  String _title(AppLocalizations l10n, League? league) => switch (_draft!.mode) {
-    SetupMode.league => l10n.setupNewLeague,
-    SetupMode.tournament => l10n.setupNewTournament,
-    SetupMode.phase => l10n.setupPreparePhase(league?.nextNumber ?? 2),
-  };
+  String _title(AppLocalizations l10n, League? league) =>
+      switch (_draft!.mode) {
+        SetupMode.league => l10n.setupNewLeague,
+        SetupMode.tournament => l10n.setupNewTournament,
+        SetupMode.phase => l10n.setupPreparePhase(league?.nextNumber ?? 2),
+      };
 
   Future<void> _saveAndLeave() async {
     final l10n = AppLocalizations.of(context);
@@ -172,7 +177,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       );
     }
     final phaseCategories = [
-      for (final c in settings?.categories ?? const []) c.name as String,
+      for (final c in settings?.categories ?? const <EventCategory>[]) c.name,
     ];
     final wide = WindowSize.of(context) == WindowSize.expanded;
     final last = d.step >= _steps.length - 1;
@@ -242,8 +247,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   : l10n.setupNext,
               onBack: () => _go(d.step - 1),
               onSave: _saveAndLeave,
-              onNext: last ? () => _finish(phaseCategories) : () => _go(d.step + 1),
-              blocked: last && setupProblems(l10n, d, phaseCategories).isNotEmpty,
+              onNext: last
+                  ? () => _finish(phaseCategories)
+                  : () => _go(d.step + 1),
+              blocked:
+                  last && setupProblems(l10n, d, phaseCategories).isNotEmpty,
             ),
           ],
         ),
@@ -262,12 +270,21 @@ class _CompactProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.l, AppSpacing.s, AppSpacing.l, 0),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.l,
+        AppSpacing.s,
+        AppSpacing.l,
+        0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            l10n.setupStepOf(current + 1, steps.length, stepName(l10n, steps[current])),
+            l10n.setupStepOf(
+              current + 1,
+              steps.length,
+              stepName(l10n, steps[current]),
+            ),
             style: Theme.of(context).textTheme.labelLarge,
           ),
           const SizedBox(height: AppSpacing.xs),

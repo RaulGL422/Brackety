@@ -60,7 +60,9 @@ class SetupRepository {
 
   Future<SetupDraft> draft(String id) async {
     final response = await _dio.get<Map<String, dynamic>>('/api/v1/drafts/$id');
-    return SetupDraft.fromJson(response.data!['content'] as Map<String, dynamic>);
+    return SetupDraft.fromJson(
+      response.data!['content'] as Map<String, dynamic>,
+    );
   }
 
   /// Creates it when [id] is null; returns its id.
@@ -72,11 +74,15 @@ class SetupRepository {
     };
     final response = id == null
         ? await _dio.post<Map<String, dynamic>>('/api/v1/drafts', data: data)
-        : await _dio.put<Map<String, dynamic>>('/api/v1/drafts/$id', data: data);
+        : await _dio.put<Map<String, dynamic>>(
+            '/api/v1/drafts/$id',
+            data: data,
+          );
     return response.data!['id'] as String;
   }
 
-  Future<void> deleteDraft(String id) => _dio.delete<void>('/api/v1/drafts/$id');
+  Future<void> deleteDraft(String id) =>
+      _dio.delete<void>('/api/v1/drafts/$id');
 
   /// Everything at once; returns the new event and the QR accesses made, to show them once.
   Future<({String eventId, List<TemporaryAccess> accesses})> create(
@@ -105,7 +111,9 @@ class SetupRepository {
   }
 
   Future<List<Sport>> sports() async {
-    final response = await _dio.get<List<dynamic>>('/api/v1/events/disciplines');
+    final response = await _dio.get<List<dynamic>>(
+      '/api/v1/events/disciplines',
+    );
     return sportsFromJson(response.data!);
   }
 }

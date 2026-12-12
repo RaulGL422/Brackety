@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/data/event_category.dart';
 import '../../events/data/event_test.dart';
+import '../../events/data/my_event.dart';
 import '../../events/data/test_plays.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
@@ -66,13 +68,14 @@ Future<TestSource?> pickTestSource(
                     ? l10n.setupTemplateNoRules
                     : l10n.setupTemplateRules(
                         _length(s.template!['matchSeconds'] as int),
-                        (s.template!['scoring']['actions'] as List).length,
+                        ((s.template!['scoring'] as Map)['actions'] as List)
+                            .length,
                       ),
               ),
               enabled: s.template != null,
-              onTap: () => Navigator.of(
-                context,
-              ).pop(FromTests([testFromSport(s, language)])),
+              onTap: () =>
+                  Navigator.of(context)
+                      .pop(FromTests([testFromSport(s, language)])),
             ),
           ListTile(
             leading: const Icon(Icons.content_copy),
@@ -92,7 +95,10 @@ Future<TestSource?> pickTestSource(
                   scoring: {
                     ...blankScoring,
                     'actions': [
-                      ScoringAction(value: 1, label: l10n.setupPointAction).toJson(),
+                      ScoringAction(
+                        value: 1,
+                        label: l10n.setupPointAction,
+                      ).toJson(),
                     ],
                   },
                 ),
@@ -140,15 +146,18 @@ class _CopyScreenState extends ConsumerState<_CopyScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final events = [
-      for (final e in ref.watch(myEventsProvider).value ?? const [])
+      for (final e in ref.watch(myEventsProvider).value ?? const <MyEvent>[])
         if (e.isClub && e.id != widget.exceptEventId) e,
     ];
     final settings = _eventId == null
         ? null
         : ref.watch(eventSettingsProvider(_eventId!));
-    final tests = settings?.value == null ? null : testsWithPlays(settings!.value!);
+    final tests = settings?.value == null
+        ? null
+        : testsWithPlays(settings!.value!);
     final names = {
-      for (final c in settings?.value?.categories ?? const []) c.id: c.name,
+      for (final c in settings?.value?.categories ?? const <EventCategory>[])
+        c.id: c.name,
     };
     return Scaffold(
       appBar: AppBar(
@@ -193,9 +202,10 @@ class _CopyScreenState extends ConsumerState<_CopyScreen> {
                     value: _chosen.contains(i),
                     title: Text(t.name),
                     subtitle: Text(
-                      [for (final p in t.plays ?? const []) names[p.category]]
-                          .whereType<String>()
-                          .join(', '),
+                      [
+                        for (final p in t.plays ?? const <TestPlay>[])
+                          names[p.category],
+                      ].whereType<String>().join(', '),
                     ),
                     onChanged: (on) => setState(
                       () => on! ? _chosen.add(i) : _chosen.remove(i),

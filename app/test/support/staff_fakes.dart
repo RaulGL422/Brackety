@@ -31,8 +31,16 @@ class FakeStaffRepository extends Fake implements StaffRepository {
   Future<List<Invitation>> invitations(String eventId) async => pending;
 
   @override
-  Future<void> invite(String eventId, String email, StaffRole role) async {
+  Future<void> invite(
+    String eventId,
+    String email, {
+    required Set<EventPermission> permissions,
+    bool thisPhaseOnly = false,
+  }) async {
     _maybeRefuse();
+    final role = permissions.contains(EventPermission.ownMat)
+        ? StaffRole.matManager
+        : StaffRole.grouper;
     calls.add('invite $email ${role.wire}');
     pending = [
       ...pending,
@@ -64,8 +72,9 @@ class FakeStaffRepository extends Fake implements StaffRepository {
   Future<void> setPermissions(
     String eventId,
     String accountId,
-    Set<EventPermission> permissions,
-  ) async {
+    Set<EventPermission> permissions, {
+    bool? thisPhaseOnly,
+  }) async {
     _maybeRefuse();
     final wires = [for (final p in permissions) p.wire]..sort();
     calls.add('permissions $accountId ${wires.join(',')}');

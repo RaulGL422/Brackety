@@ -44,7 +44,11 @@ class DraftsSection extends ConsumerWidget {
                 leading: const Icon(Icons.edit_note),
                 title: Text(d.title),
                 subtitle: Text(
-                  l10n.draftsSaved(DateFormat.yMMMd(locale).add_Hm().format(d.updatedAt.toLocal())),
+                  l10n.draftsSaved(
+                    DateFormat.yMMMd(locale)
+                        .add_Hm()
+                        .format(d.updatedAt.toLocal()),
+                  ),
                 ),
                 onTap: () => context.push(
                   d.eventId == null

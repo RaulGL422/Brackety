@@ -6817,4 +6817,733 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get notFoundToStart => 'Ir al inicio';
+
+  @override
+  String setupLess(String label) {
+    return 'Menos: $label';
+  }
+
+  @override
+  String setupMore(String label) {
+    return 'Más: $label';
+  }
+
+  @override
+  String get setupNoDate => 'sin fecha';
+
+  @override
+  String get setupClearDate => 'Quitar la fecha';
+
+  @override
+  String get setupSport => 'Deporte';
+
+  @override
+  String setupSportNoRules(String name) {
+    return '$name (sin reglas todavía)';
+  }
+
+  @override
+  String get setupKindTitle => '¿Qué vas a organizar?';
+
+  @override
+  String get setupKindHint =>
+      'Lo demás se elige en los pasos siguientes; todo se puede cambiar después en Ajustes.';
+
+  @override
+  String get setupKindLeagueHint =>
+      'Varias fases que suman en una clasificación.';
+
+  @override
+  String get setupLeagueTitle => 'La liga';
+
+  @override
+  String get setupLeagueHint =>
+      'Las fases, sus fechas y deportes van en el paso siguiente.';
+
+  @override
+  String get setupTournamentTitle => 'El torneo';
+
+  @override
+  String get setupDateTitle => 'Fecha y lugar';
+
+  @override
+  String get setupPhaseName => 'Nombre de la fase';
+
+  @override
+  String get setupDate => 'Fecha';
+
+  @override
+  String get setupPlace => 'Lugar';
+
+  @override
+  String get setupOptional => 'Opcional';
+
+  @override
+  String get setupGlobalStandings => 'Clasificación global';
+
+  @override
+  String get setupGlobalStandingsHint =>
+      'Además de la de cada categoría, una con todas juntas.';
+
+  @override
+  String get setupMedals => 'Medallas y empates';
+
+  @override
+  String get setupChange => 'Cambiar';
+
+  @override
+  String setupMedalsOwn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categorías con medallas propias',
+      one: '1 categoría con medallas propias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get setupDone => 'Hecho';
+
+  @override
+  String get setupMedalsByCategory => 'Categorías con medallas distintas';
+
+  @override
+  String get setupMedalsByCategoryHint =>
+      'Por defecto todas dan las mismas medallas.';
+
+  @override
+  String get setupMedalsAsEvent => 'Como el evento';
+
+  @override
+  String get setupMatsKnown => 'Ya lo sé';
+
+  @override
+  String get setupMatsOnTheDay => 'Lo decido el día';
+
+  @override
+  String get setupPhasesTitle => 'Fases';
+
+  @override
+  String get setupPhasesHint =>
+      'Ahora se crea la primera; cada una de las demás se prepara cuando le toque, con lo que ya sepas de ella.';
+
+  @override
+  String get setupSameSport => '¿Todas las fases del mismo deporte?';
+
+  @override
+  String get setupFirstPhaseSport => 'Deporte de la Fase 1';
+
+  @override
+  String get setupPhaseCount => 'Número de fases';
+
+  @override
+  String setupPhaseN(int number) {
+    return 'Fase $number';
+  }
+
+  @override
+  String get setupMatsLabel => 'Tapices (opcional)';
+
+  @override
+  String setupAges(int min, int max) {
+    return 'De $min a $max años';
+  }
+
+  @override
+  String setupAgesFrom(int min) {
+    return 'De $min años en adelante';
+  }
+
+  @override
+  String get setupCategoriesTitle => 'Categorías';
+
+  @override
+  String get setupCategoriesHint =>
+      'Solo nombre y edades. Cómo compite cada una (individual o por equipos, grupos, tiempos) lo dice cada prueba.';
+
+  @override
+  String get setupCategoriesEmpty =>
+      'Sin categorías todavía: añade al menos una. Si van todos juntos, una de 0 años en adelante.';
+
+  @override
+  String get setupAgesInvalid => 'Edades entre 0 y 120.';
+
+  @override
+  String get setupCategoryNameTaken => 'Ya hay una categoría con ese nombre.';
+
+  @override
+  String get setupAgesNoTop => 'Vacío: sin tope';
+
+  @override
+  String get testFormatTitle => 'Cómo se compite';
+
+  @override
+  String get testFormatTeams => 'Por equipos';
+
+  @override
+  String get testTeamSize => 'Personas por equipo';
+
+  @override
+  String get testGroupsFrom => 'Grupos de, como mínimo';
+
+  @override
+  String get testGroupsTo => 'Grupos de, como máximo';
+
+  @override
+  String get testReturnLegHint => 'Todos contra todos dos veces.';
+
+  @override
+  String get testMatsTitle => 'Tapices';
+
+  @override
+  String get testMatsOwn => 'Un tapiz por grupo';
+
+  @override
+  String get testMatsShared => 'Al primer tapiz libre';
+
+  @override
+  String get testWildcards => 'Comodines';
+
+  @override
+  String get testWildcardsHint =>
+      'El ayudante puede completar un grupo o un equipo con alguien que ya tiene uno; sus combates no le puntúan. Vale para todo el evento.';
+
+  @override
+  String testTeamsOf(int count) {
+    return 'Equipos de $count';
+  }
+
+  @override
+  String get testNoLimit => 'sin límite';
+
+  @override
+  String get testPlaysTitle => 'Categorías que la juegan';
+
+  @override
+  String get testPlaysNoCategories =>
+      'Todavía no hay categorías: añádelas en su paso.';
+
+  @override
+  String testVariantOf(String summary) {
+    return 'Variante: $summary';
+  }
+
+  @override
+  String get testVariant => 'Variante';
+
+  @override
+  String testVariantTitle(String category) {
+    return 'Variante de $category';
+  }
+
+  @override
+  String get testAsTheTest => 'Como la prueba';
+
+  @override
+  String get testVariantEmptyHint => 'Vacío: como la prueba';
+
+  @override
+  String get testVariantOwnActions => 'Acciones propias';
+
+  @override
+  String get setupTemplateTitle => 'Añadir prueba';
+
+  @override
+  String get setupTemplateHint =>
+      'Empieza con las reglas de un deporte y cámbialas a tu gusto.';
+
+  @override
+  String get setupTemplateNoRules =>
+      'Reglas pendientes: todavía no se puede usar';
+
+  @override
+  String setupTemplateRules(String length, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count acciones',
+      one: '1 acción',
+    );
+    return '$length por combate, $_temp0';
+  }
+
+  @override
+  String get setupCopyFrom => 'Copiar de otro evento o fase';
+
+  @override
+  String get setupCopyFromHint =>
+      'Por ejemplo, las pruebas del Trofeo de Navidad.';
+
+  @override
+  String get setupBlankTest => 'Prueba en blanco';
+
+  @override
+  String get setupPointAction => 'Punto';
+
+  @override
+  String setupCopyAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Añadir $count',
+      one: 'Añadir 1',
+      zero: 'Añadir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get setupCopyNoEvents => 'No organizas otros eventos todavía.';
+
+  @override
+  String get setupCopyNoTests => 'Este evento no tiene pruebas.';
+
+  @override
+  String get setupTestsTitle => 'Pruebas';
+
+  @override
+  String get setupTestsHint =>
+      'Cada prueba dice sus reglas, cómo compiten sus categorías y la variante de cada una.';
+
+  @override
+  String get setupTestsEmpty => 'Sin pruebas todavía: añade al menos una.';
+
+  @override
+  String get setupTestsEmptyPhase =>
+      'Sin pruebas propias: puedes traer las de la fase anterior en «Qué se trae» o prepararlas después en Ajustes.';
+
+  @override
+  String setupTestPlayedBy(String categories) {
+    return 'La juegan: $categories';
+  }
+
+  @override
+  String get setupOrderTitle => 'Orden en cada categoría';
+
+  @override
+  String get setupOrder => 'Ordenar';
+
+  @override
+  String get presetGroups => 'Hacer grupos';
+
+  @override
+  String get presetMat => 'Encargado de tapiz';
+
+  @override
+  String get presetPodiums => 'Mesa de medallas';
+
+  @override
+  String get presetControl => 'Mesa de control';
+
+  @override
+  String get presetEntries => 'Inscripciones';
+
+  @override
+  String get presetView => 'Solo mirar';
+
+  @override
+  String get personNoPermissions => 'Marca al menos un permiso.';
+
+  @override
+  String get personQrTitle => 'Acceso por QR';
+
+  @override
+  String get personInviteTitle => 'Invitar al equipo';
+
+  @override
+  String get personCreateQr => 'Crear QR';
+
+  @override
+  String get personSendInvite => 'Enviar invitación';
+
+  @override
+  String get personByEmail => 'Por email';
+
+  @override
+  String get personByQr => 'Por QR';
+
+  @override
+  String get personQrHint =>
+      'Para quien no tiene cuenta: entra escaneando el QR y solo vale para esta fase.';
+
+  @override
+  String get personEmailHint =>
+      'Le llega un enlace; entra con su cuenta o la crea.';
+
+  @override
+  String get personEmail => 'Email';
+
+  @override
+  String get personEmailInvalid => 'Escribe un email válido.';
+
+  @override
+  String get personName => 'Nombre';
+
+  @override
+  String get personScope => 'Para';
+
+  @override
+  String get personAllPhases => 'Todas las fases';
+
+  @override
+  String get personThisPhase => 'Solo esta fase';
+
+  @override
+  String get personWhatTheyDo => 'Qué puede hacer';
+
+  @override
+  String get setupTeamTitle => 'Equipo';
+
+  @override
+  String get setupTeamHint =>
+      'Ayudantes y encargados: cada uno con lo que puede hacer. Puedes añadirlos después en Ajustes.';
+
+  @override
+  String get setupTeamEmpty => 'Nadie todavía. Sin equipo, lo haces todo tú.';
+
+  @override
+  String get setupTeamQrLater => 'QR al crear';
+
+  @override
+  String get setupTeamInviteLater => 'Se invita al crear';
+
+  @override
+  String setupRemovePerson(String name) {
+    return 'Quitar a $name';
+  }
+
+  @override
+  String get setupCreateQr => 'Crear acceso por QR';
+
+  @override
+  String get setupMatsPhaseHint => 'Cada fase puede tener más o menos tapices.';
+
+  @override
+  String setupMatsAsBefore(int count) {
+    return 'Como la anterior ($count)';
+  }
+
+  @override
+  String get setupMatsOther => 'Otro número';
+
+  @override
+  String get setupCarryTitle => 'Qué se trae';
+
+  @override
+  String get setupCarryHint =>
+      'De la fase anterior. Lo que no traigas lo puedes preparar después en Ajustes.';
+
+  @override
+  String get setupCarryStaff => 'Equipo y permisos';
+
+  @override
+  String get setupCarryStaffHint =>
+      'Menos quien entró por QR o era solo para esa fase.';
+
+  @override
+  String get setupCarryMats => 'Tapices con sus encargados';
+
+  @override
+  String get setupCarryMatsHint =>
+      'Cada tapiz con el mismo encargado, si viene.';
+
+  @override
+  String get setupCarryCategories => 'Categorías';
+
+  @override
+  String get setupCarryCategoriesHint =>
+      'Las mismas en todas las fases. Sin ellas, todos juntos en una.';
+
+  @override
+  String get setupCarryClubs => 'Clubes';
+
+  @override
+  String get setupCarryClubsHint => 'Los clubes que participan.';
+
+  @override
+  String get setupCarryMeasures => 'Peso y estatura';
+
+  @override
+  String get setupCarryMeasuresHint => 'Lo que se pide de cada inscrito.';
+
+  @override
+  String get setupCarryTests => 'Pruebas';
+
+  @override
+  String get setupCarryTestsHint =>
+      'Apagado por defecto: cada fase prepara las suyas.';
+
+  @override
+  String get setupCarryTestsOwn => 'Esta fase ya tiene las suyas.';
+
+  @override
+  String get setupEntriesTitle => 'Inscritos';
+
+  @override
+  String setupEntriesAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Volver a inscribir a las $count',
+      one: 'Volver a inscribir a 1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get setupEntriesAllHint =>
+      'Todos los de la liga, con sus datos de la última fase.';
+
+  @override
+  String get setupEntriesSome => 'Elegir a quién';
+
+  @override
+  String setupEntriesChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elegidas',
+      one: '1 elegida',
+      zero: 'Nadie elegido todavía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get setupEntriesChoose => 'Elegir a quién';
+
+  @override
+  String get setupEntriesNone => 'Nadie todavía';
+
+  @override
+  String get setupEntriesNoneHint =>
+      'Se inscriben después desde Inscripciones.';
+
+  @override
+  String setupEntriesMinors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hay $count menores',
+      one: 'Hay 1 menor',
+    );
+    return '$_temp0: hace falta el consentimiento de sus tutores.';
+  }
+
+  @override
+  String get setupEntriesEveryCategory => 'Todas';
+
+  @override
+  String setupEntriesMarkVisible(int count) {
+    return 'Marcar los $count que se ven';
+  }
+
+  @override
+  String setupEntriesUnmarkVisible(int count) {
+    return 'Desmarcar los $count que se ven';
+  }
+
+  @override
+  String get setupProblemName => 'Falta el nombre.';
+
+  @override
+  String get setupProblemDate => 'Falta la fecha.';
+
+  @override
+  String get setupProblemSport => 'Falta el deporte.';
+
+  @override
+  String get setupProblemCategories => 'Falta al menos una categoría.';
+
+  @override
+  String get setupProblemTests => 'Falta al menos una prueba.';
+
+  @override
+  String setupWarnCategoryWithoutTests(String category) {
+    return '$category no juega ninguna prueba.';
+  }
+
+  @override
+  String setupWarnTestWithoutCategories(String test) {
+    return 'Nadie juega $test.';
+  }
+
+  @override
+  String get setupWarnNoMats =>
+      'Sin tapices todavía: los añades en Ajustes antes del día.';
+
+  @override
+  String get setupReviewTitle => 'Revisar';
+
+  @override
+  String get setupReviewHint => 'Todo se puede cambiar después en Ajustes.';
+
+  @override
+  String get setupNoName => 'Sin nombre';
+
+  @override
+  String setupReviewPhases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fases',
+      one: '1 fase',
+    );
+    return '$_temp0; ahora se crea la primera';
+  }
+
+  @override
+  String get setupEntriesAllShort => 'Todos los de la liga';
+
+  @override
+  String get setupStepKind => 'Tipo';
+
+  @override
+  String get setupStepEvent => 'Datos';
+
+  @override
+  String get setupNewLeague => 'Nueva liga';
+
+  @override
+  String get setupNewTournament => 'Nuevo torneo';
+
+  @override
+  String setupPreparePhase(int number) {
+    return 'Preparar la Fase $number';
+  }
+
+  @override
+  String get setupDraftSaved =>
+      'Borrador guardado: lo sigues desde Mis eventos.';
+
+  @override
+  String get setupOffline =>
+      'Sin conexión: no se ha creado nada. Inténtalo de nuevo cuando vuelva la red.';
+
+  @override
+  String get setupFailed => 'No se ha podido crear: no se ha guardado nada.';
+
+  @override
+  String get setupSaveDraft => 'Guardar borrador y salir';
+
+  @override
+  String get setupCreateTournament => 'Crear torneo';
+
+  @override
+  String get setupPrepare => 'Preparar la fase';
+
+  @override
+  String get setupNext => 'Siguiente';
+
+  @override
+  String get setupBack => 'Atrás';
+
+  @override
+  String setupStepOf(int number, int count, String name) {
+    return 'Paso $number de $count: $name';
+  }
+
+  @override
+  String get draftsTitle => 'Borradores';
+
+  @override
+  String draftsSaved(String when) {
+    return 'Guardado el $when';
+  }
+
+  @override
+  String get draftsDelete => 'Borrar borrador';
+
+  @override
+  String draftsDeleteConfirm(String title) {
+    return '¿Borrar el borrador «$title»? No se puede deshacer.';
+  }
+
+  @override
+  String get leagueClose => 'Cerrar la liga';
+
+  @override
+  String get leagueCloseConfirm =>
+      'La liga pasa a Finalizados. Los resultados se pueden seguir corrigiendo, y se puede volver a abrir desde la liga.';
+
+  @override
+  String get leagueClosed => 'Liga cerrada: está en Finalizados.';
+
+  @override
+  String get homeBetweenPhases => 'Entre fases';
+
+  @override
+  String get homeGoesOnQuestion => '¿Sigue la liga?';
+
+  @override
+  String get homeGoesOnHint =>
+      'Esta liga no dijo cuántas fases tiene. Si sigue, prepara la siguiente; si no, ciérrala y pasará a Finalizados.';
+
+  @override
+  String homeGoesOnYes(int number) {
+    return 'Sí, preparar la Fase $number';
+  }
+
+  @override
+  String get homeGoesOnNo => 'No, cerrar la liga';
+
+  @override
+  String homePhaseOverOn(String date) {
+    return 'Acabada el $date';
+  }
+
+  @override
+  String homePhaseToPrepare(String date) {
+    return '$date · por preparar';
+  }
+
+  @override
+  String get leaguePlanCount => 'Número de fases';
+
+  @override
+  String get leaguePlanOpenHint =>
+      'Sin número fijo: al acabar cada fase se pregunta si la liga sigue.';
+
+  @override
+  String get leaguePlanToPrepare => 'por preparar';
+
+  @override
+  String get leagueReopen => 'Volver a abrir la liga';
+
+  @override
+  String get errorDraftTooBig =>
+      'El borrador es demasiado grande para guardarse.';
+
+  @override
+  String get errorFormatDiffers =>
+      'Una categoría juega dos pruebas con formatos distintos: deja el mismo formato en las dos.';
+
+  @override
+  String get errorOrderInvalid =>
+      'El orden de las pruebas no coincide con las pruebas de la categoría. Vuelve a abrir el evento y prueba otra vez.';
+
+  @override
+  String get errorPhasesBelowPlayed =>
+      'La liga ya tiene más fases que ese número.';
+
+  @override
+  String get errorPlanInvalid =>
+      'Hay una fase prevista repetida o más allá del número de fases.';
+
+  @override
+  String get errorStaffEmailRequired =>
+      'Falta el email de una persona del equipo.';
+
+  @override
+  String get errorStaffNameRequired =>
+      'Falta el nombre de una persona del equipo con acceso por QR.';
+
+  @override
+  String get errorTooManyDrafts =>
+      'Ya tienes 20 borradores: borra alguno para guardar otro.';
+
+  @override
+  String get errorUnknownCategory =>
+      'Una de las categorías ya no existe o está repetida. Vuelve a abrir el evento y prueba otra vez.';
 }

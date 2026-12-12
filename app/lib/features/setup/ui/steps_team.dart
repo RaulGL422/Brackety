@@ -55,9 +55,13 @@ class TeamStep extends StatelessWidget {
               title: Text(p.label),
               subtitle: Text(
                 [
-                  if (p.qr) l10n.setupTeamQrLater else l10n.setupTeamInviteLater,
+                  if (p.qr)
+                    l10n.setupTeamQrLater
+                  else
+                    l10n.setupTeamInviteLater,
                   if (!p.qr && p.thisPhaseOnly) l10n.personThisPhase,
-                  [for (final x in p.permissions) permissionName(l10n, x)].join(', '),
+                  [for (final x in p.permissions) permissionName(l10n, x)]
+                      .join(', '),
                 ].join(' · '),
               ),
               trailing: IconButton(

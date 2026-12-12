@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/state/session_controller.dart';
+import '../../events/data/my_event.dart';
 import 'league_models.dart';
 
 final leagueRepositoryProvider = Provider<LeagueRepository>(

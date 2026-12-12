@@ -142,7 +142,9 @@ class TestPlaysSection extends StatelessWidget {
     if (p.teamSize != null && p.teamSize! > 1) l10n.testTeamsOf(p.teamSize!),
     if (p.matchLength != null) formatTestLength(l10n, p.matchLength!),
     if (p.pointsLimit != null)
-      p.pointsLimit == 0 ? l10n.testNoLimit : l10n.testSummaryLimit(p.pointsLimit!),
+      p.pointsLimit == 0
+          ? l10n.testNoLimit
+          : l10n.testSummaryLimit(p.pointsLimit!),
     if (p.actions != null) l10n.testSummaryActions(p.actions!.length),
   ].join(' · ');
 
@@ -186,7 +188,8 @@ class TestPlaysSection extends StatelessWidget {
                       );
                       if (edited != null) {
                         onChanged([
-                          for (final p in plays) p.category == c.key ? edited : p,
+                          for (final p in plays)
+                            p.category == c.key ? edited : p,
                         ]);
                       }
                     },
@@ -276,7 +279,10 @@ class _VariantDialogState extends State<_VariantDialog> {
               decoration: InputDecoration(labelText: l10n.testFormatTitle),
               items: [
                 DropdownMenuItem(value: null, child: Text(l10n.testAsTheTest)),
-                DropdownMenuItem(value: 1, child: Text(l10n.categoryIndividual)),
+                DropdownMenuItem(
+                  value: 1,
+                  child: Text(l10n.categoryIndividual),
+                ),
                 for (final n in [2, 3, 4, 5])
                   DropdownMenuItem(value: n, child: Text(l10n.testTeamsOf(n))),
               ],
@@ -288,8 +294,8 @@ class _VariantDialogState extends State<_VariantDialog> {
                 labelText: l10n.testLength,
                 helperText: l10n.testVariantEmptyHint,
               ),
-              validator: (v) => (v ?? '').trim().isEmpty ||
-                      parseTestLength(v!) != null
+              validator: (v) =>
+                  (v ?? '').trim().isEmpty || parseTestLength(v!) != null
                   ? null
                   : l10n.testLengthInvalid,
             ),
@@ -300,7 +306,8 @@ class _VariantDialogState extends State<_VariantDialog> {
                 labelText: l10n.testLimit,
                 helperText: l10n.testVariantEmptyHint,
               ),
-              validator: (v) => (v ?? '').trim().isEmpty ||
+              validator: (v) =>
+                  (v ?? '').trim().isEmpty ||
                       parsePointsLimit(v!, max: 100) != null
                   ? null
                   : l10n.settingsPointsLimitInvalid,
@@ -309,8 +316,9 @@ class _VariantDialogState extends State<_VariantDialog> {
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.testVariantOwnActions),
               value: own != null,
-              onChanged: (on) =>
-                  setState(() => _actions = on ? [...widget.baseActions] : null),
+              onChanged: (on) => setState(
+                () => _actions = on ? [...widget.baseActions] : null,
+              ),
             ),
             if (own != null) ...[
               for (final a in {...widget.baseActions, ...own})

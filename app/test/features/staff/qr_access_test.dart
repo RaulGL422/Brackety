@@ -35,11 +35,11 @@ class _FakeAccesses extends Fake implements TemporaryAccessRepository {
   Future<TemporaryAccess> create(
     String eventId, {
     required String name,
-    required StaffRole role,
+    StaffRole? role,
     int? mat,
     Set<EventPermission>? permissions,
   }) async {
-    created.add((name, role, mat));
+    created.add((name, role ?? StaffRole.grouper, mat));
     this.permissions = permissions;
     return _access(
       name,

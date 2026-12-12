@@ -180,8 +180,14 @@ class _PersonSheetState extends State<_PersonSheet> {
                   SegmentedButton<bool>(
                     showSelectedIcon: false,
                     segments: [
-                      ButtonSegment(value: false, label: Text(l10n.personAllPhases)),
-                      ButtonSegment(value: true, label: Text(l10n.personThisPhase)),
+                      ButtonSegment(
+                        value: false,
+                        label: Text(l10n.personAllPhases),
+                      ),
+                      ButtonSegment(
+                        value: true,
+                        label: Text(l10n.personThisPhase),
+                      ),
                     ],
                     selected: {_thisPhaseOnly},
                     onSelectionChanged: (s) =>

@@ -3,12 +3,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-
 import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
 import '../../events/data/staff_member.dart';
 import '../../events/state/club_providers.dart';
+import '../../events/state/events_providers.dart';
 import '../data/staff_repository.dart';
 import 'person_sheet.dart';
 

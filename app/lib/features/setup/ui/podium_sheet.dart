@@ -55,9 +55,9 @@ class _PodiumSheetState extends State<_PodiumSheet> {
         title: Text(l10n.setupMedals),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(
-              context,
-            ).pop<_Podiums>((podium: _podium, own: _own)),
+            onPressed: () =>
+                Navigator.of(context)
+                    .pop<_Podiums>((podium: _podium, own: _own)),
             child: Text(l10n.setupDone),
           ),
         ],
@@ -92,9 +92,8 @@ class _PodiumSheetState extends State<_PodiumSheet> {
                           : l10n.setupMedalsAsEvent,
                     ),
                     value: _own.containsKey(c),
-                    onChanged: (on) => setState(
-                      () => on ? _own[c] = _podium : _own.remove(c),
-                    ),
+                    onChanged: (on) =>
+                        setState(() => on ? _own[c] = _podium : _own.remove(c)),
                   ),
                   if (_own.containsKey(c))
                     PodiumFields(

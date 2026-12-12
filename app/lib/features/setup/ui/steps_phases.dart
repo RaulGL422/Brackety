@@ -49,9 +49,7 @@ class _PhasesStepState extends State<PhasesStep> {
   }
 
   void _replace(PlannedPhase p) => _set(
-    () => d.phases = [
-      for (final x in d.phases) x.number == p.number ? p : x,
-    ],
+    () => d.phases = [for (final x in d.phases) x.number == p.number ? p : x],
   );
 
   @override

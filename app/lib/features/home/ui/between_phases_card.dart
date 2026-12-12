@@ -30,7 +30,9 @@ class BetweenPhasesCard extends ConsumerWidget {
     );
     if (!confirmed) return;
     try {
-      await ref.read(leagueRepositoryProvider).close(league.featured.id, closed: true);
+      await ref
+          .read(leagueRepositoryProvider)
+          .close(league.featured.id, closed: true);
       ref.invalidate(myEventsProvider);
       toasts.show(l10n.leagueClosed, kind: ToastKind.success);
     } on DioException catch (e) {
@@ -44,7 +46,7 @@ class BetweenPhasesCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final last = league.featured;
     final next = last.phaseNumber + 1;
-    final prepare = () => context.push('/leagues/${last.id}/prepare');
+    void prepare() => context.push('/leagues/${last.id}/prepare');
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -113,10 +115,18 @@ class _PhaseStrip extends StatelessWidget {
     final total = last.plannedPhases ?? last.phaseNumber;
     final tiles = <(String, String, bool)>[
       for (final p in league.phases)
-        (l10n.setupPhaseN(p.phaseNumber), l10n.homePhaseDone(day.format(p.date)), true),
+        (
+          l10n.setupPhaseN(p.phaseNumber),
+          l10n.homePhaseOverOn(day.format(p.date)),
+          true,
+        ),
       for (var n = last.phaseNumber + 1; n <= total; n++)
         switch (planned[n]) {
-          PlannedPhase(:final name, :final date?) => (name, l10n.homePhaseToPrepare(day.format(date)), false),
+          PlannedPhase(:final name, :final date?) => (
+            name,
+            l10n.homePhaseToPrepare(day.format(date)),
+            false,
+          ),
           PlannedPhase(:final name) => (name, l10n.setupNoDate, false),
           null => (l10n.setupPhaseN(n), l10n.setupNoDate, false),
         },

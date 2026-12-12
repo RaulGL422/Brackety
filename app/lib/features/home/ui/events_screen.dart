@@ -13,8 +13,8 @@ import '../../events/state/events_providers.dart';
 import '../../setup/ui/drafts_section.dart';
 import '../data/league_overview.dart';
 import 'account_menu.dart';
-import 'finished_list.dart';
 import 'between_phases_card.dart';
+import 'finished_list.dart';
 import 'league_cards.dart';
 
 /// «Mis eventos» (Raul, 2026-11-26): what is on now first, then what comes, then what is over.

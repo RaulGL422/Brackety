@@ -14,8 +14,8 @@ import '../../exports/data/export_models.dart';
 import '../../exports/ui/export_screen.dart';
 import '../data/league_models.dart';
 import '../state/league_providers.dart';
-import 'league_settings_dialog.dart';
 import 'league_plan.dart';
+import 'league_settings_dialog.dart';
 
 /// The league this phase belongs to: its phases, the accumulated standings and the podiums.
 class LeagueTab extends ConsumerWidget {

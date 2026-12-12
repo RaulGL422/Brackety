@@ -155,16 +155,16 @@ class _TestPageState extends State<TestPage> {
   void _submit() {
     if (!_form.currentState!.validate()) return;
     final edited = widget.initial.copyWith(
-        name: _name.text.trim(),
-        matchLength: parseTestLength(_length.text)!,
-        pointsLimit: parsePointsLimit(_limit.text, max: 100)!,
-        actions: _actions,
-        tiebreaks: _tiebreaks,
-        pointsAfterTime: _pointsAfterTime,
-        minRestSeconds: int.parse(_rest.text.trim()),
-        warningPoints: parseWarningPoints(_warningPoints.text)!,
-        warningsToDisqualify: int.parse(_disqualifyAt.text.trim()),
-        warningReasons: _ownReasons ? reasonLines(_reasons.text) : null,
+      name: _name.text.trim(),
+      matchLength: parseTestLength(_length.text)!,
+      pointsLimit: parsePointsLimit(_limit.text, max: 100)!,
+      actions: _actions,
+      tiebreaks: _tiebreaks,
+      pointsAfterTime: _pointsAfterTime,
+      minRestSeconds: int.parse(_rest.text.trim()),
+      warningPoints: parseWarningPoints(_warningPoints.text)!,
+      warningsToDisqualify: int.parse(_disqualifyAt.text.trim()),
+      warningReasons: _ownReasons ? reasonLines(_reasons.text) : null,
     );
     Navigator.of(context).pop(
       widget.categories == null ? edited : edited.withPlays(_format, _plays),
@@ -304,8 +304,9 @@ class _TestPageState extends State<TestPage> {
         helperText: l10n.testWarningPointsHint,
         helperMaxLines: 3,
       ),
-      validator: (v) =>
-          parseWarningPoints(v ?? '') == null ? l10n.testWarningPointsInvalid : null,
+      validator: (v) => parseWarningPoints(v ?? '') == null
+          ? l10n.testWarningPointsInvalid
+          : null,
     ),
     TextFormField(
       controller: _disqualifyAt,

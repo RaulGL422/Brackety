@@ -36,7 +36,11 @@ class TestsStep extends StatelessWidget {
   Sport? get _sport =>
       sports.where((s) => s.code == draft.discipline).firstOrNull;
 
-  Future<EventTest?> _open(BuildContext context, EventTest initial, int? index) {
+  Future<EventTest?> _open(
+    BuildContext context,
+    EventTest initial,
+    int? index,
+  ) {
     final template = _sport?.template;
     return Navigator.of(context).push<EventTest>(
       MaterialPageRoute(
@@ -44,7 +48,9 @@ class TestsStep extends StatelessWidget {
         builder: (_) => TestPage(
           initial: initial,
           eventId: '',
-          eventRest: Duration(seconds: template?['minRestSeconds'] as int? ?? 30),
+          eventRest: Duration(
+            seconds: template?['minRestSeconds'] as int? ?? 30,
+          ),
           eventReasons: [
             for (final r in template?['warningReasons'] as List? ?? const [])
               r as String,
@@ -63,17 +69,18 @@ class TestsStep extends StatelessWidget {
     final source = await pickTestSource(
       context,
       sports: sports,
-      blankScoring: _sport?.template?['scoring'] as Map<String, dynamic>? ?? const {},
+      blankScoring:
+          _sport?.template?['scoring'] as Map<String, dynamic>? ?? const {},
     );
     if (source == null || !context.mounted) return;
     final List<EventTest> picked = switch (source) {
       FromTests(:final tests) => tests,
       CopyFromEvent() =>
         await copyTests(
-          context,
-          categories: _categories,
-          exceptEventId: fromEventId,
-        ) ??
+              context,
+              categories: _categories,
+              exceptEventId: fromEventId,
+            ) ??
             const [],
     };
     if (picked.isEmpty || !context.mounted) return;
