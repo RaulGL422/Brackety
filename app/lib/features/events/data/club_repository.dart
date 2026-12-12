@@ -148,14 +148,17 @@ class ClubRepository {
   }
 
   /// The event's tests, all of them: one left out is removed (409 if a category fights it).
+  /// [wildcards]: null keeps whether helpers may fill groups with them.
   Future<List<EventTest>> saveTests(
     String eventId,
-    List<EventTest> tests,
-  ) async {
+    List<EventTest> tests, {
+    bool? wildcards,
+  }) async {
     final response = await _dio.put<List<dynamic>>(
       '/api/v1/events/$eventId/tests',
       data: {
         'tests': [for (final t in tests) t.toJson()],
+        'wildcards': ?wildcards,
       },
     );
     return [

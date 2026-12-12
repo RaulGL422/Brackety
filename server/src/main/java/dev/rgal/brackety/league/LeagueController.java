@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -52,8 +53,11 @@ class LeagueController {
     }
 
     @GetMapping("/candidates")
-    List<Candidate> candidates(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
-        return leagues.candidates(eventId, CurrentAccount.id(jwt));
+    List<Candidate> candidates(
+            @PathVariable UUID eventId,
+            @RequestParam(defaultValue = "false") boolean forNext,
+            @AuthenticationPrincipal Jwt jwt) {
+        return leagues.candidates(eventId, CurrentAccount.id(jwt), forNext);
     }
 
     @PostMapping("/reenrol")

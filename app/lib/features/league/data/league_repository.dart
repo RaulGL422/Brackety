@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../auth/state/session_controller.dart';
 import 'league_models.dart';
@@ -28,6 +27,8 @@ class LeagueRepository {
     required Podium podium,
     required List<CategoryPodium> categoryPodiums,
     required bool globalStandings,
+    int? plannedPhases,
+    List<PlannedPhase>? plan,
   }) async {
     final response = await _dio.put<Map<String, dynamic>>(
       _path(eventId),
@@ -36,58 +37,20 @@ class LeagueRepository {
         'podium': podium.toJson(),
         'categoryPodiums': [for (final c in categoryPodiums) c.toJson()],
         'globalStandings': globalStandings,
+        'plannedPhases': ?plannedPhases,
+        if (plan != null) 'plan': [for (final p in plan) p.toJson()],
       },
     );
     return League.fromJson(response.data!);
   }
 
-  /// The next phase, copying mats with their mat managers, staff, categories and clubs from [eventId].
-  Future<LeaguePhase> createPhase(
-    String eventId, {
-    required String name,
-    required DateTime date,
-    required String sport,
-    required int attendancePoints,
-  }) async {
+  /// «Cerrar la liga» (or open it again): only moves it to «Finalizados».
+  Future<League> close(String eventId, {required bool closed}) async {
     final response = await _dio.post<Map<String, dynamic>>(
-      '${_path(eventId)}/phases',
-      data: {
-        'name': name,
-        'date': DateFormat('yyyy-MM-dd').format(date),
-        'discipline': sport,
-        'attendancePoints': attendancePoints,
-      },
+      '${_path(eventId)}/close',
+      data: {'closed': closed},
     );
-    return LeaguePhase.fromJson(response.data!);
-  }
-
-  /// A standalone event: a league of one phase with [mats] mats, whose club is the caller.
-  Future<LeaguePhase> createEvent({
-    required String name,
-    required DateTime date,
-    required String sport,
-    required int mats,
-    bool league = false,
-    bool multipleTests = false,
-    bool teamCategories = false,
-    bool wildcards = false,
-    bool globalStandings = false,
-  }) async {
-    final response = await _dio.post<Map<String, dynamic>>(
-      '/api/v1/events',
-      data: {
-        'name': name,
-        'date': DateFormat('yyyy-MM-dd').format(date),
-        'discipline': sport,
-        'mats': mats,
-        'kind': league ? 'LEAGUE' : 'COMPETITION',
-        'multipleTests': multipleTests,
-        'teamCategories': teamCategories,
-        'wildcards': wildcards,
-        'globalStandings': globalStandings,
-      },
-    );
-    return LeaguePhase.fromJson(response.data!);
+    return League.fromJson(response.data!);
   }
 
   /// Every sport, with or without a scoreboard yet.
@@ -98,9 +61,14 @@ class LeagueRepository {
     return sportsFromJson(response.data!);
   }
 
-  Future<List<LeagueCandidate>> candidates(String eventId) async {
+  /// [forNext]: for the phase still to prepare from [eventId], its people too.
+  Future<List<LeagueCandidate>> candidates(
+    String eventId, {
+    bool forNext = false,
+  }) async {
     final response = await _dio.get<List<dynamic>>(
       '${_path(eventId)}/candidates',
+      queryParameters: {if (forNext) 'forNext': true},
     );
     return [
       for (final c in response.data!)

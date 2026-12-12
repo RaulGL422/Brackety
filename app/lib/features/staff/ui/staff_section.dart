@@ -3,12 +3,14 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+
 import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
 import '../../events/data/staff_member.dart';
 import '../../events/state/club_providers.dart';
 import '../data/staff_repository.dart';
+import 'person_sheet.dart';
 
 String staffRoleName(AppLocalizations l10n, StaffRole role) => switch (role) {
   StaffRole.grouper => l10n.staffHelper,
@@ -64,17 +66,24 @@ class StaffInvitations extends ConsumerWidget {
 
   Future<void> _invite(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    final result = await showDialog<(String, StaffRole)>(
-      context: context,
-      builder: (_) => const _InviteDialog(),
+    final person = await showPersonSheet(
+      context,
+      league: !ref.read(isCompetitionProvider(eventId)),
+      qr: false,
     );
-    if (result == null || !context.mounted) return;
-    final (email, role) = result;
+    if (person == null || !context.mounted) return;
     await _run(
       context,
       ref,
-      () => ref.read(staffRepositoryProvider).invite(eventId, email, role),
-      l10n.invitationSent(email),
+      () => ref
+          .read(staffRepositoryProvider)
+          .invite(
+            eventId,
+            person.email!,
+            permissions: person.permissions,
+            thisPhaseOnly: person.thisPhaseOnly,
+          ),
+      l10n.invitationSent(person.email!),
     );
   }
 
@@ -296,82 +305,3 @@ String staffErrorMessage(AppLocalizations l10n, DioException error) =>
       {'code': 'MAT_MANAGER_ON_MAT'} => l10n.staffErrorOnMat,
       _ => errorMessage(l10n, error, l10n.saveError),
     };
-
-class _InviteDialog extends StatefulWidget {
-  const _InviteDialog();
-
-  @override
-  State<_InviteDialog> createState() => _InviteDialogState();
-}
-
-class _InviteDialogState extends State<_InviteDialog> {
-  final _form = GlobalKey<FormState>();
-  final _email = TextEditingController();
-  var _role = StaffRole.matManager;
-
-  @override
-  void dispose() {
-    _email.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      scrollable: true,
-      title: Text(l10n.invitationInvite),
-      content: SizedBox(
-        width: 400,
-        child: Form(
-          key: _form,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.invitationHint),
-              const SizedBox(height: AppSpacing.m),
-              TextFormField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                decoration: InputDecoration(labelText: l10n.invitationEmail),
-                validator: (v) =>
-                    RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                        .hasMatch(v?.trim() ?? '')
-                    ? null
-                    : l10n.invitationEmailInvalid,
-              ),
-              const SizedBox(height: AppSpacing.m),
-              SegmentedButton<StaffRole>(
-                segments: [
-                  for (final r in StaffRole.values)
-                    ButtonSegment(
-                      value: r,
-                      label: Text(staffRoleName(l10n, r)),
-                    ),
-                ],
-                selected: {_role},
-                onSelectionChanged: (s) => setState(() => _role = s.single),
-              ),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(CoreLocalizations.of(context).cancel),
-        ),
-        FilledButton(
-          onPressed: () {
-            if (_form.currentState!.validate()) {
-              Navigator.pop(context, (_email.text.trim(), _role));
-            }
-          },
-          child: Text(l10n.invitationSend),
-        ),
-      ],
-    );
-  }
-}

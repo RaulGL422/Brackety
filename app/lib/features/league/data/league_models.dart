@@ -1,3 +1,4 @@
+import '../../events/data/my_event.dart';
 /// A sport to pick (docs/producto/plantillas-deporte.md): its [code] in the API, its names by
 /// language, and whether it has a scoreboard yet ([available]); the others are listed for later.
 class Sport {
@@ -5,17 +6,23 @@ class Sport {
     required this.code,
     required this.names,
     required this.available,
+    this.template,
   });
 
   factory Sport.fromJson(Map<String, dynamic> json) => Sport(
     code: json['discipline'] as String,
     names: (json['names'] as Map<String, dynamic>).cast<String, String>(),
     available: json['available'] as bool,
+    template: json['template'] as Map<String, dynamic>?,
   );
 
   final String code;
   final Map<String, String> names;
   final bool available;
+
+  /// The rules a test of this sport starts from (docs/producto/asistente-eventos.md): lengths,
+  /// limits, rest, warning reasons and scoring. Null without a scoreboard yet.
+  final Map<String, dynamic>? template;
 
   /// In the app's language; otherwise in Spanish, the language the sports are written in first.
   String name(String languageCode) =>
@@ -86,9 +93,13 @@ class LeaguePhase {
     required this.date,
     required this.sport,
     required this.participants,
+    this.state = PhaseState.notStarted,
+    this.place,
   });
 
   factory LeaguePhase.fromJson(Map<String, dynamic> json) => LeaguePhase(
+    state: PhaseState.fromWire(json['state']),
+    place: json['place'] as String?,
     eventId: json['eventId'] as String,
     number: json['number'] as int,
     name: json['name'] as String,
@@ -105,6 +116,8 @@ class LeaguePhase {
   /// Its sport's code ([Sport.code]).
   final String sport;
   final int participants;
+  final PhaseState state;
+  final String? place;
 }
 
 class League {
@@ -116,6 +129,9 @@ class League {
     required this.categoryNames,
     required this.sports,
     this.globalStandings = false,
+    this.plannedPhases,
+    this.closed = false,
+    this.plan = const [],
   });
 
   factory League.fromJson(Map<String, dynamic> json) => League(
@@ -132,6 +148,12 @@ class League {
     ],
     categoryNames: [for (final n in json['categoryNames'] as List) n as String],
     sports: sportsFromJson(json['disciplines'] as List),
+    plannedPhases: json['plannedPhases'] as int?,
+    closed: json['closed'] as bool? ?? false,
+    plan: [
+      for (final p in json['plan'] as List? ?? const [])
+        PlannedPhase.fromJson(p as Map<String, dynamic>),
+    ],
   );
 
   final String name;
@@ -147,6 +169,18 @@ class League {
 
   /// Also every category together (F2-4); off, the standings are only per category.
   final bool globalStandings;
+
+  /// How many phases it will have; null: the club never said, so the app asks.
+  final int? plannedPhases;
+
+  /// The club closed it: it is over («Finalizados»); results can still be corrected.
+  final bool closed;
+
+  /// The phases still to prepare.
+  final List<PlannedPhase> plan;
+
+  /// The number of the next phase to prepare.
+  int get nextNumber => phases.isEmpty ? 1 : phases.last.number + 1;
 }
 
 /// Someone entered in another phase and not in this one, with their latest entry.

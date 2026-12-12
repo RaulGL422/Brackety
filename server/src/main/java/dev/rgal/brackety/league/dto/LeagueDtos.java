@@ -3,6 +3,7 @@ package dev.rgal.brackety.league.dto;
 import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.PhaseState;
+import dev.rgal.brackety.event.ScoringRules;
 import dev.rgal.brackety.event.sport.SportVersion;
 import dev.rgal.brackety.league.Podium;
 import jakarta.validation.Valid;
@@ -102,13 +103,40 @@ public final class LeagueDtos {
      * A sport to pick, by its code, with its name in each language. {@code available}: has a scoreboard today; the
      * others are declared for later.
      */
-    public record DisciplineResponse(String discipline, Map<String, String> names, boolean available) {
+    public record DisciplineResponse(
+            String discipline, Map<String, String> names, boolean available, Template template) {
 
         public static DisciplineResponse of(SportVersion sport) {
+            var r = sport.rules();
             return new DisciplineResponse(
-                    sport.code(), sport.rules().names(), sport.rules().scoreboard());
+                    sport.code(),
+                    r.names(),
+                    r.scoreboard(),
+                    r.scoreboard()
+                            ? new Template(
+                                    r.individual().matchSeconds(),
+                                    r.individual().pointsLimit(),
+                                    r.team().matchSeconds(),
+                                    r.team().pointsLimit(),
+                                    r.minRestSeconds(),
+                                    r.warningReasons(),
+                                    r.scoring())
+                            : null);
         }
     }
+
+    /**
+     * The rules a test of this sport starts from (docs/producto/asistente-eventos.md, «Añadir prueba»); a team
+     * category with other rules gets its variant. Null for a sport without a scoreboard yet.
+     */
+    public record Template(
+            int matchSeconds,
+            int pointsLimit,
+            int teamMatchSeconds,
+            int teamPointsLimit,
+            int minRestSeconds,
+            List<String> warningReasons,
+            ScoringRules scoring) {}
 
     /** {@code plannedPhases} and {@code plan}: null keeps them; the plan holds the phases still to prepare. */
     public record LeagueRequest(

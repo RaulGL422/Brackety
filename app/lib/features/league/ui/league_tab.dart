@@ -15,7 +15,7 @@ import '../../exports/ui/export_screen.dart';
 import '../data/league_models.dart';
 import '../state/league_providers.dart';
 import 'league_settings_dialog.dart';
-import 'new_phase_dialog.dart';
+import 'league_plan.dart';
 
 /// The league this phase belongs to: its phases, the accumulated standings and the podiums.
 class LeagueTab extends ConsumerWidget {
@@ -118,8 +118,8 @@ class _Phases extends ConsumerWidget {
               ),
               FilledButton.icon(
                 icon: const Icon(Icons.add),
-                label: Text(l10n.leagueNewPhase),
-                onPressed: () => showNewPhaseDialog(context, eventId, league),
+                label: Text(l10n.setupPreparePhase(league.nextNumber)),
+                onPressed: () => context.push('/leagues/$eventId/prepare'),
               ),
             ],
           ),
@@ -143,6 +143,7 @@ class _Phases extends ConsumerWidget {
                 ? () => context.push('/events/${phase.eventId}/club')
                 : null,
           ),
+        LeaguePlanSection(eventId: eventId, league: league),
       ],
     );
   }

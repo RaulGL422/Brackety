@@ -133,9 +133,18 @@ public class LeagueService {
     /** People of the other phases not entered in this one, with their latest entry, by name. */
     @Transactional(readOnly = true)
     public List<Candidate> candidates(UUID eventId, UUID accountId) {
+        return candidates(eventId, accountId, false);
+    }
+
+    /**
+     * {@code forNext}: for the phase still to prepare from this one (docs/producto/asistente-eventos.md): everyone of
+     * the league, this phase's people included.
+     */
+    @Transactional(readOnly = true)
+    public List<Candidate> candidates(UUID eventId, UUID accountId, boolean forNext) {
         access.require(eventId, accountId, EventRole.CLUB);
         var event = eventService.get(eventId);
-        var latest = latestEntries(event);
+        var latest = latestEntries(event, forNext);
         var phaseNumbers = phaseNumbers(event.getLeagueId());
         var organizationNames = new HashMap<UUID, String>();
         var eventsById = events.findAllById(phaseNumbers.keySet()).stream()
@@ -179,7 +188,7 @@ public class LeagueService {
     public ReenrolResponse reenrol(UUID eventId, UUID accountId, ReenrolRequest request) {
         access.require(eventId, accountId, EventRole.CLUB);
         var event = eventService.get(eventId);
-        var latest = latestEntries(event);
+        var latest = latestEntries(event, false);
         // Club → its link in this phase.
         var links = organizations.findByEventIdOrderByName(eventId).stream()
                 .collect(Collectors.toMap(o -> o.getOrganization().getId(), EventOrganization::getId));
@@ -209,17 +218,17 @@ public class LeagueService {
     }
 
     /** Person id → their entry in the latest other phase, for those not entered in {@code event}. */
-    private Map<UUID, Participant> latestEntries(Event event) {
+    private Map<UUID, Participant> latestEntries(Event event, boolean everyone) {
         var phaseNumbers = phaseNumbers(event.getLeagueId());
         var here = participants.findByEventIdOrderByFirstNameAscLastNameAsc(event.getId()).stream()
                 .map(Participant::getPersonId)
                 .collect(Collectors.toSet());
         var others = phaseNumbers.keySet().stream()
-                .filter(id -> !id.equals(event.getId()))
+                .filter(id -> everyone || !id.equals(event.getId()))
                 .toList();
         var latest = new LinkedHashMap<UUID, Participant>();
         participants.findByEventIdIn(others).stream()
-                .filter(p -> !here.contains(p.getPersonId()))
+                .filter(p -> everyone || !here.contains(p.getPersonId()))
                 .sorted(Comparator.comparingInt(p -> phaseNumbers.get(p.getEventId())))
                 .forEach(p -> latest.put(p.getPersonId(), p));
         return latest;
