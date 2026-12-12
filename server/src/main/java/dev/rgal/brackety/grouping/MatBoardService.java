@@ -194,7 +194,7 @@ class MatBoardService {
         var eventCategories = categories.findByEventIdOrderByMinAge(event.getId());
         // A category's tests load on first use: an event without tests reads none of them.
         var categoryById = eventCategories.stream().collect(Collectors.toMap(EventCategory::getId, c -> c));
-        var testNames = event.tests().stream().collect(Collectors.toMap(Modality::getId, Modality::getName));
+        var testNames = Modality.names(event);
         var labels = staffNames.labels(event.getId());
 
         var proposal = floor.proposals().get(matId);

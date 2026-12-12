@@ -8,6 +8,7 @@ import 'package:brackety/features/club/ui/participant_form.dart';
 import 'package:brackety/features/events/data/club_repository.dart';
 import 'package:brackety/features/events/data/event_category.dart';
 import 'package:brackety/features/events/data/event_settings.dart';
+import 'package:brackety/features/events/data/event_test.dart';
 import 'package:brackety/features/events/data/export_audit_entry.dart';
 import 'package:brackety/features/events/data/mat_overview.dart';
 import 'package:brackety/features/events/data/my_event.dart';
@@ -28,6 +29,7 @@ import 'package:brackety/features/grouping/state/grouping_providers.dart';
 import 'package:brackety/features/league/data/league_models.dart';
 import 'package:brackety/features/league/state/league_providers.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
+import 'package:brackety/features/match/data/scoring.dart';
 import 'package:brackety/features/offline/state/offline_sync.dart';
 import 'package:brackety/features/staff/data/staff_repository.dart';
 import 'package:brackety/features/staff/data/temporary_access.dart';
@@ -157,10 +159,7 @@ class FakeClubRepository extends Fake implements ClubRepository {
     required int teamPointsLimit,
     required Duration minRest,
     required int superiorityGap,
-    bool? multipleTests,
-    bool? teamCategories,
-    bool? wildcards,
-    bool? sharedMats,
+    required String? place,
     PodiumRules? podium,
   }) async {
     _refuse();
@@ -183,10 +182,10 @@ class FakeClubRepository extends Fake implements ClubRepository {
       minRest: minRest,
       superiorityGap: superiorityGap,
       tests: current.tests,
-      multipleTests: multipleTests ?? current.multipleTests,
-      teamCategories: teamCategories ?? current.teamCategories,
-      wildcards: wildcards ?? current.wildcards,
-      sharedMats: sharedMats ?? current.sharedMats,
+      teamCategories: current.teamCategories,
+      wildcards: current.wildcards,
+      sharedMats: current.sharedMats,
+      place: place,
       podium: podium ?? current.podium,
     );
   }
@@ -945,7 +944,8 @@ void main() {
       );
       await tester.tap(find.widgetWithText(FilledButton, 'Send invitation'));
       await tester.pumpAndSettle();
-      expect(staff.calls, ['invite ana@example.test MAT_MANAGER']);
+      // No role to pick: the default permissions make a helper (docs/producto/asistente-eventos.md).
+      expect(staff.calls, ['invite ana@example.test GROUPER']);
       expect(find.text('ana@example.test'), findsOneWidget);
 
       // Centred in the list: at its edges the bottom navigation covers them.
@@ -1393,11 +1393,42 @@ void main() {
     expect(repository.savedGaps.last, 15);
   });
 
-  // docs/producto/montar-evento.md: tests and teams stay hidden until their option is on.
+  // Raul, 2026-12-12: with tests, each test has its rules; the event's stay hidden.
+  testWidgets('an event with tests leaves its match rules to them', (
+    tester,
+  ) async {
+    final repository = FakeClubRepository(
+      EventSettings(
+        name: 'Open',
+        date: DateTime(2026, 11, 14),
+        managersByMat: const ['r1'],
+        matManagers: const [],
+        categories: const [],
+        matchLength: const Duration(minutes: 1),
+        pointsLimit: 15,
+        attendancePoints: 0,
+        tests: [
+          EventTest(
+            id: 't1',
+            name: 'Suelo',
+            matchLength: const Duration(minutes: 2),
+            pointsLimit: 0,
+            scoring: Scoring.tambo.toJson(),
+          ),
+        ],
+      ),
+    );
+    await pumpPanel(tester, const Size(360, 800), repository: repository);
+    await openSettings(tester, 'event');
+
+    expect(find.text('Individual: match length (min:s)'), findsNothing);
+    expect(find.textContaining('Settings › Tests'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  // docs/producto/asistente-eventos.md: the place, made in the assistant, is edited here.
   for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets('the advanced options show tests and teams on $device', (
-      tester,
-    ) async {
+    testWidgets('the event keeps its place on $device', (tester) async {
       final repository = FakeClubRepository(
         EventSettings(
           name: 'Open',
@@ -1411,40 +1442,15 @@ void main() {
         ),
       );
       await pumpPanel(tester, size, repository: repository);
-      await openSettings(tester, '');
-      expect(find.text('Tests'), findsNothing);
       await openSettings(tester, 'event');
-      expect(find.text('Teams: match length (min:s)'), findsNothing);
-
-      for (final text in ['Advanced options', 'Wildcards']) {
-        await scrolledTo(tester, text);
-        await tester.ensureVisible(find.text(text));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(text));
-        await tester.pumpAndSettle();
-      }
-      // Just above, already built: the save bar now sits under the list.
-      await tester.ensureVisible(find.text('Team categories'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Team categories'));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Teams: match length (min:s)'),
-        -200,
-        scrollable: find
-            .descendant(
-              of: find.byType(ListView).last,
-              matching: find.byType(Scrollable),
-            )
-            .first,
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Place'),
+        '  Sports hall  ',
       );
-      expect(find.text('Teams: match length (min:s)'), findsOneWidget);
+      await tester.pumpAndSettle();
       await tapSave(tester);
 
-      expect(repository.current.teamCategories, isTrue);
-      expect(repository.current.multipleTests, isFalse);
-      // An older event has them on: unticked, the club turns them off.
-      expect(repository.current.wildcards, isFalse);
+      expect(repository.current.place, 'Sports hall');
       expect(tester.takeException(), isNull);
     });
   }

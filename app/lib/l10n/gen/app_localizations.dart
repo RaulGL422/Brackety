@@ -1934,48 +1934,6 @@ abstract class AppLocalizations {
   /// **'Varias jornadas que suman; esta es la primera.'**
   String get newEventLeagueHint;
 
-  /// No description provided for @advancedOptions.
-  ///
-  /// In es, this message translates to:
-  /// **'Opciones avanzadas'**
-  String get advancedOptions;
-
-  /// No description provided for @advancedOptionsSummary.
-  ///
-  /// In es, this message translates to:
-  /// **'Varias pruebas, equipos, tapices'**
-  String get advancedOptionsSummary;
-
-  /// No description provided for @optionMultipleTests.
-  ///
-  /// In es, this message translates to:
-  /// **'Varias pruebas por categoría'**
-  String get optionMultipleTests;
-
-  /// No description provided for @optionMultipleTestsHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Cada categoría juega sus pruebas en orden, como en el Trofeo de Navidad.'**
-  String get optionMultipleTestsHint;
-
-  /// No description provided for @optionTeamCategories.
-  ///
-  /// In es, this message translates to:
-  /// **'Categorías por equipos'**
-  String get optionTeamCategories;
-
-  /// No description provided for @optionTeamCategoriesHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Añade la duración y los puntos de los combates por equipos.'**
-  String get optionTeamCategoriesHint;
-
-  /// No description provided for @optionMultipleTestsInUse.
-  ///
-  /// In es, this message translates to:
-  /// **'No se puede apagar: una categoría con grupos juega sus pruebas.'**
-  String get optionMultipleTestsInUse;
-
   /// No description provided for @optionTeamCategoriesInUse.
   ///
   /// In es, this message translates to:
@@ -7857,7 +7815,7 @@ abstract class AppLocalizations {
   /// No description provided for @testsByCategoryHint.
   ///
   /// In es, this message translates to:
-  /// **'Toca una categoría para elegir sus pruebas y su orden. Con grupos hechos ya no cambian.'**
+  /// **'Toca una categoría con varias pruebas para cambiar su orden. Quién juega cada prueba se elige dentro de la prueba.'**
   String get testsByCategoryHint;
 
   /// No description provided for @testsNone.
@@ -8952,18 +8910,6 @@ abstract class AppLocalizations {
   /// **'Falta el desempate del encargado: no entregues aún.'**
   String get podiumAwaitsMatManager;
 
-  /// No description provided for @optionWildcards.
-  ///
-  /// In es, this message translates to:
-  /// **'Comodines'**
-  String get optionWildcards;
-
-  /// No description provided for @optionWildcardsHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Completar un grupo con alguien que ya tiene grupo. Sus combates no le puntúan.'**
-  String get optionWildcardsHint;
-
   /// No description provided for @errorWildcardsOff.
   ///
   /// In es, this message translates to:
@@ -9389,18 +9335,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Revisa el podio: hace falta al menos un primero y como mucho 16 medallas.'**
   String get podiumInvalid;
-
-  /// No description provided for @optionSharedMats.
-  ///
-  /// In es, this message translates to:
-  /// **'Elegir por categoría cómo van a los tapices'**
-  String get optionSharedMats;
-
-  /// No description provided for @optionSharedMatsHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Una categoría puede repartir sus combates entre los tapices libres en vez de dar a cada grupo el suyo. Apagado, cada grupo va a su tapiz.'**
-  String get optionSharedMatsHint;
 
   /// No description provided for @categoryMats.
   ///
@@ -10505,6 +10439,1182 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ir al inicio'**
   String get notFoundToStart;
+
+  /// No description provided for @setupLess.
+  ///
+  /// In es, this message translates to:
+  /// **'Menos: {label}'**
+  String setupLess(String label);
+
+  /// No description provided for @setupMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más: {label}'**
+  String setupMore(String label);
+
+  /// No description provided for @setupNoDate.
+  ///
+  /// In es, this message translates to:
+  /// **'sin fecha'**
+  String get setupNoDate;
+
+  /// No description provided for @setupClearDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar la fecha'**
+  String get setupClearDate;
+
+  /// No description provided for @setupSport.
+  ///
+  /// In es, this message translates to:
+  /// **'Deporte'**
+  String get setupSport;
+
+  /// No description provided for @setupSportNoRules.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} (sin reglas todavía)'**
+  String setupSportNoRules(String name);
+
+  /// No description provided for @setupKindTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué vas a organizar?'**
+  String get setupKindTitle;
+
+  /// No description provided for @setupKindHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo demás se elige en los pasos siguientes; todo se puede cambiar después en Ajustes.'**
+  String get setupKindHint;
+
+  /// No description provided for @setupKindLeagueHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Varias fases que suman en una clasificación.'**
+  String get setupKindLeagueHint;
+
+  /// No description provided for @setupLeagueTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La liga'**
+  String get setupLeagueTitle;
+
+  /// No description provided for @setupLeagueHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Las fases, sus fechas y deportes van en el paso siguiente.'**
+  String get setupLeagueHint;
+
+  /// No description provided for @setupTournamentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El torneo'**
+  String get setupTournamentTitle;
+
+  /// No description provided for @setupDateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha y lugar'**
+  String get setupDateTitle;
+
+  /// No description provided for @setupPhaseName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la fase'**
+  String get setupPhaseName;
+
+  /// No description provided for @setupDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get setupDate;
+
+  /// No description provided for @setupPlace.
+  ///
+  /// In es, this message translates to:
+  /// **'Lugar'**
+  String get setupPlace;
+
+  /// No description provided for @setupOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional'**
+  String get setupOptional;
+
+  /// No description provided for @setupGlobalStandings.
+  ///
+  /// In es, this message translates to:
+  /// **'Clasificación global'**
+  String get setupGlobalStandings;
+
+  /// No description provided for @setupGlobalStandingsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Además de la de cada categoría, una con todas juntas.'**
+  String get setupGlobalStandingsHint;
+
+  /// No description provided for @setupMedals.
+  ///
+  /// In es, this message translates to:
+  /// **'Medallas y empates'**
+  String get setupMedals;
+
+  /// No description provided for @setupChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get setupChange;
+
+  /// No description provided for @setupMedalsOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 categoría con medallas propias} other{{count} categorías con medallas propias}}'**
+  String setupMedalsOwn(int count);
+
+  /// No description provided for @setupDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Hecho'**
+  String get setupDone;
+
+  /// No description provided for @setupMedalsByCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías con medallas distintas'**
+  String get setupMedalsByCategory;
+
+  /// No description provided for @setupMedalsByCategoryHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por defecto todas dan las mismas medallas.'**
+  String get setupMedalsByCategoryHint;
+
+  /// No description provided for @setupMedalsAsEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Como el evento'**
+  String get setupMedalsAsEvent;
+
+  /// No description provided for @setupMatsKnown.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya lo sé'**
+  String get setupMatsKnown;
+
+  /// No description provided for @setupMatsOnTheDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo decido el día'**
+  String get setupMatsOnTheDay;
+
+  /// No description provided for @setupPhasesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Fases'**
+  String get setupPhasesTitle;
+
+  /// No description provided for @setupPhasesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora se crea la primera; cada una de las demás se prepara cuando le toque, con lo que ya sepas de ella.'**
+  String get setupPhasesHint;
+
+  /// No description provided for @setupSameSport.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Todas las fases del mismo deporte?'**
+  String get setupSameSport;
+
+  /// No description provided for @setupFirstPhaseSport.
+  ///
+  /// In es, this message translates to:
+  /// **'Deporte de la Fase 1'**
+  String get setupFirstPhaseSport;
+
+  /// No description provided for @setupPhaseCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de fases'**
+  String get setupPhaseCount;
+
+  /// No description provided for @setupPhaseN.
+  ///
+  /// In es, this message translates to:
+  /// **'Fase {number}'**
+  String setupPhaseN(int number);
+
+  /// No description provided for @setupMatsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapices (opcional)'**
+  String get setupMatsLabel;
+
+  /// No description provided for @setupAges.
+  ///
+  /// In es, this message translates to:
+  /// **'De {min} a {max} años'**
+  String setupAges(int min, int max);
+
+  /// No description provided for @setupAgesFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'De {min} años en adelante'**
+  String setupAgesFrom(int min);
+
+  /// No description provided for @setupCategoriesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías'**
+  String get setupCategoriesTitle;
+
+  /// No description provided for @setupCategoriesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo nombre y edades. Cómo compite cada una (individual o por equipos, grupos, tiempos) lo dice cada prueba.'**
+  String get setupCategoriesHint;
+
+  /// No description provided for @setupCategoriesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin categorías todavía: añade al menos una. Si van todos juntos, una de 0 años en adelante.'**
+  String get setupCategoriesEmpty;
+
+  /// No description provided for @setupAgesInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Edades entre 0 y 120.'**
+  String get setupAgesInvalid;
+
+  /// No description provided for @setupCategoryNameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay una categoría con ese nombre.'**
+  String get setupCategoryNameTaken;
+
+  /// No description provided for @setupAgesNoTop.
+  ///
+  /// In es, this message translates to:
+  /// **'Vacío: sin tope'**
+  String get setupAgesNoTop;
+
+  /// No description provided for @testFormatTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se compite'**
+  String get testFormatTitle;
+
+  /// No description provided for @testFormatTeams.
+  ///
+  /// In es, this message translates to:
+  /// **'Por equipos'**
+  String get testFormatTeams;
+
+  /// No description provided for @testTeamSize.
+  ///
+  /// In es, this message translates to:
+  /// **'Personas por equipo'**
+  String get testTeamSize;
+
+  /// No description provided for @testGroupsFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos de, como mínimo'**
+  String get testGroupsFrom;
+
+  /// No description provided for @testGroupsTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos de, como máximo'**
+  String get testGroupsTo;
+
+  /// No description provided for @testReturnLegHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos contra todos dos veces.'**
+  String get testReturnLegHint;
+
+  /// No description provided for @testMatsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapices'**
+  String get testMatsTitle;
+
+  /// No description provided for @testMatsOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'Un tapiz por grupo'**
+  String get testMatsOwn;
+
+  /// No description provided for @testMatsShared.
+  ///
+  /// In es, this message translates to:
+  /// **'Al primer tapiz libre'**
+  String get testMatsShared;
+
+  /// No description provided for @testWildcards.
+  ///
+  /// In es, this message translates to:
+  /// **'Comodines'**
+  String get testWildcards;
+
+  /// No description provided for @testWildcardsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El ayudante puede completar un grupo o un equipo con alguien que ya tiene uno; sus combates no le puntúan. Vale para todo el evento.'**
+  String get testWildcardsHint;
+
+  /// No description provided for @testTeamsOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipos de {count}'**
+  String testTeamsOf(int count);
+
+  /// No description provided for @testNoLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'sin límite'**
+  String get testNoLimit;
+
+  /// No description provided for @testPlaysTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías que la juegan'**
+  String get testPlaysTitle;
+
+  /// No description provided for @testPlaysNoCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay categorías: añádelas en su paso.'**
+  String get testPlaysNoCategories;
+
+  /// No description provided for @testVariantOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Variante: {summary}'**
+  String testVariantOf(String summary);
+
+  /// No description provided for @testVariant.
+  ///
+  /// In es, this message translates to:
+  /// **'Variante'**
+  String get testVariant;
+
+  /// No description provided for @testVariantTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Variante de {category}'**
+  String testVariantTitle(String category);
+
+  /// No description provided for @testAsTheTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Como la prueba'**
+  String get testAsTheTest;
+
+  /// No description provided for @testVariantEmptyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Vacío: como la prueba'**
+  String get testVariantEmptyHint;
+
+  /// No description provided for @testVariantOwnActions.
+  ///
+  /// In es, this message translates to:
+  /// **'Acciones propias'**
+  String get testVariantOwnActions;
+
+  /// No description provided for @setupTemplateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir prueba'**
+  String get setupTemplateTitle;
+
+  /// No description provided for @setupTemplateHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Empieza con las reglas de un deporte y cámbialas a tu gusto.'**
+  String get setupTemplateHint;
+
+  /// No description provided for @setupTemplateNoRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglas pendientes: todavía no se puede usar'**
+  String get setupTemplateNoRules;
+
+  /// No description provided for @setupTemplateRules.
+  ///
+  /// In es, this message translates to:
+  /// **'{length} por combate, {count, plural, =1{1 acción} other{{count} acciones}}'**
+  String setupTemplateRules(String length, int count);
+
+  /// No description provided for @setupCopyFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar de otro evento o fase'**
+  String get setupCopyFrom;
+
+  /// No description provided for @setupCopyFromHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo, las pruebas del Trofeo de Navidad.'**
+  String get setupCopyFromHint;
+
+  /// No description provided for @setupBlankTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba en blanco'**
+  String get setupBlankTest;
+
+  /// No description provided for @setupPointAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Punto'**
+  String get setupPointAction;
+
+  /// No description provided for @setupCopyAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Añadir} =1{Añadir 1} other{Añadir {count}}}'**
+  String setupCopyAdd(int count);
+
+  /// No description provided for @setupCopyNoEvents.
+  ///
+  /// In es, this message translates to:
+  /// **'No organizas otros eventos todavía.'**
+  String get setupCopyNoEvents;
+
+  /// No description provided for @setupCopyNoTests.
+  ///
+  /// In es, this message translates to:
+  /// **'Este evento no tiene pruebas.'**
+  String get setupCopyNoTests;
+
+  /// No description provided for @setupTestsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas'**
+  String get setupTestsTitle;
+
+  /// No description provided for @setupTestsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada prueba dice sus reglas, cómo compiten sus categorías y la variante de cada una.'**
+  String get setupTestsHint;
+
+  /// No description provided for @setupTestsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin pruebas todavía: añade al menos una.'**
+  String get setupTestsEmpty;
+
+  /// No description provided for @setupTestsEmptyPhase.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin pruebas propias: puedes traer las de la fase anterior en «Qué se trae» o prepararlas después en Ajustes.'**
+  String get setupTestsEmptyPhase;
+
+  /// No description provided for @setupTestPlayedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'La juegan: {categories}'**
+  String setupTestPlayedBy(String categories);
+
+  /// No description provided for @setupOrderTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden en cada categoría'**
+  String get setupOrderTitle;
+
+  /// No description provided for @setupOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar'**
+  String get setupOrder;
+
+  /// No description provided for @presetGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer grupos'**
+  String get presetGroups;
+
+  /// No description provided for @presetMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Encargado de tapiz'**
+  String get presetMat;
+
+  /// No description provided for @presetPodiums.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesa de medallas'**
+  String get presetPodiums;
+
+  /// No description provided for @presetControl.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesa de control'**
+  String get presetControl;
+
+  /// No description provided for @presetEntries.
+  ///
+  /// In es, this message translates to:
+  /// **'Inscripciones'**
+  String get presetEntries;
+
+  /// No description provided for @presetView.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo mirar'**
+  String get presetView;
+
+  /// No description provided for @personNoPermissions.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca al menos un permiso.'**
+  String get personNoPermissions;
+
+  /// No description provided for @personQrTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso por QR'**
+  String get personQrTitle;
+
+  /// No description provided for @personInviteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Invitar al equipo'**
+  String get personInviteTitle;
+
+  /// No description provided for @personCreateQr.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear QR'**
+  String get personCreateQr;
+
+  /// No description provided for @personSendInvite.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar invitación'**
+  String get personSendInvite;
+
+  /// No description provided for @personByEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Por email'**
+  String get personByEmail;
+
+  /// No description provided for @personByQr.
+  ///
+  /// In es, this message translates to:
+  /// **'Por QR'**
+  String get personByQr;
+
+  /// No description provided for @personQrHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para quien no tiene cuenta: entra escaneando el QR y solo vale para esta fase.'**
+  String get personQrHint;
+
+  /// No description provided for @personEmailHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Le llega un enlace; entra con su cuenta o la crea.'**
+  String get personEmailHint;
+
+  /// No description provided for @personEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Email'**
+  String get personEmail;
+
+  /// No description provided for @personEmailInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un email válido.'**
+  String get personEmailInvalid;
+
+  /// No description provided for @personName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get personName;
+
+  /// No description provided for @personScope.
+  ///
+  /// In es, this message translates to:
+  /// **'Para'**
+  String get personScope;
+
+  /// No description provided for @personAllPhases.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las fases'**
+  String get personAllPhases;
+
+  /// No description provided for @personThisPhase.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo esta fase'**
+  String get personThisPhase;
+
+  /// No description provided for @personWhatTheyDo.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué puede hacer'**
+  String get personWhatTheyDo;
+
+  /// No description provided for @setupTeamTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo'**
+  String get setupTeamTitle;
+
+  /// No description provided for @setupTeamHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayudantes y encargados: cada uno con lo que puede hacer. Puedes añadirlos después en Ajustes.'**
+  String get setupTeamHint;
+
+  /// No description provided for @setupTeamEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie todavía. Sin equipo, lo haces todo tú.'**
+  String get setupTeamEmpty;
+
+  /// No description provided for @setupTeamQrLater.
+  ///
+  /// In es, this message translates to:
+  /// **'QR al crear'**
+  String get setupTeamQrLater;
+
+  /// No description provided for @setupTeamInviteLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Se invita al crear'**
+  String get setupTeamInviteLater;
+
+  /// No description provided for @setupRemovePerson.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar a {name}'**
+  String setupRemovePerson(String name);
+
+  /// No description provided for @setupCreateQr.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear acceso por QR'**
+  String get setupCreateQr;
+
+  /// No description provided for @setupMatsPhaseHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada fase puede tener más o menos tapices.'**
+  String get setupMatsPhaseHint;
+
+  /// No description provided for @setupMatsAsBefore.
+  ///
+  /// In es, this message translates to:
+  /// **'Como la anterior ({count})'**
+  String setupMatsAsBefore(int count);
+
+  /// No description provided for @setupMatsOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro número'**
+  String get setupMatsOther;
+
+  /// No description provided for @setupCarryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se trae'**
+  String get setupCarryTitle;
+
+  /// No description provided for @setupCarryHint.
+  ///
+  /// In es, this message translates to:
+  /// **'De la fase anterior. Lo que no traigas lo puedes preparar después en Ajustes.'**
+  String get setupCarryHint;
+
+  /// No description provided for @setupCarryStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo y permisos'**
+  String get setupCarryStaff;
+
+  /// No description provided for @setupCarryStaffHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Menos quien entró por QR o era solo para esa fase.'**
+  String get setupCarryStaffHint;
+
+  /// No description provided for @setupCarryMats.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapices con sus encargados'**
+  String get setupCarryMats;
+
+  /// No description provided for @setupCarryMatsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada tapiz con el mismo encargado, si viene.'**
+  String get setupCarryMatsHint;
+
+  /// No description provided for @setupCarryCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías'**
+  String get setupCarryCategories;
+
+  /// No description provided for @setupCarryCategoriesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Las mismas en todas las fases. Sin ellas, todos juntos en una.'**
+  String get setupCarryCategoriesHint;
+
+  /// No description provided for @setupCarryClubs.
+  ///
+  /// In es, this message translates to:
+  /// **'Clubes'**
+  String get setupCarryClubs;
+
+  /// No description provided for @setupCarryClubsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Los clubes que participan.'**
+  String get setupCarryClubsHint;
+
+  /// No description provided for @setupCarryMeasures.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso y estatura'**
+  String get setupCarryMeasures;
+
+  /// No description provided for @setupCarryMeasuresHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que se pide de cada inscrito.'**
+  String get setupCarryMeasuresHint;
+
+  /// No description provided for @setupCarryTests.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas'**
+  String get setupCarryTests;
+
+  /// No description provided for @setupCarryTestsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Apagado por defecto: cada fase prepara las suyas.'**
+  String get setupCarryTestsHint;
+
+  /// No description provided for @setupCarryTestsOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta fase ya tiene las suyas.'**
+  String get setupCarryTestsOwn;
+
+  /// No description provided for @setupEntriesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inscritos'**
+  String get setupEntriesTitle;
+
+  /// No description provided for @setupEntriesAll.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Volver a inscribir a 1 persona} other{Volver a inscribir a las {count}}}'**
+  String setupEntriesAll(int count);
+
+  /// No description provided for @setupEntriesAllHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los de la liga, con sus datos de la última fase.'**
+  String get setupEntriesAllHint;
+
+  /// No description provided for @setupEntriesSome.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir a quién'**
+  String get setupEntriesSome;
+
+  /// No description provided for @setupEntriesChosen.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Nadie elegido todavía} =1{1 elegida} other{{count} elegidas}}'**
+  String setupEntriesChosen(int count);
+
+  /// No description provided for @setupEntriesChoose.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir a quién'**
+  String get setupEntriesChoose;
+
+  /// No description provided for @setupEntriesNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie todavía'**
+  String get setupEntriesNone;
+
+  /// No description provided for @setupEntriesNoneHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se inscriben después desde Inscripciones.'**
+  String get setupEntriesNoneHint;
+
+  /// No description provided for @setupEntriesMinors.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Hay 1 menor} other{Hay {count} menores}}: hace falta el consentimiento de sus tutores.'**
+  String setupEntriesMinors(int count);
+
+  /// No description provided for @setupEntriesEveryCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get setupEntriesEveryCategory;
+
+  /// No description provided for @setupEntriesMarkVisible.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar los {count} que se ven'**
+  String setupEntriesMarkVisible(int count);
+
+  /// No description provided for @setupEntriesUnmarkVisible.
+  ///
+  /// In es, this message translates to:
+  /// **'Desmarcar los {count} que se ven'**
+  String setupEntriesUnmarkVisible(int count);
+
+  /// No description provided for @setupProblemName.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el nombre.'**
+  String get setupProblemName;
+
+  /// No description provided for @setupProblemDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta la fecha.'**
+  String get setupProblemDate;
+
+  /// No description provided for @setupProblemSport.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el deporte.'**
+  String get setupProblemSport;
+
+  /// No description provided for @setupProblemCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta al menos una categoría.'**
+  String get setupProblemCategories;
+
+  /// No description provided for @setupProblemTests.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta al menos una prueba.'**
+  String get setupProblemTests;
+
+  /// No description provided for @setupWarnCategoryWithoutTests.
+  ///
+  /// In es, this message translates to:
+  /// **'{category} no juega ninguna prueba.'**
+  String setupWarnCategoryWithoutTests(String category);
+
+  /// No description provided for @setupWarnTestWithoutCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie juega {test}.'**
+  String setupWarnTestWithoutCategories(String test);
+
+  /// No description provided for @setupWarnNoMats.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tapices todavía: los añades en Ajustes antes del día.'**
+  String get setupWarnNoMats;
+
+  /// No description provided for @setupReviewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisar'**
+  String get setupReviewTitle;
+
+  /// No description provided for @setupReviewHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo se puede cambiar después en Ajustes.'**
+  String get setupReviewHint;
+
+  /// No description provided for @setupNoName.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin nombre'**
+  String get setupNoName;
+
+  /// No description provided for @setupReviewPhases.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 fase} other{{count} fases}}; ahora se crea la primera'**
+  String setupReviewPhases(int count);
+
+  /// No description provided for @setupEntriesAllShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los de la liga'**
+  String get setupEntriesAllShort;
+
+  /// No description provided for @setupStepKind.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get setupStepKind;
+
+  /// No description provided for @setupStepEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos'**
+  String get setupStepEvent;
+
+  /// No description provided for @setupNewLeague.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva liga'**
+  String get setupNewLeague;
+
+  /// No description provided for @setupNewTournament.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo torneo'**
+  String get setupNewTournament;
+
+  /// No description provided for @setupPreparePhase.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar la Fase {number}'**
+  String setupPreparePhase(int number);
+
+  /// No description provided for @setupDraftSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador guardado: lo sigues desde Mis eventos.'**
+  String get setupDraftSaved;
+
+  /// No description provided for @setupOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: no se ha creado nada. Inténtalo de nuevo cuando vuelva la red.'**
+  String get setupOffline;
+
+  /// No description provided for @setupFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido crear: no se ha guardado nada.'**
+  String get setupFailed;
+
+  /// No description provided for @setupSaveDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar borrador y salir'**
+  String get setupSaveDraft;
+
+  /// No description provided for @setupCreateTournament.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear torneo'**
+  String get setupCreateTournament;
+
+  /// No description provided for @setupPrepare.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar la fase'**
+  String get setupPrepare;
+
+  /// No description provided for @setupNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get setupNext;
+
+  /// No description provided for @setupBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Atrás'**
+  String get setupBack;
+
+  /// No description provided for @setupStepOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso {number} de {count}: {name}'**
+  String setupStepOf(int number, int count, String name);
+
+  /// No description provided for @draftsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Borradores'**
+  String get draftsTitle;
+
+  /// No description provided for @draftsSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado el {when}'**
+  String draftsSaved(String when);
+
+  /// No description provided for @draftsDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar borrador'**
+  String get draftsDelete;
+
+  /// No description provided for @draftsDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar el borrador «{title}»? No se puede deshacer.'**
+  String draftsDeleteConfirm(String title);
+
+  /// No description provided for @leagueClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar la liga'**
+  String get leagueClose;
+
+  /// No description provided for @leagueCloseConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'La liga pasa a Finalizados. Los resultados se pueden seguir corrigiendo, y se puede volver a abrir desde la liga.'**
+  String get leagueCloseConfirm;
+
+  /// No description provided for @leagueClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Liga cerrada: está en Finalizados.'**
+  String get leagueClosed;
+
+  /// No description provided for @homeBetweenPhases.
+  ///
+  /// In es, this message translates to:
+  /// **'Entre fases'**
+  String get homeBetweenPhases;
+
+  /// No description provided for @homeGoesOnQuestion.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Sigue la liga?'**
+  String get homeGoesOnQuestion;
+
+  /// No description provided for @homeGoesOnHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta liga no dijo cuántas fases tiene. Si sigue, prepara la siguiente; si no, ciérrala y pasará a Finalizados.'**
+  String get homeGoesOnHint;
+
+  /// No description provided for @homeGoesOnYes.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, preparar la Fase {number}'**
+  String homeGoesOnYes(int number);
+
+  /// No description provided for @homeGoesOnNo.
+  ///
+  /// In es, this message translates to:
+  /// **'No, cerrar la liga'**
+  String get homeGoesOnNo;
+
+  /// No description provided for @homePhaseOverOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Acabada el {date}'**
+  String homePhaseOverOn(String date);
+
+  /// No description provided for @homePhaseToPrepare.
+  ///
+  /// In es, this message translates to:
+  /// **'{date} · por preparar'**
+  String homePhaseToPrepare(String date);
+
+  /// No description provided for @leaguePlanCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de fases'**
+  String get leaguePlanCount;
+
+  /// No description provided for @leaguePlanOpenHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin número fijo: al acabar cada fase se pregunta si la liga sigue.'**
+  String get leaguePlanOpenHint;
+
+  /// No description provided for @leaguePlanToPrepare.
+  ///
+  /// In es, this message translates to:
+  /// **'por preparar'**
+  String get leaguePlanToPrepare;
+
+  /// No description provided for @leagueReopen.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a abrir la liga'**
+  String get leagueReopen;
+
+  /// No description provided for @errorDraftTooBig.
+  ///
+  /// In es, this message translates to:
+  /// **'El borrador es demasiado grande para guardarse.'**
+  String get errorDraftTooBig;
+
+  /// No description provided for @errorFormatDiffers.
+  ///
+  /// In es, this message translates to:
+  /// **'Una categoría juega dos pruebas con formatos distintos: deja el mismo formato en las dos.'**
+  String get errorFormatDiffers;
+
+  /// No description provided for @errorOrderInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El orden de las pruebas no coincide con las pruebas de la categoría. Vuelve a abrir el evento y prueba otra vez.'**
+  String get errorOrderInvalid;
+
+  /// No description provided for @errorPhasesBelowPlayed.
+  ///
+  /// In es, this message translates to:
+  /// **'La liga ya tiene más fases que ese número.'**
+  String get errorPhasesBelowPlayed;
+
+  /// No description provided for @errorPlanInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una fase prevista repetida o más allá del número de fases.'**
+  String get errorPlanInvalid;
+
+  /// No description provided for @errorStaffEmailRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el email de una persona del equipo.'**
+  String get errorStaffEmailRequired;
+
+  /// No description provided for @errorStaffNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el nombre de una persona del equipo con acceso por QR.'**
+  String get errorStaffNameRequired;
+
+  /// No description provided for @errorTooManyDrafts.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes 20 borradores: borra alguno para guardar otro.'**
+  String get errorTooManyDrafts;
+
+  /// No description provided for @errorUnknownCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Una de las categorías ya no existe o está repetida. Vuelve a abrir el evento y prueba otra vez.'**
+  String get errorUnknownCategory;
+
+  /// No description provided for @settingsRulesInTests.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada prueba tiene su duración, sus puntos y su diferencia: se cambian en Ajustes › Pruebas.'**
+  String get settingsRulesInTests;
 }
 
 class _AppLocalizationsDelegate

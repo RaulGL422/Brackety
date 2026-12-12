@@ -10,6 +10,7 @@ import '../../rulebook/rulebook_ui.dart';
 import 'action_dialog.dart';
 import 'ordered_picker.dart';
 import 'test_action_tile.dart';
+import 'test_plays_section.dart';
 
 /// One test of the event, full screen: name, length (0: no clock), points limit, the actions
 /// that score, the tiebreakers and, its own (Raul, 2026-12-10), the least rest, the warnings and
@@ -23,6 +24,7 @@ class TestPage extends StatefulWidget {
     required this.eventId,
     required this.eventRest,
     required this.eventReasons,
+    this.categories,
   });
 
   final EventTest initial;
@@ -32,6 +34,10 @@ class TestPage extends StatefulWidget {
   /// What the test follows when it has none of its own.
   final Duration eventRest;
   final List<String> eventReasons;
+
+  /// The categories it can be played by: with them, «Cómo se compite» and «Categorías que la
+  /// juegan» (docs/producto/asistente-eventos.md); null on a server without them.
+  final List<TestCategory>? categories;
 
   @override
   State<TestPage> createState() => _TestPageState();
@@ -61,6 +67,8 @@ class _TestPageState extends State<TestPage> {
     text: '${widget.initial.warningsToDisqualify}',
   );
   late var _ownReasons = widget.initial.warningReasons != null;
+  late var _format = widget.initial.format ?? const TestFormat();
+  late var _plays = widget.initial.plays ?? const <TestPlay>[];
   late final _reasons = TextEditingController(
     text: (widget.initial.warningReasons ?? widget.eventReasons).join('\n'),
   );
@@ -146,39 +154,22 @@ class _TestPageState extends State<TestPage> {
 
   void _submit() {
     if (!_form.currentState!.validate()) return;
+    final edited = widget.initial.copyWith(
+      name: _name.text.trim(),
+      matchLength: parseTestLength(_length.text)!,
+      pointsLimit: parsePointsLimit(_limit.text, max: 100)!,
+      actions: _actions,
+      tiebreaks: _tiebreaks,
+      pointsAfterTime: _pointsAfterTime,
+      minRestSeconds: int.parse(_rest.text.trim()),
+      warningPoints: parseWarningPoints(_warningPoints.text)!,
+      warningsToDisqualify: int.parse(_disqualifyAt.text.trim()),
+      warningReasons: _ownReasons ? reasonLines(_reasons.text) : null,
+    );
     Navigator.of(context).pop(
-      widget.initial.copyWith(
-        name: _name.text.trim(),
-        matchLength: parseTestLength(_length.text)!,
-        pointsLimit: parsePointsLimit(_limit.text, max: 100)!,
-        actions: _actions,
-        tiebreaks: _tiebreaks,
-        pointsAfterTime: _pointsAfterTime,
-        minRestSeconds: int.parse(_rest.text.trim()),
-        warningPoints: _parsePoints(_warningPoints.text)!,
-        warningsToDisqualify: int.parse(_disqualifyAt.text.trim()),
-        warningReasons: _ownReasons ? _reasonList(_reasons.text) : null,
-      ),
+      widget.categories == null ? edited : edited.withPlays(_format, _plays),
     );
   }
-
-  /// "0, 1, 2": what each warning gives the rival, the last one repeating.
-  static List<int>? _parsePoints(String text) {
-    final points = [
-      for (final p in text.split(','))
-        if (p.trim().isNotEmpty) int.tryParse(p.trim()),
-    ];
-    return points.isEmpty ||
-            points.length > 10 ||
-            points.any((p) => p == null || p < 0 || p > 20)
-        ? null
-        : points.cast<int>();
-  }
-
-  static List<String> _reasonList(String text) => [
-    for (final r in text.split('\n'))
-      if (r.trim().isNotEmpty) r.trim(),
-  ];
 
   static String? _intIn(String? v, int max, String error) {
     final n = int.tryParse(v?.trim() ?? '');
@@ -192,7 +183,7 @@ class _TestPageState extends State<TestPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.initial.id == null ? l10n.testNewTitle : l10n.testEditTitle,
+          widget.initial.name.isEmpty ? l10n.testNewTitle : l10n.testEditTitle,
         ),
         actions: [
           Padding(
@@ -214,12 +205,28 @@ class _TestPageState extends State<TestPage> {
               children: [
                 ..._ruleFields(l10n),
                 const SizedBox(height: AppSpacing.l),
+                if (widget.categories != null) ...[
+                  TestFormatSection(
+                    format: _format,
+                    onChanged: (f) => setState(() => _format = f),
+                  ),
+                  const SizedBox(height: AppSpacing.l),
+                ],
                 ..._actionRows(l10n, text),
                 const SizedBox(height: AppSpacing.l),
                 Text(l10n.testTiebreaks, style: text.titleMedium),
                 _tiebreakTile(l10n),
                 const SizedBox(height: AppSpacing.l),
                 ..._ownFields(l10n, text),
+                if (widget.categories case final categories?) ...[
+                  const SizedBox(height: AppSpacing.l),
+                  TestPlaysSection(
+                    categories: categories,
+                    plays: _plays,
+                    baseActions: _actions,
+                    onChanged: (p) => setState(() => _plays = p),
+                  ),
+                ],
               ],
             ),
           ),
@@ -297,8 +304,9 @@ class _TestPageState extends State<TestPage> {
         helperText: l10n.testWarningPointsHint,
         helperMaxLines: 3,
       ),
-      validator: (v) =>
-          _parsePoints(v ?? '') == null ? l10n.testWarningPointsInvalid : null,
+      validator: (v) => parseWarningPoints(v ?? '') == null
+          ? l10n.testWarningPointsInvalid
+          : null,
     ),
     TextFormField(
       controller: _disqualifyAt,
@@ -331,7 +339,7 @@ class _TestPageState extends State<TestPage> {
         minLines: 3,
         maxLines: 10,
         validator: (v) {
-          final reasons = _reasonList(v ?? '');
+          final reasons = reasonLines(v ?? '');
           return reasons.length > 20 || reasons.any((r) => r.length > 60)
               ? l10n.testReasonsInvalid
               : null;

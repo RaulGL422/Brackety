@@ -18,7 +18,7 @@ import java.util.UUID;
  * {@code teamPointsLimit} (0 = no limit, both; grappling has none), {@code minRestSeconds} and {@code superiorityGap}
  * (the points difference that ends a match, 0 = none), {@code multipleTests}, {@code teamCategories}, {@code wildcards} and
  * {@code sharedMats} (the advanced options, docs/producto/montar-evento.md) and {@code podium} (the event's medals and
- * ties): null keeps the current value.
+ * ties): null keeps the current value. {@code place}: where it is held; null or blank, nowhere said.
  */
 public record EventSettingsRequest(
         @NotBlank @Size(max = 120) String name,
@@ -35,4 +35,5 @@ public record EventSettingsRequest(
         Boolean teamCategories,
         Boolean wildcards,
         Boolean sharedMats,
-        PodiumRules podium) {}
+        PodiumRules podium,
+        @Size(max = 120) String place) {}

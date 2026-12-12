@@ -103,6 +103,6 @@ public class NewEventService {
             mats.save(new Mat(event.getId(), number, null));
         }
         categories.save(EventCategory.forAllAges(event.getId(), ALL_AGES));
-        return new PhaseResponse(event.getId(), 1, name, event.getEventDate(), sport.code(), 0);
+        return PhaseResponse.of(event, 0);
     }
 }

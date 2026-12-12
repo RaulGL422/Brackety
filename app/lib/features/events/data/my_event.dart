@@ -74,6 +74,10 @@ class MyEvent {
     this.measures = const MeasureRules(),
     this.phaseState = PhaseState.notStarted,
     this.wildcards = true,
+    this.place,
+    this.plannedPhases,
+    this.leagueClosed = false,
+    this.phasesAhead = const [],
   }) : leagueId = leagueId ?? id,
        leagueName = leagueName ?? name;
 
@@ -102,6 +106,13 @@ class MyEvent {
     ),
     phaseState: PhaseState.fromWire(json['phaseState']),
     wildcards: json['wildcards'] as bool? ?? true,
+    place: json['place'] as String?,
+    plannedPhases: json['plannedPhases'] as int?,
+    leagueClosed: json['leagueClosed'] as bool? ?? false,
+    phasesAhead: [
+      for (final p in json['phasesAhead'] as List? ?? const [])
+        PlannedPhase.fromJson(p as Map<String, dynamic>),
+    ],
   );
 
   final String id;
@@ -152,4 +163,56 @@ class MyEvent {
 
   /// Whether a group or a team may be filled in with wildcards; an older server always allowed them.
   final bool wildcards;
+
+  /// Where it is held; null: not said.
+  final String? place;
+
+  /// How many phases its league will have; null: the club never said (older leagues).
+  final int? plannedPhases;
+
+  /// The club closed the league: it is over, whatever its plan said.
+  final bool leagueClosed;
+
+  /// The league's phases still to prepare, for its club (docs/producto/asistente-eventos.md).
+  final List<PlannedPhase> phasesAhead;
+}
+
+/// A phase of the league still to prepare: what the club already knows of it.
+class PlannedPhase {
+  const PlannedPhase({
+    required this.number,
+    required this.name,
+    this.date,
+    this.place,
+    this.discipline,
+    this.mats,
+  });
+
+  factory PlannedPhase.fromJson(Map<String, dynamic> json) => PlannedPhase(
+    number: json['number'] as int,
+    name: json['name'] as String,
+    date: switch (json['date']) {
+      final String d => DateTime.parse(d),
+      _ => null,
+    },
+    place: json['place'] as String?,
+    discipline: json['discipline'] as String?,
+    mats: json['mats'] as int?,
+  );
+
+  final int number;
+  final String name;
+  final DateTime? date;
+  final String? place;
+  final String? discipline;
+  final int? mats;
+
+  Map<String, dynamic> toJson() => {
+    'number': number,
+    'name': name,
+    'date': ?date?.toIso8601String().substring(0, 10),
+    'place': ?place,
+    'discipline': ?discipline,
+    'mats': ?mats,
+  };
 }

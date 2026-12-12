@@ -8,6 +8,7 @@ class StaffMember {
     this.personName,
     this.roles = const [],
     this.permissions = const {},
+    this.thisPhaseOnly = false,
   });
 
   factory StaffMember.fromJson(Map<String, dynamic> json) => StaffMember(
@@ -16,6 +17,7 @@ class StaffMember {
     personName: json['personName'] as String?,
     roles: [for (final r in json['roles'] as List? ?? const []) r as String],
     permissions: EventPermission.fromJson(json['permissions']),
+    thisPhaseOnly: json['thisPhaseOnly'] as bool? ?? false,
   );
 
   final String id;
@@ -27,6 +29,9 @@ class StaffMember {
 
   /// What the club lets them do (F1-7 C).
   final Set<EventPermission> permissions;
+
+  /// A new phase of the league does not bring them (always so for a QR access).
+  final bool thisPhaseOnly;
 
   /// "Juan Pérez (arbitro1)", or the sign-in alone; as the server labels them.
   String get label => personName == null ? username : '$personName ($username)';

@@ -8,7 +8,9 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
 import '../../events/data/staff_member.dart';
 import '../../events/state/club_providers.dart';
+import '../../events/state/events_providers.dart';
 import '../data/staff_repository.dart';
+import 'person_sheet.dart';
 
 String staffRoleName(AppLocalizations l10n, StaffRole role) => switch (role) {
   StaffRole.grouper => l10n.staffHelper,
@@ -64,17 +66,24 @@ class StaffInvitations extends ConsumerWidget {
 
   Future<void> _invite(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    final result = await showDialog<(String, StaffRole)>(
-      context: context,
-      builder: (_) => const _InviteDialog(),
+    final person = await showPersonSheet(
+      context,
+      league: !ref.read(isCompetitionProvider(eventId)),
+      qr: false,
     );
-    if (result == null || !context.mounted) return;
-    final (email, role) = result;
+    if (person == null || !context.mounted) return;
     await _run(
       context,
       ref,
-      () => ref.read(staffRepositoryProvider).invite(eventId, email, role),
-      l10n.invitationSent(email),
+      () => ref
+          .read(staffRepositoryProvider)
+          .invite(
+            eventId,
+            person.email!,
+            permissions: person.permissions,
+            thisPhaseOnly: person.thisPhaseOnly,
+          ),
+      l10n.invitationSent(person.email!),
     );
   }
 
@@ -192,15 +201,21 @@ class StaffPermissionsButton extends ConsumerWidget {
       icon: const Icon(Icons.admin_panel_settings_outlined),
       onPressed: () async {
         final toasts = Toasts.of(context);
-        final chosen = await showDialog<Set<EventPermission>>(
+        final league = !ref.read(isCompetitionProvider(eventId));
+        final chosen = await showDialog<_Chosen>(
           context: context,
-          builder: (_) => _PermissionsDialog(member: member),
+          builder: (_) => _PermissionsDialog(member: member, league: league),
         );
         if (chosen == null) return;
         try {
           await ref
               .read(staffRepositoryProvider)
-              .setPermissions(eventId, member.id, chosen);
+              .setPermissions(
+                eventId,
+                member.id,
+                chosen.permissions,
+                thisPhaseOnly: league ? chosen.thisPhaseOnly : null,
+              );
           toasts.show(l10n.permissionsSaved, kind: ToastKind.success);
         } on DioException catch (e) {
           toasts.show(staffErrorMessage(l10n, e), kind: ToastKind.error);
@@ -211,10 +226,15 @@ class StaffPermissionsButton extends ConsumerWidget {
   }
 }
 
+typedef _Chosen = ({Set<EventPermission> permissions, bool thisPhaseOnly});
+
 class _PermissionsDialog extends StatefulWidget {
-  const _PermissionsDialog({required this.member});
+  const _PermissionsDialog({required this.member, required this.league});
 
   final StaffMember member;
+
+  /// A league's phase: whether they stay for the next phases can change too.
+  final bool league;
 
   @override
   State<_PermissionsDialog> createState() => _PermissionsDialogState();
@@ -222,6 +242,7 @@ class _PermissionsDialog extends StatefulWidget {
 
 class _PermissionsDialogState extends State<_PermissionsDialog> {
   late final _chosen = {...widget.member.permissions};
+  late var _thisPhaseOnly = widget.member.thisPhaseOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -235,6 +256,13 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (widget.league) ...[
+              PhaseScopeField(
+                value: _thisPhaseOnly,
+                onChanged: (v) => setState(() => _thisPhaseOnly = v),
+              ),
+              const SizedBox(height: AppSpacing.m),
+            ],
             Text(l10n.permissionsHint),
             PermissionChecklist(
               chosen: _chosen,
@@ -249,7 +277,10 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
           child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(
-          onPressed: () => Navigator.pop(context, _chosen),
+          onPressed: () => Navigator.pop<_Chosen>(context, (
+            permissions: _chosen,
+            thisPhaseOnly: _thisPhaseOnly,
+          )),
           child: Text(CoreLocalizations.of(context).save),
         ),
       ],
@@ -296,82 +327,3 @@ String staffErrorMessage(AppLocalizations l10n, DioException error) =>
       {'code': 'MAT_MANAGER_ON_MAT'} => l10n.staffErrorOnMat,
       _ => errorMessage(l10n, error, l10n.saveError),
     };
-
-class _InviteDialog extends StatefulWidget {
-  const _InviteDialog();
-
-  @override
-  State<_InviteDialog> createState() => _InviteDialogState();
-}
-
-class _InviteDialogState extends State<_InviteDialog> {
-  final _form = GlobalKey<FormState>();
-  final _email = TextEditingController();
-  var _role = StaffRole.matManager;
-
-  @override
-  void dispose() {
-    _email.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      scrollable: true,
-      title: Text(l10n.invitationInvite),
-      content: SizedBox(
-        width: 400,
-        child: Form(
-          key: _form,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.invitationHint),
-              const SizedBox(height: AppSpacing.m),
-              TextFormField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                decoration: InputDecoration(labelText: l10n.invitationEmail),
-                validator: (v) =>
-                    RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                        .hasMatch(v?.trim() ?? '')
-                    ? null
-                    : l10n.invitationEmailInvalid,
-              ),
-              const SizedBox(height: AppSpacing.m),
-              SegmentedButton<StaffRole>(
-                segments: [
-                  for (final r in StaffRole.values)
-                    ButtonSegment(
-                      value: r,
-                      label: Text(staffRoleName(l10n, r)),
-                    ),
-                ],
-                selected: {_role},
-                onSelectionChanged: (s) => setState(() => _role = s.single),
-              ),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(CoreLocalizations.of(context).cancel),
-        ),
-        FilledButton(
-          onPressed: () {
-            if (_form.currentState!.validate()) {
-              Navigator.pop(context, (_email.text.trim(), _role));
-            }
-          },
-          child: Text(l10n.invitationSend),
-        ),
-      ],
-    );
-  }
-}

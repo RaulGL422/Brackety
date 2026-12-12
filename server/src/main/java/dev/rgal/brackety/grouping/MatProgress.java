@@ -38,7 +38,7 @@ class MatProgress {
         this.event = event;
         this.floor = floor;
         this.categories = categories.stream().collect(Collectors.toMap(EventCategory::getId, Function.identity()));
-        this.testNames = event.tests().stream().collect(Collectors.toMap(Modality::getId, Modality::getName));
+        this.testNames = Modality.names(event);
         this.now = now;
     }
 

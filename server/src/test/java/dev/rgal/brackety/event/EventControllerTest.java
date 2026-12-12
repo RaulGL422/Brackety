@@ -84,6 +84,25 @@ class EventControllerTest extends EventApiTest {
         call(put(settings()).content(settingsJson(matManager)), "ayudante1").andExpect(status().isForbidden());
     }
 
+    // docs/producto/asistente-eventos.md: the place is set in the assistant and changed here; blank clears it.
+    @Test
+    void theClubSetsAndClearsThePlace() throws Exception {
+        var matManager = accountId("arbitro1");
+        call(
+                        put(settings())
+                                .content(settingsJson(matManager).replace("{", "{\"place\":\"  Pabellón Norte \",")),
+                        "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.place").value("Pabellón Norte"));
+        call(get("/api/v1/events"), "club1")
+                .andExpect(
+                        jsonPath("$[?(@.id == '%s')].place".formatted(eventId)).value("Pabellón Norte"));
+
+        call(put(settings()).content(settingsJson(matManager).replace("{", "{\"place\":\" \",")), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.place").doesNotExist());
+    }
+
     private String settings() {
         return "/api/v1/events/" + eventId + "/settings";
     }

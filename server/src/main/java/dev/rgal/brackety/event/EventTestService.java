@@ -6,6 +6,7 @@ import dev.rgal.brackety.event.dto.TestsRequest;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -17,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
  * event's own rules, each with its name, length, limit and scoring. A new one goes last; categories choose their order.
  */
 @Service
-class EventTestService {
+public class EventTestService {
 
     private final EventService events;
     private final EventRepository eventRepository;
@@ -39,7 +40,7 @@ class EventTestService {
     }
 
     @Transactional
-    List<TestResponse> update(UUID eventId, UUID accountId, TestsRequest request) {
+    public List<TestResponse> update(UUID eventId, UUID accountId, TestsRequest request) {
         access.require(eventId, accountId, EventRole.CLUB);
         // Same lock as categories and groups: no group is made on a test being removed.
         var event = events.lock(eventId);
@@ -53,38 +54,77 @@ class EventTestService {
         if (!current.keySet().containsAll(kept) || new HashSet<>(kept).size() != kept.size()) {
             throw EventException.invalid("Unknown test.");
         }
-        var used = categories.findByEventIdOrderByMinAge(eventId).stream()
-                .flatMap(c -> c.getTestIds().stream())
-                .collect(Collectors.toSet());
-        var removed =
-                current.values().stream().filter(m -> !kept.contains(m.getId())).toList();
+        var eventCategories = categories.findByEventIdOrderByMinAge(eventId);
+        var used =
+                eventCategories.stream().flatMap(c -> c.getTestIds().stream()).collect(Collectors.toSet());
+        var removedIds =
+                current.keySet().stream().filter(id -> !kept.contains(id)).collect(Collectors.toSet());
+        // A test goes with its variants.
+        var removed = event.modalities().stream()
+                .filter(m -> removedIds.contains(m.getId()) || removedIds.contains(m.getVariantOf()))
+                .toList();
         if (removed.stream().anyMatch(m -> used.contains(m.getId()))) {
             throw EventException.conflict("TEST_IN_USE", "A test some category fights cannot be removed.");
         }
         event.modalities().removeAll(removed);
+        // Gone before a new test takes its place: Hibernate would insert first.
+        eventRepository.flush();
         if (!requested.isEmpty()) {
             options.set(eventId, options.of(event).withMultipleTests());
         }
-        for (var t : requested) {
-            var individual = new FormatRules(t.matchSeconds(), t.pointsLimit());
-            if (t.id() == null) {
-                Modality.addTest(event, t.name().strip(), individual, t.scoring(), t.minRestSeconds())
-                        .setWarningReasons(t.warningReasons());
-                continue;
-            }
-            var test = current.get(t.id());
-            var sameRules = individual.equals(test.individual()) && t.scoring().equals(test.scoring());
-            // Its matches already played keep the rules they were scored by.
-            if (!sameRules && eventRepository.hasStartedMatchesOf(test.getId())) {
-                throw EventException.conflict(
-                        "TEST_RULES_LOCKED", "A test with matches already started only changes its name.");
-            }
-            test.updateTest(t.name().strip(), individual, t.scoring(), t.minRestSeconds());
-            // Only names: changing them never touches a score.
-            test.setWarningReasons(t.warningReasons());
-        }
+        var bases = requested.stream().map(t -> saveTest(event, current, t)).toList();
+        // Variants point at their test, and categories at both: each pass needs the ids of the one before.
         eventRepository.flush();
-        return event.tests().stream().map(TestResponse::of).toList();
+        var plays = new TestPlays(
+                event,
+                eventCategories,
+                new HashSet<>(categories.findInUse(eventId)),
+                eventRepository::hasStartedMatchesOf);
+        plays.variants(requested, bases);
+        eventRepository.flush();
+        plays.plays(requested, bases);
+        eventRepository.flush();
+        plays.removeStale();
+        updateOptions(event, plays, request.wildcards());
+        eventRepository.flush();
+        return event.modalities().stream().skip(1).map(TestResponse::of).toList();
+    }
+
+    /** A new test goes last; one kept changes in place, its rules only while none of its matches has started. */
+    private Modality saveTest(Event event, Map<UUID, Modality> current, TestsRequest.Test t) {
+        var individual = new FormatRules(t.matchSeconds(), t.pointsLimit());
+        if (t.id() == null) {
+            var test = Modality.addTest(event, t.name().strip(), individual, t.scoring(), t.minRestSeconds());
+            test.setWarningReasons(t.warningReasons());
+            return test;
+        }
+        var test = current.get(t.id());
+        var sameRules = individual.equals(test.individual()) && t.scoring().equals(test.scoring());
+        // Its matches already played keep the rules they were scored by.
+        if (!sameRules && eventRepository.hasStartedMatchesOf(test.getId())) {
+            throw EventException.conflict(
+                    "TEST_RULES_LOCKED", "A test with matches already started only changes its name.");
+        }
+        test.updateTest(t.name().strip(), individual, t.scoring(), t.minRestSeconds());
+        // Only names: changing them never touches a score.
+        test.setWarningReasons(t.warningReasons());
+        return test;
+    }
+
+    // Teams, shared mats and wildcards show where the tests use them.
+    // What the tests use turns on by itself: no separate option to remember (docs/producto/asistente-eventos.md).
+    private void updateOptions(Event event, TestPlays plays, Boolean wildcards) {
+        var eventOptions = options.of(event);
+        if (plays.anyTeams()) {
+            eventOptions = eventOptions.withTeamCategories();
+        }
+        if (plays.anyShared()) {
+            eventOptions = eventOptions.withSharedMats();
+        }
+        if (wildcards != null) {
+            eventOptions = eventOptions.withWildcards(wildcards);
+        }
+        options.set(event.getId(), eventOptions);
     }
 
     private static void checkNames(List<TestsRequest.Test> tests) {

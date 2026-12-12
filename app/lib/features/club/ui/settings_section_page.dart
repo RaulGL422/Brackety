@@ -77,9 +77,11 @@ class SettingsSectionPage extends StatelessWidget {
       SettingsSection.categories => CategoriesEditor(
         eventId: eventId,
         categories: settings.categories,
-        teams: settings.teamCategories,
+        // Without tests (an older event) the category still says how it competes.
+        teams: true,
         sharedMats: settings.sharedMats,
         eventPodium: settings.podium,
+        format: settings.tests.isEmpty,
       ),
       SettingsSection.tests => TestsEditor(
         eventId: eventId,

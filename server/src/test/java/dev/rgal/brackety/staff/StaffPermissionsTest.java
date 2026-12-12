@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import dev.rgal.brackety.event.EventApiTest;
 import dev.rgal.brackety.event.EventPermission;
 import java.util.UUID;
@@ -86,6 +87,38 @@ class StaffPermissionsTest extends EventApiTest {
                         "club1")
                 .andExpect(status().isNoContent());
         assertThat(saved()).isEqualTo(3);
+    }
+
+    // docs/producto/asistente-eventos.md: «Solo esta fase» is chosen when inviting and can change later.
+    @Test
+    void theClubChangesWhetherAHelperStaysForTheNextPhases() throws Exception {
+        call(
+                        put(permissions(accountId("ayudante1")))
+                                .content("{\"permissions\":[\"GROUPS\"],\"thisPhaseOnly\":true}"),
+                        "club1")
+                .andExpect(status().isOk());
+        call(get("/api/v1/events/" + eventId + "/settings"), "club1")
+                .andExpect(jsonPath("$.staff[?(@.username == 'ayudante1')].thisPhaseOnly")
+                        .value(true))
+                .andExpect(jsonPath("$.staff[?(@.username == 'ayudante2')].thisPhaseOnly")
+                        .value(false));
+
+        var next = call(post("/api/v1/events/" + eventId + "/league/phases").content("""
+                        {"name":"Fase 2","date":"2027-04-10","discipline":"TAMBO"}"""), "club1")
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        call(get("/api/v1/events/" + JsonPath.read(next, "$.eventId") + "/settings"), "club1")
+                .andExpect(jsonPath("$.staff[?(@.username == 'ayudante1')]").isEmpty())
+                .andExpect(jsonPath("$.staff[?(@.username == 'ayudante2')]").isNotEmpty());
+
+        // Without the flag it stays as it was.
+        call(put(permissions(accountId("ayudante1"))).content("{\"permissions\":[\"GROUPS\"]}"), "club1")
+                .andExpect(status().isOk());
+        call(get("/api/v1/events/" + eventId + "/settings"), "club1")
+                .andExpect(jsonPath("$.staff[?(@.username == 'ayudante1')].thisPhaseOnly")
+                        .value(true));
     }
 
     @Test

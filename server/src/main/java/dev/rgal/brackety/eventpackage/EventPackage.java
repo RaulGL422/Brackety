@@ -122,7 +122,10 @@ public record EventPackage(
         }
     }
 
-    /** A test of the event (Trofeo de Navidad); its name is how categories and matches name it. */
+    /**
+     * A test of the event (Trofeo de Navidad); its name is how categories and matches name it. {@code category}: set on a
+     * category's variant of the test of that name (docs/producto/asistente-eventos.md).
+     */
     public record TestEntry(
             @NotBlank @Size(max = 60) String name,
             @Min(0) @Max(1200) int matchSeconds,
@@ -130,7 +133,8 @@ public record EventPackage(
             @NotNull @Valid ScoringRules scoring,
             @Min(0) @Max(600) Integer minRestSeconds,
             @Size(max = 20) List<@NotBlank @Size(max = 60) String> warningReasons,
-            @Valid RulebookEntry rulebook) {}
+            @Valid RulebookEntry rulebook,
+            @Size(max = 40) String category) {}
 
     public record LeagueEntry(
             @NotBlank @Size(max = 120) String name,

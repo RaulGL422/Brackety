@@ -5,6 +5,7 @@ import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/events/state/events_providers.dart';
 import 'package:brackety/features/home/data/league_overview.dart';
 import 'package:brackety/features/home/ui/events_screen.dart';
+import 'package:brackety/features/setup/data/setup_repository.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
@@ -80,7 +81,52 @@ final _clubEvents = [
     _single('f$i', 'Copa $i', DateTime(2026, 6, i), PhaseState.finished),
 ];
 
+/// Phase 2 of a league, played: [planned] phases in all, or the club never said.
+MyEvent _played({
+  int? planned,
+  bool closed = false,
+  Set<EventRole> roles = const {EventRole.club},
+}) => MyEvent(
+  id: 'p2',
+  name: 'Liga Yoseikan · Fase 2',
+  date: DateTime(2026, 11, 1),
+  roles: roles,
+  permissions: const {...EventPermission.values},
+  leagueId: 'l1',
+  leagueName: 'Liga Yoseikan',
+  phaseNumber: 2,
+  phaseState: PhaseState.finished,
+  plannedPhases: planned,
+  leagueClosed: closed,
+);
+
 void main() {
+  // docs/producto/asistente-eventos.md: a league waits between phases until its club closes it.
+  group('between phases', () {
+    test('a club league with phases to come waits for the next', () {
+      final planned = LeagueOverview([_played(planned: 4)]);
+      expect(
+        (planned.stage, planned.asksWhetherItGoesOn),
+        (LeagueStage.between, false),
+      );
+      final open = LeagueOverview([_played()]);
+      expect(
+        (open.stage, open.asksWhetherItGoesOn),
+        (LeagueStage.between, true),
+      );
+    });
+
+    test('its last phase played, closed or seen by a helper: finished', () {
+      for (final league in [
+        _played(planned: 2),
+        _played(closed: true),
+        _played(roles: const {EventRole.grouper}),
+      ]) {
+        expect(LeagueOverview([league]).stage, LeagueStage.finished);
+      }
+    });
+  });
+
   Future<void> pump(
     WidgetTester tester,
     List<MyEvent> events, {
@@ -124,6 +170,7 @@ void main() {
       ProviderScope(
         overrides: [
           myEventsProvider.overrideWith((ref) async => events),
+          draftsProvider.overrideWith((ref) async => const []),
           accountOverride(organizer ? clubAccount : testAccount()),
           savedDevicePrefsProvider.overrideWithValue(prefs),
           todayProvider.overrideWithValue(today ?? DateTime(2026, 11, 26)),
@@ -232,6 +279,21 @@ void main() {
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));
       handle.dispose();
+    });
+  }
+
+  for (final MapEntry(key: device, value: size) in _sizes.entries) {
+    testWidgets('a league without a count asks whether it goes on on $device', (
+      tester,
+    ) async {
+      await pump(tester, [_played()], size: size);
+
+      expect(find.text('Does the league go on?'), findsOneWidget);
+      expect(find.text('Yes, prepare phase 3'), findsOneWidget);
+      expect(find.text('No, close the league'), findsOneWidget);
+      expect(find.text('Finished'), findsNothing);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      expect(tester.takeException(), isNull);
     });
   }
 

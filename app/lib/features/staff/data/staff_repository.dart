@@ -88,11 +88,21 @@ class StaffRepository {
     ];
   }
 
-  Future<void> invite(String eventId, String email, StaffRole role) =>
-      _dio.post<void>(
-        _invitations(eventId),
-        data: {'email': email, 'role': role.wire},
-      );
+  /// No role (docs/producto/asistente-eventos.md): what they may do is [permissions];
+  /// [thisPhaseOnly]: a new phase does not bring them.
+  Future<void> invite(
+    String eventId,
+    String email, {
+    required Set<EventPermission> permissions,
+    bool thisPhaseOnly = false,
+  }) => _dio.post<void>(
+    _invitations(eventId),
+    data: {
+      'email': email,
+      'permissions': [for (final p in permissions) p.wire],
+      'thisPhaseOnly': thisPhaseOnly,
+    },
+  );
 
   Future<void> cancel(String eventId, String invitationId) =>
       _dio.delete<void>('${_invitations(eventId)}/$invitationId');
@@ -106,11 +116,13 @@ class StaffRepository {
   Future<void> setPermissions(
     String eventId,
     String accountId,
-    Set<EventPermission> permissions,
-  ) => _dio.put<void>(
+    Set<EventPermission> permissions, {
+    bool? thisPhaseOnly,
+  }) => _dio.put<void>(
     '/api/v1/events/$eventId/staff/$accountId/permissions',
     data: {
       'permissions': [for (final p in permissions) p.wire],
+      'thisPhaseOnly': ?thisPhaseOnly,
     },
   );
 

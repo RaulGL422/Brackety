@@ -58,6 +58,7 @@ POST /api/v1/events/{eventId}/groups | groups
 POST /api/v1/events/{eventId}/groups/{groupId}/tiebreak-matches | control
 POST /api/v1/events/{eventId}/import/results | -
 POST /api/v1/events/{eventId}/invitations | -
+POST /api/v1/events/{eventId}/league/close | -
 POST /api/v1/events/{eventId}/league/phases | -
 POST /api/v1/events/{eventId}/league/reenrol | -
 POST /api/v1/events/{eventId}/offline-ops/import | device_import

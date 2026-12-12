@@ -86,6 +86,26 @@ public class StaffService {
     /** Sends the link; inviting the same address for the same role again sends a new one. */
     @Transactional
     public InvitationResponse invite(UUID eventId, UUID accountId, String email, EventRole role) {
+        return invite(eventId, accountId, email, role, null, false);
+    }
+
+    /**
+     * {@code permissions}: what they may do once in (null: the role's defaults); {@code thisPhaseOnly}: a new phase does
+     * not bring them. Without a role, whoever may run a mat is a mat manager and anyone else a helper.
+     */
+    @Transactional
+    public InvitationResponse invite(
+            UUID eventId,
+            UUID accountId,
+            String email,
+            EventRole chosenRole,
+            Set<EventPermission> permissions,
+            boolean thisPhaseOnly) {
+        var role = chosenRole != null
+                ? chosenRole
+                : permissions != null && permissions.contains(EventPermission.OWN_MAT)
+                        ? EventRole.MAT_MANAGER
+                        : EventRole.GROUPER;
         access.require(eventId, accountId, EventRole.CLUB);
         if (role == EventRole.CLUB) {
             throw EventException.invalid("Invite a helper or a mat manager.");
@@ -113,6 +133,7 @@ public class StaffService {
                     }
                     return invitations.save(new StaffInvitation(eventId, address, role, Sha256.hex(raw), now));
                 });
+        invitation.grant(permissions, thisPhaseOnly);
         var event = event(eventId);
         var locale = invited.map(a -> Locale.forLanguageTag(a.getLocale())).orElse(Locale.forLanguageTag("es"));
         emails.invitation(address, locale, event, organizer(event), role, raw);
@@ -154,7 +175,13 @@ public class StaffService {
         }
         var eventId = invitation.getEventId();
         if (!access.roles(eventId, accountId).contains(invitation.getRole())) {
-            staff.save(new EventStaff(eventId, accountId, invitation.getRole()));
+            var member = new EventStaff(eventId, accountId, invitation.getRole());
+            member.setThisPhaseOnly(invitation.isThisPhaseOnly());
+            staff.save(member);
+            staff.flush();
+        }
+        if (invitation.getPermissions() != null) {
+            access.setPermissions(eventId, accountId, invitation.getPermissions());
         }
         invitation.accept(accountId, clock.instant());
         return eventId;
@@ -190,6 +217,13 @@ public class StaffService {
     @Transactional
     public Set<EventPermission> permissions(
             UUID eventId, UUID accountId, UUID memberId, Set<EventPermission> permissions) {
+        return permissions(eventId, accountId, memberId, permissions, null);
+    }
+
+    /** {@code thisPhaseOnly}: null keeps it. */
+    @Transactional
+    public Set<EventPermission> permissions(
+            UUID eventId, UUID accountId, UUID memberId, Set<EventPermission> permissions, Boolean thisPhaseOnly) {
         access.require(eventId, accountId, EventRole.CLUB);
         var roles = access.roles(eventId, memberId);
         if (roles.isEmpty()) {
@@ -199,6 +233,11 @@ public class StaffService {
             throw EventException.invalid("The club may do everything in its event.");
         }
         access.setPermissions(eventId, memberId, permissions);
+        if (thisPhaseOnly != null) {
+            staff.findByEventId(eventId).stream()
+                    .filter(s -> s.getAccountId().equals(memberId))
+                    .forEach(s -> s.setThisPhaseOnly(thisPhaseOnly));
+        }
         releaseMatsWithoutOwnMat(eventId, memberId);
         return access.permissions(eventId, memberId, roles);
     }

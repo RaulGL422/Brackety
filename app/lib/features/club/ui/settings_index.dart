@@ -48,7 +48,7 @@ class SettingsIndex extends ConsumerWidget {
             child: Column(
               children: [
                 // Tests only with «Varias pruebas por categoría» (docs/producto/montar-evento.md).
-                for (final (i, s) in g.sections.where(_shown).indexed) ...[
+                for (final (i, s) in g.sections.indexed) ...[
                   if (i > 0) const Divider(height: 1, indent: 72),
                   _SectionTile(
                     section: s,
@@ -65,9 +65,6 @@ class SettingsIndex extends ConsumerWidget {
       ],
     );
   }
-
-  bool _shown(SettingsSection s) =>
-      s != SettingsSection.tests || settings.multipleTests;
 
   String _hint(AppLocalizations l10n, SettingsSection s) {
     return switch (s) {
@@ -102,7 +99,7 @@ class SettingsIndex extends ConsumerWidget {
     final me = ref.watch(myEventProvider(eventId)).value;
     if (me == null || me.phaseState == PhaseState.finished) return const [];
     final participants = ref.watch(participantsProvider(eventId)).value;
-    final withoutTests = !settings.multipleTests || settings.tests.isEmpty
+    final withoutTests = settings.tests.isEmpty
         ? 0
         : settings.categories.where((c) => c.testIds.isEmpty).length;
     final withMatManager = settings.managersByMat.whereType<String>().length;

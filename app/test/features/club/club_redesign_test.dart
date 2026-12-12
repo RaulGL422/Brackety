@@ -30,7 +30,6 @@ class _Repository extends Fake implements ClubRepository {
   Future<EventSettings> saveOptions(
     String eventId,
     EventSettings current, {
-    bool? sharedMats,
     PodiumRules? podium,
   }) async {
     savedPodiums.add(podium);

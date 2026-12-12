@@ -2,6 +2,7 @@
 # body when a role is refused only after the body is checked. Roles: club grouper mat manager temporary
 # outsider anonymous superadmin. Rewrite the roles from what happens: -Dmatrix.update=true, then review.
 DELETE /api/v1/admin/auth/locks/{lockId} | -
+DELETE /api/v1/drafts/{id} | -
 DELETE /api/v1/events/{eventId}/groups/{groupId} | grouper club
 DELETE /api/v1/events/{eventId}/invitations/{invitationId} | club
 DELETE /api/v1/events/{eventId}/exports/presets/{preset} | club
@@ -22,6 +23,8 @@ GET /api/v1/admin/metrics | superadmin
 GET /api/v1/admin/organizers | superadmin
 GET /api/v1/admin/users | superadmin
 GET /api/v1/admin/users/{accountId} | superadmin
+GET /api/v1/drafts | outsider mat_manager grouper club
+GET /api/v1/drafts/{id} | -
 GET /api/v1/events | outsider temporary mat_manager grouper club
 GET /api/v1/events/disciplines | outsider temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/categories | grouper club
@@ -96,7 +99,9 @@ POST /api/v1/auth/refresh | -
 POST /api/v1/auth/register | anonymous outsider temporary mat_manager grouper club
 POST /api/v1/auth/restore | anonymous outsider temporary mat_manager grouper club
 POST /api/v1/auth/temporary | anonymous outsider temporary mat_manager grouper club
+POST /api/v1/drafts | outsider mat_manager grouper club | {"title":"Borrador","content":{"step":1}}
 POST /api/v1/events | outsider mat_manager grouper club | {"name":"Otro","date":"2027-05-08","discipline":"TAMBO","mats":1}
+POST /api/v1/events/setup | outsider mat_manager grouper club | {"kind":"COMPETITION","name":"Open","date":"2027-05-08","discipline":"TAMBO","mats":1,"categories":[{"name":"4-6","minAge":4,"maxAge":6}],"tests":[{"name":"Tambo","matchSeconds":60,"pointsLimit":0,"scoring":{"actions":[{"value":1,"label":"Punto"}],"warningPoints":[0],"warningsToDisqualify":0,"superiorityGap":0,"pointsAfterTime":true,"disqualificationScores":false,"oneHandWarnings":false,"finishes":[],"tiebreaks":["MAT_MANAGER"],"classification":[]},"plays":[{"category":"4-6"}]}]}
 POST /api/v1/events/{eventId}/categories/{categoryId}/teams | grouper club | {"participantIds":["{participantId}","{participant2}"]}
 POST /api/v1/events/{eventId}/control/matches/{matchId}/waive-rest | club
 POST /api/v1/events/{eventId}/control/mats/{matId}/disable | club | {"groupMats":{}}
@@ -108,6 +113,7 @@ POST /api/v1/events/{eventId}/groups | grouper club | {"categoryId":"{categoryId
 POST /api/v1/events/{eventId}/groups/{groupId}/tiebreak-matches | mat_manager club
 POST /api/v1/events/{eventId}/import/results | club | bytes
 POST /api/v1/events/{eventId}/invitations | club | {"email":"nuevo@example.test","role":"GROUPER"}
+POST /api/v1/events/{eventId}/league/close | club | {"closed":false}
 POST /api/v1/events/{eventId}/league/phases | club | {"name":"Fase 2","date":"2027-04-10","discipline":"TAMBO","attendancePoints":10}
 POST /api/v1/events/{eventId}/league/reenrol | club | {"personIds":["{personId}"],"guardianConsent":false}
 POST /api/v1/events/{eventId}/offline-ops/import | club | csv
@@ -131,6 +137,7 @@ POST /api/v1/me/email | outsider mat_manager grouper club
 POST /api/v1/me/identities/google | outsider mat_manager grouper club
 POST /api/v1/me/profiles | outsider mat_manager grouper club
 POST /api/v1/me/reauth | outsider mat_manager grouper club
+PUT /api/v1/drafts/{id} | - | {"title":"Borrador","content":{"step":1}}
 PUT /api/v1/events/{eventId}/exports/presets/{preset} | club | {"sheet":"standings","columns":["firstName"]}
 PUT /api/v1/admin/events/{eventId}/control/groups/{groupId}/mat | superadmin
 PUT /api/v1/admin/events/{eventId}/control/groups/{groupId}/order | superadmin

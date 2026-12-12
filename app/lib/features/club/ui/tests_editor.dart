@@ -9,6 +9,7 @@ import '../../events/data/club_repository.dart';
 import '../../events/data/event_category.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/data/event_test.dart';
+import '../../events/data/test_plays.dart';
 import '../../events/state/club_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
 import 'ordered_picker.dart';
@@ -32,7 +33,14 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
   /// As the server allows (TestsRequest).
   static const _maxTests = 20;
 
-  List<EventTest> get _tests => widget.settings.tests;
+  /// With who plays each and how, as the test page edits them.
+  late var _tests = testsWithPlays(widget.settings);
+
+  @override
+  void didUpdateWidget(covariant TestsEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _tests = testsWithPlays(widget.settings);
+  }
 
   Future<void> _save(Future<void> Function() request) async {
     final l10n = AppLocalizations.of(context);
@@ -52,8 +60,10 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
     }
   }
 
-  Future<void> _saveTests(List<EventTest> next) => _save(
-    () => ref.read(clubRepositoryProvider).saveTests(widget.eventId, next),
+  Future<void> _saveTests(List<EventTest> next, {bool? wildcards}) => _save(
+    () => ref
+        .read(clubRepositoryProvider)
+        .saveTests(widget.eventId, next, wildcards: wildcards),
   );
 
   Future<void> _edit(int? index) async {
@@ -70,6 +80,10 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
           eventReasons:
               widget.settings.ownWarningReasons ??
               widget.settings.sportWarningReasons,
+          categories: [
+            for (final c in widget.settings.categories)
+              (key: c.id!, label: c.name),
+          ],
           otherNames: [
             for (final (i, t) in _tests.indexed)
               if (i != index) t.name,
@@ -99,22 +113,24 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
     ]);
   }
 
-  Future<void> _assign(EventCategory category) async {
+  /// Which tests a category plays is said in each test; here only their order.
+  Future<void> _order(
+    EventCategory category,
+    Map<String?, String> names,
+  ) async {
     final l10n = AppLocalizations.of(context);
-    final byId = {for (final t in _tests) t.id!: t};
-    final picked = await pickInOrder<EventTest>(
+    final picked = await pickInOrder<String>(
       context,
       title: l10n.testsPickTitle(category.name),
-      items: _tests,
-      selected: [for (final id in category.testIds) ?byId[id]],
-      label: (t) => t.name,
+      items: category.testIds,
+      selected: category.testIds,
+      label: (id) => names[id] ?? '',
     );
-    if (picked == null) return;
-    final ids = [for (final t in picked) t.id!];
+    if (picked == null || picked.length != category.testIds.length) return;
     await _save(
       () => ref.read(clubRepositoryProvider).saveCategories(widget.eventId, [
         for (final c in widget.settings.categories)
-          c.id == category.id ? c.withTests(ids) : c,
+          c.id == category.id ? c.withTests(picked) : c,
       ]),
     );
   }
@@ -132,7 +148,6 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final names = {for (final t in _tests) t.id: t.name};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -159,27 +174,49 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
                 : () => _edit(null),
           ),
         ),
-        if (_tests.isNotEmpty && widget.settings.categories.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.m),
-          Text(l10n.testsByCategory, style: text.titleSmall),
-          Text(l10n.testsByCategoryHint, style: text.bodySmall),
-          for (final c in widget.settings.categories)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(c.name),
-              subtitle: Text(
-                c.testIds.isEmpty
-                    ? l10n.testsNone
-                    : [
-                        for (final (i, id) in c.testIds.indexed)
-                          '${i + 1}. ${names[id] ?? ''}',
-                      ].join('  '),
-              ),
-              trailing: const Icon(Icons.edit_outlined),
-              onTap: _saving ? null : () => _assign(c),
-            ),
-        ],
+        if (_tests.isNotEmpty)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: widget.settings.wildcards,
+            title: Text(l10n.testWildcards),
+            subtitle: Text(l10n.testWildcardsHint),
+            onChanged: _saving
+                ? null
+                : (on) => _saveTests(_tests, wildcards: on),
+          ),
+        if (_tests.isNotEmpty && widget.settings.categories.isNotEmpty)
+          ..._byCategory(l10n, text),
       ],
     );
+  }
+
+  List<Widget> _byCategory(AppLocalizations l10n, TextTheme text) {
+    // A category's own variant plays under its test's name.
+    final names = {
+      for (final t in [...widget.settings.tests, ...widget.settings.variants])
+        t.id: t.name,
+    };
+    return [
+      const SizedBox(height: AppSpacing.m),
+      Text(l10n.testsByCategory, style: text.titleSmall),
+      Text(l10n.testsByCategoryHint, style: text.bodySmall),
+      for (final c in widget.settings.categories)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(c.name),
+          subtitle: Text(
+            c.testIds.isEmpty
+                ? l10n.testsNone
+                : [
+                    for (final (i, id) in c.testIds.indexed)
+                      '${i + 1}. ${names[id] ?? ''}',
+                  ].join('  '),
+          ),
+          trailing: c.testIds.length < 2 ? null : const Icon(Icons.swap_vert),
+          onTap: _saving || c.testIds.length < 2
+              ? null
+              : () => _order(c, names),
+        ),
+    ];
   }
 }

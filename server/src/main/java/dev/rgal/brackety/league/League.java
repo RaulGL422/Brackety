@@ -31,6 +31,12 @@ public class League {
 
     private Instant createdAt;
 
+    /** How many phases it will have; null: the club has not said (older leagues), so the app asks. */
+    private Integer plannedPhases;
+
+    /** The club closed it: it goes to «Finalizados». Results can still be corrected. */
+    private Instant closedAt;
+
     protected League() {}
 
     public League(UUID ownerAccountId, String name, Instant now) {
@@ -70,5 +76,21 @@ public class League {
         this.podiumFirsts = podium.firsts();
         this.podiumSeconds = podium.seconds();
         this.podiumThirds = podium.thirds();
+    }
+
+    public Integer getPlannedPhases() {
+        return plannedPhases;
+    }
+
+    public void setPlannedPhases(Integer plannedPhases) {
+        this.plannedPhases = plannedPhases;
+    }
+
+    public Instant getClosedAt() {
+        return closedAt;
+    }
+
+    public void setClosedAt(Instant closedAt) {
+        this.closedAt = closedAt;
     }
 }

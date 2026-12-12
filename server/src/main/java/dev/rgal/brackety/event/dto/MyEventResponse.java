@@ -6,6 +6,7 @@ import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.MeasureRequirement;
 import dev.rgal.brackety.event.PhaseState;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -16,6 +17,8 @@ import java.util.UUID;
  * {@code weightRequirement} and {@code heightRequirement}: whether the event asks for them (its own or its sport's).
  * {@code phaseState}: whether the club has started or finished this phase, so the app can sort the events.
  * {@code wildcards}: whether a group may be filled in with wildcards, so the helper only sees the option then.
+ * {@code plannedPhases}, {@code leagueClosed} and {@code phasesAhead}: where the league stands, so a league between phases
+ * stays among the coming events until the club closes it (docs/producto/asistente-eventos.md).
  */
 public record MyEventResponse(
         UUID id,
@@ -32,4 +35,12 @@ public record MyEventResponse(
         MeasureRequirement weightRequirement,
         MeasureRequirement heightRequirement,
         PhaseState phaseState,
-        boolean wildcards) {}
+        boolean wildcards,
+        String place,
+        Integer plannedPhases,
+        boolean leagueClosed,
+        List<PlannedPhase> phasesAhead) {
+
+    /** A phase of the league still to prepare; shown to the club only. */
+    public record PlannedPhase(int number, String name, LocalDate date, String place, String discipline) {}
+}

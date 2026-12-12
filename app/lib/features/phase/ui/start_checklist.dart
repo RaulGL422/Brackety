@@ -92,7 +92,7 @@ List<StartCheck> _entries(
 }
 
 StartCheck _rules(AppLocalizations l10n, EventSettings settings, String base) {
-  if (settings.multipleTests) {
+  if (settings.tests.isNotEmpty) {
     final withoutTests = settings.categories
         .where((c) => c.testIds.isEmpty)
         .length;

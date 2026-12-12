@@ -1,10 +1,12 @@
 import 'package:brackety/features/events/data/event_category.dart';
 import 'package:brackety/features/events/data/event_settings.dart';
+import 'package:brackety/features/events/data/event_test.dart';
 import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/events/data/participant.dart';
 import 'package:brackety/features/events/data/staff_member.dart';
 import 'package:brackety/features/events/state/club_providers.dart';
 import 'package:brackety/features/events/state/events_providers.dart';
+import 'package:brackety/features/match/data/scoring.dart';
 import 'package:brackety/features/offline/state/offline_sync.dart';
 import 'package:brackety/features/phase/data/phase_repository.dart';
 import 'package:brackety/features/phase/ui/phase_bar.dart';
@@ -407,6 +409,15 @@ void main() {
         pointsLimit: 15,
         attendancePoints: 0,
         multipleTests: true,
+        tests: [
+          EventTest(
+            id: 't1',
+            name: 'Suelo',
+            matchLength: const Duration(minutes: 2),
+            pointsLimit: 0,
+            scoring: Scoring.tambo.toJson(),
+          ),
+        ],
       ),
     );
 

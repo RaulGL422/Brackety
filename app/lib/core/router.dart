@@ -31,6 +31,7 @@ import '../features/legal/ui/legal_page_screen.dart';
 import '../features/mat/ui/mat_board_screen.dart';
 import '../features/scoreboard/ui/match_watch_screen.dart';
 import '../features/scoreboard/ui/scoreboard_screen.dart';
+import '../features/setup/ui/setup_screen.dart';
 import '../features/staff/ui/invitation_screen.dart';
 import '../features/staff/ui/qr_sign_in_screen.dart';
 import '../features/staff_event/ui/staff_event_screen.dart';
@@ -301,6 +302,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/events/:eventId/club/import',
         builder: (_, state) =>
             ImportScreen(eventId: state.pathParameters['eventId']!),
+      ),
+      // The creation assistant (docs/producto/asistente-eventos.md); ?draft= goes on with one.
+      GoRoute(
+        path: '/events/new',
+        builder: (_, state) => SetupScreen(
+          key: ValueKey(state.uri.queryParameters['draft']),
+          draftId: state.uri.queryParameters['draft'],
+        ),
+      ),
+      GoRoute(
+        path: '/leagues/:eventId/prepare',
+        builder: (_, state) => SetupScreen(
+          key: ValueKey(state.uri.queryParameters['draft']),
+          fromEventId: state.pathParameters['eventId'],
+          draftId: state.uri.queryParameters['draft'],
+        ),
       ),
       GoRoute(
         path: '/leagues/:eventId',

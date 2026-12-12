@@ -55,8 +55,7 @@ class PhaseAutoClose {
     void run() {
         for (var event : events.findOpenBefore(LocalDate.now(clock.withZone(zone)))) {
             if (events.hasMatchInProgressOrReview(event.getId()) || events.countPendingMatches(event.getId()) > 0) {
-                if (event.getAutoCloseWarnedAt() == null) {
-                    event.autoCloseWarned(clock.instant());
+                if (event.autoCloseWarned(clock.instant())) {
                     email(event, "email.phase-not-closed", events.countPendingMatches(event.getId()));
                 }
             } else {

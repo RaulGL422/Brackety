@@ -56,6 +56,24 @@ class EventTestsApiTest extends EventApiTest {
                 .isEqualTo(1);
     }
 
+    // docs/producto/asistente-eventos.md: no separate options; what the tests use turns on by itself.
+    @Test
+    void savingTestsTurnsTheirOptionsOnAndSetsTheWildcards() throws Exception {
+        call(
+                        put("/api/v1/events/" + eventId + "/tests")
+                                .content("{\"tests\":[" + DUEL + "],\"wildcards\":false}"),
+                        "club1")
+                .andExpect(status().isOk());
+        call(get("/api/v1/events/" + eventId + "/settings"), "club1")
+                .andExpect(jsonPath("$.multipleTests").value(true))
+                .andExpect(jsonPath("$.wildcards").value(false));
+
+        // Without the flag the wildcards stay as they are.
+        tests("[" + DUEL + "]").andExpect(status().isOk());
+        call(get("/api/v1/events/" + eventId + "/settings"), "club1")
+                .andExpect(jsonPath("$.wildcards").value(false));
+    }
+
     @Test
     void renamingKeepsTheTestAndLeavingOneOutRemovesIt() throws Exception {
         var ids = ids(tests("[" + DUEL + "," + STANDING + "]"));

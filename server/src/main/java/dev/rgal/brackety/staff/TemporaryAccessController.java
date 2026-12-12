@@ -37,7 +37,7 @@ class TemporaryAccessController {
 
     record CreateRequest(
             @NotBlank @Size(max = 120) String name,
-            @NotNull EventRole role,
+            EventRole role,
             @Min(1) @Max(99) Integer mat,
             Set<@NotNull EventPermission> permissions) {}
 

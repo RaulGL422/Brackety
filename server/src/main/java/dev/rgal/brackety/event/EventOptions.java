@@ -21,4 +21,12 @@ public record EventOptions(
     public EventOptions withTeamCategories() {
         return new EventOptions(multipleTests, true, wildcards, sharedMats, podium);
     }
+
+    public EventOptions withWildcards(boolean on) {
+        return new EventOptions(multipleTests, teamCategories, on, sharedMats, podium);
+    }
+
+    public EventOptions withSharedMats() {
+        return new EventOptions(multipleTests, teamCategories, wildcards, true, podium);
+    }
 }

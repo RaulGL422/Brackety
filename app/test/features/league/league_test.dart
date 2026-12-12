@@ -36,6 +36,8 @@ class FakeLeagueRepository extends Fake implements LeagueRepository {
     required Podium podium,
     required List<CategoryPodium> categoryPodiums,
     required bool globalStandings,
+    int? plannedPhases,
+    List<PlannedPhase>? plan,
   }) async {
     savedPodium = podium;
     savedGlobal = globalStandings;
