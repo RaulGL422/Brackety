@@ -360,17 +360,20 @@ class _Bar extends StatelessWidget {
                   onPressed: busy ? null : onSave,
                   child: Text(l10n.setupSaveDraft),
                 ),
-              const Spacer(),
-              // Large text: the main button shrinks before the bar overflows.
-              Flexible(
-                child: FilledButton(
-                  onPressed: busy || blocked ? null : onNext,
-                  child: busy
-                      ? const SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(next, overflow: TextOverflow.ellipsis),
+              // All the free space goes to the main button, aligned right:
+              // with large text it shrinks before the bar overflows.
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FilledButton(
+                    onPressed: busy || blocked ? null : onNext,
+                    child: busy
+                        ? const SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(next, overflow: TextOverflow.ellipsis),
+                  ),
                 ),
               ),
             ],
