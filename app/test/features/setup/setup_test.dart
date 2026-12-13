@@ -8,8 +8,10 @@ import 'package:brackety/features/setup/ui/setup_screen.dart';
 import 'package:brackety/features/setup/ui/step_review.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety/l10n/gen/app_localizations_en.dart';
+import 'package:brackety/l10n/gen/app_localizations_es.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -133,6 +135,8 @@ void main() {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
+      // Spanish: «Siguiente» is the longest label the bar shows on a phone.
+      final es = AppLocalizationsEs();
       final repository = _Repository();
       final router = GoRouter(
         initialLocation: '/events/new',
@@ -151,6 +155,7 @@ void main() {
             routerConfig: router,
             builder: (_, child) => ToastHost(child: child!),
             theme: lightTheme(),
+            locale: const Locale('es'),
             localizationsDelegates: const [
               AppLocalizations.delegate,
               ...coreLocalizationsDelegates,
@@ -163,17 +168,25 @@ void main() {
 
       final steps = SetupStep.of(SetupMode.league);
       for (var i = 1; i < steps.length; i++) {
-        await tester.tap(find.text(l10n.setupNext));
+        final next = tester.renderObject<RenderParagraph>(
+          find.text(es.setupNext),
+        );
+        expect(
+          next.size.width,
+          greaterThanOrEqualTo(next.getMaxIntrinsicWidth(double.infinity)),
+          reason: 'the next button is cut off on ${steps[i - 1].name}',
+        );
+        await tester.tap(find.text(es.setupNext));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: steps[i].name);
       }
       // The last step creates; with nothing filled in it cannot yet.
-      expect(find.text(l10n.setupProblemTests), findsOneWidget);
+      expect(find.text(es.setupProblemTests), findsOneWidget);
 
       // An icon in the bar until the screen is wide enough for its words.
-      final icon = find.byTooltip(l10n.setupSaveDraft);
+      final icon = find.byTooltip(es.setupSaveDraft);
       await tester.tap(
-        icon.evaluate().isNotEmpty ? icon : find.text(l10n.setupSaveDraft),
+        icon.evaluate().isNotEmpty ? icon : find.text(es.setupSaveDraft),
       );
       await tester.pumpAndSettle();
       expect(repository.saved.single.$1, isNull);
