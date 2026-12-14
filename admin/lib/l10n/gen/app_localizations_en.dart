@@ -319,6 +319,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Loading one wipes every piece of data and leaves the scenario\'s, today or on a simulated day.';
 
   @override
+  String get debugGroupCompetition => 'Competition';
+
+  @override
+  String get debugGroupAccounts => 'Accounts and access';
+
+  @override
+  String get debugGroupOther => 'Other';
+
+  @override
   String get debugLoad => 'Load';
 
   @override

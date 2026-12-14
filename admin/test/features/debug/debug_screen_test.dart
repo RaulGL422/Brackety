@@ -106,6 +106,12 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Phase 1 with fictitious students'), findsOneWidget);
+        expect(find.text('Nothing'), findsNothing);
+        await tester.tap(find.text('Other (1)'));
+        await tester.pumpAndSettle();
+        expect(find.text('Nothing'), findsOneWidget);
+        await tester.tap(find.text('Other (1)'));
+        await tester.pumpAndSettle();
 
         await tester.tap(find.widgetWithText(FilledButton, 'Load').last);
         await tester.pumpAndSettle();

@@ -638,6 +638,24 @@ abstract class AppLocalizations {
   /// **'Cargar uno borra todos los datos y deja los del escenario, en el día de hoy o en uno simulado.'**
   String get debugScenariosHint;
 
+  /// No description provided for @debugGroupCompetition.
+  ///
+  /// In es, this message translates to:
+  /// **'Competición'**
+  String get debugGroupCompetition;
+
+  /// No description provided for @debugGroupAccounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuentas y acceso'**
+  String get debugGroupAccounts;
+
+  /// No description provided for @debugGroupOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros'**
+  String get debugGroupOther;
+
   /// No description provided for @debugLoad.
   ///
   /// In es, this message translates to:
