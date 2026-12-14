@@ -23,6 +23,7 @@ import dev.rgal.brackety.event.OrganizationRepository;
 import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.PodiumRules.Criterion;
 import dev.rgal.brackety.event.PodiumRules.Tie;
+import dev.rgal.brackety.event.RulebookService;
 import dev.rgal.brackety.league.NewEventService;
 import dev.rgal.brackety.participant.ParticipantRepository;
 import java.nio.charset.StandardCharsets;
@@ -101,6 +102,9 @@ class ChristmasTrophyTiesTest extends AuthIntegrationTest {
 
     @Autowired
     EventOptionsService options;
+
+    @Autowired
+    RulebookService rulebooks;
 
     private final Map<String, String> tokens = new HashMap<>();
     private final Map<String, Instant> signedIn = new HashMap<>();
@@ -202,7 +206,8 @@ class ChristmasTrophyTiesTest extends AuthIntegrationTest {
                         eventClubs,
                         participants,
                         access,
-                        options)
+                        options,
+                        rulebooks)
                 .setUp(new ScenarioContext(clock), 8);
         options.set(trophy.eventId(), new EventOptions(true, false, true, false, podium));
         jdbc.sql("update modality set min_rest_seconds = 0, changeover_seconds = 0")

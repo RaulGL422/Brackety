@@ -21,6 +21,7 @@ import dev.rgal.brackety.event.Modality;
 import dev.rgal.brackety.event.Modality.FormatRules;
 import dev.rgal.brackety.event.OrganizationRepository;
 import dev.rgal.brackety.event.PodiumRules;
+import dev.rgal.brackety.event.RulebookService;
 import dev.rgal.brackety.event.ScoringRules;
 import dev.rgal.brackety.event.ScoringRules.Action;
 import dev.rgal.brackety.event.ScoringRules.Repeat;
@@ -30,6 +31,8 @@ import dev.rgal.brackety.league.dto.LeagueDtos.NewEventRequest;
 import dev.rgal.brackety.participant.Participant;
 import dev.rgal.brackety.participant.ParticipantRepository;
 import dev.rgal.brackety.participant.Sex;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -134,6 +137,15 @@ final class ChristmasTrophy {
                                     new Action(2, "Inmovilización 5 s"))),
                     List.of("Súplex", "Agarre de cabeza")));
 
+    /** Each test's rulebook PDF (Raul, 2026-12-14), so an exported package carries them. */
+    static final Map<String, String> RULEBOOKS = Map.of(
+            "Suelo (pañuelo)", "1.1 Suelo - Quitar el pañuelo (5-7 anos).pdf",
+            "El duelo (kombo)", "1.2 El duelo - Atrapar el kombo (5-7 anos).pdf",
+            "Lucha pie", "1.3 Lucha de pie (5-7 anos).pdf",
+            "Defensa y contraataque de pie", "2.1 Defensa y contraataque de pie (8-10 anos).pdf",
+            "Defensa y contraataque en suelo", "2.2 Defensa y contraataque en suelo (8-10 anos).pdf",
+            "Proyección y suelo", "3.2 Defensa y contraataque en proyeccion y suelo (11-13 anos).pdf");
+
     static final List<Band> BANDS = List.of(
             new Band("4-7 años", 4, 7, 12, 1, List.of("Suelo (pañuelo)", "El duelo (kombo)", "Lucha pie")),
             new Band(
@@ -165,6 +177,7 @@ final class ChristmasTrophy {
     private final ParticipantRepository participants;
     private final EventAccess access;
     private final EventOptionsService options;
+    private final RulebookService rulebooks;
 
     ChristmasTrophy(
             VerifiedAccounts accounts,
@@ -178,7 +191,8 @@ final class ChristmasTrophy {
             EventOrganizationRepository eventClubs,
             ParticipantRepository participants,
             EventAccess access,
-            EventOptionsService options) {
+            EventOptionsService options,
+            RulebookService rulebooks) {
         this.accounts = accounts;
         this.newEvents = newEvents;
         this.events = events;
@@ -191,6 +205,7 @@ final class ChristmasTrophy {
         this.participants = participants;
         this.access = access;
         this.options = options;
+        this.rulebooks = rulebooks;
     }
 
     /**
@@ -289,7 +304,19 @@ final class ChristmasTrophy {
         var saved = eventRepository.saveAndFlush(event);
         var ids = new HashMap<String, UUID>();
         saved.tests().forEach(t -> ids.put(t.getName(), t.getId()));
+        RULEBOOKS.forEach((test, file) -> rulebooks.putTest(eventId, ids.get(test), file, pdf(file)));
         return ids;
+    }
+
+    private static byte[] pdf(String file) {
+        try (var in = ChristmasTrophy.class.getResourceAsStream("trofeo/" + file)) {
+            if (in == null) {
+                throw new IllegalStateException("Missing rulebook " + file);
+            }
+            return in.readAllBytes();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static Participant child(

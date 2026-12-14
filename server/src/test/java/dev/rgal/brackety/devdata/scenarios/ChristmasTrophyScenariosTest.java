@@ -18,6 +18,8 @@ import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.EventStaffRepository;
 import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.event.OrganizationRepository;
+import dev.rgal.brackety.event.RulebookService;
+import dev.rgal.brackety.eventpackage.EventPackageService;
 import dev.rgal.brackety.grouping.GroupService;
 import dev.rgal.brackety.grouping.MatchRepository;
 import dev.rgal.brackety.league.NewEventService;
@@ -25,6 +27,7 @@ import dev.rgal.brackety.participant.ParticipantRepository;
 import dev.rgal.brackety.scoreboard.ScoreboardService;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -34,6 +37,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionOperations;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The two Trofeo scenarios loaded as the loader does (one transaction), checked through what the club sees: the
@@ -95,6 +99,15 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
     @Autowired
     EventOptionsService options;
 
+    @Autowired
+    RulebookService rulebooks;
+
+    @Autowired
+    EventPackageService packages;
+
+    @Autowired
+    JsonMapper json;
+
     @Test
     void halfwayEveryMatShowsADifferentMomentOfTheDay() throws Exception {
         load(new ChristmasTrophyScenario(
@@ -113,7 +126,8 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
                 matches,
                 jdbc,
                 access,
-                options));
+                options,
+                rulebooks));
 
         assertThat(statuses(1)).containsEntry("FINISHED", 21).containsEntry("IN_PROGRESS", 1);
         assertThat(statuses(2)).containsOnlyKeys("FINISHED").containsEntry("FINISHED", 24);
@@ -171,7 +185,8 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
                 matches,
                 jdbc,
                 access,
-                options));
+                options,
+                rulebooks));
 
         assertThat(count("fight_group")).isEqualTo(5);
         assertThat(count("fight_match where status <> 'PENDING'")).isZero();
@@ -189,6 +204,46 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
         assertThat(warningReasons("Proyección y suelo"))
                 .startsWith("Súplex", "Agarre de cabeza")
                 .doesNotContain("Agacharse por completo");
+    }
+
+    @Test
+    void itsPackageGivesAnotherClubTheTrophyWithItsRulebooksAndNobodyInIt() throws Exception {
+        load(new ChristmasTrophyGroupsScenario(
+                accounts,
+                newEvents,
+                events,
+                eventRepository,
+                staff,
+                mats,
+                categories,
+                clubs,
+                eventClubs,
+                participants,
+                groups,
+                scoreboard,
+                matches,
+                jdbc,
+                access,
+                options,
+                rulebooks));
+        var trophy = jdbc.sql("select id, owner_account_id from event")
+                .query((rs, i) -> Map.entry(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)))
+                .single();
+        assertThat(rulebooks.findTests(trophy.getKey())).hasSize(ChristmasTrophy.RULEBOOKS.size());
+        var file = json.writeValueAsBytes(packages.export(trophy.getKey(), trophy.getValue()));
+        var club = accounts.club("otro-club@example.test", null, null);
+
+        var imported = packages.importTemplate(file, club, "XV Trofeo de Navidad", LocalDate.of(2027, 12, 18));
+
+        assertThat(rulebooks.findTests(imported))
+                .extracting(r -> r.getFileName())
+                .containsExactlyInAnyOrderElementsOf(ChristmasTrophy.RULEBOOKS.values());
+        assertThat(events.get(imported).tests()).hasSize(ChristmasTrophy.TESTS.size());
+        assertThat(jdbc.sql("select count(*) from participant where event_id = ?")
+                        .param(imported)
+                        .query(Integer.class)
+                        .single())
+                .isZero();
     }
 
     // As the mat manager's scoreboard lists them, in a match of {@code test}.
