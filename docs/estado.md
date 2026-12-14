@@ -80,4 +80,4 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | Página 404 | — | en pruebas (#273) |
 | Asistente de eventos, liga por fases (plan, entre fases, cerrar), borradores | `producto/asistente-eventos.md` | en pruebas (#276) |
 | Preparar fase: encargado de cada tapiz | `producto/asistente-eventos.md` | en PR (#278) |
-| Visor del reglamento dentro de la app | `modulos/marcador-tapiz.md` | en PR |
+| Visor del reglamento dentro de la app | `modulos/marcador-tapiz.md` | en PR (#282) |
