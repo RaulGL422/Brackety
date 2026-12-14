@@ -31,10 +31,12 @@ class StaffEventScreen extends ConsumerStatefulWidget {
     super.key,
     required this.eventId,
     required this.matId,
+    this.matNumber,
   });
 
   final String eventId;
   final String matId;
+  final int? matNumber;
 
   @override
   ConsumerState<StaffEventScreen> createState() => _StaffEventScreenState();
@@ -88,7 +90,9 @@ class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
         toolbarHeight: 80,
         title: _Title(
           event: event?.name,
-          mat: ref.watch(localBoardProvider(widget.matId)).value?.matNumber,
+          mat:
+              ref.watch(localBoardProvider(widget.matId)).value?.matNumber ??
+              widget.matNumber,
         ),
         actions: _actions(extras, wide: wide, desktop: desktop, ties: ties),
         bottom: desktop

@@ -343,7 +343,7 @@ void main() {
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const MatBoardScreen(matId: 'mat2'),
+          home: const MatBoardScreen(matId: 'mat2', matNumber: 2),
         ),
       ),
     );

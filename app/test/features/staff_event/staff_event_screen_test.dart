@@ -129,7 +129,7 @@ void main() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: GoRouter(
-            initialLocation: '/events/e1/mat/mat2',
+            initialLocation: '/events/e1/mat/mat2?number=2',
             routes: [
               GoRoute(path: '/', builder: (_, _) => const Text('Home')),
               GoRoute(
@@ -137,6 +137,7 @@ void main() {
                 builder: (_, state) => StaffEventScreen(
                   eventId: state.pathParameters['eventId']!,
                   matId: state.pathParameters['matId']!,
+                  matNumber: int.parse(state.uri.queryParameters['number']!),
                 ),
               ),
             ],

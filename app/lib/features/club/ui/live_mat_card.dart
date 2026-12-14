@@ -29,7 +29,8 @@ class LiveMatCard extends ConsumerWidget {
   /// On a phone the card carries how far each group goes, instead of a separate forecast.
   final bool withForecast;
 
-  void _openBoard(BuildContext context) => context.push('/club/mats/${mat.id}');
+  void _openBoard(BuildContext context) =>
+      context.push('/club/mats/${mat.id}?number=${mat.number}');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

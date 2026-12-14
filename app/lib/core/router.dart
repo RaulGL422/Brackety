@@ -342,6 +342,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => MatBoardScreen(
           matId: longId(state.pathParameters['matId']!),
           readOnly: true,
+          matNumber: int.tryParse(state.uri.queryParameters['number'] ?? ''),
         ),
       ),
       GoRoute(
@@ -353,19 +354,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/events/:eventId/staff',
         redirect: (_, state) =>
-            '/events/${state.pathParameters['eventId']}/mat/${state.uri.queryParameters['mat']}',
+            '/events/${state.pathParameters['eventId']}/mat/${state.uri.queryParameters['mat']}?number=${state.uri.queryParameters['number']}',
       ),
       GoRoute(
         path: '/events/:eventId/mat/:matId',
         builder: (_, state) => StaffEventScreen(
           eventId: longId(state.pathParameters['eventId']!),
           matId: longId(state.pathParameters['matId']!),
+          matNumber: int.tryParse(state.uri.queryParameters['number'] ?? ''),
         ),
       ),
       GoRoute(
         path: '/mats/:matId',
-        builder: (_, state) =>
-            MatBoardScreen(matId: longId(state.pathParameters['matId']!)),
+        builder: (_, state) => MatBoardScreen(
+          matId: longId(state.pathParameters['matId']!),
+          matNumber: int.tryParse(state.uri.queryParameters['number'] ?? ''),
+        ),
       ),
       GoRoute(
         path: '/events/:eventId/podiums',

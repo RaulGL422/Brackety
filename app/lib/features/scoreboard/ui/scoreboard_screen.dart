@@ -42,7 +42,7 @@ class ScoreboardScreen extends ConsumerWidget {
         ? '/'
         : view.matId == null
         ? '/'
-        : '/mats/${view.matId}';
+        : '/mats/${view.matId}?number=${view.matNumber}';
     void leave() => _leave(context, ref, fallback);
     // Any tap opens the browser's audio, so the bells that come later by themselves sound.
     return Listener(
