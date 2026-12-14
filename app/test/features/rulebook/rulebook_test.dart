@@ -8,6 +8,7 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeRulebooks extends RulebookRepository {
@@ -204,4 +205,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('PDF of 3 bytes'), findsOneWidget);
   });
+
+  test('each rulebook keeps its last page on the device', () async {
+    FlutterSecureStorage.setMockInitialValues({'rulebook_page_e1/t1': 'x'});
+    const pages = RulebookPages();
+    expect(await pages.read('e1'), isNull);
+    expect(await pages.read('e1/t1'), isNull, reason: 'unreadable');
+
+    await pages.write('e1', 4);
+    expect(await pages.read('e1'), 4);
+    expect(await pages.read('e2'), isNull);
+  });
+
+  for (final (device, size) in [
+    ('phone', const Size(360, 800)),
+    ('tablet', const Size(800, 1280)),
+    ('desktop', const Size(1440, 900)),
+  ]) {
+    testWidgets('the rulebook opens inside the app on $device', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      rulebooks.bytes = [1, 2, 3];
+      await tester.pumpWidget(app(const RulebookButton(eventId: 'e1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.menu_book_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Rulebook'), findsOneWidget);
+      expect(find.text('PDF of 3 bytes'), findsOneWidget);
+      expect(find.byTooltip('More rulebook options'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    });
+  }
 }

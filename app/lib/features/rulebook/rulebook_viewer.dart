@@ -51,8 +51,12 @@ class RulebookPages {
     }
   }
 
-  Future<void> write(String key, int page) =>
-      _storage.write(key: 'rulebook_page_$key', value: '$page');
+  /// Saved on closing: a storage that fails only loses the page.
+  Future<void> write(String key, int page) async {
+    try {
+      await _storage.write(key: 'rulebook_page_$key', value: '$page');
+    } catch (_) {}
+  }
 }
 
 final rulebookPagesProvider = Provider((ref) => const RulebookPages());
@@ -103,6 +107,9 @@ class _RulebookViewerState extends ConsumerState<RulebookViewer> {
   late final _pages = ref.read(rulebookPagesProvider);
   final _query = TextEditingController();
   Widget? _viewer;
+
+  /// The PDF [_viewer] shows: a new one (the club replaced it) builds it again.
+  List<int>? _shown;
   var _ready = false;
   var _searching = false;
   int? _page;
@@ -195,6 +202,14 @@ class _RulebookViewerState extends ConsumerState<RulebookViewer> {
     return switch (pdf) {
       AsyncData(value: final List<int> bytes) => _document(bytes),
       AsyncLoading() => RulebookLoading(label: l10n.rulebookLoading),
+      // Removed by the club meanwhile: not the connection's fault.
+      AsyncData() => RulebookMessage(
+        icon: Icons.menu_book_outlined,
+        title: l10n.rulebookNone,
+        action: l10n.rulebookRetry,
+        actionIcon: Icons.refresh,
+        onAction: () => ref.invalidate(widget.doc.pdf),
+      ),
       _ => RulebookMessage(
         icon: Icons.wifi_off,
         title: l10n.rulebookOpenError,
@@ -260,6 +275,10 @@ class _RulebookViewerState extends ConsumerState<RulebookViewer> {
 
   Widget _document(List<int> bytes) {
     final l10n = AppLocalizations.of(context);
+    if (!identical(bytes, _shown)) {
+      _shown = bytes;
+      _viewer = null;
+    }
     return _viewer ??= ref.read(pdfViewProvider)(
       bytes is Uint8List ? bytes : Uint8List.fromList(bytes),
       _controller,
