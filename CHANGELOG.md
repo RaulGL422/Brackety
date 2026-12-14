@@ -6,6 +6,8 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+## 0.11.0 (2026-12-14)
+
 ### Nuevo
 - Personal: «Tipo de ayudante» en un desplegable (Administrador del evento, Encargado de tapiz, Creador de grupos, Entregador de premios…) o «Personalizado»; al crear un acceso ya no sale nada marcado. «Importar CSV» va con «Resolver revisiones» y los podios dejan ver grupos y tapices.
 - Reglamento: se lee dentro de la app (buscar, índice, zoom, descargar); en el escritorio del encargado, al lado del combate.
