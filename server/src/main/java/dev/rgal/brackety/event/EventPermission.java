@@ -1,5 +1,6 @@
 package dev.rgal.brackety.event;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -13,8 +14,9 @@ public enum EventPermission {
     OWN_MAT,
     PHASE,
     CONTROL,
+    /** Also imports a device's actions (CSV): DEVICE_IMPORT until 2026-12-14, merged as only the control desk used it. */
+    @JsonAlias("DEVICE_IMPORT")
     REVIEWS,
-    DEVICE_IMPORT,
     PARTICIPANTS,
     /**
      * Sees the groups of every mat and moves a whole group to another, without the rest of the control panel (GR-4:
@@ -26,7 +28,7 @@ public enum EventPermission {
      * without it they are not offered.
      */
     PERSONAL_DATA,
-    /** Sees the finished groups and who gets each medal, nothing else: the helper at the medal table. */
+    /** Sees the finished groups and who gets each medal, always with VIEW (Raul, 2026-12-14): the helper at the medal table. */
     PODIUMS;
 
     /** Sees every mat and match: the control panel, the reviews or plain viewing. */

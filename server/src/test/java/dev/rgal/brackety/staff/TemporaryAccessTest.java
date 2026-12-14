@@ -1,6 +1,7 @@
 package dev.rgal.brackety.staff;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -239,11 +240,13 @@ class TemporaryAccessTest extends EventApiTest {
     void theClubChoosesThePermissionsWithTheQr() throws Exception {
         var token = accessToken(code(create("{\"name\":\"Mesa\",\"role\":\"GROUPER\",\"permissions\":[\"PODIUMS\"]}")));
 
+        // The medal table also sees groups and mats (Raul, 2026-12-14), and changes nothing else.
         as(token, get("/api/v1/events"))
-                .andExpect(jsonPath("$[0].permissions.length()").value(1))
-                .andExpect(jsonPath("$[0].permissions[0]").value("PODIUMS"));
+                .andExpect(jsonPath("$[0].permissions.length()").value(2))
+                .andExpect(jsonPath("$[0].permissions", containsInAnyOrder("PODIUMS", "VIEW")));
         as(token, get("/api/v1/events/" + eventId + "/podiums")).andExpect(status().isOk());
-        as(token, get("/api/v1/events/" + eventId + "/mat-groups")).andExpect(status().isForbidden());
+        as(token, get("/api/v1/events/" + eventId + "/mat-groups")).andExpect(status().isOk());
+        as(token, get("/api/v1/events/" + eventId + "/participants")).andExpect(status().isForbidden());
 
         // Whoever takes a mat runs it.
         var mat1Before = mat1Manager();
@@ -276,7 +279,7 @@ class TemporaryAccessTest extends EventApiTest {
                         .param(managerId)
                         .query(String.class)
                         .single())
-                .isEqualTo("OWN_MAT,PODIUMS");
+                .isEqualTo("OWN_MAT,PODIUMS,VIEW");
     }
 
     private String mat1Manager() {

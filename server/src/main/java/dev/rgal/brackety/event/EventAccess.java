@@ -76,7 +76,12 @@ public class EventAccess {
     }
 
     public void setPermissions(UUID eventId, UUID accountId, Set<EventPermission> permissions) {
-        var joined = permissions.stream().map(Enum::name).sorted().collect(Collectors.joining(","));
+        var stored = EnumSet.noneOf(EventPermission.class);
+        stored.addAll(permissions);
+        if (stored.contains(EventPermission.PODIUMS)) {
+            stored.add(EventPermission.VIEW);
+        }
+        var joined = stored.stream().map(Enum::name).sorted().collect(Collectors.joining(","));
         jdbc.sql("""
                         insert into event_staff_permissions (event_id, account_id, permissions) values (?, ?, ?)
                         on conflict (event_id, account_id) do update set permissions = excluded.permissions""").params(eventId, accountId, joined).update();

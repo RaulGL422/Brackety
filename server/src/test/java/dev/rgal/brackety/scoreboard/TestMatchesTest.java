@@ -458,9 +458,9 @@ class TestMatchesTest extends EventApiTest {
                 .single();
     }
 
-    // A helper only for the medals sees them and nothing else of the event; a plain helper does not see them.
+    // A helper for the medals sees them and, like VIEW, the groups (Raul, 2026-12-14), but changes nothing else.
     @Test
-    void onlyThePodiumsPermissionOpensTheMedalsToAHelper() throws Exception {
+    void thePodiumsPermissionOpensTheMedalsAndTheGroupsToAHelper() throws Exception {
         playGroup();
         var podiums = "/api/v1/events/" + eventId + "/podiums";
         call(get(podiums), "ayudante1").andExpect(status().isForbidden());
@@ -476,7 +476,12 @@ class TestMatchesTest extends EventApiTest {
                 .andExpect(jsonPath("$[0].places.length()").value(4));
         call(get("/api/v1/events/" + eventId + "/participants"), "ayudante1").andExpect(status().isForbidden());
         call(get("/api/v1/events/" + eventId + "/groups/" + group() + "/standings"), "ayudante1")
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
+        assertThat(jdbc.sql("select permissions from event_staff_permissions where account_id = ?")
+                        .param(accountId("ayudante1"))
+                        .query(String.class)
+                        .single())
+                .isEqualTo("PODIUMS,VIEW");
     }
 
     // «Premios entregados»: anyone who sees the podiums marks it, everyone sees who and when, and it can be undone.
