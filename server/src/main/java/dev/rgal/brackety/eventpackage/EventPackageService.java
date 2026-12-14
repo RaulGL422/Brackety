@@ -5,6 +5,7 @@ import dev.rgal.brackety.auth.account.AccountRepository;
 import dev.rgal.brackety.auth.account.Cif;
 import dev.rgal.brackety.auth.account.Profile;
 import dev.rgal.brackety.auth.account.ProfileRepository;
+import dev.rgal.brackety.auth.account.ProfileType;
 import dev.rgal.brackety.auth.account.VerifiedAccounts;
 import dev.rgal.brackety.common.crypto.Sha256;
 import dev.rgal.brackety.event.Event;
@@ -58,6 +59,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.Base64;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -288,6 +290,87 @@ public class EventPackageService {
                     "the database already has an event: a package only loads into an empty one");
         }
         EventPackageRules.check(p, validator);
+        return insert(p, usernamePasswords);
+    }
+
+    /**
+     * The superadmin gives a club account a new event set up as the package's (settings, tests, categories, mats and
+     * rulebooks) but with nobody in it: no participants, staff, clubs or results.
+     */
+    @Transactional
+    public UUID importTemplate(byte[] content, UUID ownerAccountId, String name, LocalDate date) {
+        var owner = accounts.findById(ownerAccountId).orElseThrow(EventException::notFound);
+        var isClub = profiles.findByAccountId(ownerAccountId).stream().anyMatch(p -> p.getType() == ProfileType.CLUB);
+        if (!isClub) {
+            throw EventException.invalid("The account has no Club profile.");
+        }
+        EventPackage p;
+        try {
+            p = parse(content);
+        } catch (InvalidEventPackageException e) {
+            throw EventException.invalid("Not a valid event file: " + e.getMessage());
+        }
+        var template = withNobody(p, owner.getEmail(), name, date);
+        try {
+            EventPackageRules.check(template, validator);
+        } catch (InvalidEventPackageException e) {
+            throw EventException.invalid("Not a valid event file: " + e.getMessage());
+        }
+        return insert(template, false).eventId();
+    }
+
+    // The package's setup, owned by {@code username} alone, with a new name and date and nobody else in it.
+    private static EventPackage withNobody(EventPackage p, String username, String name, LocalDate date) {
+        var s = p.event();
+        var settings = new Settings(
+                name,
+                date,
+                s.matchSeconds(),
+                s.pointsLimit(),
+                s.changeoverSeconds(),
+                s.attendancePoints(),
+                null,
+                s.teamMatchSeconds(),
+                s.teamPointsLimit(),
+                s.minRestSeconds(),
+                s.weightRequirement(),
+                s.heightRequirement(),
+                s.warningReasons(),
+                s.scoring(),
+                s.tests(),
+                s.sharedMats(),
+                s.podium());
+        var l = p.league();
+        var league = l == null || l.kind() != EventKind.COMPETITION
+                ? l
+                : new LeagueEntry(
+                        name,
+                        l.phaseNumber(),
+                        l.discipline(),
+                        l.podium(),
+                        l.categoryPodiums(),
+                        l.globalStandings(),
+                        l.kind());
+        return new EventPackage(
+                p.schemaVersion(),
+                p.exportedAt(),
+                settings,
+                league,
+                new EventPackage.Owner(username, null, null),
+                List.of(new EventPackage.StaffMember(username, EventRole.CLUB)),
+                p.categories(),
+                List.of(),
+                p.mats().stream()
+                        .map(m -> new EventPackage.MatEntry(m.number(), null))
+                        .toList(),
+                List.of(),
+                null,
+                List.of(),
+                p.rulebook(),
+                List.of());
+    }
+
+    private LoadedPackage insert(EventPackage p, boolean usernamePasswords) {
         var passwords = new HashMap<String, String>();
         var accountIds = createAccounts(p, passwords, usernamePasswords);
         var settings = p.event();

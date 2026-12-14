@@ -25,7 +25,7 @@ import org.springframework.web.util.UrlPathHelper;
 class RequestSizeFilter extends OncePerRequestFilter {
 
     static final long DEFAULT_LIMIT = 2L * 1024 * 1024;
-    // A results file is a zip with a package of up to 50 MB (EventPackageService).
+    // A results file is a zip with a package of up to 50 MB (EventPackageService); an imported package, the same.
     static final long RESULTS_LIMIT = 60L * 1024 * 1024;
     static final long OFFLINE_OPS_LIMIT = 10L * 1024 * 1024;
 
@@ -50,7 +50,7 @@ class RequestSizeFilter extends OncePerRequestFilter {
     }
 
     static long limitFor(String path) {
-        if (path.endsWith("/import/results")) {
+        if (path.endsWith("/import/results") || path.endsWith("/admin/events/import")) {
             return RESULTS_LIMIT;
         }
         if (path.endsWith("/offline-ops/import")) {
