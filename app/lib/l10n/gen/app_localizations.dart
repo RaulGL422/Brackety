@@ -6585,14 +6585,8 @@ abstract class AppLocalizations {
   /// No description provided for @permissionReviews.
   ///
   /// In es, this message translates to:
-  /// **'Resolver combates en revisión'**
+  /// **'Resolver combates en revisión e importar las acciones de un dispositivo (CSV)'**
   String get permissionReviews;
-
-  /// No description provided for @permissionDeviceImport.
-  ///
-  /// In es, this message translates to:
-  /// **'Importar las acciones de un dispositivo (CSV)'**
-  String get permissionDeviceImport;
 
   /// No description provided for @permissionParticipants.
   ///
@@ -6645,7 +6639,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrAccessPermissions.
   ///
   /// In es, this message translates to:
-  /// **'Qué puede hacer: márcalo ahora o cámbialo luego en «Personal».'**
+  /// **'Qué puede hacer: elígelo ahora o cámbialo luego en «Personal».'**
   String get qrAccessPermissions;
 
   /// No description provided for @qrAccessName.
@@ -11049,7 +11043,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetGroups.
   ///
   /// In es, this message translates to:
-  /// **'Hacer grupos'**
+  /// **'Creador de grupos'**
   String get presetGroups;
 
   /// No description provided for @presetMat.
@@ -11061,7 +11055,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetPodiums.
   ///
   /// In es, this message translates to:
-  /// **'Mesa de medallas'**
+  /// **'Entregador de premios'**
   String get presetPodiums;
 
   /// No description provided for @presetControl.
@@ -11073,7 +11067,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetEntries.
   ///
   /// In es, this message translates to:
-  /// **'Inscripciones'**
+  /// **'Inscripción y pesaje'**
   String get presetEntries;
 
   /// No description provided for @presetView.
@@ -11081,12 +11075,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Solo mirar'**
   String get presetView;
-
-  /// No description provided for @personNoPermissions.
-  ///
-  /// In es, this message translates to:
-  /// **'Marca al menos un permiso.'**
-  String get personNoPermissions;
 
   /// No description provided for @personQrTitle.
   ///
@@ -11957,6 +11945,144 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar borrador'**
   String get setupSaveDraftShort;
+
+  /// No description provided for @presetAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Administrador del evento'**
+  String get presetAdmin;
+
+  /// No description provided for @presetAdminHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo lo del día salvo el personal y reabrir'**
+  String get presetAdminHint;
+
+  /// No description provided for @presetMatHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Arbitra los combates de su tapiz'**
+  String get presetMatHint;
+
+  /// No description provided for @presetGroupsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Hace grupos y equipos; apunta pesos y estaturas'**
+  String get presetGroupsHint;
+
+  /// No description provided for @presetPodiumsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ve los podios y marca las medallas entregadas'**
+  String get presetPodiumsHint;
+
+  /// No description provided for @presetControlHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Mueve grupos y combates; resuelve revisiones'**
+  String get presetControlHint;
+
+  /// No description provided for @presetEntriesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Da de alta alumnos; apunta pesos y estaturas'**
+  String get presetEntriesHint;
+
+  /// No description provided for @presetViewHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ve grupos, tapices y combates sin cambiar nada'**
+  String get presetViewHint;
+
+  /// No description provided for @presetCustom.
+  ///
+  /// In es, this message translates to:
+  /// **'Personalizado'**
+  String get presetCustom;
+
+  /// No description provided for @presetCustomHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca tú cada permiso'**
+  String get presetCustomHint;
+
+  /// No description provided for @presetLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de ayudante'**
+  String get presetLabel;
+
+  /// No description provided for @presetChoose.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige qué hará'**
+  String get presetChoose;
+
+  /// No description provided for @presetNoneYet.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige qué hará para poder continuar. No se marca nada por defecto.'**
+  String get presetNoneYet;
+
+  /// No description provided for @presetCan.
+  ///
+  /// In es, this message translates to:
+  /// **'Podrá'**
+  String get presetCan;
+
+  /// No description provided for @presetSomethingElse.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Algo distinto? Elige «Personalizado».'**
+  String get presetSomethingElse;
+
+  /// No description provided for @permissionsBefore.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes de competir'**
+  String get permissionsBefore;
+
+  /// No description provided for @permissionsOnMat.
+  ///
+  /// In es, this message translates to:
+  /// **'En el tapiz'**
+  String get permissionsOnMat;
+
+  /// No description provided for @permissionsDesk.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesa del evento'**
+  String get permissionsDesk;
+
+  /// No description provided for @permissionsEnd.
+  ///
+  /// In es, this message translates to:
+  /// **'Al terminar'**
+  String get permissionsEnd;
+
+  /// No description provided for @permissionsSensitive.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos sensibles'**
+  String get permissionsSensitive;
+
+  /// No description provided for @permissionMoveGroupsNeedsMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Primero «Llevar su tapiz»'**
+  String get permissionMoveGroupsNeedsMat;
+
+  /// No description provided for @permissionViewIncluded.
+  ///
+  /// In es, this message translates to:
+  /// **'Va incluido con el panel, las revisiones o los podios'**
+  String get permissionViewIncluded;
+
+  /// No description provided for @permissionPersonalDataNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Fechas de nacimiento y datos de menores'**
+  String get permissionPersonalDataNote;
 }
 
 class _AppLocalizationsDelegate

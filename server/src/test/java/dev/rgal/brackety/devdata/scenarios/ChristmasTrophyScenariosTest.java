@@ -139,10 +139,12 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
         assertThat((Boolean) JsonPath.read(ordered, "$.awaitsMatManager")).isFalse();
         assertThat(JsonPath.<List<Integer>>read(ordered, "$.rows[*].place")).containsExactly(1, 2, 3, 3);
         assertThat(withoutGroup()).containsExactly(8, 4, 4);
-        // The medal table (ayudante2): the two finished groups of mat 2 and nothing else of the event.
+        // The medal table (ayudante2): the two finished groups of mat 2, and the mats to look at (Raul,
+        // 2026-12-14) but not the participants.
         assertThat(JsonPath.<List<Object>>read(as("ayudante2", "/podiums", 200), "$[*].groupId"))
                 .hasSize(2);
-        as("ayudante2", "/mat-groups", 403);
+        as("ayudante2", "/mat-groups", 200);
+        as("ayudante2", "/participants", 403);
         assertThat(count("fight_group where created_at >= (select started_at from event)"))
                 .isEqualTo(count("fight_group"));
         assertThat(jdbc.sql("select started_at from event")

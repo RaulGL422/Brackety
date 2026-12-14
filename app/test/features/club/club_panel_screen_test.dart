@@ -954,9 +954,15 @@ void main() {
         find.widgetWithText(TextFormField, 'Email'),
         'ana@example.test',
       );
-      await tester.tap(find.widgetWithText(FilledButton, 'Send invitation'));
+      // Nothing is ticked for them (Raul, 2026-12-14): no invitation until a kind is picked.
+      final send = find.widgetWithText(FilledButton, 'Send invitation');
+      expect(tester.widget<FilledButton>(send).onPressed, isNull);
+      await tester.tap(find.text('Choose what they will do'));
       await tester.pumpAndSettle();
-      // No role to pick: the default permissions make a helper (docs/producto/asistente-eventos.md).
+      await tester.tap(find.text('Group maker').last);
+      await tester.pumpAndSettle();
+      await tester.tap(send);
+      await tester.pumpAndSettle();
       expect(staff.calls, ['invite ana@example.test GROUPER']);
       expect(find.text('ana@example.test'), findsOneWidget);
 
@@ -972,7 +978,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(staff.calls.last, 'cancel old');
 
-      // The helper no longer groups but starts and finishes the event.
+      // The helper no longer groups but starts and finishes the event: no kind fits theirs, so the boxes show.
       final permissions = find.byTooltip('Permissions of ayudante1');
       await tester.scrollUntilVisible(permissions, -200, scrollable: list);
       await centre(permissions);

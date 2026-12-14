@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
-import 'staff_section.dart';
+import 'permission_picker.dart';
 
 /// Someone for the team, as the sheet returns them: by [email] or by QR with [name].
 typedef PersonChoice = ({
@@ -13,39 +13,6 @@ typedef PersonChoice = ({
   Set<EventPermission> permissions,
   bool thisPhaseOnly,
 });
-
-/// Ready-made sets of permissions; the boxes below change any of them.
-enum PermissionPreset {
-  groups({
-    EventPermission.view,
-    EventPermission.groups,
-    EventPermission.teams,
-    EventPermission.measures,
-  }),
-  mat({EventPermission.ownMat}),
-  podiums({EventPermission.view, EventPermission.podiums}),
-  control({
-    EventPermission.view,
-    EventPermission.control,
-    EventPermission.reviews,
-    EventPermission.moveGroups,
-  }),
-  entries({EventPermission.participants, EventPermission.measures}),
-  view({EventPermission.view});
-
-  const PermissionPreset(this.permissions);
-
-  final Set<EventPermission> permissions;
-}
-
-String presetName(AppLocalizations l10n, PermissionPreset p) => switch (p) {
-  PermissionPreset.groups => l10n.presetGroups,
-  PermissionPreset.mat => l10n.presetMat,
-  PermissionPreset.podiums => l10n.presetPodiums,
-  PermissionPreset.control => l10n.presetControl,
-  PermissionPreset.entries => l10n.presetEntries,
-  PermissionPreset.view => l10n.presetView,
-};
 
 /// «Invitar» or «Crear acceso por QR» (Raul, 2026-12-12: no role, everyone is a helper; what
 /// they do is their permissions). [league]: offer «Solo esta fase». [qr] set fixes the way in.
@@ -76,7 +43,8 @@ class _PersonSheetState extends State<_PersonSheet> {
   final _name = TextEditingController();
   late var _qr = widget.qr ?? false;
   var _thisPhaseOnly = false;
-  var _permissions = {...PermissionPreset.groups.permissions};
+  // Nothing chosen until the club picks a kind (Raul, 2026-12-14).
+  final _permissions = <EventPermission>{};
 
   static final _emailShape = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -89,11 +57,6 @@ class _PersonSheetState extends State<_PersonSheet> {
 
   void _submit() {
     if (!_form.currentState!.validate()) return;
-    final l10n = AppLocalizations.of(context);
-    if (_permissions.isEmpty) {
-      Toasts.of(context).show(l10n.personNoPermissions, kind: ToastKind.error);
-      return;
-    }
     Navigator.of(context).pop<PersonChoice>((
       email: _qr ? null : _email.text.trim(),
       name: _name.text.trim().isEmpty ? null : _name.text.trim(),
@@ -112,7 +75,7 @@ class _PersonSheetState extends State<_PersonSheet> {
         title: Text(_qr ? l10n.personQrTitle : l10n.personInviteTitle),
         actions: [
           FilledButton(
-            onPressed: _submit,
+            onPressed: _permissions.isEmpty ? null : _submit,
             child: Text(_qr ? l10n.personCreateQr : l10n.personSendInvite),
           ),
           const SizedBox(width: AppSpacing.s),
@@ -148,10 +111,8 @@ class _PersonSheetState extends State<_PersonSheet> {
                 ],
                 const SizedBox(height: AppSpacing.l),
                 Text(l10n.personWhatTheyDo, style: text.titleMedium),
-                const SizedBox(height: AppSpacing.s),
-                _presets(l10n),
-                const SizedBox(height: AppSpacing.s),
-                PermissionChecklist(
+                const SizedBox(height: AppSpacing.m),
+                PermissionPicker(
                   chosen: _permissions,
                   onChanged: () => setState(() {}),
                 ),
@@ -162,21 +123,6 @@ class _PersonSheetState extends State<_PersonSheet> {
       ),
     );
   }
-
-  Widget _presets(AppLocalizations l10n) => Wrap(
-    spacing: AppSpacing.s,
-    runSpacing: AppSpacing.s,
-    children: [
-      for (final p in PermissionPreset.values)
-        ChoiceChip(
-          label: Text(presetName(l10n, p)),
-          selected:
-              _permissions.length == p.permissions.length &&
-              _permissions.containsAll(p.permissions),
-          onSelected: (_) => setState(() => _permissions = {...p.permissions}),
-        ),
-    ],
-  );
 
   List<Widget> _who(AppLocalizations l10n) => [
     if (!_qr)

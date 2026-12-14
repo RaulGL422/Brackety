@@ -13,7 +13,7 @@ import '../../events/data/my_event.dart';
 import '../../events/state/club_providers.dart';
 import '../data/staff_repository.dart';
 import '../data/temporary_access.dart';
-import 'staff_section.dart';
+import 'permission_picker.dart';
 
 Future<void> createQrAccess(
   BuildContext context,
@@ -107,15 +107,10 @@ class _NameDialog extends StatefulWidget {
 class _NameDialogState extends State<_NameDialog> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
-  // A helper's QR says what they may do (Raul, 2026-12-09: one only for the podiums); a mat manager runs their mat.
-  // The role's defaults (EventPermission.defaults on the server): left as they are, nothing is sent.
-  static const _helperDefaults = {
-    EventPermission.groups,
-    EventPermission.teams,
-    EventPermission.measures,
-  };
+  // A helper's QR says what they may do, nothing chosen until the club picks (Raul, 2026-12-14); a mat manager
+  // runs their mat with their role's defaults.
   late final Set<EventPermission>? _permissions =
-      widget.role == StaffRole.grouper ? {..._helperDefaults} : null;
+      widget.role == StaffRole.grouper ? {} : null;
 
   @override
   void dispose() {
@@ -125,12 +120,7 @@ class _NameDialogState extends State<_NameDialog> {
 
   void _submit() {
     if (_form.currentState?.validate() ?? false) {
-      final permissions = _permissions;
-      final changed =
-          permissions != null &&
-          !(permissions.length == _helperDefaults.length &&
-              permissions.containsAll(_helperDefaults));
-      Navigator.pop(context, (_name.text.trim(), changed ? permissions : null));
+      Navigator.pop(context, (_name.text.trim(), _permissions));
     }
   }
 
@@ -166,7 +156,7 @@ class _NameDialogState extends State<_NameDialog> {
               ),
               if (_permissions case final permissions?) ...[
                 Text(l10n.qrAccessPermissions),
-                PermissionChecklist(
+                PermissionPicker(
                   chosen: permissions,
                   onChanged: () => setState(() {}),
                 ),
@@ -183,7 +173,7 @@ class _NameDialogState extends State<_NameDialog> {
         FilledButton.icon(
           icon: const Icon(Icons.qr_code_2),
           label: Text(l10n.qrAccessCreate),
-          onPressed: _submit,
+          onPressed: _permissions?.isEmpty ?? false ? null : _submit,
         ),
       ],
     );

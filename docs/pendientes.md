@@ -24,6 +24,7 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 - [ ] Foto de perfil (Raul, 2026-11-26): poder ponerla en la cuenta (hoy, iniciales). Las fotos nunca son públicas (`06-legal-rgpd.md`): ¿quién la ve? ¿y en perfiles de menores?
 - [ ] Gestión del club (`producto/gestion-club.md`): ¿se amplía el alcance? Si se cobra o factura: forma jurídica, asesor y contratos.
 
+- [ ] Permisos nuevos (Raul, 2026-12-14, más adelante): «Marcar pagado» (`modulos/inscripciones.md`) y «Gestionar permisos de otros» (delegación de un nivel, `modulos/ayudantes-permisos.md`).
 ### Técnicas y diseño
 - [ ] Reglas del backend sin cumplir (`producto/auditoria-codigo.md`, punto 8): ¿borrado lógico de eventos? ¿paginación solo en listados del superadmin?
 - [ ] Diseño: ¿color de acento solo para navegación y enlaces? (`producto/diseno-revision.md`).

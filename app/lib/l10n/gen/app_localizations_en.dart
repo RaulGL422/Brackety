@@ -4162,10 +4162,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Control panel: move groups and matches, reorder, skip the rest, disable mats';
 
   @override
-  String get permissionReviews => 'Resolve matches in review';
-
-  @override
-  String get permissionDeviceImport => 'Import a device\'s actions (CSV)';
+  String get permissionReviews =>
+      'Resolve matches in review and import a device\'s actions (CSV)';
 
   @override
   String get permissionParticipants => 'Add and edit participants';
@@ -4198,7 +4196,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrAccessPermissions =>
-      'What they may do: tick it now or change it later in «Staff».';
+      'What they may do: choose it now or change it later in «Staff».';
 
   @override
   String get qrAccessName => 'Full name';
@@ -7085,25 +7083,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupOrder => 'Order';
 
   @override
-  String get presetGroups => 'Make groups';
+  String get presetGroups => 'Group maker';
 
   @override
   String get presetMat => 'Mat manager';
 
   @override
-  String get presetPodiums => 'Medals desk';
+  String get presetPodiums => 'Medal presenter';
 
   @override
   String get presetControl => 'Control desk';
 
   @override
-  String get presetEntries => 'Entries';
+  String get presetEntries => 'Entries and weigh-in';
 
   @override
   String get presetView => 'Only watch';
-
-  @override
-  String get personNoPermissions => 'Tick at least one permission.';
 
   @override
   String get personQrTitle => 'QR access';
@@ -7649,4 +7644,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupSaveDraftShort => 'Save draft';
+
+  @override
+  String get presetAdmin => 'Event administrator';
+
+  @override
+  String get presetAdminHint =>
+      'Everything on the day but the staff and reopening';
+
+  @override
+  String get presetMatHint => 'Referees the matches on their mat';
+
+  @override
+  String get presetGroupsHint =>
+      'Makes groups and teams; records weights and heights';
+
+  @override
+  String get presetPodiumsHint =>
+      'Sees the podiums and marks the medals handed out';
+
+  @override
+  String get presetControlHint => 'Moves groups and matches; resolves reviews';
+
+  @override
+  String get presetEntriesHint =>
+      'Adds participants; records weights and heights';
+
+  @override
+  String get presetViewHint =>
+      'Sees groups, mats and matches without changing anything';
+
+  @override
+  String get presetCustom => 'Custom';
+
+  @override
+  String get presetCustomHint => 'Tick each permission yourself';
+
+  @override
+  String get presetLabel => 'Kind of helper';
+
+  @override
+  String get presetChoose => 'Choose what they will do';
+
+  @override
+  String get presetNoneYet =>
+      'Choose what they will do to go on. Nothing is ticked by default.';
+
+  @override
+  String get presetCan => 'They will be able to';
+
+  @override
+  String get presetSomethingElse => 'Something else? Choose «Custom».';
+
+  @override
+  String get permissionsBefore => 'Before competing';
+
+  @override
+  String get permissionsOnMat => 'On the mat';
+
+  @override
+  String get permissionsDesk => 'Event desk';
+
+  @override
+  String get permissionsEnd => 'At the end';
+
+  @override
+  String get permissionsSensitive => 'Sensitive data';
+
+  @override
+  String get permissionMoveGroupsNeedsMat => 'First «Run their mat»';
+
+  @override
+  String get permissionViewIncluded =>
+      'Comes with the panel, the reviews or the podiums';
+
+  @override
+  String get permissionPersonalDataNote => 'Birth dates and minors\' data';
 }

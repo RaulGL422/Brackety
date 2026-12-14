@@ -37,7 +37,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | `legal-paginas` | en pruebas | Pasos 1-2, puerta legal (#198) y nueva aceptación si cambia un texto (#199), páginas rediseñadas |
 | `eventos` | pendiente | Adelantado: comenzar, finalizar y reabrir la fase (#129); rediseño en `producto/eventos-ux.md` |
 | `inscripciones` | pendiente | Adelantado por el prototipo y la importación |
-| `ayudantes-permisos` | pendiente | Adelantado: invitaciones (#122) y permisos por persona (#130, #131, #133, #192) |
+| `ayudantes-permisos` | pendiente | Adelantado: invitaciones (#122), permisos por persona (#130, #131, #133, #192) y tipos de ayudante (#284) |
 | `puntuacion` | pendiente | Tambo y grappling como plantillas de datos (paso 1); plan en `producto/plantillas-deporte.md` |
 | `liga` | pendiente | |
 | `liga-fases` | en pruebas | Fases, reinscripción, puntos por asistir, podios; Mis eventos por estado |

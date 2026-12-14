@@ -137,7 +137,7 @@ void main() {
     final accesses = await open(
       tester,
       sizes['phone']!,
-      const _CreateQr(role: StaffRole.grouper),
+      const _CreateQr(role: StaffRole.matManager, mat: 1),
     );
     await tester.tap(find.byIcon(Icons.qr_code_2));
     await tester.pumpAndSettle();
@@ -157,20 +157,21 @@ void main() {
     await tester.tap(find.byIcon(Icons.qr_code_2));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField), 'Mesa');
-    for (final label in [
-      'Create and undo groups',
-      'Form teams',
-      'Record weights and heights',
-      'See the podiums of finished groups',
-    ]) {
-      await tester.ensureVisible(find.text(label));
-      await tester.tap(find.text(label));
-    }
+    await tester.ensureVisible(find.text('Choose what they will do'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose what they will do'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Medal presenter').last);
+    await tester.pumpAndSettle();
+    expect(find.text('· See the podiums of finished groups'), findsOneWidget);
     await tester.tap(find.text('Create QR'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(accesses.permissions, {EventPermission.podiums});
+    expect(accesses.permissions, {
+      EventPermission.podiums,
+      EventPermission.view,
+    });
     expect(tester.takeException(), isNull);
   });
 
@@ -192,6 +193,20 @@ void main() {
       );
       await tester.tap(find.byIcon(Icons.qr_code_2));
       await tester.pumpAndSettle();
+      // Nothing is chosen for them (Raul, 2026-12-14): no QR until a kind is picked.
+      expect(find.byType(CheckboxListTile), findsNothing);
+      final create = find.ancestor(
+        of: find.text('Create QR'),
+        matching: find.bySubtype<ButtonStyleButton>(),
+      );
+      expect(tester.widget<ButtonStyleButton>(create).onPressed, isNull);
+
+      await tester.ensureVisible(find.text('Choose what they will do'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Choose what they will do'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Custom').last);
+      await tester.pumpAndSettle();
       expect(
         find.byType(CheckboxListTile),
         findsNWidgets(EventPermission.values.length),
@@ -201,13 +216,22 @@ void main() {
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));
 
-      // Untouched, the role's own: nothing is sent.
+      // The reviews bring seeing with them.
+      final reviews = find.text(
+        'Resolve matches in review and import a device\'s actions (CSV)',
+      );
+      await tester.ensureVisible(reviews);
+      await tester.tap(reviews);
+      await tester.pump();
       await tester.enterText(find.byType(TextFormField), 'Luis');
-      await tester.tap(find.text('Create QR'));
+      await tester.tap(create);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(accesses.created, hasLength(1));
-      expect(accesses.permissions, isNull);
+      expect(accesses.permissions, {
+        EventPermission.reviews,
+        EventPermission.view,
+      });
       handle.dispose();
     });
   }

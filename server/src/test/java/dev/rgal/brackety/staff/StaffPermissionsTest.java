@@ -121,6 +121,21 @@ class StaffPermissionsTest extends EventApiTest {
                         .value(true));
     }
 
+    // Raul, 2026-12-14: importing a device's CSV is part of resolving the reviews; an older app still sends it.
+    @Test
+    void anOlderAppsDeviceImportIsSavedAsReviews() throws Exception {
+        call(put(permissions(accountId("ayudante1"))).content("{\"permissions\":[\"DEVICE_IMPORT\"]}"), "club1")
+                .andExpect(status().isOk());
+
+        assertThat(jdbc.sql("select permissions from event_staff_permissions where account_id = ?")
+                        .param(accountId("ayudante1"))
+                        .query(String.class)
+                        .single())
+                .isEqualTo("REVIEWS");
+        call(get("/api/v1/events"), "ayudante1")
+                .andExpect(jsonPath("$[0].permissions[0]").value("REVIEWS"));
+    }
+
     @Test
     void aViewerSeesGroupsAndMatsButChangesNothing() throws Exception {
         call(put(permissions(accountId("ayudante1"))).content("{\"permissions\":[\"VIEW\"]}"), "club1")

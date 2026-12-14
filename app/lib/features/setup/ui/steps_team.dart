@@ -2,8 +2,8 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../staff/ui/permission_picker.dart';
 import '../../staff/ui/person_sheet.dart';
-import '../../staff/ui/staff_section.dart';
 import '../data/setup_draft.dart';
 import 'setup_widgets.dart';
 

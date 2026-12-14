@@ -71,7 +71,7 @@ class OfflineImportService {
     }
 
     Outcome importCsv(UUID eventId, UUID accountId, String csv) {
-        access.require(eventId, accountId, EventPermission.DEVICE_IMPORT);
+        access.require(eventId, accountId, EventPermission.REVIEWS);
         phase.requireInProgress(eventId);
         var file = OfflineOpsCsv.parse(csv);
         if (!keys.verify(file.account(), file.signed(), file.signature())) {

@@ -7,6 +7,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ## Sin publicar (en debug)
 
 ### Nuevo
+- Personal: «Tipo de ayudante» en un desplegable (Administrador del evento, Encargado de tapiz, Creador de grupos, Entregador de premios…) o «Personalizado»; al crear un acceso ya no sale nada marcado. «Importar CSV» va con «Resolver revisiones» y los podios dejan ver grupos y tapices.
 - Reglamento: se lee dentro de la app (buscar, índice, zoom, descargar); en el escritorio del encargado, al lado del combate.
 - Crear evento: el deporte es opcional («Ninguno de la lista»); con un solo deporte no hay paso Pruebas.
 - Categorías por peso o estatura dentro de sus edades (p. ej. Cadete -40 kg, -50 kg, +50 kg), al crear y en Ajustes; el choque de edades se ve al escribir.
