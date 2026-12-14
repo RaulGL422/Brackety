@@ -10260,6 +10260,120 @@ abstract class AppLocalizations {
   /// **'Para las pruebas sin reglamento propio'**
   String get rulebookGeneralHint;
 
+  /// No description provided for @rulebookLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando el reglamento…'**
+  String get rulebookLoading;
+
+  /// No description provided for @rulebookRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get rulebookRetry;
+
+  /// No description provided for @rulebookUnreadable.
+  ///
+  /// In es, this message translates to:
+  /// **'Este PDF no se puede mostrar'**
+  String get rulebookUnreadable;
+
+  /// No description provided for @rulebookUnreadableHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo está dañado o protegido. Puedes descargarlo y abrirlo con otra app.'**
+  String get rulebookUnreadableHint;
+
+  /// No description provided for @rulebookDownload.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar PDF'**
+  String get rulebookDownload;
+
+  /// No description provided for @rulebookFullScreen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir a pantalla completa'**
+  String get rulebookFullScreen;
+
+  /// No description provided for @rulebookClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar el reglamento'**
+  String get rulebookClose;
+
+  /// No description provided for @rulebookSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en el reglamento'**
+  String get rulebookSearch;
+
+  /// No description provided for @rulebookSearchClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar búsqueda'**
+  String get rulebookSearchClose;
+
+  /// No description provided for @rulebookPrevMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado anterior'**
+  String get rulebookPrevMatch;
+
+  /// No description provided for @rulebookNextMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado siguiente'**
+  String get rulebookNextMatch;
+
+  /// No description provided for @rulebookNoMatches.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get rulebookNoMatches;
+
+  /// No description provided for @rulebookPage.
+  ///
+  /// In es, this message translates to:
+  /// **'Página {page} de {count}'**
+  String rulebookPage(int page, int count);
+
+  /// No description provided for @rulebookZoomIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Ampliar'**
+  String get rulebookZoomIn;
+
+  /// No description provided for @rulebookZoomOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Reducir'**
+  String get rulebookZoomOut;
+
+  /// No description provided for @rulebookFitWidth.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustar al ancho'**
+  String get rulebookFitWidth;
+
+  /// No description provided for @rulebookOutline.
+  ///
+  /// In es, this message translates to:
+  /// **'Índice'**
+  String get rulebookOutline;
+
+  /// No description provided for @rulebookMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más opciones del reglamento'**
+  String get rulebookMore;
+
+  /// No description provided for @rulebookMatches.
+  ///
+  /// In es, this message translates to:
+  /// **'{current} de {total}'**
+  String rulebookMatches(int current, int total);
+
   /// No description provided for @groupCreatedTitle.
   ///
   /// In es, this message translates to:

@@ -6580,6 +6580,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rulebookGeneralHint => 'For the tests without their own';
 
   @override
+  String get rulebookLoading => 'Loading the rulebook…';
+
+  @override
+  String get rulebookRetry => 'Try again';
+
+  @override
+  String get rulebookUnreadable => 'This PDF cannot be shown';
+
+  @override
+  String get rulebookUnreadableHint =>
+      'The file is damaged or protected. You can download it and open it with another app.';
+
+  @override
+  String get rulebookDownload => 'Download PDF';
+
+  @override
+  String get rulebookFullScreen => 'Open full screen';
+
+  @override
+  String get rulebookClose => 'Close the rulebook';
+
+  @override
+  String get rulebookSearch => 'Search the rulebook';
+
+  @override
+  String get rulebookSearchClose => 'Close search';
+
+  @override
+  String get rulebookPrevMatch => 'Previous result';
+
+  @override
+  String get rulebookNextMatch => 'Next result';
+
+  @override
+  String get rulebookNoMatches => 'No results';
+
+  @override
+  String rulebookPage(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
+  String get rulebookZoomIn => 'Zoom in';
+
+  @override
+  String get rulebookZoomOut => 'Zoom out';
+
+  @override
+  String get rulebookFitWidth => 'Fit to width';
+
+  @override
+  String get rulebookOutline => 'Contents';
+
+  @override
+  String get rulebookMore => 'More rulebook options';
+
+  @override
+  String rulebookMatches(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
   String groupCreatedTitle(int number) {
     return 'Group $number created';
   }

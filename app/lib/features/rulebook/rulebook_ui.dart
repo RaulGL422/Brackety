@@ -3,13 +3,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/download/file_download.dart';
 import '../../core/error_codes.dart';
 import '../../core/upload/file_upload.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'rulebook.dart';
-
-const _fileName = 'reglamento.pdf';
+import 'rulebook_viewer.dart';
 
 /// On the mat manager's mat: opens the phase's rulebook. Hidden when the phase has none.
 class RulebookButton extends ConsumerWidget {
@@ -52,7 +50,7 @@ Future<void> openRulebooks(
   try {
     tests = await ref.read(testRulebooksProvider(eventId).future);
   } catch (_) {
-    if (context.mounted) await openRulebook(context, ref, eventId);
+    if (context.mounted) openRulebook(context, ref, eventId);
     return;
   }
   if (!context.mounted) return;
@@ -100,38 +98,35 @@ Future<void> openRulebooks(
     ),
   );
   if (picked == null || !context.mounted) return;
-  await openRulebook(
+  openRulebook(
     context,
     ref,
     eventId,
     testId: picked.isEmpty ? null : picked,
+    title: picked.isEmpty
+        ? l10n.rulebookGeneral
+        : tests.firstWhere((t) => t.testId == picked).testName,
   );
 }
 
-/// The event's rulebook or, with [testId], that test's own.
-Future<void> openRulebook(
+/// The event's rulebook or, with [testId], that test's own, in the app's viewer.
+void openRulebook(
   BuildContext context,
   WidgetRef ref,
   String eventId, {
   String? testId,
-}) async {
-  final l10n = AppLocalizations.of(context);
-  final toasts = Toasts.of(context);
+  String? title,
+}) {
   final provider = testId == null
       ? rulebookPdfProvider(eventId)
       : testRulebookPdfProvider((eventId: eventId, testId: testId));
   // A failed load (no network when the screen opened) is tried again.
   if (ref.read(provider).hasError) ref.invalidate(provider);
-  try {
-    await ref.read(openPdfProvider)(
-      _fileName,
-      ref
-          .read(provider.future)
-          .then((pdf) => pdf ?? (throw StateError('none'))),
-    );
-  } catch (_) {
-    toasts.show(l10n.rulebookOpenError, kind: ToastKind.error);
-  }
+  showRulebook(context, (
+    title: title ?? AppLocalizations.of(context).eventTabRulebook,
+    pdf: provider,
+    key: testId == null ? eventId : '$eventId/$testId',
+  ));
 }
 
 /// In the club's settings, under the page's title: upload, see, replace or remove the rulebook.
