@@ -9,10 +9,17 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class SportCatalog {
 
+    /** The sport of an event whose own is not listed: each test brings its rules. */
+    public static final String OTHER = "OTHER";
+
     private final SportVersionRepository versions;
 
     SportCatalog(SportVersionRepository versions) {
         this.versions = versions;
+    }
+
+    public static String orOther(String code) {
+        return code == null || code.isBlank() ? OTHER : code;
     }
 
     @Transactional(readOnly = true)

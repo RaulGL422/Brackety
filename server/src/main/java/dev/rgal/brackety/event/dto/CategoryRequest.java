@@ -1,8 +1,10 @@
 package dev.rgal.brackety.event.dto;
 
+import dev.rgal.brackety.event.CategoryDivision;
 import dev.rgal.brackety.event.EventCategory.Format;
 import dev.rgal.brackety.event.EventCategory.MatMode;
 import dev.rgal.brackety.event.PodiumRules;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -17,7 +19,8 @@ import java.util.UUID;
  * {@code minGroupSize} to {@code maxGroupSize} members and {@code returnLeg} makes them fight everyone twice; null
  * keeps what the category had (a new one: groups of 4, one leg). {@code testIds}: its tests in order, of the event's
  * (Trofeo de Navidad); null keeps them, empty fights on the event's own rules. {@code matMode}: null keeps it (a new
- * one: OWN). {@code podium}: its own medals and ties; null follows the event's.
+ * one: OWN). {@code podium}: its own medals and ties; null follows the event's. {@code division}: its weight or height
+ * class inside its ages; null, none.
  */
 public record CategoryRequest(
         UUID id,
@@ -32,4 +35,5 @@ public record CategoryRequest(
         @Min(30) @Max(1200) Integer matchSeconds,
         @Size(max = 10) List<@NotNull UUID> testIds,
         MatMode matMode,
-        PodiumRules podium) {}
+        PodiumRules podium,
+        @Valid CategoryDivision division) {}

@@ -100,6 +100,41 @@ public class EventSetupApiTest extends EventApiTest {
                         .value(2));
     }
 
+    static String tournament(String secondDivision) {
+        return """
+                {"kind":"COMPETITION","name":"Open sin deporte","date":"2027-01-24","mats":1,
+                 "categories":[{"name":"Infantil -40 kg","minAge":7,"maxAge":9,
+                                "division":{"measure":"WEIGHT","upTo":40}},
+                               {"name":"Infantil +40 kg","minAge":7,"maxAge":9,"division":%s}],
+                 "tests":[{"name":"Combate","matchSeconds":120,"pointsLimit":0,"scoring":%s,"format":%s,
+                           "plays":[{"category":"Infantil -40 kg"},{"category":"Infantil +40 kg"}]}]}""".formatted(secondDivision, SCORING, FORMAT);
+    }
+
+    @Test
+    void aSportNotListedAndWeightClassesOfTheSameAges() throws Exception {
+        var created = call(
+                        post("/api/v1/events/setup").content(tournament("{\"measure\":\"WEIGHT\",\"over\":40}")),
+                        "club1")
+                .andExpect(status().isCreated());
+        var id = JsonPath.read(created.andReturn().getResponse().getContentAsString(), "$.eventId");
+
+        call(get("/api/v1/events/" + id + "/settings"), "club1")
+                .andExpect(jsonPath("$.categories", hasSize(2)))
+                .andExpect(jsonPath("$.categories[0].division.measure").value("WEIGHT"))
+                .andExpect(jsonPath("$.categories[0].division.upTo").value(40))
+                .andExpect(jsonPath("$.categories[1].division.over").value(40))
+                .andExpect(jsonPath("$.discipline").value("OTHER"));
+    }
+
+    @Test
+    void weightClassesOfTheSameAgesCannotOverlap() throws Exception {
+        var before = events();
+        call(post("/api/v1/events/setup").content(tournament("{\"measure\":\"WEIGHT\",\"upTo\":50}")), "club1")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("CATEGORY_AGES_OVERLAP"));
+        assertThat(events()).isEqualTo(before);
+    }
+
     @Test
     void anythingRefusedLeavesNothingBehind() throws Exception {
         var before = events();
