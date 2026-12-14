@@ -46,8 +46,15 @@ import java.util.UUID;
  */
 final class ChristmasTrophy {
 
-    /** A test of the rulebook: {@code seconds} 0 has no clock; {@code limit}, the points that win it. */
-    record Test(String name, int seconds, int limit, ScoringRules scoring) {}
+    /**
+     * A test of the rulebook: {@code seconds} 0 has no clock; {@code limit}, the points that win it; {@code forbidden},
+     * its own forbidden acts (point 4's, {@link #ALWAYS_FORBIDDEN}, go after them).
+     */
+    record Test(String name, int seconds, int limit, ScoringRules scoring, List<String> forbidden) {}
+
+    /** Point 4 of the rulebook: forbidden in every test. */
+    static final List<String> ALWAYS_FORBIDDEN =
+            List.of("Golpear", "Pellizcar", "Agarrar el pelo", "Empujar con la cabeza", "Actitud violenta");
 
     /** An age band, its children and its tests in order (by name). */
     record Band(String name, int minAge, int maxAge, int size, int mat, List<String> tests) {}
@@ -63,8 +70,18 @@ final class ChristmasTrophy {
     }
 
     static final List<Test> TESTS = List.of(
-            new Test("Suelo (pañuelo)", 45, 1, rules(false, List.of(new Action(1, "Quitar el pañuelo")))),
-            new Test("El duelo (kombo)", 0, 1, rules(false, List.of(new Action(1, "Atrapar el kombo")))),
+            new Test(
+                    "Suelo (pañuelo)",
+                    45,
+                    1,
+                    rules(false, List.of(new Action(1, "Quitar el pañuelo"))),
+                    List.of("Levantarse y empujar hacia atrás", "Tumbarse boca arriba para impedirlo")),
+            new Test(
+                    "El duelo (kombo)",
+                    0,
+                    1,
+                    rules(false, List.of(new Action(1, "Atrapar el kombo"))),
+                    List.of("Agacharse por completo", "Pasar la línea del kombo con el tronco o la cabeza")),
             new Test(
                     "Lucha pie",
                     45,
@@ -74,7 +91,8 @@ final class ChristmasTrophy {
                             List.of(
                                     new Action(1, "Sacar del cuadrado"),
                                     new Action(1, "Llegar a la espalda"),
-                                    new Action(1, "Derribar")))),
+                                    new Action(1, "Derribar"))),
+                    List.of("Proyección de gran amplitud")),
             new Test(
                     "Defensa y contraataque de pie",
                     90,
@@ -84,7 +102,8 @@ final class ChristmasTrophy {
                             List.of(
                                     new Action(1, "Agarre de espalda"),
                                     new Action(1, "Proyectar"),
-                                    new Action(2, "Proyección completa")))),
+                                    new Action(2, "Proyección completa"))),
+                    List.of("Súplex", "Agarre de cabeza")),
             new Test(
                     "Defensa y contraataque en suelo",
                     90,
@@ -101,7 +120,8 @@ final class ChristmasTrophy {
                                             "Juji gatame",
                                             Repeat.FREE,
                                             List.of(),
-                                            List.of("Inmovilización lateral", "Montada", "Montada trasera"))))),
+                                            List.of("Inmovilización lateral", "Montada", "Montada trasera")))),
+                    List.of("Estrangulación", "Luxación no puntuable")),
             new Test(
                     "Proyección y suelo",
                     120,
@@ -111,7 +131,8 @@ final class ChristmasTrophy {
                             List.of(
                                     new Action(2, "Proyección completa"),
                                     new Action(1, "Proyección incompleta"),
-                                    new Action(2, "Inmovilización 5 s")))));
+                                    new Action(2, "Inmovilización 5 s"))),
+                    List.of("Súplex", "Agarre de cabeza")));
 
     static final List<Band> BANDS = List.of(
             new Band("4-7 años", 4, 7, 12, 1, List.of("Suelo (pañuelo)", "El duelo (kombo)", "Lucha pie")),
@@ -259,7 +280,11 @@ final class ChristmasTrophy {
     private HashMap<String, UUID> addTests(UUID eventId) {
         var event = events.get(eventId);
         for (var test : TESTS) {
-            Modality.addTest(event, test.name(), new FormatRules(test.seconds(), test.limit()), test.scoring(), null);
+            var added = Modality.addTest(
+                    event, test.name(), new FormatRules(test.seconds(), test.limit()), test.scoring(), null);
+            var reasons = new ArrayList<>(test.forbidden());
+            reasons.addAll(ALWAYS_FORBIDDEN);
+            added.setWarningReasons(reasons);
         }
         var saved = eventRepository.saveAndFlush(event);
         var ids = new HashMap<String, UUID>();

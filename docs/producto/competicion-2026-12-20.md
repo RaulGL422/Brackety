@@ -21,6 +21,7 @@ Competición aparte de la liga, en Vejer (10:00-13:30), de 5 a 13 años. Reglame
 - Juji gatame: solo tras las demás técnicas salvo la inversión (requisito).
 - Sin otros bloqueos: lo que el reglamento no dice, se puede repetir (Raul).
 - Advertencias: no dan puntos; el encargado advierte y descalifica a mano (Raul).
+- Motivos de advertencia: cada prueba, sus actos prohibidos y detrás los del punto 4 (golpear, pellizcar, pelo, cabeza, violencia).
 - Simultáneo (pañuelo, kombo): no puntúa nadie y se sigue; no hace falta acción.
 
 ## Qué se construye
