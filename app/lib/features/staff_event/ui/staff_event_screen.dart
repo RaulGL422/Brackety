@@ -14,6 +14,7 @@ import '../../home/data/league_overview.dart';
 import '../../home/ui/event_entry.dart';
 import '../../mat/state/mat_ties.dart';
 import '../../mat/ui/mat_board_screen.dart';
+import '../../offline/state/board_providers.dart';
 import '../../offline/ui/sync_status_icon.dart';
 import '../../rulebook/rulebook_viewer.dart';
 import 'mat_standings.dart';
@@ -87,7 +88,12 @@ class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
         foregroundColor: colors.onBand,
         shape: const Border(),
         toolbarHeight: 80,
-        title: _Title(event: event?.name, mat: widget.matNumber),
+        title: _Title(
+          event: event?.name,
+          mat:
+              ref.watch(localBoardProvider(widget.matId)).value?.matNumber ??
+              widget.matNumber,
+        ),
         actions: _actions(extras, wide: wide, desktop: desktop, ties: ties),
         bottom: desktop
             ? null

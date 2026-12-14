@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/error_codes.dart';
+import '../../../core/short_ids.dart';
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
@@ -24,7 +25,7 @@ List<GoRoute> clubPanelRoutes() {
   Widget panel(GoRouterState state) => ClubPanelScreen(
     // Keyed by event so moving to another phase starts the panel afresh.
     key: ValueKey(state.pathParameters['eventId']),
-    eventId: state.pathParameters['eventId']!,
+    eventId: longId(state.pathParameters['eventId']!),
     tab: state.pathParameters['tab'],
     section: state.pathParameters['section'],
   );

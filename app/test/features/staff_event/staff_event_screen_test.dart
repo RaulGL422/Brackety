@@ -62,6 +62,14 @@ void main() {
     recommendedMatchId: 'm3',
   );
 
+  final boardOf3 = MatBoard(
+    eventId: 'e1',
+    matNumber: 3,
+    groups: board.groups,
+    matches: board.matches,
+    recommendedMatchId: 'm3',
+  );
+
   MyEvent matManager(Set<EventPermission> permissions, Set<EventRole> roles) =>
       MyEvent(
         id: 'e1',
@@ -86,7 +94,9 @@ void main() {
         overrides: [
           ...quietQueueOverrides(),
           myEventsProvider.overrideWith((ref) async => [current]),
-          cachedBoardProvider.overrideWith((ref, matId) async => board),
+          cachedBoardProvider.overrideWith(
+            (ref, matId) async => matId == 'mat3' ? boardOf3 : board,
+          ),
           rulebookPdfProvider.overrideWith((ref, eventId) async => [1, 2, 3]),
           testRulebooksProvider.overrideWith((ref, eventId) async => []),
           pdfViewProvider.overrideWithValue(
@@ -119,14 +129,14 @@ void main() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: GoRouter(
-            initialLocation: '/events/e1/staff?mat=mat2&number=2',
+            initialLocation: '/events/e1/mat/mat2?number=2',
             routes: [
               GoRoute(path: '/', builder: (_, _) => const Text('Home')),
               GoRoute(
-                path: '/events/:eventId/staff',
+                path: '/events/:eventId/mat/:matId',
                 builder: (_, state) => StaffEventScreen(
                   eventId: state.pathParameters['eventId']!,
-                  matId: state.uri.queryParameters['mat']!,
+                  matId: state.pathParameters['matId']!,
                   matNumber: int.parse(state.uri.queryParameters['number']!),
                 ),
               ),
