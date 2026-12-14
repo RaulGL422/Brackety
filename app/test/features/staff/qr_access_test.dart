@@ -157,6 +157,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.qr_code_2));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField), 'Mesa');
+    await tester.ensureVisible(find.text('Choose what they will do'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Choose what they will do'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Medal presenter').last);
@@ -199,6 +201,8 @@ void main() {
       );
       expect(tester.widget<ButtonStyleButton>(create).onPressed, isNull);
 
+      await tester.ensureVisible(find.text('Choose what they will do'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Choose what they will do'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Custom').last);
