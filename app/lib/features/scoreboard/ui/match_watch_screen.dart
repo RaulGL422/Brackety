@@ -42,7 +42,7 @@ class MatchWatchScreen extends ConsumerWidget {
               : matLabel(l10n, match.value!.matNumber),
           fallback: match.value?.matId == null
               ? '/'
-              : '/club/mats/${match.value!.matId}?number=${match.value!.matNumber}',
+              : '/club/mats/${match.value!.matId}',
         ),
         leadingWidth: UpButton.leadingWidth(context),
         title: Text(switch (match.value) {

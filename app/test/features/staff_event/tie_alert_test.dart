@@ -129,11 +129,7 @@ void main() {
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const StaffEventScreen(
-            eventId: 'e1',
-            matId: 'mat1',
-            matNumber: 1,
-          ),
+          home: const StaffEventScreen(eventId: 'e1', matId: 'mat1'),
         ),
       ),
     );

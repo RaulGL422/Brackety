@@ -30,18 +30,11 @@ part 'mat_queue_row.dart';
 
 /// A mat's board with its own header: the club watching it (with [readOnly] every match opens
 /// its timeline instead of the scoreboard) and a mat manager who opens it without the event's tabs.
-/// [matNumber] titles the screen before the board loads (or if it fails).
 class MatBoardScreen extends ConsumerWidget {
-  const MatBoardScreen({
-    super.key,
-    required this.matId,
-    this.readOnly = false,
-    this.matNumber,
-  });
+  const MatBoardScreen({super.key, required this.matId, this.readOnly = false});
 
   final String matId;
   final bool readOnly;
-  final int? matNumber;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,7 +42,7 @@ class MatBoardScreen extends ConsumerWidget {
     final colors = BracketyColors.of(context);
     final text = Theme.of(context).textTheme;
     final board = _watch(ref, matId, readOnly);
-    final number = board.value?.matNumber ?? matNumber;
+    final number = board.value?.matNumber;
     final eventId = board.value?.eventId;
     final permissions = eventId == null
         ? const <EventPermission>{}
