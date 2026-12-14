@@ -76,6 +76,10 @@ class RulebookSearchBar extends StatelessWidget {
   final PdfTextSearcher searcher;
   final VoidCallback onClose;
 
+  // On the web with semantics on, a field focused before the tap loses the typing.
+  static bool get _autofocus =>
+      !(kIsWeb && SemanticsBinding.instance.semanticsEnabled);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -101,10 +105,7 @@ class RulebookSearchBar extends StatelessWidget {
             Expanded(
               child: TextField(
                 controller: query,
-                // On the web with semantics on, a field focused before the tap
-                // never receives the typing: there the user taps it first.
-                autofocus:
-                    !(kIsWeb && SemanticsBinding.instance.semanticsEnabled),
+                autofocus: _autofocus,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search),
