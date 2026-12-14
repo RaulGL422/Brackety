@@ -24,7 +24,10 @@ class _FakeRulebooks extends RulebookRepository {
   int pdfFailures = 0;
 
   @override
-  Future<String?> fileName(String eventId) async => name;
+  Future<RulebookFile?> info(String eventId) async => switch (name) {
+    final name? => (fileName: name, sizeBytes: bytes?.length ?? 0),
+    null => null,
+  };
 
   @override
   Future<List<TestRulebook>> tests(String eventId) async => const [];
@@ -185,6 +188,39 @@ void main() {
     expect(find.text('Rulebook'), findsOneWidget);
     expect(find.text('PDF of 3 bytes'), findsOneWidget);
   });
+
+  // Raul, 2026-12-14: a PDF added by the club only showed after reloading the mat manager's page.
+  testWidgets(
+    'a rulebook uploaded or replaced meanwhile shows without a reload',
+    (tester) async {
+      await tester.pumpWidget(app(const RulebookButton(eventId: 'e1')));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.menu_book_outlined), findsNothing);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(RulebookButton)),
+      );
+
+      // Another device uploads it and the server says the event's settings changed.
+      rulebooks
+        ..name = 'Reglamento.pdf'
+        ..bytes = [1, 2, 3];
+      container.invalidate(rulebookInfoProvider('e1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.menu_book_outlined));
+      await tester.pumpAndSettle();
+      expect(find.text('PDF of 3 bytes'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close the rulebook'));
+      await tester.pumpAndSettle();
+
+      // Replaced with the same name.
+      rulebooks.bytes = [1, 2, 3, 4, 5];
+      container.invalidate(rulebookInfoProvider('e1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.menu_book_outlined));
+      await tester.pumpAndSettle();
+      expect(find.text('PDF of 5 bytes'), findsOneWidget);
+    },
+  );
 
   testWidgets('a rulebook that cannot load says so and tries again', (
     tester,
