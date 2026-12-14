@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/more_options.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/api_error.dart';
 import '../../events/data/club_repository.dart';
@@ -144,6 +145,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
           onChanged: (_) => _change(() {}),
           onFieldSubmitted: (_) => _save(),
         ),
+        const SizedBox(height: AppSpacing.s),
         InkWell(
           onTap: _pickDate,
           child: InputDecorator(
@@ -198,87 +200,97 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
             onChanged: (_) => _change(() {}),
             onFieldSubmitted: (_) => _save(),
           ),
-          if (_saved.teamCategories) ...[
-            const SizedBox(height: AppSpacing.m),
-            TextFormField(
-              controller: _teamLength,
-              decoration: InputDecoration(
-                labelText: l10n.settingsTeamMatchLength,
-                helperText: l10n.settingsMatchLengthHint,
-                helperMaxLines: 3,
+        ],
+        const SizedBox(height: AppSpacing.l),
+        // What most leave as it is, folded (Raul, 2026-12-14).
+        MoreOptions(
+          title: l10n.testMoreOptions,
+          summary: l10n.settingsMoreHint,
+          children: [
+            if (settings.tests.isEmpty) ...[
+              if (_saved.teamCategories) ...[
+                const SizedBox(height: AppSpacing.m),
+                TextFormField(
+                  controller: _teamLength,
+                  decoration: InputDecoration(
+                    labelText: l10n.settingsTeamMatchLength,
+                    helperText: l10n.settingsMatchLengthHint,
+                    helperMaxLines: 3,
+                  ),
+                  keyboardType: TextInputType.datetime,
+                  validator: (v) => parseMatchLength(v ?? '') == null
+                      ? l10n.settingsMatchLengthInvalid
+                      : null,
+                  onChanged: (_) => _change(() {}),
+                  onFieldSubmitted: (_) => _save(),
+                ),
+                const SizedBox(height: AppSpacing.m),
+                TextFormField(
+                  controller: _teamLimit,
+                  decoration: InputDecoration(
+                    labelText: l10n.settingsTeamPointsLimit,
+                    helperText: l10n.settingsTeamPointsLimitHint,
+                    helperMaxLines: 3,
+                  ),
+                  keyboardType: TextInputType.number,
+                  validator: (v) => parsePointsLimit(v ?? '') == null
+                      ? l10n.settingsPointsLimitInvalid
+                      : null,
+                  onChanged: (_) => _change(() {}),
+                  onFieldSubmitted: (_) => _save(),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.m),
+              TextFormField(
+                controller: _gap,
+                decoration: InputDecoration(
+                  labelText: l10n.settingsSuperiorityGap,
+                  helperText: l10n.settingsSuperiorityGapHint,
+                  helperMaxLines: 3,
+                ),
+                keyboardType: TextInputType.number,
+                validator: (v) => parsePointsLimit(v ?? '', max: 100) == null
+                    ? l10n.settingsSuperiorityGapInvalid
+                    : null,
+                onChanged: (_) => _change(() {}),
+                onFieldSubmitted: (_) => _save(),
               ),
-              keyboardType: TextInputType.datetime,
-              validator: (v) => parseMatchLength(v ?? '') == null
-                  ? l10n.settingsMatchLengthInvalid
-                  : null,
-              onChanged: (_) => _change(() {}),
-              onFieldSubmitted: (_) => _save(),
-            ),
-            const SizedBox(height: AppSpacing.m),
+              const SizedBox(height: AppSpacing.m),
+            ],
             TextFormField(
-              controller: _teamLimit,
+              controller: _minRest,
               decoration: InputDecoration(
-                labelText: l10n.settingsTeamPointsLimit,
-                helperText: l10n.settingsTeamPointsLimitHint,
+                labelText: l10n.settingsMinRest,
+                helperText: l10n.settingsMinRestHint,
                 helperMaxLines: 3,
               ),
               keyboardType: TextInputType.number,
-              validator: (v) => parsePointsLimit(v ?? '') == null
-                  ? l10n.settingsPointsLimitInvalid
+              validator: (v) => parseMinRest(v ?? '') == null
+                  ? l10n.settingsMinRestInvalid
                   : null,
               onChanged: (_) => _change(() {}),
               onFieldSubmitted: (_) => _save(),
             ),
+            // Only a league's phases add attendance points; a competition has none.
+            if (!competition) ...[
+              const SizedBox(height: AppSpacing.m),
+              TextFormField(
+                controller: _attendance,
+                decoration: InputDecoration(
+                  labelText: l10n.leagueAttendancePoints,
+                  helperText: l10n.settingsAttendanceHint,
+                  helperMaxLines: 3,
+                ),
+                keyboardType: TextInputType.number,
+                validator: (v) => parseAttendancePoints(v ?? '') == null
+                    ? l10n.leagueAttendanceInvalid
+                    : null,
+                onChanged: (_) => _change(() {}),
+                onFieldSubmitted: (_) => _save(),
+              ),
+            ],
           ],
-          const SizedBox(height: AppSpacing.m),
-          TextFormField(
-            controller: _gap,
-            decoration: InputDecoration(
-              labelText: l10n.settingsSuperiorityGap,
-              helperText: l10n.settingsSuperiorityGapHint,
-              helperMaxLines: 3,
-            ),
-            keyboardType: TextInputType.number,
-            validator: (v) => parsePointsLimit(v ?? '', max: 100) == null
-                ? l10n.settingsSuperiorityGapInvalid
-                : null,
-            onChanged: (_) => _change(() {}),
-            onFieldSubmitted: (_) => _save(),
-          ),
-        ],
-        const SizedBox(height: AppSpacing.m),
-        TextFormField(
-          controller: _minRest,
-          decoration: InputDecoration(
-            labelText: l10n.settingsMinRest,
-            helperText: l10n.settingsMinRestHint,
-            helperMaxLines: 3,
-          ),
-          keyboardType: TextInputType.number,
-          validator: (v) => parseMinRest(v ?? '') == null
-              ? l10n.settingsMinRestInvalid
-              : null,
-          onChanged: (_) => _change(() {}),
-          onFieldSubmitted: (_) => _save(),
         ),
-        // Only a league's phases add attendance points; a competition has none.
-        if (!competition) ...[
-          const SizedBox(height: AppSpacing.m),
-          TextFormField(
-            controller: _attendance,
-            decoration: InputDecoration(
-              labelText: l10n.leagueAttendancePoints,
-              helperText: l10n.settingsAttendanceHint,
-              helperMaxLines: 3,
-            ),
-            keyboardType: TextInputType.number,
-            validator: (v) => parseAttendancePoints(v ?? '') == null
-                ? l10n.leagueAttendanceInvalid
-                : null,
-            onChanged: (_) => _change(() {}),
-            onFieldSubmitted: (_) => _save(),
-          ),
-        ],
       ],
     );
   }

@@ -2,6 +2,7 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/more_options.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_test.dart';
 import '../../events/data/settings_input.dart';
@@ -111,7 +112,7 @@ class _TestPageState extends State<TestPage> {
                     ? edited
                     : old == null
                     ? a
-                    : _renamed(a, old.label, edited.label),
+                    : a.naming(old.label, edited.label),
             ];
     });
   }
@@ -121,23 +122,9 @@ class _TestPageState extends State<TestPage> {
     setState(() {
       _actions = [
         for (final (i, a) in _actions.indexed)
-          if (i != index) _renamed(a, gone, null),
+          if (i != index) a.naming(gone, null),
       ];
     });
-  }
-
-  // The other actions name [from] as [to]; with [to] null, they stop naming it.
-  static ScoringAction _renamed(ScoringAction a, String from, String? to) {
-    List<String> swap(List<String> labels) => [
-      for (final l in labels) ?(l == from ? to : l),
-    ];
-    return ScoringAction(
-      value: a.value,
-      label: a.label,
-      repeat: a.repeat,
-      unlockedBy: swap(a.unlockedBy),
-      requires: swap(a.requires),
-    );
   }
 
   Future<void> _pickTiebreaks() async {
@@ -204,22 +191,17 @@ class _TestPageState extends State<TestPage> {
               padding: const EdgeInsets.all(AppSpacing.l),
               children: [
                 ..._ruleFields(l10n),
-                const SizedBox(height: AppSpacing.l),
                 if (widget.categories != null) ...[
+                  const SizedBox(height: AppSpacing.xl),
                   TestFormatSection(
                     format: _format,
                     onChanged: (f) => setState(() => _format = f),
                   ),
-                  const SizedBox(height: AppSpacing.l),
                 ],
+                const SizedBox(height: AppSpacing.xl),
                 ..._actionRows(l10n, text),
-                const SizedBox(height: AppSpacing.l),
-                Text(l10n.testTiebreaks, style: text.titleMedium),
-                _tiebreakTile(l10n),
-                const SizedBox(height: AppSpacing.l),
-                ..._ownFields(l10n, text),
                 if (widget.categories case final categories?) ...[
-                  const SizedBox(height: AppSpacing.l),
+                  const SizedBox(height: AppSpacing.xl),
                   TestPlaysSection(
                     categories: categories,
                     plays: _plays,
@@ -227,6 +209,8 @@ class _TestPageState extends State<TestPage> {
                     onChanged: (p) => setState(() => _plays = p),
                   ),
                 ],
+                const SizedBox(height: AppSpacing.xl),
+                _more(l10n, text),
               ],
             ),
           ),
@@ -234,6 +218,32 @@ class _TestPageState extends State<TestPage> {
       ),
     );
   }
+
+  Widget _more(AppLocalizations l10n, TextTheme text) => MoreOptions(
+    title: l10n.testMoreOptions,
+    summary: l10n.testMoreOptionsHint,
+    children: [
+      if (widget.categories != null) ...[
+        TestFormatSection(
+          format: _format,
+          groups: true,
+          onChanged: (f) => setState(() => _format = f),
+        ),
+        const SizedBox(height: AppSpacing.l),
+      ],
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.testPointsAfterTime),
+        value: _pointsAfterTime,
+        onChanged: (on) => setState(() => _pointsAfterTime = on),
+      ),
+      const SizedBox(height: AppSpacing.l),
+      Text(l10n.testTiebreaks, style: text.titleSmall),
+      _tiebreakTile(l10n),
+      const SizedBox(height: AppSpacing.l),
+      ..._ownFields(l10n, text),
+    ],
+  );
 
   List<Widget> _ruleFields(AppLocalizations l10n) => [
     TextFormField(
@@ -249,6 +259,7 @@ class _TestPageState extends State<TestPage> {
             : null;
       },
     ),
+    const SizedBox(height: AppSpacing.m),
     TextFormField(
       controller: _length,
       decoration: InputDecoration(
@@ -273,17 +284,11 @@ class _TestPageState extends State<TestPage> {
           ? l10n.settingsPointsLimitInvalid
           : null,
     ),
-    const SizedBox(height: AppSpacing.s),
-    SwitchListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(l10n.testPointsAfterTime),
-      value: _pointsAfterTime,
-      onChanged: (on) => setState(() => _pointsAfterTime = on),
-    ),
   ];
 
   List<Widget> _ownFields(AppLocalizations l10n, TextTheme text) => [
-    Text(l10n.testRestTitle, style: text.titleMedium),
+    Text(l10n.testRestTitle, style: text.titleSmall),
+    const SizedBox(height: AppSpacing.s),
     TextFormField(
       controller: _rest,
       decoration: InputDecoration(
@@ -296,7 +301,8 @@ class _TestPageState extends State<TestPage> {
       validator: (v) => _intIn(v, 600, l10n.testRestInvalid),
     ),
     const SizedBox(height: AppSpacing.l),
-    Text(l10n.testWarningsTitle, style: text.titleMedium),
+    Text(l10n.testWarningsTitle, style: text.titleSmall),
+    const SizedBox(height: AppSpacing.s),
     TextFormField(
       controller: _warningPoints,
       decoration: InputDecoration(
@@ -308,6 +314,7 @@ class _TestPageState extends State<TestPage> {
           ? l10n.testWarningPointsInvalid
           : null,
     ),
+    const SizedBox(height: AppSpacing.m),
     TextFormField(
       controller: _disqualifyAt,
       decoration: InputDecoration(
@@ -348,7 +355,7 @@ class _TestPageState extends State<TestPage> {
     else
       Text(widget.eventReasons.join(' · '), style: text.bodySmall),
     const SizedBox(height: AppSpacing.l),
-    Text(l10n.testRulebookTitle, style: text.titleMedium),
+    Text(l10n.testRulebookTitle, style: text.titleSmall),
     if (widget.initial.id case final id?)
       RulebookSection(eventId: widget.eventId, testId: id)
     else

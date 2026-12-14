@@ -11,17 +11,19 @@ import 'action_dialog.dart';
 /// A category a test can name: its key ([TestPlay.category]) and what the club reads.
 typedef TestCategory = ({String key, String label});
 
-/// «Cómo se compite» (docs/producto/asistente-eventos.md): alone or in teams, group sizes, a
-/// return leg, a mat per group or the free mats.
+/// «Cómo se compite» (docs/producto/asistente-eventos.md): alone or in teams. With [groups], what
+/// most leave as it is: group sizes, a return leg, a mat per group or the free mats.
 class TestFormatSection extends StatelessWidget {
   const TestFormatSection({
     super.key,
     required this.format,
     required this.onChanged,
+    this.groups = false,
   });
 
   final TestFormat format;
   final ValueChanged<TestFormat> onChanged;
+  final bool groups;
 
   Widget _stepper(
     AppLocalizations l10n,
@@ -55,31 +57,12 @@ class TestFormatSection extends StatelessWidget {
     onSelectionChanged: (s) => onChanged(s.first),
   );
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final f = format;
+  /// Group sizes, a return leg and the mats: what most leave as it is.
+  Widget _groups(BuildContext context, AppLocalizations l10n, TestFormat f) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.testFormatTitle,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-        _twoWays(
-          f.teamSize != null,
-          l10n.categoryIndividual,
-          l10n.testFormatTeams,
-          (on) => onChanged(f.copyWith(teamSize: () => on ? 3 : null)),
-        ),
-        if (f.teamSize != null)
-          _stepper(l10n, l10n.testTeamSize, f.teamSize!, 2, 5, (v) {
-            onChanged(f.copyWith(teamSize: () => v));
-          }),
         _stepper(l10n, l10n.testGroupsFrom, f.minGroupSize, 2, 8, (v) {
           onChanged(
             f.copyWith(
@@ -110,6 +93,36 @@ class TestFormatSection extends StatelessWidget {
           l10n.testMatsShared,
           (on) => onChanged(f.copyWith(sharedMats: on)),
         ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final f = format;
+    if (groups) return _groups(context, l10n, f);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.s,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.testFormatTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        _twoWays(
+          f.teamSize != null,
+          l10n.categoryIndividual,
+          l10n.testFormatTeams,
+          (on) => onChanged(f.copyWith(teamSize: () => on ? 3 : null)),
+        ),
+        if (f.teamSize != null)
+          _stepper(l10n, l10n.testTeamSize, f.teamSize!, 2, 5, (v) {
+            onChanged(f.copyWith(teamSize: () => v));
+          }),
       ],
     );
   }

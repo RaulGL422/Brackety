@@ -93,6 +93,10 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
         teams: widget.teams,
         eventPodium: widget.eventPodium,
         format: widget.format,
+        taken: [
+          for (final (i, c) in _categories.indexed)
+            if (i != index) c,
+        ],
       ),
     );
     if (edited == null) return;

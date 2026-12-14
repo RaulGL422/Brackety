@@ -7,6 +7,10 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ## Sin publicar (en debug)
 
 ### Nuevo
+- Crear evento: el deporte es opcional («Ninguno de la lista»); con un solo deporte no hay paso Pruebas.
+- Categorías por peso o estatura dentro de sus edades (p. ej. Cadete -40 kg, -50 kg, +50 kg), al crear y en Ajustes; el choque de edades se ve al escribir.
+- Asistente: «Atrás» y «Siguiente» al final de cada paso y «Guardar borrador» visible también en el móvil; los borradores salen aunque no haya eventos.
+- Prueba, categoría y Evento y reglas: lo que casi nadie toca, plegado en «Más opciones».
 - Preparar la fase: el paso «Tapices y encargados» deja elegir el encargado de cada tapiz entre el equipo que viene; empieza como en la fase anterior.
 - Ajustes › Pruebas: cada prueba tiene su propio descanso mínimo, sus puntos y su límite de advertencias, sus motivos (o la lista global) y su PDF de reglamento. El encargado, en Reglamento, ve primero el de la prueba que se juega en su tapiz.
 - Página «Esta página no existe» para una dirección que no lleva a ninguna pantalla, con la dirección y un botón a Mis eventos.

@@ -48,6 +48,20 @@ class ScoringAction {
   /// The actions (by label) the fighter must have scored first.
   final List<String> requires;
 
+  /// The same action naming [from] as [to]; with [to] null, it stops naming it.
+  ScoringAction naming(String from, String? to) {
+    List<String> swap(List<String> labels) => [
+      for (final l in labels) ?(l == from ? to : l),
+    ];
+    return ScoringAction(
+      value: value,
+      label: label,
+      repeat: repeat,
+      unlockedBy: swap(unlockedBy),
+      requires: swap(requires),
+    );
+  }
+
   Map<String, dynamic> toJson() => {
     'value': value,
     'label': label,

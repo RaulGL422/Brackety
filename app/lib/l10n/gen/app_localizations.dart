@@ -11651,6 +11651,198 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cada prueba tiene su duración, sus puntos y su diferencia: se cambian en Ajustes › Pruebas.'**
   String get settingsRulesInTests;
+
+  /// No description provided for @divisionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Dividir por peso o estatura'**
+  String get divisionTitle;
+
+  /// No description provided for @divisionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Como en cualquier arte marcial: una categoría por cada clase dentro de estas edades.'**
+  String get divisionHint;
+
+  /// No description provided for @divisionNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No dividir'**
+  String get divisionNone;
+
+  /// No description provided for @divisionWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Por peso'**
+  String get divisionWeight;
+
+  /// No description provided for @divisionHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Por estatura'**
+  String get divisionHeight;
+
+  /// No description provided for @divisionLimits.
+  ///
+  /// In es, this message translates to:
+  /// **'Límites en {unit}'**
+  String divisionLimits(String unit);
+
+  /// No description provided for @divisionLimitsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Separados por comas. Ej.: 30, 40, 50'**
+  String get divisionLimitsHint;
+
+  /// No description provided for @divisionLimitsInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe números entre 1 y 300, separados por comas.'**
+  String get divisionLimitsInvalid;
+
+  /// No description provided for @divisionOver.
+  ///
+  /// In es, this message translates to:
+  /// **'Más de'**
+  String get divisionOver;
+
+  /// No description provided for @divisionUpTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta'**
+  String get divisionUpTo;
+
+  /// No description provided for @divisionOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin límite'**
+  String get divisionOpen;
+
+  /// No description provided for @divisionEmptyClass.
+  ///
+  /// In es, this message translates to:
+  /// **'«Más de» tiene que ser menor que «Hasta».'**
+  String get divisionEmptyClass;
+
+  /// No description provided for @divisionNoLimits.
+  ///
+  /// In es, this message translates to:
+  /// **'Pon al menos un límite o elige «No dividir».'**
+  String get divisionNoLimits;
+
+  /// No description provided for @categoryNoTop.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tope'**
+  String get categoryNoTop;
+
+  /// No description provided for @categoryAgesTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya usadas: {ages}'**
+  String categoryAgesTaken(String ages);
+
+  /// No description provided for @categoryClash.
+  ///
+  /// In es, this message translates to:
+  /// **'Coincide con «{name}». Cambia las edades o divide por peso o estatura.'**
+  String categoryClash(String name);
+
+  /// No description provided for @categoryAddSeveral.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir {count} categorías'**
+  String categoryAddSeveral(int count);
+
+  /// No description provided for @setupSportHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No está tu deporte? Déjalo sin elegir: las reglas las pones tú en Pruebas.'**
+  String get setupSportHelp;
+
+  /// No description provided for @setupSeveralTests.
+  ///
+  /// In es, this message translates to:
+  /// **'Varias pruebas en el evento'**
+  String get setupSeveralTests;
+
+  /// No description provided for @setupSeveralTestsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo, Tambo y Grappling el mismo día. Si no, todas las categorías compiten con las reglas de {sport} y te saltas el paso Pruebas.'**
+  String setupSeveralTestsHint(String sport);
+
+  /// No description provided for @setupSportRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las categorías, con las reglas de {sport}. Se cambian después en Ajustes › Pruebas.'**
+  String setupSportRules(String sport);
+
+  /// No description provided for @testMoreOptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Más opciones'**
+  String get testMoreOptions;
+
+  /// No description provided for @testMoreOptionsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos, tapices, desempates, descanso, advertencias y reglamento'**
+  String get testMoreOptionsHint;
+
+  /// No description provided for @setupCopyPickEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'¿De qué evento o fase?'**
+  String get setupCopyPickEvent;
+
+  /// No description provided for @setupCopyPickTests.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca las pruebas que quieres copiar'**
+  String get setupCopyPickTests;
+
+  /// No description provided for @setupTemplateBlankHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Pones tú la duración y las acciones que puntúan.'**
+  String get setupTemplateBlankHint;
+
+  /// No description provided for @categoryMoreFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'Duración propia, equipos, grupos, tapices y medallas'**
+  String get categoryMoreFormat;
+
+  /// No description provided for @categoryMorePodium.
+  ///
+  /// In es, this message translates to:
+  /// **'Medallas y empates propios'**
+  String get categoryMorePodium;
+
+  /// No description provided for @setupSportNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguno de la lista'**
+  String get setupSportNone;
+
+  /// No description provided for @settingsMoreHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipos, superioridad, descanso mínimo y puntos por asistir'**
+  String get settingsMoreHint;
+
+  /// No description provided for @setupMoreHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Medallas, empates, peso y estatura'**
+  String get setupMoreHint;
+
+  /// No description provided for @setupSaveDraftShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar borrador'**
+  String get setupSaveDraftShort;
 }
 
 class _AppLocalizationsDelegate

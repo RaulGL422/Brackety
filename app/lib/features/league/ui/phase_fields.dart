@@ -141,12 +141,18 @@ class SportField extends StatelessWidget {
     required this.onChanged,
     this.label,
     this.playableOnly = true,
+    this.optional = false,
+    this.helper,
   });
 
   final List<Sport> sports;
   final String? value;
   final ValueChanged<String?> onChanged;
   final String? label;
+
+  /// «Ninguno de la lista»: the event's sport is not listed (the server's «Otro deporte»).
+  final bool optional;
+  final String? helper;
 
   /// Off for a phase planned ahead: its sport may get its rules later (Suelo, Derribos…).
   final bool playableOnly;
@@ -155,12 +161,22 @@ class SportField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).languageCode;
+    final listed = [
+      for (final s in sports)
+        if (s.code != otherSport) s,
+    ];
     return DropdownButtonFormField<String>(
-      initialValue: sports.any((s) => s.code == value) ? value : null,
+      initialValue: listed.any((s) => s.code == value) ? value : null,
       isExpanded: true,
-      decoration: InputDecoration(labelText: label ?? l10n.setupSport),
+      decoration: InputDecoration(
+        labelText: label ?? l10n.setupSport,
+        helperText: helper,
+        helperMaxLines: 3,
+      ),
       items: [
-        for (final s in sports)
+        if (optional)
+          DropdownMenuItem(value: null, child: Text(l10n.setupSportNone)),
+        for (final s in listed)
           DropdownMenuItem(
             value: s.code,
             enabled: s.available || !playableOnly,

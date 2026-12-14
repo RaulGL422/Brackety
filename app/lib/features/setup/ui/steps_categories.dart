@@ -1,10 +1,10 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_test.dart';
 import '../data/setup_draft.dart';
+import 'category_setup_dialog.dart';
 import 'setup_widgets.dart';
 
 /// «Categorías»: only names and ages (Raul, 2026-12-12). How each competes is its tests'.
@@ -16,15 +16,24 @@ class CategoriesStep extends StatelessWidget {
 
   static const _oldest = 120;
 
-  String _ages(AppLocalizations l10n, SetupCategory c) => c.maxAge >= _oldest
-      ? l10n.setupAgesFrom(c.minAge)
-      : l10n.setupAges(c.minAge, c.maxAge);
+  String _ages(AppLocalizations l10n, SetupCategory c) => [
+    c.maxAge >= _oldest
+        ? l10n.setupAgesFrom(c.minAge)
+        : l10n.setupAges(c.minAge, c.maxAge),
+    ?c.division?.label,
+  ].join(' · ');
+
+  static int _byAgeAndClass(SetupCategory a, SetupCategory b) {
+    final ages = a.minAge.compareTo(b.minAge);
+    if (ages != 0) return ages;
+    return (a.division?.over ?? -1).compareTo(b.division?.over ?? -1);
+  }
 
   Future<void> _edit(BuildContext context, int? index) async {
     final current = index == null ? null : draft.categories[index];
-    final edited = await showDialog<SetupCategory>(
+    final edited = await showDialog<List<SetupCategory>>(
       context: context,
-      builder: (_) => _CategoryDialog(
+      builder: (_) => CategorySetupDialog(
         initial: current,
         taken: [
           for (final (i, c) in draft.categories.indexed)
@@ -34,15 +43,16 @@ class CategoriesStep extends StatelessWidget {
     );
     if (edited == null) return;
     if (current == null) {
-      draft.categories = [...draft.categories, edited]
-        ..sort((a, b) => a.minAge.compareTo(b.minAge));
+      draft.categories = [...draft.categories, ...edited]..sort(_byAgeAndClass);
     } else {
-      _rename(current.name, edited.name);
+      final one = edited.single;
+      _rename(current.name, one.name);
       current
-        ..name = edited.name
-        ..minAge = edited.minAge
-        ..maxAge = edited.maxAge;
-      draft.categories.sort((a, b) => a.minAge.compareTo(b.minAge));
+        ..name = one.name
+        ..minAge = one.minAge
+        ..maxAge = one.maxAge
+        ..division = one.division;
+      draft.categories.sort(_byAgeAndClass);
     }
     changed();
   }
@@ -126,130 +136,6 @@ class CategoriesStep extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Name and ages; «Hasta» empty is «y más».
-class _CategoryDialog extends StatefulWidget {
-  const _CategoryDialog({required this.initial, required this.taken});
-
-  final SetupCategory? initial;
-  final List<SetupCategory> taken;
-
-  @override
-  State<_CategoryDialog> createState() => _CategoryDialogState();
-}
-
-class _CategoryDialogState extends State<_CategoryDialog> {
-  final _form = GlobalKey<FormState>();
-  late final _name = TextEditingController(text: widget.initial?.name);
-  late final _min = TextEditingController(
-    text: widget.initial == null ? '' : '${widget.initial!.minAge}',
-  );
-  late final _max = TextEditingController(
-    text: widget.initial == null || widget.initial!.maxAge >= 120
-        ? ''
-        : '${widget.initial!.maxAge}',
-  );
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _min.dispose();
-    _max.dispose();
-    super.dispose();
-  }
-
-  String? _check(AppLocalizations l10n) {
-    final min = int.tryParse(_min.text) ?? -1;
-    final max = _max.text.trim().isEmpty ? 120 : int.tryParse(_max.text) ?? -1;
-    if (min < 0 || max < 0 || min > 120 || max > 120) {
-      return l10n.setupAgesInvalid;
-    }
-    if (min > max) return l10n.errorCategoryAgesInverted;
-    final name = _name.text.trim().toLowerCase();
-    for (final c in widget.taken) {
-      if (c.name.toLowerCase() == name) return l10n.setupCategoryNameTaken;
-      if (min <= c.maxAge && max >= c.minAge) {
-        return l10n.errorCategoryAgesOverlap;
-      }
-    }
-    return null;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final core = CoreLocalizations.of(context);
-    final numbers = [FilteringTextInputFormatter.digitsOnly];
-    return AlertDialog(
-      title: Text(
-        widget.initial == null ? l10n.categoryAdd : l10n.categoryEdit,
-      ),
-      content: Form(
-        key: _form,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextFormField(
-              controller: _name,
-              autofocus: true,
-              maxLength: 40,
-              decoration: InputDecoration(labelText: l10n.categoryNameLabel),
-              validator: (v) =>
-                  v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
-            ),
-            Row(
-              spacing: AppSpacing.m,
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _min,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: numbers,
-                    decoration: InputDecoration(labelText: l10n.categoryMinAge),
-                  ),
-                ),
-                Expanded(
-                  child: TextFormField(
-                    controller: _max,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: numbers,
-                    decoration: InputDecoration(
-                      labelText: l10n.categoryMaxAge,
-                      helperText: l10n.setupAgesNoTop,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(core.cancel),
-        ),
-        FilledButton(onPressed: () => _done(l10n), child: Text(core.save)),
-      ],
-    );
-  }
-
-  void _done(AppLocalizations l10n) {
-    if (!_form.currentState!.validate()) return;
-    final problem = _check(l10n);
-    if (problem != null) {
-      Toasts.of(context).show(problem, kind: ToastKind.error);
-      return;
-    }
-    Navigator.of(context).pop(
-      SetupCategory(
-        name: _name.text.trim(),
-        minAge: int.parse(_min.text),
-        maxAge: _max.text.trim().isEmpty ? 120 : int.parse(_max.text),
-      ),
     );
   }
 }

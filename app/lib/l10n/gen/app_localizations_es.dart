@@ -7542,4 +7542,119 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsRulesInTests =>
       'Cada prueba tiene su duración, sus puntos y su diferencia: se cambian en Ajustes › Pruebas.';
+
+  @override
+  String get divisionTitle => 'Dividir por peso o estatura';
+
+  @override
+  String get divisionHint =>
+      'Como en cualquier arte marcial: una categoría por cada clase dentro de estas edades.';
+
+  @override
+  String get divisionNone => 'No dividir';
+
+  @override
+  String get divisionWeight => 'Por peso';
+
+  @override
+  String get divisionHeight => 'Por estatura';
+
+  @override
+  String divisionLimits(String unit) {
+    return 'Límites en $unit';
+  }
+
+  @override
+  String get divisionLimitsHint => 'Separados por comas. Ej.: 30, 40, 50';
+
+  @override
+  String get divisionLimitsInvalid =>
+      'Escribe números entre 1 y 300, separados por comas.';
+
+  @override
+  String get divisionOver => 'Más de';
+
+  @override
+  String get divisionUpTo => 'Hasta';
+
+  @override
+  String get divisionOpen => 'Sin límite';
+
+  @override
+  String get divisionEmptyClass => '«Más de» tiene que ser menor que «Hasta».';
+
+  @override
+  String get divisionNoLimits => 'Pon al menos un límite o elige «No dividir».';
+
+  @override
+  String get categoryNoTop => 'Sin tope';
+
+  @override
+  String categoryAgesTaken(String ages) {
+    return 'Ya usadas: $ages';
+  }
+
+  @override
+  String categoryClash(String name) {
+    return 'Coincide con «$name». Cambia las edades o divide por peso o estatura.';
+  }
+
+  @override
+  String categoryAddSeveral(int count) {
+    return 'Añadir $count categorías';
+  }
+
+  @override
+  String get setupSportHelp =>
+      '¿No está tu deporte? Déjalo sin elegir: las reglas las pones tú en Pruebas.';
+
+  @override
+  String get setupSeveralTests => 'Varias pruebas en el evento';
+
+  @override
+  String setupSeveralTestsHint(String sport) {
+    return 'Por ejemplo, Tambo y Grappling el mismo día. Si no, todas las categorías compiten con las reglas de $sport y te saltas el paso Pruebas.';
+  }
+
+  @override
+  String setupSportRules(String sport) {
+    return 'Todas las categorías, con las reglas de $sport. Se cambian después en Ajustes › Pruebas.';
+  }
+
+  @override
+  String get testMoreOptions => 'Más opciones';
+
+  @override
+  String get testMoreOptionsHint =>
+      'Grupos, tapices, desempates, descanso, advertencias y reglamento';
+
+  @override
+  String get setupCopyPickEvent => '¿De qué evento o fase?';
+
+  @override
+  String get setupCopyPickTests => 'Marca las pruebas que quieres copiar';
+
+  @override
+  String get setupTemplateBlankHint =>
+      'Pones tú la duración y las acciones que puntúan.';
+
+  @override
+  String get categoryMoreFormat =>
+      'Duración propia, equipos, grupos, tapices y medallas';
+
+  @override
+  String get categoryMorePodium => 'Medallas y empates propios';
+
+  @override
+  String get setupSportNone => 'Ninguno de la lista';
+
+  @override
+  String get settingsMoreHint =>
+      'Equipos, superioridad, descanso mínimo y puntos por asistir';
+
+  @override
+  String get setupMoreHint => 'Medallas, empates, peso y estatura';
+
+  @override
+  String get setupSaveDraftShort => 'Guardar borrador';
 }

@@ -114,6 +114,34 @@ void main() {
       expect(again.toSetupRequest('d1'), _league().toSetupRequest('d1'));
     });
 
+    test('a sport with rules and one test skips «Pruebas»', () {
+      final rules = {'matchSeconds': 60};
+      final d = _league()..severalTests = false;
+      expect(d.oneSportTest(rules), isTrue);
+      expect(
+        SetupStep.of(d.mode, withTests: !d.oneSportTest(rules)),
+        isNot(contains(SetupStep.tests)),
+      );
+      d.useOnly(_league().tests.first);
+      expect(d.tests.single.plays!.map((p) => p.category), ['4-6', '7-9']);
+      // Several tests, no rules or preparing a phase: the step stays.
+      expect((d..severalTests = true).oneSportTest(rules), isFalse);
+      expect(_league().oneSportTest(null), isFalse);
+      expect(
+        SetupDraft(mode: SetupMode.phase, fromEventId: 'e').oneSportTest(rules),
+        isFalse,
+      );
+    });
+
+    test(
+      'a sport not listed is no problem: the server takes «Otro deporte»',
+      () {
+        final d = _league()..discipline = null;
+        expect(setupProblems(l10n, d, const []), isEmpty);
+        expect(d.toSetupRequest(null)['discipline'], isNull);
+      },
+    );
+
     test('says what is missing before creating', () {
       expect(setupProblems(l10n, _league(), const []), isEmpty);
       final empty = SetupDraft(mode: SetupMode.tournament);
@@ -168,6 +196,9 @@ void main() {
 
       final steps = SetupStep.of(SetupMode.league);
       for (var i = 1; i < steps.length; i++) {
+        // Right after the step's content, not in a bar at the window's foot.
+        await tester.ensureVisible(find.text(es.setupNext));
+        await tester.pumpAndSettle();
         final next = tester.renderObject<RenderParagraph>(
           find.text(es.setupNext),
         );
@@ -183,10 +214,11 @@ void main() {
       // The last step creates; with nothing filled in it cannot yet.
       expect(find.text(es.setupProblemTests), findsOneWidget);
 
-      // An icon in the bar until the screen is wide enough for its words.
-      final icon = find.byTooltip(es.setupSaveDraft);
+      // In words on every size: an icon alone went unnoticed on a phone.
       await tester.tap(
-        icon.evaluate().isNotEmpty ? icon : find.text(es.setupSaveDraft),
+        find.text(
+          device == 'desktop' ? es.setupSaveDraft : es.setupSaveDraftShort,
+        ),
       );
       await tester.pumpAndSettle();
       expect(repository.saved.single.$1, isNull);

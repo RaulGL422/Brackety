@@ -11,6 +11,7 @@ import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import '../../league/data/league_models.dart';
 import '../../match/data/scoring.dart';
+import 'setup_widgets.dart';
 
 /// Where a new test starts: a sport's rules, blank, or copied from another event.
 sealed class TestSource {}
@@ -34,8 +35,8 @@ EventTest testFromSport(Sport sport, String language) {
   );
 }
 
-/// «Añadir prueba»: the sports with rules, those still without (Raul writes them), blank, or
-/// copied from another event or phase.
+/// «Añadir prueba»: a sport's rules, copied from another event or phase, or blank. One list,
+/// one kind of row (Raul, 2026-12-14: simple). Sports still without rules are not offered.
 Future<TestSource?> pickTestSource(
   BuildContext context, {
   required List<Sport> sports,
@@ -47,47 +48,54 @@ Future<TestSource?> pickTestSource(
   builder: (context) {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).languageCode;
+    Widget row(IconData icon, String title, String hint, TestSource pick) =>
+        ListTile(
+          leading: Icon(icon),
+          title: Text(title),
+          subtitle: Text(hint),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).pop(pick),
+        );
     return SafeArea(
       child: ListView(
         shrinkWrap: true,
         padding: const EdgeInsets.only(bottom: AppSpacing.l),
         children: [
-          ListTile(
-            title: Text(
-              l10n.setupTemplateTitle,
-              style: Theme.of(context).textTheme.titleLarge,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.l,
+              0,
+              AppSpacing.l,
+              AppSpacing.m,
             ),
-            subtitle: Text(l10n.setupTemplateHint),
+            child: StepHeading(
+              title: l10n.setupTemplateTitle,
+              hint: l10n.setupTemplateHint,
+            ),
           ),
           for (final s in sports)
-            ListTile(
-              leading: const Icon(Icons.sports_martial_arts),
-              title: Text(s.name(language)),
-              subtitle: Text(
-                s.template == null
-                    ? l10n.setupTemplateNoRules
-                    : l10n.setupTemplateRules(
-                        _length(s.template!['matchSeconds'] as int),
-                        ((s.template!['scoring'] as Map)['actions'] as List)
-                            .length,
-                      ),
+            if (s.template != null && s.code != otherSport)
+              row(
+                Icons.sports_martial_arts,
+                s.name(language),
+                l10n.setupTemplateRules(
+                  _length(s.template!['matchSeconds'] as int),
+                  ((s.template!['scoring'] as Map)['actions'] as List).length,
+                ),
+                FromTests([testFromSport(s, language)]),
               ),
-              enabled: s.template != null,
-              onTap: () =>
-                  Navigator.of(context)
-                      .pop(FromTests([testFromSport(s, language)])),
-            ),
-          ListTile(
-            leading: const Icon(Icons.content_copy),
-            title: Text(l10n.setupCopyFrom),
-            subtitle: Text(l10n.setupCopyFromHint),
-            onTap: () => Navigator.of(context).pop(CopyFromEvent()),
+          const Divider(),
+          row(
+            Icons.content_copy,
+            l10n.setupCopyFrom,
+            l10n.setupCopyFromHint,
+            CopyFromEvent(),
           ),
-          ListTile(
-            leading: const Icon(Icons.add),
-            title: Text(l10n.setupBlankTest),
-            onTap: () => Navigator.of(context)
-                .pop(FromTests([_blank(blankScoring, l10n.setupPointAction)])),
+          row(
+            Icons.edit_outlined,
+            l10n.setupBlankTest,
+            l10n.setupTemplateBlankHint,
+            FromTests([_blank(blankScoring, l10n.setupPointAction)]),
           ),
         ],
       ),
@@ -157,29 +165,48 @@ class _CopyScreenState extends ConsumerState<_CopyScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.setupCopyFrom),
+        // Choosing tests, back goes to the events.
+        leading: _eventId == null
+            ? null
+            : BackButton(
+                onPressed: () => setState(() {
+                  _eventId = null;
+                  _chosen.clear();
+                }),
+              ),
         actions: [
           if (tests != null)
-            TextButton(
-              onPressed: _chosen.isEmpty
-                  ? null
-                  : () => Navigator.of(context).pop([
-                      for (final i in _chosen.toList()..sort())
-                        _copy(tests[i], names),
-                    ]),
-              child: Text(l10n.setupCopyAdd(_chosen.length)),
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.s),
+              child: FilledButton(
+                onPressed: _chosen.isEmpty
+                    ? null
+                    : () => Navigator.of(context).pop([
+                        for (final i in _chosen.toList()..sort())
+                          _copy(tests[i], names),
+                      ]),
+                child: Text(l10n.setupCopyAdd(_chosen.length)),
+              ),
             ),
         ],
       ),
-      body: tests == null
-          ? _events(l10n, events, settings?.isLoading ?? false)
-          : _tests(l10n, tests, names),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: tests == null
+              ? _events(l10n, events, settings?.isLoading ?? false)
+              : _tests(l10n, tests, names),
+        ),
+      ),
     );
   }
 
   Widget _events(AppLocalizations l10n, List<MyEvent> events, bool loading) =>
       ListView(
+        padding: const EdgeInsets.all(AppSpacing.l),
         children: [
-          if (events.isEmpty) ListTile(title: Text(l10n.setupCopyNoEvents)),
+          StepHeading(title: l10n.setupCopyPickEvent),
+          if (events.isEmpty) Text(l10n.setupCopyNoEvents),
           for (final e in events)
             ListTile(
               title: Text(e.name),
@@ -200,10 +227,13 @@ class _CopyScreenState extends ConsumerState<_CopyScreen> {
     List<EventTest> tests,
     Map<String?, String> names,
   ) => ListView(
+    padding: const EdgeInsets.all(AppSpacing.l),
     children: [
-      if (tests.isEmpty) ListTile(title: Text(l10n.setupCopyNoTests)),
+      StepHeading(title: l10n.setupCopyPickTests),
+      if (tests.isEmpty) Text(l10n.setupCopyNoTests),
       for (final (i, t) in tests.indexed)
         CheckboxListTile(
+          controlAffinity: ListTileControlAffinity.leading,
           value: _chosen.contains(i),
           title: Text(t.name),
           subtitle: Text(

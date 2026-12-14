@@ -288,6 +288,8 @@ class _Empty extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // A first event saved half way must be found again.
+          if (organizer) const DraftsSection(),
           Text(l10n.homeEmptyTitle, style: theme.textTheme.headlineMedium),
           const SizedBox(height: AppSpacing.s),
           Text(
