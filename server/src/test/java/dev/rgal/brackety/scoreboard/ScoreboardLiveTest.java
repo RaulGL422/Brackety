@@ -6,6 +6,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -56,6 +57,19 @@ class ScoreboardLiveTest extends ScoreboardApiTest {
         assertThat(otherMatch.last()).contains("watching").doesNotContain("changed");
         // A fighter busy on mat 1 changes what mat 2 can start.
         assertThat(otherBoard.last()).contains("changed", otherMat);
+    }
+
+    @Test
+    void theEventsSettingsAreHeardWithoutEveryPointOfAMatch() throws Exception {
+        var match = match(young, 0, 1);
+        var matManager = connect("arbitro1", LiveTopics.config(eventId));
+        assertThat(matManager.last()).contains("watching", LiveTopics.config(eventId));
+
+        start(match);
+        assertThat(matManager.last()).doesNotContain("changed");
+
+        call(delete("/api/v1/events/" + eventId + "/rulebook"), "club1").andExpect(status().isNoContent());
+        assertThat(matManager.last()).contains("changed", LiveTopics.config(eventId));
     }
 
     @Test
