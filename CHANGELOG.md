@@ -40,6 +40,8 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Marcador del árbitro rehecho para escritorio, tablet y móvil: textos y botones más grandes, «Sin tiempo» en vez de una raya, Deshacer con su palabra. Cada punto guarda por qué fue: con varias acciones, +N pregunta cuál («+4 Espalda») y se ve en el pie, Últimas acciones y Deshacer. Grappling ya separa cada acción (Montada, Espalda…), también en los eventos creados.
 
 ### Cambiado
+- Direcciones más cortas: los ids pasan de 36 a 22 caracteres y la pantalla del encargado es `/events/…/mat/…`. Los enlaces viejos siguen funcionando.
+- Escenario Trofeo de Navidad: cada prueba advierte por sus actos prohibidos del reglamento y, detrás, los del punto 4.
 - Admin › Escenarios: plegados por categoría (Competición abierta; Cuentas y acceso y Otros, cerradas).
 - Combate en pantalla completa: las dos esquinas a color con club, marcador grande y advertencias; el reloj debajo y «Lo último» al lado en escritorio. Si empieza otro combate en el mismo tapiz, una banda ofrece ir a él.
 - Mi tapiz › Clasificación: primero los empates por decidir (en ámbar), luego los grupos en juego y al final «Acabados», plegado, con el podio de cada grupo en una línea.
@@ -57,6 +59,8 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Directo: cada tapiz dice de qué habla cada dato («Ahora», «Después» con su grupo y «Todo el tapiz»); en revisión, el aviso y «Revisar resultado» arriba; en móvil, el avance de cada grupo.
 
 ### Arreglado
+- Reglamento subido, cambiado o quitado: el encargado lo ve sin recargar. También se actualizan solos los inscritos, la fase y los desempates decididos en otro dispositivo.
+- Encargado: si el organizador le cambia o le quita el tapiz, su pantalla y «Mis eventos» lo siguen sin recargar.
 - Asistente de eventos en móvil: el botón «Siguiente» de la barra inferior se ve entero en vez de «Siguie…».
 - Podios: «Premios entregados» ya no parpadea entre puesto y quitado al marcarlo; la marca se queda hasta que llega la lista nueva del servidor.
 - Tapiz con dos categorías de pruebas distintas: cada una pasa a su siguiente prueba sin esperar a la otra; el tapiz ya no se queda sin combate recomendado.

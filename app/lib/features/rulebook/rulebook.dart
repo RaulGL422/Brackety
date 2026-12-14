@@ -1,11 +1,21 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/polling.dart';
 import '../auth/data/api_error.dart';
 import '../auth/state/session_controller.dart';
+import '../events/state/club_providers.dart';
 
 /// The phase's full rulebook (a PDF the club uploads; docs/modulos/prototipo-f1.md).
-typedef TestRulebook = ({String testId, String testName, String fileName});
+typedef TestRulebook = ({
+  String testId,
+  String testName,
+  String fileName,
+  int sizeBytes,
+});
+
+/// What tells one upload from the next: another file, or the same name with other contents.
+typedef RulebookFile = ({String fileName, int sizeBytes});
 
 class RulebookRepository {
   RulebookRepository(this._dio);
@@ -26,16 +36,23 @@ class RulebookRepository {
           testId: t['testId'] as String,
           testName: t['testName'] as String,
           fileName: t['fileName'] as String,
+          sizeBytes: t['sizeBytes'] as int,
         ),
     ];
   }
 
-  /// Its file name, or null when the phase has none.
-  Future<String?> fileName(String eventId) async {
+  /// Null when the phase has none.
+  Future<RulebookFile?> info(String eventId) async {
     final response = await _dio.get<Map<String, dynamic>>(
       '${path(eventId)}/info',
     );
-    return response.data!['fileName'] as String?;
+    return switch (response.data!) {
+      {'fileName': final String name, 'sizeBytes': final int size} => (
+        fileName: name,
+        sizeBytes: size,
+      ),
+      _ => null,
+    };
   }
 
   /// Null when the phase has none.
@@ -72,9 +89,15 @@ final rulebookRepositoryProvider = Provider<RulebookRepository>(
   (ref) => RulebookRepository(ref.watch(apiProvider)),
 );
 
-final rulebookNameProvider = FutureProvider.autoDispose.family<String?, String>(
-  (ref, eventId) => ref.watch(rulebookRepositoryProvider).fileName(eventId),
-);
+/// Live: another device uploads, replaces or removes it during the event.
+final rulebookInfoProvider = FutureProvider.autoDispose
+    .family<RulebookFile?, String>(
+      (ref, eventId) => liveReload(
+        ref,
+        configTopics(eventId),
+        () => ref.watch(rulebookRepositoryProvider).info(eventId),
+      ),
+    );
 
 /// Loaded when the mat screen opens and kept: if the network drops later, the mat manager still
 /// has it.
@@ -84,7 +107,11 @@ final rulebookPdfProvider = FutureProvider.family<List<int>?, String>(
 
 final testRulebooksProvider = FutureProvider.autoDispose
     .family<List<TestRulebook>, String>(
-      (ref, eventId) => ref.watch(rulebookRepositoryProvider).tests(eventId),
+      (ref, eventId) => liveReload(
+        ref,
+        configTopics(eventId),
+        () => ref.watch(rulebookRepositoryProvider).tests(eventId),
+      ),
     );
 
 /// A test's own rulebook, kept once loaded like the event's.

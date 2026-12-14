@@ -155,9 +155,9 @@ void main() {
           builder: (_, s) => page('Mat ${s.pathParameters['id']}'),
         ),
         GoRoute(
-          path: '/events/:id/staff',
+          path: '/events/:id/mat/:mat',
           builder: (_, s) => page(
-            'Event ${s.pathParameters['id']} on ${s.uri.queryParameters['mat']}',
+            'Event ${s.pathParameters['id']} on ${s.pathParameters['mat']}',
           ),
         ),
         GoRoute(

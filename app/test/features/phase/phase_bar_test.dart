@@ -15,6 +15,7 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fakes.dart';
@@ -148,6 +149,9 @@ Future<void> pumpBar(
 }
 
 void main() {
+  // Their data now follows the live socket, which looks for a saved session first.
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
   for (final MapEntry(key: device, value: size) in screenSizes.entries) {
     testWidgets('the club starts, finishes and reopens the phase on $device', (
       tester,

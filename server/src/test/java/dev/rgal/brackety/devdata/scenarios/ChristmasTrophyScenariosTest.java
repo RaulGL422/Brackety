@@ -181,6 +181,32 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
         var standings = standings(groupOn(1, 1));
         assertThat((Boolean) JsonPath.read(standings, "$.complete")).isFalse();
         assertThat(JsonPath.<List<Integer>>read(standings, "$.rows[*].wins")).containsOnly(0);
+        // Each test warns for its own forbidden acts, then those of every test (rulebook, point 4).
+        assertThat(warningReasons("El duelo (kombo)"))
+                .startsWith("Agacharse por completo", "Pasar la línea del kombo con el tronco o la cabeza")
+                .endsWith(ChristmasTrophy.ALWAYS_FORBIDDEN.toArray(String[]::new))
+                .hasSize(7);
+        assertThat(warningReasons("Proyección y suelo"))
+                .startsWith("Súplex", "Agarre de cabeza")
+                .doesNotContain("Agacharse por completo");
+    }
+
+    // As the mat manager's scoreboard lists them, in a match of {@code test}.
+    private List<String> warningReasons(String test) throws Exception {
+        var match = jdbc.sql("select m.id, t.number from fight_match m join modality o on o.id = m.modality_id"
+                        + " join mat t on t.id = m.mat_id where o.name = ? limit 1")
+                .param(test)
+                .query((rs, i) -> Map.entry(rs.getObject(1, UUID.class), rs.getInt(2)))
+                .single();
+        var token = auth.login("arbitro" + match.getValue(), "arbitro" + match.getValue(), "127.0.0.1")
+                .accessToken();
+        var response = mvc.perform(
+                        get("/api/v1/matches/" + match.getKey()).header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andReturn()
+                .getResponse();
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(200);
+        return JsonPath.read(response.getContentAsString(), "$.warningReasons");
     }
 
     private void load(Scenario scenario) {

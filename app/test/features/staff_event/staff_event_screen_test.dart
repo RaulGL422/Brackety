@@ -12,6 +12,7 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../support/offline_fakes.dart';
 
@@ -61,6 +62,14 @@ void main() {
     recommendedMatchId: 'm3',
   );
 
+  final boardOf3 = MatBoard(
+    eventId: 'e1',
+    matNumber: 3,
+    groups: board.groups,
+    matches: board.matches,
+    recommendedMatchId: 'm3',
+  );
+
   MyEvent matManager(Set<EventPermission> permissions, Set<EventRole> roles) =>
       MyEvent(
         id: 'e1',
@@ -73,7 +82,10 @@ void main() {
         phaseState: PhaseState.inProgress,
       );
 
+  late MyEvent current;
+
   Future<void> open(WidgetTester tester, Size size, MyEvent event) async {
+    current = event;
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -81,8 +93,10 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietQueueOverrides(),
-          myEventsProvider.overrideWith((ref) async => [event]),
-          cachedBoardProvider.overrideWith((ref, matId) async => board),
+          myEventsProvider.overrideWith((ref) async => [current]),
+          cachedBoardProvider.overrideWith(
+            (ref, matId) async => matId == 'mat3' ? boardOf3 : board,
+          ),
           rulebookPdfProvider.overrideWith((ref, eventId) async => [1, 2, 3]),
           testRulebooksProvider.overrideWith((ref, eventId) async => []),
           pdfViewProvider.overrideWithValue(
@@ -107,17 +121,26 @@ void main() {
             ),
           ),
         ],
-        child: MaterialApp(
+        child: MaterialApp.router(
           theme: lightTheme(),
           localizationsDelegates: const [
             AppLocalizations.delegate,
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const StaffEventScreen(
-            eventId: 'e1',
-            matId: 'mat2',
-            matNumber: 2,
+          routerConfig: GoRouter(
+            initialLocation: '/events/e1/mat/mat2?number=2',
+            routes: [
+              GoRoute(path: '/', builder: (_, _) => const Text('Home')),
+              GoRoute(
+                path: '/events/:eventId/mat/:matId',
+                builder: (_, state) => StaffEventScreen(
+                  eventId: state.pathParameters['eventId']!,
+                  matId: state.pathParameters['matId']!,
+                  matNumber: int.parse(state.uri.queryParameters['number']!),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -227,5 +250,39 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Make groups'), findsOneWidget);
+  });
+
+  testWidgets('a mat manager follows a new mat without reloading', (
+    tester,
+  ) async {
+    final event = matManager({EventPermission.ownMat}, {EventRole.matManager});
+    await open(tester, sizes['phone']!, event);
+    expect(find.text('Mat 2'), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(StaffEventScreen)),
+    );
+
+    current = MyEvent(
+      id: event.id,
+      name: event.name,
+      date: event.date,
+      roles: event.roles,
+      permissions: event.permissions,
+      matId: 'mat3',
+      matNumber: 3,
+    );
+    container.invalidate(myEventsProvider);
+    await tester.pumpAndSettle();
+    expect(find.text('Mat 3'), findsOneWidget);
+
+    current = MyEvent(
+      id: event.id,
+      name: event.name,
+      date: event.date,
+      roles: event.roles,
+    );
+    container.invalidate(myEventsProvider);
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
   });
 }
