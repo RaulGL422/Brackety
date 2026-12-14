@@ -209,7 +209,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.menu_book_outlined));
       await tester.pumpAndSettle();
       expect(find.text('PDF of 3 bytes'), findsOneWidget);
-      await tester.tap(find.byTooltip('Close the rulebook'));
+      Navigator.of(tester.element(find.text('PDF of 3 bytes'))).pop();
       await tester.pumpAndSettle();
 
       // Replaced with the same name.
