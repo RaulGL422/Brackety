@@ -25,7 +25,7 @@ Future<List<MyEvent>> _loadMyEvents(Ref ref) async {
   ];
   ref.read(_managedEventTopicsProvider.notifier).follow({
     for (final e in events)
-      if (e.roles.contains(EventRole.matManager)) ...eventTopics(e.id),
+      if (e.roles.contains(EventRole.matManager)) ...configTopics(e.id),
   });
   return events;
 }

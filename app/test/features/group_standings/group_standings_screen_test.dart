@@ -4,6 +4,7 @@ import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Repository extends Fake implements GroupStandingsRepository {
@@ -55,6 +56,9 @@ StandingsRow _row(
 /// The group's places counting every test, and the mat manager's order for a tie
 /// (docs/producto/competicion-2026-12-20.md, step 4 and 5).
 void main() {
+  // Their data now follows the live socket, which looks for a saved session first.
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
   const sizes = {
     'phone': Size(360, 800),
     'tablet': Size(800, 1280),

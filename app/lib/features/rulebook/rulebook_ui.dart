@@ -30,7 +30,27 @@ class RulebookButton extends ConsumerWidget {
 }
 
 /// False only once known that neither the event nor any test has a rulebook.
+/// A PDF uploaded, replaced or removed on another device meanwhile is loaded again.
 bool hasRulebooks(WidgetRef ref, String eventId) {
+  ref.listen(rulebookInfoProvider(eventId), (before, now) {
+    if (before != null &&
+        before.hasValue &&
+        now.hasValue &&
+        before.value != now.value) {
+      ref.invalidate(rulebookPdfProvider(eventId));
+    }
+  });
+  ref.listen(testRulebooksProvider(eventId), (before, now) {
+    if (before == null || !before.hasValue || !now.hasValue) return;
+    final old = {for (final t in before.value!) t.testId: t};
+    for (final t in now.value!) {
+      if (old[t.testId] != t) {
+        ref.invalidate(
+          testRulebookPdfProvider((eventId: eventId, testId: t.testId)),
+        );
+      }
+    }
+  });
   final general = ref.watch(rulebookPdfProvider(eventId));
   final tests = ref.watch(testRulebooksProvider(eventId));
   final noGeneral = general is AsyncData && general.value == null;
@@ -151,7 +171,9 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
     final text = Theme.of(context).textTheme;
     final testId = widget.testId;
     final name = testId == null
-        ? ref.watch(rulebookNameProvider(widget.eventId))
+        ? ref
+              .watch(rulebookInfoProvider(widget.eventId))
+              .whenData((file) => file?.fileName)
         : ref
               .watch(testRulebooksProvider(widget.eventId))
               .whenData(
@@ -262,7 +284,7 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
     } catch (e) {
       failed(e);
     } finally {
-      ref.invalidate(rulebookNameProvider(widget.eventId));
+      ref.invalidate(rulebookInfoProvider(widget.eventId));
       ref.invalidate(rulebookPdfProvider(widget.eventId));
       ref.invalidate(testRulebooksProvider(widget.eventId));
       if (widget.testId case final testId?) {

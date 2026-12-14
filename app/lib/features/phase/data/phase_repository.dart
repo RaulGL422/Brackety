@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/polling.dart';
 import '../../auth/state/session_controller.dart';
 import '../../events/data/my_event.dart';
+import '../../events/state/club_providers.dart';
 
 export '../../events/data/my_event.dart' show PhaseState;
 
@@ -44,7 +46,11 @@ final phaseRepositoryProvider = Provider<PhaseRepository>(
 );
 
 final phaseProvider = FutureProvider.autoDispose.family<Phase, String>(
-  (ref, eventId) => ref.watch(phaseRepositoryProvider).phase(eventId),
+  (ref, eventId) => liveReload(
+    ref,
+    configTopics(eventId),
+    () => ref.watch(phaseRepositoryProvider).phase(eventId),
+  ),
 );
 
 class PhaseRepository {

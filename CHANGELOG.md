@@ -57,6 +57,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Directo: cada tapiz dice de qué habla cada dato («Ahora», «Después» con su grupo y «Todo el tapiz»); en revisión, el aviso y «Revisar resultado» arriba; en móvil, el avance de cada grupo.
 
 ### Arreglado
+- Reglamento subido, cambiado o quitado: el encargado lo ve sin recargar. También se actualizan solos los inscritos, la fase y los desempates decididos en otro dispositivo.
 - Encargado: si el organizador le cambia o le quita el tapiz, su pantalla y «Mis eventos» lo siguen sin recargar.
 - Asistente de eventos en móvil: el botón «Siguiente» de la barra inferior se ve entero en vez de «Siguie…».
 - Podios: «Premios entregados» ya no parpadea entre puesto y quitado al marcarlo; la marca se queda hasta que llega la lista nueva del servidor.
