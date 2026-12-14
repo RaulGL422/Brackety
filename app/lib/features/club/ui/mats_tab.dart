@@ -31,7 +31,7 @@ class MatsTab extends ConsumerWidget {
         : null;
     final mats = overview.value ?? const <MatOverview>[];
     final count = settings?.managersByMat.length ?? mats.length;
-    final recovers = kIsWeb && (me?.can(EventPermission.deviceImport) ?? false);
+    final recovers = kIsWeb && (me?.can(EventPermission.reviews) ?? false);
     final movesGroups =
         (me?.can(EventPermission.moveGroups) ?? false) &&
         me?.phaseState != PhaseState.notStarted;

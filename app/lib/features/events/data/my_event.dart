@@ -38,7 +38,6 @@ enum EventPermission {
   phase('PHASE'),
   control('CONTROL'),
   reviews('REVIEWS'),
-  deviceImport('DEVICE_IMPORT'),
   participants('PARTICIPANTS'),
   moveGroups('MOVE_GROUPS'),
   personalData('PERSONAL_DATA'),
@@ -48,9 +47,10 @@ enum EventPermission {
 
   final String wire;
 
-  /// Null for one this app does not know yet: a newer server's.
-  static EventPermission? fromWire(String wire) =>
-      values.where((p) => p.wire == wire).firstOrNull;
+  /// Null for one this app does not know yet: a newer server's. DEVICE_IMPORT is now part of the reviews.
+  static EventPermission? fromWire(String wire) => wire == 'DEVICE_IMPORT'
+      ? reviews
+      : values.where((p) => p.wire == wire).firstOrNull;
 
   static Set<EventPermission> fromJson(Object? json) => {
     for (final p in json as List? ?? const []) ?fromWire(p as String),
@@ -138,11 +138,8 @@ class MyEvent {
       can(EventPermission.reviews) ||
       can(EventPermission.view);
 
-  /// A helper with something in the event's panel: its mats, its participants or a device's CSV.
-  bool get opensPanel =>
-      watchesMats ||
-      can(EventPermission.participants) ||
-      can(EventPermission.deviceImport);
+  /// A helper with something in the event's panel: its mats or its participants.
+  bool get opensPanel => watchesMats || can(EventPermission.participants);
 
   /// The mat manager's mat, if any.
   final String? matId;

@@ -10,6 +10,7 @@ import '../../events/data/staff_member.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import '../data/staff_repository.dart';
+import 'permission_picker.dart';
 import 'person_sheet.dart';
 
 String staffRoleName(AppLocalizations l10n, StaffRole role) => switch (role) {
@@ -165,22 +166,6 @@ class StaffRemoveButton extends ConsumerWidget {
   }
 }
 
-String permissionName(AppLocalizations l10n, EventPermission p) => switch (p) {
-  EventPermission.view => l10n.permissionView,
-  EventPermission.groups => l10n.permissionGroups,
-  EventPermission.teams => l10n.permissionTeams,
-  EventPermission.measures => l10n.permissionMeasures,
-  EventPermission.ownMat => l10n.permissionOwnMat,
-  EventPermission.phase => l10n.permissionPhase,
-  EventPermission.control => l10n.permissionControl,
-  EventPermission.reviews => l10n.permissionReviews,
-  EventPermission.deviceImport => l10n.permissionDeviceImport,
-  EventPermission.participants => l10n.permissionParticipants,
-  EventPermission.moveGroups => l10n.permissionMoveGroups,
-  EventPermission.personalData => l10n.permissionPersonalData,
-  EventPermission.podiums => l10n.permissionPodiums,
-};
-
 /// What a helper or mat manager may do in the event (F1-7 C): the club ticks it here.
 class StaffPermissionsButton extends ConsumerWidget {
   const StaffPermissionsButton({
@@ -263,11 +248,9 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
               ),
               const SizedBox(height: AppSpacing.m),
             ],
+            PermissionPicker(chosen: _chosen, onChanged: () => setState(() {})),
+            const SizedBox(height: AppSpacing.m),
             Text(l10n.permissionsHint),
-            PermissionChecklist(
-              chosen: _chosen,
-              onChanged: () => setState(() {}),
-            ),
           ],
         ),
       ),
@@ -277,43 +260,14 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
           child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(
-          onPressed: () => Navigator.pop<_Chosen>(context, (
-            permissions: _chosen,
-            thisPhaseOnly: _thisPhaseOnly,
-          )),
+          onPressed: _chosen.isEmpty
+              ? null
+              : () => Navigator.pop<_Chosen>(context, (
+                  permissions: _chosen,
+                  thisPhaseOnly: _thisPhaseOnly,
+                )),
           child: Text(CoreLocalizations.of(context).save),
         ),
-      ],
-    );
-  }
-}
-
-/// One box per permission; ticking changes [chosen] in place.
-class PermissionChecklist extends StatelessWidget {
-  const PermissionChecklist({
-    super.key,
-    required this.chosen,
-    required this.onChanged,
-  });
-
-  final Set<EventPermission> chosen;
-  final VoidCallback onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      children: [
-        for (final p in EventPermission.values)
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: chosen.contains(p),
-            title: Text(permissionName(l10n, p)),
-            onChanged: (on) {
-              on! ? chosen.add(p) : chosen.remove(p);
-              onChanged();
-            },
-          ),
       ],
     );
   }

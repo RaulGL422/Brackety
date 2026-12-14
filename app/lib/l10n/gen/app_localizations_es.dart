@@ -4205,11 +4205,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Panel de control: mover grupos y combates, reordenar, saltar el descanso, inhabilitar tapices';
 
   @override
-  String get permissionReviews => 'Resolver combates en revisión';
-
-  @override
-  String get permissionDeviceImport =>
-      'Importar las acciones de un dispositivo (CSV)';
+  String get permissionReviews =>
+      'Resolver combates en revisión e importar las acciones de un dispositivo (CSV)';
 
   @override
   String get permissionParticipants => 'Dar de alta y editar alumnos';
@@ -4242,7 +4239,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get qrAccessPermissions =>
-      'Qué puede hacer: márcalo ahora o cámbialo luego en «Personal».';
+      'Qué puede hacer: elígelo ahora o cámbialo luego en «Personal».';
 
   @override
   String get qrAccessName => 'Nombre y apellidos';
@@ -7149,25 +7146,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get setupOrder => 'Ordenar';
 
   @override
-  String get presetGroups => 'Hacer grupos';
+  String get presetGroups => 'Creador de grupos';
 
   @override
   String get presetMat => 'Encargado de tapiz';
 
   @override
-  String get presetPodiums => 'Mesa de medallas';
+  String get presetPodiums => 'Entregador de premios';
 
   @override
   String get presetControl => 'Mesa de control';
 
   @override
-  String get presetEntries => 'Inscripciones';
+  String get presetEntries => 'Inscripción y pesaje';
 
   @override
   String get presetView => 'Solo mirar';
-
-  @override
-  String get personNoPermissions => 'Marca al menos un permiso.';
 
   @override
   String get personQrTitle => 'Acceso por QR';
@@ -7719,4 +7713,80 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get setupSaveDraftShort => 'Guardar borrador';
+
+  @override
+  String get presetAdmin => 'Administrador del evento';
+
+  @override
+  String get presetAdminHint => 'Todo lo del día salvo el personal y reabrir';
+
+  @override
+  String get presetMatHint => 'Arbitra los combates de su tapiz';
+
+  @override
+  String get presetGroupsHint =>
+      'Hace grupos y equipos; apunta pesos y estaturas';
+
+  @override
+  String get presetPodiumsHint =>
+      'Ve los podios y marca las medallas entregadas';
+
+  @override
+  String get presetControlHint =>
+      'Mueve grupos y combates; resuelve revisiones';
+
+  @override
+  String get presetEntriesHint =>
+      'Da de alta alumnos; apunta pesos y estaturas';
+
+  @override
+  String get presetViewHint => 'Ve grupos, tapices y combates sin cambiar nada';
+
+  @override
+  String get presetCustom => 'Personalizado';
+
+  @override
+  String get presetCustomHint => 'Marca tú cada permiso';
+
+  @override
+  String get presetLabel => 'Tipo de ayudante';
+
+  @override
+  String get presetChoose => 'Elige qué hará';
+
+  @override
+  String get presetNoneYet =>
+      'Elige qué hará para poder continuar. No se marca nada por defecto.';
+
+  @override
+  String get presetCan => 'Podrá';
+
+  @override
+  String get presetSomethingElse => '¿Algo distinto? Elige «Personalizado».';
+
+  @override
+  String get permissionsBefore => 'Antes de competir';
+
+  @override
+  String get permissionsOnMat => 'En el tapiz';
+
+  @override
+  String get permissionsDesk => 'Mesa del evento';
+
+  @override
+  String get permissionsEnd => 'Al terminar';
+
+  @override
+  String get permissionsSensitive => 'Datos sensibles';
+
+  @override
+  String get permissionMoveGroupsNeedsMat => 'Primero «Llevar su tapiz»';
+
+  @override
+  String get permissionViewIncluded =>
+      'Va incluido con el panel, las revisiones o los podios';
+
+  @override
+  String get permissionPersonalDataNote =>
+      'Fechas de nacimiento y datos de menores';
 }

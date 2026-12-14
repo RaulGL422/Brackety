@@ -107,7 +107,7 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
         _PanelTab.mats,
       if (isClub ||
           (me?.can(EventPermission.control) ?? false) ||
-          (kIsWeb && (me?.can(EventPermission.deviceImport) ?? false)))
+          (kIsWeb && (me?.can(EventPermission.reviews) ?? false)))
         _PanelTab.control,
       if (me?.can(EventPermission.participants) ?? false)
         _PanelTab.participants,
