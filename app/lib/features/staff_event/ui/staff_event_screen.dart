@@ -64,6 +64,12 @@ class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
     final l10n = AppLocalizations.of(context);
     final colors = BracketyColors.of(context);
     final event = ref.watch(myEventProvider(widget.eventId)).value;
+    // The organizer gave this mat manager another mat, or took it away: follow at once.
+    ref.listen(myEventProvider(widget.eventId), (_, next) {
+      final now = next.value;
+      if (now == null || now.matId == widget.matId) return;
+      context.go(now.matId == null ? '/' : staffEventRoute(now));
+    });
     final extras = event == null ? const <_Extra>[] : _extras(l10n, event);
     final size = WindowSize.of(context);
     final wide = size != WindowSize.compact;
