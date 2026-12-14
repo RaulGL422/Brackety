@@ -7,6 +7,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ## Sin publicar (en debug)
 
 ### Nuevo
+- Reglamento: se lee dentro de la app (buscar, índice, zoom, descargar); en el escritorio del encargado, al lado del combate.
 - Crear evento: el deporte es opcional («Ninguno de la lista»); con un solo deporte no hay paso Pruebas.
 - Categorías por peso o estatura dentro de sus edades (p. ej. Cadete -40 kg, -50 kg, +50 kg), al crear y en Ajustes; el choque de edades se ve al escribir.
 - Asistente: «Atrás» y «Siguiente» al final de cada paso y «Guardar borrador» visible también en el móvil; los borradores salen aunque no haya eventos.

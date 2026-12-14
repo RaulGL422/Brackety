@@ -5,6 +5,7 @@ import 'package:brackety/features/group_standings/state/group_standings_provider
 import 'package:brackety/features/match/data/mat_board.dart';
 import 'package:brackety/features/offline/state/board_providers.dart';
 import 'package:brackety/features/rulebook/rulebook.dart';
+import 'package:brackety/features/rulebook/rulebook_viewer.dart';
 import 'package:brackety/features/staff_event/ui/staff_event_screen.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
@@ -83,6 +84,10 @@ void main() {
           myEventsProvider.overrideWith((ref) async => [event]),
           cachedBoardProvider.overrideWith((ref, matId) async => board),
           rulebookPdfProvider.overrideWith((ref, eventId) async => [1, 2, 3]),
+          testRulebooksProvider.overrideWith((ref, eventId) async => []),
+          pdfViewProvider.overrideWithValue(
+            (pdf, controller, params) => Text('PDF of ${pdf.length} bytes'),
+          ),
           groupStandingsProvider.overrideWith(
             (ref, group) async => const GroupStandings(
               groupNumber: 3,
@@ -173,6 +178,37 @@ void main() {
 
     await tester.tap(find.byType(CloseButton));
     await tester.pumpAndSettle();
+    expect(find.text('Group 3'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  // Raul, 2026-12-14: the rulebook opens inside the app, beside the match on a desktop.
+  testWidgets('on a desktop the rulebook opens beside the match to play', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      sizes['desktop']!,
+      matManager({EventPermission.ownMat}, {EventRole.matManager}),
+    );
+
+    await tester.tap(find.text('Rulebook'));
+    await tester.pumpAndSettle();
+    expect(find.text('PDF of 3 bytes'), findsOneWidget);
+    expect(find.text('Start this match').hitTestable(), findsOneWidget);
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    // One panel at a time: the standings take its place.
+    await tester.tap(find.text('Standings'));
+    await tester.pumpAndSettle();
+    expect(find.text('PDF of 3 bytes'), findsNothing);
+    expect(find.text('Group 3'), findsOneWidget);
+
+    await tester.tap(find.text('Rulebook'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close the rulebook'));
+    await tester.pumpAndSettle();
+    expect(find.text('PDF of 3 bytes'), findsNothing);
     expect(find.text('Group 3'), findsNothing);
     expect(tester.takeException(), isNull);
   });

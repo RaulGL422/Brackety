@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/keep_screen_on.dart';
+import '../../../core/panel_header.dart';
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
@@ -14,6 +15,7 @@ import '../../home/ui/event_entry.dart';
 import '../../mat/state/mat_ties.dart';
 import '../../mat/ui/mat_board_screen.dart';
 import '../../offline/ui/sync_status_icon.dart';
+import '../../rulebook/rulebook_viewer.dart';
 import 'mat_standings.dart';
 import 'rulebook_action.dart';
 
@@ -42,7 +44,20 @@ class StaffEventScreen extends ConsumerStatefulWidget {
 class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
   bool _standingsOpen = false;
 
-  void _toggleStandings() => setState(() => _standingsOpen = !_standingsOpen);
+  /// On a desktop, the rulebook beside the match; one panel at a time.
+  RulebookDoc? _rulebook;
+
+  void _toggleStandings() => setState(() {
+    _standingsOpen = !_standingsOpen;
+    _rulebook = null;
+  });
+
+  void _showRulebook(RulebookDoc doc) => setState(() {
+    _rulebook = doc;
+    _standingsOpen = false;
+  });
+
+  void _closeRulebook() => setState(() => _rulebook = null);
 
   @override
   Widget build(BuildContext context) {
@@ -77,13 +92,7 @@ class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
               ),
       ),
       body: desktop
-          ? Stack(
-              children: [
-                Positioned.fill(child: MatBoardBody(matId: widget.matId)),
-                if (_standingsOpen)
-                  _StandingsPanel(onClose: _toggleStandings, child: standings),
-              ],
-            )
+          ? _desktopBody(standings)
           : TabBarView(
               children: [
                 MatBoardBody(matId: widget.matId),
@@ -93,10 +102,32 @@ class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
     );
     return KeepScreenOn(
       child: desktop
-          ? scaffold
+          ? RulebookPanelScope(show: _showRulebook, child: scaffold)
           : DefaultTabController(length: 2, child: scaffold),
     );
   }
+
+  /// The match fills the screen; the standings or the rulebook open beside it.
+  Widget _desktopBody(Widget standings) => Stack(
+    children: [
+      Positioned.fill(child: MatBoardBody(matId: widget.matId)),
+      if (_standingsOpen)
+        _SidePanel(
+          title: AppLocalizations.of(context).eventTabStandings,
+          onClose: _toggleStandings,
+          child: standings,
+        ),
+      if (_rulebook case final doc?)
+        _SidePanel(
+          onClose: _closeRulebook,
+          child: RulebookViewer(
+            key: ValueKey(doc.key),
+            doc: doc,
+            onClose: _closeRulebook,
+          ),
+        ),
+    ],
+  );
 
   List<Widget> _actions(
     List<_Extra> extras, {
@@ -275,13 +306,16 @@ class _TieBadge extends StatelessWidget {
   }
 }
 
-/// The standings beside the queue, over it: its own heading stays on top while the groups
-/// scroll, and it closes with its cross or Esc. It does not block the rest of the screen.
-class _StandingsPanel extends StatelessWidget {
-  const _StandingsPanel({required this.onClose, required this.child});
+/// The standings or the rulebook beside the queue, over it: a [title] stays on top while the
+/// rest scrolls, and it closes with its cross or Esc. It does not block the rest of the screen.
+class _SidePanel extends StatelessWidget {
+  const _SidePanel({required this.onClose, required this.child, this.title});
 
   final VoidCallback onClose;
   final Widget child;
+
+  /// Null when [child] brings its own heading.
+  final String? title;
 
   static const _maxWidth = 560.0;
 
@@ -308,35 +342,18 @@ class _StandingsPanel extends StatelessWidget {
             shape: BorderDirectional(
               start: BorderSide(color: theme.colorScheme.outline),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    AppSpacing.l,
-                    AppSpacing.s,
-                    AppSpacing.s,
-                    AppSpacing.s,
-                  ),
-                  child: Row(
+            child: title == null
+                ? child
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            AppLocalizations.of(context).eventTabStandings,
-                            style: theme.textTheme.titleLarge,
-                          ),
-                        ),
+                      PanelHeader(
+                        title: title!,
+                        close: CloseButton(onPressed: onClose),
                       ),
-                      CloseButton(onPressed: onClose),
+                      Expanded(child: child),
                     ],
                   ),
-                ),
-                const Divider(height: 1),
-                Expanded(child: child),
-              ],
-            ),
           ),
         ),
       ),

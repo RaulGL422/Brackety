@@ -6643,6 +6643,68 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rulebookGeneralHint => 'Para las pruebas sin reglamento propio';
 
   @override
+  String get rulebookLoading => 'Cargando el reglamento…';
+
+  @override
+  String get rulebookRetry => 'Reintentar';
+
+  @override
+  String get rulebookUnreadable => 'Este PDF no se puede mostrar';
+
+  @override
+  String get rulebookUnreadableHint =>
+      'El archivo está dañado o protegido. Puedes descargarlo y abrirlo con otra app.';
+
+  @override
+  String get rulebookDownload => 'Descargar PDF';
+
+  @override
+  String get rulebookFullScreen => 'Abrir a pantalla completa';
+
+  @override
+  String get rulebookClose => 'Cerrar el reglamento';
+
+  @override
+  String get rulebookSearch => 'Buscar en el reglamento';
+
+  @override
+  String get rulebookSearchClose => 'Cerrar búsqueda';
+
+  @override
+  String get rulebookPrevMatch => 'Resultado anterior';
+
+  @override
+  String get rulebookNextMatch => 'Resultado siguiente';
+
+  @override
+  String get rulebookNoMatches => 'Sin resultados';
+
+  @override
+  String rulebookPage(int page, int count) {
+    return 'Página $page de $count';
+  }
+
+  @override
+  String get rulebookZoomIn => 'Ampliar';
+
+  @override
+  String get rulebookZoomOut => 'Reducir';
+
+  @override
+  String get rulebookFitWidth => 'Ajustar al ancho';
+
+  @override
+  String get rulebookOutline => 'Índice';
+
+  @override
+  String get rulebookMore => 'Más opciones del reglamento';
+
+  @override
+  String rulebookMatches(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
   String groupCreatedTitle(int number) {
     return 'Grupo $number creado';
   }
