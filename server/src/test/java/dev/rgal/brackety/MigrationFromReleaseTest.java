@@ -117,8 +117,8 @@ class MigrationFromReleaseTest {
         postgres.close();
     }
 
-    /** Tables the migrations after the release add rows to on purpose. */
-    private static final java.util.Set<String> SEEDED = java.util.Set.of("sport_template_version");
+    /** Tables the migrations after the release add rows to on purpose (a new sport, a new version). */
+    private static final java.util.Set<String> SEEDED = java.util.Set.of("sport_template", "sport_template_version");
 
     @Test
     void everyRowOfTheReleaseIsStillThere() {

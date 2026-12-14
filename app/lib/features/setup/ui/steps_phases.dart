@@ -7,6 +7,7 @@ import '../../league/data/league_models.dart';
 import '../../league/ui/phase_fields.dart';
 import '../data/setup_draft.dart';
 import 'setup_widgets.dart';
+import 'steps_event.dart';
 
 /// «Fases»: how many, the same sport or not, and what is known of each. Only the first is
 /// created now; the others are prepared when their turn comes.
@@ -66,11 +67,11 @@ class _PhasesStepState extends State<PhasesStep> {
           title: Text(l10n.setupSameSport),
           onChanged: (v) => _set(() => d.sameSport = v),
         ),
-        SportField(
+        SportAndTests(
+          draft: d,
           sports: widget.sports,
-          value: d.discipline,
           label: d.sameSport ? l10n.setupSport : l10n.setupFirstPhaseSport,
-          onChanged: (v) => _set(() => d.discipline = v),
+          changed: () => _set(() {}),
         ),
         const SizedBox(height: AppSpacing.l),
         numberStepper(

@@ -4,7 +4,6 @@ import dev.rgal.brackety.event.EventCategory.Format;
 import dev.rgal.brackety.event.dto.CategoriesRequest;
 import dev.rgal.brackety.event.dto.CategoryRequest;
 import dev.rgal.brackety.event.dto.EventSettingsResponse.CategoryResponse;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -115,6 +114,10 @@ public class EventCategoryService {
         if (c.format() == Format.TEAM && c.teamSize() == null) {
             throw EventException.invalid("A team category needs a team size.");
         }
+        if (c.division() != null && c.division().empty()) {
+            throw EventException.invalid(
+                    "CATEGORY_DIVISION_EMPTY", "The class's lower limit is not below its upper one.");
+        }
         if (c.podium() != null && c.podium().problem() != null) {
             throw EventException.invalid("PODIUM_INVALID", c.podium().problem());
         }
@@ -145,6 +148,7 @@ public class EventCategoryService {
 
     // Both only apply from now on: groups already made keep their mat, and finished ones are ranked again.
     private static void setMatsAndPodium(EventCategory category, CategoryRequest c) {
+        category.setDivision(c.division());
         if (c.matMode() != null) {
             category.setMatMode(c.matMode());
         }
@@ -168,14 +172,17 @@ public class EventCategoryService {
         category.setGroups(min, max, c.returnLeg() == null ? category.isReturnLeg() : c.returnLeg());
     }
 
-    // Each participant's age must fall in one category only.
+    // Each participant must fall in one category only: the same ages only with apart weight or height classes.
     private static void checkNoOverlap(List<CategoryRequest> requested) {
-        var sorted = requested.stream()
-                .sorted(Comparator.comparingInt(CategoryRequest::minAge))
-                .toList();
-        for (int i = 1; i < sorted.size(); i++) {
-            if (sorted.get(i).minAge() <= sorted.get(i - 1).maxAge()) {
-                throw EventException.invalid("CATEGORY_AGES_OVERLAP", "Two categories share ages.");
+        for (int i = 0; i < requested.size(); i++) {
+            for (int j = i + 1; j < requested.size(); j++) {
+                var a = requested.get(i);
+                var b = requested.get(j);
+                if (a.minAge() <= b.maxAge()
+                        && b.minAge() <= a.maxAge()
+                        && !CategoryDivision.apart(a.division(), b.division())) {
+                    throw EventException.invalid("CATEGORY_AGES_OVERLAP", "Two categories share ages.");
+                }
             }
         }
     }
@@ -183,6 +190,7 @@ public class EventCategoryService {
     private static boolean changesWhoFights(EventCategory category, CategoryRequest c, Integer teamSize) {
         return category.getMinAge() != c.minAge()
                 || category.getMaxAge() != c.maxAge()
+                || !Objects.equals(category.getDivision(), c.division())
                 || !Objects.equals(category.getTeamSize(), teamSize);
     }
 }

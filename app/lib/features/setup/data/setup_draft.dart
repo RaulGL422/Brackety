@@ -1,3 +1,4 @@
+import '../../events/data/category_division.dart';
 import '../../events/data/event_test.dart';
 import '../../events/data/measure_rules.dart';
 import '../../events/data/my_event.dart';
@@ -20,35 +21,52 @@ enum SetupStep {
   entries,
   review;
 
-  static List<SetupStep> of(SetupMode mode) => switch (mode) {
-    SetupMode.league => [kind, event, phases, categories, tests, team, review],
-    SetupMode.tournament => [kind, event, categories, tests, team, review],
-    SetupMode.phase => [event, tests, carry, mats, entries, review],
-  };
+  /// Without [withTests], one sport's rules for everyone: no «Pruebas» step (Raul, 2026-12-14).
+  static List<SetupStep> of(SetupMode mode, {bool withTests = true}) => [
+    for (final s in switch (mode) {
+      SetupMode.league => [
+        kind,
+        event,
+        phases,
+        categories,
+        tests,
+        team,
+        review,
+      ],
+      SetupMode.tournament => [kind, event, categories, tests, team, review],
+      SetupMode.phase => [event, tests, carry, mats, entries, review],
+    })
+      if (withTests || s != SetupStep.tests) s,
+  ];
 }
 
-/// A category: only its name and ages; each test says how it plays (Raul, 2026-12-12).
+/// A category: its name, ages and, if any, its weight or height class; each test says how it
+/// plays (Raul, 2026-12-12).
 class SetupCategory {
   SetupCategory({
     required this.name,
     required this.minAge,
     required this.maxAge,
+    this.division,
   });
 
   factory SetupCategory.fromJson(Map<String, dynamic> json) => SetupCategory(
     name: json['name'] as String,
     minAge: json['minAge'] as int,
     maxAge: json['maxAge'] as int,
+    division: CategoryDivision.maybeFromJson(json['division']),
   );
 
   String name;
   int minAge;
   int maxAge;
+  CategoryDivision? division;
 
   Map<String, dynamic> toJson() => {
     'name': name,
     'minAge': minAge,
     'maxAge': maxAge,
+    'division': division?.toJson(),
   };
 }
 
@@ -142,6 +160,7 @@ class SetupDraft {
           e.key as String: (e.value as List).cast<String>(),
       }
       ..wildcards = j['wildcards'] as bool? ?? false
+      ..severalTests = j['severalTests'] as bool? ?? false
       ..staff = [
         for (final p in j['staff'] as List? ?? const [])
           SetupPerson.fromJson(p as Map<String, dynamic>),
@@ -194,6 +213,9 @@ class SetupDraft {
   /// Each category's tests by name, in the order it plays them; a category left out, as listed.
   Map<String, List<String>> order = {};
   bool wildcards = false;
+
+  /// «Varias pruebas en el evento»; off, a sport with rules is the only test.
+  bool severalTests = false;
   List<SetupPerson> staff = [];
 
   /// «Qué se trae»: staff, categories, organizations, measures, tests.
@@ -279,6 +301,7 @@ class SetupDraft {
     'tests': [for (final t in tests) t.toJson(byName: true)],
     'order': order,
     'wildcards': wildcards,
+    'severalTests': severalTests,
     'staff': [for (final p in staff) p.toJson()],
     'carry': carry,
     'matManagers': matManagers,
@@ -286,6 +309,18 @@ class SetupDraft {
     'chosen': chosen,
     'guardianConsent': guardianConsent,
   };
+
+  /// One test, [sport]'s (null: it has no rules or the event needs several): every category
+  /// plays it and «Pruebas» is skipped. Not when preparing a phase: it brings its own.
+  bool oneSportTest(Map<String, dynamic>? sportRules) =>
+      mode != SetupMode.phase && !severalTests && sportRules != null;
+
+  /// With [oneSportTest], [test] played by every category, as the only test.
+  void useOnly(EventTest test) => tests = [
+    test.withPlays(const TestFormat(), [
+      for (final c in categories) TestPlay(category: c.name),
+    ]),
+  ];
 
   Map<String, List<String>> _orders(List<String> names) => {
     for (final c in names)

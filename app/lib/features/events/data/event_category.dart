@@ -1,3 +1,4 @@
+import 'category_division.dart';
 import 'podium_rules.dart';
 
 /// An age band of the event; [teamSize] is null when it competes individually. [matchLength]:
@@ -21,6 +22,7 @@ class EventCategory {
     this.testIds = const [],
     this.matMode = MatMode.own,
     this.podium,
+    this.division,
   });
 
   factory EventCategory.fromJson(Map<String, dynamic> json) => EventCategory(
@@ -41,6 +43,7 @@ class EventCategory {
     ],
     matMode: json['matMode'] == 'SHARED' ? MatMode.shared : MatMode.own,
     podium: PodiumRules.maybeFromJson(json['podium']),
+    division: CategoryDivision.maybeFromJson(json['division']),
   );
 
   /// Null for a category not saved yet.
@@ -67,6 +70,9 @@ class EventCategory {
   /// Its own medals and ties; null follows the event's.
   final PodiumRules? podium;
 
+  /// Its weight or height class inside its ages; null: everyone of those ages.
+  final CategoryDivision? division;
+
   EventCategory withTests(List<String> testIds) => EventCategory(
     id: id,
     name: name,
@@ -80,6 +86,7 @@ class EventCategory {
     testIds: testIds,
     matMode: matMode,
     podium: podium,
+    division: division,
   );
 
   EventCategory withChoices({
@@ -98,6 +105,7 @@ class EventCategory {
     testIds: testIds,
     matMode: matMode,
     podium: podium,
+    division: division,
   );
 
   bool get isTeam => teamSize != null;
@@ -116,5 +124,6 @@ class EventCategory {
     'testIds': testIds,
     'matMode': matMode == MatMode.shared ? 'SHARED' : 'OWN',
     'podium': podium?.sendable.toJson(),
+    'division': division?.toJson(),
   };
 }

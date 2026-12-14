@@ -12,6 +12,7 @@ String? errorCodeMessage(AppLocalizations l10n, String? code) => switch (code) {
   'ALREADY_STAFF' => l10n.staffErrorAlready,
   'CATEGORY_AGES_INVERTED' => l10n.errorCategoryAgesInverted,
   'CATEGORY_AGES_OVERLAP' => l10n.errorCategoryAgesOverlap,
+  'CATEGORY_DIVISION_EMPTY' => l10n.divisionEmptyClass,
   'CATEGORY_IN_USE' => l10n.errorCategoryInUse,
   'CATEGORY_ONLY_NAME' => l10n.errorCategoryOnlyName,
   'COMPETITION_HAS_NO_PHASES' => l10n.errorCompetitionHasNoPhases,

@@ -7472,4 +7472,119 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsRulesInTests =>
       'Each test has its own length, points and gap: change them in Settings › Tests.';
+
+  @override
+  String get divisionTitle => 'Split by weight or height';
+
+  @override
+  String get divisionHint =>
+      'As in any martial art: one category per class within these ages.';
+
+  @override
+  String get divisionNone => 'Don\'t split';
+
+  @override
+  String get divisionWeight => 'By weight';
+
+  @override
+  String get divisionHeight => 'By height';
+
+  @override
+  String divisionLimits(String unit) {
+    return 'Limits in $unit';
+  }
+
+  @override
+  String get divisionLimitsHint => 'Comma separated. E.g.: 30, 40, 50';
+
+  @override
+  String get divisionLimitsInvalid =>
+      'Write numbers from 1 to 300, comma separated.';
+
+  @override
+  String get divisionOver => 'Over';
+
+  @override
+  String get divisionUpTo => 'Up to';
+
+  @override
+  String get divisionOpen => 'No limit';
+
+  @override
+  String get divisionEmptyClass => '«Over» must be below «Up to».';
+
+  @override
+  String get divisionNoLimits =>
+      'Add at least one limit or choose «Don\'t split».';
+
+  @override
+  String get categoryNoTop => 'No top';
+
+  @override
+  String categoryAgesTaken(String ages) {
+    return 'Already used: $ages';
+  }
+
+  @override
+  String categoryClash(String name) {
+    return 'Matches «$name». Change the ages or split by weight or height.';
+  }
+
+  @override
+  String categoryAddSeveral(int count) {
+    return 'Add $count categories';
+  }
+
+  @override
+  String get setupSportHelp =>
+      'Your sport isn\'t listed? Leave it empty: you set the rules in Tests.';
+
+  @override
+  String get setupSeveralTests => 'Several tests in the event';
+
+  @override
+  String setupSeveralTestsHint(String sport) {
+    return 'For example, Tambo and Grappling on the same day. If not, every category plays $sport\'s rules and you skip the Tests step.';
+  }
+
+  @override
+  String setupSportRules(String sport) {
+    return 'Every category, with $sport\'s rules. Change them later in Settings › Tests.';
+  }
+
+  @override
+  String get testMoreOptions => 'More options';
+
+  @override
+  String get testMoreOptionsHint =>
+      'Groups, mats, tiebreaks, rest, warnings and rulebook';
+
+  @override
+  String get setupCopyPickEvent => 'From which event or phase?';
+
+  @override
+  String get setupCopyPickTests => 'Tick the tests to copy';
+
+  @override
+  String get setupTemplateBlankHint =>
+      'You set the length and the actions that score.';
+
+  @override
+  String get categoryMoreFormat => 'Own length, teams, groups, mats and medals';
+
+  @override
+  String get categoryMorePodium => 'Own medals and ties';
+
+  @override
+  String get setupSportNone => 'None from the list';
+
+  @override
+  String get settingsMoreHint =>
+      'Teams, superiority, least rest and attendance points';
+
+  @override
+  String get setupMoreHint => 'Medals, ties, weight and height';
+
+  @override
+  String get setupSaveDraftShort => 'Save draft';
 }

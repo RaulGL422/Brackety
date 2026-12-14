@@ -88,6 +88,10 @@ public class EventCategory {
     @JdbcTypeCode(SqlTypes.JSON)
     private PodiumRules podium;
 
+    /** Its weight or height class inside its ages; null: everyone of those ages. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    private CategoryDivision division;
+
     protected EventCategory() {}
 
     public EventCategory(UUID eventId, String name, int minAge, int maxAge) {
@@ -132,6 +136,7 @@ public class EventCategory {
         copy.setGroups(minGroupSize, maxGroupSize, returnLeg);
         copy.matMode = matMode;
         copy.podium = podium;
+        copy.division = division;
         return copy;
     }
 
@@ -215,6 +220,14 @@ public class EventCategory {
 
     public boolean isReturnLeg() {
         return returnLeg;
+    }
+
+    public CategoryDivision getDivision() {
+        return division;
+    }
+
+    public void setDivision(CategoryDivision division) {
+        this.division = division;
     }
 
     public boolean contains(int age) {

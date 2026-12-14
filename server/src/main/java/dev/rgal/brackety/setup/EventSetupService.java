@@ -12,6 +12,7 @@ import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.dto.CategoriesRequest;
 import dev.rgal.brackety.event.dto.CategoryRequest;
 import dev.rgal.brackety.event.dto.MeasureRulesRequest;
+import dev.rgal.brackety.event.sport.SportCatalog;
 import dev.rgal.brackety.league.LeaguePlanner;
 import dev.rgal.brackety.league.LeagueService;
 import dev.rgal.brackety.league.NewEventService;
@@ -78,7 +79,7 @@ class EventSetupService {
                 new NewEventRequest(
                         request.name(),
                         request.date(),
-                        request.discipline(),
+                        SportCatalog.orOther(request.discipline()),
                         request.mats(),
                         request.kind(),
                         true,
@@ -138,7 +139,8 @@ class EventSetupService {
                         null,
                         null,
                         null,
-                        c.podium()))
+                        c.podium(),
+                        c.division()))
                 .toList());
     }
 

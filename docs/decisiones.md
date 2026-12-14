@@ -53,3 +53,6 @@ Anteriores:
 - 2026-12-12 · Las cuentas QR no crean eventos ni borradores · seguridad (lo destapó la matriz de permisos).
 - 2026-12-12 · Comodines apagados por defecto en los eventos nuevos; con pruebas, Ajustes › Evento y reglas oculta las reglas de combate del evento (duración, puntos, diferencia) y deja el descanso · Raul.
 - 2026-12-13 · Preparar la fase: paso «Tapices y encargados» tras «Qué se trae», un encargado por tapiz (nunca dos tapices), sin QR; fuera el interruptor «Tapices con sus encargados» · Raul.
+- 2026-12-14 · Deporte opcional al crear: «Ninguno de la lista» es «Otro deporte» (plantilla `OTHER`) y las reglas van en Pruebas. Con un deporte con reglas y sin «Varias pruebas», no hay paso Pruebas: una prueba con sus reglas para todas las categorías · Raul.
+- 2026-12-14 · Categorías con clase de peso o estatura dentro de sus edades (`division`); dos categorías comparten edades solo con clases separadas. Sin medir, el inscrito va a la primera clase de su edad hasta el pesaje · Raul.
+- 2026-12-14 · Asistente: «Atrás/Siguiente» al final del paso (en móvil, uno bajo otro) y «Guardar borrador» con texto arriba en todos los tamaños. Lo que casi nadie toca va plegado en «Más opciones» (prueba, categoría, Evento y reglas, Datos) · Raul.

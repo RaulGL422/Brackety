@@ -145,3 +145,43 @@ class SetupRail extends StatelessWidget {
     );
   }
 }
+
+/// The step and how far along, above the content on a narrow window.
+class CompactProgress extends StatelessWidget {
+  const CompactProgress({
+    super.key,
+    required this.steps,
+    required this.current,
+  });
+
+  final List<SetupStep> steps;
+  final int current;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.l,
+        AppSpacing.s,
+        AppSpacing.l,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.setupStepOf(
+              current + 1,
+              steps.length,
+              stepName(l10n, steps[current]),
+            ),
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          LinearProgressIndicator(value: (current + 1) / steps.length),
+        ],
+      ),
+    );
+  }
+}

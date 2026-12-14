@@ -207,6 +207,18 @@ Future<Finder> scrolledTo(WidgetTester tester, String text) async {
   return finder;
 }
 
+/// «Más opciones» folds what most leave as it is (Raul, 2026-12-14): open it, in the settings
+/// list or in a dialog.
+Future<void> openMore(WidgetTester tester, {bool dialog = false}) async {
+  final more = dialog
+      ? find.text('More options').last
+      : await scrolledTo(tester, 'More options');
+  await tester.ensureVisible(more);
+  await tester.pumpAndSettle();
+  await tester.tap(more);
+  await tester.pumpAndSettle();
+}
+
 /// The settings' Save, in the bar below the event's fields while they have changes.
 Future<void> tapSave(WidgetTester tester) async {
   await tester.tap(find.byIcon(Icons.save_outlined));
@@ -1180,6 +1192,7 @@ void main() {
     final repository = FakeClubRepository(settings);
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
     await openSettings(tester, 'event');
+    await openMore(tester);
 
     await tester.enterText(
       find.widgetWithText(
@@ -1370,6 +1383,7 @@ void main() {
     final repository = FakeClubRepository(settings);
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
     await openSettings(tester, 'event');
+    await openMore(tester);
 
     final limit = find.widgetWithText(
       TextFormField,
@@ -1506,6 +1520,7 @@ void main() {
     final repository = FakeClubRepository(settings);
     await pumpPanel(tester, const Size(360, 800), repository: repository);
     await openSettings(tester, 'event');
+    await openMore(tester);
 
     // Below the match rules: the list builds it once scrolled to.
     final attendance = find.widgetWithText(TextFormField, 'Attendance points');
@@ -1560,6 +1575,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await openSettings(tester, 'event');
+    await openMore(tester);
     await scrolledTo(tester, 'Least rest between matches (seconds)');
     expect(find.text('Attendance points', skipOffstage: false), findsNothing);
     await openSettings(tester, 'staff');
@@ -1658,6 +1674,9 @@ void main() {
       );
       await tester.enterText(find.widgetWithText(TextFormField, 'From'), '17');
       await tester.enterText(find.widgetWithText(TextFormField, 'To'), '19');
+      await openMore(tester, dialog: true);
+      await tester.ensureVisible(find.text('By teams'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('By teams'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('OK'));
@@ -1680,8 +1699,10 @@ void main() {
     await tester.tap(find.text('Add category'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'U15');
-    await tester.enterText(find.widgetWithText(TextFormField, 'From'), '14');
-    await tester.enterText(find.widgetWithText(TextFormField, 'To'), '15');
+    // 15 is the next category's: a clash would keep «OK» off.
+    await tester.enterText(find.widgetWithText(TextFormField, 'From'), '13');
+    await tester.enterText(find.widgetWithText(TextFormField, 'To'), '14');
+    await openMore(tester, dialog: true);
     final length = find.widgetWithText(
       TextFormField,
       'Own match length (min:s)',
@@ -1760,6 +1781,7 @@ void main() {
       await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'U9');
       await tester.enterText(find.widgetWithText(TextFormField, 'From'), '12');
       await tester.enterText(find.widgetWithText(TextFormField, 'To'), '13');
+      await openMore(tester, dialog: true);
 
       Future<void> tap(String tooltip) async {
         await tester.ensureVisible(find.byTooltip(tooltip));
@@ -1806,6 +1828,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.tap(find.text('Add category'));
     await tester.pumpAndSettle();
+    await openMore(tester, dialog: true);
     await tester.ensureVisible(find.byTooltip('To: one more'));
     await tester.pumpAndSettle();
 
@@ -1822,6 +1845,7 @@ void main() {
     await openCategories(tester);
     await tester.tap(find.textContaining('4-7'));
     await tester.pumpAndSettle();
+    await openMore(tester, dialog: true);
     await tester.ensureVisible(find.text('Home and away'));
     await tester.tap(find.text('Home and away'));
     await tester.tap(find.text('OK'));

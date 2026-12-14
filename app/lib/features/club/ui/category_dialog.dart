@@ -2,11 +2,14 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/more_options.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/data/category_division.dart';
 import '../../events/data/event_category.dart';
 import '../../events/data/podium_rules.dart';
 import '../../events/data/settings_input.dart';
 import 'category_groups_field.dart';
+import 'division_fields.dart';
 import 'podium_fields.dart';
 
 class CategoryDialog extends StatefulWidget {
@@ -16,9 +19,13 @@ class CategoryDialog extends StatefulWidget {
     required this.teams,
     required this.eventPodium,
     this.format = true,
+    this.taken = const [],
   });
 
   final EventCategory? initial;
+
+  /// The event's other categories: a clash with one shows as it is typed.
+  final List<EventCategory> taken;
 
   /// How it competes: only in an event without tests; with them it is each test's.
   final bool format;
@@ -45,6 +52,13 @@ class _CategoryDialogState extends State<CategoryDialog> {
   late var _returnLeg = widget.initial?.returnLeg ?? false;
   late var _matMode = widget.initial?.matMode ?? MatMode.own;
   late var _podium = widget.initial?.podium;
+  late var _measure = widget.initial?.division?.measure;
+  late final _over = TextEditingController(
+    text: widget.initial?.division?.over?.toString(),
+  );
+  late final _upTo = TextEditingController(
+    text: widget.initial?.division?.upTo?.toString(),
+  );
   late final _length = TextEditingController(
     text: switch (widget.initial?.matchLength) {
       final Duration length => formatMatchLength(length),
@@ -58,11 +72,39 @@ class _CategoryDialogState extends State<CategoryDialog> {
     _min.dispose();
     _max.dispose();
     _length.dispose();
+    _over.dispose();
+    _upTo.dispose();
     super.dispose();
+  }
+
+  CategoryDivision? get _division => classOf(_measure, _over.text, _upTo.text);
+
+  /// Why it cannot be saved as it is: its class or a clash with another category.
+  String? _problem(AppLocalizations l10n) {
+    if (_measure != null) {
+      final d = _division;
+      if (d == null) return l10n.divisionNoLimits;
+      if (d.empty) return l10n.divisionEmptyClass;
+    }
+    final min = int.tryParse(_min.text);
+    final max = int.tryParse(_max.text);
+    if (min == null || max == null) return null;
+    final self = (minAge: min, maxAge: max, division: _division);
+    for (final c in widget.taken) {
+      if (categoriesClash(self, (
+        minAge: c.minAge,
+        maxAge: c.maxAge,
+        division: c.division,
+      ))) {
+        return l10n.categoryClash(c.name);
+      }
+    }
+    return null;
   }
 
   void _submit() {
     if (!_form.currentState!.validate()) return;
+    if (_problem(AppLocalizations.of(context)) != null) return;
     Navigator.of(context).pop(
       EventCategory(
         id: widget.initial?.id,
@@ -79,6 +121,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
         testIds: widget.initial?.testIds ?? const [],
         matMode: _matMode,
         podium: _podium,
+        division: _division,
       ),
     );
   }
@@ -92,6 +135,8 @@ class _CategoryDialogState extends State<CategoryDialog> {
       final n = int.tryParse(v ?? '');
       return n == null || n > 120 ? l10n.fieldRequired : null;
     }
+
+    final problem = _problem(l10n);
 
     return AlertDialog(
       scrollable: true,
@@ -119,6 +164,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
                   maxLength: 40,
                   validator: required,
                 ),
+                const SizedBox(height: AppSpacing.m),
                 Row(
                   children: [
                     Expanded(
@@ -133,6 +179,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
                           FilteringTextInputFormatter.digitsOnly,
                         ],
                         validator: age,
+                        onChanged: (_) => setState(() {}),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.m),
@@ -155,83 +202,117 @@ class _CategoryDialogState extends State<CategoryDialog> {
                               ? l10n.categoryAgesInvalid
                               : null;
                         },
+                        onChanged: (_) => setState(() {}),
                       ),
                     ),
                   ],
                 ),
-                if (widget.format) ...[
-                  const SizedBox(height: AppSpacing.m),
-                  TextFormField(
-                    controller: _length,
-                    decoration: InputDecoration(
-                      labelText: l10n.categoryMatchLength,
-                      helperText: l10n.categoryMatchLengthHint,
-                      helperMaxLines: 3,
-                    ),
-                    keyboardType: TextInputType.datetime,
-                    validator: (v) =>
-                        v == null ||
-                            v.trim().isEmpty ||
-                            parseMatchLength(v) != null
-                        ? null
-                        : l10n.settingsMatchLengthInvalid,
-                  ),
-                  // A team category stays editable as one even if the option went off.
-                  if (widget.teams || _teamSize != null)
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.categoryByTeams),
-                      value: _teamSize != null,
-                      onChanged: (on) =>
-                          setState(() => _teamSize = on ? 3 : null),
-                    ),
-                  // Teams are always of 2 or 3 (Raul, 2026-11-13): nothing to choose.
-                  CategoryGroupsField(
-                    min: _minGroup,
-                    max: _maxGroup,
-                    returnLeg: _returnLeg,
-                    onChanged: (min, max, returnLeg) => setState(() {
-                      _minGroup = min;
-                      _maxGroup = max;
-                      _returnLeg = returnLeg;
-                    }),
-                  ),
-                  // No option to turn on any more: without tests the category says it here.
-                  ...[
-                    const Divider(height: AppSpacing.xl),
-                    _Choice<MatMode>(
-                      label: l10n.categoryMats,
-                      value: _matMode,
-                      options: {
-                        MatMode.own: l10n.categoryMatsOwn,
-                        MatMode.shared: l10n.categoryMatsShared,
-                      },
-                      hint:
-                          '${_matMode == MatMode.shared ? l10n.categoryMatsSharedHint : l10n.categoryMatsOwnHint} '
-                          '${l10n.categoryMatsLater}',
-                      onChanged: (m) => setState(() => _matMode = m),
-                    ),
-                  ],
-                ],
-                const Divider(height: AppSpacing.xl),
-                _Choice<bool>(
-                  label: l10n.categoryPodium,
-                  value: _podium != null,
-                  options: {
-                    false: l10n.categoryPodiumEvent,
-                    true: l10n.categoryPodiumOwn,
-                  },
-                  onChanged: (own) =>
-                      setState(() => _podium = own ? widget.eventPodium : null),
+                const SizedBox(height: AppSpacing.l),
+                DivisionMeasureChoice(
+                  value: _measure,
+                  onChanged: (m) => setState(() => _measure = m),
                 ),
-                if (_podium case final podium?) ...[
+                if (_measure case final measure?) ...[
                   const SizedBox(height: AppSpacing.m),
-                  PodiumFields(
-                    framed: false,
-                    value: podium,
-                    onChanged: (p) => setState(() => _podium = p),
+                  ClassLimitsFields(
+                    over: _over,
+                    upTo: _upTo,
+                    unit: measure == DivisionMeasure.weight ? 'kg' : 'cm',
+                    onChanged: () => setState(() {}),
                   ),
                 ],
+                if (problem != null) ...[
+                  const SizedBox(height: AppSpacing.m),
+                  Text(
+                    problem,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.l),
+                MoreOptions(
+                  title: l10n.testMoreOptions,
+                  summary: widget.format
+                      ? l10n.categoryMoreFormat
+                      : l10n.categoryMorePodium,
+                  initiallyExpanded: _podium != null,
+                  children: [
+                    if (widget.format) ...[
+                      TextFormField(
+                        controller: _length,
+                        decoration: InputDecoration(
+                          labelText: l10n.categoryMatchLength,
+                          helperText: l10n.categoryMatchLengthHint,
+                          helperMaxLines: 3,
+                        ),
+                        keyboardType: TextInputType.datetime,
+                        validator: (v) =>
+                            v == null ||
+                                v.trim().isEmpty ||
+                                parseMatchLength(v) != null
+                            ? null
+                            : l10n.settingsMatchLengthInvalid,
+                      ),
+                      // A team category stays editable as one even if the option went off.
+                      if (widget.teams || _teamSize != null)
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(l10n.categoryByTeams),
+                          value: _teamSize != null,
+                          onChanged: (on) =>
+                              setState(() => _teamSize = on ? 3 : null),
+                        ),
+                      // Teams are always of 2 or 3 (Raul, 2026-11-13): nothing to choose.
+                      CategoryGroupsField(
+                        min: _minGroup,
+                        max: _maxGroup,
+                        returnLeg: _returnLeg,
+                        onChanged: (min, max, returnLeg) => setState(() {
+                          _minGroup = min;
+                          _maxGroup = max;
+                          _returnLeg = returnLeg;
+                        }),
+                      ),
+                      // No option to turn on any more: without tests the category says it here.
+                      ...[
+                        const Divider(height: AppSpacing.xl),
+                        _Choice<MatMode>(
+                          label: l10n.categoryMats,
+                          value: _matMode,
+                          options: {
+                            MatMode.own: l10n.categoryMatsOwn,
+                            MatMode.shared: l10n.categoryMatsShared,
+                          },
+                          hint:
+                              '${_matMode == MatMode.shared ? l10n.categoryMatsSharedHint : l10n.categoryMatsOwnHint} '
+                              '${l10n.categoryMatsLater}',
+                          onChanged: (m) => setState(() => _matMode = m),
+                        ),
+                      ],
+                    ],
+                    const Divider(height: AppSpacing.xl),
+                    _Choice<bool>(
+                      label: l10n.categoryPodium,
+                      value: _podium != null,
+                      options: {
+                        false: l10n.categoryPodiumEvent,
+                        true: l10n.categoryPodiumOwn,
+                      },
+                      onChanged: (own) => setState(
+                        () => _podium = own ? widget.eventPodium : null,
+                      ),
+                    ),
+                    if (_podium case final podium?) ...[
+                      const SizedBox(height: AppSpacing.m),
+                      PodiumFields(
+                        framed: false,
+                        value: podium,
+                        onChanged: (p) => setState(() => _podium = p),
+                      ),
+                    ],
+                  ],
+                ),
               ],
             ),
           ),
@@ -242,7 +323,10 @@ class _CategoryDialogState extends State<CategoryDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(CoreLocalizations.of(context).cancel),
         ),
-        FilledButton(onPressed: _submit, child: Text(l10n.ok)),
+        FilledButton(
+          onPressed: problem == null ? _submit : null,
+          child: Text(l10n.ok),
+        ),
       ],
     );
   }

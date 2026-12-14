@@ -76,10 +76,10 @@ class SportTemplatesTest extends EventApiTest {
     @Test
     void theListComesFromTheTemplatesInOrderWithTheirNames() throws Exception {
         assertThat(sports.latest().stream().map(SportVersion::code))
-                .containsExactly("TAMBO", "GRAPPLING", "GROUND", "THROWS", "TECHNICAL_EXPRESSION");
+                .containsExactly("TAMBO", "GRAPPLING", "GROUND", "THROWS", "TECHNICAL_EXPRESSION", "OTHER");
 
         call(get("/api/v1/events/disciplines"), "club1")
-                .andExpect(jsonPath("$", hasSize(5)))
+                .andExpect(jsonPath("$", hasSize(6)))
                 .andExpect(jsonPath("$[0].discipline").value("TAMBO"))
                 .andExpect(jsonPath("$[0].available").value(true))
                 .andExpect(jsonPath("$[2].names.es").value("Suelo"))

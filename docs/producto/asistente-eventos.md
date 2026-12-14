@@ -10,12 +10,16 @@ y «Nueva fase» de `montar-evento.md` y `modulos/liga-fases.md`.
 | Tipo · Datos · Fases · Categorías · Pruebas · Equipo · Revisar | Tipo · Datos · Categorías · Pruebas · Equipo · Revisar | Datos · Pruebas · Tapices · Qué se trae · Inscritos · Revisar |
 
 - **Tipo**: liga (varias fases que suman) o torneo (un día).
-- **Datos**: nombre; en torneo, fecha, lugar, deporte y tapices («Ya lo sé» o «Lo decido el día»).
+- **Datos**: nombre; en torneo, fecha, lugar, deporte (opcional: «Ninguno de la lista» = «Otro deporte»,
+  reglas en Pruebas) y tapices («Ya lo sé» o «Lo decido el día»). Con un deporte con reglas, «Varias pruebas
+  en el evento» (no por defecto): sin ella no hay paso Pruebas y todas las categorías juegan sus reglas.
+  Medallas, empates, peso y estatura, plegados en «Más opciones».
   Medallas y empates (el general y por categoría), peso y estatura (no se pide, opcional, obligatorio) y,
   en liga, la clasificación global.
 - **Fases** (liga): número de fases, «¿Todas las fases del mismo deporte?» (sí por defecto), la fase 1
   (fecha, lugar, tapices) y lo que ya se sepa de las demás (nombre, fecha, lugar, deporte).
-- **Categorías**: solo nombre y edades. Cómo se compite es de cada prueba.
+- **Categorías**: nombre, edades y, opcional, división por peso o estatura (límites «30, 40» crean
+  -30, -40 y +40). El choque con otra categoría se ve al escribir y no deja guardar.
 - **Pruebas**: desde la plantilla del deporte, copiadas de otro evento o en blanco. Cada prueba dice qué
   categorías la juegan y cómo se compite (solo o por equipos, grupos de N a M, ida y vuelta, tapiz por
   grupo o tapices libres). Una categoría puede tener su **variante** (equipos, tiempo, límite o acciones

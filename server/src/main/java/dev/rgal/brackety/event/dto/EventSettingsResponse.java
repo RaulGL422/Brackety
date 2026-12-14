@@ -1,6 +1,7 @@
 package dev.rgal.brackety.event.dto;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import dev.rgal.brackety.event.CategoryDivision;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategory.Format;
 import dev.rgal.brackety.event.EventCategory.MatMode;
@@ -134,7 +135,8 @@ public record EventSettingsResponse(
             List<UUID> testIds,
             boolean allAges,
             MatMode matMode,
-            PodiumRules podium) {
+            PodiumRules podium,
+            CategoryDivision division) {
 
         public static CategoryResponse of(EventCategory c) {
             return of(c, c.getTestIds());
@@ -156,7 +158,8 @@ public record EventSettingsResponse(
                     testIds,
                     c.isAllAges(),
                     c.getMatMode(),
-                    c.getPodium());
+                    c.getPodium(),
+                    c.getDivision());
         }
     }
 }

@@ -1,6 +1,7 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/more_options.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../club/ui/measures_editor.dart';
 import '../../club/ui/podium_fields.dart';
@@ -130,9 +131,17 @@ class _EventStepState extends State<EventStep> {
           },
         ),
         if (!league) ..._when(l10n),
+        // Most keep the medals and measures as they come (Raul, 2026-12-14).
         if (!phase) ...[
-          _Medals(draft: d, changed: widget.changed),
-          _measures(context, l10n),
+          const SizedBox(height: AppSpacing.l),
+          MoreOptions(
+            title: l10n.testMoreOptions,
+            summary: l10n.setupMoreHint,
+            children: [
+              _Medals(draft: d, changed: widget.changed),
+              _measures(context, l10n),
+            ],
+          ),
         ],
         if (league)
           SwitchListTile(
@@ -172,13 +181,10 @@ class _EventStepState extends State<EventStep> {
       },
     ),
     const SizedBox(height: AppSpacing.s),
-    SportField(
+    SportAndTests(
+      draft: d,
       sports: widget.sports,
-      value: d.discipline,
-      onChanged: (v) {
-        d.discipline = v;
-        widget.changed();
-      },
+      changed: () => setState(widget.changed),
     ),
     const SizedBox(height: AppSpacing.l),
     if (d.mode == SetupMode.tournament) ...[
@@ -238,6 +244,8 @@ class _Requirement extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return DropdownButtonFormField<MeasureRequirement>(
       initialValue: value,
+      // Sized by the form, not by its longest choice: inside «Más opciones» on a phone.
+      isExpanded: true,
       decoration: InputDecoration(labelText: label),
       items: [
         for (final r in MeasureRequirement.values)
@@ -271,6 +279,59 @@ class _Medals extends StatelessWidget {
       children: [
         Text(podiumSummary(l10n, draft.podium)),
         if (own > 0) Text(l10n.setupMedalsOwn(own)),
+      ],
+    );
+  }
+}
+
+/// The event's sport, if it is listed, and whether it has several tests: with one, every
+/// category plays the sport's rules and «Pruebas» is skipped (Raul, 2026-12-14).
+class SportAndTests extends StatelessWidget {
+  const SportAndTests({
+    super.key,
+    required this.draft,
+    required this.sports,
+    required this.changed,
+    this.label,
+  });
+
+  final SetupDraft draft;
+  final List<Sport> sports;
+  final VoidCallback changed;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    final sport = sports
+        .where((s) => s.code == draft.discipline && s.code != otherSport)
+        .firstOrNull;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SportField(
+          sports: sports,
+          value: draft.discipline,
+          label: label,
+          optional: true,
+          helper: l10n.setupSportHelp,
+          onChanged: (v) {
+            draft.discipline = v;
+            changed();
+          },
+        ),
+        if (draft.mode != SetupMode.phase && sport?.template != null)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: draft.severalTests,
+            title: Text(l10n.setupSeveralTests),
+            subtitle: Text(l10n.setupSeveralTestsHint(sport!.name(language))),
+            onChanged: (v) {
+              draft.severalTests = v;
+              changed();
+            },
+          ),
       ],
     );
   }

@@ -18,6 +18,7 @@ import 'setup_steps.dart';
 import 'step_review.dart';
 import 'steps_mats.dart';
 import 'steps_prepare.dart';
+import 'test_sources.dart';
 
 /// The creation assistant (docs/producto/asistente-eventos.md): a new league or tournament, or
 /// [fromEventId]'s league's next phase. [draftId]: goes on with a saved draft.
@@ -71,7 +72,18 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       ..mats = planned?.mats;
   }
 
-  List<SetupStep> get _steps => SetupStep.of(_draft!.mode);
+  List<Sport> _sports = const [];
+
+  /// The rules of the event's sport, when it is listed with them («Otro deporte» has none).
+  Map<String, dynamic>? get _sportRules => switch (_sports
+      .where((s) => s.code == _draft!.discipline && s.code != otherSport)
+      .firstOrNull) {
+    final sport? => sport.template,
+    null => null,
+  };
+
+  List<SetupStep> get _steps =>
+      SetupStep.of(_draft!.mode, withTests: !_draft!.oneSportTest(_sportRules));
 
   SetupStep get _step => _steps[_draft!.step.clamp(0, _steps.length - 1)];
 
@@ -180,6 +192,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     if (d == null || sports == null || (from != null && settings == null)) {
       return const _Loading();
     }
+    _sports = sports;
+    _keepOneSportTest(d);
     final phaseCategories = [
       for (final c in settings?.categories ?? const <EventCategory>[]) c.name,
     ];
@@ -204,27 +218,53 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         d.step > 0 ? _go(d.step - 1) : context.go('/');
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(_title(l10n, league)),
-          actions: [
-            if (!wide)
-              IconButton(
-                tooltip: l10n.setupSaveDraft,
-                onPressed: _busy ? null : _saveAndLeave,
-                icon: const Icon(Icons.save_outlined),
-              ),
-          ],
-        ),
+        appBar: _appBar(l10n, league, wide),
         body: Column(
           children: [
-            if (!wide) _CompactProgress(steps: _steps, current: d.step),
-            _content(wide, d, body),
-            _bar(l10n, d, wide, phaseCategories),
+            if (!wide) CompactProgress(steps: _steps, current: d.step),
+            _content(
+              wide,
+              d,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [body, _nav(l10n, d, phaseCategories)],
+              ),
+            ),
           ],
         ),
       ),
     );
   }
+
+  /// One sport, one test: its rules for every category, kept in step with them.
+  void _keepOneSportTest(SetupDraft d) {
+    if (!d.oneSportTest(_sportRules)) return;
+    final sport = _sports.firstWhere((s) => s.code == d.discipline);
+    d.useOnly(
+      testFromSport(sport, Localizations.localeOf(context).languageCode),
+    );
+  }
+
+  PreferredSizeWidget _appBar(
+    AppLocalizations l10n,
+    League? league,
+    bool wide,
+  ) => AppBar(
+    title: Text(_title(l10n, league)),
+    // Labelled everywhere: an icon alone went unnoticed on a phone.
+    actions: [
+      Padding(
+        padding: const EdgeInsets.only(right: AppSpacing.s),
+        child: TextButton.icon(
+          // The theme's buttons fill their row; in the bar it only needs its words.
+          style: TextButton.styleFrom(minimumSize: const Size(0, 40)),
+          onPressed: _busy ? null : _saveAndLeave,
+          icon: const Icon(Icons.save_outlined),
+          label: Text(wide ? l10n.setupSaveDraft : l10n.setupSaveDraftShort),
+        ),
+      ),
+    ],
+  );
 
   Widget _content(bool wide, SetupDraft d, Widget body) => Expanded(
     child: Row(
@@ -233,6 +273,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         if (wide) SetupRail(steps: _steps, current: d.step, onTap: _go),
         Expanded(
           child: SingleChildScrollView(
+            // A new step starts at its top: «Siguiente» is at the end of the last one.
+            key: ValueKey(d.step),
             padding: const EdgeInsets.all(AppSpacing.l),
             child: Center(
               child: ConstrainedBox(
@@ -246,28 +288,70 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     ),
   );
 
-  Widget _bar(
+  static String _createLabel(AppLocalizations l10n, SetupMode mode) =>
+      switch (mode) {
+        SetupMode.league => l10n.newEventCreateLeague,
+        SetupMode.tournament => l10n.setupCreateTournament,
+        SetupMode.phase => l10n.setupPrepare,
+      };
+
+  /// «Atrás» and «Siguiente» right after the step, where the eye ends (Raul, 2026-12-14: not in
+  /// a bar at the bottom of the window).
+  Widget _nav(
     AppLocalizations l10n,
     SetupDraft d,
-    bool wide,
     List<String> phaseCategories,
   ) {
     final last = d.step >= _steps.length - 1;
-    return _Bar(
-      busy: _busy,
-      wide: wide,
-      canBack: d.step > 0,
-      next: last
-          ? switch (d.mode) {
-              SetupMode.league => l10n.newEventCreateLeague,
-              SetupMode.tournament => l10n.setupCreateTournament,
-              SetupMode.phase => l10n.setupPrepare,
-            }
-          : l10n.setupNext,
-      onBack: () => _go(d.step - 1),
-      onSave: _saveAndLeave,
-      onNext: last ? () => _finish(phaseCategories) : () => _go(d.step + 1),
-      blocked: last && setupProblems(l10n, d, phaseCategories).isNotEmpty,
+    final blocked = last && setupProblems(l10n, d, phaseCategories).isNotEmpty;
+    final next = FilledButton(
+      onPressed: _busy || blocked
+          ? null
+          : last
+          ? () => _finish(phaseCategories)
+          : () => _go(d.step + 1),
+      child: _busy
+          ? const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Text(
+              last ? _createLabel(l10n, d.mode) : l10n.setupNext,
+              overflow: TextOverflow.ellipsis,
+            ),
+    );
+    final back = d.step == 0
+        ? null
+        : OutlinedButton(
+            onPressed: _busy ? null : () => _go(d.step - 1),
+            child: Text(l10n.setupBack),
+          );
+    // A phone: one under the other, the whole width, the main one first.
+    if (WindowSize.of(context) == WindowSize.compact) {
+      return Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.s,
+          children: [next, ?back],
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xl),
+      child: Row(
+        spacing: AppSpacing.m,
+        children: [
+          ?back,
+          // All the free space for the main button, aligned right (#279).
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: next,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -280,106 +364,4 @@ class _Loading extends StatelessWidget {
     appBar: AppBar(),
     body: const Center(child: CircularProgressIndicator()),
   );
-}
-
-class _CompactProgress extends StatelessWidget {
-  const _CompactProgress({required this.steps, required this.current});
-
-  final List<SetupStep> steps;
-  final int current;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.l,
-        AppSpacing.s,
-        AppSpacing.l,
-        0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.setupStepOf(
-              current + 1,
-              steps.length,
-              stepName(l10n, steps[current]),
-            ),
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          LinearProgressIndicator(value: (current + 1) / steps.length),
-        ],
-      ),
-    );
-  }
-}
-
-class _Bar extends StatelessWidget {
-  const _Bar({
-    required this.busy,
-    required this.wide,
-    required this.canBack,
-    required this.next,
-    required this.onBack,
-    required this.onSave,
-    required this.onNext,
-    required this.blocked,
-  });
-
-  final bool busy;
-  final bool wide;
-  final bool canBack;
-  final String next;
-  final VoidCallback onBack;
-  final VoidCallback onSave;
-  final VoidCallback onNext;
-  final bool blocked;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Material(
-      elevation: 3,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.m),
-          child: Row(
-            spacing: AppSpacing.s,
-            children: [
-              if (canBack)
-                OutlinedButton(
-                  onPressed: busy ? null : onBack,
-                  child: Text(l10n.setupBack),
-                ),
-              if (wide)
-                TextButton(
-                  onPressed: busy ? null : onSave,
-                  child: Text(l10n.setupSaveDraft),
-                ),
-              // All the free space goes to the main button, aligned right:
-              // with large text it shrinks before the bar overflows.
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: FilledButton(
-                    onPressed: busy || blocked ? null : onNext,
-                    child: busy
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(next, overflow: TextOverflow.ellipsis),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

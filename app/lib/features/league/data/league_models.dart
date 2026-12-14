@@ -30,6 +30,10 @@ class Sport {
       names[languageCode] ?? names['es'] ?? names.values.firstOrNull ?? code;
 }
 
+/// The sport of an event whose own is not listed (the server's SportCatalog.OTHER): each test
+/// brings its rules.
+const otherSport = 'OTHER';
+
 List<Sport> sportsFromJson(List<dynamic> json) => [
   for (final s in json.cast<Map<String, dynamic>>()) Sport.fromJson(s),
 ];

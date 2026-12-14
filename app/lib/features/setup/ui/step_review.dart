@@ -22,11 +22,6 @@ List<({SetupStep step, String text})> setupProblems(
       step: d.mode == SetupMode.league ? SetupStep.phases : SetupStep.event,
       text: l10n.setupProblemDate,
     ),
-  if (d.discipline == null)
-    (
-      step: d.mode == SetupMode.league ? SetupStep.phases : SetupStep.event,
-      text: l10n.setupProblemSport,
-    ),
   if (d.mode != SetupMode.phase && d.categories.isEmpty)
     (step: SetupStep.categories, text: l10n.setupProblemCategories),
   if (d.mode != SetupMode.phase && d.tests.isEmpty)

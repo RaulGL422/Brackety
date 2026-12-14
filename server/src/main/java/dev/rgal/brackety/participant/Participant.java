@@ -135,14 +135,19 @@ public class Participant {
 
     /**
      * The one place that says which category a participant competes in: the chosen one, or the
-     * one their age on the event day falls in.
+     * one their age on the event day falls in and, among classes of the same ages, their weight or height.
      */
     public Optional<EventCategory> categoryIn(Event event, List<EventCategory> categories) {
         if (categoryId != null) {
             return categories.stream().filter(c -> c.getId().equals(categoryId)).findFirst();
         }
         var age = event.ageOf(getBirthDate());
-        return categories.stream().filter(c -> c.contains(age)).findFirst();
+        var byAge = categories.stream().filter(c -> c.contains(age)).toList();
+        // shortcut: not measured yet, the first class of their ages; the club moves them after the weigh-in.
+        return byAge.stream()
+                .filter(c -> c.getDivision() == null || c.getDivision().fits(heightCm, weightKg))
+                .findFirst()
+                .or(() -> byAge.stream().findFirst());
     }
 
     public void update(

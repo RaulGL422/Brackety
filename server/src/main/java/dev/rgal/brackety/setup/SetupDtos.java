@@ -1,11 +1,13 @@
 package dev.rgal.brackety.setup;
 
+import dev.rgal.brackety.event.CategoryDivision;
 import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.MeasureRequirement;
 import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.ScoringRules;
 import dev.rgal.brackety.event.dto.TestsRequest;
+import dev.rgal.brackety.event.sport.SportCatalog;
 import dev.rgal.brackety.league.dto.LeagueDtos.Carry;
 import dev.rgal.brackety.league.dto.LeagueDtos.PlannedPhase;
 import dev.rgal.brackety.staff.dto.TemporaryAccessResponse;
@@ -36,7 +38,8 @@ public final class SetupDtos {
             @NotBlank @Size(max = 40) String name,
             @Min(0) @Max(120) int minAge,
             @Min(0) @Max(120) int maxAge,
-            @Valid PodiumRules podium) {}
+            @Valid PodiumRules podium,
+            @Valid CategoryDivision division) {}
 
     /** A test with the categories that play it, by name. {@code format} null: the categories keep theirs. */
     public record SetupTest(
@@ -74,7 +77,7 @@ public final class SetupDtos {
     }
 
     /**
-     * A new competition or league. {@code mats}: of the event, or of the league's first phase; {@code plannedPhases}
+     * A new competition or league. {@code discipline} null: a sport not listed ({@link SportCatalog#OTHER}). {@code mats}: of the event, or of the league's first phase; {@code plannedPhases}
      * and {@code phases} (those after the first) only in a league. {@code order}: each category's tests by name, in
      * the order it plays them (a category left out plays them as listed). {@code draftId}: deleted once created.
      */
@@ -83,7 +86,7 @@ public final class SetupDtos {
             @NotBlank @Size(max = 120) String name,
             @NotNull LocalDate date,
             @Size(max = 120) String place,
-            @NotBlank @Size(max = 40) String discipline,
+            @Size(max = 40) String discipline,
             @Min(0) @Max(20) int mats,
             Boolean globalStandings,
             @Min(1) @Max(20) Integer plannedPhases,
@@ -102,7 +105,8 @@ public final class SetupDtos {
     public record SetupResponse(UUID eventId, List<TemporaryAccessResponse> accesses) {}
 
     /**
-     * The next phase of the league (docs/producto/asistente-eventos.md, «Preparar la fase»). {@code attendancePoints}
+     * The next phase of the league (docs/producto/asistente-eventos.md, «Preparar la fase»). {@code discipline} null:
+     * a sport not listed. {@code attendancePoints}
      * and {@code mats} null: as the phase before; {@code matManagers}: each mat's, in order (null: each keeps its own if they come); {@code carry} null: everything but the tests. {@code tests} null: the
      * tests come with {@code carry.tests()}, or it has none yet. {@code reenrol}: people of other phases to enter.
      */
@@ -110,7 +114,7 @@ public final class SetupDtos {
             @NotBlank @Size(max = 120) String name,
             @NotNull LocalDate date,
             @Size(max = 120) String place,
-            @NotBlank @Size(max = 40) String discipline,
+            @Size(max = 40) String discipline,
             @Min(0) @Max(100) Integer attendancePoints,
             @Min(0) @Max(20) Integer mats,
             @Size(max = 20) List<UUID> matManagers,
