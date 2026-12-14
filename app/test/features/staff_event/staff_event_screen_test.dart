@@ -84,6 +84,7 @@ void main() {
           myEventsProvider.overrideWith((ref) async => [event]),
           cachedBoardProvider.overrideWith((ref, matId) async => board),
           rulebookPdfProvider.overrideWith((ref, eventId) async => [1, 2, 3]),
+          testRulebooksProvider.overrideWith((ref, eventId) async => []),
           pdfViewProvider.overrideWithValue(
             (pdf, controller, params) => Text('PDF of ${pdf.length} bytes'),
           ),
