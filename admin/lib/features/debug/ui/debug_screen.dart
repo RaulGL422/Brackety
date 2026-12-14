@@ -8,6 +8,7 @@ import '../../../core/run_action.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/debug_api.dart';
 import '../state/debug_providers.dart';
+import 'scenario_groups.dart';
 
 /// The debug environment's tab (docs/modulos/entornos.md): load a scenario, move the day, save and restore copies.
 class DebugScreen extends ConsumerWidget {
@@ -38,19 +39,9 @@ class DebugScreen extends ConsumerWidget {
             AsyncView(
               value: ref.watch(scenariosProvider),
               onRetry: () => ref.invalidate(scenariosProvider),
-              data: (scenarios) => Column(
-                children: [
-                  for (final s in scenarios)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(s.name),
-                      subtitle: Text(s.description),
-                      trailing: FilledButton.tonal(
-                        onPressed: () => _load(context, ref, s),
-                        child: Text(l10n.debugLoad),
-                      ),
-                    ),
-                ],
+              data: (scenarios) => ScenarioGroups(
+                scenarios: scenarios,
+                onLoad: (s) => _load(context, ref, s),
               ),
             ),
             const SizedBox(height: AppSpacing.xl),

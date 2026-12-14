@@ -319,6 +319,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cargar uno borra todos los datos y deja los del escenario, en el día de hoy o en uno simulado.';
 
   @override
+  String get debugGroupCompetition => 'Competición';
+
+  @override
+  String get debugGroupAccounts => 'Cuentas y acceso';
+
+  @override
+  String get debugGroupOther => 'Otros';
+
+  @override
   String get debugLoad => 'Cargar';
 
   @override
