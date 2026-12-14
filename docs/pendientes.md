@@ -43,6 +43,7 @@ Todo está fusionado; falta comprobarlo en debug o en la Pi.
 - [ ] Panel del club rediseñado (`producto/panel-club-rediseno-2.md`): «Podios y empates» y el podio propio de una categoría; categorías con combates repartidos y su bloque en Directo; un empate por medalla (decidir el puesto y combate de desempate); añadir tapiz con encargado por QR; importar con el texto para la IA. En móvil y escritorio, claro y oscuro.
 - [ ] Inscripciones e importar CSV (`producto/panel-club-rediseno.md`, 6 y 7): filtros y su número, detalle y borrar, inscribir y editar por pasos con la casilla; importar un CSV guardado desde Excel (con y sin «CSV UTF-8») y otro con un error, para ver la línea. En móvil y escritorio, claro y oscuro.
 - [ ] GR-10: subir el PDF del reglamento desde el iPhone (Safari) y abrirlo (#171).
+- [ ] Visor del reglamento (#282): en la APK, abrirlo desde el tapiz, buscar, índice, descargar y volver a la misma página; en escritorio, panel junto al combate.
 - [ ] GR-11: Ajustes con Guardar; añadir un tapiz, salir y volver (#170).
 - [ ] `auth` completo: registro, login y bloqueo, verificación, recuperación, Google, perfiles, cambio de email, borrado y restaurar, exportación; admin con superadmin (`modulos/auth.md`).
 - [ ] `legal-paginas`: páginas, casilla del registro, pie y ajustes.
