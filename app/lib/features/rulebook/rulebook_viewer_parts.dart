@@ -1,5 +1,7 @@
 import 'package:brackety_core/brackety_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -99,7 +101,10 @@ class RulebookSearchBar extends StatelessWidget {
             Expanded(
               child: TextField(
                 controller: query,
-                autofocus: true,
+                // On the web with semantics on, a field focused before the tap
+                // never receives the typing: there the user taps it first.
+                autofocus:
+                    !(kIsWeb && SemanticsBinding.instance.semanticsEnabled),
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search),
