@@ -46,7 +46,8 @@ class ChristmasTrophyScenario implements Scenario {
     /** More children per band than the groups below take, to make groups by hand. */
     static final int EXTRA = 4;
 
-    private static final String WARNING = "Conducta antideportiva";
+    private static final String WARNING = "Pasar la línea del kombo con el tronco o la cabeza";
+    private static final String DISQUALIFIED = "Estrangulación";
 
     private final ChristmasTrophy trophy;
     private final EventService events;
@@ -181,7 +182,7 @@ class ChristmasTrophyScenario implements Scenario {
                 day.send(band, match, MatchEventType.FINISH, null, null, at.plusSeconds(35));
             } else if (!cycle && !disqualified) {
                 disqualified = true;
-                day.send(band, match, MatchEventType.DISQUALIFICATION, loser(winner), WARNING, at.plusSeconds(30));
+                day.send(band, match, MatchEventType.DISQUALIFICATION, loser(winner), DISQUALIFIED, at.plusSeconds(30));
                 day.send(band, match, MatchEventType.FINISH, null, null, at.plusSeconds(35));
             } else {
                 day.point(
