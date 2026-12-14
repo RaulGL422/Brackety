@@ -17,4 +17,3 @@ typedef SaveFile = Future<void> Function(
 
 /// The platform's way to hand a file to the user, as a provider so tests can catch it.
 final saveFileProvider = Provider<SaveFile>((ref) => platform.saveFile);
-
