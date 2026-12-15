@@ -170,6 +170,12 @@ abstract class AppLocalizations {
   /// **'Aún no ha acabado ningún combate.'**
   String get liveRecentEmpty;
 
+  /// No description provided for @liveRecentMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver más (quedan {count})'**
+  String liveRecentMore(int count);
+
   /// No description provided for @matShort.
   ///
   /// In es, this message translates to:

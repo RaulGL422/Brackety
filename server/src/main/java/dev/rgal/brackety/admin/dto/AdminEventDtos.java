@@ -1,5 +1,6 @@
 package dev.rgal.brackety.admin.dto;
 
+import dev.rgal.brackety.event.PhaseState;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
@@ -33,6 +34,7 @@ public final class AdminEventDtos {
             LocalDate date,
             String ownerEmail,
             int entries,
+            PhaseState phaseState,
             List<Mat> mats,
             List<Group> groups,
             List<Team> teams) {}

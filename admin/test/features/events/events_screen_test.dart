@@ -29,6 +29,7 @@ class FakeEventsApi implements EventsApi {
   DioException? error;
   var groups = [group('g1', 1), group('g2', 2)];
   var teams = <AdminTeam>[];
+  var finished = false;
 
   static AdminGroup group(String id, int number) => AdminGroup(
     id: id,
@@ -103,6 +104,7 @@ class FakeEventsApi implements EventsApi {
     date: DateTime(2026, 11, 14),
     ownerEmail: 'club1',
     entries: 75,
+    finished: finished,
     mats: [
       AdminMat(
         id: 'm1',
@@ -197,6 +199,12 @@ class FakeEventsApi implements EventsApi {
     groups = [];
     teams = [];
     return cleared;
+  }
+
+  @override
+  Future<void> forceFinish(String eventId, String reason) async {
+    calls.add('finish $eventId: $reason');
+    finished = true;
   }
 }
 
@@ -509,6 +517,40 @@ void main() {
       find.text('Competition cleared: 2 groups and 1 team deleted.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('force finishing asks the reason and the name, then says so', (
+    tester,
+  ) async {
+    useSize(tester, screenSizes['desktop']!);
+    final api = await open(tester);
+    await openDetail(tester);
+
+    await tester.tap(find.text('Force finish'));
+    await tester.pumpAndSettle();
+    expect(find.text('Force Fase 1 to finish?'), findsOneWidget);
+    final fields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(fields.first, 'Se quedó abierto');
+    await tester.enterText(fields.last, 'Fase 1');
+    await tester.pump();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, 'Force finish'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(api.calls, ['finish e0: Se quedó abierto']);
+    expect(
+      find.text('Force finished; it stays in the audit log.'),
+      findsOneWidget,
+    );
+    expect(find.text('Event finished'), findsOneWidget);
+    expect(find.text('Force finish'), findsNothing);
   });
 
   testWidgets('teams without a group are cleared too, on a phone', (

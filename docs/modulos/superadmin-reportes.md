@@ -16,6 +16,7 @@ Usuario único definido por variables de entorno + Cloudflare Access. Sin otro r
   - **Reiniciar un combate**: se borran sus acciones y las del móvil guardadas para revisión; vuelve a pendiente.
   - **Deshacer un grupo**: se borran el grupo y sus combates (también los disputados); sus alumnos vuelven a estar sin grupo. Un equipo fantasma del grupo se borra con él.
   - **Vaciar la competición**: se borran todos los grupos, combates y equipos (decidido por Raul: los equipos también); se conservan configuración, tapices, encargados e inscritos. El siguiente grupo vuelve a ser el 1.
+  - **Finalizar a la fuerza** (Raul, 2026-12-15): finaliza la fase aunque haya combates en curso o en revisión (quedan sin jugar) o no haya empezado; el club la reabre. Ya finalizada, 409. Auditado como `CONTROL_CHANGE`.
 - Rankings: recálculo.
 - **Reportes**: listado con quién lo envió, tipo, estado y notas.
 
@@ -35,7 +36,7 @@ Usuario único definido por variables de entorno + Cloudflare Access. Sin otro r
 - Con `{"reason"}` y auditoría: `POST /users/{id}/suspend` y `/unsuspend` (204, idempotentes) y `/delete` (`{deletesOn}`): el mismo borrado lógico que pide el usuario (email, purga a los 30 días, se puede restaurar entrando); dueño de eventos, 409 `OWNS_EVENTS`. Cuenta borrada o inexistente, 404.
 - `GET /events?page&size` (size 1-100, por defecto 20; más nuevo primero): `items` con tapices, inscritos, grupos, combates terminados y totales; `total`.
 - `GET /events/{id}`: tapices con su encargado, grupos por número con sus combates en orden (lado = nombre o número de equipo, marcador, estado, en revisión).
-- `POST /matches/{id}/reset`, `POST /groups/{id}/dissolve` (204) y `POST /events/{id}/clear-competition` (`{groups, teams}`), con `{"reason"}` (1-300). Sin motivo, 400 y nada cambia. Inexistente, 404.
+- `POST /matches/{id}/reset`, `POST /groups/{id}/dissolve` (204) `POST /events/{id}/clear-competition` (`{groups, teams}`) y `POST /events/{id}/finish` (204), con `{"reason"}` (1-300). Sin motivo, 400 y nada cambia. Inexistente, 404.
 - Bajo el bloqueo de fila del combate (reiniciar) o del evento (deshacer y vaciar), como el marcador y crear grupo.
 
 ## Pantallas (hecho)

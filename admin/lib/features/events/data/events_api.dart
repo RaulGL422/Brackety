@@ -313,6 +313,7 @@ class AdminEventDetail {
     required this.mats,
     required this.groups,
     this.teams = const [],
+    this.finished = false,
   });
 
   factory AdminEventDetail.fromJson(Map<String, dynamic> json) =>
@@ -334,6 +335,7 @@ class AdminEventDetail {
           for (final t in json['teams'] as List? ?? const [])
             AdminTeam.fromJson(t as Map<String, dynamic>),
         ],
+        finished: json['phaseState'] == 'FINISHED',
       );
 
   final String id;
@@ -343,6 +345,9 @@ class AdminEventDetail {
   final int entries;
   final List<AdminMat> mats;
   final List<AdminGroup> groups;
+
+  /// Its phase is finished: nothing is played or changed until the club reopens it.
+  final bool finished;
   final List<AdminTeam> teams;
 }
 
@@ -450,4 +455,9 @@ class EventsApi {
     final body = response.data!;
     return (groups: body['groups'] as int, teams: body['teams'] as int);
   }
+
+  Future<void> forceFinish(String eventId, String reason) => _dio.post<void>(
+    '$_base/events/$eventId/finish',
+    data: {'reason': reason},
+  );
 }

@@ -859,6 +859,25 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get eventForceFinish => 'Finalizar a la fuerza';
+
+  @override
+  String eventForceFinishTitle(String name) {
+    return '¿Finalizar $name a la fuerza?';
+  }
+
+  @override
+  String get eventForceFinishBody =>
+      'Se finaliza aunque haya combates en curso o en revisión: quedan como están, sin jugar. Nadie puede puntuar ni cambiar nada hasta que el club lo reabra.';
+
+  @override
+  String get eventForceFinished =>
+      'Finalizado a la fuerza; queda en la auditoría.';
+
+  @override
+  String get eventFinished => 'Evento finalizado';
+
+  @override
   String get reasonLabel => 'Motivo';
 
   @override
