@@ -21,5 +21,6 @@ export 'src/theme/brackety_colors.dart';
 export 'src/theme/tokens.dart';
 export 'src/update/update_check.dart';
 export 'src/update/update_gate.dart';
+export 'src/upload/file_upload.dart';
 export 'src/widgets/async_view.dart';
 export 'src/widgets/confirm_dialog.dart';

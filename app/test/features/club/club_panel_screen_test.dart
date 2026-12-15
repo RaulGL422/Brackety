@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:brackety/core/download/file_download.dart';
-import 'package:brackety/core/upload/file_upload.dart';
 import 'package:brackety/features/club/ui/club_panel_screen.dart';
 import 'package:brackety/features/club/ui/downloads_section.dart';
 import 'package:brackety/features/club/ui/participant_form.dart';

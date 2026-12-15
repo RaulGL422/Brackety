@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:brackety/core/download/file_download.dart';
-import 'package:brackety/core/upload/file_upload.dart';
 import 'package:brackety/features/importing/data/import_models.dart';
 import 'package:brackety/features/importing/data/import_repository.dart';
 import 'package:brackety/features/importing/ui/import_screen.dart';

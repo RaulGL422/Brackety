@@ -20,6 +20,7 @@ import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.EventStaffRepository;
 import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.event.OrganizationRepository;
+import dev.rgal.brackety.event.RulebookService;
 import dev.rgal.brackety.league.NewEventService;
 import dev.rgal.brackety.participant.ParticipantRepository;
 import java.nio.charset.StandardCharsets;
@@ -93,6 +94,9 @@ class ChristmasTrophyChaosTest extends AuthIntegrationTest {
 
     @Autowired
     EventOptionsService options;
+
+    @Autowired
+    RulebookService rulebooks;
 
     private final Random random = new Random(Long.getLong("chaos.seed", 2012));
     private final Map<String, String> tokens = new HashMap<>();
@@ -427,7 +431,8 @@ class ChristmasTrophyChaosTest extends AuthIntegrationTest {
                         eventClubs,
                         participants,
                         access,
-                        options)
+                        options,
+                        rulebooks)
                 .setUp(new ScenarioContext(clock), extra);
         eventId = trophy.eventId();
         jdbc.sql("update modality set min_rest_seconds = 0, changeover_seconds = 0")
