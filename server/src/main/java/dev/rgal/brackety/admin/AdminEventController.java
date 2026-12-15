@@ -61,4 +61,10 @@ class AdminEventController {
     Cleared clearCompetition(@PathVariable UUID eventId, @Valid @RequestBody ReasonRequest request) {
         return events.clearCompetition(eventId, request.reason());
     }
+
+    @PostMapping("/events/{eventId}/finish")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void forceFinish(@PathVariable UUID eventId, @Valid @RequestBody ReasonRequest request) {
+        events.forceFinish(eventId, request.reason());
+    }
 }

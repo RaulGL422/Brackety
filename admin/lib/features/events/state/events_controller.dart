@@ -84,6 +84,9 @@ class EventDetailController extends AsyncNotifier<AdminEventDetail> {
   Future<Cleared> clearCompetition(String reason) =>
       _run(() => _api.clearCompetition(eventId, reason));
 
+  Future<void> forceFinish(String reason) =>
+      _run(() => _api.forceFinish(eventId, reason));
+
   Future<void> moveGroup(String groupId, String matId) =>
       _run(() => _api.moveGroup(eventId, groupId, matId));
 

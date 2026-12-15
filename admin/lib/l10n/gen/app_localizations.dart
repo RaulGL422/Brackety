@@ -1442,6 +1442,36 @@ abstract class AppLocalizations {
   /// **'Competición vaciada: {groups, plural, =1{1 grupo} other{{groups} grupos}} y {teams, plural, =1{1 equipo} other{{teams} equipos}} borrados.'**
   String competitionCleared(int groups, int teams);
 
+  /// No description provided for @eventForceFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizar a la fuerza'**
+  String get eventForceFinish;
+
+  /// No description provided for @eventForceFinishTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Finalizar {name} a la fuerza?'**
+  String eventForceFinishTitle(String name);
+
+  /// No description provided for @eventForceFinishBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se finaliza aunque haya combates en curso o en revisión: quedan como están, sin jugar. Nadie puede puntuar ni cambiar nada hasta que el club lo reabra.'**
+  String get eventForceFinishBody;
+
+  /// No description provided for @eventForceFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizado a la fuerza; queda en la auditoría.'**
+  String get eventForceFinished;
+
+  /// No description provided for @eventFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento finalizado'**
+  String get eventFinished;
+
   /// No description provided for @reasonLabel.
   ///
   /// In es, this message translates to:
