@@ -15,3 +15,4 @@ Anteriores:
 - 2026-12-15 · Fuera el traspaso de `club1` a la cuenta de la entidad (`f1-handover.sh`) · Raul: ya no hace falta.
 - 2026-12-15 · Fuera la guía para pasar los datos de la F1 a producción (y su cesión al club) · Raul: ya no hace falta.
 - 2026-12-15 · El superadmin puede finalizar a la fuerza un evento (fase), aunque haya combates en curso o en revisión o no haya empezado; esos combates quedan como están y el club puede reabrirlo · Raul: salida para eventos que se quedan abiertos.
+- 2026-12-15 · Pantalla de la liga rehecha, «Ajustes de la liga» aparte, entrega de premios de la liga y ajuste «Premios» configurable (`producto/premios.md`) · Raul, sobre el canvas «Pantalla de la liga · rediseño».
