@@ -16,7 +16,7 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** F1-4: the warning reasons come from the sport, the club may change them, and the referee picks from them. */
+/** F1-4: the warning reasons come from the sport, the club may change them, and the mat manager picks from them. */
 class WarningReasonsTest extends ScoreboardApiTest {
 
     @Autowired
@@ -27,7 +27,7 @@ class WarningReasonsTest extends ScoreboardApiTest {
     }
 
     @Test
-    void theSportsListUntilTheClubWritesItsOwnWhichTheRefereeGets() throws Exception {
+    void theSportsListUntilTheClubWritesItsOwnWhichTheMatManagerGets() throws Exception {
         call(get("/api/v1/events/" + eventId + "/settings"), "club1")
                 .andExpect(jsonPath("$.warningReasons.own").doesNotExist())
                 .andExpect(jsonPath("$.warningReasons.sport", hasItem("Ataque de pique")));

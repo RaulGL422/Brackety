@@ -42,7 +42,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * Server battery, «Migraciones» (docs/04-testing.md, GR-8): the hall's database of the last release, with the
  * yoseikan-f1 event in use (phase started, groups, teams, finished matches, one in progress, a QR access), is updated
  * to this version the way the server does on start (Flyway), and the day goes on: nothing is lost and the club,
- * the referees and the downloads work on it. The data comes from {@code tools/MigrationSnapshot.java}, run at each
+ * the mat managers and the downloads work on it. The data comes from {@code tools/MigrationSnapshot.java}, run at each
  * release; from zero, every other test already migrates an empty database.
  */
 @SpringBootTest(
@@ -117,6 +117,9 @@ class MigrationFromReleaseTest {
         postgres.close();
     }
 
+    /** Tables the migrations after the release add rows to on purpose (a new sport, a new version). */
+    private static final java.util.Set<String> SEEDED = java.util.Set.of("sport_template", "sport_template_version");
+
     @Test
     void everyRowOfTheReleaseIsStillThere() {
         assertThat(LOADED).isNotEmpty();
@@ -125,16 +128,19 @@ class MigrationFromReleaseTest {
                 .list();
         LOADED.forEach((table, rows) -> {
             assertThat(tables).as("table %s", table).contains(table);
-            assertThat(jdbc.sql("select count(*) from " + table)
-                            .query(Long.class)
-                            .single())
-                    .as("rows of %s", table)
-                    .isEqualTo(rows);
+            var now =
+                    jdbc.sql("select count(*) from " + table).query(Long.class).single();
+            // A later migration may seed a table (a new version of a sport), never take rows away.
+            if (SEEDED.contains(table)) {
+                assertThat(now).as("rows of %s", table).isGreaterThanOrEqualTo(rows);
+            } else {
+                assertThat(now).as("rows of %s", table).isEqualTo(rows);
+            }
         });
         assertThat(LOADED.get("fight_match")).isPositive();
     }
 
-    // The update lands in the middle of the day: the referee ends the match left open, the next one
+    // The update lands in the middle of the day: the mat manager ends the match left open, the next one
     // starts, the club sees standings and downloads, and finishes the phase.
     @Test
     void theDayGoesOnAfterTheUpdate() throws Exception {
@@ -150,7 +156,7 @@ class MigrationFromReleaseTest {
         var running = jdbc.sql("select id from fight_match where status = 'IN_PROGRESS'")
                 .query(UUID.class)
                 .single();
-        // Its time ran out meanwhile: the referee ends it with the score it had.
+        // Its time ran out meanwhile: the mat manager ends it with the score it had.
         act("arbitro2", running, "{\"type\":\"FINISH\"");
 
         var mat1 = jdbc.sql("select id from mat where event_id = ? and number = 1")
@@ -174,9 +180,11 @@ class MigrationFromReleaseTest {
         body("club1", post(events(event, "/phase/finish")));
     }
 
-    private void act(String referee, UUID match, String action) throws Exception {
+    private void act(String matManager, UUID match, String action) throws Exception {
         var known = rows("select count(*) from match_event where match_id = '" + match + "' and not automatic");
-        body(referee, post("/api/v1/matches/" + match + "/events").content(action + ",\"knownEvents\":" + known + "}"));
+        body(
+                matManager,
+                post("/api/v1/matches/" + match + "/events").content(action + ",\"knownEvents\":" + known + "}"));
     }
 
     private String body(String username, MockHttpServletRequestBuilder request) throws Exception {

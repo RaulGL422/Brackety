@@ -32,7 +32,7 @@ Future<bool> confirmFinish(BuildContext context, MatchView view) async {
           child: Text(
             winner == null
                 ? l10n.stripFinish
-                : l10n.finishConfirmWins(shortName(l10n, view.corner(winner))),
+                : l10n.finishConfirmWins(shortName(l10n, view, winner)),
           ),
         ),
         TextButton(

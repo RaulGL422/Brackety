@@ -35,7 +35,7 @@ Future<void> _control(BuildContext context, Future<void> Function() change) {
   );
 }
 
-/// A mat in use (with or without a referee yet) other than [current]; null if cancelled.
+/// A mat in use (with or without a mat manager yet) other than [current]; null if cancelled.
 Future<AdminMat?> _pickMat(
   BuildContext context,
   AdminEventDetail event, {
@@ -61,7 +61,7 @@ Future<AdminMat?> _pickMat(
             child: Text(
               l10n.controlMatOption(
                 m.number,
-                m.referee ?? l10n.controlNoReferee,
+                m.matManager ?? l10n.controlNoMatManager,
                 m.plan.length,
               ),
             ),
@@ -209,7 +209,7 @@ class GroupControlButtons extends ConsumerWidget {
   }
 }
 
-/// On a mat with a referee: put it out of use. Each individual group with pending matches goes
+/// On a mat with a mat manager: put it out of use. Each individual group with pending matches goes
 /// to the mat chosen for it, or the one free first; it takes no more team matches.
 class DisableMatButton extends ConsumerWidget {
   const DisableMatButton({super.key, required this.event, required this.mat});
@@ -243,7 +243,7 @@ class DisableMatButton extends ConsumerWidget {
   }
 }
 
-/// On a mat out of use: back in use with the referee it had.
+/// On a mat out of use: back in use with the mat manager it had.
 class EnableMatButton extends ConsumerWidget {
   const EnableMatButton({super.key, required this.event, required this.mat});
 
@@ -324,9 +324,9 @@ class _DisableMatDialogState extends State<_DisableMatDialog> {
                         DropdownMenuItem(
                           value: m.id,
                           child: Text(
-                            m.referee == null
-                                ? l10n.eventMatNoReferee(m.number)
-                                : l10n.eventMatReferee(m.number, m.referee!),
+                            m.matManager == null
+                                ? l10n.eventMatNoMatManager(m.number)
+                                : l10n.eventMatManager(m.number, m.matManager!),
                           ),
                         ),
                     ],

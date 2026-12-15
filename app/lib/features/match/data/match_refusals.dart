@@ -37,11 +37,11 @@ enum MatchRefusal {
   /// The fighter has not scored the actions this one requires.
   missingRequired,
 
-  /// The referee only names the winner of a tie that no tiebreaker settles.
-  noRefereeDecision,
+  /// The mat manager only names the winner of a tie that no tiebreaker settles.
+  noMatManagerDecision,
 
-  /// Tied after every tiebreaker: the referee names the winner before finishing.
-  refereePending,
+  /// Tied after every tiebreaker: the mat manager names the winner before finishing.
+  matManagerPending,
   notForAge,
   inReview,
   matBusy,
@@ -58,7 +58,7 @@ extension _MatchRefusals on MatchState {
       MatchAction.oneHandWarning => !scoring.oneHandWarnings,
       MatchAction.submission => scoring.finishes.isEmpty,
       MatchAction.extraTime => !scoring.hasExtraTime,
-      MatchAction.refereeDecision => !scoring.hasRefereeDecision,
+      MatchAction.matManagerDecision => !scoring.hasMatManagerDecision,
       MatchAction.positionReset => !scoring.hasPositionReset,
       MatchAction.clockAdjust => !timed,
       _ => false,
@@ -117,8 +117,8 @@ extension _MatchRefusals on MatchState {
       MatchAction.clockAdjust => _refuseClockAdjust(now, delta, overButTime),
       MatchAction.extraTime =>
         needsExtraTime(now) ? null : MatchRefusal.noExtraTime,
-      MatchAction.refereeDecision =>
-        needsRefereeDecision(now) ? null : MatchRefusal.noRefereeDecision,
+      MatchAction.matManagerDecision =>
+        needsMatManagerDecision(now) ? null : MatchRefusal.noMatManagerDecision,
       MatchAction.undo =>
         _lastUndoable == null ? MatchRefusal.nothingToUndo : null,
       MatchAction.finish =>
@@ -126,8 +126,8 @@ extension _MatchRefusals on MatchState {
             ? MatchRefusal.notOver
             : needsExtraTime(now)
             ? MatchRefusal.extraTimePending
-            : needsRefereeDecision(now)
-            ? MatchRefusal.refereePending
+            : needsMatManagerDecision(now)
+            ? MatchRefusal.matManagerPending
             : null,
       MatchAction.cancel => _started ? null : MatchRefusal.notStarted,
       MatchAction.reopen => MatchRefusal.notFinished,
@@ -140,7 +140,7 @@ extension _MatchRefusals on MatchState {
     if (_disqualified != null ||
         _submittedBy != null ||
         _extraTimeWinner != null ||
-        _refereeWinner != null) {
+        _matManagerWinner != null) {
       return MatchRefusal.over;
     }
     return side != null && _tallies[side]!.points < value

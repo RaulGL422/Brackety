@@ -5,6 +5,7 @@ import dev.rgal.brackety.auth.account.AccountRepository;
 import dev.rgal.brackety.auth.account.Cif;
 import dev.rgal.brackety.auth.account.Profile;
 import dev.rgal.brackety.auth.account.ProfileRepository;
+import dev.rgal.brackety.auth.account.ProfileType;
 import dev.rgal.brackety.auth.account.VerifiedAccounts;
 import dev.rgal.brackety.common.crypto.Sha256;
 import dev.rgal.brackety.event.Event;
@@ -13,6 +14,8 @@ import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
 import dev.rgal.brackety.event.EventKind;
+import dev.rgal.brackety.event.EventOptions;
+import dev.rgal.brackety.event.EventOptionsService;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventRepository;
@@ -25,8 +28,10 @@ import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.event.Modality;
 import dev.rgal.brackety.event.Modality.FormatRules;
 import dev.rgal.brackety.event.OrganizationRepository;
+import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.RulebookService;
 import dev.rgal.brackety.event.StaffNames;
+import dev.rgal.brackety.event.TestRulebook;
 import dev.rgal.brackety.event.sport.SportCatalog;
 import dev.rgal.brackety.event.sport.SportVersion;
 import dev.rgal.brackety.eventpackage.EventPackage.Category;
@@ -51,8 +56,10 @@ import dev.rgal.brackety.participant.PersonRepository;
 import jakarta.validation.Validator;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.Base64;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -109,6 +116,7 @@ public class EventPackageService {
     private final Clock clock;
     private final StaffNames staffNames;
     private final RulebookService rulebooks;
+    private final EventOptionsService options;
 
     EventPackageService(
             EventService eventService,
@@ -132,7 +140,8 @@ public class EventPackageService {
             SportCatalog sports,
             Clock clock,
             StaffNames staffNames,
-            RulebookService rulebooks) {
+            RulebookService rulebooks,
+            EventOptionsService options) {
         this.eventService = eventService;
         this.access = access;
         this.events = events;
@@ -155,6 +164,7 @@ public class EventPackageService {
         this.clock = clock;
         this.staffNames = staffNames;
         this.rulebooks = rulebooks;
+        this.options = options;
     }
 
     /** "liga-yoseikan-fase-1-2027-03-10": a file name for the event's exports. */
@@ -187,8 +197,10 @@ public class EventPackageService {
         var eventOrganizations = organizations.findByEventIdOrderByName(eventId);
         var organizationNames = eventOrganizations.stream()
                 .collect(Collectors.toMap(EventOrganization::getId, EventOrganization::getName));
-        var settings = settings(event);
-        var testNames = event.tests().stream().collect(Collectors.toMap(Modality::getId, Modality::getName));
+        var testBooks =
+                rulebooks.findTests(eventId).stream().collect(Collectors.toMap(TestRulebook::getModalityId, r -> r));
+        var settings = settings(event, options.of(event, eventCategories), testBooks, categoryNames);
+        var testNames = Modality.names(event);
         var result = new EventPackage(
                 EventPackage.versionFor(settings),
                 clock.instant(),
@@ -210,13 +222,15 @@ public class EventPackageService {
                                 c.getMinGroupSize(),
                                 c.getMaxGroupSize(),
                                 c.isReturnLeg(),
-                                c.getTestIds().stream().map(testNames::get).toList()))
+                                c.getTestIds().stream().map(testNames::get).toList(),
+                                c.getMatMode() == EventCategory.MatMode.OWN ? null : c.getMatMode(),
+                                c.getPodium()))
                         .toList(),
                 eventOrganizations.stream()
                         .map(o -> new OrganizationEntry(o.getName(), o.getShortName()))
                         .toList(),
                 mats.findByEventIdOrderByNumber(eventId).stream()
-                        .map(m -> new MatEntry(m.getNumber(), usernames.get(m.getRefereeAccountId())))
+                        .map(m -> new MatEntry(m.getNumber(), usernames.get(m.getMatManagerAccountId())))
                         .toList(),
                 participants.findByEventIdOrderByFirstNameAscLastNameAsc(eventId).stream()
                         .map(p -> new ParticipantEntry(
@@ -276,6 +290,137 @@ public class EventPackageService {
                     "the database already has an event: a package only loads into an empty one");
         }
         EventPackageRules.check(p, validator);
+        return insert(p, usernamePasswords);
+    }
+
+    /**
+     * The superadmin gives a club account a new event set up as the package's (settings, tests, categories, mats and
+     * rulebooks) but with nobody in it: no participants, staff, clubs or results. With {@code dryRun} nothing is
+     * created and the account, name and date may be null: it only says what the file brings.
+     */
+    @Transactional
+    public TemplateImport importTemplate(
+            byte[] content, UUID ownerAccountId, String name, LocalDate date, boolean dryRun) {
+        var owner = ownerAccountId == null ? null : clubUsername(ownerAccountId);
+        EventPackage p;
+        try {
+            p = parse(content);
+        } catch (InvalidEventPackageException e) {
+            throw EventException.invalid("Not a valid event file: " + e.getMessage());
+        }
+        if (!dryRun && (owner == null || name == null || name.isBlank() || date == null)) {
+            throw EventException.invalid("The account, name and date are needed.");
+        }
+        var template = withNobody(
+                p,
+                owner != null ? owner : p.owner().username(),
+                name != null && !name.isBlank() ? name.strip() : p.event().name(),
+                date != null ? date : p.event().date());
+        try {
+            EventPackageRules.check(template, validator);
+        } catch (InvalidEventPackageException e) {
+            throw EventException.invalid("Not a valid event file: " + e.getMessage());
+        }
+        var eventId = dryRun ? null : insert(template, false).eventId();
+        return TemplateImport.of(eventId, p);
+    }
+
+    /** What an event import brings and what it leaves out. {@code eventId}: null in a dry run. */
+    public record TemplateImport(
+            UUID eventId,
+            String name,
+            List<String> categories,
+            int tests,
+            int testRulebooks,
+            int mats,
+            boolean rulebook,
+            int participants,
+            int staff,
+            int organizations,
+            boolean results) {
+
+        static TemplateImport of(UUID eventId, EventPackage p) {
+            var tests = p.event().testsOrEmpty().stream()
+                    .filter(t -> t.category() == null)
+                    .toList();
+            var owner = p.owner().username();
+            return new TemplateImport(
+                    eventId,
+                    p.event().name(),
+                    p.categories().stream().map(Category::name).toList(),
+                    tests.size(),
+                    (int) tests.stream().filter(t -> t.rulebook() != null).count(),
+                    p.mats().size(),
+                    p.rulebook() != null,
+                    p.participants().size(),
+                    (int) p.staff().stream()
+                            .filter(m -> !m.username().equals(owner))
+                            .count(),
+                    p.organizationsOrEmpty().size(),
+                    p.results() != null && !p.results().isEmpty());
+        }
+    }
+
+    private String clubUsername(UUID accountId) {
+        var account = accounts.findById(accountId).orElseThrow(EventException::notFound);
+        if (profiles.findByAccountId(accountId).stream().noneMatch(p -> p.getType() == ProfileType.CLUB)) {
+            throw EventException.invalid("The account has no Club profile.");
+        }
+        return account.getEmail();
+    }
+
+    // The package's setup, owned by {@code username} alone, with a new name and date and nobody else in it.
+    private static EventPackage withNobody(EventPackage p, String username, String name, LocalDate date) {
+        var s = p.event();
+        var settings = new Settings(
+                name,
+                date,
+                s.matchSeconds(),
+                s.pointsLimit(),
+                s.changeoverSeconds(),
+                s.attendancePoints(),
+                null,
+                s.teamMatchSeconds(),
+                s.teamPointsLimit(),
+                s.minRestSeconds(),
+                s.weightRequirement(),
+                s.heightRequirement(),
+                s.warningReasons(),
+                s.scoring(),
+                s.tests(),
+                s.sharedMats(),
+                s.podium());
+        var l = p.league();
+        var league = l == null || l.kind() != EventKind.COMPETITION
+                ? l
+                : new LeagueEntry(
+                        name,
+                        l.phaseNumber(),
+                        l.discipline(),
+                        l.podium(),
+                        l.categoryPodiums(),
+                        l.globalStandings(),
+                        l.kind());
+        return new EventPackage(
+                p.schemaVersion(),
+                p.exportedAt(),
+                settings,
+                league,
+                new EventPackage.Owner(username, null, null),
+                List.of(new EventPackage.StaffMember(username, EventRole.CLUB)),
+                p.categories(),
+                List.of(),
+                p.mats().stream()
+                        .map(m -> new EventPackage.MatEntry(m.number(), null))
+                        .toList(),
+                List.of(),
+                null,
+                List.of(),
+                p.rulebook(),
+                List.of());
+    }
+
+    private LoadedPackage insert(EventPackage p, boolean usernamePasswords) {
         var passwords = new HashMap<String, String>();
         var accountIds = createAccounts(p, passwords, usernamePasswords);
         var settings = p.event();
@@ -315,9 +460,29 @@ public class EventPackageService {
         event.setMeasureRequirements(settings.weightRequirement(), settings.heightRequirement());
         event.setWarningReasons(settings.warningReasons());
         for (var t : settings.testsOrEmpty()) {
-            Modality.addTest(event, t.name().strip(), new FormatRules(t.matchSeconds(), t.pointsLimit()), t.scoring());
+            if (t.category() != null) {
+                continue;
+            }
+            Modality.addTest(
+                            event,
+                            t.name().strip(),
+                            new FormatRules(t.matchSeconds(), t.pointsLimit()),
+                            t.scoring(),
+                            t.minRestSeconds())
+                    .setWarningReasons(t.warningReasons());
         }
         event = events.saveAndFlush(event);
+        for (var t : settings.testsOrEmpty()) {
+            if (t.rulebook() != null) {
+                var name = t.name().strip();
+                var testId = event.tests().stream()
+                        .filter(m -> m.getName().equals(name))
+                        .findFirst()
+                        .orElseThrow()
+                        .getId();
+                rulebooks.putTest(event.getId(), testId, t.rulebook().fileName(), pdf(t.rulebook()));
+            }
+        }
         for (var member : p.staff()) {
             staff.save(new EventStaff(event.getId(), accountIds.get(member.username()), member.role()));
         }
@@ -332,7 +497,7 @@ public class EventPackageService {
             }
         }
         for (var mat : p.mats()) {
-            mats.save(new Mat(event.getId(), mat.number(), accountIds.get(mat.refereeUsername())));
+            mats.save(new Mat(event.getId(), mat.number(), accountIds.get(mat.matManagerUsername())));
         }
         var categoryIds = new HashMap<String, UUID>();
         for (var c : p.categories()) {
@@ -340,6 +505,18 @@ public class EventPackageService {
             category.setTestIds(testIds(event, c));
             category = categories.save(category);
             categoryIds.put(category.getName(), category.getId());
+        }
+        addVariants(event, settings.testsOrEmpty(), categoryIds);
+        if (settings.sharedMats() != null || settings.podium() != null) {
+            var unset = options.of(event);
+            options.set(
+                    event.getId(),
+                    new EventOptions(
+                            unset.multipleTests(),
+                            unset.teamCategories(),
+                            unset.wildcards(),
+                            Boolean.TRUE.equals(settings.sharedMats()),
+                            settings.podium()));
         }
         var organizationIds = new HashMap<String, UUID>();
         for (var o : p.organizationsOrEmpty()) {
@@ -352,13 +529,7 @@ public class EventPackageService {
             participants.save(newParticipant(event.getId(), entry, categoryIds, organizationIds));
         }
         if (p.rulebook() != null) {
-            byte[] pdf;
-            try {
-                pdf = Base64.getDecoder().decode(p.rulebook().pdf());
-            } catch (IllegalArgumentException e) {
-                throw EventException.invalid("The rulebook in the file is damaged.");
-            }
-            rulebooks.put(event.getId(), p.rulebook().fileName(), pdf);
+            rulebooks.put(event.getId(), p.rulebook().fileName(), pdf(p.rulebook()));
         }
         if (p.results() != null && !p.results().isEmpty()) {
             participants.flush();
@@ -577,7 +748,7 @@ public class EventPackageService {
                                 .collect(Collectors.joining(",")),
                         e.getValue(),
                         p.mats().stream()
-                                .filter(m -> e.getKey().equals(m.refereeUsername()))
+                                .filter(m -> e.getKey().equals(m.matManagerUsername()))
                                 .map(m -> String.valueOf(m.number()))
                                 .collect(Collectors.joining(","))))
                 .toList();
@@ -587,7 +758,7 @@ public class EventPackageService {
     private EventPackage parse(byte[] content) {
         var packageJson = isZip(content) ? fromZip(content) : content;
         try {
-            var tree = json.readTree(packageJson);
+            var tree = json.readTree(fromBeforeMatManagers(packageJson));
             var version = tree.get("schemaVersion");
             if (version == null || !version.isInt()) {
                 throw new InvalidEventPackageException("not an event package: schemaVersion is missing");
@@ -600,6 +771,17 @@ public class EventPackageService {
         } catch (JacksonException e) {
             throw new InvalidEventPackageException("not valid JSON for an event package at " + path(e));
         }
+    }
+
+    /**
+     * A file written before «Árbitro» became «Encargado» (2026-12-09) names the role, its tiebreak and its decision the
+     * old way: read as the new names, so a package prepared before the update still starts the hall's server.
+     */
+    private static String fromBeforeMatManagers(byte[] packageJson) {
+        return new String(packageJson, StandardCharsets.UTF_8)
+                .replace("\"refereeUsername\"", "\"matManagerUsername\"")
+                .replace("\"REFEREE\"", "\"MAT_MANAGER\"")
+                .replace("\"REFEREE_DECISION\"", "\"MAT_MANAGER_DECISION\"");
     }
 
     static boolean isZip(byte[] content) {
@@ -669,7 +851,27 @@ public class EventPackageService {
         return value == null || value.isBlank() ? null : value.strip();
     }
 
-    private static Settings settings(Event event) {
+    // The mats' and podium choices only when not the defaults, so packages without them stay as they were.
+    private static byte[] pdf(EventPackage.RulebookEntry rulebook) {
+        try {
+            return Base64.getDecoder().decode(rulebook.pdf());
+        } catch (IllegalArgumentException e) {
+            throw EventException.invalid("The rulebook in the file is damaged.");
+        }
+    }
+
+    private static EventPackage.RulebookEntry rulebookEntry(TestRulebook r) {
+        return r == null
+                ? null
+                : new EventPackage.RulebookEntry(
+                        r.getFileName(), Base64.getEncoder().encodeToString(r.getContent()));
+    }
+
+    private static Settings settings(
+            Event event,
+            EventOptions eventOptions,
+            Map<UUID, TestRulebook> testBooks,
+            Map<UUID, String> categoryNames) {
         return new Settings(
                 event.getName(),
                 event.getEventDate(),
@@ -685,13 +887,51 @@ public class EventPackageService {
                 event.getOwnHeightRequirement(),
                 event.getOwnWarningReasons(),
                 event.modality().scoring(),
-                event.tests().stream()
+                Modality.names(event).keySet().stream()
+                        .map(id -> Modality.find(event, id).orElseThrow())
+                        .sorted(Comparator.comparingInt(Modality::getPosition))
                         .map(t -> new TestEntry(
                                 t.getName(),
                                 t.individual().matchSeconds(),
                                 t.individual().pointsLimit(),
-                                t.scoring()))
-                        .toList());
+                                t.scoring(),
+                                t.getMinRestSeconds(),
+                                t.getOwnWarningReasons(),
+                                t.isVariant() ? null : rulebookEntry(testBooks.get(t.getId())),
+                                t.isVariant() ? categoryNames.get(t.getCategoryId()) : null))
+                        .toList(),
+                eventOptions.sharedMats() ? Boolean.TRUE : null,
+                eventOptions.podium().equals(PodiumRules.DEFAULT) ? null : eventOptions.podium());
+    }
+
+    /** Each category's variant goes in its test's place in that category's order. */
+    private void addVariants(Event event, List<TestEntry> tests, Map<String, UUID> categoryIds) {
+        var variants = tests.stream().filter(t -> t.category() != null).toList();
+        if (variants.isEmpty()) {
+            return;
+        }
+        for (var t : variants) {
+            var base = event.tests().stream()
+                    .filter(m -> m.getName().equals(t.name().strip()))
+                    .findFirst()
+                    .orElseThrow(() -> new InvalidEventPackageException("variant of unknown test " + t.name()));
+            var categoryId = categoryIds.get(t.category().strip());
+            if (categoryId == null) {
+                throw new InvalidEventPackageException("variant of unknown category " + t.category());
+            }
+            Modality.addVariant(
+                    event, base, categoryId, new FormatRules(t.matchSeconds(), t.pointsLimit()), t.scoring());
+        }
+        var saved = events.saveAndFlush(event);
+        var all = Modality.names(saved).keySet().stream()
+                .map(id -> Modality.find(saved, id).orElseThrow())
+                .toList();
+        for (var variant : all.stream().filter(Modality::isVariant).toList()) {
+            var category = categories.findById(variant.getCategoryId()).orElseThrow();
+            category.setTestIds(category.getTestIds().stream()
+                    .map(id -> id.equals(variant.getVariantOf()) ? variant.getId() : id)
+                    .toList());
+        }
     }
 
     // A category names its tests; they must be the event's.

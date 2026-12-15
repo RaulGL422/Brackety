@@ -38,14 +38,34 @@ public class StaffNames {
     @Transactional(readOnly = true)
     public Map<UUID, String> labels(UUID eventId) {
         var result = new HashMap<UUID, String>();
-        jdbc.sql("""
-                        select a.id, a.email, n.name from account a
-                        left join event_staff_name n on n.account_id = a.id and n.event_id = :eventId
-                        where a.id in (select account_id from event_staff where event_id = :eventId)
-                           or a.id in (select created_by from fight_group where event_id = :eventId)""").param("eventId", eventId).query(rs -> {
+        labelsQuery(eventId).query(rs -> {
             result.put(rs.getObject("id", UUID.class), label(rs.getString("name"), rs.getString("email")));
         });
         return result;
+    }
+
+    /**
+     * What the live view shows of each person (seen by helpers too): the name the club gave them, or their sign-in
+     * without the email's domain.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> shortLabels(UUID eventId) {
+        var result = new HashMap<UUID, String>();
+        labelsQuery(eventId).query(rs -> {
+            var name = rs.getString("name");
+            var signIn = rs.getString("email");
+            var at = signIn.indexOf('@');
+            result.put(rs.getObject("id", UUID.class), name != null ? name : at < 0 ? signIn : signIn.substring(0, at));
+        });
+        return result;
+    }
+
+    private JdbcClient.StatementSpec labelsQuery(UUID eventId) {
+        return jdbc.sql("""
+                        select a.id, a.email, n.name from account a
+                        left join event_staff_name n on n.account_id = a.id and n.event_id = :eventId
+                        where a.id in (select account_id from event_staff where event_id = :eventId)
+                           or a.id in (select created_by from fight_group where event_id = :eventId)""").param("eventId", eventId);
     }
 
     public static String label(String name, String signIn) {

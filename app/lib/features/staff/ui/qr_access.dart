@@ -9,71 +9,42 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/api_error.dart';
+import '../../events/data/my_event.dart';
 import '../../events/state/club_providers.dart';
 import '../data/staff_repository.dart';
 import '../data/temporary_access.dart';
-
-/// Opens the QR access for someone without an account: their name, then the QR to scan.
-class QrAccessButton extends ConsumerWidget {
-  const QrAccessButton({
-    super.key,
-    required this.eventId,
-    required this.role,
-    this.mat,
-    this.replaces,
-  });
-
-  final String eventId;
-  final StaffRole role;
-
-  /// For a referee: the mat they take.
-  final int? mat;
-
-  /// Who has [mat] now, if anyone: they leave it with the new QR.
-  final String? replaces;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    return IconButton(
-      icon: const Icon(Icons.qr_code_2),
-      tooltip: mat == null
-          ? l10n.qrAccessCreateHelper
-          : l10n.qrAccessCreateReferee(mat!),
-      onPressed: () async {
-        if (replaces case final name? when mat != null) {
-          final l10n = AppLocalizations.of(context);
-          final go = await confirmAction(
-            context,
-            body: l10n.qrAccessReplacesReferee(mat!, name),
-            confirmLabel: l10n.qrAccessCreate,
-          );
-          if (!go || !context.mounted) return;
-        }
-        await createQrAccess(context, ref, eventId, role, mat);
-      },
-    );
-  }
-}
+import 'permission_picker.dart';
 
 Future<void> createQrAccess(
   BuildContext context,
   WidgetRef ref,
   String eventId,
   StaffRole role,
-  int? mat,
-) async {
+  int? mat, {
+  String? name,
+}) async {
   final l10n = AppLocalizations.of(context);
   final toasts = Toasts.of(context);
-  final name = await showDialog<String>(
-    context: context,
-    builder: (_) => _NameDialog(role: role, mat: mat),
-  );
-  if (name == null || !context.mounted) return;
+  Set<EventPermission>? permissions;
+  if (name == null) {
+    final chosen = await showDialog<(String, Set<EventPermission>?)>(
+      context: context,
+      builder: (_) => _NameDialog(role: role, mat: mat),
+    );
+    if (chosen == null) return;
+    (name, permissions) = chosen;
+  }
+  if (!context.mounted) return;
   try {
     final access = await ref
         .read(temporaryAccessRepositoryProvider)
-        .create(eventId, name: name, role: role, mat: mat);
+        .create(
+          eventId,
+          name: name,
+          role: role,
+          mat: mat,
+          permissions: permissions,
+        );
     refreshQrAccesses(ref, eventId);
     if (context.mounted) await showQr(context, eventId, access);
   } on DioException catch (e) {
@@ -136,6 +107,10 @@ class _NameDialog extends StatefulWidget {
 class _NameDialogState extends State<_NameDialog> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
+  // A helper's QR says what they may do, nothing chosen until the club picks (Raul, 2026-12-14); a mat manager
+  // runs their mat with their role's defaults.
+  late final Set<EventPermission>? _permissions =
+      widget.role == StaffRole.grouper ? {} : null;
 
   @override
   void dispose() {
@@ -145,7 +120,7 @@ class _NameDialogState extends State<_NameDialog> {
 
   void _submit() {
     if (_form.currentState?.validate() ?? false) {
-      Navigator.pop(context, _name.text.trim());
+      Navigator.pop(context, (_name.text.trim(), _permissions));
     }
   }
 
@@ -157,7 +132,7 @@ class _NameDialogState extends State<_NameDialog> {
       title: Text(
         widget.mat == null
             ? l10n.qrAccessCreateHelper
-            : l10n.qrAccessCreateReferee(widget.mat!),
+            : l10n.qrAccessCreateMatManager(widget.mat!),
       ),
       content: SizedBox(
         width: 400,
@@ -179,6 +154,13 @@ class _NameDialogState extends State<_NameDialog> {
                     v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
                 onFieldSubmitted: (_) => _submit(),
               ),
+              if (_permissions case final permissions?) ...[
+                Text(l10n.qrAccessPermissions),
+                PermissionPicker(
+                  chosen: permissions,
+                  onChanged: () => setState(() {}),
+                ),
+              ],
             ],
           ),
         ),
@@ -191,7 +173,7 @@ class _NameDialogState extends State<_NameDialog> {
         FilledButton.icon(
           icon: const Icon(Icons.qr_code_2),
           label: Text(l10n.qrAccessCreate),
-          onPressed: _submit,
+          onPressed: _permissions?.isEmpty ?? false ? null : _submit,
         ),
       ],
     );

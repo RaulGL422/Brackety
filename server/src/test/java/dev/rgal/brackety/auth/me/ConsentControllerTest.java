@@ -70,7 +70,7 @@ class ConsentControllerTest extends AuthIntegrationTest {
                 .andExpect(jsonPath("$.pendingConsents[0].document").value("privacy"));
     }
 
-    // A QR referee never accepted anything: they are not stopped on the competition day.
+    // A QR mat manager never accepted anything: they are not stopped on the competition day.
     @Test
     void anAccountThatNeverAcceptedIsNotAsked() throws Exception {
         var session = account();

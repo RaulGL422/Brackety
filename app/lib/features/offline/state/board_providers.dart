@@ -19,7 +19,7 @@ final matBoardProvider = FutureProvider.autoDispose.family<MatBoard, String>(
   (ref, matId) => liveReload(ref, boardTopics(matId), () => _board(ref, matId)),
 );
 
-/// The referee's board: from the server, kept on the device, and from there when the server
+/// The mat manager's board: from the server, kept on the device, and from there when the server
 /// does not answer ([MatBoard.offline]).
 final cachedBoardProvider = FutureProvider.autoDispose.family<MatBoard, String>(
   (ref, matId) =>
@@ -48,6 +48,9 @@ Future<MatBoard> _cachedBoard(Ref ref, String matId) async {
     sync.reportResponse();
     final board = MatBoard.fromJson(response.data!);
     unawaited(sync.saveBoard(matId, response.data));
+    if (response.data!['offlineKey'] case final String key) {
+      unawaited(sync.saveOfflineKey(key));
+    }
     unawaited(sync.syncBoard(board));
     return board;
   } on DioException catch (e) {

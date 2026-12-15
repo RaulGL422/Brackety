@@ -9,7 +9,7 @@ Que cualquier pantalla o servicio se entienda sin haberlo escrito. El prototipo 
 ### Puntos conocidos (`../historico/revision-f1.md` y F1)
 - Servicios largos: `MatBoardService.board` (~100 líneas), `LocalMatch.project` (~120), `StandingsService` (con el CSV dentro).
 - Pantallas largas: `team_category_screen.dart` (586 líneas) y el resto de pantallas del club.
-- Duplicados: nombre del competidor en 3 servicios; comprobación "club o árbitro del tapiz" repetida.
+- Duplicados: nombre del competidor en 3 servicios; comprobación "club o encargado del tapiz" repetida.
 - La vista del combate carga todo el directorio del evento, cuando solo necesita a 2 competidores.
 - Textos fijos en el servidor ("Equipo "); `maxGroupsPerMat` ya quitado (rama `chore/drop-max-groups-per-mat`, 2026-11-18).
 - Código del prototipo en `features/` provisionales que solapan con `eventos`, `puntuacion`, `liga-fases` y `marcador-tapiz`.
@@ -22,7 +22,7 @@ Que cualquier pantalla o servicio se entienda sin haberlo escrito. El prototipo 
 5. Reglas automáticas para que no vuelva a pasar: `tools/code_metrics.py` (hecho, 2026-11-18) mide archivos largos, métodos de 60 líneas o más, features de la app en un ciclo de imports y código duplicado; el CI (trabajo `metrics`) falla si una cifra supera su límite en `tools/code_metrics.json`, y los límites solo bajan. Después: lints más estrictos en Flutter y ArchUnit en Java (fase L0 de `plan-limpieza.md`).
 
 ## 2. Pantallas ordenadas y revisión de diseño
-- Toda PR que cambie una pantalla pasa **la skill `frontend-design`** (plugin del proyecto) y capturas con Playwright en 360×800, 800×1280 y 1440×900 antes de pedir revisión (`.claude/rules/frontend-flutter.md`).
+- Toda PR que cambie una pantalla pasa **la skill `frontend-design`** (plugin del proyecto) y capturas con Playwright de las pantallas que cambia (no de toda la app) en 360×800, 800×1280 y 1440×900 antes de pedir revisión (`.claude/rules/frontend-flutter.md`).
 - Revisión completa (una vez, tras el refactor): todas las pantallas de app y admin contra `07-diseno.md`. Salida: lista priorizada y maquetas antes de programar.
 - Ya pendiente en `pendientes.md` (Diseño tras la Fase 1): anchos de escritorio, más información por pantalla, previsión del día por tapiz, sistema neutro en todas las pantallas y "Tapiz" según el deporte.
 - Arquitectura de la información del evento: `eventos-ux.md`.

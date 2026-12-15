@@ -9,7 +9,7 @@ class MatGroups {
   const MatGroups({
     required this.matId,
     required this.number,
-    this.referee,
+    this.matManager,
     this.disabled = false,
     this.finishedGroups = 0,
     this.groups = const [],
@@ -18,7 +18,7 @@ class MatGroups {
   factory MatGroups.fromJson(Map<String, dynamic> json) => MatGroups(
     matId: json['matId'] as String,
     number: json['number'] as int,
-    referee: json['referee'] as String?,
+    matManager: json['matManager'] as String?,
     disabled: json['disabled'] as bool? ?? false,
     finishedGroups: json['finishedGroups'] as int? ?? 0,
     groups: [
@@ -29,7 +29,7 @@ class MatGroups {
 
   final String matId;
   final int number;
-  final String? referee;
+  final String? matManager;
   final bool disabled;
 
   /// Done on this mat; they are not listed.

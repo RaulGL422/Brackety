@@ -10,7 +10,7 @@ const footButtonHeight = 64.0;
 
 /// The one thing the moment asks for, in words, at the bottom left (TN-6): filled to go on
 /// (Empezar, Seguir, Finalizar, Siguiente combate), outlined to stop (Parar), so it also says
-/// whether the clock runs. None while a tie waits for the referee or the extra time; off in
+/// whether the clock runs. None while a tie waits for the mat manager or the extra time; off in
 /// review.
 class MainButton extends StatelessWidget {
   const MainButton({
@@ -18,11 +18,20 @@ class MainButton extends StatelessWidget {
     required this.label,
     required this.filled,
     required this.onPressed,
+    this.height = footButtonHeight,
   });
 
   final String Function(AppLocalizations l10n) label;
   final bool filled;
   final VoidCallback? onPressed;
+  final double height;
+
+  MainButton withHeight(double height) => MainButton(
+    label: label,
+    filled: filled,
+    onPressed: onPressed,
+    height: height,
+  );
 
   static MainButton? of(
     MatchView view,
@@ -39,7 +48,7 @@ class MainButton extends StatelessWidget {
         onPressed: onNext,
       );
     }
-    if (view.needsRefereeDecision || view.needsExtraTime) return null;
+    if (view.needsMatManagerDecision || view.needsExtraTime) return null;
     if (over) {
       return MainButton(
         label: (l10n) => l10n.stripFinish,
@@ -70,12 +79,13 @@ class MainButton extends StatelessWidget {
       child: Text(label(AppLocalizations.of(context)), maxLines: 1),
     );
     final style = ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(Size(88, footButtonHeight)),
+      minimumSize: WidgetStatePropertyAll(Size(88, height)),
       padding: const WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: AppSpacing.l),
       ),
       textStyle: WidgetStatePropertyAll(
-        Theme.of(context).textTheme.titleMedium,
+        Theme.of(context).textTheme.titleLarge
+            ?.copyWith(fontSize: height * 0.3, fontWeight: FontWeight.w700),
       ),
     );
     if (filled) {

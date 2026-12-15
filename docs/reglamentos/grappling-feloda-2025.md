@@ -33,7 +33,7 @@ Fuente: Reglas Nacionales de Grappling y Grappling-Gi de la FELODA, noviembre de
 - Cada amonestación da **+1 al rival**. La **4.ª descalifica** (por pasividad o por técnica ilegal, da igual).
 - Pasividad: aviso verbal, luego 15 s de "activity time"; si sigue pasivo, amonestación y +1 al rival.
 - Pasivo también: huir del tapiz, sentarse a guardia sin contacto (amonestación y +1), empujar fuera, buscar el borde, falsa salida.
-- Ilegales con 1 amonestación: agarrar la ropa (salvo en Gi), dedos a ojos o cara, ignorar al árbitro, sustancias o vendajes sin permiso, insultos, hablar o gritar, fingir lesión.
+- Ilegales con 1 amonestación: agarrar la ropa (salvo en Gi), dedos a ojos o cara, ignorar al encargado, sustancias o vendajes sin permiso, insultos, hablar o gritar, fingir lesión.
 - Ilegales con 1 amonestación (4 si lesionan): dedos en la tráquea, heel hooks (interior y exterior), neck cranks y presión en la columna (crucifijo, full nelson, twister, can opener, chin ripping), llave + proyección a la vez, slams, pequeñas articulaciones, coger menos de 4 dedos, estrangular con el cinturón (Gi).
 - Descalificación inmediata: romper a propósito tras el palmeo, golpes, morder, pelo, ojos, ingle, picadas sobre cabeza o cuello, back/front splashes desde de pie.
 - **U13 y U15**: tampoco guillotina (salvo con brazo dentro), llaves de pie (salvo rectas), calf/bicep slicers ni kneebars.
@@ -58,5 +58,5 @@ Fuente: Reglas Nacionales de Grappling y Grappling-Gi de la FELODA, noviembre de
 - Menos de 8 por categoría: todos contra todos (menos de 6, un grupo; 6-7, dos grupos y semifinales cruzadas). Desde 8, eliminación directa con repesca (módulo `torneo`).
 - Clasificación del grupo: más victorias; empate: más puntos de clasificación, combate directo, más victorias por sumisión, más por superioridad, más puntos técnicos.
 
-## Árbitros (art. 16-22)
-Árbitro, juez y jefe de tapiz; las pasividades las confirma el jefe de tapiz. En la app, un árbitro por tapiz apunta lo que decide el equipo arbitral.
+## Encargados (art. 16-22)
+Encargado, juez y jefe de tapiz; las pasividades las confirma el jefe de tapiz. En la app, un encargado por tapiz apunta lo que decide el equipo arbitral.

@@ -6,7 +6,7 @@ Pedido de Raul (2026-11-16): la configuración del evento y gran parte de su int
 - Se mezcla **preparar** el evento con **llevarlo en directo**: ajustes, tapices, panel de control y puntuaciones conviven en el mismo sitio.
 - Configuración larga y plana: todo pesa lo mismo, sin valores por defecto explicados ni "avanzado" plegado.
 - Ajustes del evento y de la fase repartidos sin que se vea cuál manda.
-- No hay guía de qué falta para estar listo (categorías vacías, tapices sin árbitro, reglamento, email de privacidad…).
+- No hay guía de qué falta para estar listo (categorías vacías, tapices sin encargado, reglamento, email de privacidad…).
 - Funciones escondidas o confusas: F1-1 (inhabilitar tapiz).
 - Nombres del prototipo y de la jerga interna ("bote", "recomendado", "en espera") sin explicar.
 
@@ -17,7 +17,7 @@ Pedido de Raul (2026-11-16): la configuración del evento y gran parte de su int
 4. **Lista "Listo para el día"** siempre visible en Preparar, con un enlace a cada cosa que falta.
 5. **Una acción, un sitio**: lo del tapiz, en el tapiz; lo de la categoría, en la categoría.
 6. Lenguaje del deporte: Tapiz, Pista o Campo según la ubicación del evento.
-7. Vista previa "así lo ve el árbitro" o "así lo ve el público".
+7. Vista previa "así lo ve el encargado" o "así lo ve el público".
 8. Acciones peligrosas (vaciar, deshacer, inhabilitar) con su consecuencia escrita y deshacer cuando se pueda.
 
 ## Arquitectura propuesta
@@ -34,14 +34,14 @@ Pedido de Raul (2026-11-16): la configuración del evento y gran parte de su int
 2. Datos básicos: nombre, fechas, lugar.
 3. Deporte y reglas: plantilla y lo que cambia.
 4. Categorías: desde una plantilla, la edición anterior o a mano.
-5. Ubicaciones y staff: número de tapices e invitaciones a árbitros y ayudantes (cuentas propias, F1-5).
+5. Ubicaciones y staff: número de tapices e invitaciones a encargados y ayudantes (cuentas propias, F1-5).
 6. Inscripción: QR, manual o importación; plazos y coste informativo.
 7. Revisar y publicar (puerta legal).
 - "Duplicar evento" y "Nueva fase desde la anterior" saltan directo al paso 7 con todo copiado.
 
 ## Cómo se valida (antes de programar)
 1. Maquetas con la skill `frontend-design` en 3 tamaños.
-2. Prueba con Raul y una persona del club sobre 6 tareas: crear la F2 desde la F1, añadir una categoría, invitar a un árbitro, inhabilitar un tapiz, mover un combate y exportar resultados.
+2. Prueba con Raul y una persona del club sobre 6 tareas: crear la F2 desde la F1, añadir una categoría, invitar a un encargado, inhabilitar un tapiz, mover un combate y exportar resultados.
 3. Medir por tarea: completada sin ayuda (sí o no), tiempo y dudas. Objetivo: 6 de 6 sin ayuda.
 4. Programar por secciones, una PR cada una, empezando por Directo (es lo que se usa con presión).
 

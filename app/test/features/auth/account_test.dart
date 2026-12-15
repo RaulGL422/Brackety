@@ -266,7 +266,7 @@ void main() {
           'organizationName': 'Club Yoseikan Sevilla',
           'taxId': 'G41234567',
         },
-        {'type': 'REFEREE', 'validated': false},
+        {'type': 'MAT_MANAGER', 'validated': false},
       ],
       'signInMethods': [
         {'method': 'PASSWORD'},

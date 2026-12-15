@@ -1,7 +1,13 @@
+import 'category_division.dart';
+import 'podium_rules.dart';
+
 /// An age band of the event; [teamSize] is null when it competes individually. [matchLength]:
 /// null when its matches last as the event says (grappling: U13, U15 and veterans fight 4 min).
 /// Group sizes and return leg: null in a category not saved yet (the server makes groups of 4, one
 /// leg) and sent back as they came, so editing a category keeps them.
+/// [own]: each group on a mat of its own; [shared]: its matches go to the first free mat.
+enum MatMode { own, shared }
+
 class EventCategory {
   const EventCategory({
     this.id,
@@ -14,6 +20,9 @@ class EventCategory {
     this.returnLeg,
     this.matchLength,
     this.testIds = const [],
+    this.matMode = MatMode.own,
+    this.podium,
+    this.division,
   });
 
   factory EventCategory.fromJson(Map<String, dynamic> json) => EventCategory(
@@ -32,6 +41,9 @@ class EventCategory {
     testIds: [
       for (final t in json['testIds'] as List? ?? const []) t as String,
     ],
+    matMode: json['matMode'] == 'SHARED' ? MatMode.shared : MatMode.own,
+    podium: PodiumRules.maybeFromJson(json['podium']),
+    division: CategoryDivision.maybeFromJson(json['division']),
   );
 
   /// Null for a category not saved yet.
@@ -52,6 +64,15 @@ class EventCategory {
   /// Its tests in order (Trofeo de Navidad); empty: it fights on the event's own rules.
   final List<String> testIds;
 
+  /// How its matches go to the mats, when the event lets each category choose.
+  final MatMode matMode;
+
+  /// Its own medals and ties; null follows the event's.
+  final PodiumRules? podium;
+
+  /// Its weight or height class inside its ages; null: everyone of those ages.
+  final CategoryDivision? division;
+
   EventCategory withTests(List<String> testIds) => EventCategory(
     id: id,
     name: name,
@@ -63,6 +84,28 @@ class EventCategory {
     returnLeg: returnLeg,
     matchLength: matchLength,
     testIds: testIds,
+    matMode: matMode,
+    podium: podium,
+    division: division,
+  );
+
+  EventCategory withChoices({
+    required MatMode matMode,
+    required PodiumRules? podium,
+  }) => EventCategory(
+    id: id,
+    name: name,
+    minAge: minAge,
+    maxAge: maxAge,
+    teamSize: teamSize,
+    minGroupSize: minGroupSize,
+    maxGroupSize: maxGroupSize,
+    returnLeg: returnLeg,
+    matchLength: matchLength,
+    testIds: testIds,
+    matMode: matMode,
+    podium: podium,
+    division: division,
   );
 
   bool get isTeam => teamSize != null;
@@ -79,5 +122,8 @@ class EventCategory {
     'returnLeg': returnLeg,
     'matchSeconds': matchLength?.inSeconds,
     'testIds': testIds,
+    'matMode': matMode == MatMode.shared ? 'SHARED' : 'OWN',
+    'podium': podium?.sendable.toJson(),
+    'division': division?.toJson(),
   };
 }

@@ -84,7 +84,7 @@ class ModalityMigrationTest {
     }
 
     // The F1 of 2026-11-14, as stored before modalities existed.
-    private static UUID insertF1Event(JdbcClient jdbc) {
+    static UUID insertF1Event(JdbcClient jdbc) {
         var account = UUID.randomUUID();
         var league = UUID.randomUUID();
         var event = UUID.randomUUID();
@@ -108,7 +108,7 @@ class ModalityMigrationTest {
         return event;
     }
 
-    private static Flyway flyway(javax.sql.DataSource dataSource, String target) {
+    static Flyway flyway(javax.sql.DataSource dataSource, String target) {
         return Flyway.configure()
                 .dataSource(dataSource)
                 .locations("classpath:db/migration")

@@ -45,7 +45,7 @@ Sistema **neutro multideporte**: el color es de quien compite. La app se queda e
 - Vocabulario: los combates se **disputan**, no se "juegan" ("3 por disputar", "combates disputados").
 
 ## Público objetivo
-Familias, deportistas (niños y adultos), entrenadores, árbitros y mesa. Muchos usuarios no técnicos, uso en móvil, a veces al aire libre (luz fuerte, arena).
+Familias, deportistas (niños y adultos), entrenadores, encargados y mesa. Muchos usuarios no técnicos, uso en móvil, a veces al aire libre (luz fuerte, arena).
 
 ## Principios
 - Marcador/tapiz: botones grandes, legible a distancia, una mano, sin pasos innecesarios.
@@ -86,4 +86,4 @@ Cada pantalla se diseña y prueba en móvil, tablet y escritorio. Clases de vent
 - Marcador/tapiz: en horizontal aprovecha el ancho; en tablet, los botones siguen al alcance de una mano.
 
 ## Estado
-Neutro multideporte (2026-11-08) sustituye a Tatami (el mismo día, demasiado ligado a artes marciales) y a Eléctrico + Barlow (2026-10-30). Aplicado al tema y a las pantallas de la F1 (tablero del árbitro, marcador, crear grupo); el resto, en `pendientes.md`.
+Neutro multideporte (2026-11-08) sustituye a Tatami (el mismo día, demasiado ligado a artes marciales) y a Eléctrico + Barlow (2026-10-30). Aplicado al tema y a las pantallas de la F1 (tablero del encargado, marcador, crear grupo); el resto, en `pendientes.md`.

@@ -29,7 +29,7 @@ class DeletedAccountPurge {
 
     // Also shortly after startup, so a local run with a shifted clock shows the effect right away.
     // eventos/ranking: anonymise the results of each account here before it goes (doc 06), once results exist.
-    // Event staff roles go with the account and mats lose their referee. An event owner cannot be deleted
+    // Event staff roles go with the account and mats lose their mat manager. An event owner cannot be deleted
     // (DELETE /me answers 409), so an owner that got here anyway fails on the foreign key and is logged.
     @Scheduled(initialDelayString = "${brackety.auth.deleted-purge-initial-delay}", fixedDelayString = "P1D")
     public void run() {

@@ -68,7 +68,7 @@ class MatchState {
   var _disqualifiedByWarnings = false;
   Side? _submittedBy;
   Side? _extraTimeWinner;
-  Side? _refereeWinner;
+  Side? _matManagerWinner;
   var _started = false;
   var _finished = false;
   MatchEntry? _lastUndoable;
@@ -122,8 +122,8 @@ class MatchState {
         _submittedBy = e.side;
       case MatchAction.extraTime:
         _extraTimeWinner = e.side;
-      case MatchAction.refereeDecision:
-        _refereeWinner = e.side;
+      case MatchAction.matManagerDecision:
+        _matManagerWinner = e.side;
       case MatchAction.finish:
         _finished = true;
       case MatchAction.cancel:
@@ -148,7 +148,7 @@ class MatchState {
     _disqualifiedByWarnings = false;
     _submittedBy = null;
     _extraTimeWinner = null;
-    _refereeWinner = null;
+    _matManagerWinner = null;
     _started = false;
     _scored = 0;
     _resetOrder = 0;
@@ -204,7 +204,7 @@ class MatchState {
     }
     if (_submittedBy != null) return EndReason.submission;
     if (_extraTimeWinner != null) return EndReason.extraTime;
-    if (_refereeWinner != null) return EndReason.referee;
+    if (_matManagerWinner != null) return EndReason.matManager;
     if (hasLimit && _tallies.values.any((t) => t.points >= pointsLimit)) {
       return EndReason.points;
     }
@@ -224,7 +224,7 @@ class MatchState {
     EndReason.disqualification || EndReason.warnings => _rival(_disqualified!),
     EndReason.submission => _submittedBy,
     EndReason.extraTime => _extraTimeWinner,
-    EndReason.referee => _refereeWinner,
+    EndReason.matManager => _matManagerWinner,
     EndReason.points || EndReason.superiority || EndReason.time => _onPoints(),
   };
 
@@ -246,9 +246,9 @@ class MatchState {
   /// (grappling, art. 32).
   bool needsExtraTime(DateTime now) => scoring.hasExtraTime && _tiedAtTime(now);
 
-  /// The time ended on a tie that no tiebreaker settles: the referee names the winner.
-  bool needsRefereeDecision(DateTime now) =>
-      scoring.hasRefereeDecision && _tiedAtTime(now);
+  /// The time ended on a tie that no tiebreaker settles: the mat manager names the winner.
+  bool needsMatManagerDecision(DateTime now) =>
+      scoring.hasMatManagerDecision && _tiedAtTime(now);
 
   bool _tiedAtTime(DateTime now) =>
       endReason(now) == EndReason.time && winner(now) == null;

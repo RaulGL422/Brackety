@@ -19,7 +19,6 @@ Imágenes y compose: `modulos/infra-deploy.md`. Variables: `05-seguridad-infra.m
    - Superadmin: `SUPERADMIN_EMAIL` y `SUPERADMIN_PASSWORD_HASH`. El hash, en tu PC: IntelliJ → run config `server · superadmin password hash`, escribe la contraseña (≥10) en la consola y copia la línea que imprime, **con comillas simples** (el hash lleva `$`). Cambiar la contraseña = nuevo hash y `./deploy.sh pi`. Si la contraseña se ha filtrado, rota también `JWT_SECRET`: el token de superadmin ya emitido sigue valiendo 1 h tras reiniciar (cambiarla cierra también todas las sesiones de usuario).
    - Cloudflare Access (tras el paso 8): `CF_ACCESS_TEAM_DOMAIN` = Zero Trust → Settings, *Team name and domain* (en paneles antiguos, Custom Pages) (`<equipo>.cloudflareaccess.com`); `CF_ACCESS_AUD` = Access → Applications → la de admin → *Overview*, *Application Audience (AUD) Tag*. Vacías: la API de superadmin responde 503.
    - `ADMIN_API_BASE_URL=https://admin.<dominio>`: la app admin llama a la API por su propio host (nginx reenvía `/api/` a la api), así pasa por Access. En CI, variable del repo `ADMIN_API_BASE_URL` (Settings → Variables); sin ella admin usa `API_BASE_URL` y el superadmin recibe 403.
-   - Importación de alumnos (`modulos/importacion-alumnos.md`): `ANTHROPIC_API_KEY` = console.anthropic.com → API Keys (clave de API con las condiciones comerciales, **nunca** el token de `claude setup-token`). Antes, aceptar el DPA de Anthropic (`pendientes.md`). Vacía: no aparece "Importar alumnos" y lo demás funciona. La imagen de la api ya trae `claude`.
    - `DB_DATA=/mnt/ssd/brackety/pgdata`.
    - `chmod 600 .env`: solo tu usuario puede leerlo.
 7. **GHCR**: si los paquetes son privados, `docker login ghcr.io -u RaulGL422` con un token de solo lectura (`read:packages`).
@@ -61,6 +60,14 @@ Otro proyecto de compose (`brackety-debug`) con su BD, sus puertos (8090-8092), 
 ## Backups y restaurar
 En `09-despliegue-backups.md`.
 
+## Cuenta de soporte en producción
+- En la Pi: `./support-account.sh <email> [organización]`. Pide la contraseña sin mostrarla (≥10; vacía en una cuenta que ya existe la deja igual), enseña en seco cómo queda y aplica solo si se escribe `SUPPORT`.
+- Deja la cuenta verificada, con perfil Club validado y soporte. La primera vez la app pide aceptar los textos legales. Quitar soporte: superadmin, Usuarios.
+
+## Evento preparado para un club
+- En debug: abrir el escenario (p. ej. el Trofeo, con los PDF de sus pruebas), «Exportar paquete» (`.brackety`).
+- En producción, superadmin: «Importar evento» con la cuenta del club, nombre, fecha y el fichero. Entra sin personas; el reglamento general se sube desde la app si el paquete no lo trae.
+
 ## Datos de la F1 a producción (`modulos/entornos.md`)
 Los datos se quedan en la BD de la Pi: la cuenta `club1` pasa a ser la de la entidad (la lleva Raul) y las genéricas se retiran.
 1. **Resultados del pabellón**: si no se importaron, en el panel del club, "Importar resultados del pabellón" con el `.zip` del portátil.
@@ -88,4 +95,3 @@ Carpeta portable con PostgreSQL, Java, API y web: cómo generarla y usarla en `m
 - Túnel `Inactive` y `tunnel` en `Restarting` con "Provided Tunnel token is not valid": copiar solo lo que va tras `--token` (empieza por `eyJ`), sin espacios ni comillas.
 - Error 1033 en el navegador: el nombre apunta a un túnel no conectado (ver el anterior) o el CNAME es de otro túnel.
 - "no such host" en `logs tunnel`: la URL de la ruta debe ser el **servicio** del compose (`http://web:80`, `http://api:8080`), no el contenedor (`brackety-web`) ni `localhost`.
-- Importar responde "No se ha podido leer la lista": `docker compose logs api --tail 50 | grep -i "claude"`. Clave mal copiada o sin saldo en Anthropic; `docker compose exec api claude --version` comprueba que el CLI está.

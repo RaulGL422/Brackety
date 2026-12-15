@@ -165,5 +165,5 @@ String tiebreakName(AppLocalizations l10n, Tiebreak tiebreak) =>
       Tiebreak.fewerWarnings => l10n.tiebreakFewerWarnings,
       Tiebreak.lastToScore => l10n.tiebreakLastToScore,
       Tiebreak.extraTime => l10n.tiebreakExtraTime,
-      Tiebreak.referee => l10n.tiebreakReferee,
+      Tiebreak.matManager => l10n.tiebreakMatManager,
     };

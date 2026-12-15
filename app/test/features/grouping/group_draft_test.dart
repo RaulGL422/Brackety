@@ -295,8 +295,10 @@ void main() {
       expect(draft.withSize(4).isComplete, isTrue);
     });
 
-    test('a fresh draft fits the category at its largest', () {
-      expect(const DraftGroup().fitTo(3, 5).size, 5);
+    test('a fresh draft opens with 4, within the category', () {
+      expect(const DraftGroup().fitTo(3, 5).size, 4);
+      expect(const DraftGroup().fitTo(5, 6).size, 5);
+      expect(const DraftGroup().fitTo(2, 3).size, 3);
       expect(const DraftGroup(size: 3).fitTo(3, 5).size, 3);
       final four = pick(const DraftGroup(size: 5), ['a', 'b', 'c', 'd']);
       expect(four.fitTo(2, 3), same(four));

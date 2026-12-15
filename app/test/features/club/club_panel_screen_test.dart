@@ -1,29 +1,34 @@
 import 'dart:typed_data';
 
 import 'package:brackety/core/download/file_download.dart';
-import 'package:brackety/core/upload/file_upload.dart';
 import 'package:brackety/features/club/ui/club_panel_screen.dart';
+import 'package:brackety/features/club/ui/downloads_section.dart';
 import 'package:brackety/features/club/ui/participant_form.dart';
 import 'package:brackety/features/events/data/club_repository.dart';
 import 'package:brackety/features/events/data/event_category.dart';
 import 'package:brackety/features/events/data/event_settings.dart';
+import 'package:brackety/features/events/data/event_test.dart';
 import 'package:brackety/features/events/data/export_audit_entry.dart';
 import 'package:brackety/features/events/data/mat_overview.dart';
 import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/events/data/participant.dart';
 import 'package:brackety/features/events/data/participant_record.dart';
+import 'package:brackety/features/events/data/podium_rules.dart';
 import 'package:brackety/features/events/data/settings_input.dart';
 import 'package:brackety/features/events/data/sex.dart';
 import 'package:brackety/features/events/data/staff_member.dart';
 import 'package:brackety/features/events/data/standing_row.dart';
 import 'package:brackety/features/events/state/club_providers.dart';
 import 'package:brackety/features/events/state/events_providers.dart';
+import 'package:brackety/features/group_standings/data/podium.dart' as medals;
+import 'package:brackety/features/group_standings/state/group_standings_providers.dart';
+import 'package:brackety/features/group_standings/state/podium_deliveries.dart';
 import 'package:brackety/features/grouping/data/grouping_models.dart';
 import 'package:brackety/features/grouping/state/grouping_providers.dart';
-import 'package:brackety/features/importing/data/import_repository.dart';
 import 'package:brackety/features/league/data/league_models.dart';
 import 'package:brackety/features/league/state/league_providers.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
+import 'package:brackety/features/match/data/scoring.dart';
 import 'package:brackety/features/offline/state/offline_sync.dart';
 import 'package:brackety/features/staff/data/staff_repository.dart';
 import 'package:brackety/features/staff/data/temporary_access.dart';
@@ -56,7 +61,7 @@ class FakeClubRepository extends Fake implements ClubRepository {
 
   /// The `code` of the refusal, as the server's problem+json sends it.
   String? refuseCode;
-  final savedMatReferees = <List<String?>>[];
+  final savedManagersByMat = <List<String?>>[];
   final savedRules = <(Duration, int)>[];
   final savedGaps = <int>[];
   final savedAttendance = <int>[];
@@ -145,7 +150,7 @@ class FakeClubRepository extends Fake implements ClubRepository {
     String eventId, {
     required String name,
     required DateTime date,
-    required List<String?> matReferees,
+    required List<String?> managersByMat,
     required Duration matchLength,
     required int pointsLimit,
     required int attendancePoints,
@@ -153,17 +158,19 @@ class FakeClubRepository extends Fake implements ClubRepository {
     required int teamPointsLimit,
     required Duration minRest,
     required int superiorityGap,
+    required String? place,
+    PodiumRules? podium,
   }) async {
     _refuse();
-    savedMatReferees.add(matReferees);
+    savedManagersByMat.add(managersByMat);
     savedGaps.add(superiorityGap);
     savedRules.add((matchLength, pointsLimit));
     savedAttendance.add(attendancePoints);
     return current = EventSettings(
       name: name,
       date: date,
-      matReferees: matReferees,
-      referees: current.referees,
+      managersByMat: managersByMat,
+      matManagers: current.matManagers,
       categories: current.categories,
       matchLength: matchLength,
       pointsLimit: pointsLimit,
@@ -173,6 +180,12 @@ class FakeClubRepository extends Fake implements ClubRepository {
       teamPointsLimit: teamPointsLimit,
       minRest: minRest,
       superiorityGap: superiorityGap,
+      tests: current.tests,
+      teamCategories: current.teamCategories,
+      wildcards: current.wildcards,
+      sharedMats: current.sharedMats,
+      place: place,
+      podium: podium ?? current.podium,
     );
   }
 }
@@ -191,6 +204,18 @@ Future<Finder> scrolledTo(WidgetTester tester, String text) async {
         .first,
   );
   return finder;
+}
+
+/// «Más opciones» folds what most leave as it is (Raul, 2026-12-14): open it, in the settings
+/// list or in a dialog.
+Future<void> openMore(WidgetTester tester, {bool dialog = false}) async {
+  final more = dialog
+      ? find.text('More options').last
+      : await scrolledTo(tester, 'More options');
+  await tester.ensureVisible(more);
+  await tester.pumpAndSettle();
+  await tester.tap(more);
+  await tester.pumpAndSettle();
 }
 
 /// The settings' Save, in the bar below the event's fields while they have changes.
@@ -217,15 +242,16 @@ void main() {
   final settings = EventSettings(
     // Team matches of 4:00, so the individual 3:00 is the only one on screen.
     teamMatchLength: const Duration(minutes: 4),
+    teamCategories: true,
     name: 'Fase 1',
     date: DateTime(2026, 11, 14),
-    matReferees: const ['r1', null],
-    referees: const [
+    managersByMat: const ['r1', null],
+    matManagers: const [
       StaffMember(
         id: 'r1',
         username: 'arbitro1',
         personName: 'Juan Pérez',
-        roles: ['REFEREE'],
+        roles: ['MAT_MANAGER'],
       ),
     ],
     staff: const [
@@ -243,7 +269,7 @@ void main() {
         id: 'r1',
         username: 'arbitro1',
         personName: 'Juan Pérez',
-        roles: ['REFEREE'],
+        roles: ['MAT_MANAGER'],
       ),
     ],
     matchLength: const Duration(minutes: 3),
@@ -319,7 +345,6 @@ void main() {
     bool globalStandings = true,
     FakeStaffRepository? staff,
     MyEvent? me,
-    bool importAvailable = false,
     List<ExportAuditEntry> audit = const [],
     String at = '/events/e1/club',
   }) async {
@@ -335,9 +360,6 @@ void main() {
             staff ?? FakeStaffRepository(),
           ),
           myEventsProvider.overrideWith((ref) async => [me ?? event]),
-          importAvailableProvider.overrideWith(
-            (ref, _) async => importAvailable,
-          ),
           temporaryAccessesProvider.overrideWith((ref, _) async => []),
           exportAuditProvider.overrideWith((ref, _) async => audit),
           leagueProvider.overrideWith(
@@ -419,12 +441,37 @@ void main() {
               ),
             ],
           ),
+          podiumsProvider.overrideWith(
+            (ref, _) async => [
+              medals.Podium(
+                groupId: 'g1',
+                groupNumber: 1,
+                categoryName: '4-7',
+                matNumber: 1,
+                finishedAt: DateTime(2026, 12, 20, 11, 42),
+                awaitsMatManager: false,
+                places: const [
+                  medals.PodiumPlace(place: 1, name: 'Ana Test', tied: false),
+                  medals.PodiumPlace(place: 2, name: 'Bea Test', tied: false),
+                ],
+              ),
+              const medals.Podium(
+                groupId: 'g2',
+                groupNumber: 2,
+                categoryName: '4-7',
+                matNumber: 1,
+                awaitsMatManager: true,
+                places: [],
+              ),
+            ],
+          ),
+          podiumDeliveriesProvider.overrideWith(_MemoryDeliveries.new),
           matsOverviewProvider.overrideWith(
             (ref, _) async => [
               MatOverview(
                 id: 'm1',
                 number: 1,
-                referee: 'arbitro1',
+                matManager: 'arbitro1',
                 groups: 2,
                 pendingMatches: 9,
                 matchInProgress: true,
@@ -478,7 +525,7 @@ void main() {
               MatOverview(
                 id: 'm3',
                 number: 3,
-                referee: 'arbitro3',
+                matManager: 'arbitro3',
                 groups: 1,
                 pendingMatches: 1,
                 matchInProgress: false,
@@ -510,30 +557,24 @@ void main() {
       tester.getTopLeft(find.text(text)).dy;
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets('scores filter by category and sort by name on $device', (
-      tester,
-    ) async {
-      await pumpPanel(tester, size);
-      await tester.tap(find.text('Results').last);
-      await tester.pumpAndSettle();
+    testWidgets(
+      'scores show each category and a search finds a name on $device',
+      (tester) async {
+        await pumpPanel(tester, size);
+        await tester.tap(find.text('Results').last);
+        await tester.pumpAndSettle();
 
-      expect(find.text('Fase 1'), findsOneWidget);
-      expect(top(tester, 'Zoe Test'), lessThan(top(tester, 'Ana Test')));
-      // The podium in metal, and in words too.
-      expect(find.byTooltip('Gold'), findsWidgets);
+        expect(top(tester, 'Zoe Test'), lessThan(top(tester, 'Ana Test')));
+        // The podium in metal, and in words too.
+        expect(find.byTooltip('Gold'), findsWidgets);
 
-      await tester.tap(find.text('Name'));
-      await tester.pumpAndSettle();
-      expect(top(tester, 'Ana Test'), lessThan(top(tester, 'Zoe Test')));
-
-      await tester.tap(find.text('All categories'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('4-7').last);
-      await tester.pumpAndSettle();
-      expect(find.text('Bea Test'), findsOneWidget);
-      expect(find.text('Ana Test'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+        await tester.enterText(find.byType(TextField).first, 'bea');
+        await tester.pumpAndSettle();
+        expect(find.text('Bea Test'), findsOneWidget);
+        expect(find.text('Ana Test'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     // Grappling ranks by wins and FELODA classification points, and says so.
     testWidgets('grappling standings show wins and classification on $device', (
@@ -583,24 +624,22 @@ void main() {
 
       expect(find.text('Zoe Test'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text('Name'));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
     });
 
-    testWidgets('without the global standings one category shows on $device', (
-      tester,
-    ) async {
-      await pumpPanel(tester, size, globalStandings: false);
-      await tester.tap(find.text('Results').last);
-      await tester.pumpAndSettle();
+    testWidgets(
+      'without the global standings only the categories show on $device',
+      (tester) async {
+        await pumpPanel(tester, size, globalStandings: false);
+        await tester.tap(find.text('Results').last);
+        await tester.pumpAndSettle();
 
-      expect(find.text('All categories'), findsNothing);
-      // The first category, 4-7, until another is picked.
-      expect(find.text('Bea Test'), findsOneWidget);
-      expect(find.text('Ana Test'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.text('Overall'), findsNothing);
+        // One card per category.
+        expect(find.text('Bea Test'), findsOneWidget);
+        expect(find.text('Ana Test'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('the club opens a participant and sees each match on $device', (
       tester,
@@ -645,7 +684,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('live shows the day, what waits and each mat on $device', (
+    testWidgets('live shows the day and what waits on each mat on $device', (
       tester,
     ) async {
       await pumpPanel(tester, size);
@@ -657,22 +696,63 @@ void main() {
       // In use: a match on or waiting (mats 1 and 3); mat 2 has nothing to play.
       expect(find.text('Mats in use'), findsOneWidget);
       expect(find.text('2 of 3'), findsOneWidget);
-      expect(find.text('Waiting for you'), findsOneWidget);
-      expect(find.text('1 match in review'), findsOneWidget);
-      expect(find.text('Mat 2 has no referee'), findsOneWidget);
-      expect(find.text('2 students without a group'), findsOneWidget);
-      expect(await scrolledTo(tester, 'The day ahead'), findsOneWidget);
+      // Without a group: a number for the club, not a task (Raul, 2026-12-06).
+      final ungrouped = find.ancestor(
+        of: find.text('Without a group'),
+        matching: find.byType(Column),
+      );
+      expect(
+        find.descendant(of: ungrouped.first, matching: find.text('2')),
+        findsOneWidget,
+      );
+      expect(find.text('Waiting for you'), findsNothing);
+      // A phone carries each mat's day in its card; wider, one forecast for all.
+      expect(
+        await scrolledTo(
+          tester,
+          size.width < 900 ? 'Whole mat' : 'The day ahead',
+        ),
+        findsWidgets,
+      );
 
-      final card = await scrolledTo(tester, 'Leo Test');
+      // The medals still to hand out, marked from here; a tie waits for the mat manager.
+      await scrolledTo(tester, 'Medals to hand out');
+      expect(find.text('2 to hand out · 0 handed out'), findsOneWidget);
+      expect(find.text('Not yet'), findsOneWidget);
+      await tester.ensureVisible(find.text('Handed out'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Handed out'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 to hand out · 1 handed out'), findsOneWidget);
+      expect(find.text('See podiums and handed out (1)'), findsOneWidget);
+      // The notice with Undo goes on its own.
+      await tester.pump(const Duration(seconds: 9));
+      await tester.pumpAndSettle();
+
+      final card = await scrolledTo(
+        tester,
+        'Leo Test against Noa Test, Group 1, 4-7',
+      );
       expect(card, findsOneWidget);
-      expect(find.text('Ana Test against Bea Test'), findsWidgets);
+      expect(find.text('Ana Test'), findsWidgets);
       expect(find.text('Group 1, 4-7'), findsWidgets);
       // The mat in review says so on the warning colour, readable.
-      final review = tester.widget<Text>(find.text('In review'));
-      final colors = BracketyColors.of(tester.element(find.text('In review')));
+      final review = tester.widget<Text>(find.text('Stopped: review'));
+      final colors = BracketyColors.of(
+        tester.element(find.text('Stopped: review')),
+      );
       expect(review.style?.color, colors.onWarningContainer);
-      await scrolledTo(tester, 'It gets no groups until it has a referee.');
-      expect(find.text('No referee'), findsWidgets);
+      // The mat without a mat manager says so and the club assigns one from its card.
+      await scrolledTo(
+        tester,
+        'Nobody can referee here until you assign a mat manager.',
+      );
+      expect(find.text('No mat manager'), findsWidgets);
+      await tester.ensureVisible(find.text('Assign a mat manager'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Assign a mat manager'));
+      await tester.pumpAndSettle();
+      expect(location(), '/events/e1/club/control');
       expect(tester.takeException(), isNull);
     });
 
@@ -689,7 +769,7 @@ void main() {
 
       router.go('/events/e1/club/settings');
       await tester.pumpAndSettle();
-      expect(find.text('Mats and referees'), findsWidgets);
+      expect(find.text('Event and rules'), findsWidgets);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));
@@ -702,12 +782,15 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await pumpPanel(tester, size, repository: FakeClubRepository(settings));
-      await scrolledTo(tester, 'It gets no groups until it has a referee.');
+      await scrolledTo(
+        tester,
+        'Nobody can referee here until you assign a mat manager.',
+      );
       expect(tester.takeException(), isNull);
 
       router.go('/events/e1/club/settings');
       await tester.pumpAndSettle();
-      await scrolledTo(tester, 'The PDF referees open');
+      await scrolledTo(tester, 'The PDF mat managers open');
       expect(tester.takeException(), isNull);
     });
 
@@ -723,30 +806,34 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a minor cannot be saved without the guardian on $device', (
+    testWidgets('an entry is saved only with the privacy box on $device', (
       tester,
     ) async {
-      await pumpPanel(tester, size);
+      final repository = FakeClubRepository(settings);
+      await pumpPanel(tester, size, repository: repository);
+      await editLucia(tester);
 
-      await tester.tap(find.text('Entries'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Lucia Test'));
-      await tester.pumpAndSettle();
-
-      FilledButton save() => tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Save'),
-      );
-      expect(save().onPressed, isNull);
+      // Entered before the sex was asked: the first step waits for it.
+      await nextStep(tester);
+      expect(find.text('Person'), findsOneWidget);
+      await tester.tap(find.text('Female'));
+      await nextStep(tester);
+      expect(find.textContaining('By age it is'), findsOneWidget);
+      await nextStep(tester);
       expect(
-        find.text(
-          "The student's data is handled according to the privacy policy.",
-        ),
+        find.textContaining('agrees that their data is kept'),
         findsOneWidget,
       );
 
-      await tester.tap(find.text('The legal guardian agrees'));
-      await tester.pump();
-      expect(save().onPressed, isNotNull);
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tick the box to register.'), findsOneWidget);
+      expect(repository.savedParticipantSexes, isEmpty);
+
+      await tester.tap(find.byType(Checkbox));
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      expect(repository.savedParticipantSexes, [Sex.female]);
       expect(tester.takeException(), isNull);
     });
   }
@@ -756,32 +843,20 @@ void main() {
   ) async {
     final repository = FakeClubRepository(settings);
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
-    await tester.tap(find.text('Entries'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Lucia Test'));
-    await tester.pumpAndSettle();
+    await editLucia(tester);
+    await tester.tap(find.text('Female'));
+    await nextStep(tester);
 
-    expect(find.text('By age'), findsOneWidget);
     await tester.tap(find.text('By age'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('8-11').last);
     await tester.pumpAndSettle();
-    // Entered before the sex was asked: nothing is saved until the club picks it.
-    await tester.tap(find.text('The legal guardian agrees'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
-    await tester.pumpAndSettle();
-    expect(repository.savedParticipantCategories, isEmpty);
-    await tester.tap(find.text('The legal guardian agrees'));
-    await tester.ensureVisible(find.text('Female'));
-    await tester.tap(find.text('Female'));
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Weight in kg (optional)'),
       '32,5',
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('The legal guardian agrees'));
-    await tester.pump();
+    await nextStep(tester);
+    await tester.tap(find.byType(Checkbox));
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
@@ -878,9 +953,16 @@ void main() {
         find.widgetWithText(TextFormField, 'Email'),
         'ana@example.test',
       );
-      await tester.tap(find.widgetWithText(FilledButton, 'Send invitation'));
+      // Nothing is ticked for them (Raul, 2026-12-14): no invitation until a kind is picked.
+      final send = find.widgetWithText(FilledButton, 'Send invitation');
+      expect(tester.widget<FilledButton>(send).onPressed, isNull);
+      await tester.tap(find.text('Choose what they will do'));
       await tester.pumpAndSettle();
-      expect(staff.calls, ['invite ana@example.test REFEREE']);
+      await tester.tap(find.text('Group maker').last);
+      await tester.pumpAndSettle();
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      expect(staff.calls, ['invite ana@example.test GROUPER']);
       expect(find.text('ana@example.test'), findsOneWidget);
 
       // Centred in the list: at its edges the bottom navigation covers them.
@@ -895,7 +977,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(staff.calls.last, 'cancel old');
 
-      // The helper no longer groups but starts and finishes the event.
+      // The helper no longer groups but starts and finishes the event: no kind fits theirs, so the boxes show.
       final permissions = find.byTooltip('Permissions of ayudante1');
       await tester.scrollUntilVisible(permissions, -200, scrollable: list);
       await centre(permissions);
@@ -941,7 +1023,6 @@ void main() {
           size,
           repository: FakeClubRepository(settings),
           me: helperEvent({EventPermission.view, EventPermission.participants}),
-          importAvailable: true,
         );
 
         expect(find.text('Live'), findsWidgets);
@@ -951,10 +1032,13 @@ void main() {
 
         await tester.tap(find.text('Entries').last);
         await tester.pumpAndSettle();
-        expect(find.text('Add student'), findsOneWidget);
-        // Who enters people also reads lists (Raul, 2026-11-24); re-enrolling stays the club's.
-        expect(find.text('Import participants'), findsOneWidget);
+        expect(find.text('Register'), findsOneWidget);
+        // Who enters people also imports lists (Raul, 2026-11-24); re-enrolling and exports stay the club's.
+        await tester.tap(find.byTooltip('More actions'));
+        await tester.pumpAndSettle();
+        expect(find.text('Import from CSV'), findsOneWidget);
         expect(find.text('Enter from other phases'), findsNothing);
+        expect(find.text('Export entries'), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );
@@ -971,7 +1055,7 @@ void main() {
     );
 
     expect(find.byType(NavigationBar), findsNothing);
-    expect(find.text('Add student'), findsOneWidget);
+    expect(find.text('Register'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1037,8 +1121,8 @@ void main() {
       EventSettings(
         name: settings.name,
         date: settings.date,
-        matReferees: settings.matReferees,
-        referees: settings.referees,
+        managersByMat: settings.managersByMat,
+        matManagers: settings.matManagers,
         categories: settings.categories,
         matchLength: settings.matchLength,
         pointsLimit: settings.pointsLimit,
@@ -1049,20 +1133,16 @@ void main() {
       ),
     );
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
-    await tester.tap(find.text('Entries'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Lucia Test'));
-    await tester.pumpAndSettle();
+    await editLucia(tester);
+    await tester.tap(find.text('Male'));
+    await nextStep(tester);
 
     await tester.tap(find.text('No club'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Club Yoseikan Sevilla').last);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Male'));
-    await tester.tap(find.text('Male'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('The legal guardian agrees'));
-    await tester.pump();
+    await nextStep(tester);
+    await tester.tap(find.byType(Checkbox));
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
@@ -1070,42 +1150,42 @@ void main() {
   });
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets('a new mat is saved with the Save button on $device', (
+    testWidgets('a new mat is saved at once from the mats tab on $device', (
       tester,
     ) async {
       final repository = FakeClubRepository(settings);
       await pumpPanel(tester, size, repository: repository);
-      await openSettings(tester, 'mats');
+      router.go('/events/e1/club/control');
+      await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.save_outlined), findsNothing);
-      expect(find.text('Groups per mat at once'), findsNothing);
       await tester.tap(await scrolledTo(tester, 'Add mat'));
       await tester.pumpAndSettle();
-      expect(repository.savedMatReferees, isEmpty);
-      expect(find.text('Unsaved changes'), findsOneWidget);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await tester.tap(find.widgetWithText(FilledButton, 'Add mat 3'));
+      await tester.pumpAndSettle();
 
-      await tapSave(tester);
-      expect(repository.savedMatReferees, [
+      expect(repository.savedManagersByMat, [
         ['r1', null, null],
       ]);
-      expect(find.text('Unsaved changes'), findsNothing);
+      expect(find.byIcon(Icons.save_outlined), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('the save bar fits a phone with text at 200 %', (tester) async {
+  testWidgets('adding a mat fits a phone with text at 200 %', (tester) async {
     await pumpPanel(tester, const Size(360, 800));
-    await openSettings(tester, 'mats');
-    // Only now: the scores tab, where the panel opens, does not fit 200 % yet (pendientes.md).
+    router.go('/events/e1/club/control');
+    await tester.pumpAndSettle();
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpAndSettle();
-    await tester.tap(await scrolledTo(tester, 'Add mat'));
+    await tester.ensureVisible(find.text('Add mat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add mat'));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.save_outlined), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Add mat 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1117,6 +1197,7 @@ void main() {
     final repository = FakeClubRepository(settings);
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
     await openSettings(tester, 'event');
+    await openMore(tester);
 
     await tester.enterText(
       find.widgetWithText(
@@ -1128,7 +1209,7 @@ void main() {
     await tester.pumpAndSettle();
     await tapSave(tester);
 
-    expect(repository.savedMatReferees, isEmpty);
+    expect(repository.savedManagersByMat, isEmpty);
     expect(
       find.text('Not saved. Check: Points difference that ends the match.'),
       findsOneWidget,
@@ -1139,8 +1220,12 @@ void main() {
   testWidgets('leaving with unsaved settings asks first', (tester) async {
     final repository = FakeClubRepository(settings);
     await pumpPanel(tester, const Size(1440, 900), repository: repository);
-    await openSettings(tester, 'mats');
-    await tester.tap(await scrolledTo(tester, 'Add mat'));
+    await openSettings(tester, 'event');
+    final length = find.widgetWithText(
+      TextFormField,
+      'Individual: match length (min:s)',
+    );
+    await tester.enterText(length, '4:00');
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Results').last);
@@ -1148,14 +1233,14 @@ void main() {
     expect(find.textContaining('unsaved changes in Settings'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.text('Mat 3 · Referee'), findsOneWidget);
+    expect(find.text('4:00'), findsWidgets);
 
     await tester.tap(find.text('Results').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Leave without saving'));
     await tester.pumpAndSettle();
-    expect(find.text('Mat 3 · Referee'), findsNothing);
-    expect(repository.savedMatReferees, isEmpty);
+    expect(find.text('4:00'), findsNothing);
+    expect(repository.savedRules, isEmpty);
 
     // Nothing to save: no question.
     await tester.tap(find.text('Settings').last);
@@ -1193,20 +1278,12 @@ void main() {
   testWidgets('the club names the person behind each account', (tester) async {
     final repository = FakeClubRepository(settings);
     await pumpPanel(tester, const Size(360, 800), repository: repository);
-    await openSettings(tester, 'mats');
+    router.go('/events/e1/club/control');
+    await tester.pumpAndSettle();
 
-    // The mat's referee shows with their name.
-    await tester.scrollUntilVisible(
-      find.text('Juan Pérez (arbitro1)'),
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView).last,
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    expect(find.text('Juan Pérez (arbitro1)'), findsOneWidget);
+    // The mat's lead shows with their name, the account under it.
+    expect(await scrolledTo(tester, 'Juan Pérez'), findsWidgets);
+    expect(find.text('arbitro1'), findsWidgets);
     await openSettings(tester, 'staff');
     final helper = find.widgetWithText(TextField, 'ayudante1 · helper');
     await tester.scrollUntilVisible(
@@ -1225,7 +1302,7 @@ void main() {
 
     expect(repository.savedStaffNames, [('h1', 'Ana López')]);
     expect(
-      find.widgetWithText(TextField, 'arbitro1 · referee'),
+      find.widgetWithText(TextField, 'arbitro1 · mat manager'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
@@ -1234,21 +1311,21 @@ void main() {
   testWidgets('removing the last mat asks first', (tester) async {
     final repository = FakeClubRepository(settings);
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
-    await openSettings(tester, 'mats');
+    router.go('/events/e1/club/control');
+    await tester.pumpAndSettle();
 
     await tester.tap(await scrolledTo(tester, 'Remove the last mat'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Mat 2 is removed'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(repository.savedMatReferees, isEmpty);
+    expect(repository.savedManagersByMat, isEmpty);
 
     await tester.tap(await scrolledTo(tester, 'Remove the last mat'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Remove the last mat'));
     await tester.pumpAndSettle();
-    await tapSave(tester);
-    expect(repository.savedMatReferees, [
+    expect(repository.savedManagersByMat, [
       ['r1'],
     ]);
   });
@@ -1260,42 +1337,15 @@ void main() {
       ..refuseWith = 409
       ..refuseCode = 'MAT_HAS_GROUPS';
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
-    await openSettings(tester, 'mats');
+    router.go('/events/e1/club/control');
+    await tester.pumpAndSettle();
 
     await tester.tap(await scrolledTo(tester, 'Remove the last mat'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Remove the last mat'));
     await tester.pumpAndSettle();
-    await tapSave(tester);
 
-    expect(
-      find.textContaining('use "Disable mat" in the mats tab'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Discard'));
-    await tester.pumpAndSettle();
-    expect(find.text('Mat 2 · Referee', skipOffstage: false), findsOneWidget);
-  });
-
-  testWidgets('a refused change explains why and keeps it to fix or discard', (
-    tester,
-  ) async {
-    final repository = FakeClubRepository(settings)..refuseWith = 409;
-    await pumpPanel(tester, const Size(800, 1280), repository: repository);
-    await openSettings(tester, 'mats');
-
-    await tester.tap(await scrolledTo(tester, 'Add mat'));
-    await tester.pumpAndSettle();
-    await tapSave(tester);
-
-    expect(
-      find.text('Not possible: there are groups that depend on it.'),
-      findsOneWidget,
-    );
-    expect(find.text('Mat 3 · Referee'), findsOneWidget);
-    await tester.tap(find.text('Discard'));
-    await tester.pumpAndSettle();
-    expect(find.text('Mat 3 · Referee'), findsNothing);
+    expect(find.textContaining('use "Disable mat"'), findsOneWidget);
   });
 
   testWidgets('the club sets the match length and the points limit', (
@@ -1338,6 +1388,7 @@ void main() {
     final repository = FakeClubRepository(settings);
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
     await openSettings(tester, 'event');
+    await openMore(tester);
 
     final limit = find.widgetWithText(
       TextFormField,
@@ -1361,15 +1412,84 @@ void main() {
     expect(repository.savedGaps.last, 15);
   });
 
+  // Raul, 2026-12-12: with tests, each test has its rules; the event's stay hidden.
+  testWidgets('an event with tests leaves its match rules to them', (
+    tester,
+  ) async {
+    final repository = FakeClubRepository(
+      EventSettings(
+        name: 'Open',
+        date: DateTime(2026, 11, 14),
+        managersByMat: const ['r1'],
+        matManagers: const [],
+        categories: const [],
+        matchLength: const Duration(minutes: 1),
+        pointsLimit: 15,
+        attendancePoints: 0,
+        tests: [
+          EventTest(
+            id: 't1',
+            name: 'Suelo',
+            matchLength: const Duration(minutes: 2),
+            pointsLimit: 0,
+            scoring: Scoring.tambo.toJson(),
+          ),
+        ],
+      ),
+    );
+    await pumpPanel(tester, const Size(360, 800), repository: repository);
+    await openSettings(tester, 'event');
+
+    expect(find.text('Individual: match length (min:s)'), findsNothing);
+    expect(find.textContaining('Settings › Tests'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  // docs/producto/asistente-eventos.md: the place, made in the assistant, is edited here.
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('the event keeps its place on $device', (tester) async {
+      final repository = FakeClubRepository(
+        EventSettings(
+          name: 'Open',
+          date: DateTime(2026, 11, 14),
+          managersByMat: const ['r1'],
+          matManagers: const [],
+          categories: const [],
+          matchLength: const Duration(minutes: 1),
+          pointsLimit: 15,
+          attendancePoints: 0,
+        ),
+      );
+      await pumpPanel(tester, size, repository: repository);
+      await openSettings(tester, 'event');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Place'),
+        '  Sports hall  ',
+      );
+      await tester.pumpAndSettle();
+      await tapSave(tester);
+
+      expect(repository.current.place, 'Sports hall');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   // Raul, 2026-11-21: on the phone's web the QR access could not be found.
   testWidgets('the QR accesses show in the settings on a phone', (
     tester,
   ) async {
     await pumpPanel(tester, const Size(360, 800));
-    await openSettings(tester, 'mats');
+    router.go('/events/e1/club/control');
+    await tester.pumpAndSettle();
 
-    await scrolledTo(tester, 'Mat 1 · Referee');
-    expect(find.byTooltip('Mat 1 referee by QR'), findsOneWidget);
+    // A new mat's lead may be someone without an account, by QR.
+    await tester.ensureVisible(find.text('Add mat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add mat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create QR access', skipOffstage: false), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
     await openSettings(tester, 'staff');
     await scrolledTo(tester, 'Helper by QR');
     expect(find.text('Helper by QR'), findsOneWidget);
@@ -1389,7 +1509,7 @@ void main() {
         ),
       ],
     );
-    await openSettings(tester, 'staff');
+    await openSettings(tester, 'downloads');
 
     await scrolledTo(tester, 'Downloads with personal data');
     expect(find.textContaining('ayudante1@demo.test'), findsOneWidget);
@@ -1405,6 +1525,7 @@ void main() {
     final repository = FakeClubRepository(settings);
     await pumpPanel(tester, const Size(360, 800), repository: repository);
     await openSettings(tester, 'event');
+    await openMore(tester);
 
     // Below the match rules: the list builds it once scrolled to.
     final attendance = find.widgetWithText(TextFormField, 'Attendance points');
@@ -1448,6 +1569,9 @@ void main() {
     // Scores and the participant's record, without attendance.
     await tester.tap(find.text('Results').last);
     await tester.pumpAndSettle();
+    // A competition opens on its groups; the standings are a view away.
+    await tester.tap(find.text('By category'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Attendance'), findsNothing);
     await tester.tap(find.text('Zoe Test'));
     await tester.pumpAndSettle();
@@ -1456,6 +1580,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await openSettings(tester, 'event');
+    await openMore(tester);
     await scrolledTo(tester, 'Least rest between matches (seconds)');
     expect(find.text('Attendance points', skipOffstage: false), findsNothing);
     await openSettings(tester, 'staff');
@@ -1532,10 +1657,18 @@ void main() {
       await pumpPanel(tester, size, repository: repository);
       await openCategories(tester);
 
-      expect(find.text('Teams of 2 or 3 · Groups of 4'), findsOneWidget);
-      expect(find.text('Individual · Groups of 4'), findsOneWidget);
       expect(
-        find.text('Individual · Groups of 3 to 5 · Home and away'),
+        find.text('Teams of 2 or 3 · Groups of 4\nEvent\'s podium'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Individual · Groups of 4\nEvent\'s podium'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Individual · Groups of 3 to 5 · Home and away\nEvent\'s podium',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text('Add category'));
@@ -1546,6 +1679,9 @@ void main() {
       );
       await tester.enterText(find.widgetWithText(TextFormField, 'From'), '17');
       await tester.enterText(find.widgetWithText(TextFormField, 'To'), '19');
+      await openMore(tester, dialog: true);
+      await tester.ensureVisible(find.text('By teams'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('By teams'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('OK'));
@@ -1568,8 +1704,10 @@ void main() {
     await tester.tap(find.text('Add category'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'U15');
-    await tester.enterText(find.widgetWithText(TextFormField, 'From'), '14');
-    await tester.enterText(find.widgetWithText(TextFormField, 'To'), '15');
+    // 15 is the next category's: a clash would keep «OK» off.
+    await tester.enterText(find.widgetWithText(TextFormField, 'From'), '13');
+    await tester.enterText(find.widgetWithText(TextFormField, 'To'), '14');
+    await openMore(tester, dialog: true);
     final length = find.widgetWithText(
       TextFormField,
       'Own match length (min:s)',
@@ -1648,6 +1786,7 @@ void main() {
       await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'U9');
       await tester.enterText(find.widgetWithText(TextFormField, 'From'), '12');
       await tester.enterText(find.widgetWithText(TextFormField, 'To'), '13');
+      await openMore(tester, dialog: true);
 
       Future<void> tap(String tooltip) async {
         await tester.ensureVisible(find.byTooltip(tooltip));
@@ -1694,6 +1833,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.tap(find.text('Add category'));
     await tester.pumpAndSettle();
+    await openMore(tester, dialog: true);
     await tester.ensureVisible(find.byTooltip('To: one more'));
     await tester.pumpAndSettle();
 
@@ -1710,6 +1850,7 @@ void main() {
     await openCategories(tester);
     await tester.tap(find.textContaining('4-7'));
     await tester.pumpAndSettle();
+    await openMore(tester, dialog: true);
     await tester.ensureVisible(find.text('Home and away'));
     await tester.tap(find.text('Home and away'));
     await tester.tap(find.text('OK'));
@@ -1735,7 +1876,10 @@ void main() {
       find.text('A category with groups or teams can only change its name.'),
       findsOneWidget,
     );
-    expect(find.text('Teams of 2 or 3 · Groups of 4'), findsOneWidget);
+    expect(
+      find.text('Teams of 2 or 3 · Groups of 4\nEvent\'s podium'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a team member shows their team in the scores', (tester) async {
@@ -1762,10 +1906,7 @@ void main() {
     await tester.tap(find.text('Results').last);
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining(RegExp(r'Team 2 · #\d+ in 15-16 · 15 years')),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Team 2'), findsOneWidget);
   });
 
   test('age counts whole years up to the day before the birthday', () {
@@ -1802,20 +1943,19 @@ void main() {
                 ...coreLocalizationsDelegates,
               ],
               supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(
-                appBar: AppBar(actions: const [ClubExportMenu(eventId: 'e1')]),
+              home: const Scaffold(
+                body: SingleChildScrollView(
+                  child: DownloadsSection(eventId: 'e1'),
+                ),
               ),
             ),
           ),
         );
 
-        await tester.tap(find.byTooltip('Export'));
-        await tester.pumpAndSettle();
-        expect(find.text('Standings (CSV)'), findsOneWidget);
         await tester.tap(find.text('The whole event (.zip)'));
         await tester.pumpAndSettle();
 
-        expect(server.paths, ['/api/v1/events/e1/export/full']);
+        expect(server.paths, contains('/api/v1/events/e1/export/full'));
         expect(saved, [('fase-1-2026-11-14.zip', 'application/zip')]);
       },
     );
@@ -1848,14 +1988,12 @@ void main() {
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            appBar: AppBar(actions: const [ClubExportMenu(eventId: 'e1')]),
+          home: const Scaffold(
+            body: SingleChildScrollView(child: DownloadsSection(eventId: 'e1')),
           ),
         ),
       ),
     );
-    await tester.tap(find.byTooltip('Export'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Import results from the sports hall'));
     await tester.pumpAndSettle();
     return server;
@@ -1931,4 +2069,33 @@ class _FileServer implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+/// Opens Lucia's entry (beside the list or on its own screen) and then its form.
+Future<void> editLucia(WidgetTester tester) async {
+  await tester.tap(find.text('Entries').last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Lucia Test'));
+  await tester.pumpAndSettle();
+  final edit = find.widgetWithText(OutlinedButton, 'Edit');
+  await tester.ensureVisible(edit);
+  await tester.tap(edit);
+  await tester.pumpAndSettle();
+}
+
+Future<void> nextStep(WidgetTester tester) async {
+  await tester.tap(find.widgetWithText(FilledButton, 'Next'));
+  await tester.pumpAndSettle();
+}
+
+/// Marks kept in memory, as accepted by the server.
+class _MemoryDeliveries extends PodiumDeliveries {
+  @override
+  Map<String, bool> build() => const {};
+
+  @override
+  Future<bool> mark(String eventId, String groupId, bool delivered) async {
+    state = {...state, '$eventId/$groupId': delivered};
+    return true;
+  }
 }

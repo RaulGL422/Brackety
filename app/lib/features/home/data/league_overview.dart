@@ -1,10 +1,12 @@
 import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
 
-/// Where a league goes in «Mis eventos»: what is on now, what comes next, what is over.
-enum LeagueStage { live, upcoming, finished }
+/// Where a league goes in «Mis eventos»: what is on now, what comes next, what is over. [between]:
+/// a league whose phases so far are over but has more to come, or whose club has not said
+/// (docs/producto/asistente-eventos.md): it stays with what comes next until the club closes it.
+enum LeagueStage { live, upcoming, between, finished }
 
-/// What a helper or referee can open in an event; the club opens its panel instead.
+/// What a helper or mat manager can open in an event; the club opens its panel instead.
 enum EventTask { groups, panel, podiums, mat }
 
 /// A league (or a standalone event, a league of one phase) as «Mis eventos» shows it: its phases the
@@ -19,11 +21,27 @@ class LeagueOverview {
         ? (live.last, LeagueStage.live)
         : next.isNotEmpty
         ? (next.first, LeagueStage.upcoming)
+        : _goesOn(sorted.last)
+        ? (sorted.last, LeagueStage.between)
         : (sorted.last, LeagueStage.finished);
     return LeagueOverview._(sorted, featured, stage);
   }
 
   const LeagueOverview._(this.phases, this.featured, this.stage);
+
+  // Only its club decides whether a league goes on; the plan says so when it has one.
+  static bool _goesOn(MyEvent last) =>
+      !last.isCompetition &&
+      !last.leagueClosed &&
+      last.isClub &&
+      (last.plannedPhases == null || last.phaseNumber < last.plannedPhases!);
+
+  /// The league never said how many phases it has: the club is asked whether it goes on.
+  bool get asksWhetherItGoesOn =>
+      stage == LeagueStage.between && featured.plannedPhases == null;
+
+  /// The next phase to prepare, when the plan knows it.
+  PlannedPhase? get nextPlanned => featured.phasesAhead.firstOrNull;
 
   final List<MyEvent> phases;
 
@@ -57,13 +75,39 @@ overviewOf(List<MyEvent> events) {
       });
   return (
     live: at(LeagueStage.live),
-    upcoming: at(LeagueStage.upcoming),
+    // Between phases first: the club has a phase to prepare.
+    upcoming: [...at(LeagueStage.between), ...at(LeagueStage.upcoming)],
     finished: at(LeagueStage.finished, latestFirst: true),
   );
 }
 
-/// What a helper or referee can open in [event] now. A referee's mat opens once the phase starts.
+/// What a helper or mat manager can open in [event] now. Before the club starts it only what prepares
+/// the day: entries, measures and teams (docs/producto/montar-evento.md); a mat manager's mat, once it
+/// starts.
 List<EventTask> tasksOf(MyEvent event) => [
+  for (final task in _tasks(event))
+    if (event.phaseState != PhaseState.notStarted || _prepares(event, task))
+      task,
+];
+
+// Whoever may start it enters where its start bar is: groups or the panel.
+bool _prepares(MyEvent event, EventTask task) => switch (task) {
+  EventTask.groups ||
+  EventTask.panel when event.can(EventPermission.phase) => true,
+  EventTask.groups =>
+    event.can(EventPermission.teams) || event.can(EventPermission.measures),
+  EventTask.panel => event.can(EventPermission.participants),
+  EventTask.podiums || EventTask.mat => false,
+};
+
+/// A helper or mat manager with something to do once the club starts the event, and nothing before.
+bool waitsForStart(MyEvent event) =>
+    !event.isClub &&
+    event.phaseState == PhaseState.notStarted &&
+    event.permissions.isNotEmpty &&
+    tasksOf(event).isEmpty;
+
+List<EventTask> _tasks(MyEvent event) => [
   if (event.buildsGroups &&
       (event.roles.contains(EventRole.grouper) || !event.isClub))
     EventTask.groups,
@@ -75,10 +119,10 @@ List<EventTask> tasksOf(MyEvent event) => [
     EventTask.mat,
 ];
 
-/// A referee with their mat opens the event with its tabs (TN-3); the mat goes in the route
+/// A mat manager with their mat opens the event with its tabs (TN-3); the mat goes in the route
 /// so it opens offline from the device's cache.
 String staffEventRoute(MyEvent event) =>
-    '/events/${event.id}/staff?mat=${event.matId}&number=${event.matNumber}';
+    '/events/${event.id}/mat/${event.matId}?number=${event.matNumber}';
 
 /// Where each task opens.
 String taskRoute(MyEvent event, EventTask task) => switch (task) {

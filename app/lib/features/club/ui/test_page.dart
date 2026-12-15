@@ -1,21 +1,44 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../../core/more_options.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_test.dart';
 import '../../events/data/settings_input.dart';
 import '../../match/data/scoring.dart';
+import '../../rulebook/rulebook_ui.dart';
 import 'action_dialog.dart';
 import 'ordered_picker.dart';
+import 'test_action_tile.dart';
+import 'test_plays_section.dart';
 
 /// One test of the event, full screen: name, length (0: no clock), points limit, the actions
-/// that score and the tiebreakers. [otherNames]: the event's other tests, so names stay unique.
-/// Pops the edited test; nothing is saved until the list saves it.
+/// that score, the tiebreakers and, its own (Raul, 2026-12-10), the least rest, the warnings and
+/// a rulebook PDF. [otherNames]: the event's other tests, so names stay unique. Pops the edited
+/// test; nothing is saved until the list saves it, but the PDF (of a saved test) goes at once.
 class TestPage extends StatefulWidget {
-  const TestPage({super.key, required this.initial, required this.otherNames});
+  const TestPage({
+    super.key,
+    required this.initial,
+    required this.otherNames,
+    required this.eventId,
+    required this.eventRest,
+    required this.eventReasons,
+    this.categories,
+  });
 
   final EventTest initial;
   final List<String> otherNames;
+  final String eventId;
+
+  /// What the test follows when it has none of its own.
+  final Duration eventRest;
+  final List<String> eventReasons;
+
+  /// The categories it can be played by: with them, «Cómo se compite» and «Categorías que la
+  /// juegan» (docs/producto/asistente-eventos.md); null on a server without them.
+  final List<TestCategory>? categories;
 
   @override
   State<TestPage> createState() => _TestPageState();
@@ -35,6 +58,21 @@ class _TestPageState extends State<TestPage> {
   late var _actions = widget.initial.actions;
   late var _tiebreaks = widget.initial.tiebreaks;
   late var _pointsAfterTime = widget.initial.pointsAfterTime;
+  late final _rest = TextEditingController(
+    text: '${widget.initial.minRestSeconds ?? widget.eventRest.inSeconds}',
+  );
+  late final _warningPoints = TextEditingController(
+    text: widget.initial.warningPoints.join(', '),
+  );
+  late final _disqualifyAt = TextEditingController(
+    text: '${widget.initial.warningsToDisqualify}',
+  );
+  late var _ownReasons = widget.initial.warningReasons != null;
+  late var _format = widget.initial.format ?? const TestFormat();
+  late var _plays = widget.initial.plays ?? const <TestPlay>[];
+  late final _reasons = TextEditingController(
+    text: (widget.initial.warningReasons ?? widget.eventReasons).join('\n'),
+  );
 
   static const _maxActions = 10;
 
@@ -47,6 +85,10 @@ class _TestPageState extends State<TestPage> {
     _name.dispose();
     _length.dispose();
     _limit.dispose();
+    _rest.dispose();
+    _warningPoints.dispose();
+    _disqualifyAt.dispose();
+    _reasons.dispose();
     super.dispose();
   }
 
@@ -70,7 +112,7 @@ class _TestPageState extends State<TestPage> {
                     ? edited
                     : old == null
                     ? a
-                    : _renamed(a, old.label, edited.label),
+                    : a.naming(old.label, edited.label),
             ];
     });
   }
@@ -80,23 +122,9 @@ class _TestPageState extends State<TestPage> {
     setState(() {
       _actions = [
         for (final (i, a) in _actions.indexed)
-          if (i != index) _renamed(a, gone, null),
+          if (i != index) a.naming(gone, null),
       ];
     });
-  }
-
-  // The other actions name [from] as [to]; with [to] null, they stop naming it.
-  static ScoringAction _renamed(ScoringAction a, String from, String? to) {
-    List<String> swap(List<String> labels) => [
-      for (final l in labels) ?(l == from ? to : l),
-    ];
-    return ScoringAction(
-      value: a.value,
-      label: a.label,
-      repeat: a.repeat,
-      unlockedBy: swap(a.unlockedBy),
-      requires: swap(a.requires),
-    );
   }
 
   Future<void> _pickTiebreaks() async {
@@ -113,16 +141,26 @@ class _TestPageState extends State<TestPage> {
 
   void _submit() {
     if (!_form.currentState!.validate()) return;
-    Navigator.of(context).pop(
-      widget.initial.copyWith(
-        name: _name.text.trim(),
-        matchLength: parseTestLength(_length.text)!,
-        pointsLimit: parsePointsLimit(_limit.text, max: 100)!,
-        actions: _actions,
-        tiebreaks: _tiebreaks,
-        pointsAfterTime: _pointsAfterTime,
-      ),
+    final edited = widget.initial.copyWith(
+      name: _name.text.trim(),
+      matchLength: parseTestLength(_length.text)!,
+      pointsLimit: parsePointsLimit(_limit.text, max: 100)!,
+      actions: _actions,
+      tiebreaks: _tiebreaks,
+      pointsAfterTime: _pointsAfterTime,
+      minRestSeconds: int.parse(_rest.text.trim()),
+      warningPoints: parseWarningPoints(_warningPoints.text)!,
+      warningsToDisqualify: int.parse(_disqualifyAt.text.trim()),
+      warningReasons: _ownReasons ? reasonLines(_reasons.text) : null,
     );
+    Navigator.of(context).pop(
+      widget.categories == null ? edited : edited.withPlays(_format, _plays),
+    );
+  }
+
+  static String? _intIn(String? v, int max, String error) {
+    final n = int.tryParse(v?.trim() ?? '');
+    return n == null || n < 0 || n > max ? error : null;
   }
 
   @override
@@ -132,7 +170,7 @@ class _TestPageState extends State<TestPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.initial.id == null ? l10n.testNewTitle : l10n.testEditTitle,
+          widget.initial.name.isEmpty ? l10n.testNewTitle : l10n.testEditTitle,
         ),
         actions: [
           Padding(
@@ -153,11 +191,26 @@ class _TestPageState extends State<TestPage> {
               padding: const EdgeInsets.all(AppSpacing.l),
               children: [
                 ..._ruleFields(l10n),
-                const SizedBox(height: AppSpacing.l),
+                if (widget.categories != null) ...[
+                  const SizedBox(height: AppSpacing.xl),
+                  TestFormatSection(
+                    format: _format,
+                    onChanged: (f) => setState(() => _format = f),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.xl),
                 ..._actionRows(l10n, text),
-                const SizedBox(height: AppSpacing.l),
-                Text(l10n.testTiebreaks, style: text.titleMedium),
-                _tiebreakTile(l10n),
+                if (widget.categories case final categories?) ...[
+                  const SizedBox(height: AppSpacing.xl),
+                  TestPlaysSection(
+                    categories: categories,
+                    plays: _plays,
+                    baseActions: _actions,
+                    onChanged: (p) => setState(() => _plays = p),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.xl),
+                _more(l10n, text),
               ],
             ),
           ),
@@ -165,6 +218,32 @@ class _TestPageState extends State<TestPage> {
       ),
     );
   }
+
+  Widget _more(AppLocalizations l10n, TextTheme text) => MoreOptions(
+    title: l10n.testMoreOptions,
+    summary: l10n.testMoreOptionsHint,
+    children: [
+      if (widget.categories != null) ...[
+        TestFormatSection(
+          format: _format,
+          groups: true,
+          onChanged: (f) => setState(() => _format = f),
+        ),
+        const SizedBox(height: AppSpacing.l),
+      ],
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.testPointsAfterTime),
+        value: _pointsAfterTime,
+        onChanged: (on) => setState(() => _pointsAfterTime = on),
+      ),
+      const SizedBox(height: AppSpacing.l),
+      Text(l10n.testTiebreaks, style: text.titleSmall),
+      _tiebreakTile(l10n),
+      const SizedBox(height: AppSpacing.l),
+      ..._ownFields(l10n, text),
+    ],
+  );
 
   List<Widget> _ruleFields(AppLocalizations l10n) => [
     TextFormField(
@@ -180,6 +259,7 @@ class _TestPageState extends State<TestPage> {
             : null;
       },
     ),
+    const SizedBox(height: AppSpacing.m),
     TextFormField(
       controller: _length,
       decoration: InputDecoration(
@@ -204,20 +284,89 @@ class _TestPageState extends State<TestPage> {
           ? l10n.settingsPointsLimitInvalid
           : null,
     ),
+  ];
+
+  List<Widget> _ownFields(AppLocalizations l10n, TextTheme text) => [
+    Text(l10n.testRestTitle, style: text.titleSmall),
     const SizedBox(height: AppSpacing.s),
+    TextFormField(
+      controller: _rest,
+      decoration: InputDecoration(
+        labelText: l10n.testRest,
+        helperText: l10n.testRestHint(widget.eventRest.inSeconds),
+        helperMaxLines: 3,
+      ),
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      validator: (v) => _intIn(v, 600, l10n.testRestInvalid),
+    ),
+    const SizedBox(height: AppSpacing.l),
+    Text(l10n.testWarningsTitle, style: text.titleSmall),
+    const SizedBox(height: AppSpacing.s),
+    TextFormField(
+      controller: _warningPoints,
+      decoration: InputDecoration(
+        labelText: l10n.testWarningPoints,
+        helperText: l10n.testWarningPointsHint,
+        helperMaxLines: 3,
+      ),
+      validator: (v) => parseWarningPoints(v ?? '') == null
+          ? l10n.testWarningPointsInvalid
+          : null,
+    ),
+    const SizedBox(height: AppSpacing.m),
+    TextFormField(
+      controller: _disqualifyAt,
+      decoration: InputDecoration(
+        labelText: l10n.testDisqualifyAt,
+        helperText: l10n.testDisqualifyAtHint,
+        helperMaxLines: 3,
+      ),
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      validator: (v) => _intIn(v, 10, l10n.testDisqualifyAtInvalid),
+    ),
     SwitchListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text(l10n.testPointsAfterTime),
-      value: _pointsAfterTime,
-      onChanged: (on) => setState(() => _pointsAfterTime = on),
+      title: Text(l10n.testOwnReasons),
+      subtitle: Text(
+        _ownReasons ? l10n.testOwnReasonsOn : l10n.testOwnReasonsOff,
+      ),
+      value: _ownReasons,
+      onChanged: (on) => setState(() => _ownReasons = on),
     ),
+    if (_ownReasons)
+      TextFormField(
+        controller: _reasons,
+        decoration: InputDecoration(
+          labelText: l10n.testReasons,
+          helperText: l10n.testReasonsHint,
+          helperMaxLines: 3,
+        ),
+        minLines: 3,
+        maxLines: 10,
+        validator: (v) {
+          final reasons = reasonLines(v ?? '');
+          return reasons.length > 20 || reasons.any((r) => r.length > 60)
+              ? l10n.testReasonsInvalid
+              : null;
+        },
+      )
+    else
+      Text(widget.eventReasons.join(' · '), style: text.bodySmall),
+    const SizedBox(height: AppSpacing.l),
+    Text(l10n.testRulebookTitle, style: text.titleSmall),
+    if (widget.initial.id case final id?)
+      RulebookSection(eventId: widget.eventId, testId: id)
+    else
+      Text(l10n.testRulebookAfterSave, style: text.bodySmall),
   ];
 
   List<Widget> _actionRows(AppLocalizations l10n, TextTheme text) => [
     Text(l10n.testActions, style: text.titleMedium),
     Text(l10n.testActionsHint, style: text.bodySmall),
     for (final (i, a) in _actions.indexed)
-      _ActionTile(
+      TestActionTile(
         action: a,
         onTap: () => _editAction(i),
         onRemove: _actions.length == 1 ? null : () => _removeAction(i),
@@ -247,42 +396,4 @@ class _TestPageState extends State<TestPage> {
     trailing: const Icon(Icons.edit_outlined),
     onTap: _pickTiebreaks,
   );
-}
-
-/// "+3 Montada lateral", and how often and after what, when it has limits.
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.action,
-    required this.onTap,
-    required this.onRemove,
-  });
-
-  final ScoringAction action;
-  final VoidCallback onTap;
-  final VoidCallback? onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final limits = [
-      if (action.repeat == Repeat.once) l10n.lockOnce,
-      if (action.repeat == Repeat.until)
-        action.unlockedBy.isEmpty
-            ? l10n.repeatUntil
-            : l10n.lockUntil(action.unlockedBy.join(', ')),
-      if (action.requires.isNotEmpty)
-        l10n.lockRequires(action.requires.join(', ')),
-    ];
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text('+${action.value} ${action.label}'),
-      subtitle: limits.isEmpty ? null : Text(limits.join('\n')),
-      onTap: onTap,
-      trailing: IconButton(
-        tooltip: l10n.actionRemove,
-        icon: const Icon(Icons.delete_outline),
-        onPressed: onRemove,
-      ),
-    );
-  }
 }

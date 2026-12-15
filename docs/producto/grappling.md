@@ -28,7 +28,7 @@ Pedido de Raul (2026-11-20): un evento de grappling con grupos como la F1 indivi
 - Peso y sexo como filtros de la categoría (F2-4): el peso va en el nombre ("U15 M -46 kg") y el ayudante agrupa.
 - Eliminación directa con repesca (8 o más por categoría): módulo `torneo`.
 - Semifinales cruzadas con 6-7 inscritos: se hacen como dos grupos.
-- Juez y jefe de tapiz con dispositivo propio: un árbitro por tapiz apunta lo que decide el equipo.
+- Juez y jefe de tapiz con dispositivo propio: un encargado por tapiz apunta lo que decide el equipo.
 
 ## Estado
 G1-G4 fusionadas (#151, #153-#158). G5 hecha (2026-11-20): escenario `grappling` (`08-ejecucion-local.md`), creado como evento suelto. Probado en navegador (escritorio y móvil): puntos, advertencia con motivo, sumisión, superioridad, prórroga, puntos de clasificación y «Nuevo evento». Arreglado en la prueba: «años» tras el nombre de la categoría y «Deshacer» siempre con «+1». Dudas que salieron, en `pendientes.md`. Inmovilizaciones con cronómetro (sambo) fuera: función nueva del marcador.

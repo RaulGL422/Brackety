@@ -12,7 +12,7 @@
 - **Siembra**: cómo se colocan los participantes en un grupo o llave. Aquí: aleatoria con semilla guardada.
 - **Ubicación clave**: lugar del evento (tapiz, entrada de alumnos…).
 - **Tapiz**: ubicación donde se compite; un ayudante escritor a la vez.
-- **Rol de evento**: etiqueta de ayudante dentro de un evento (árbitro, mesa, organización…).
+- **Rol de evento**: etiqueta de ayudante dentro de un evento (encargado, mesa, organización…).
 - **Permiso**: acción concreta autorizada (aceptar participación, crear grupo, manejar marcador…).
 - **Tutor**: Externo que gestiona el perfil de un menor.
 - **Pesaje**: registro del peso exacto del participante; configurable por evento.

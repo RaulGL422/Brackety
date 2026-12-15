@@ -80,7 +80,7 @@ class AccessTokenAttacksTest extends EventApiTest {
         assertThat(settingsWith(signed(key, MacAlgorithm.HS384, "club1"))).isEqualTo(401);
     }
 
-    // A referee swaps their own token's subject for the club's and keeps the signature.
+    // A mat manager swaps their own token's subject for the club's and keeps the signature.
     @Test
     void aTokenWithAnotherSubjectIsRefused() throws Exception {
         var parts = token("arbitro1").split("\\.");
@@ -116,11 +116,11 @@ class AccessTokenAttacksTest extends EventApiTest {
         }
     }
 
-    // A QR referee reaches nothing of another club's event. A phase its club creates meanwhile takes it along on
+    // A QR mat manager reaches nothing of another club's event. A phase its club creates meanwhile takes it along on
     // purpose (GR-2: the access goes on to the next phase with its mat), so it sees exactly those two.
     @Test
     void aQrAccountStaysInsideItsOwnEvent() throws Exception {
-        var qr = qrReferee();
+        var qr = qrMatManager();
         var rival = rivalEvent();
         var nextPhase = nextPhase();
 
@@ -134,14 +134,14 @@ class AccessTokenAttacksTest extends EventApiTest {
         for (var mat : mats(rival)) {
             assertThat(status(get("/api/v1/mats/" + mat + "/board"), qr)).isIn(403, 404);
         }
-        assertThat(status(post("/api/v1/events").content("""
+        assertThat(status(post("/api/v1/events/setup").content("""
                                         {"name":"Mío","date":"2027-05-08","discipline":"TAMBO","mats":1}"""), qr)).isIn(401, 403);
     }
 
-    private String qrReferee() throws Exception {
+    private String qrMatManager() throws Exception {
         var created = body(
                 post("/api/v1/events/" + eventId + "/temporary-access")
-                        .content("{\"name\":\"Juan\",\"role\":\"REFEREE\",\"mat\":3}"),
+                        .content("{\"name\":\"Juan\",\"role\":\"MAT_MANAGER\",\"mat\":3}"),
                 token("club1"));
         String link = JsonPath.read(created, "$.link");
         var signedIn = mvc.perform(post("/api/v1/auth/temporary")
@@ -159,11 +159,7 @@ class AccessTokenAttacksTest extends EventApiTest {
         jdbc.sql("update account set email_verified = true where email = ?")
                 .param(rival)
                 .update();
-        var created = body(
-                post("/api/v1/events").content("""
-                        {"name":"Rival","date":"2027-05-08","discipline":"TAMBO","mats":2}"""),
-                auth.login(rival, PASSWORD, "127.0.0.1").accessToken());
-        var id = UUID.fromString(JsonPath.read(created, "$.eventId"));
+        var id = newEvent(rival, "Rival", "TAMBO", 2);
         startPhase(id);
         return id;
     }

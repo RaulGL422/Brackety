@@ -62,6 +62,9 @@ public class Match {
     /** Its test (Trofeo de Navidad); null: the event's own rules. */
     private UUID modalityId;
 
+    /** Fought to break a tie in its group's standings: it counts for nothing else there. */
+    private boolean tiebreak;
+
     protected Match() {}
 
     /** {@code red} and {@code blue} are participants, or teams when {@code teams}. */
@@ -85,6 +88,19 @@ public class Match {
         this.status = Status.PENDING;
     }
 
+    /** A match between two tied competitors of the group, after its last one. */
+    public static Match tiebreak(
+            FightGroup group, int orderIndex, UUID red, UUID blue, boolean teams, UUID modalityId) {
+        var match = new Match(
+                group.getEventId(), group.getId(), group.getMatId(), orderIndex, red, blue, teams, modalityId);
+        match.tiebreak = true;
+        return match;
+    }
+
+    public boolean isTiebreak() {
+        return tiebreak;
+    }
+
     public UUID getId() {
         return id;
     }
@@ -101,7 +117,7 @@ public class Match {
         return modalityId;
     }
 
-    /** Null for a team match waiting in the pool (MatchPool): it takes the mat whose referee starts it. */
+    /** Null for a team match waiting in the pool (MatchPool): it takes the mat whose mat manager starts it. */
     public UUID getMatId() {
         return matId;
     }

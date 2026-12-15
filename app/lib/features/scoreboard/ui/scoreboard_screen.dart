@@ -16,6 +16,7 @@ import '../../offline/state/board_providers.dart';
 import '../../offline/ui/sync_status_icon.dart';
 import '../state/bell.dart';
 import '../state/match_controller.dart';
+import 'board_scale.dart';
 import 'clock_bar.dart';
 import 'live_board.dart';
 import 'match_corrections.dart';
@@ -25,7 +26,7 @@ import 'warnings_sheet.dart';
 /// How long the "undone" message stays.
 const undoneNotice = Duration(seconds: 3);
 
-/// The referee's scoreboard for one match, from before the start to after the end (Raul's
+/// The mat manager's scoreboard for one match, from before the start to after the end (Raul's
 /// mobile design, option B, 2026-11-30): the band, both corners, the clock's strip and the foot.
 class ScoreboardScreen extends ConsumerWidget {
   const ScoreboardScreen({super.key, required this.matchId});
@@ -55,47 +56,61 @@ class ScoreboardScreen extends ConsumerWidget {
         },
         // The device's theme (Raul, 2026-11-30): the corners keep red and blue at full strength.
         child: KeepScreenOn(
-          child: Scaffold(
-            appBar: _band(context, ref, view, fallback, leave),
-            body: Column(
-              children: [
-                Expanded(
-                  child: AsyncView(
-                    value: match,
-                    onRetry: () => ref.invalidate(provider),
-                    data: (view) => LiveBoard(
-                      view: view,
-                      locks: ref.read(provider.notifier).locks,
-                      onAction: (action, {side, points = 1, finish, reason}) =>
-                          _act(
-                            context,
-                            ref,
-                            view,
-                            action,
-                            side: side,
-                            points: points,
-                            finish: finish,
-                            reason: reason,
-                          ),
-                      onAdjust: (delta) => _send(
-                        context,
-                        ref,
-                        MatchAction.clockAdjust,
-                        delta: delta,
-                      ),
-                      onFlag: (side) => _warn(context, ref, view, side),
-                      onNext: leave,
-                      onReopen: () => reopenMatch(context, ref, matchId),
+          child: BoardScale(
+            factor: BoardScale.fit(MediaQuery.sizeOf(context)),
+            child: Scaffold(
+              appBar: _band(context, ref, view, fallback, leave),
+              body: Column(
+                children: [
+                  Expanded(
+                    child: AsyncView(
+                      value: match,
+                      onRetry: () => ref.invalidate(provider),
+                      data: (view) => _board(context, ref, view, leave),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
+  Widget _board(
+    BuildContext context,
+    WidgetRef ref,
+    MatchView view,
+    VoidCallback leave,
+  ) => LiveBoard(
+    view: view,
+    locks: ref.read(matchControllerProvider(matchId).notifier).locks,
+    onAction: (action, {side, points = 1, finish, reason}) async {
+      await _act(
+        context,
+        ref,
+        view,
+        action,
+        side: side,
+        points: points,
+        finish: finish,
+        reason: reason,
+      );
+      // Finalizar is confirmed first: then straight back to the mat, no «Siguiente combate» on
+      // top (Raul, 2026-12-10). Refused: stay, the toast says why.
+      final finished =
+          ref.read(matchControllerProvider(matchId)).value?.finished ?? false;
+      if (action == MatchAction.finish && finished && context.mounted) {
+        leave();
+      }
+    },
+    onAdjust: (delta) =>
+        _send(context, ref, MatchAction.clockAdjust, delta: delta),
+    onFlag: (side) => _warn(context, ref, view, side),
+    onNext: leave,
+    onReopen: () => reopenMatch(context, ref, matchId),
+  );
 
   // The band on top: back to the mat, where and which match, sync state, the timeline and "…"
   // with the cancel, away from the foot's buttons (TN-6).
@@ -107,10 +122,13 @@ class ScoreboardScreen extends ConsumerWidget {
     VoidCallback leave,
   ) {
     final l10n = AppLocalizations.of(context);
+    final k = BoardScale.fit(MediaQuery.sizeOf(context));
     return AppBar(
       backgroundColor: BracketyColors.of(context).band,
       foregroundColor: BracketyColors.of(context).onBand,
-      toolbarHeight: 64,
+      toolbarHeight: 64 * k,
+      iconTheme: IconThemeData(size: 24 * k),
+      actionsIconTheme: IconThemeData(size: 24 * k),
       leading: UpButton(
         label: view == null ? l10n.eventsTitle : matLabel(l10n, view.matNumber),
         fallback: fallback,
@@ -181,12 +199,12 @@ class ScoreboardScreen extends ConsumerWidget {
     if (side != null &&
         (action == MatchAction.submission ||
             action == MatchAction.extraTime ||
-            action == MatchAction.refereeDecision)) {
+            action == MatchAction.matManagerDecision)) {
       final cornerTitle = view.corner(side).title(l10n);
       final what =
           finish ??
-          (action == MatchAction.refereeDecision
-              ? l10n.endReferee
+          (action == MatchAction.matManagerDecision
+              ? l10n.endMatManager
               : l10n.tlExtraTime);
       final confirmed = await confirmAction(
         context,
@@ -304,8 +322,8 @@ class ScoreboardScreen extends ConsumerWidget {
         MatchRefusal.reasonNeeded => l10n.refusalReasonNeeded,
         MatchRefusal.locked => l10n.refusalLocked,
         MatchRefusal.missingRequired => l10n.refusalMissingRequired,
-        MatchRefusal.noRefereeDecision => l10n.refusalNoRefereeDecision,
-        MatchRefusal.refereePending => l10n.refusalRefereePending,
+        MatchRefusal.noMatManagerDecision => l10n.refusalNoMatManagerDecision,
+        MatchRefusal.matManagerPending => l10n.refusalMatManagerPending,
       };
 
   void _showTimeline(BuildContext context, MatchView view) {

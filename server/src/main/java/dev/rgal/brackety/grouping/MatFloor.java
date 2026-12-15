@@ -5,6 +5,7 @@ import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.Mat;
 import dev.rgal.brackety.event.MatRepository;
+import dev.rgal.brackety.event.Modality;
 import dev.rgal.brackety.grouping.MatchDispatch.MatView;
 import dev.rgal.brackety.grouping.MatchRecommender.Candidate;
 import dev.rgal.brackety.grouping.MatchRecommender.Context;
@@ -88,7 +89,9 @@ class MatFloor {
                 return Wait.RESERVED;
             }
             var onMat = views.get(matId).individual();
-            return m.getMatId() != null && c.stage() > MatchRecommender.firstStage(onMat) ? Wait.LATER_TEST : null;
+            return m.getMatId() != null && c.stage() > MatchRecommender.firstStage(onMat, c.category())
+                    ? Wait.LATER_TEST
+                    : null;
         }
 
         /** Another mat whose proposed match has someone of {@code m}. */
@@ -141,7 +144,7 @@ class MatFloor {
                     fightingOn = matNumber(other.getMatId());
                     var end = other.getStartedAt()
                             .plusSeconds(event.modality().matchSeconds(other.isTeamMatch()))
-                            .plus(context.minRest());
+                            .plus(context.restOf(m.getId()));
                     freeAt = later(freeAt, end);
                 } else if (other.getStatus() == Match.Status.PENDING && other.getMatId() != null) {
                     pendingMats.add(matNumber(other.getMatId()));
@@ -209,11 +212,8 @@ class MatFloor {
                 busy,
                 Set.of(),
                 competitors.teamMembers(),
-                Duration.ofSeconds(event.modality().getMinRestSeconds()),
-                eventMatches.stream()
-                        .filter(Match::isRestWaived)
-                        .map(Match::getId)
-                        .collect(Collectors.toSet()));
+                Modality.minRest(event, null),
+                matchRest(event, eventMatches));
 
         var views = new HashMap<UUID, MatView>();
         for (var mat : eventMats) {
@@ -228,7 +228,7 @@ class MatFloor {
                     new MatView(
                             mat.getId(),
                             mat.getNumber(),
-                            mat.getRefereeAccountId() != null,
+                            mat.getMatManagerAccountId() != null,
                             onMat.stream().anyMatch(m -> m.getStatus() == Match.Status.IN_PROGRESS),
                             last.map(Match::getFinishedAt).orElse(null),
                             last.map(m -> competitors.participants(m.getRedId(), m.getBlueId()))
@@ -262,7 +262,19 @@ class MatFloor {
                 event.modality().matchSeconds(teams) + event.modality().getChangeoverSeconds());
     }
 
-    // Its stage: where its test is in its category's tests.
+    // Each test its own rest (Raul, 2026-12-10); a waived match none.
+    private static Map<UUID, Duration> matchRest(Event event, List<Match> eventMatches) {
+        var byMatch = new HashMap<UUID, Duration>();
+        for (var m : eventMatches) {
+            var rest = m.isRestWaived() ? Duration.ZERO : Modality.minRest(event, m.getModalityId());
+            if (!rest.equals(Modality.minRest(event, null))) {
+                byMatch.put(m.getId(), rest);
+            }
+        }
+        return byMatch;
+    }
+
+    // Its stage: where its test is in its category's tests; categories on one mat move on to their next test apart.
     static Candidate candidate(Match m, FightGroup group, Map<UUID, List<UUID>> tests) {
         var stage = m.getModalityId() == null
                 ? 0
@@ -274,7 +286,8 @@ class MatFloor {
                 m.getOrderIndex(),
                 m.getRedId(),
                 m.getBlueId(),
-                Math.max(stage, 0));
+                Math.max(stage, 0),
+                group.getCategoryId());
     }
 
     private static Instant later(Instant a, Instant b) {

@@ -1,13 +1,7 @@
 package dev.rgal.brackety.event;
 
-import dev.rgal.brackety.auth.account.Account;
-import dev.rgal.brackety.auth.account.AccountRepository;
 import dev.rgal.brackety.event.dto.EventSettingsRequest;
 import dev.rgal.brackety.event.dto.EventSettingsResponse;
-import dev.rgal.brackety.event.dto.EventSettingsResponse.CategoryResponse;
-import dev.rgal.brackety.event.dto.EventSettingsResponse.MatSettings;
-import dev.rgal.brackety.event.dto.EventSettingsResponse.StaffMember;
-import dev.rgal.brackety.event.dto.EventSettingsResponse.TestResponse;
 import dev.rgal.brackety.event.dto.MeasureRules;
 import dev.rgal.brackety.event.dto.MeasureRulesRequest;
 import dev.rgal.brackety.event.dto.MyEventResponse;
@@ -32,30 +26,30 @@ public class EventService {
     private final EventStaffRepository staff;
     private final MatRepository mats;
     private final EventCategoryRepository categories;
-    private final EventOrganizationRepository organizations;
-    private final AccountRepository accounts;
-    private final StaffNames staffNames;
+    private final EventSettingsView settingsView;
     private final EventAccess access;
     private final MatSync matSync;
+    private final EventOptionsService options;
+    private final LeagueOutline leagueOutline;
 
     EventService(
             EventRepository events,
             EventStaffRepository staff,
             MatRepository mats,
             EventCategoryRepository categories,
-            EventOrganizationRepository organizations,
-            AccountRepository accounts,
+            EventSettingsView settingsView,
             EventAccess access,
-            StaffNames staffNames,
-            MatSync matSync) {
+            MatSync matSync,
+            EventOptionsService options,
+            LeagueOutline leagueOutline) {
+        this.leagueOutline = leagueOutline;
         this.matSync = matSync;
-        this.staffNames = staffNames;
+        this.options = options;
+        this.settingsView = settingsView;
         this.events = events;
         this.staff = staff;
         this.mats = mats;
         this.categories = categories;
-        this.organizations = organizations;
-        this.accounts = accounts;
         this.access = access;
     }
 
@@ -75,15 +69,20 @@ public class EventService {
                         EventStaff::getEventId,
                         Collectors.mapping(
                                 EventStaff::getRole, Collectors.toCollection(() -> EnumSet.noneOf(EventRole.class)))));
-        var leagueNames = new HashMap<UUID, String>();
         var saved = access.savedPermissionsOf(accountId);
         // Their first mat in each event, by number.
         var matByEvent = new HashMap<UUID, Mat>();
-        mats.findByRefereeAccountIdOrderByNumber(accountId).forEach(m -> matByEvent.putIfAbsent(m.getEventId(), m));
-        return events.findAllById(rolesByEvent.keySet()).stream()
+        mats.findByMatManagerAccountIdOrderByNumber(accountId).forEach(m -> matByEvent.putIfAbsent(m.getEventId(), m));
+        var noWildcards = options.withoutWildcards(rolesByEvent.keySet());
+        var mine = events.findAllById(rolesByEvent.keySet());
+        var outlines = leagueOutline.of(
+                mine.stream().map(Event::getLeagueId).distinct().toList());
+        return mine.stream()
                 .sorted(Comparator.comparing(Event::getEventDate).reversed())
                 .map(event -> {
                     var mat = Optional.ofNullable(matByEvent.get(event.getId()));
+                    var outline = outlines.get(event.getLeagueId());
+                    var club = rolesByEvent.get(event.getId()).contains(EventRole.CLUB);
                     return new MyEventResponse(
                             event.getId(),
                             event.getName(),
@@ -93,12 +92,22 @@ public class EventService {
                             mat.map(Mat::getId).orElse(null),
                             mat.map(Mat::getNumber).orElse(null),
                             event.getLeagueId(),
-                            leagueNames.computeIfAbsent(event.getLeagueId(), events::leagueName),
+                            outline.name(),
                             event.getKind(),
                             event.getPhaseNumber(),
                             event.weightRequirement(),
                             event.heightRequirement(),
-                            event.phaseState());
+                            event.phaseState(),
+                            !noWildcards.contains(event.getId()),
+                            event.setup().getPlace(),
+                            outline.plannedPhases(),
+                            outline.closed(),
+                            club
+                                    ? outline.ahead().stream()
+                                            .map(p -> new MyEventResponse.PlannedPhase(
+                                                    p.number(), p.name(), p.date(), p.place(), p.discipline()))
+                                            .toList()
+                                    : List.of());
                 })
                 .toList();
     }
@@ -108,9 +117,9 @@ public class EventService {
         // Whoever adds participants needs the categories; the staff and their emails are the club's alone.
         access.require(eventId, accountId, EventPermission.PARTICIPANTS);
         if (!access.roles(eventId, accountId).contains(EventRole.CLUB)) {
-            return settings(get(eventId)).withoutStaff();
+            return settingsView.of(get(eventId)).withoutStaff();
         }
-        return settings(get(eventId));
+        return settingsView.of(get(eventId));
     }
 
     /** Whether the event asks for weight and height; null follows its sport. */
@@ -122,7 +131,7 @@ public class EventService {
         return MeasureRules.of(event);
     }
 
-    /** The warning reasons the referee picks from; null follows the sport. */
+    /** The warning reasons the mat manager picks from; null follows the sport. */
     @Transactional
     public WarningReasons updateWarningReasons(UUID eventId, UUID accountId, WarningReasonsRequest request) {
         access.require(eventId, accountId, EventRole.CLUB);
@@ -136,8 +145,8 @@ public class EventService {
         access.require(eventId, accountId, EventRole.CLUB);
         // Locked like a match's first start: no match starts while the rules change.
         var event = lock(eventId);
-        var referees = request.matReferees();
-        requireEventReferees(eventId, referees);
+        var matManagers = request.managersByMat();
+        requireEventMatManagers(eventId, matManagers);
         // The date sets every participant's age, and so the category their group was made for.
         if (!request.date().equals(event.getEventDate()) && events.hasGroupsOrTeams(eventId)) {
             throw EventException.conflict("DATE_LOCKED", "The date cannot change once there are groups or teams.");
@@ -145,7 +154,7 @@ public class EventService {
         var rules = NewRules.of(event.modality(), request);
         requireRulesCanChange(eventId, event.modality(), rules);
         var current = mats.findByEventIdOrderByNumber(eventId);
-        requireMatsCanChange(current, referees);
+        requireMatsCanChange(current, matManagers);
         event.update(
                 request.name().strip(),
                 request.date(),
@@ -157,17 +166,20 @@ public class EventService {
                 rules.team(),
                 rules.minRestSeconds(),
                 rules.superiorityGap());
-        updateMats(eventId, current, referees);
-        return settings(event);
+        updateMats(eventId, current, matManagers);
+        options.update(event, request);
+        event.setup().setPlace(request.place());
+        return settingsView.of(event);
     }
 
-    private void requireEventReferees(UUID eventId, List<UUID> matReferees) {
-        var assigned = matReferees.stream().filter(Objects::nonNull).toList();
-        if (!refereeIds(eventId).containsAll(assigned)) {
-            throw EventException.invalid("Only the event's referees can be assigned to a mat.");
+    /** Each mat's manager, if any, is one of the event's and on no other mat. */
+    public void requireEventMatManagers(UUID eventId, List<UUID> managersByMat) {
+        var assigned = managersByMat.stream().filter(Objects::nonNull).toList();
+        if (!matManagerIds(eventId).containsAll(assigned)) {
+            throw EventException.invalid("Only the event's mat managers can be assigned to a mat.");
         }
         if (new HashSet<>(assigned).size() != assigned.size()) {
-            throw EventException.invalid("A referee can only be on one mat.");
+            throw EventException.invalid("A mat manager can only be on one mat.");
         }
     }
 
@@ -183,104 +195,58 @@ public class EventService {
         }
     }
 
-    private void requireMatsCanChange(List<Mat> current, List<UUID> matReferees) {
-        var removed = removed(current, matReferees);
+    private void requireMatsCanChange(List<Mat> current, List<UUID> managersByMat) {
+        var removed = removed(current, managersByMat);
         if (!removed.isEmpty()
                 && events.hasGroupsOnMats(removed.stream().map(Mat::getId).toList())) {
             // Its groups say where they were played: a mat that is done goes out of use instead (Raul, 2026-11-18).
             throw EventException.conflict(
                     "MAT_HAS_GROUPS", "A mat with groups cannot be removed: disable it in the control panel.");
         }
-        // Nobody would ever play the matches of a mat left without its referee (Raul, 2026-11-13).
-        for (int i = 0; i < Math.min(current.size(), matReferees.size()); i++) {
+        // Nobody would ever play the matches of a mat left without its mat manager (Raul, 2026-11-13).
+        for (int i = 0; i < Math.min(current.size(), managersByMat.size()); i++) {
             var mat = current.get(i);
-            if (matReferees.get(i) == null
-                    && mat.getRefereeAccountId() != null
+            if (managersByMat.get(i) == null
+                    && mat.getMatManagerAccountId() != null
                     && events.hasMatchesToPlayOn(mat.getId())) {
                 throw EventException.conflict(
-                        "MAT_HAS_MATCHES", "Mat " + mat.getNumber() + " has matches to play: it needs its referee.");
+                        "MAT_HAS_MATCHES", "Mat " + mat.getNumber() + " has matches to play: it needs its manager.");
             }
         }
     }
 
-    // Mat i + 1 gets referee i: new mats at the end, the last ones go when the list is shorter.
-    private void updateMats(UUID eventId, List<Mat> current, List<UUID> matReferees) {
-        if (!current.stream().map(Mat::getRefereeAccountId).toList().equals(matReferees)) {
+    // Mat i + 1 gets mat manager i: new mats at the end, the last ones go when the list is shorter.
+    private void updateMats(UUID eventId, List<Mat> current, List<UUID> managersByMat) {
+        if (!current.stream().map(Mat::getMatManagerAccountId).toList().equals(managersByMat)) {
             matSync.changed(eventId);
         }
-        for (int i = 0; i < matReferees.size(); i++) {
+        for (int i = 0; i < managersByMat.size(); i++) {
             if (i < current.size()) {
-                current.get(i).assignReferee(matReferees.get(i));
+                current.get(i).assignMatManager(managersByMat.get(i));
             } else {
-                mats.save(new Mat(eventId, i + 1, matReferees.get(i)));
+                mats.save(new Mat(eventId, i + 1, managersByMat.get(i)));
             }
         }
-        mats.deleteAll(removed(current, matReferees));
+        mats.deleteAll(removed(current, managersByMat));
     }
 
-    private static List<Mat> removed(List<Mat> current, List<UUID> matReferees) {
-        return current.size() > matReferees.size() ? current.subList(matReferees.size(), current.size()) : List.of();
+    private static List<Mat> removed(List<Mat> current, List<UUID> managers) {
+        return current.size() > managers.size() ? current.subList(managers.size(), current.size()) : List.of();
     }
 
-    /** Puts someone who may referee their mat on mat {@code number}, as the settings do (staff QR access). */
+    /** Puts someone who may run their mat on mat {@code number}, as the settings do (staff QR access). */
     @Transactional
-    public void assignReferee(UUID eventId, int number, UUID refereeAccountId) {
+    public void assignMatManager(UUID eventId, int number, UUID matManagerAccountId) {
         var mat = mats.findByEventIdOrderByNumber(eventId).stream()
                 .filter(m -> m.getNumber() == number)
                 .findFirst()
                 .orElseThrow(EventException::notFound);
-        mat.assignReferee(refereeAccountId);
+        mat.assignMatManager(matManagerAccountId);
         matSync.changed(eventId);
     }
 
-    private EventSettingsResponse settings(Event event) {
-        var names = staffNames.names(event.getId());
-        var saved = access.savedPermissions(event.getId());
-        var rolesByAccount = staff.findByEventId(event.getId()).stream()
-                .collect(Collectors.groupingBy(
-                        EventStaff::getAccountId, Collectors.mapping(EventStaff::getRole, Collectors.toList())));
-        // Everyone but the club itself, by sign-in.
-        var people = accounts.findAllById(rolesByAccount.keySet()).stream()
-                .filter(a -> !rolesByAccount.get(a.getId()).contains(EventRole.CLUB))
-                .sorted(Comparator.comparing(Account::getEmail))
-                .map(a -> new StaffMember(
-                        a.getId(),
-                        a.getEmail(),
-                        names.get(a.getId()),
-                        rolesByAccount.get(a.getId()).stream().sorted().toList(),
-                        EventAccess.permissions(EnumSet.copyOf(rolesByAccount.get(a.getId())), saved.get(a.getId()))))
-                .toList();
-        var referees = people.stream()
-                .filter(p -> p.permissions().contains(EventPermission.OWN_MAT))
-                .toList();
-        return new EventSettingsResponse(
-                event.getName(),
-                event.getEventDate(),
-                event.modality().individual().matchSeconds(),
-                event.modality().individual().pointsLimit(),
-                mats.findByEventIdOrderByNumber(event.getId()).stream()
-                        .map(m -> new MatSettings(m.getId(), m.getNumber(), m.getRefereeAccountId()))
-                        .toList(),
-                referees,
-                people,
-                categories.findByEventIdOrderByMinAge(event.getId()).stream()
-                        .map(c -> event.tests().isEmpty() ? CategoryResponse.of(c, List.of()) : CategoryResponse.of(c))
-                        .toList(),
-                EventOrganizationService.list(organizations, event.getId()),
-                event.getAttendancePoints(),
-                event.getPhaseNumber(),
-                event.getSport().code(),
-                event.modality().team().matchSeconds(),
-                event.modality().team().pointsLimit(),
-                event.modality().getMinRestSeconds(),
-                MeasureRules.of(event),
-                WarningReasons.of(event),
-                event.modality().scoring(),
-                event.tests().stream().map(TestResponse::of).toList());
-    }
-
-    private List<UUID> refereeIds(UUID eventId) {
-        // Whoever may referee their mat, not only those invited as referees; never the club itself.
+    private List<UUID> matManagerIds(UUID eventId) {
+        // Whoever may run their mat, not only those invited as mat managers; never the club itself.
         return staff.findByEventId(eventId).stream()
                 .map(EventStaff::getAccountId)
                 .distinct()

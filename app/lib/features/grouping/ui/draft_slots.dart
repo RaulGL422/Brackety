@@ -5,7 +5,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../state/group_draft.dart';
 
 /// The group as one slot per member that fill as the helper picks: what is missing at a glance.
-/// Slots narrower than [_slotMin] go in two even rows, and a name takes two lines, so names stay
+/// Slots narrower than [slotMin] go in two even rows, and a name takes two lines, so names stay
 /// readable on a phone (the rehearsal of the Trofeo cut them to «Julia P…»).
 /// [labelOf] names a member (first name, "Team N"). Tapping a filled slot takes it out.
 class DraftSlots extends StatelessWidget {
@@ -15,6 +15,7 @@ class DraftSlots extends StatelessWidget {
     required this.labelOf,
     required this.onChanged,
     this.ghostTeamLabel,
+    this.slotMin = 110,
   });
 
   final DraftGroup group;
@@ -24,13 +25,14 @@ class DraftSlots extends StatelessWidget {
   final String Function(List<String> people)? ghostTeamLabel;
   final void Function(DraftGroup Function(DraftGroup group) change) onChanged;
 
-  static const _slotMin = 110.0;
+  /// The narrowest a slot may be in one row: short names («Ana P.») need less.
+  final double slotMin;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final size = group.size;
-      final oneRow = constraints.maxWidth / size >= _slotMin;
+      final oneRow = constraints.maxWidth / size >= slotMin;
       return _rows(context, oneRow ? size : (size + 1) ~/ 2);
     },
   );

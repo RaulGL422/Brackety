@@ -6,17 +6,19 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.ToLongFunction;
 
 /**
- * Picks the match a referee should run next on a mat (docs/modulos/prototipo-f1.md):
+ * Picks the match a mat manager should run next on a mat (docs/modulos/prototipo-f1.md):
  *
  * <ol>
- *   <li>only the mat's earliest test still pending: a mat plays its tests in order, the next one once every match of
- *       the current one is played (Trofeo de Navidad); without tests, all are of the same;
+ *   <li>only each category's earliest test still pending on the mat: a category plays its tests in order, the next one
+ *       once every match of the current one is played (Trofeo de Navidad), whatever the other categories on the mat
+ *       are playing; without tests, all are of the same;
  *   <li>never one with a fighter who is fighting right now on any mat (a wildcard can be elsewhere), nor one with a
  *       fighter who has not had the least rest since their last match; a team is busy or resting when any of its
  *       members is;
@@ -32,12 +34,17 @@ final class MatchRecommender {
 
     /**
      * {@code red} and {@code blue}: a participant's or a team's id. {@code stage}: the place of its test in its
-     * category's (0 without tests).
+     * {@code category}'s (0 without tests).
      */
-    record Candidate(UUID matchId, UUID groupId, int groupNumber, int order, UUID red, UUID blue, int stage) {
+    record Candidate(
+            UUID matchId, UUID groupId, int groupNumber, int order, UUID red, UUID blue, int stage, UUID category) {
 
         Candidate(UUID matchId, UUID groupId, int groupNumber, int order, UUID red, UUID blue) {
-            this(matchId, groupId, groupNumber, order, red, blue, 0);
+            this(matchId, groupId, groupNumber, order, red, blue, 0, null);
+        }
+
+        Candidate(UUID matchId, UUID groupId, int groupNumber, int order, UUID red, UUID blue, int stage) {
+            this(matchId, groupId, groupNumber, order, red, blue, stage, null);
         }
     }
 
@@ -50,6 +57,7 @@ final class MatchRecommender {
      * @param justFought people of the last match finished on this mat
      * @param teamMembers the members of each team; every other id is a single participant
      * @param minRest the least time between the end of a person's match and the start of their next one
+     * @param matchRest the matches whose least rest is another: its test's own, or none when the club waived it
      */
     record Context(
             Instant now,
@@ -61,9 +69,9 @@ final class MatchRecommender {
             Set<UUID> justFought,
             Map<UUID, Set<UUID>> teamMembers,
             Duration minRest,
-            Set<UUID> restWaived) {
+            Map<UUID, Duration> matchRest) {
 
-        /** {@code restWaived}: matches the club let start without the least rest. */
+        /** Every match with the same least rest. */
         Context(
                 Instant now,
                 Duration slot,
@@ -84,7 +92,7 @@ final class MatchRecommender {
                     justFought,
                     teamMembers,
                     minRest,
-                    Set.of());
+                    Map.of());
         }
 
         Context forMat(Duration slot, Set<UUID> justFought) {
@@ -98,7 +106,7 @@ final class MatchRecommender {
                     justFought,
                     teamMembers,
                     minRest,
-                    restWaived);
+                    matchRest);
         }
 
         Context alsoBusy(Set<UUID> more) {
@@ -114,7 +122,7 @@ final class MatchRecommender {
                     justFought,
                     teamMembers,
                     minRest,
-                    restWaived);
+                    matchRest);
         }
 
         boolean isFree(Candidate c) {
@@ -125,14 +133,20 @@ final class MatchRecommender {
             return people(c).stream().noneMatch(justFought::contains);
         }
 
+        /** The least rest before {@code matchId}. */
+        Duration restOf(UUID matchId) {
+            return matchRest.getOrDefault(matchId, minRest);
+        }
+
         /** When every person of the match has had the least rest: {@code Instant.MIN} if nobody has fought. */
         Instant readyAt(Candidate c) {
-            if (restWaived.contains(c.matchId())) {
+            var rest = restOf(c.matchId());
+            if (rest.isZero()) {
                 return Instant.MIN;
             }
             return people(c).stream()
                     .filter(lastFought::containsKey)
-                    .map(p -> lastFought.get(p).plus(minRest))
+                    .map(p -> lastFought.get(p).plus(rest))
                     .max(Comparator.naturalOrder())
                     .orElse(Instant.MIN);
         }
@@ -176,9 +190,8 @@ final class MatchRecommender {
     private MatchRecommender() {}
 
     static Optional<Candidate> recommend(List<Candidate> pending, Context ctx) {
-        var stage = firstStage(pending);
         var options = pending.stream()
-                .filter(c -> c.stage() == stage && ctx.isFree(c) && ctx.isReady(c))
+                .filter(c -> c.stage() == firstStage(pending, c.category()) && ctx.isFree(c) && ctx.isReady(c))
                 .toList();
         var rested = options.stream().filter(ctx::isRested).toList();
         if (!rested.isEmpty()) {
@@ -194,9 +207,13 @@ final class MatchRecommender {
                         .thenComparingInt(Candidate::order));
     }
 
-    /** The earliest test of {@code pending}: the one its mat plays now. */
-    static int firstStage(List<Candidate> pending) {
-        return pending.stream().mapToInt(Candidate::stage).min().orElse(0);
+    /** The earliest test of {@code category} in {@code pending}: the one it plays now on its mat. */
+    static int firstStage(List<Candidate> pending, UUID category) {
+        return pending.stream()
+                .filter(c -> Objects.equals(c.category(), category))
+                .mapToInt(Candidate::stage)
+                .min()
+                .orElse(0);
     }
 
     private static List<Candidate> keepMax(List<Candidate> options, ToLongFunction<Candidate> value, long tolerance) {

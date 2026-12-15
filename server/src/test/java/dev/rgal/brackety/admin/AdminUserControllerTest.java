@@ -48,10 +48,10 @@ class AdminUserControllerTest extends AdminApiTestBase {
 
     @Test
     void aSuspendedAccountIsSignedOutAndCannotSignInUntilLifted() throws Exception {
-        var referee = accountId("arbitro1");
+        var matManager = accountId("arbitro1");
         var before = auth.login("arbitro1", "arbitro1", "127.0.0.1").accessToken();
 
-        admin(post("/api/v1/admin/users/" + referee + "/suspend").content(REASON))
+        admin(post("/api/v1/admin/users/" + matManager + "/suspend").content(REASON))
                 .andExpect(status().isNoContent());
 
         mvc.perform(get("/api/v1/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + before))
@@ -60,10 +60,10 @@ class AdminUserControllerTest extends AdminApiTestBase {
                 .isInstanceOfSatisfying(
                         AuthException.class,
                         e -> assertThat(e.getBody().getProperties()).containsEntry("code", "ACCOUNT_SUSPENDED"));
-        admin(get("/api/v1/admin/users/" + referee))
+        admin(get("/api/v1/admin/users/" + matManager))
                 .andExpect(jsonPath("$.user.suspended").value(true));
 
-        admin(post("/api/v1/admin/users/" + referee + "/unsuspend").content(REASON))
+        admin(post("/api/v1/admin/users/" + matManager + "/unsuspend").content(REASON))
                 .andExpect(status().isNoContent());
         assertThat(auth.login("arbitro1", "arbitro1", "127.0.0.1").accessToken())
                 .isNotBlank();
@@ -88,9 +88,10 @@ class AdminUserControllerTest extends AdminApiTestBase {
 
     @Test
     void everyActionNeedsAReasonAndTheSuperadmin() throws Exception {
-        var referee = accountId("arbitro2");
-        admin(post("/api/v1/admin/users/" + referee + "/suspend").content("{}")).andExpect(status().isBadRequest());
-        call(post("/api/v1/admin/users/" + referee + "/suspend").content(REASON), "club1")
+        var matManager = accountId("arbitro2");
+        admin(post("/api/v1/admin/users/" + matManager + "/suspend").content("{}"))
+                .andExpect(status().isBadRequest());
+        call(post("/api/v1/admin/users/" + matManager + "/suspend").content(REASON), "club1")
                 .andExpect(status().isForbidden());
         admin(post("/api/v1/admin/users/" + UUID.randomUUID() + "/suspend").content(REASON))
                 .andExpect(status().isNotFound());

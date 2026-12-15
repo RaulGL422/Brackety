@@ -1,7 +1,7 @@
 # Rol · Ayudante
 
 ## Qué es
-Staff de un evento (árbitro, mesa, organización, entrada…). Se une a un evento **siempre mediante su QR** (o invitación aceptada) y recibe un rol de evento.
+Staff de un evento (encargado, mesa, organización, entrada…). Se une a un evento **siempre mediante su QR** (o invitación aceptada) y recibe un rol de evento.
 
 ## Puede
 - Pertenecer a varios clubes y entidades. Tener perfil Ayudante junto con Alumno o Externo.

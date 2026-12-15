@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * "Equipo N" in a team category; the number is unique in the event so the referee can call it.
+ * "Equipo N" in a team category; the number is unique in the event so the mat manager can call it.
  * A ghost team fills a group of 3 teams: it fights but scores nothing.
  */
 @Entity

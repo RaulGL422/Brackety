@@ -59,6 +59,7 @@ class CategoryParticipant {
     this.groupId,
     this.groupStarted = false,
     this.groupCreatedBy,
+    this.club,
     this.queued = false,
   });
 
@@ -76,6 +77,7 @@ class CategoryParticipant {
         groupId: json['groupId'] as String?,
         groupStarted: json['groupStarted'] as bool? ?? false,
         groupCreatedBy: json['groupCreatedBy'] as String?,
+        club: json['club'] as String?,
       );
 
   final String id;
@@ -96,6 +98,8 @@ class CategoryParticipant {
 
   /// Who made their group ("Ana López (ayudante1)", or the sign-in alone).
   final String? groupCreatedBy;
+
+  final String? club;
 
   final String? groupId;
 
@@ -125,6 +129,7 @@ class CategoryParticipant {
     groupId: groupId,
     groupStarted: groupStarted,
     groupCreatedBy: groupCreatedBy,
+    club: club,
     queued: true,
   );
 

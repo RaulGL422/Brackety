@@ -6,7 +6,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
 import '../data/league_overview.dart';
 
-/// What opens the event, by role: the club its panel; a referee with a mat «Abrir el evento»,
+/// What opens the event, by role: the club its panel; a mat manager with a mat «Abrir el evento»,
 /// with the rest in its tabs (TN-3); a helper their one task, or «Entrar al evento» to choose
 /// among several (Raul, 2026-11-26).
 class EventEntry extends StatelessWidget {
@@ -32,6 +32,7 @@ class EventEntry extends StatelessWidget {
       );
     }
     final tasks = tasksOf(event);
+    if (waitsForStart(event)) return const _WaitsForStart();
     if (tasks.isEmpty) return const _PendingTask();
     // Their mat and the rest inside, in tabs (TN-3).
     if (tasks.contains(EventTask.mat)) {
@@ -40,10 +41,11 @@ class EventEntry extends StatelessWidget {
         child: Text(l10n.homeOpenEvent),
       );
     }
+    // One task: straight to it, under the same words as the rest (the card already says which).
     if (tasks.length == 1) {
       return FilledButton(
         onPressed: () => context.push(taskRoute(event, tasks.single)),
-        child: Text(taskName(l10n, event, tasks.single)),
+        child: Text(l10n.homeEnterEvent),
       );
     }
     return FilledButton(
@@ -177,11 +179,41 @@ class _Label extends StatelessWidget {
 /// Who the account is in [event], in a few words. A place appears only once it is assigned.
 String roleLine(AppLocalizations l10n, MyEvent event) {
   if (event.isClub) return l10n.homeRoleClub;
-  if (event.roles.contains(EventRole.referee)) {
+  if (event.roles.contains(EventRole.matManager)) {
     final mat = event.matNumber;
-    return mat == null ? l10n.homeRoleReferee : l10n.homeRoleRefereeMat(mat);
+    return mat == null
+        ? l10n.homeRoleMatManager
+        : l10n.homeRoleMatManagerMat(mat);
   }
   return l10n.homeRoleHelper;
+}
+
+/// Locked until the club starts the event (docs/producto/montar-evento.md).
+class _WaitsForStart extends StatelessWidget {
+  const _WaitsForStart();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      spacing: AppSpacing.s,
+      children: [
+        Icon(
+          Icons.lock_outline,
+          size: 20,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        Flexible(
+          child: Text(
+            AppLocalizations.of(context).homeWaitsForStart,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// A helper added to the event whose task the club has not chosen yet.

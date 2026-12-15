@@ -7,21 +7,22 @@ class MatOverview {
     required this.matchInProgress,
     required this.remaining,
     required this.estimatedEnd,
-    this.referee,
+    this.matManager,
     this.matchesInReview = 0,
     this.disabledAt,
-    this.disabledReferee,
+    this.disabledMatManager,
     this.current,
     this.next,
     this.played = 0,
     this.total = 0,
     this.timeline = const [],
+    this.recent = const [],
   });
 
   factory MatOverview.fromJson(Map<String, dynamic> json) => MatOverview(
     id: json['id'] as String,
     number: json['number'] as int,
-    referee: json['referee'] as String?,
+    matManager: json['matManager'] as String?,
     groups: json['groups'] as int,
     pendingMatches: json['pendingMatches'] as int,
     matchInProgress: json['matchInProgress'] as bool,
@@ -32,7 +33,7 @@ class MatOverview {
       final String at => DateTime.parse(at).toLocal(),
       _ => null,
     },
-    disabledReferee: json['disabledReferee'] as String?,
+    disabledMatManager: json['disabledMatManager'] as String?,
     current: MatMatch.maybe(json['current']),
     next: MatMatch.maybe(json['next']),
     played: json['played'] as int? ?? 0,
@@ -41,11 +42,15 @@ class MatOverview {
       for (final s in json['timeline'] as List<dynamic>? ?? const [])
         Stretch.fromJson(s as Map<String, dynamic>),
     ],
+    recent: [
+      for (final r in json['recent'] as List<dynamic>? ?? const [])
+        MatResult.fromJson(r as Map<String, dynamic>),
+    ],
   );
 
   final String id;
   final int number;
-  final String? referee;
+  final String? matManager;
   final int groups;
   final int pendingMatches;
   final bool matchInProgress;
@@ -58,8 +63,8 @@ class MatOverview {
   /// Out of use since then (F1-1); null while in use.
   final DateTime? disabledAt;
 
-  /// The referee it had, who gets it back on enabling it.
-  final String? disabledReferee;
+  /// The mat manager it had, who gets it back on enabling it.
+  final String? disabledMatManager;
 
   /// The match on it now and the one expected after.
   final MatMatch? current;
@@ -71,6 +76,9 @@ class MatOverview {
 
   /// Its day, a stretch per group, in order.
   final List<Stretch> timeline;
+
+  /// Its last finished matches, the latest first.
+  final List<MatResult> recent;
 
   bool get isDisabled => disabledAt != null;
 }
@@ -86,6 +94,7 @@ class MatMatch {
     this.test,
     this.testNumber,
     this.tests,
+    this.startedAt,
   });
 
   static MatMatch? maybe(Object? json) => json is Map<String, dynamic>
@@ -99,6 +108,10 @@ class MatMatch {
           test: json['test'] as String?,
           testNumber: json['testNumber'] as int?,
           tests: json['tests'] as int?,
+          startedAt: switch (json['startedAt']) {
+            final String at => DateTime.parse(at).toLocal(),
+            _ => null,
+          },
         )
       : null;
 
@@ -113,7 +126,38 @@ class MatMatch {
   final String? test;
   final int? testNumber;
   final int? tests;
+
+  /// Only on the match under way.
+  final DateTime? startedAt;
 }
+
+/// A finished match: [winner] null on a draw; [length] the time its clock ran.
+class MatResult {
+  const MatResult({
+    required this.match,
+    required this.finishedAt,
+    required this.length,
+    this.winner,
+  });
+
+  factory MatResult.fromJson(Map<String, dynamic> json) => MatResult(
+    match: MatMatch.maybe(json['match'])!,
+    winner: switch (json['winner']) {
+      'RED' => CompetitorSide.red,
+      'BLUE' => CompetitorSide.blue,
+      _ => null,
+    },
+    finishedAt: DateTime.parse(json['finishedAt'] as String).toLocal(),
+    length: Duration(seconds: json['seconds'] as int),
+  );
+
+  final MatMatch match;
+  final CompetitorSide? winner;
+  final DateTime finishedAt;
+  final Duration length;
+}
+
+enum CompetitorSide { red, blue }
 
 enum StretchState { done, live, todo }
 
@@ -125,6 +169,8 @@ class Stretch {
     required this.to,
     required this.state,
     this.category,
+    this.played = 0,
+    this.matches = 0,
   });
 
   factory Stretch.fromJson(Map<String, dynamic> json) => Stretch(
@@ -137,6 +183,8 @@ class Stretch {
       'LIVE' => StretchState.live,
       _ => StretchState.todo,
     },
+    played: json['played'] as int? ?? 0,
+    matches: json['matches'] as int? ?? 0,
   );
 
   final int group;
@@ -144,4 +192,8 @@ class Stretch {
   final DateTime from;
   final DateTime to;
   final StretchState state;
+
+  /// Matches of the group played on the mat, of all it has there.
+  final int played;
+  final int matches;
 }

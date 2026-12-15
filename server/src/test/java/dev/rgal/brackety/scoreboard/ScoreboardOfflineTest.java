@@ -102,15 +102,15 @@ class ScoreboardOfflineTest extends ScoreboardApiTest {
     @Test
     void aRetryOfTheSameOpIdIsAnsweredLikeTheFirstTimeWithoutWriting() {
         var start = request(MatchEventType.START, null, UUID.randomUUID(), t0, 0);
-        scoreboard.record(match, referee(), start);
-        var again = scoreboard.record(match, referee(), start);
+        scoreboard.record(match, matManager(), start);
+        var again = scoreboard.record(match, matManager(), start);
 
         assertThat(again.conflictCode()).isNull();
         assertThat(again.view().timeline()).extracting(TimelineEntry::opId).containsExactly(start.opId());
 
         var stale = request(MatchEventType.POINT, Side.RED, UUID.randomUUID(), t0, 0);
-        assertThat(scoreboard.record(match, referee(), stale).conflictCode()).isEqualTo("MATCH_CONFLICT");
-        assertThat(scoreboard.record(match, referee(), stale).conflictCode()).isEqualTo("MATCH_CONFLICT");
+        assertThat(scoreboard.record(match, matManager(), stale).conflictCode()).isEqualTo("MATCH_CONFLICT");
+        assertThat(scoreboard.record(match, matManager(), stale).conflictCode()).isEqualTo("MATCH_CONFLICT");
         assertThat(rejectedRows()).isEqualTo(1);
     }
 
@@ -194,7 +194,7 @@ class ScoreboardOfflineTest extends ScoreboardApiTest {
 
         var refused = assertThrows(
                 EventException.class,
-                () -> scoreboard.record(match, referee(), request(MatchEventType.POINT, Side.RED, null, null, 1)));
+                () -> scoreboard.record(match, matManager(), request(MatchEventType.POINT, Side.RED, null, null, 1)));
 
         assertThat(refused.getBody().getProperties()).containsEntry("code", "MATCH_IN_REVIEW");
         assertThat(rejectedRows()).isEqualTo(1);
@@ -206,10 +206,10 @@ class ScoreboardOfflineTest extends ScoreboardApiTest {
         var refused = assertThrows(
                 EventException.class,
                 () -> scoreboard.record(
-                        match, referee(), request(MatchEventType.START, null, UUID.randomUUID(), t0, null)));
+                        match, matManager(), request(MatchEventType.START, null, UUID.randomUUID(), t0, null)));
         var web = assertThrows(
                 EventException.class,
-                () -> scoreboard.record(match, referee(), request(MatchEventType.START, null, null, null, null)));
+                () -> scoreboard.record(match, matManager(), request(MatchEventType.START, null, null, null, null)));
 
         assertThat(refused.getStatusCode().value()).isEqualTo(400);
         assertThat(web.getStatusCode().value()).isEqualTo(400);
@@ -292,7 +292,7 @@ class ScoreboardOfflineTest extends ScoreboardApiTest {
                         .single())
                 .isEqualTo(1);
         var web = scoreboard.record(
-                match, referee(), request(MatchEventType.POINT, Side.BLUE, null, null, knownEvents(match)));
+                match, matManager(), request(MatchEventType.POINT, Side.BLUE, null, null, knownEvents(match)));
         assertThat(web.view().blue().points()).isEqualTo(1);
     }
 
@@ -305,7 +305,7 @@ class ScoreboardOfflineTest extends ScoreboardApiTest {
     }
 
     private Recorded offline(MatchEventType type, Side side, Instant at, int knownEvents) {
-        return scoreboard.record(match, referee(), request(type, side, UUID.randomUUID(), at, knownEvents));
+        return scoreboard.record(match, matManager(), request(type, side, UUID.randomUUID(), at, knownEvents));
     }
 
     private static MatchEventRequest request(MatchEventType type, Side side, UUID opId, Instant at, Integer known) {
@@ -317,7 +317,7 @@ class ScoreboardOfflineTest extends ScoreboardApiTest {
         return scoreboard.view(match, club());
     }
 
-    private UUID referee() {
+    private UUID matManager() {
         return accountId("arbitro1");
     }
 

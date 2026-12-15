@@ -2,7 +2,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../data/mat_board.dart';
 
 extension FighterText on FighterInfo {
-  /// "Equipo N" for a team, so the referee calls it by number; the name for a participant.
+  /// "Equipo N" for a team, so the mat manager calls it by number; the name for a participant.
   String title(AppLocalizations l10n) =>
       teamNumber == null ? name : l10n.teamName(teamNumber!);
 

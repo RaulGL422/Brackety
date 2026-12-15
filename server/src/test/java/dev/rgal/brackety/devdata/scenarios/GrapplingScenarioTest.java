@@ -64,7 +64,7 @@ class GrapplingScenarioTest extends AuthIntegrationTest {
                         .query(Integer.class)
                         .single())
                 .isZero();
-        assertThat(jdbc.sql("select count(*) from mat where referee_account_id is not null")
+        assertThat(jdbc.sql("select count(*) from mat where mat_manager_account_id is not null")
                         .query(Integer.class)
                         .single())
                 .isEqualTo(GrapplingScenario.MATS);

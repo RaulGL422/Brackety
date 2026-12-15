@@ -93,7 +93,7 @@ final offlineSyncProvider = NotifierProvider<OfflineSync, OfflineState>(
   OfflineSync.new,
 );
 
-/// The referee's queue (docs/modulos/offline.md, "App"), on Android and on the web: every action
+/// The mat manager's queue (docs/modulos/offline.md, "App"), on Android and on the web: every action
 /// goes in with its id, time and `knownEvents`, and goes out to the server in order, one at a
 /// time.
 class OfflineSync extends Notifier<OfflineState> {
@@ -273,7 +273,7 @@ class OfflineSync extends Notifier<OfflineState> {
     };
   }
 
-  /// Puts a referee action in the queue and starts sending. False, and nothing queued, when
+  /// Puts a mat manager action in the queue and starts sending. False, and nothing queued, when
   /// the device has no view of the match. Once loaded it is in the state before the first
   /// await: taps in a row each count the one before.
   Future<bool> enqueue(
@@ -460,7 +460,29 @@ class OfflineSync extends Notifier<OfflineState> {
 
   Future<Object?> cachedBoard(String matId) => _store.read('board-$matId');
 
-  /// Forgets the actions the server refused, once the referee has seen them.
+  /// The key the server gave this account's device for signing its file of pending actions
+  /// (docs/producto/panel-club-rediseno.md, 5); kept with the queue, so a later export can sign.
+  Future<void> saveOfflineKey(String key) async {
+    final account = _account;
+    if (account == null) return;
+    final keys = await offlineKeys();
+    if (keys[account] == key) return;
+    await _save(_offlineKeys, {...keys, account: key});
+  }
+
+  /// Account → key, for every account whose actions may wait in the queue.
+  Future<Map<String, String>> offlineKeys() async {
+    try {
+      return switch (await _store.read(_offlineKeys)) {
+        final Map<String, dynamic> keys => keys.cast<String, String>(),
+        _ => const {},
+      };
+    } on Exception {
+      return const {};
+    }
+  }
+
+  /// Forgets the actions the server refused, once the mat manager has seen them.
   Future<void> dismissRejected() async {
     await ready;
     if (!ref.mounted) return;
@@ -495,7 +517,7 @@ class OfflineSync extends Notifier<OfflineState> {
         await _store.clear();
       } else {
         await _saveQueue();
-        await _store.clear(keep: const {'queue'});
+        await _store.clear(keep: const {'queue', _offlineKeys});
       }
     } on Exception {
       // Nothing was saved without its folder.
@@ -556,6 +578,8 @@ class OfflineSync extends Notifier<OfflineState> {
     }
     if (state.pendingCount > 0 && !_flushing) unawaited(flush());
   }
+
+  static const _offlineKeys = 'offline-keys';
 
   static List<OfflineOp> _storedOps(Object? queue) => [
     if (queue case {'ops': final List<Object?> ops})

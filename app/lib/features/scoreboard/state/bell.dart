@@ -29,7 +29,7 @@ enum BellSound {
 abstract interface class Bell {
   void play(BellSound sound);
 
-  /// Called on every tap of the referee's screens: browsers only let a page make sound after the
+  /// Called on every tap of the mat manager's screens: browsers only let a page make sound after the
   /// user touched it, so the first tap opens the audio for the bells that come later by themselves.
   void unlock();
 }
@@ -58,7 +58,7 @@ class PreferredBell implements Bell {
   void play(BellSound sound) {
     final prefs = _prefs();
     if (prefs.bell) _bell.play(sound);
-    // The end is what a referee must not miss: it buzzes too, where the device can.
+    // The end is what a mat manager must not miss: it buzzes too, where the device can.
     if (prefs.vibrate && sound == BellSound.end) {
       unawaited(HapticFeedback.vibrate());
     }

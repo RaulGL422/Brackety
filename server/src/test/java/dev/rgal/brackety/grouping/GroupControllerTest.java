@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.ResultActions;
 
-// The demo event is on 2027-03-10 (AuthTestConfig.START) with 5 mats, one referee each.
+// The demo event is on 2027-03-10 (AuthTestConfig.START) with 5 mats, one mat manager each.
 class GroupControllerTest extends EventApiTest {
 
     @Autowired
@@ -53,6 +53,11 @@ class GroupControllerTest extends EventApiTest {
                 .andExpect(jsonPath("$[*].name", contains("7-8", "9-10")))
                 .andExpect(jsonPath("$[0].participants").value(10))
                 .andExpect(jsonPath("$[0].grouped").value(4));
+        call(get(event() + "/participants/groups"), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$['" + sevens.get(0) + "']").value(1))
+                .andExpect(jsonPath("$['" + nineYearOld + "']").doesNotExist());
     }
 
     @Test
@@ -69,21 +74,33 @@ class GroupControllerTest extends EventApiTest {
                 .andExpect(jsonPath("$.matches[*].red.participantId", contains(ids(0, 2, 0, 1, 0, 1))))
                 .andExpect(jsonPath("$.matches[*].blue.participantId", contains(ids(1, 3, 2, 3, 3, 2))))
                 .andExpect(jsonPath("$.recommendedMatchId").value(matchId(0, 1)));
+        // Each one says their club: the helper's notice of a new group names them so (Raul, 2026-12-10).
+        var club = jdbc.sql("select o.name from event_organization eo join organization o on o.id = eo.organization_id"
+                        + " where eo.event_id = ? limit 1")
+                .param(eventId)
+                .query(String.class)
+                .single();
+        jdbc.sql("update participant set organization_id = (select id from event_organization where event_id = ?"
+                        + " limit 1) where id = ?")
+                .param(eventId)
+                .param(sevens.getFirst())
+                .update();
         call(get(event() + "/categories/" + categoryId("7-8") + "/participants"), "ayudante2")
                 .andExpect(jsonPath("$[0].firstName").value("Alumno0"))
+                .andExpect(jsonPath("$[0].club").value(club))
                 .andExpect(jsonPath("$[0].groupNumber").value(1))
                 .andExpect(jsonPath("$[0].matNumber").value(1))
                 .andExpect(jsonPath("$[8].groupNumber").doesNotExist());
     }
 
     @Test
-    void aHelperCanPickAnyMatInUseEvenWithoutAReferee() throws Exception {
+    void aHelperCanPickAnyMatInUseEvenWithoutAMatManager() throws Exception {
         call(post(event() + "/groups").content(jsonOnMat(matId(3), group(0, 1, 2, 3))), "ayudante1")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.matNumber").value(3));
         call(get("/api/v1/mats/" + matId(3) + "/board"), "arbitro3").andExpect(jsonPath("$.matches", hasSize(6)));
 
-        jdbc.sql("update mat set referee_account_id = null, disabled_at = now() where number = 5")
+        jdbc.sql("update mat set mat_manager_account_id = null, disabled_at = now() where number = 5")
                 .update();
         call(post(event() + "/groups").content(jsonOnMat(matId(5), group(4, 5, 6, 7))), "ayudante1")
                 .andExpect(status().isConflict())
@@ -91,8 +108,9 @@ class GroupControllerTest extends EventApiTest {
         call(post(event() + "/groups").content(jsonOnMat(UUID.randomUUID(), group(4, 5, 6, 7))), "ayudante1")
                 .andExpect(status().isBadRequest());
 
-        // Its referee has not arrived yet: the mat still takes groups (Raul, 2026-11-22).
-        jdbc.sql("update mat set referee_account_id = null where number = 4").update();
+        // Its mat manager has not arrived yet: the mat still takes groups (Raul, 2026-11-22).
+        jdbc.sql("update mat set mat_manager_account_id = null where number = 4")
+                .update();
         call(post(event() + "/groups").content(jsonOnMat(matId(4), group(4, 5, 6, 7))), "ayudante1")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.matNumber").value(4));
@@ -119,6 +137,20 @@ class GroupControllerTest extends EventApiTest {
 
         createGroups(ghostGroup(sevens.get(7), 7, 8, 9)).andExpect(status().isBadRequest());
         createGroups(ghostGroup(nineYearOld, 7, 8, 9)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void withoutWildcardsInTheEventAGhostIsRefused() throws Exception {
+        createGroups(group(0, 1, 2, 3)).andExpect(status().isCreated());
+        jdbc.sql("insert into event_options (event_id, multiple_tests, team_categories, wildcards)"
+                        + " values (?, false, true, false)")
+                .param(eventId)
+                .update();
+
+        createGroups(ghostGroup(sevens.get(0), 4, 5, 6))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("WILDCARDS_OFF"));
+        assertThat(count("fight_group")).isEqualTo(1);
     }
 
     @Test
@@ -162,7 +194,7 @@ class GroupControllerTest extends EventApiTest {
     }
 
     @Test
-    void rejectsWrongSizesParticipantsAlreadyInAGroupAndReferees() throws Exception {
+    void rejectsWrongSizesParticipantsAlreadyInAGroupAndMatManagers() throws Exception {
         createGroups(group(0, 1, 2, 3)).andExpect(status().isCreated());
 
         createGroups(group(4, 5, 6)).andExpect(status().isBadRequest());
@@ -173,7 +205,7 @@ class GroupControllerTest extends EventApiTest {
     }
 
     @Test
-    void aBusyGhostIsNotRecommendedAndOnlyTheMatsRefereeAndTheClubSeeTheBoard() throws Exception {
+    void aBusyGhostIsNotRecommendedAndOnlyTheMatsMatManagerAndTheClubSeeTheBoard() throws Exception {
         createGroups(group(0, 1, 2, 3)).andExpect(status().isCreated());
         createGroups(ghostGroup(sevens.get(0), 4, 5, 6)).andExpect(status().isCreated());
         // Fighter 0 is fighting on mat 1 right now, so their match as a ghost on mat 2 must wait.
@@ -198,7 +230,7 @@ class GroupControllerTest extends EventApiTest {
                 .params(matId(2), sevens.get(0))
                 .query(UUID.class)
                 .single();
-        refereeAction(matchId(0, 1), "START", 0, "arbitro1").andExpect(status().isOk());
+        matManagerAction(matchId(0, 1), "START", 0, "arbitro1").andExpect(status().isOk());
 
         // Mat 2 sees where the wildcard is and when they will be free: 1:00 of match + 30 s of rest.
         var board = call(get("/api/v1/mats/" + matId(2) + "/board"), "arbitro2")
@@ -212,23 +244,23 @@ class GroupControllerTest extends EventApiTest {
         assertThat(fighting).contains(1);
         List<String> freeAt = JsonPath.read(board, match + "..freeAt");
         assertThat(freeAt).contains(clock.instant().plusSeconds(90).toString());
-        refereeAction(asGhost.toString(), "START", 0, "arbitro2").andExpect(status().isConflict());
+        matManagerAction(asGhost.toString(), "START", 0, "arbitro2").andExpect(status().isConflict());
 
         // Done on mat 1: still resting, then free.
         clock.advance(java.time.Duration.ofSeconds(60));
-        refereeAction(matchId(0, 1), "FINISH", 1, "arbitro1").andExpect(status().isOk());
+        matManagerAction(matchId(0, 1), "FINISH", 1, "arbitro1").andExpect(status().isOk());
         call(get("/api/v1/mats/" + matId(2) + "/board"), "arbitro2")
                 .andExpect(jsonPath(match + ".waitReason", contains("RESTING")));
-        refereeAction(asGhost.toString(), "START", 0, "arbitro2")
+        matManagerAction(asGhost.toString(), "START", 0, "arbitro2")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("FIGHTER_RESTING"));
         clock.advance(java.time.Duration.ofSeconds(30));
-        refereeAction(asGhost.toString(), "START", 0, "arbitro2").andExpect(status().isOk());
+        matManagerAction(asGhost.toString(), "START", 0, "arbitro2").andExpect(status().isOk());
     }
 
-    private ResultActions refereeAction(String match, String type, int known, String referee) throws Exception {
+    private ResultActions matManagerAction(String match, String type, int known, String matManager) throws Exception {
         return call(post("/api/v1/matches/" + match + "/events").content("""
-                                {"type":"%s","knownEvents":%d}""".formatted(type, known)), referee);
+                                {"type":"%s","knownEvents":%d}""".formatted(type, known)), matManager);
     }
 
     @Test
@@ -238,7 +270,7 @@ class GroupControllerTest extends EventApiTest {
         call(get(event() + "/mats"), "club1")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(5)))
-                .andExpect(jsonPath("$[0].referee").value("arbitro1"))
+                .andExpect(jsonPath("$[0].matManager").value("arbitro1"))
                 .andExpect(jsonPath("$[0].pendingMatches").value(6))
                 .andExpect(jsonPath("$[0].remainingSeconds").value(60 + 5 * 90))
                 .andExpect(jsonPath("$[1].remainingSeconds").value(0));
@@ -256,12 +288,18 @@ class GroupControllerTest extends EventApiTest {
                 .andExpect(jsonPath("$[0].timeline[0].state").value("TODO"))
                 .andExpect(jsonPath("$[1].timeline", hasSize(0)));
 
-        refereeAction(matchId(0, 1), "START", 0, "arbitro1").andExpect(status().isOk());
+        matManagerAction(matchId(0, 1), "START", 0, "arbitro1").andExpect(status().isOk());
         clock.advance(java.time.Duration.ofSeconds(60));
-        refereeAction(matchId(0, 1), "FINISH", 1, "arbitro1").andExpect(status().isOk());
+        matManagerAction(matchId(0, 1), "FINISH", 1, "arbitro1").andExpect(status().isOk());
         var next = call(get(event() + "/mats"), "club1")
                 .andExpect(jsonPath("$[0].played").value(1))
                 .andExpect(jsonPath("$[0].timeline[0].state").value("LIVE"))
+                .andExpect(jsonPath("$[0].timeline[0].played").value(1))
+                .andExpect(jsonPath("$[0].timeline[0].matches").value(6))
+                .andExpect(jsonPath("$[0].recent", hasSize(1)))
+                .andExpect(jsonPath("$[0].recent[0].match.group").value(1))
+                .andExpect(jsonPath("$[0].recent[0].finishedAt").isNotEmpty())
+                .andExpect(jsonPath("$[1].recent", hasSize(0)))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
@@ -274,7 +312,7 @@ class GroupControllerTest extends EventApiTest {
                         "$.matches[?(@.status == 'PENDING' && @.red.name == '" + red + "')].id")
                 .getFirst();
         clock.advance(java.time.Duration.ofSeconds(30));
-        refereeAction(nextId, "START", 0, "arbitro1").andExpect(status().isOk());
+        matManagerAction(nextId, "START", 0, "arbitro1").andExpect(status().isOk());
         call(get(event() + "/mats"), "club1")
                 .andExpect(jsonPath("$[0].current.red").value(red))
                 .andExpect(jsonPath("$[0].current.redScore").value(0))
@@ -285,13 +323,13 @@ class GroupControllerTest extends EventApiTest {
     void groupsLockTheDateTheirMatsAndTheirParticipants() throws Exception {
         createGroups(group(0, 1, 2, 3)).andExpect(status().isCreated());
         createGroups(group(4, 5, 6, 7)).andExpect(status().isCreated());
-        var referees = Arrays.stream(new int[] {1, 2, 3, 4, 5})
+        var matManagers = Arrays.stream(new int[] {1, 2, 3, 4, 5})
                 .mapToObj(i -> "\"" + accountId("arbitro" + i) + "\"")
                 .toList();
 
-        call(put(event() + "/settings").content(settings("2027-03-11", referees)), "club1")
+        call(put(event() + "/settings").content(settings("2027-03-11", matManagers)), "club1")
                 .andExpect(status().isConflict());
-        call(put(event() + "/settings").content(settings("2027-03-10", referees.subList(1, 2))), "club1")
+        call(put(event() + "/settings").content(settings("2027-03-10", matManagers.subList(1, 2))), "club1")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("MAT_HAS_GROUPS"));
         call(delete(event() + "/participants/" + sevens.get(0)), "club1").andExpect(status().isConflict());
@@ -360,7 +398,7 @@ class GroupControllerTest extends EventApiTest {
                         "ayudante1")
                 .andExpect(status().isNoContent());
         createGroups(group(0, 1, 2, 3)).andExpect(status().isCreated());
-        // The referee only scores: measures are for the club and the helpers.
+        // The mat manager only scores: measures are for the club and the helpers.
         call(
                         put(event() + "/participants/" + sevens.get(4) + "/measures")
                                 .content("{\"heightCm\":null,\"weightKg\":24}"),
@@ -413,9 +451,9 @@ class GroupControllerTest extends EventApiTest {
         return Arrays.stream(positions).mapToObj(i -> sevens.get(i).toString()).toArray(String[]::new);
     }
 
-    private static String settings(String date, List<String> referees) {
+    private static String settings(String date, List<String> matManagers) {
         return """
-                {"name":"Fase 1","date":"%s","matReferees":[%s]}""".formatted(date, String.join(",", referees));
+                {"name":"Fase 1","date":"%s","managersByMat":[%s]}""".formatted(date, String.join(",", matManagers));
     }
 
     private String event() {

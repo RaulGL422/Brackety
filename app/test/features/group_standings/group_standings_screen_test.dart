@@ -4,6 +4,7 @@ import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Repository extends Fake implements GroupStandingsRepository {
@@ -21,7 +22,7 @@ class _Repository extends Fake implements GroupStandingsRepository {
     return current = GroupStandings(
       groupNumber: current.groupNumber,
       complete: true,
-      awaitsReferee: false,
+      awaitsMatManager: false,
       rows: [
         for (final (i, id) in order.indexed)
           _row(
@@ -52,9 +53,12 @@ StandingsRow _row(
   tied: tied,
 );
 
-/// The group's places counting every test, and the referee's order for a tie
+/// The group's places counting every test, and the mat manager's order for a tie
 /// (docs/producto/competicion-2026-12-20.md, step 4 and 5).
 void main() {
+  // Their data now follows the live socket, which looks for a saved session first.
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
   const sizes = {
     'phone': Size(360, 800),
     'tablet': Size(800, 1280),
@@ -65,7 +69,8 @@ void main() {
   GroupStandings tie({bool complete = true}) => GroupStandings(
     groupNumber: 2,
     complete: complete,
-    awaitsReferee: complete,
+    awaitsMatManager: complete,
+    pendingTie: complete ? PendingTie.decide : null,
     rows: [
       _row('a', 'Lucía García', tied: true),
       _row('b', 'Hugo Martín', tied: true),
@@ -109,12 +114,22 @@ void main() {
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
     for (final scale in [1.0, 2.0]) {
-      testWidgets('the referee orders a tie for first on $device '
+      testWidgets('the mat manager orders a tie for first on $device '
           'with text at ${scale * 100}%', (tester) async {
         final repository = await open(tester, tie(), size: size, scale: scale);
 
         expect(find.text('Group 2 standings'), findsOneWidget);
-        expect(find.text('2 wins, 7 points, 1 warning'), findsNWidgets(2));
+        // A table with its columns; each row read whole, in words.
+        expect(find.text('Pts'), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                (w.properties.label?.contains('2 wins, 7 points, 1 warning') ??
+                    false),
+          ),
+          findsNWidgets(2),
+        );
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
@@ -155,7 +170,7 @@ void main() {
 
     expect(
       find.text(
-        'Provisional, with a tie: the referee will decide it when the group ends.',
+        'Provisional, with a tie: the mat manager will decide it when the group ends.',
       ),
       findsOneWidget,
     );

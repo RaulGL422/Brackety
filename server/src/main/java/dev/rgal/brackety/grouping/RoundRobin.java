@@ -9,17 +9,17 @@ import java.util.List;
  * fighter once at most. With an odd size one fighter rests each round. A group of 4 keeps the order it always had:
  * 1-2, 3-4, 1-3, 2-4, 1-4, 2-3.
  */
-final class RoundRobin {
+public final class RoundRobin {
 
     /** Positions in the group; red is the first, blue the second. */
-    record Pair(int red, int blue) {}
+    public record Pair(int red, int blue) {}
 
     private RoundRobin() {}
 
     /**
      * Every pair once; with {@code returnLeg}, after the whole first leg, every pair again with the colours swapped.
      */
-    static List<Pair> pairs(int size, boolean returnLeg) {
+    public static List<Pair> pairs(int size, boolean returnLeg) {
         var first = firstLeg(size);
         var all = new ArrayList<>(first);
         if (returnLeg) {

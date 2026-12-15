@@ -158,6 +158,20 @@
                             </sources>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>devdata-resources-for-tests</id>
+                        <phase>generate-test-resources</phase>
+                        <goals>
+                            <goal>add-test-resource</goal>
+                        </goals>
+                        <configuration>
+                            <resources>
+                                <resource>
+                                    <directory>src/devdata/resources</directory>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>
@@ -213,6 +227,24 @@
                                     <sources>
                                         <source>src/devdata/java</source>
                                     </sources>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>devdata-resources-for-tests</id>
+                                <phase>none</phase>
+                            </execution>
+                            <execution>
+                                <id>devdata-resources-in-the-jar</id>
+                                <phase>generate-resources</phase>
+                                <goals>
+                                    <goal>add-resource</goal>
+                                </goals>
+                                <configuration>
+                                    <resources>
+                                        <resource>
+                                            <directory>src/devdata/resources</directory>
+                                        </resource>
+                                    </resources>
                                 </configuration>
                             </execution>
                         </executions>

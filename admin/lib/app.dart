@@ -16,7 +16,9 @@ class AdminApp extends ConsumerWidget {
       darkTheme: darkTheme(),
       routerConfig: ref.watch(routerProvider),
       builder: (_, child) => UpdateGate(
-        child: ToastHost(child: DebugBanner(child: child!)),
+        child: MarginScroll(
+          child: ToastHost(child: DebugBanner(child: child!)),
+        ),
       ),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

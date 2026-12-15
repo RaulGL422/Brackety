@@ -42,7 +42,7 @@ Las 10 de login y registros siguen igual. Competición:
 - **`modality`**: lista ordenada por evento (1 en la liga, 3 el 20-12), con sus reglas (duración, límite, descanso, cambio entre combates, descalificación, +1 cada N advertencias, motivos de advertencia, datos obligatorios) y su forma de clasificar (por categoría, sexo, peso o edad; global sí o no). Una categoría puede sobrescribir alguna regla.
   - Hecho en M1 con dos tablas: `modality` (descanso y cambio entre combates) y `modality_rules` (duración y límite por formato). La forma de clasificar llega con M5.
   - Pruebas (2026-11-29): las modalidades tras la primera; `event_category_modality` (orden por categoría) y `fight_match.modality_id` (null: la primera).
-- **`event_staff`** y **`location`** (hoy `mat`): nombre ("Tapiz 1", "Pista 2"), estado (en uso o inhabilitado) y árbitro.
+- **`event_staff`** y **`location`** (hoy `mat`): nombre ("Tapiz 1", "Pista 2"), estado (en uso o inhabilitado) y encargado.
 - **`entry`** y **`entry_member`**: quien compite. **Un individual es una entrada de 1**; un equipo, de 2 o 3. Sustituye a `team` y `team_member`.
 - **`fight_group`** y **`group_slot`** (`entry_id`, posición y papel: real o comodín). Sustituye a `group_member` y a las 3 marcas `ghost`.
 - **`fight_match`** (`group_id`, `modality_id`, `red_entry_id`, `blue_entry_id`, orden y `location_override_id` si se movió a mano) y **`match_event`**.
@@ -52,6 +52,6 @@ Salen `event_staff_name`, `league_category_podium`, `team`, `team_member` y `gro
 
 ## En el código
 - **Sin "¿es de equipos?"**: con `entry` hay un solo camino para el marcador, el tablero, la clasificación y los CSV.
-- Un solo dueño por cálculo: nombre del competidor, tapiz efectivo, reglas que aplican a un combate, puntos de un combate y permiso "club o árbitro del tapiz" (hoy repetidos en varios servicios, `../historico/revision-f1.md`).
+- Un solo dueño por cálculo: nombre del competidor, tapiz efectivo, reglas que aplican a un combate, puntos de un combate y permiso "club o encargado del tapiz" (hoy repetidos en varios servicios, `../historico/revision-f1.md`).
 - Las reglas del marcador existen en Java y en Dart (hace falta para el modo offline): un solo juego de casos JSON que pasan los dos.
 - La caché offline de la app no cuenta como dato repetido: es una copia del servidor que se reemplaza entera.

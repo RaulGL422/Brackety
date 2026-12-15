@@ -52,6 +52,17 @@ void main() {
   ) async {
     final repository = FakeScoreboardRepository(view);
     final bell = FakeBell();
+    final router = GoRouter(
+      initialLocation: '/matches/m1',
+      routes: [
+        GoRoute(
+          path: '/matches/:id',
+          builder: (_, _) => const ScoreboardScreen(matchId: 'm1'),
+        ),
+        GoRoute(path: '/mats/:id', builder: (_, _) => const Text('board')),
+      ],
+    );
+    addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -59,7 +70,8 @@ void main() {
           scoreboardRepositoryProvider.overrideWithValue(repository),
           bellProvider.overrideWithValue(bell),
         ],
-        child: MaterialApp(
+        child: MaterialApp.router(
+          routerConfig: router,
           builder: (_, child) => ToastHost(child: child!),
           theme: lightTheme(),
           localizationsDelegates: const [
@@ -67,7 +79,6 @@ void main() {
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const ScoreboardScreen(matchId: 'm1'),
         ),
       ),
     );
@@ -83,7 +94,7 @@ void main() {
       .at(corner);
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets('the referee starts the clock and scores on $device', (
+    testWidgets('the mat manager starts the clock and scores on $device', (
       tester,
     ) async {
       tester.view.physicalSize = size;
@@ -282,7 +293,7 @@ void main() {
       played([for (var i = 0; i < 15; i++) (MatchAction.point, Side.red)]),
     );
 
-    // Under the clock how it ended; at the foot who wins if the referee finishes.
+    // Under the clock how it ended; at the foot who wins if the mat manager finishes.
     expect(find.text('Ended on points'), findsOneWidget);
     expect(find.text('Ana wins on points if you finish'), findsOneWidget);
     expect(
@@ -308,10 +319,8 @@ void main() {
     await settle(tester);
 
     expect(repository.sent.single.$1, MatchAction.finish);
-    // Finished, the scoreboard stays: the end, who won, and the next match.
-    expect(find.text('End'), findsOneWidget);
-    expect(find.text('Match saved'), findsOneWidget);
-    expect(find.text('Next match'), findsOneWidget);
+    // Confirmed: straight back to the mat, no «Siguiente combate» to tap.
+    expect(find.text('board'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -478,7 +487,7 @@ void main() {
       // Before the start each corner says it is ready; no buttons yet (Raul's design).
       await open(tester, matchView());
       expect(find.text('+1'), findsNothing);
-      expect(find.text('Ready'), findsNWidgets(2));
+      expect(find.text('Ready'), findsNothing);
       expect(find.text('Call both to the mat'), findsOneWidget);
 
       // Started once and stopped again: scoring is allowed.
@@ -750,10 +759,10 @@ void main() {
       ));
       expect(repository.sentPoints.last, 4);
       expect(find.text('4'), findsWidgets);
-      // The foot says what it was; undo, the value it takes back.
+      // The foot says what it was; undo, the value it takes back and why it was scored.
       expect(find.text('Last: +4 Montada o espalda, Ana'), findsOneWidget);
       expect(
-        find.bySemanticsLabel(RegExp(r'^Undo \+4 Red · ')),
+        find.bySemanticsLabel(RegExp(r'^Undo \+4 Montada o espalda, Red · ')),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -845,6 +854,61 @@ void main() {
     }
   }
 
+  // Each point says why (Raul, 2026-12-08): a value with several actions always asks which,
+  // centred on a wide screen and from the bottom on a phone; what was chosen shows under the name.
+  for (final (device, size, asked) in [
+    ('phone', sizes['phone']!, BottomSheet),
+    ('desktop', sizes['desktop']!, Dialog),
+  ]) {
+    testWidgets('the mat manager says why each point was scored on $device', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final split = Scoring(
+        actions: const [
+          ScoringAction(value: 1, label: 'Salida'),
+          ScoringAction(value: 4, label: 'Montada'),
+          ScoringAction(value: 4, label: 'Espalda'),
+        ],
+        warningPoints: grappling.warningPoints,
+        warningsToDisqualify: grappling.warningsToDisqualify,
+        superiorityGap: grappling.superiorityGap,
+        pointsAfterTime: false,
+        disqualificationScores: false,
+        oneHandWarnings: false,
+        finishes: grappling.finishes,
+        tiebreaks: grappling.tiebreaks,
+      );
+      final (repository, _) = await open(
+        tester,
+        matchView(status: MatchStatus.inProgress, scoring: split),
+      );
+
+      await tester.tap(find.text('+4').first);
+      await settle(tester);
+      expect(find.byType(asked), findsOneWidget);
+      expect(find.textContaining(': what did they do?'), findsOneWidget);
+      await tester.tap(find.text('Espalda'));
+      await settle(tester);
+
+      expect(repository.sent.last, (MatchAction.point, Side.red, 'Espalda'));
+      expect(find.text('Last: +4 Espalda, Ana'), findsOneWidget);
+      // A value with one action is saved with it at once.
+      await tester.tap(find.text('+1').first);
+      await settle(tester);
+      expect(find.byType(asked), findsNothing);
+      expect(repository.sent.last, (MatchAction.point, Side.red, 'Salida'));
+      if (device == 'desktop') {
+        expect(find.text('+4 Espalda'), findsOneWidget);
+        expect(find.text('+1 Salida'), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('a value is taken back with its own −N', (tester) async {
     final (repository, _) = await open(
       tester,
@@ -853,17 +917,17 @@ void main() {
     await tester.tap(find.text('+3').first);
     await settle(tester);
 
-    // Only what Red has can be taken back.
+    // Only what Red has can be taken back; a correction, so outlined, quieter than +N.
     Finder minus(String label) => find.ancestor(
       of: find.bySemanticsLabel(label),
-      matching: find.byType(FilledButton),
+      matching: find.byType(OutlinedButton),
     );
     expect(
-      tester.widget<FilledButton>(minus('Take 4 points from Red')).enabled,
+      tester.widget<OutlinedButton>(minus('Take 4 points from Red')).enabled,
       isFalse,
     );
     expect(
-      tester.widget<FilledButton>(minus('Take 3 points from Blue')).enabled,
+      tester.widget<OutlinedButton>(minus('Take 3 points from Blue')).enabled,
       isFalse,
     );
     await tester.tap(minus('Take 3 points from Red'));

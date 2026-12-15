@@ -84,7 +84,7 @@ final class CornerTally {
 
     /**
      * Positive when {@code red} leads, negative when {@code blue} does, 0 on a tie. A tie on points goes through
-     * {@code tiebreaks} in order; EXTRA_TIME and REFEREE are not decided here: the referee says who won.
+     * {@code tiebreaks} in order; EXTRA_TIME and MAT_MANAGER are not decided here: the mat manager says who won.
      */
     static int compare(CornerTally red, CornerTally blue, List<Tiebreak> tiebreaks) {
         var result = Integer.compare(red.points, blue.points);
@@ -101,7 +101,7 @@ final class CornerTally {
                 case FEWER_WARNINGS ->
                     Integer.compare(blue.warnings + blue.oneHandWarnings, red.warnings + red.oneHandWarnings);
                 case LAST_TO_SCORE -> Integer.compare(red.lastOrder(), blue.lastOrder());
-                case EXTRA_TIME, REFEREE -> 0;
+                case EXTRA_TIME, MAT_MANAGER -> 0;
             };
         }
         return result;

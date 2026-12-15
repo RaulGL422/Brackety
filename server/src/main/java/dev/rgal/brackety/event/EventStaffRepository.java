@@ -15,9 +15,9 @@ public interface EventStaffRepository extends JpaRepository<EventStaff, UUID> {
 
     List<EventStaff> findByEventIdAndRole(UUID eventId, EventRole role);
 
-    /** Without the accounts let in by QR, which belong to this phase only (a new phase does not copy them). */
+    /** Without those for this phase only: the accounts let in by QR and whoever the club said (a new phase does not copy them). */
     @Query(value = """
             select s.* from event_staff s join account a on a.id = s.account_id
-            where s.event_id = :eventId and not a.temporary""", nativeQuery = true)
+            where s.event_id = :eventId and not a.temporary and not s.this_phase_only""", nativeQuery = true)
     List<EventStaff> findLastingByEventId(UUID eventId);
 }

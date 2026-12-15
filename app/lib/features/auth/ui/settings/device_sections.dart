@@ -215,7 +215,7 @@ class MyEventsPrefsSection extends ConsumerWidget {
   }
 }
 
-/// The bell, the buzz and the screen while refereeing or keeping the table.
+/// The bell, the buzz and the screen while managing or keeping the table.
 class ScoreboardPrefsSection extends ConsumerWidget {
   const ScoreboardPrefsSection({super.key});
 

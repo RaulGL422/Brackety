@@ -25,11 +25,6 @@ Cada escenario es una clase `Scenario` en `server/src/devdata/java/dev/rgal/brac
 - PowerShell: `irm -Method Post http://localhost:8080/api/v1/auth/dev/google-token -ContentType application/json -Body '{"subject":"s1","email":"a@example.test"}'`.
 - Solo existe en el lanzador local (`server/src/test`); en producción ese endpoint no existe.
 
-## Importación de alumnos local
-- Sin `ANTHROPIC_API_KEY` el botón de importar no aparece. `.\run-server.ps1 -LocalClaude` (o la run config `server · yoseikan-f1 + Claude local`, o `--brackety.import.local-cli=true`) lo activa con el `claude` y la sesión de quien desarrolla, con la suscripción y sin gastar API: **solo con listas ficticias** (las condiciones de la suscripción no cubren datos de terceros).
-- Solo en el lanzador local (perfil `local`, que no está en el jar de producción): en la Pi se ignora y avisa en el log. En ese modo `ANTHROPIC_API_KEY` no llega al `claude`, aunque exista en el entorno.
-- Modelo: `--brackety.import.model=…` (por defecto `claude-sonnet-5-5`).
-
 ## Superadmin local
 - Cloudflare Access simulado, como Google: la API local hace la comprobación real con una clave generada al arrancar y un filtro (`LocalAdminConfig`, solo en `server/src/test`) añade la cabecera que pondría Cloudflare si falta. La app admin funciona sin pasos extra.
 - Superadmin: `superadmin@example.test` / `brackety-demo` en `POST /api/v1/admin/auth/login`.
@@ -62,7 +57,8 @@ La URL de la API entra por `--dart-define-from-file=env/<destino>.json` (`API_BA
 - Gradle (Android) usa JDK 21 (`flutter config --jdk-dir`); el servidor, JDK 25.
 
 ## Navegador automatizado (Claude Code)
-- Plugin `playwright` del proyecto (`.claude/settings.json`): Claude abre app (5000) y admin (5001), recorre flujos y hace capturas en 360×800, 800×1280 y 1440×900.
+- Capturas: solo de las pantallas y estados que cambia la tarea, nunca recorridos de toda la app. `PWC=<ruta a playwright-core> node tools/ui_check.cjs --user club1 --path /events/<id>/podiums --wait Podios [--sizes 360x800,1440x900] [--dark]`: un solo inicio de sesión (la API limita los inicios por minuto), espera al texto y a que no quede indicador de carga (nunca esperas fijas) y falla si la consola muestra desbordes o excepciones. Salida en `build/ui-check/`.
+- Interacciones (pulsar, marcar) que la herramienta no cubre: script propio de un solo flujo, con las mismas esperas.
 - Flutter web pinta en un canvas: en debug y con `APP_ENV=dev`, `enableSemanticsForAutomation()` (de `brackety_core`) activa el árbol de semántica para que Playwright encuentre botones y campos por su etiqueta. En release sigue apagado.
 - Widgets sin texto visible (iconos): añadir `tooltip` o `Semantics(label:)` traducido; sirve también a lectores de pantalla.
 - No sustituye a los widget tests ni a la prueba manual de Raul.
@@ -78,4 +74,5 @@ La URL de la API entra por `--dart-define-from-file=env/<destino>.json` (`API_BA
 | `superadmin` | Organizadores por validar (`club@`, `entidad@` en inglés) y uno validado (`club.validado@`); `bloqueada@` bloqueada por email y la IP `198.51.100.66` bloqueada, 15 min desde el arranque (`@example.test`, contraseña `brackety-demo`) | API de superadmin: login, bloqueos, validar organizadores (email en el log) |
 | `yoseikan-f1` | Evento del prototipo hoy con 5 tapices, 9 categorías ficticias y 60 alumnos ficticios; cuentas `club1`, `ayudante1-2`, `arbitro1-5` (contraseña = usuario) | Prototipo Fase 1: configuración, inscripciones, grupos y marcador |
 | `grappling` | Evento de grappling FELODA hoy (creado como evento suelto) con 3 tapices, 10 categorías de U13 a veteranos con y sin gi (4 o 5 min, el peso en el nombre) y 39 alumnos ficticios, todos con categoría a mano; cuentas `club1`, `ayudante1`, `arbitro1-3` (contraseña = usuario) | Marcador de grappling (puntos +1 a +4, amonestaciones, sumisión, prórroga), puntos de clasificación FELODA |
-| `trofeo-navidad` | XIV Trofeo de Navidad hoy (evento suelto): 6 pruebas del reglamento (una sin reloj), 3 edades con sus pruebas en orden (4-7: tres; 8-10: dos; 11-13: una), cada edad en su tapiz, 24 niños ficticios; cuentas `club1`, `ayudante1`, `arbitro1-3` (contraseña = usuario) | Pruebas por categoría, porqué del punto y bloqueos, el tapiz pasando de prueba, clasificación del grupo y desempate del árbitro |
+| `trofeo-navidad` | XIV Trofeo de Navidad hoy a media mañana (evento suelto, comenzado hace 95 min): 6 pruebas, 3 edades con sus pruebas en orden, cada edad en su tapiz. Tapiz 1 (4-7): 2 grupos, 1.ª prueba disputada, 2.ª a medias y un combate en curso; un empate decidido por el encargado y una advertencia. Tapiz 2 (8-10): 2 grupos acabados, uno con triple empate al 1.º pendiente del encargado y otro con una descalificación. Tapiz 3 (11-13): 1 grupo y su primer combate en revisión. Niños sin grupo en cada edad (8, 4, 4); cuentas `club1`, `ayudante1`, `ayudante2` (solo podios), `arbitro1-3` (contraseña = usuario) | Todas las pantallas del día con datos: tablero y cola del encargado, Directo y revisión del club, clasificación del grupo y desempate, crear más grupos |
+| `trofeo-navidad-grupos` | El mismo Trofeo recién comenzado: 2, 2 y 1 grupos por edad en su tapiz, ningún combate disputado y niños sin grupo (8, 4, 4) | Disputar combates y ver llenarse la clasificación del grupo desde cero |

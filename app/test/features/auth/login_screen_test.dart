@@ -86,7 +86,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // GR-2: a referee let in by QR whose session dropped got an empty sign-in screen.
+  // GR-2: a mat manager let in by QR whose session dropped got an empty sign-in screen.
   testWidgets('a lost QR session brings its sign-in back', (tester) async {
     final store = FakeRefreshTokenStore(inCookie: true)..qrSignIn = 'qr-k3f9a2';
     await pumpAuthApp(tester, FakeAuthApi(), store: store);
@@ -98,7 +98,7 @@ void main() {
     expect(find.text('Create an account'), findsNothing);
   });
 
-  testWidgets('the QR referee signs in with the password alone', (
+  testWidgets('the QR mat manager signs in with the password alone', (
     tester,
   ) async {
     final api = FakeAuthApi()..accounts['qr-k3f9a2'] = 'club-pass';

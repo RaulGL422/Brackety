@@ -1,11 +1,16 @@
 package dev.rgal.brackety.event.dto;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import dev.rgal.brackety.event.CategoryDivision;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategory.Format;
+import dev.rgal.brackety.event.EventCategory.MatMode;
+import dev.rgal.brackety.event.EventOptions;
 import dev.rgal.brackety.event.EventOrganization;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.Modality;
+import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.ScoringRules;
 import java.time.LocalDate;
 import java.util.List;
@@ -18,7 +23,7 @@ public record EventSettingsResponse(
         int matchSeconds,
         int pointsLimit,
         List<MatSettings> mats,
-        List<StaffMember> referees,
+        List<StaffMember> matManagers,
         List<StaffMember> staff,
         List<CategoryResponse> categories,
         List<OrganizationResponse> organizations,
@@ -31,7 +36,9 @@ public record EventSettingsResponse(
         MeasureRules measures,
         WarningReasons warningReasons,
         ScoringRules scoring,
-        List<TestResponse> tests) {
+        List<TestResponse> tests,
+        @JsonUnwrapped EventOptions options,
+        String place) {
 
     /** For a helper: everything but who the staff are and their sign-ins. */
     public EventSettingsResponse withoutStaff() {
@@ -54,11 +61,25 @@ public record EventSettingsResponse(
                 measures,
                 warningReasons,
                 scoring,
-                tests);
+                tests,
+                options,
+                place);
     }
 
-    /** A test of the event (Trofeo de Navidad): {@code matchSeconds} 0, no clock; {@code pointsLimit} 0, no limit. */
-    public record TestResponse(UUID id, String name, int matchSeconds, int pointsLimit, ScoringRules scoring) {
+    /**
+     * A test of the event (Trofeo de Navidad): {@code matchSeconds} 0, no clock; {@code pointsLimit} 0, no limit. A
+     * category's variant has {@code variantOf} (its test) and {@code categoryId}.
+     */
+    public record TestResponse(
+            UUID id,
+            String name,
+            int matchSeconds,
+            int pointsLimit,
+            ScoringRules scoring,
+            int minRestSeconds,
+            List<String> warningReasons,
+            UUID variantOf,
+            UUID categoryId) {
 
         public static TestResponse of(Modality m) {
             return new TestResponse(
@@ -66,7 +87,11 @@ public record EventSettingsResponse(
                     m.getName(),
                     m.individual().matchSeconds(),
                     m.individual().pointsLimit(),
-                    m.scoring());
+                    m.scoring(),
+                    m.getMinRestSeconds(),
+                    m.getOwnWarningReasons(),
+                    m.getVariantOf(),
+                    m.getCategoryId());
         }
     }
 
@@ -77,16 +102,25 @@ public record EventSettingsResponse(
         }
     }
 
-    public record MatSettings(UUID id, int number, UUID refereeId) {}
+    public record MatSettings(UUID id, int number, UUID matManagerId) {}
 
     /**
      * {@code personName}: who is behind the account in this event, set by the club; null until then. {@code roles}:
-     * the account's roles in the event. {@code permissions}: what the club lets them do (F1-7 C).
+     * the account's roles in the event. {@code permissions}: what the club lets them do (F1-7 C). {@code thisPhaseOnly}: a
+     * new phase does not bring them.
      */
     public record StaffMember(
-            UUID id, String username, String personName, List<EventRole> roles, Set<EventPermission> permissions) {}
+            UUID id,
+            String username,
+            String personName,
+            List<EventRole> roles,
+            Set<EventPermission> permissions,
+            boolean thisPhaseOnly) {}
 
-    /** {@code teamSize} is null in an individual category. */
+    /**
+     * {@code teamSize} is null in an individual category. {@code allAges}: the one the event was born with, which the
+     * club's first own category replaces.
+     */
     public record CategoryResponse(
             UUID id,
             String name,
@@ -98,7 +132,11 @@ public record EventSettingsResponse(
             int maxGroupSize,
             boolean returnLeg,
             Integer matchSeconds,
-            List<UUID> testIds) {
+            List<UUID> testIds,
+            boolean allAges,
+            MatMode matMode,
+            PodiumRules podium,
+            CategoryDivision division) {
 
         public static CategoryResponse of(EventCategory c) {
             return of(c, c.getTestIds());
@@ -117,7 +155,11 @@ public record EventSettingsResponse(
                     c.getMaxGroupSize(),
                     c.isReturnLeg(),
                     c.getMatchSeconds(),
-                    testIds);
+                    testIds,
+                    c.isAllAges(),
+                    c.getMatMode(),
+                    c.getPodium(),
+                    c.getDivision());
         }
     }
 }

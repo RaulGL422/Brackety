@@ -35,7 +35,7 @@ public record ParticipantRecord(StandingRow standing, List<RecordMatch> matches)
     /**
      * A warning, one-hand warning or disqualification that stands (not undone, not before the match was cancelled).
      * {@code kind}: WARNING, ONE_HAND_WARNING or DISQUALIFICATION. {@code clockMs}: the match clock then.
-     * {@code by}: the referee's account. {@code gaveRivalPoint}: a second warning that gave the rival a point.
+     * {@code by}: the mat manager's account. {@code gaveRivalPoint}: a second warning that gave the rival a point.
      */
     public record Incident(String kind, String reason, long clockMs, String by, boolean gaveRivalPoint) {}
 }

@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../state/session_controller.dart';
 
-/// The actions this device has not sent yet: signing out loses them. `main` gives the referee's
+/// The actions this device has not sent yet: signing out loses them. `main` gives the mat manager's
 /// queue (`offlineRegistrations`).
 final pendingActionsProvider = Provider<int>((ref) => 0);
 

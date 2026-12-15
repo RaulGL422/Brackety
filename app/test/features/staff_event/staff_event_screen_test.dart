@@ -5,17 +5,20 @@ import 'package:brackety/features/group_standings/state/group_standings_provider
 import 'package:brackety/features/match/data/mat_board.dart';
 import 'package:brackety/features/offline/state/board_providers.dart';
 import 'package:brackety/features/rulebook/rulebook.dart';
+import 'package:brackety/features/rulebook/rulebook_viewer.dart';
 import 'package:brackety/features/staff_event/ui/staff_event_screen.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../support/offline_fakes.dart';
 
-/// The referee's event in tabs (TN-3): «Mi tapiz», «Combates», «Clasificación» and
-/// «Reglamento», or «Más» when the club lets them do more.
+/// The mat manager's event (Raul, 2026-12-07): «Combates» and «Clasificación» as tabs on a phone
+/// or tablet, «Clasificación» as a side panel on a desktop; the rulebook in the header and the
+/// rest of what the club allows under «Más».
 void main() {
   const sizes = {
     'phone': Size(360, 800),
@@ -59,7 +62,15 @@ void main() {
     recommendedMatchId: 'm3',
   );
 
-  MyEvent referee(Set<EventPermission> permissions, Set<EventRole> roles) =>
+  final boardOf3 = MatBoard(
+    eventId: 'e1',
+    matNumber: 3,
+    groups: board.groups,
+    matches: board.matches,
+    recommendedMatchId: 'm3',
+  );
+
+  MyEvent matManager(Set<EventPermission> permissions, Set<EventRole> roles) =>
       MyEvent(
         id: 'e1',
         name: 'XIV Trofeo de Navidad',
@@ -71,7 +82,10 @@ void main() {
         phaseState: PhaseState.inProgress,
       );
 
+  late MyEvent current;
+
   Future<void> open(WidgetTester tester, Size size, MyEvent event) async {
+    current = event;
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -79,14 +93,20 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietQueueOverrides(),
-          myEventsProvider.overrideWith((ref) async => [event]),
-          cachedBoardProvider.overrideWith((ref, matId) async => board),
+          myEventsProvider.overrideWith((ref) async => [current]),
+          cachedBoardProvider.overrideWith(
+            (ref, matId) async => matId == 'mat3' ? boardOf3 : board,
+          ),
           rulebookPdfProvider.overrideWith((ref, eventId) async => [1, 2, 3]),
+          testRulebooksProvider.overrideWith((ref, eventId) async => []),
+          pdfViewProvider.overrideWithValue(
+            (pdf, controller, params) => Text('PDF of ${pdf.length} bytes'),
+          ),
           groupStandingsProvider.overrideWith(
             (ref, group) async => const GroupStandings(
               groupNumber: 3,
               complete: false,
-              awaitsReferee: false,
+              awaitsMatManager: false,
               rows: [
                 StandingsRow(
                   competitorId: 'Ana',
@@ -101,17 +121,26 @@ void main() {
             ),
           ),
         ],
-        child: MaterialApp(
+        child: MaterialApp.router(
           theme: lightTheme(),
           localizationsDelegates: const [
             AppLocalizations.delegate,
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const StaffEventScreen(
-            eventId: 'e1',
-            matId: 'mat2',
-            matNumber: 2,
+          routerConfig: GoRouter(
+            initialLocation: '/events/e1/mat/mat2?number=2',
+            routes: [
+              GoRoute(path: '/', builder: (_, _) => const Text('Home')),
+              GoRoute(
+                path: '/events/:eventId/mat/:matId',
+                builder: (_, state) => StaffEventScreen(
+                  eventId: state.pathParameters['eventId']!,
+                  matId: state.pathParameters['matId']!,
+                  matNumber: int.parse(state.uri.queryParameters['number']!),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -119,68 +148,141 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets('a referee moves between the four tabs on $device', (
+  for (final device in ['phone', 'tablet']) {
+    testWidgets('a mat manager moves between the two tabs on $device', (
       tester,
     ) async {
       await open(
         tester,
-        size,
-        referee({EventPermission.ownMat}, {EventRole.referee}),
+        sizes[device]!,
+        matManager({EventPermission.ownMat}, {EventRole.matManager}),
       );
 
-      // Below on a phone, on the left from a tablet up.
-      final bar = find.byType(
-        size.width < 600 ? NavigationBar : NavigationRail,
-      );
-      expect(bar, findsOneWidget);
-      Finder tab(String name) =>
-          find.descendant(of: bar, matching: find.text(name));
-      for (final tab in ['My mat', 'Matches', 'Standings', 'Rulebook']) {
-        expect(find.text(tab), findsWidgets);
-      }
-      expect(find.text('More'), findsNothing);
-      // «Mi tapiz»: the match to play, not the finished ones.
-      expect(find.text('Fought'), findsNothing);
-
-      await tester.tap(tab('Matches'));
-      await tester.pumpAndSettle();
-      expect(find.text('To play · 2'), findsOneWidget);
-      expect(find.text('Played · 1'), findsOneWidget);
-
-      await tester.tap(tab('Standings'));
-      await tester.pumpAndSettle();
-      expect(find.text('Groups on mat 2'), findsOneWidget);
-      expect(find.text('Group 3 · 7-8 años'), findsOneWidget);
-      expect(find.text('2 W'), findsOneWidget);
-      expect(find.text('Provisional'), findsOneWidget);
-
-      await tester.tap(tab('Rulebook'));
-      await tester.pumpAndSettle();
       expect(find.text('XIV Trofeo de Navidad'), findsOneWidget);
-      expect(find.text('Open rulebook'), findsOneWidget);
+      expect(find.text('Mat 2'), findsOneWidget);
+      expect(find.byType(TabBar), findsOneWidget);
+      expect(find.byTooltip('More'), findsNothing);
+      expect(find.text('Recommended match'), findsOneWidget);
+
+      await tester.tap(find.text('Standings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Group 3'), findsOneWidget);
+      expect(find.text('7-8 años'), findsOneWidget);
+      expect(find.text('Provisional'), findsOneWidget);
+      expect(find.text('Place'), findsOneWidget);
       expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
     });
   }
 
-  testWidgets('what else the club allows goes under «Más», rulebook too', (
+  testWidgets('on a desktop the standings open beside the match to play', (
     tester,
   ) async {
     await open(
       tester,
+      sizes['desktop']!,
+      matManager({EventPermission.ownMat}, {EventRole.matManager}),
+    );
+
+    expect(find.byType(TabBar), findsNothing);
+    expect(find.text('Rulebook'), findsOneWidget);
+    expect(find.text('Group 3'), findsNothing);
+
+    await tester.tap(find.text('Standings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Group 3'), findsOneWidget);
+    // The match to play stays at hand.
+    expect(find.text('Start this match').hitTestable(), findsOneWidget);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Group 3'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  // Raul, 2026-12-14: the rulebook opens inside the app, beside the match on a desktop.
+  testWidgets('on a desktop the rulebook opens beside the match to play', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      sizes['desktop']!,
+      matManager({EventPermission.ownMat}, {EventRole.matManager}),
+    );
+
+    await tester.tap(find.text('Rulebook'));
+    await tester.pumpAndSettle();
+    expect(find.text('PDF of 3 bytes'), findsOneWidget);
+    expect(find.text('Start this match').hitTestable(), findsOneWidget);
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    // One panel at a time: the standings take its place.
+    await tester.tap(find.text('Standings'));
+    await tester.pumpAndSettle();
+    expect(find.text('PDF of 3 bytes'), findsNothing);
+    expect(find.text('Group 3'), findsOneWidget);
+
+    await tester.tap(find.text('Rulebook'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close the rulebook'));
+    await tester.pumpAndSettle();
+    expect(find.text('PDF of 3 bytes'), findsNothing);
+    expect(find.text('Group 3'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('what else the club allows goes under «Más»', (tester) async {
+    await open(
+      tester,
       sizes['phone']!,
-      referee(
+      matManager(
         {EventPermission.ownMat, EventPermission.groups},
-        {EventRole.referee, EventRole.grouper},
+        {EventRole.matManager, EventRole.grouper},
       ),
     );
 
-    expect(find.text('Rulebook'), findsNothing);
-    await tester.tap(find.text('More'));
+    await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
 
-    expect(find.text('What the club lets you do besides your mat'), findsOne);
     expect(find.text('Make groups'), findsOneWidget);
-    expect(find.text('Rulebook'), findsOneWidget);
+  });
+
+  testWidgets('a mat manager follows a new mat without reloading', (
+    tester,
+  ) async {
+    final event = matManager({EventPermission.ownMat}, {EventRole.matManager});
+    await open(tester, sizes['phone']!, event);
+    expect(find.text('Mat 2'), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(StaffEventScreen)),
+    );
+
+    current = MyEvent(
+      id: event.id,
+      name: event.name,
+      date: event.date,
+      roles: event.roles,
+      permissions: event.permissions,
+      matId: 'mat3',
+      matNumber: 3,
+    );
+    container.invalidate(myEventsProvider);
+    await tester.pumpAndSettle();
+    expect(find.text('Mat 3'), findsOneWidget);
+
+    current = MyEvent(
+      id: event.id,
+      name: event.name,
+      date: event.date,
+      roles: event.roles,
+    );
+    container.invalidate(myEventsProvider);
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
   });
 }

@@ -43,10 +43,26 @@ class SportTemplatesTest extends EventApiTest {
     }
 
     @Test
-    void grapplingStartsWithTheRulesItAlwaysHad() {
+    void grapplingStartsWithTheRulesItAlwaysHadAndOneActionPerThingSeen() {
         var grappling = sports.latest("GRAPPLING").rules();
 
-        assertThat(grappling.scoring()).isEqualTo(TestSports.GRAPPLING);
+        assertThat(grappling.scoring())
+                .usingRecursiveComparison()
+                .ignoringFields("actions")
+                .isEqualTo(TestSports.GRAPPLING);
+        assertThat(grappling.scoring().actions().stream()
+                        .map(a -> a.value() + " " + a.label())
+                        .toList())
+                .containsExactly(
+                        "1 Salida",
+                        "1 Ataque",
+                        "2 Derribo",
+                        "2 Inversión",
+                        "2 Derribo rápido",
+                        "3 Montada lateral",
+                        "3 Derribo de amplitud",
+                        "4 Montada",
+                        "4 Espalda");
         assertThat(grappling.warningReasons()).isEqualTo(TestSports.GRAPPLING_WARNINGS);
         assertThat(grappling.weight()).isEqualTo(MeasureRequirement.OPTIONAL);
         assertThat(grappling.height()).isEqualTo(MeasureRequirement.OFF);
@@ -60,10 +76,10 @@ class SportTemplatesTest extends EventApiTest {
     @Test
     void theListComesFromTheTemplatesInOrderWithTheirNames() throws Exception {
         assertThat(sports.latest().stream().map(SportVersion::code))
-                .containsExactly("TAMBO", "GRAPPLING", "GROUND", "THROWS", "TECHNICAL_EXPRESSION");
+                .containsExactly("TAMBO", "GRAPPLING", "GROUND", "THROWS", "TECHNICAL_EXPRESSION", "OTHER");
 
         call(get("/api/v1/events/disciplines"), "club1")
-                .andExpect(jsonPath("$", hasSize(5)))
+                .andExpect(jsonPath("$", hasSize(6)))
                 .andExpect(jsonPath("$[0].discipline").value("TAMBO"))
                 .andExpect(jsonPath("$[0].available").value(true))
                 .andExpect(jsonPath("$[2].names.es").value("Suelo"))

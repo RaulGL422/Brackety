@@ -47,18 +47,29 @@ final categoryTeamsProvider = FutureProvider.autoDispose
       return [for (final t in all) queued.contains(t.id) ? t.asQueued() : t];
     });
 
-enum ParticipantSort { name, height }
+enum ParticipantSort { name, height, weight, age }
 
-/// By name as the server sends them, or shortest first (then by name) with unknown heights last.
+/// By name as the server sends them, or by a measure (then by name) with unknown ones always last,
+/// whichever the direction: a missing height never hides among the shortest.
 List<CategoryParticipant> sortParticipants(
   List<CategoryParticipant> participants,
-  ParticipantSort sort,
-) {
-  if (sort == ParticipantSort.name) return participants;
+  ParticipantSort sort, {
+  bool descending = false,
+}) {
+  if (sort == ParticipantSort.name) {
+    return descending ? participants.reversed.toList() : participants;
+  }
+  num? value(CategoryParticipant p) => switch (sort) {
+    ParticipantSort.height => p.heightCm,
+    ParticipantSort.weight => p.weightKg,
+    ParticipantSort.age => p.age,
+    ParticipantSort.name => null,
+  };
   return [...participants]..sort((a, b) {
-    if (a.heightCm == b.heightCm) return a.fullName.compareTo(b.fullName);
-    if (a.heightCm == null) return 1;
-    if (b.heightCm == null) return -1;
-    return a.heightCm!.compareTo(b.heightCm!);
+    final (x, y) = (value(a), value(b));
+    if (x == y) return a.fullName.compareTo(b.fullName);
+    if (x == null) return 1;
+    if (y == null) return -1;
+    return descending ? y.compareTo(x) : x.compareTo(y);
   });
 }

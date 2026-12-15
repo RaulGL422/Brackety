@@ -111,7 +111,7 @@ MatchView matchView({
   ],
 );
 
-/// The server for the referee's queue: answers each action with [next] (or, without one, the
+/// The server for the mat manager's queue: answers each action with [next] (or, without one, the
 /// current view with the action applied by the device's own rules) and records what was sent.
 class FakeScoreboardRepository implements ScoreboardRepository {
   FakeScoreboardRepository(this.current);

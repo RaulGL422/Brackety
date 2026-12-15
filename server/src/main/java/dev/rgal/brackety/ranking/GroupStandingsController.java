@@ -13,12 +13,13 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** A group's places counting every test, and the referee's choice for a tie nothing settles (Trofeo de Navidad). */
+/** A group's places counting every test, and the mat manager's choice for a tie nothing settles (Trofeo de Navidad). */
 @RestController
 @RequestMapping("/api/v1/events/{eventId}/groups/{groupId}")
 @RequiresVerifiedEmail
@@ -45,5 +46,12 @@ class GroupStandingsController {
             @Valid @RequestBody TiebreakRequest request,
             @AuthenticationPrincipal Jwt jwt) {
         return standings.decide(eventId, groupId, CurrentAccount.id(jwt), request.order());
+    }
+
+    /** The tied ones fight a tiebreak match each (Ajustes, «Podios y empates»: «Combate de desempate»). */
+    @PostMapping("/tiebreak-matches")
+    GroupStandings tiebreakMatches(
+            @PathVariable UUID eventId, @PathVariable UUID groupId, @AuthenticationPrincipal Jwt jwt) {
+        return standings.addTiebreak(eventId, groupId, CurrentAccount.id(jwt));
     }
 }

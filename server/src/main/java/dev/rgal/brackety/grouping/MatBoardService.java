@@ -1,5 +1,6 @@
 package dev.rgal.brackety.grouping;
 
+import dev.rgal.brackety.common.OfflineOpsKeys;
 import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategory;
@@ -46,6 +47,7 @@ class MatBoardService {
     private final Clock clock;
     private final StaffNames staffNames;
     private final MatSync matSync;
+    private final OfflineOpsKeys offlineKeys;
 
     MatBoardService(
             MatRepository mats,
@@ -57,8 +59,10 @@ class MatBoardService {
             MatSchedule schedule,
             Clock clock,
             StaffNames staffNames,
-            MatSync matSync) {
+            MatSync matSync,
+            OfflineOpsKeys offlineKeys) {
         this.matSync = matSync;
+        this.offlineKeys = offlineKeys;
         this.mats = mats;
         this.members = members;
         this.floor = floor;
@@ -86,7 +90,7 @@ class MatBoardService {
         var now = clock.instant();
         var event = events.get(eventId);
         var states = schedule.states(event, now);
-        var referees = staffNames.labels(eventId);
+        var matManagers = staffNames.shortLabels(eventId);
         var floor = this.floor.load(event, now);
         var plan = MatPlanner.simulate(event, floor, now);
         var poolMatches = floor.matches().stream()
@@ -107,9 +111,9 @@ class MatBoardService {
                     return new MatOverview(
                             s.mat().getId(),
                             s.mat().getNumber(),
-                            referees.get(s.mat().getRefereeAccountId()),
+                            matManagers.get(s.mat().getMatManagerAccountId()),
                             s.mat().getDisabledAt(),
-                            referees.get(s.mat().getDisabledRefereeAccountId()),
+                            matManagers.get(s.mat().getDisabledMatManagerAccountId()),
                             s.groups() + poolGroups,
                             s.pendingMatches() + pool.size(),
                             s.matchInProgress(),
@@ -120,7 +124,8 @@ class MatBoardService {
                             live.next(),
                             live.played(),
                             live.total(),
-                            live.timeline());
+                            live.timeline(),
+                            live.recent());
                 })
                 .toList();
     }
@@ -142,14 +147,14 @@ class MatBoardService {
         return own.compareTo(end) >= 0 ? own : end;
     }
 
-    /** For the mat's referee and the club. */
+    /** For the mat's mat manager and the club. */
     @Transactional(readOnly = true)
     MatBoardResponse board(UUID matId, UUID accountId) {
         var mat = mats.findById(matId).orElseThrow(EventException::notFound);
         requireBoardAccess(mat, accountId);
         var event = events.get(mat.getEventId());
         var now = clock.instant();
-        if (accountId.equals(mat.getRefereeAccountId())) {
+        if (accountId.equals(mat.getMatManagerAccountId())) {
             matSync.seen(matId);
         }
 
@@ -189,13 +194,13 @@ class MatBoardService {
         var eventCategories = categories.findByEventIdOrderByMinAge(event.getId());
         // A category's tests load on first use: an event without tests reads none of them.
         var categoryById = eventCategories.stream().collect(Collectors.toMap(EventCategory::getId, c -> c));
-        var testNames = event.tests().stream().collect(Collectors.toMap(Modality::getId, Modality::getName));
+        var testNames = Modality.names(event);
         var labels = staffNames.labels(event.getId());
 
         var proposal = floor.proposals().get(matId);
         var recommended = proposal == null ? null : proposal.matchId();
 
-        BiFunction<UUID, UUID, Fighter> fighter = (groupId, id) -> fighter(
+        BiFunction<UUID, UUID, Fighter> fighter = (groupId, id) -> Fighter.of(
                 competitors.get(id), ghosts.getOrDefault(groupId, Set.of()).contains(id));
         return new MatBoardResponse(
                 matId,
@@ -227,7 +232,8 @@ class MatBoardService {
                 floor.mats().stream()
                         .map(x -> new MatChoice(x.getId(), x.getNumber(), x.isDisabled()))
                         .toList(),
-                matSync.waitingFor(event.getId(), floor.mats()));
+                matSync.waitingFor(event.getId(), floor.mats()),
+                offlineKeys.keyOf(accountId));
     }
 
     private static BoardMatch boardMatch(
@@ -275,23 +281,13 @@ class MatBoardService {
                 m.getFinishedAt());
     }
 
-    private static Fighter fighter(Competitor c, boolean ghost) {
-        return new Fighter(
-                c.isTeam() ? null : c.id(),
-                c.isTeam() ? String.join(", ", c.memberNames()) : c.name(),
-                ghost,
-                c.isTeam() ? c.id() : null,
-                c.teamNumber(),
-                c.memberNames());
-    }
-
     private void requireBoardAccess(Mat mat, UUID accountId) {
         var roles = access.roles(mat.getEventId(), accountId);
         if (roles.isEmpty()) {
             throw EventException.notFound();
         }
         var granted = access.permissions(mat.getEventId(), accountId, roles);
-        var ownMat = granted.contains(EventPermission.OWN_MAT) && accountId.equals(mat.getRefereeAccountId());
+        var ownMat = granted.contains(EventPermission.OWN_MAT) && accountId.equals(mat.getMatManagerAccountId());
         if (!EventPermission.watchesMats(granted) && !ownMat) {
             throw EventException.forbidden();
         }

@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:brackety_core/brackety_core.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/more_options.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/api_error.dart';
 import '../../events/data/club_repository.dart';
@@ -17,26 +17,19 @@ import '../../events/data/staff_member.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import '../../league/state/league_providers.dart';
-import '../../staff/data/staff_repository.dart';
-import '../../staff/ui/qr_access.dart';
 import '../../staff/ui/qr_access_section.dart';
 import '../../staff/ui/staff_section.dart';
 import 'club_panel_screen.dart';
-import 'export_audit_section.dart';
 
-/// Which fields of the event a page of Ajustes shows: its data and rules, or its mats.
-enum EventFormPart { event, mats }
-
-/// The event's fields: on [EventFormPart.event] name, date, match rules and attendance points; on
-/// [EventFormPart.mats] the mats with their referee. They save with a button (an autosave that
-/// silently skipped an invalid field lost a new mat, Raul 2026-11-23).
+/// The event's fields: name, date, match rules and attendance points. They save with a button (an
+/// autosave that silently skipped an invalid field lost a new mat, Raul 2026-11-23). The mats and
+/// their mat managers are in «Tapices».
 class EventSettingsForm extends ConsumerStatefulWidget {
   const EventSettingsForm({
     super.key,
     required this.eventId,
     required this.initial,
     required this.unsaved,
-    required this.part,
   });
 
   final String eventId;
@@ -44,7 +37,6 @@ class EventSettingsForm extends ConsumerStatefulWidget {
 
   /// True while the fields have changes not saved, for the panel to ask before leaving.
   final ValueNotifier<bool> unsaved;
-  final EventFormPart part;
 
   @override
   ConsumerState<EventSettingsForm> createState() => _SettingsFormState();
@@ -54,7 +46,6 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
   late var _saved = widget.initial;
   late final _name = TextEditingController(text: _saved.name);
   late var _date = _saved.date;
-  late var _matReferees = [..._saved.matReferees];
   late final _length = TextEditingController(
     text: formatMatchLength(_saved.matchLength),
   );
@@ -76,6 +67,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
   late final _attendance = TextEditingController(
     text: '${_saved.attendancePoints}',
   );
+  late final _place = TextEditingController(text: _saved.place ?? '');
   final _form = GlobalKey<FormState>();
   var _saving = false;
 
@@ -89,10 +81,11 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
     _gap.dispose();
     _minRest.dispose();
     _attendance.dispose();
+    _place.dispose();
     super.dispose();
   }
 
-  // A QR access for a mat puts its referee there on the server: show it, unless the club has changes to save.
+  // A QR access for a mat puts its mat manager there on the server: show it, unless the club has changes to save.
   @override
   void didUpdateWidget(covariant EventSettingsForm oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -105,43 +98,14 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
   bool get _dirty =>
       _name.text.trim() != _saved.name ||
       _date != _saved.date ||
-      !listEquals(_matReferees, _saved.matReferees) ||
       _length.text.trim() != formatMatchLength(_saved.matchLength) ||
       _limit.text.trim() != _limitText(_saved.pointsLimit) ||
       _teamLength.text.trim() != formatMatchLength(_saved.teamMatchLength) ||
       _teamLimit.text.trim() != _limitText(_saved.teamPointsLimit) ||
       _gap.text.trim() != _limitText(_saved.superiorityGap) ||
       _minRest.text.trim() != '${_saved.minRest.inSeconds}' ||
-      _attendance.text.trim() != '${_saved.attendancePoints}';
-
-  Widget _matReferee(EventSettings settings, int i, String? refereeId) {
-    final l10n = AppLocalizations.of(context);
-    return DropdownButtonFormField<String?>(
-      // A new key when the value changes, so a refused change shows the saved referee again.
-      key: ValueKey('$i:$refereeId'),
-      initialValue: refereeId,
-      // A person's name next to the sign-in can be long: it is cut, never overflows a phone.
-      isExpanded: true,
-      decoration: InputDecoration(
-        labelText: '${l10n.matTitle(i + 1)} · ${l10n.settingsReferee}',
-      ),
-      items: [
-        DropdownMenuItem(child: Text(l10n.matNoReferee)),
-        for (final r in settings.referees)
-          DropdownMenuItem(
-            value: r.id,
-            child: Text(r.label, overflow: TextOverflow.ellipsis),
-          ),
-      ],
-      onChanged: (id) => _change(() => _matReferees[i] = id),
-    );
-  }
-
-  /// Who has mat [i] on the server now (the QR changes the saved mats, not the edited ones).
-  String? _refereeName(EventSettings settings, int i) {
-    final id = _saved.matReferees.elementAtOrNull(i);
-    return settings.referees.where((r) => r.id == id).firstOrNull?.label;
-  }
+      _attendance.text.trim() != '${_saved.attendancePoints}' ||
+      _place.text.trim() != (_saved.place ?? '');
 
   void _change(VoidCallback update) {
     setState(update);
@@ -172,29 +136,41 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.l),
       children: [
-        if (widget.part == EventFormPart.event) ...[
-          TextFormField(
-            controller: _name,
-            decoration: InputDecoration(labelText: l10n.settingsName),
-            maxLength: 120,
-            validator: (v) =>
-                v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
-            onChanged: (_) => _change(() {}),
-            onFieldSubmitted: (_) => _save(),
-          ),
-          InkWell(
-            onTap: _pickDate,
-            child: InputDecorator(
-              decoration: InputDecoration(
-                labelText: l10n.settingsDate,
-                suffixIcon: const Icon(Icons.calendar_today_outlined),
-              ),
-              child: Text(DateFormat.yMMMMd(locale).format(_date)),
+        TextFormField(
+          controller: _name,
+          decoration: InputDecoration(labelText: l10n.settingsName),
+          maxLength: 120,
+          validator: (v) =>
+              v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
+          onChanged: (_) => _change(() {}),
+          onFieldSubmitted: (_) => _save(),
+        ),
+        const SizedBox(height: AppSpacing.s),
+        InkWell(
+          onTap: _pickDate,
+          child: InputDecorator(
+            decoration: InputDecoration(
+              labelText: l10n.settingsDate,
+              suffixIcon: const Icon(Icons.calendar_today_outlined),
             ),
+            child: Text(DateFormat.yMMMMd(locale).format(_date)),
           ),
-          const SizedBox(height: AppSpacing.xl),
-          Text(l10n.settingsMatchRules, style: text.titleMedium),
-          const SizedBox(height: AppSpacing.s),
+        ),
+        const SizedBox(height: AppSpacing.m),
+        TextFormField(
+          controller: _place,
+          decoration: InputDecoration(labelText: l10n.setupPlace),
+          maxLength: 120,
+          onChanged: (_) => _change(() {}),
+          onFieldSubmitted: (_) => _save(),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        Text(l10n.settingsMatchRules, style: text.titleMedium),
+        const SizedBox(height: AppSpacing.s),
+        // With tests, each test has its own rules (Raul, 2026-12-12): only the rest stays here.
+        if (settings.tests.isNotEmpty)
+          Text(l10n.settingsRulesInTests, style: text.bodySmall)
+        else ...[
           TextFormField(
             controller: _length,
             decoration: InputDecoration(
@@ -224,133 +200,99 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
             onChanged: (_) => _change(() {}),
             onFieldSubmitted: (_) => _save(),
           ),
-          const SizedBox(height: AppSpacing.m),
-          TextFormField(
-            controller: _teamLength,
-            decoration: InputDecoration(
-              labelText: l10n.settingsTeamMatchLength,
-              helperText: l10n.settingsMatchLengthHint,
-              helperMaxLines: 3,
-            ),
-            keyboardType: TextInputType.datetime,
-            validator: (v) => parseMatchLength(v ?? '') == null
-                ? l10n.settingsMatchLengthInvalid
-                : null,
-            onChanged: (_) => _change(() {}),
-            onFieldSubmitted: (_) => _save(),
-          ),
-          const SizedBox(height: AppSpacing.m),
-          TextFormField(
-            controller: _teamLimit,
-            decoration: InputDecoration(
-              labelText: l10n.settingsTeamPointsLimit,
-              helperText: l10n.settingsTeamPointsLimitHint,
-              helperMaxLines: 3,
-            ),
-            keyboardType: TextInputType.number,
-            validator: (v) => parsePointsLimit(v ?? '') == null
-                ? l10n.settingsPointsLimitInvalid
-                : null,
-            onChanged: (_) => _change(() {}),
-            onFieldSubmitted: (_) => _save(),
-          ),
-          const SizedBox(height: AppSpacing.m),
-          TextFormField(
-            controller: _gap,
-            decoration: InputDecoration(
-              labelText: l10n.settingsSuperiorityGap,
-              helperText: l10n.settingsSuperiorityGapHint,
-              helperMaxLines: 3,
-            ),
-            keyboardType: TextInputType.number,
-            validator: (v) => parsePointsLimit(v ?? '', max: 100) == null
-                ? l10n.settingsSuperiorityGapInvalid
-                : null,
-            onChanged: (_) => _change(() {}),
-            onFieldSubmitted: (_) => _save(),
-          ),
-          const SizedBox(height: AppSpacing.m),
-          TextFormField(
-            controller: _minRest,
-            decoration: InputDecoration(
-              labelText: l10n.settingsMinRest,
-              helperText: l10n.settingsMinRestHint,
-              helperMaxLines: 3,
-            ),
-            keyboardType: TextInputType.number,
-            validator: (v) => parseMinRest(v ?? '') == null
-                ? l10n.settingsMinRestInvalid
-                : null,
-            onChanged: (_) => _change(() {}),
-            onFieldSubmitted: (_) => _save(),
-          ),
-          // Only a league's phases add attendance points; a competition has none.
-          if (!competition) ...[
-            const SizedBox(height: AppSpacing.m),
+        ],
+        const SizedBox(height: AppSpacing.l),
+        // What most leave as it is, folded (Raul, 2026-12-14).
+        MoreOptions(
+          title: l10n.testMoreOptions,
+          summary: l10n.settingsMoreHint,
+          children: [
+            if (settings.tests.isEmpty) ...[
+              if (_saved.teamCategories) ...[
+                const SizedBox(height: AppSpacing.m),
+                TextFormField(
+                  controller: _teamLength,
+                  decoration: InputDecoration(
+                    labelText: l10n.settingsTeamMatchLength,
+                    helperText: l10n.settingsMatchLengthHint,
+                    helperMaxLines: 3,
+                  ),
+                  keyboardType: TextInputType.datetime,
+                  validator: (v) => parseMatchLength(v ?? '') == null
+                      ? l10n.settingsMatchLengthInvalid
+                      : null,
+                  onChanged: (_) => _change(() {}),
+                  onFieldSubmitted: (_) => _save(),
+                ),
+                const SizedBox(height: AppSpacing.m),
+                TextFormField(
+                  controller: _teamLimit,
+                  decoration: InputDecoration(
+                    labelText: l10n.settingsTeamPointsLimit,
+                    helperText: l10n.settingsTeamPointsLimitHint,
+                    helperMaxLines: 3,
+                  ),
+                  keyboardType: TextInputType.number,
+                  validator: (v) => parsePointsLimit(v ?? '') == null
+                      ? l10n.settingsPointsLimitInvalid
+                      : null,
+                  onChanged: (_) => _change(() {}),
+                  onFieldSubmitted: (_) => _save(),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.m),
+              TextFormField(
+                controller: _gap,
+                decoration: InputDecoration(
+                  labelText: l10n.settingsSuperiorityGap,
+                  helperText: l10n.settingsSuperiorityGapHint,
+                  helperMaxLines: 3,
+                ),
+                keyboardType: TextInputType.number,
+                validator: (v) => parsePointsLimit(v ?? '', max: 100) == null
+                    ? l10n.settingsSuperiorityGapInvalid
+                    : null,
+                onChanged: (_) => _change(() {}),
+                onFieldSubmitted: (_) => _save(),
+              ),
+              const SizedBox(height: AppSpacing.m),
+            ],
             TextFormField(
-              controller: _attendance,
+              controller: _minRest,
               decoration: InputDecoration(
-                labelText: l10n.leagueAttendancePoints,
-                helperText: l10n.settingsAttendanceHint,
+                labelText: l10n.settingsMinRest,
+                helperText: l10n.settingsMinRestHint,
                 helperMaxLines: 3,
               ),
               keyboardType: TextInputType.number,
-              validator: (v) => parseAttendancePoints(v ?? '') == null
-                  ? l10n.leagueAttendanceInvalid
+              validator: (v) => parseMinRest(v ?? '') == null
+                  ? l10n.settingsMinRestInvalid
                   : null,
               onChanged: (_) => _change(() {}),
               onFieldSubmitted: (_) => _save(),
             ),
-          ],
-        ] else ...[
-          for (final (i, refereeId) in _matReferees.indexed)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.s),
-              child: Row(
-                children: [
-                  Expanded(child: _matReferee(settings, i, refereeId)),
-                  // A referee without an account of their own: a QR for this mat.
-                  QrAccessButton(
-                    eventId: widget.eventId,
-                    role: StaffRole.referee,
-                    mat: i + 1,
-                    replaces: _refereeName(settings, i),
-                  ),
-                ],
-              ),
-            ),
-          const SizedBox(height: AppSpacing.s),
-          Wrap(
-            spacing: AppSpacing.s,
-            children: [
-              TextButton.icon(
-                icon: const Icon(Icons.add),
-                label: Text(l10n.settingsAddMat),
-                onPressed: _matReferees.length >= maxMats
-                    ? null
-                    : () => _change(() => _matReferees.add(null)),
-              ),
-              TextButton.icon(
-                icon: const Icon(Icons.remove),
-                label: Text(l10n.settingsRemoveMat),
-                onPressed: _matReferees.length <= 1 ? null : _removeLastMat,
+            // Only a league's phases add attendance points; a competition has none.
+            if (!competition) ...[
+              const SizedBox(height: AppSpacing.m),
+              TextFormField(
+                controller: _attendance,
+                decoration: InputDecoration(
+                  labelText: l10n.leagueAttendancePoints,
+                  helperText: l10n.settingsAttendanceHint,
+                  helperMaxLines: 3,
+                ),
+                keyboardType: TextInputType.number,
+                validator: (v) => parseAttendancePoints(v ?? '') == null
+                    ? l10n.leagueAttendanceInvalid
+                    : null,
+                onChanged: (_) => _change(() {}),
+                onFieldSubmitted: (_) => _save(),
               ),
             ],
-          ),
-        ],
+          ],
+        ),
       ],
     );
-  }
-
-  Future<void> _removeLastMat() async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await confirmAction(
-      context,
-      body: l10n.settingsRemoveMatConfirm(_matReferees.length),
-      confirmLabel: l10n.settingsRemoveMat,
-      destructive: true,
-    );
-    if (confirmed && mounted) _change(() => _matReferees.removeLast());
   }
 
   Future<void> _pickDate() async {
@@ -411,7 +353,8 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
             widget.eventId,
             name: _name.text.trim(),
             date: _date,
-            matReferees: [..._matReferees],
+            // The latest mats, as «Tapices» left them: this page does not change them.
+            managersByMat: widget.initial.managersByMat,
             matchLength: length,
             pointsLimit: limit,
             attendancePoints: parseAttendancePoints(_attendance.text)!,
@@ -419,6 +362,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
             teamPointsLimit: teamLimit,
             minRest: parseMinRest(_minRest.text)!,
             superiorityGap: gap,
+            place: _place.text.trim().isEmpty ? null : _place.text.trim(),
           );
       if (!mounted) return;
       _saved = saved;
@@ -436,7 +380,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
       );
     } on DioException catch (e) {
       toasts.show(switch (ApiError.from(e).code) {
-        'MAT_HAS_MATCHES' => l10n.settingsMatNeedsReferee,
+        'MAT_HAS_MATCHES' => l10n.settingsMatNeedsMatManager,
         'MAT_HAS_GROUPS' => l10n.settingsMatHasGroups,
         _ when rulesChanged && e.response?.statusCode == 409 =>
           l10n.settingsMatchRulesConflict,
@@ -452,7 +396,6 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
   void _fillFromSaved() {
     _name.text = _saved.name;
     _date = _saved.date;
-    _matReferees = [..._saved.matReferees];
     _length.text = formatMatchLength(_saved.matchLength);
     _limit.text = _limitText(_saved.pointsLimit);
     _teamLength.text = formatMatchLength(_saved.teamMatchLength);
@@ -460,6 +403,7 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
     _gap.text = _limitText(_saved.superiorityGap);
     _minRest.text = '${_saved.minRest.inSeconds}';
     _attendance.text = '${_saved.attendancePoints}';
+    _place.text = _saved.place ?? '';
   }
 }
 
@@ -575,7 +519,9 @@ class _StaffNameFieldState extends ConsumerState<_StaffNameField> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final roles = widget.member.roles
-        .map((r) => r == 'REFEREE' ? l10n.staffReferee : l10n.staffHelper)
+        .map(
+          (r) => r == 'MAT_MANAGER' ? l10n.staffMatManager : l10n.staffHelper,
+        )
         .join(', ');
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.s),
@@ -598,7 +544,7 @@ class _StaffNameFieldState extends ConsumerState<_StaffNameField> {
   }
 }
 
-/// «Personal»: who helps and referees with their names and permissions, invitations, QR accesses and
+/// «Personal»: who helps and mat managers with their names and permissions, invitations, QR accesses and
 /// who downloaded personal data.
 class StaffSettings extends StatelessWidget {
   const StaffSettings({
@@ -638,13 +584,11 @@ class StaffSettings extends StatelessWidget {
         const SizedBox(height: AppSpacing.xl),
         QrAccessSection(
           eventId: eventId,
-          matReferees: settings.matReferees,
+          managersByMat: settings.managersByMat,
           hasGrouper: settings.staff.any(
             (m) => m.permissions.contains(EventPermission.groups),
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
-        ExportAuditSection(eventId: eventId),
       ],
     );
   }

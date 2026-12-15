@@ -6,7 +6,7 @@ Pedido de Raul (2026-11-18): todo mucho más pulido, accesible e intuitivo (pale
 - **La base es buena**: tokens respetados, tipografía legible (Atkinson + Saira), contraste AA probado en `theme_test.dart`, táctil de 48/72, diálogos desplazables.
 - **El problema es de estructura, no de estilo**: pantallas que hacen 3-5 cosas a la vez. `settings_tab` (545 líneas, un formulario de 7 temas), `team_category_screen` (992, hace equipos, grupos y comodines), `mat_board_screen` (915, combate destacado, cola, grupos y avisos).
 - Escritorio desaprovechado: Configuración, Puntuaciones y Tapices a todo el ancho, sin lista + detalle ni los anchos de formulario (480) y lectura (720).
-- Maquetas del canvas (2026-11-09) por aplicar: mesa del club con pestañas arriba y totales; tabla de tapices (combate en curso con marcador, siguiente, grupo con avance, árbitro, hora de fin); "Pendiente de ti"; avance por categoría y últimos resultados; crear grupo con tabla de alumnos y huecos con edad y estatura.
+- Maquetas del canvas (2026-11-09) por aplicar: mesa del club con pestañas arriba y totales; tabla de tapices (combate en curso con marcador, siguiente, grupo con avance, encargado, hora de fin); "Pendiente de ti"; avance por categoría y últimos resultados; crear grupo con tabla de alumnos y huecos con edad y estatura.
 - Sistema neutro solo en las pantallas de la F1; faltan inicio, login, mesa del club, inscripciones, ajustes y admin.
 - Detalles de la revisión de la F1: "(3)" sin explicar en Puntuaciones, tarjetas de eventos sin separación, enlaces legales del login pequeños.
 - Textos con punto medio ("6 años · 132 cm") en vez de columnas con etiqueta.
@@ -28,7 +28,7 @@ Pedido de Raul (2026-11-18): todo mucho más pulido, accesible e intuitivo (pale
 |---|---|
 | Configuración del evento (un formulario) | Ajustes con secciones, cada una su pantalla: Datos, Reglas (heredadas de la plantilla), Ubicaciones, Personal, Medidas, Advertencias, Reglamento. Lista a la izquierda en escritorio |
 | Categoría por equipos | Tres pasos con su pantalla: Hacer equipos → Formar grupos → Comodines, con indicador de paso |
-| Tablero del árbitro | "Ahora" (combate en curso y siguiente, grande) y "Cola del tapiz" (lista); en escritorio, lado a lado |
+| Tablero del encargado | "Ahora" (combate en curso y siguiente, grande) y "Cola del tapiz" (lista); en escritorio, lado a lado |
 | Panel del club (4 pestañas) | Preparar · Directo · Resultados (`eventos-ux.md`), con rutas propias |
 | Crear grupo | Alumnos disponibles y grupo en construcción; en móvil, el grupo como hoja inferior |
 | Importar alumnos | Subir → Revisar → Confirmar, una pantalla por paso |

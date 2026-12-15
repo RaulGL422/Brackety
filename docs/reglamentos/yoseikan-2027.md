@@ -40,4 +40,4 @@ Cuatro pruebas individuales evaluadas por jurado (precisión, postura, coordinac
 El jurado detiene cualquier ejecución insegura. **Escala de puntuación de cada prueba: pendiente.**
 
 ## Hojas del anexo (qué debe registrar la app)
-A.1 tambo: puntos y resultado por pareja. A.2 suelo: técnicas conseguidas (1,2,3,4,4,15) y total por pareja. A.3 derribos: 10 P y 30 P por pareja. A.4 expresión técnica: puntuación por prueba, penalizaciones, total, firma. A.5 registro general por categoría. Todas con: fase/jornada, grupo, categoría/edad, árbitro/a, responsable de mesa, observaciones.
+A.1 tambo: puntos y resultado por pareja. A.2 suelo: técnicas conseguidas (1,2,3,4,4,15) y total por pareja. A.3 derribos: 10 P y 30 P por pareja. A.4 expresión técnica: puntuación por prueba, penalizaciones, total, firma. A.5 registro general por categoría. Todas con: fase/jornada, grupo, categoría/edad, encargado/a, responsable de mesa, observaciones.

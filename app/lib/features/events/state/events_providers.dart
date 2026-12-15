@@ -1,17 +1,47 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/polling.dart';
 import '../../auth/state/session_controller.dart';
 import '../data/my_event.dart';
+import 'club_providers.dart';
 
-final myEventsProvider = FutureProvider.autoDispose<List<MyEvent>>((ref) async {
+/// Live only where the account manages a mat: the organizer may give them another one or take it
+/// away mid-event, and their screens must follow without a reload.
+final myEventsProvider = FutureProvider.autoDispose<List<MyEvent>>((ref) {
+  final topics = ref.watch(_managedEventTopicsProvider);
+  return topics.isEmpty
+      ? _loadMyEvents(ref)
+      : liveReload(ref, topics, () => _loadMyEvents(ref));
+});
+
+Future<List<MyEvent>> _loadMyEvents(Ref ref) async {
   final response = await ref
-      .watch(apiProvider)
+      .read(apiProvider)
       .get<List<dynamic>>('/api/v1/events');
-  return [
+  final events = [
     for (final json in response.data!)
       MyEvent.fromJson(json as Map<String, dynamic>),
   ];
-});
+  ref.read(_managedEventTopicsProvider.notifier).follow({
+    for (final e in events)
+      if (e.roles.contains(EventRole.matManager)) ...configTopics(e.id),
+  });
+  return events;
+}
+
+final _managedEventTopicsProvider =
+    NotifierProvider<_ManagedEventTopics, Set<String>>(_ManagedEventTopics.new);
+
+class _ManagedEventTopics extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  // Only a real change: a new set every load would rebuild myEventsProvider forever.
+  void follow(Set<String> topics) {
+    if (!setEquals(state, topics)) state = topics;
+  }
+}
 
 final myEventProvider = FutureProvider.autoDispose.family<MyEvent, String>((
   ref,

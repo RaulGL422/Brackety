@@ -1,6 +1,7 @@
 package dev.rgal.brackety.staff;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -60,8 +61,8 @@ class TemporaryAccessTest extends EventApiTest {
     }
 
     @Test
-    void aRefereeWithoutAccountScansTheQrAndRefereesTheirMatOnly() throws Exception {
-        var created = create("{\"name\":\" Juan Pérez \",\"role\":\"REFEREE\",\"mat\":2}");
+    void aMatManagerWithoutAccountScansTheQrAndMatManagersTheirMatOnly() throws Exception {
+        var created = create("{\"name\":\" Juan Pérez \",\"role\":\"MAT_MANAGER\",\"mat\":2}");
         assertThat(JsonPath.<String>read(created, "$.link")).contains("/qr?code=");
         assertThat(JsonPath.<Integer>read(created, "$.mat")).isEqualTo(2);
         assertThat(JsonPath.<Boolean>read(created, "$.waiting")).isTrue();
@@ -74,7 +75,7 @@ class TemporaryAccessTest extends EventApiTest {
         as(token, get("/api/v1/events")).andExpect(jsonPath("$[0].id").value(eventId.toString()));
         as(token, get("/api/v1/me")).andExpect(jsonPath("$.temporary").value(true));
         // Nothing outside its event: no events of its own, no account changes.
-        as(token, post("/api/v1/events").content("""
+        as(token, post("/api/v1/events/setup").content("""
                         {"name":"Mío","date":"2027-05-08","discipline":"TAMBO","mats":1}""")).andExpect(status().isForbidden());
         as(token, patch("/api/v1/me").content("{\"locale\":\"en\"}")).andExpect(status().isForbidden());
         // Nor the club's settings.
@@ -86,7 +87,7 @@ class TemporaryAccessTest extends EventApiTest {
                 .andExpect(jsonPath("$[0].waiting").value(false))
                 .andExpect(jsonPath("$[0].signedInAt").isNotEmpty());
         call(get("/api/v1/events/" + eventId + "/settings"), "club1")
-                .andExpect(jsonPath("$.mats[1].refereeId").value(JsonPath.<String>read(created, "$.accountId")));
+                .andExpect(jsonPath("$.mats[1].matManagerId").value(JsonPath.<String>read(created, "$.accountId")));
     }
 
     @Test
@@ -129,10 +130,10 @@ class TemporaryAccessTest extends EventApiTest {
         return JsonPath.read(body, "$.eventId");
     }
 
-    // Raul, 2026-11-22: 15 QR for 3 referees; a dropped session needed a new code every time.
+    // Raul, 2026-11-22: 15 QR for 3 mat managers; a dropped session needed a new code every time.
     @Test
     void aDroppedSessionComesBackWithTheSignInAndPasswordUntilRenewed() throws Exception {
-        var created = create("{\"name\":\"Juan\",\"role\":\"REFEREE\",\"mat\":1}");
+        var created = create("{\"name\":\"Juan\",\"role\":\"MAT_MANAGER\",\"mat\":1}");
         String signIn = JsonPath.read(created, "$.signIn");
         String password = JsonPath.read(created, "$.password");
         assertThat(signIn).startsWith("qr-");
@@ -162,12 +163,12 @@ class TemporaryAccessTest extends EventApiTest {
 
     @Test
     void theSessionLastsTheDayAndGoesOnToTheNextPhaseWithItsMat() throws Exception {
-        var created = create("{\"name\":\"Juan\",\"role\":\"REFEREE\",\"mat\":2}");
+        var created = create("{\"name\":\"Juan\",\"role\":\"MAT_MANAGER\",\"mat\":2}");
         String accountId = JsonPath.read(created, "$.accountId");
         var body = signIn(code(created)).andReturn().getResponse().getContentAsString();
         String refresh = JsonPath.read(body, "$.refreshToken");
 
-        // A whole day of refereeing: the app renews its access token now and then.
+        // A whole day of managing: the app renews its access token now and then.
         for (int hour = 0; hour < 12; hour++) {
             clock.advance(Duration.ofHours(1));
             var renewed = mvc.perform(post("/api/v1/auth/refresh")
@@ -182,13 +183,13 @@ class TemporaryAccessTest extends EventApiTest {
 
         var phase2 = newPhase();
         call(get("/api/v1/events/" + phase2 + "/settings"), "club1")
-                .andExpect(jsonPath("$.mats[1].refereeId").value(accountId));
+                .andExpect(jsonPath("$.mats[1].matManagerId").value(accountId));
         call(get("/api/v1/events/" + phase2 + "/temporary-access"), "club1")
                 .andExpect(jsonPath("$[0].name").value("Juan"))
                 .andExpect(jsonPath("$[0].waiting").value(false))
                 .andExpect(jsonPath("$[0].ended").value(false));
 
-        // The first phase ends; the referee goes on in the second one without a new QR.
+        // The first phase ends; the mat manager goes on in the second one without a new QR.
         call(post("/api/v1/events/" + eventId + "/phase/finish"), "club1").andExpect(status().isOk());
         var token = JsonPath.<String>read(
                 mvc.perform(post("/api/v1/auth/refresh")
@@ -234,9 +235,64 @@ class TemporaryAccessTest extends EventApiTest {
                 .andExpect(jsonPath("$").isEmpty());
     }
 
+    // Raul, 2026-12-09: the club ticks the permissions with the QR, e.g. a helper who only sees the podiums.
+    @Test
+    void theClubChoosesThePermissionsWithTheQr() throws Exception {
+        var token = accessToken(code(create("{\"name\":\"Mesa\",\"role\":\"GROUPER\",\"permissions\":[\"PODIUMS\"]}")));
+
+        // The medal table also sees groups and mats (Raul, 2026-12-14), and changes nothing else.
+        as(token, get("/api/v1/events"))
+                .andExpect(jsonPath("$[0].permissions.length()").value(2))
+                .andExpect(jsonPath("$[0].permissions", containsInAnyOrder("PODIUMS", "VIEW")));
+        as(token, get("/api/v1/events/" + eventId + "/podiums")).andExpect(status().isOk());
+        as(token, get("/api/v1/events/" + eventId + "/mat-groups")).andExpect(status().isOk());
+        as(token, get("/api/v1/events/" + eventId + "/participants")).andExpect(status().isForbidden());
+
+        // Whoever takes a mat runs it.
+        var mat1Before = mat1Manager();
+        call(
+                        post(accesses())
+                                .content(
+                                        "{\"name\":\"X\",\"role\":\"MAT_MANAGER\",\"mat\":1,\"permissions\":[\"VIEW\"]}"),
+                        "club1")
+                .andExpect(status().isBadRequest());
+        call(post(accesses()).content("{\"name\":\"X\",\"role\":\"GROUPER\",\"permissions\":[null]}"), "club1")
+                .andExpect(status().isBadRequest());
+        // Neither left anything behind: one access, one temporary account, mat 1 as it was.
+        assertThat(jdbc.sql("select count(*) from temporary_access")
+                        .query(Integer.class)
+                        .single())
+                .isOne();
+        assertThat(jdbc.sql("select count(*) from account where temporary")
+                        .query(Integer.class)
+                        .single())
+                .isOne();
+        assertThat(mat1Manager()).isEqualTo(mat1Before);
+
+        // A mat manager who also hands out the medals.
+        var manager = create(
+                "{\"name\":\"Ana\",\"role\":\"MAT_MANAGER\",\"mat\":1,\"permissions\":[\"OWN_MAT\",\"PODIUMS\"]}");
+        var managerId = JsonPath.<String>read(manager, "$.accountId");
+        call(get("/api/v1/events/" + eventId + "/settings"), "club1")
+                .andExpect(jsonPath("$.mats[0].matManagerId").value(managerId));
+        assertThat(jdbc.sql("select permissions from event_staff_permissions where account_id = ?::uuid")
+                        .param(managerId)
+                        .query(String.class)
+                        .single())
+                .isEqualTo("OWN_MAT,PODIUMS,VIEW");
+    }
+
+    private String mat1Manager() {
+        return jdbc.sql("select mat_manager_account_id::text from mat where event_id = ? and number = 1")
+                .param(eventId)
+                .query(String.class)
+                .optional()
+                .orElse(null);
+    }
+
     @Test
     void onlyTheClubCreatesThem() throws Exception {
-        call(post(accesses()).content("{\"name\":\"X\",\"role\":\"REFEREE\"}"), "ayudante1")
+        call(post(accesses()).content("{\"name\":\"X\",\"role\":\"MAT_MANAGER\"}"), "ayudante1")
                 .andExpect(status().is4xxClientError());
         call(post(accesses()).content("{\"name\":\"X\",\"role\":\"GROUPER\",\"mat\":1}"), "club1")
                 .andExpect(status().isBadRequest());

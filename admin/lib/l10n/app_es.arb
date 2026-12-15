@@ -2,7 +2,16 @@
   "eventReset": "Reiniciar el evento desde el paquete",
   "eventResetTitle": "¿Reiniciar el evento?",
   "eventResetBody": "Se borra todo lo hecho (grupos, equipos, combates, puntuaciones, cambios de configuración e inscritos añadidos) y se vuelve a cargar {package}. Las cuentas y contraseñas se mantienen. Todos tendrán que recargar la página. No se puede deshacer: escribe {word} para confirmar.",
-  "@eventResetBody": {"placeholders": {"package": {"type": "String"}, "word": {"type": "String"}}},
+  "@eventResetBody": {
+    "placeholders": {
+      "package": {
+        "type": "String"
+      },
+      "word": {
+        "type": "String"
+      }
+    }
+  },
   "eventResetDone": "Evento reiniciado desde el paquete.",
   "controlMenu": "Cambiar",
   "controlDone": "Hecho",
@@ -16,33 +25,87 @@
   "controlMatInReview": "Un combate de este tapiz espera revisión: resuélvela antes.",
   "controlEnableMat": "Reactivar tapiz",
   "eventMatDisabled": "Tapiz {number}: inhabilitado",
-  "@eventMatDisabled": {"placeholders": {"number": {"type": "int"}}},
+  "@eventMatDisabled": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "controlDisableMat": "Inhabilitar tapiz",
   "controlDisableMatTitle": "¿Inhabilitar el tapiz {number}?",
-  "@controlDisableMatTitle": {"placeholders": {"number": {"type": "int"}}},
-  "controlDisableMatBody": "Elige a qué tapiz va cada grupo con combates pendientes (Automático: el que acabe antes). Los combates de equipos se reparten entre los demás tapices. Para volver a usarlo, «Reactivar tapiz» le devuelve su árbitro.",
+  "@controlDisableMatTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "controlDisableMatBody": "Elige a qué tapiz va cada grupo con combates pendientes (Automático: el que acabe antes). Los combates de equipos se reparten entre los demás tapices. Para volver a usarlo, «Reactivar tapiz» le devuelve su encargado.",
   "controlMatAutomatic": "Automático",
   "controlPickMat": "¿A qué tapiz?",
   "controlNoOtherMat": "No hay otro tapiz en uso.",
-  "controlNoReferee": "sin árbitro",
-  "controlMatOption": "Tapiz {number} · {referee} · {pending, plural, =0{sin combates pendientes} =1{1 pendiente} other{{pending} pendientes}}",
-  "@controlMatOption": {"placeholders": {"number": {"type": "int"}, "referee": {"type": "String"}, "pending": {"type": "int"}}},
+  "controlNoMatManager": "sin encargado",
+  "controlMatOption": "Tapiz {number} · {matManager} · {pending, plural, =0{sin combates pendientes} =1{1 pendiente} other{{pending} pendientes}}",
+  "@controlMatOption": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "matManager": {
+        "type": "String"
+      },
+      "pending": {
+        "type": "int"
+      }
+    }
+  },
   "controlMoveMatch": "Mover este combate a otro tapiz",
   "controlWaiveRest": "Dejar empezar sin esperar el descanso",
   "controlWaiveRestTitle": "¿Empezar sin el descanso mínimo?",
   "controlWaiveRestBody": "{red} contra {blue} podrá empezar aunque alguien no haya descansado. Queda registrado.",
-  "@controlWaiveRestBody": {"placeholders": {"red": {"type": "String"}, "blue": {"type": "String"}}},
+  "@controlWaiveRestBody": {
+    "placeholders": {
+      "red": {
+        "type": "String"
+      },
+      "blue": {
+        "type": "String"
+      }
+    }
+  },
   "controlConfirm": "Sí, permitir",
   "controlMoveGroup": "Mover el grupo a otro tapiz",
   "controlReorder": "Cambiar el orden",
   "controlReorderHint": "Arrastra para ordenar los combates pendientes. Los jugados no cambian.",
   "controlTeams": "Equipos",
   "controlTeamTitle": "Equipo {number} · {category}",
-  "@controlTeamTitle": {"placeholders": {"number": {"type": "int"}, "category": {"type": "String"}}},
+  "@controlTeamTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
   "controlTeamInGroup": "en el grupo {number}, sin empezar",
-  "@controlTeamInGroup": {"placeholders": {"number": {"type": "int"}}},
+  "@controlTeamInGroup": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "controlTeamGroupStarted": "grupo {number} empezado: ya no cambia",
-  "@controlTeamGroupStarted": {"placeholders": {"number": {"type": "int"}}},
+  "@controlTeamGroupStarted": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "controlMoveMember": "Mover un alumno a otro equipo",
   "controlMoveMemberWho": "¿Quién se cambia?",
   "controlMoveMemberTo": "¿A qué equipo?",
@@ -98,24 +161,69 @@
   "debugTitle": "Escenarios de debug",
   "debugScenarios": "Escenarios",
   "debugScenariosHint": "Cargar uno borra todos los datos y deja los del escenario, en el día de hoy o en uno simulado.",
+  "debugGroupCompetition": "Competición",
+  "debugGroupAccounts": "Cuentas y acceso",
+  "debugGroupOther": "Otros",
   "debugLoad": "Cargar",
   "debugLoadTitle": "¿Cargar «{name}»?",
-  "@debugLoadTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@debugLoadTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "debugWipeWarning": "Se borran todos los datos de debug: cuentas, eventos y sesiones. Las copias guardadas se mantienen.",
   "debugTypeName": "Escribe «{name}» para confirmar",
-  "@debugTypeName": {"placeholders": {"name": {"type": "String"}}},
+  "@debugTypeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "debugOnToday": "En el día de hoy",
   "debugOnDay": "El {date}",
-  "@debugOnDay": {"placeholders": {"date": {"type": "String"}}},
+  "@debugOnDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "debugLoaded": "Escenario «{name}» cargado",
-  "@debugLoaded": {"placeholders": {"name": {"type": "String"}}},
+  "@debugLoaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "debugGone": "Ya no existe: recarga la página",
   "debugScenarioNow": "Escenario: {name}",
-  "@debugScenarioNow": {"placeholders": {"name": {"type": "String"}}},
+  "@debugScenarioNow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "debugRealDay": "hoy, {date}",
-  "@debugRealDay": {"placeholders": {"date": {"type": "String"}}},
+  "@debugRealDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "debugSimulatedDay": "día simulado: {date}",
-  "@debugSimulatedDay": {"placeholders": {"date": {"type": "String"}}},
+  "@debugSimulatedDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "debugMoveDay": "Cambiar el día",
   "debugBackToToday": "Volver a hoy",
   "debugCopies": "Copias",
@@ -123,18 +231,48 @@
   "debugCopyName": "Nombre de la copia",
   "debugCopyNameInvalid": "Minúsculas, números y _ (hasta 40)",
   "debugCopySaved": "Copia «{name}» guardada",
-  "@debugCopySaved": {"placeholders": {"name": {"type": "String"}}},
+  "@debugCopySaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "debugRestore": "Restaurar",
   "debugRestoreTitle": "¿Restaurar «{name}»?",
-  "@debugRestoreTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@debugRestoreTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "debugRestored": "Copia «{name}» restaurada",
-  "@debugRestored": {"placeholders": {"name": {"type": "String"}}},
+  "@debugRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "debugDeleteCopy": "Borrar copia",
   "debugDeleteTitle": "¿Borrar la copia «{name}»?",
-  "@debugDeleteTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@debugDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "debugDeleteBody": "Los datos de ahora no cambian; solo desaparece la copia.",
   "debugCopyDeleted": "Copia «{name}» borrada",
-  "@debugCopyDeleted": {"placeholders": {"name": {"type": "String"}}},
+  "@debugCopyDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "navOrganizers": "Organizadores",
   "logout": "Cerrar sesión",
   "refresh": "Actualizar",
@@ -311,8 +449,8 @@
   "eventBack": "Volver a los eventos",
   "eventEntries": "{count, plural, =1{1 inscrito} other{{count} inscritos}}",
   "eventMats": "Tapices",
-  "eventMatNoReferee": "Tapiz {number}: sin árbitro",
-  "eventMatReferee": "Tapiz {number}: {referee}",
+  "eventMatNoMatManager": "Tapiz {number}: sin encargado",
+  "eventMatManager": "Tapiz {number}: {matManager}",
   "eventGroups": "Grupos",
   "eventNoGroups": "Todavía no hay grupos.",
   "groupTitle": "Grupo {number}, {category}",
@@ -325,7 +463,7 @@
   "matchInReview": "En revisión",
   "matchReset": "Reiniciar",
   "matchResetTitle": "¿Reiniciar el combate {order}?",
-  "matchResetBody": "Se borran todas sus acciones y vuelve a estar pendiente, como si no hubiera empezado. El árbitro lo verá al actualizarse su tablero.",
+  "matchResetBody": "Se borran todas sus acciones y vuelve a estar pendiente, como si no hubiera empezado. El encargado lo verá al actualizarse su tablero.",
   "matchResetDone": "Combate reiniciado.",
   "groupDissolve": "Deshacer grupo",
   "groupDissolveTitle": "¿Deshacer el grupo {number}?",
@@ -333,7 +471,7 @@
   "groupDissolved": "Grupo {number} deshecho.",
   "competitionClear": "Vaciar la competición",
   "competitionClearTitle": "¿Vaciar la competición de {name}?",
-  "competitionClearBody": "Se borran todos los grupos, combates, puntuaciones y equipos. Se conservan la configuración, los tapices, los árbitros y los inscritos. No se puede deshacer.",
+  "competitionClearBody": "Se borran todos los grupos, combates, puntuaciones y equipos. Se conservan la configuración, los tapices, los encargados y los inscritos. No se puede deshacer.",
   "competitionCleared": "Competición vaciada: {groups, plural, =1{1 grupo} other{{groups} grupos}} y {teams, plural, =1{1 equipo} other{{teams} equipos}} borrados.",
   "reasonLabel": "Motivo",
   "reasonHelper": "Queda guardado en la auditoría.",
@@ -390,19 +528,19 @@
       }
     }
   },
-  "@eventMatNoReferee": {
+  "@eventMatNoMatManager": {
     "placeholders": {
       "number": {
         "type": "int"
       }
     }
   },
-  "@eventMatReferee": {
+  "@eventMatManager": {
     "placeholders": {
       "number": {
         "type": "int"
       },
-      "referee": {
+      "matManager": {
         "type": "String"
       }
     }
@@ -604,15 +742,45 @@
     }
   },
   "teamWithMembers": "Equipo {number} ({members})",
-  "@teamWithMembers": {"placeholders": {"number": {"type": "int"}, "members": {"type": "String"}}},
+  "@teamWithMembers": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "members": {
+        "type": "String"
+      }
+    }
+  },
   "ghostName": "{name} · comodín",
-  "@ghostName": {"placeholders": {"name": {"type": "String"}}},
+  "@ghostName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "planEmpty": "Nada pendiente",
   "planSummary": "{count, plural, =1{1 combate pendiente, empieza a las {time}} other{{count} combates pendientes, el primero a las {time}}}",
-  "@planSummary": {"placeholders": {"count": {"type": "int"}, "time": {"type": "String"}}},
+  "@planSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "planHint": "Orden previsto de los combates recomendados si todo va según lo previsto (cada combate con su tiempo entero y el cambio). Las horas son estimadas.",
   "groupCreatedBy": "Hecho por {name}",
-  "@groupCreatedBy": {"placeholders": {"name": {"type": "String"}}},
+  "@groupCreatedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "userSupportLabel": "Soporte",
   "userSupportYes": "Sí: ve la pantalla Conexión en la app",
   "userSupportEnable": "Activar soporte",
@@ -623,6 +791,138 @@
   "userSupportDisableBody": "Dejará de ver la pantalla Conexión en la app.",
   "userSupportEnabled": "Soporte activado",
   "userSupportDisabled": "Soporte quitado",
-  "@userSupportEnableTitle": {"placeholders": {"email": {"type": "String"}}},
-  "@userSupportDisableTitle": {"placeholders": {"email": {"type": "String"}}}
+  "@userSupportEnableTitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "@userSupportDisableTitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "importTitle": "Importar evento",
+  "importGiveTitle": "Darle un evento",
+  "importClose": "Cerrar",
+  "importIntro": "Crea un evento nuevo en la cuenta de un club con la configuración de un paquete exportado. Entra sin personas.",
+  "importFile": "Fichero del evento",
+  "importChooseFile": "Elegir fichero (.brackety o .zip)",
+  "importChangeFile": "Cambiar fichero",
+  "importFileInvalid": "Este fichero no es un paquete de Brackety. Exporta el evento otra vez con «Exportar paquete».",
+  "importComes": "Lo que entra",
+  "importStays": "Lo que se queda fuera",
+  "importCategories": "{count, plural, =0{Sin categorías} =1{1 categoría: {names}} other{{count} categorías: {names}}}",
+  "@importCategories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "importTests": "{count, plural, =0{Sin pruebas} =1{1 prueba, {rulebooks} con reglamento} other{{count} pruebas, {rulebooks} con reglamento}}",
+  "@importTests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rulebooks": {
+        "type": "int"
+      }
+    }
+  },
+  "importMats": "{count, plural, =1{1 tapiz, sin encargado} other{{count} tapices, sin encargado}}",
+  "@importMats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importRules": "Puntuación, avisos y podios",
+  "importRulebook": "Reglamento general",
+  "importParticipants": "{count, plural, =1{1 inscrito} other{{count} inscritos}}",
+  "@importParticipants": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importStaff": "{count, plural, =1{1 persona del personal} other{{count} personas del personal}}",
+  "@importStaff": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importClubs": "{count, plural, =1{1 club} other{{count} clubes}}",
+  "@importClubs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importResults": "Los grupos y resultados",
+  "importRulebookMissing": "Reglamento general: no viene",
+  "importAccount": "Cuenta del club",
+  "importSearchHint": "Busca por email o nombre del club",
+  "importOnlyClubs": "Solo salen cuentas de club",
+  "importNoClubs": "Ninguna cuenta de club coincide.",
+  "importChangeAccount": "Cambiar cuenta",
+  "importName": "Nombre",
+  "importChooseDate": "Elegir fecha",
+  "importDate": "{date}",
+  "@importDate": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMd"
+      }
+    }
+  },
+  "importMissing": "Elige el fichero, la cuenta, el nombre y la fecha para seguir.",
+  "importCancel": "Cancelar",
+  "importCreate": "Crear evento",
+  "importCreateFor": "Crear evento en {email}",
+  "@importCreateFor": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "importCreating": "Creando…",
+  "importDone": "Evento creado en la cuenta de {email}",
+  "@importDone": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "importDoneDetail": "«{name}», {date}. Está sin inscritos ni personal: el club los añade desde la app.",
+  "@importDoneDetail": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "DateTime",
+        "format": "yMd"
+      }
+    }
+  },
+  "importDoneRulebook": "El reglamento general no venía en el fichero: el club puede subirlo desde la app.",
+  "importSeeEvent": "Ver el evento",
+  "importAnother": "Importar otro",
+  "userGiveEvent": "Darle un evento"
 }

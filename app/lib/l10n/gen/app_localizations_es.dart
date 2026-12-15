@@ -10,6 +10,254 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get liveNow => 'Ahora';
+
+  @override
+  String get liveLegendDone => 'Disputado';
+
+  @override
+  String get liveLegendLive => 'En curso';
+
+  @override
+  String get liveLegendTodo => 'Por disputar';
+
+  @override
+  String liveAgendaEnds(String time) {
+    return 'Acaba hacia las $time';
+  }
+
+  @override
+  String liveAgendaDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grupos disputados',
+      one: '1 grupo disputado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveAgendaTimes(String from, String to) {
+    return 'de $from a $to';
+  }
+
+  @override
+  String get liveNotStarted =>
+      'El evento aún no ha comenzado. El día del evento verás aquí lo que falta para comenzarlo.';
+
+  @override
+  String liveFinishedAt(String time) {
+    return 'Finalizado a las $time';
+  }
+
+  @override
+  String liveStartedAt(String time) {
+    return 'En curso desde las $time';
+  }
+
+  @override
+  String get liveRecentTitle => 'Últimos resultados';
+
+  @override
+  String get liveRecentEmpty => 'Aún no ha acabado ningún combate.';
+
+  @override
+  String matShort(int mat) {
+    return 'Tapiz $mat';
+  }
+
+  @override
+  String liveResultDraw(String red, String blue) {
+    return 'Empate: $red y $blue';
+  }
+
+  @override
+  String liveResultBeat(String loser) {
+    return 'gana a $loser';
+  }
+
+  @override
+  String liveResultLength(String length) {
+    return 'Duró $length';
+  }
+
+  @override
+  String get matsMoveGroups => 'Mover grupos entre tapices';
+
+  @override
+  String get matsInUse => 'En uso';
+
+  @override
+  String get matsChange => 'Cambiar';
+
+  @override
+  String matsChooseMatManager(int mat) {
+    return 'Encargado del tapiz $mat';
+  }
+
+  @override
+  String matsGroupsProgress(int groups, String progress) {
+    String _temp0 = intl.Intl.pluralLogic(
+      groups,
+      locale: localeName,
+      other: '$groups grupos',
+      one: '1 grupo',
+    );
+    return '$_temp0, $progress combates';
+  }
+
+  @override
+  String get importOpsHint =>
+      'Si el móvil o la tableta de un encargado perdió la conexión, guarda sus acciones en un archivo desde el icono de la nube. Súbelo aquí tal cual, sin abrirlo ni editarlo: va firmado por ese dispositivo.';
+
+  @override
+  String get importOpsPick => 'Subir archivo del dispositivo';
+
+  @override
+  String get importOpsUnsigned =>
+      'El archivo no lleva firma: es de una versión anterior. Actualiza la app del dispositivo y guárdalo otra vez.';
+
+  @override
+  String get importOpsBadSignature =>
+      'El archivo se ha cambiado después de guardarlo, o no es de un dispositivo. No se ha importado nada.';
+
+  @override
+  String get importOpsOtherMat =>
+      'El archivo tiene combates de un tapiz que no es de ese encargado. No se ha importado nada.';
+
+  @override
+  String get importOpsNotStaff =>
+      'Quien firmó el archivo no puede puntuar en este evento. No se ha importado nada.';
+
+  @override
+  String get importOpsOutOfTime =>
+      'El archivo tiene acciones de antes de comenzar el evento o de más tarde que ahora. No se ha importado nada.';
+
+  @override
+  String get resultsByGroup => 'Por grupos';
+
+  @override
+  String get resultsByCategory => 'Por categoría';
+
+  @override
+  String get resultsGlobal => 'Global';
+
+  @override
+  String get resultsSearch => 'Buscar por nombre';
+
+  @override
+  String get resultsExport => 'Exportar clasificaciones';
+
+  @override
+  String get resultsNoMatch => 'Nadie con ese nombre.';
+
+  @override
+  String resultsPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas',
+      one: '1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get resultsShowLess => 'Ver menos';
+
+  @override
+  String resultsShowAll(int count) {
+    return 'Ver los $count';
+  }
+
+  @override
+  String get settingsSectionDownloads => 'Descargas y copias';
+
+  @override
+  String get settingsSectionDownloadsHint =>
+      'Archivos del evento y copia completa';
+
+  @override
+  String get settingsGroupEvent => 'Evento';
+
+  @override
+  String get settingsGroupCompetition => 'Competición';
+
+  @override
+  String get settingsGroupPeople => 'Personas';
+
+  @override
+  String get settingsGroupData => 'Datos';
+
+  @override
+  String get settingsAboutEvent =>
+      'Cómo se llama, cuándo es y las reglas de cada combate.';
+
+  @override
+  String get settingsAboutRulebook =>
+      'El reglamento que consultan los encargados desde su tapiz.';
+
+  @override
+  String get settingsAboutCategories =>
+      'Por edades y, si hace falta, por sexo, peso o estatura.';
+
+  @override
+  String get settingsAboutTests =>
+      'Las pruebas que disputa cada categoría, en orden.';
+
+  @override
+  String get settingsAboutMeasures =>
+      'Qué se pide al inscribir: peso, estatura o nada.';
+
+  @override
+  String get settingsAboutWarnings =>
+      'Los motivos entre los que elige el encargado al advertir.';
+
+  @override
+  String get settingsAboutStaff => 'Quién te ayuda y qué puede hacer cada uno.';
+
+  @override
+  String get settingsAboutOrganizations =>
+      'Los clubes de los inscritos, para listados y podios.';
+
+  @override
+  String get settingsAboutDownloads =>
+      'Los archivos del evento, su copia completa y quién descargó datos personales.';
+
+  @override
+  String get downloadsWebOnly =>
+      'Las descargas se hacen desde la web, en un ordenador.';
+
+  @override
+  String get downloadsFiles => 'Archivos';
+
+  @override
+  String get downloadsCustomHint => 'Elige columnas, filtros y orden';
+
+  @override
+  String get downloadsCopies => 'Copias';
+
+  @override
+  String get downloadsFullHint => 'Todo el evento en un archivo .zip';
+
+  @override
+  String get downloadsImportResultsHint =>
+      'Los resultados del servidor del pabellón';
+
+  @override
+  String syncExportUnsigned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count acciones no se han guardado: este dispositivo nunca abrió su tapiz con conexión',
+      one: '1 acción no se ha guardado: este dispositivo nunca abrió su tapiz con conexión',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get draftGhostTeamPanelHint =>
       'Hasta 3 equipos comodín: combaten pero no puntúan. Uno de otro grupo lo es siempre.';
 
@@ -153,7 +401,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get controlDisableMatBody =>
-      'Elige a qué tapiz va cada grupo con combates pendientes (Automático: el que acabe antes). Los combates de equipos se reparten entre los demás tapices. Para volver a usarlo, «Reactivar tapiz» en Tapices le devuelve su árbitro.';
+      'Elige a qué tapiz va cada grupo con combates pendientes (Automático: el que acabe antes). Los combates de equipos se reparten entre los demás tapices. Para volver a usarlo, «Reactivar tapiz» en Tapices le devuelve su encargado.';
 
   @override
   String controlMatDisabled(int groups, int pool) {
@@ -182,15 +430,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String controlMatEnabled(int number) {
-    return 'Tapiz $number reactivado con su árbitro.';
+    return 'Tapiz $number reactivado con su encargado.';
   }
 
   @override
   String get controlMatNotDisabled => 'Este tapiz ya está en uso.';
 
   @override
-  String get controlMatRefereeTaken =>
-      'Su árbitro ya no está libre: asígnale uno en Configuración.';
+  String get controlMatManagerTaken =>
+      'Su encargado ya no está libre: asígnale uno en Configuración.';
 
   @override
   String get matDisabled => 'Inhabilitado';
@@ -201,15 +449,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String matDisabledReferee(String name) {
-    return 'Árbitro: $name';
+  String matDisabledMatManager(String name) {
+    return 'Encargado: $name';
   }
 
   @override
   String get controlNoOtherMat => 'No hay otro tapiz en uso.';
 
   @override
-  String controlMatOption(int number, String referee, int pending) {
+  String controlMatOption(int number, String matManager, int pending) {
     String _temp0 = intl.Intl.pluralLogic(
       pending,
       locale: localeName,
@@ -217,7 +465,7 @@ class AppLocalizationsEs extends AppLocalizations {
       one: '1 pendiente',
       zero: 'sin combates pendientes',
     );
-    return 'Tapiz $number · $referee · $_temp0';
+    return 'Tapiz $number · $matManager · $_temp0';
   }
 
   @override
@@ -257,8 +505,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get controlMoveMemberTo => '¿A qué equipo?';
 
   @override
-  String get settingsMatNeedsReferee =>
-      'Ese tapiz tiene combates por jugar: no puede quedarse sin árbitro. Pon otro árbitro o espera a que acaben.';
+  String get settingsMatNeedsMatManager =>
+      'Ese tapiz tiene combates por jugar: no puede quedarse sin encargado. Pon otro encargado o espera a que acaben.';
 
   @override
   String get refusalResting =>
@@ -309,7 +557,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rulebookHint =>
-      'El PDF con el reglamento completo. Los árbitros lo abren desde la pantalla de su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).';
+      'El PDF con el reglamento completo. Los encargados lo abren desde la pantalla de su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).';
 
   @override
   String get rulebookNone => 'Sin reglamento';
@@ -491,7 +739,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profileHelperHint =>
-      'Colabora en los eventos: grupos, mesa o arbitraje.';
+      'Colabora en los eventos: grupos, mesa o llevar un tapiz.';
 
   @override
   String get profileExternal => 'Externo';
@@ -803,9 +1051,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventSections => 'Secciones del evento';
 
   @override
-  String get eventTabMat => 'Mi tapiz';
-
-  @override
   String get eventTabMatches => 'Combates';
 
   @override
@@ -818,21 +1063,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventTabMore => 'Más';
 
   @override
-  String get eventMoreIntro =>
-      'Lo que el club te deja hacer además de tu tapiz';
-
-  @override
-  String get rulebookTabIntro => 'El reglamento del evento, en PDF.';
-
-  @override
-  String get rulebookTabNone => 'El club no ha subido el reglamento.';
-
-  @override
-  String standingsOfMat(int number) {
-    return 'Grupos del tapiz $number';
-  }
-
-  @override
   String get standingsOffline => 'Sin conexión: la clasificación necesita red.';
 
   @override
@@ -842,25 +1072,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get standingsDone => 'Acabado';
 
   @override
-  String standingsWins(int count) {
-    return '$count V';
-  }
-
-  @override
-  String get standingsTieToOrder => 'Empate: ordénalo antes de las medallas.';
-
-  @override
   String get homeMat => 'Tapiz';
 
   @override
   String get homeRoleClub => 'Lo organizas tú';
 
   @override
-  String get homeRoleReferee => 'Árbitro';
+  String get homeRoleMatManager => 'Encargado';
 
   @override
-  String homeRoleRefereeMat(int number) {
-    return 'Árbitro del tapiz $number';
+  String homeRoleMatManagerMat(int number) {
+    return 'Encargado del tapiz $number';
   }
 
   @override
@@ -932,7 +1154,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get newEventHint =>
-      'Un evento suelto, con sus tapices. Las categorías, los inscritos y los árbitros se añaden después desde su panel.';
+      'Las categorías, los inscritos y los encargados se añaden después desde su panel.';
 
   @override
   String get newEventName => 'Nombre del evento';
@@ -946,10 +1168,185 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get newEventCreate => 'Crear evento';
+  String get newEventCreate => 'Crear torneo';
 
   @override
   String get newEventDone => 'Evento creado';
+
+  @override
+  String get newEventCreateLeague => 'Crear liga';
+
+  @override
+  String get newEventTournament => 'Torneo';
+
+  @override
+  String get newEventLeague => 'Liga';
+
+  @override
+  String get newEventTournamentHint => 'Un solo día.';
+
+  @override
+  String get newEventLeagueHint =>
+      'Varias jornadas que suman; esta es la primera.';
+
+  @override
+  String get optionTeamCategoriesInUse =>
+      'No se puede apagar: hay categorías por equipos. Pásalas a individuales o bórralas antes.';
+
+  @override
+  String get startReady => 'Todo listo para comenzar';
+
+  @override
+  String get startReview => 'Antes de comenzar, revisa';
+
+  @override
+  String get startBlocked => 'No se puede comenzar';
+
+  @override
+  String get startFootReady =>
+      'Hasta comenzarlo no se crean grupos ni se lleva ningún tapiz.';
+
+  @override
+  String get startFootWarnings => 'Puedes comenzar igualmente.';
+
+  @override
+  String get startFootBlocked => 'Avisa a quien administra el servidor.';
+
+  @override
+  String get checkDone => 'Hecho.';
+
+  @override
+  String get checkWarning => 'Aviso.';
+
+  @override
+  String get checkNote => 'Nota.';
+
+  @override
+  String get checkBlocked => 'Bloqueado.';
+
+  @override
+  String get checkNoPrivacy => 'El servidor no tiene contacto de privacidad.';
+
+  @override
+  String get checkNoEntries =>
+      'Nadie inscrito todavía: se puede inscribir el mismo día.';
+
+  @override
+  String checkEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inscritos',
+      one: '1 inscrito',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkEntriesInCategories(int count, int categories) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inscritos',
+      one: '1 inscrito',
+    );
+    return '$_temp0 en $categories categorías';
+  }
+
+  @override
+  String checkOutside(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count inscritos fuera de las categorías: no entrarán en ningún grupo',
+      one: '1 inscrito fuera de las categorías: no entrará en ningún grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkNoHeight(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sin estatura: no podrán entrar en un grupo',
+      one: '1 sin estatura: no podrá entrar en un grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkNoWeight(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sin peso: no podrán entrar en un grupo',
+      one: '1 sin peso: no podrá entrar en un grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkRules(String length, int points) {
+    return 'Combates de $length, a $points puntos';
+  }
+
+  @override
+  String checkRulesNoLimit(String length) {
+    return 'Combates de $length, sin límite de puntos';
+  }
+
+  @override
+  String checkRulesWithTeams(String rules, String length) {
+    return '$rules; equipos de $length';
+  }
+
+  @override
+  String get checkTests => 'Cada categoría con sus pruebas';
+
+  @override
+  String checkWithoutTests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categorías sin pruebas: jugarán con las reglas del evento',
+      one: '1 categoría sin pruebas: jugará con las reglas del evento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkMats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tapices con encargado',
+      one: '1 tapiz con encargado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkNoMatManagers =>
+      'Ningún tapiz tiene encargado: no se pueden repartir grupos';
+
+  @override
+  String checkMatsWithoutMatManager(int count, String mats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tapices $mats sin encargado: no recibirán grupos',
+      one: 'Tapiz $mats sin encargado: no recibirá grupos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkGroupsYou => 'Nadie más puede hacer grupos: los haces tú.';
+
+  @override
+  String get homeWaitsForStart => 'Se abre cuando el club lo comience';
 
   @override
   String get roleClub => 'Club';
@@ -958,7 +1355,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get roleGrouper => 'Ayudante';
 
   @override
-  String get roleReferee => 'Árbitro';
+  String get roleMatManager => 'Encargado';
 
   @override
   String get eventMakeGroups => 'Crear grupos';
@@ -1117,34 +1514,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get matInProgress => 'En curso';
 
   @override
-  String get matPending => 'Otros combates disponibles';
-
-  @override
-  String get matYours => 'Tu tapiz';
-
-  @override
-  String matToPlayChip(int count) {
-    return 'Por jugar · $count';
-  }
-
-  @override
-  String matPlayedChip(int count) {
-    return 'Jugados · $count';
-  }
-
-  @override
-  String get matQueueTitle => 'Después, en este orden';
-
-  @override
-  String get matPlayedTitle => 'Disputados, el último primero';
-
-  @override
   String matAfterTest(String test) {
     return 'Cuando acabe $test';
   }
 
   @override
-  String get matReady => 'Listos';
+  String matAroundTime(String time) {
+    return 'Hacia las $time';
+  }
 
   @override
   String get matNothingToPlay => 'Nada por jugar';
@@ -1154,19 +1531,42 @@ class AppLocalizationsEs extends AppLocalizations {
       'Todos los combates de este tapiz están disputados. Si llega otro grupo, saldrá aquí.';
 
   @override
-  String matSeePlayed(int count) {
-    return 'Ver los $count disputados';
+  String matTestNumber(int number, int tests) {
+    return 'Prueba $number de $tests';
   }
 
   @override
-  String matTestOf(String test, int number, int tests) {
-    return '$test · prueba $number de $tests';
-  }
+  String get matToPlayTitle => 'Por disputar';
 
   @override
-  String matTestShort(String test, int number, int tests) {
-    return '$test · $number/$tests';
-  }
+  String get matInReviewShort => 'En revisión';
+
+  @override
+  String get matNoticeShort => 'Aviso';
+
+  @override
+  String get standingsColPlace => 'Puesto';
+
+  @override
+  String get standingsColName => 'Nombre';
+
+  @override
+  String get standingsColWins => 'V';
+
+  @override
+  String get standingsColWinsFull => 'Victorias';
+
+  @override
+  String get standingsColPoints => 'Pts';
+
+  @override
+  String get standingsColPointsFull => 'Puntos';
+
+  @override
+  String get standingsColWarnings => 'Adv';
+
+  @override
+  String get standingsColWarningsFull => 'Advertencias';
 
   @override
   String matToPlay(int count) {
@@ -1184,9 +1584,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get matBackToScoreboard => 'Volver al marcador';
-
-  @override
-  String get matWatch => 'Ver el combate';
 
   @override
   String get matGroups => 'Grupos en este tapiz';
@@ -1370,7 +1767,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get endExtraTime => 'Fin en la prórroga';
 
   @override
-  String get endReferee => 'Decisión del árbitro';
+  String get endMatManager => 'Decisión del encargado';
 
   @override
   String actionRefused(String detail) {
@@ -1488,12 +1885,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Antes hay que puntuar las acciones que pide.';
 
   @override
-  String get refusalNoRefereeDecision =>
-      'El árbitro solo decide un empate al acabar el tiempo.';
+  String get refusalNoMatManagerDecision =>
+      'El encargado solo decide un empate al acabar el tiempo.';
 
   @override
-  String get refusalRefereePending =>
-      'Empate tras todos los desempates: primero decide el árbitro.';
+  String get refusalMatManagerPending =>
+      'Empate tras todos los desempates: primero decide el encargado.';
 
   @override
   String get settingsMatchRules => 'Combates';
@@ -1664,7 +2061,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get matNoReferee => 'Sin árbitro';
+  String get matNoMatManager => 'Sin encargado';
 
   @override
   String matEstimatedEnd(String time) {
@@ -1810,7 +2207,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsRemoveMat => 'Quitar el último tapiz';
 
   @override
-  String get settingsReferee => 'Árbitro';
+  String get settingsMatManager => 'Encargado';
 
   @override
   String get settingsUnsaved => 'Cambios sin guardar';
@@ -2175,7 +2572,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get prefsScoreboardHint =>
-      'Para quien arbitra o lleva la mesa. Cada dispositivo puede tenerlo distinto.';
+      'Para quien lleva un tapiz o la mesa. Cada dispositivo puede tenerlo distinto.';
 
   @override
   String get prefsBell => 'Campana';
@@ -2507,43 +2904,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importFormatTitle => 'Cómo debe ser la lista';
 
   @override
-  String get importFormatBody =>
-      'Una fila por alumno: nombre, apellidos, fecha de nacimiento (dd/mm/aaaa), estatura en cm (opcional) y categoría (opcional). Vale una o varias fotos, un CSV, un Excel, un TXT o el texto pegado.';
-
-  @override
   String get importTemplate => 'Descargar plantilla';
 
   @override
-  String get importPickPhotos => 'Elegir fotos';
-
-  @override
-  String get importPickFile => 'Elegir archivo';
-
-  @override
-  String get importPasteHint => 'O pega aquí la lista';
-
-  @override
   String get importConsent =>
-      'Confirmo que todos los alumnos de esta lista, y sus tutores si son menores, han aceptado inscribirse en este evento sin excepción, y que la lista se procesará con un servicio de IA externo (Anthropic) solo para leerla. Las imágenes y archivos no se guardan.';
-
-  @override
-  String get importRead => 'Leer lista';
-
-  @override
-  String get importReading => 'Leyendo la lista… puede tardar hasta un minuto.';
-
-  @override
-  String get importReadError =>
-      'No se ha podido leer la lista. Prueba con una foto más nítida o con un archivo.';
-
-  @override
-  String get importTooMany =>
-      'Has leído muchas listas en la última hora. Prueba más tarde.';
-
-  @override
-  String importInvalidFiles(int max) {
-    return 'Solo fotos (JPG, PNG, WebP), CSV, TXT o Excel: hasta $max archivos de 10 MB.';
-  }
+      'Confirmo que todos los alumnos de esta lista, y sus tutores si son menores, han aceptado inscribirse en este evento sin excepción.';
 
   @override
   String importSummary(int total, int errors, int warnings) {
@@ -2813,7 +3178,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get syncExportSave => 'Descargar CSV';
 
   @override
-  String get importOps => 'Importar acciones de un dispositivo';
+  String get importOps => 'Recuperar un dispositivo sin conexión';
 
   @override
   String importOpsResult(
@@ -2881,7 +3246,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get refusalMatBusy => 'Hay otro combate en curso en este tapiz.';
 
   @override
-  String get reviewBannerReferee =>
+  String get reviewBannerMatManager =>
       'En revisión del club: este combate queda parado hasta que el club aplique o descarte las acciones de este móvil.';
 
   @override
@@ -3000,7 +3365,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String settingsRemoveMatConfirm(int number) {
-    return 'Se quita el Tapiz $number; su árbitro deja de estar asignado.';
+    return 'Se quita el Tapiz $number; su encargado deja de estar asignado.';
   }
 
   @override
@@ -3201,7 +3566,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get leagueNewPhaseHint =>
-      'Se copian de esta fase los tapices con sus árbitros, los ayudantes, las categorías, los clubes y las reglas del marcador. Las inscripciones empiezan vacías: después puedes inscribir a los de otras fases.';
+      'Se copian de esta fase los tapices con sus encargados, los ayudantes, las categorías, los clubes y las reglas del marcador. Las inscripciones empiezan vacías: después puedes inscribir a los de otras fases.';
 
   @override
   String get leaguePhaseName => 'Nombre de la fase';
@@ -3338,7 +3703,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get staffNameHint => 'Nombre de la persona';
 
   @override
-  String get staffReferee => 'árbitro';
+  String get staffMatManager => 'encargado';
 
   @override
   String get staffHelper => 'ayudante';
@@ -3380,7 +3745,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tlExtraTime => 'Prórroga ganada';
 
   @override
-  String get tlRefereeDecision => 'Decisión del árbitro';
+  String get tlMatManagerDecision => 'Decisión del encargado';
 
   @override
   String get tlPositionReset => 'Posición reiniciada';
@@ -3388,9 +3753,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get matOneAtATime =>
       'Hay un combate en curso: el siguiente se podrá empezar cuando acabe.';
-
-  @override
-  String get matQueued => 'Pendientes';
 
   @override
   String get keepMatch => 'Seguir con el combate';
@@ -3525,7 +3887,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recordRivalDisqualified => 'Rival descalificado';
 
   @override
-  String get recordOpen => 'Ver combates';
+  String get recordOpen => 'Ver sus combates';
 
   @override
   String podiumPreset(int gold, int silver, int bronze) {
@@ -3580,11 +3942,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get warningReasonsSportHint =>
-      'Los del deporte. El árbitro los elige con un toque; para otro, escribe el suyo. Cambia la lista para este evento.';
+      'Los del deporte. El encargado los elige con un toque; para otro, escribe el suyo. Cambia la lista para este evento.';
 
   @override
   String get warningReasonsHint =>
-      'Los de este evento. El árbitro los elige con un toque; para otro, escribe el suyo.';
+      'Los de este evento. El encargado los elige con un toque; para otro, escribe el suyo.';
 
   @override
   String get warningReasonsAdd => 'Nuevo motivo';
@@ -3721,14 +4083,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ese tapiz ya tiene grupos y guarda dónde se jugaron: no se puede quitar. Si ha terminado, usa «Inhabilitar tapiz» en la pestaña de tapices.';
 
   @override
-  String get phaseNotStarted =>
-      'La fase aún no ha comenzado: el club tiene que pulsar «Comenzar fase».';
-
-  @override
-  String get phaseNotStartedClub =>
-      'La fase aún no ha comenzado: sin comenzarla no se crean grupos ni se arbitra.';
-
-  @override
   String get phaseInProgress => 'Fase en curso';
 
   @override
@@ -3765,14 +4119,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get phaseFinishedError =>
       'Ya está finalizado: el club tiene que pulsar «Reabrir» para cambiar algo.';
-
-  @override
-  String get competitionNotStarted =>
-      'El evento aún no ha comenzado: el club tiene que pulsar «Comenzar evento».';
-
-  @override
-  String get competitionNotStartedClub =>
-      'El evento aún no ha comenzado: sin comenzarlo no se crean grupos ni se arbitra.';
 
   @override
   String get competitionInProgress => 'Evento en curso';
@@ -3849,7 +4195,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get permissionMeasures => 'Registrar pesos y estaturas';
 
   @override
-  String get permissionOwnMat => 'Arbitrar su tapiz';
+  String get permissionOwnMat => 'Llevar su tapiz';
 
   @override
   String get permissionPhase => 'Comenzar y finalizar el evento';
@@ -3859,21 +4205,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Panel de control: mover grupos y combates, reordenar, saltar el descanso, inhabilitar tapices';
 
   @override
-  String get permissionReviews => 'Resolver combates en revisión';
-
-  @override
-  String get permissionDeviceImport =>
-      'Importar las acciones de un dispositivo (CSV)';
+  String get permissionReviews =>
+      'Resolver combates en revisión e importar las acciones de un dispositivo (CSV)';
 
   @override
   String get permissionParticipants => 'Dar de alta y editar alumnos';
 
   @override
   String get eventStaffPanel => 'Panel del evento';
-
-  @override
-  String get staffPanelOnlyImport =>
-      'Desde aquí puedes importar las acciones de un dispositivo con el botón de arriba.';
 
   @override
   String get staffPanelNothing =>
@@ -3890,13 +4229,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get qrAccessCreateHelper => 'Ayudante por QR';
 
   @override
-  String qrAccessCreateReferee(int mat) {
-    return 'Árbitro del tapiz $mat por QR';
+  String qrAccessCreateMatManager(int mat) {
+    return 'Encargado del tapiz $mat por QR';
   }
 
   @override
   String get qrAccessHint =>
       'Para quien ayuda sin cuenta en Brackety: escribe su nombre y que escanee el QR con su móvil. Entra sin registrarse, solo en este evento y mientras dure.';
+
+  @override
+  String get qrAccessPermissions =>
+      'Qué puede hacer: elígelo ahora o cámbialo luego en «Personal».';
 
   @override
   String get qrAccessName => 'Nombre y apellidos';
@@ -3934,11 +4277,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get qrAccessSectionHint =>
-      'Ayudantes y árbitros sin cuenta. Cada QR sirve una vez; si se le cierra la sesión, vuelve a entrar con su usuario y contraseña. Al terminar la fase dejan de funcionar; la fase que crees antes de terminarla se los queda.';
+      'Ayudantes y encargados sin cuenta. Cada QR sirve una vez; si se le cierra la sesión, vuelve a entrar con su usuario y contraseña. Al terminar la fase dejan de funcionar; la fase que crees antes de terminarla se los queda.';
 
   @override
   String get qrAccessSectionHintCompetition =>
-      'Ayudantes y árbitros sin cuenta. Cada QR sirve una vez; si se le cierra la sesión, vuelve a entrar con su usuario y contraseña. Al terminar el evento dejan de funcionar.';
+      'Ayudantes y encargados sin cuenta. Cada QR sirve una vez; si se le cierra la sesión, vuelve a entrar con su usuario y contraseña. Al terminar el evento dejan de funcionar.';
 
   @override
   String get qrAccessSignInLabel => 'Usuario';
@@ -3951,25 +4294,20 @@ class AppLocalizationsEs extends AppLocalizations {
       'Si se le cierra la sesión, que entre con estos datos en «Iniciar sesión». Apúntalos: la contraseña solo se ve ahora.';
 
   @override
-  String qrAccessReplacesReferee(int mat, String name) {
-    return 'El tapiz $mat lo tiene $name. Con un QR nuevo, $name deja el tapiz.';
-  }
-
-  @override
-  String qrAccessMatsWithoutReferee(String mats) {
-    return 'Tapices sin árbitro: $mats. Usa el QR junto a cada tapiz.';
+  String qrAccessMatsWithoutMatManager(String mats) {
+    return 'Tapices sin encargado: $mats. Usa el QR junto a cada tapiz.';
   }
 
   @override
   String get qrAccessNoGrouper => 'Nadie más que el club puede crear grupos.';
 
   @override
-  String qrAccessRefereeOf(int mat) {
-    return 'Árbitro del tapiz $mat';
+  String qrAccessMatManagerOf(int mat) {
+    return 'Encargado del tapiz $mat';
   }
 
   @override
-  String get qrAccessReferee => 'Árbitro';
+  String get qrAccessMatManager => 'Encargado';
 
   @override
   String get qrAccessHelper => 'Ayudante';
@@ -4349,7 +4687,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorGroupNotOver =>
-      'El árbitro desempata cuando el grupo ha acabado todos sus combates.';
+      'El encargado desempata cuando el grupo ha acabado todos sus combates.';
 
   @override
   String get errorNotTheTie =>
@@ -4425,16 +4763,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Falta el consentimiento del tutor legal de un menor.';
 
   @override
-  String get errorImportFileCount => 'Envía entre 1 y 10 archivos.';
-
-  @override
-  String get errorImportFileSize => 'Cada archivo puede tener hasta 10 MB.';
-
-  @override
-  String get errorImportFileType =>
-      'Solo fotos (JPG, PNG, WebP), CSV, TXT o Excel.';
-
-  @override
   String get errorImportTooManyRows =>
       'Como mucho 200 personas por importación: divide la lista.';
 
@@ -4459,8 +4787,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este tapiz tiene antes combates individuales por jugar.';
 
   @override
-  String get errorNoRefereeOnMats =>
-      'Ningún tapiz tiene árbitro todavía: asigna uno en Configuración.';
+  String get errorNoMatManagerOnMats =>
+      'Ningún tapiz tiene encargado todavía: asigna uno en Configuración.';
 
   @override
   String get errorOrganizationDuplicate => 'Dos clubes tienen el mismo nombre.';
@@ -4495,10 +4823,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Alguien no está en otra fase de la liga o ya está inscrito.';
 
   @override
-  String get errorRefereeGone => 'Ese árbitro ya no está en el evento.';
+  String get errorMatManagerGone => 'Ese encargado ya no está en el evento.';
 
   @override
-  String get errorRefereeWithoutMat => 'Ese árbitro ya no tiene tapiz.';
+  String get errorMatManagerWithoutMat => 'Ese encargado ya no tiene tapiz.';
 
   @override
   String get errorRulebookNotPdf => 'El reglamento tiene que ser un PDF.';
@@ -4527,11 +4855,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get positionResetShort => 'Reiniciar';
 
   @override
-  String get refereeWins => 'Gana por decisión';
+  String get matManagerWins => 'Gana por decisión';
 
   @override
-  String refereeWinsFor(String corner) {
-    return '$corner gana por decisión del árbitro';
+  String matManagerWinsFor(String corner) {
+    return '$corner gana por decisión del encargado';
   }
 
   @override
@@ -4555,11 +4883,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String lockedAction(String action, String why) {
     return '$action bloqueado: $why';
-  }
-
-  @override
-  String pointsCaption(int points, String labels) {
-    return '+$points: $labels';
   }
 
   @override
@@ -4610,7 +4933,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get testActionsHint =>
-      'Cada una con su valor. Si varias valen lo mismo, el árbitro elige cuál fue.';
+      'Cada una con su valor. Si varias valen lo mismo, el encargado elige cuál fue.';
 
   @override
   String get testAddAction => 'Añadir acción';
@@ -4650,7 +4973,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get testsByCategoryHint =>
-      'Toca una categoría para elegir sus pruebas y su orden. Con grupos hechos ya no cambian.';
+      'Toca una categoría con varias pruebas para cambiar su orden. Quién juega cada prueba se elige dentro de la prueba.';
 
   @override
   String get testsNone => 'Reglas del evento';
@@ -4719,7 +5042,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tiebreakExtraTime => 'Prórroga';
 
   @override
-  String get tiebreakReferee => 'Decide el árbitro';
+  String get tiebreakMatManager => 'Decide el encargado';
 
   @override
   String get groupStandingsAction => 'Clasificación';
@@ -4734,7 +5057,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get standingsTieLater =>
-      'Provisional, con un empate: lo decidirá el árbitro cuando acabe el grupo.';
+      'Provisional, con un empate: lo decidirá el encargado cuando acabe el grupo.';
 
   @override
   String standingsPlace(int place) {
@@ -4768,7 +5091,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get standingsTied => 'Empatado';
 
   @override
-  String get standingsTieTitle => 'Empate: el árbitro decide el orden';
+  String get standingsTieTitle => 'Empate: el encargado decide el orden';
 
   @override
   String get standingsTieHint =>
@@ -4806,14 +5129,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get cornerReady => 'Puede empezar';
-
-  @override
-  String cornerRested(String time) {
-    return 'Puede empezar: descansó $time';
-  }
-
-  @override
   String get winnerBadge => 'Gana';
 
   @override
@@ -4837,15 +5152,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get decideByReferee => 'por decisión del árbitro';
+  String get decideByMatManager => 'por decisión del encargado';
 
   @override
   String get decideByExtraTime => 'con la prórroga';
-
-  @override
-  String noteUntimed(int points) {
-    return 'Sin tiempo: gana quien llega a $points';
-  }
 
   @override
   String noteLimit(int points) {
@@ -4863,7 +5173,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noteTimeUp => 'Tiempo acabado';
 
   @override
-  String get noteRefereeTie => 'Empate: decide el árbitro';
+  String get noteMatManagerTie => 'Empate: decide el encargado';
 
   @override
   String get noteExtraTimeTie => 'Empate: decide la prórroga';
@@ -4899,7 +5209,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get howExtraTime => 'en la prórroga';
 
   @override
-  String get howReferee => 'por decisión del árbitro';
+  String get howMatManager => 'por decisión del encargado';
 
   @override
   String get clockFinished => 'Fin';
@@ -5013,6 +5323,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get flagShort => 'Avisos';
+
+  @override
   String flagWarnings(String corner, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5036,7 +5349,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get liveTitle => 'Directo';
 
   @override
-  String get livePlayed => 'Jugados';
+  String get livePlayed => 'Disputados';
 
   @override
   String liveOf(int done, int all) {
@@ -5050,61 +5363,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get liveMatsInUse => 'Tapices en uso';
 
   @override
-  String get livePendingTitle => 'Pendiente de ti';
+  String get liveUngrouped => 'Sin grupo';
 
   @override
-  String livePendingReview(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count combates en revisión',
-      one: '1 combate en revisión',
-    );
-    return '$_temp0';
-  }
+  String get liveAssignMatManager => 'Asignar encargado';
 
   @override
-  String livePendingReviewWhere(int mat) {
-    return 'En el tapiz $mat';
-  }
-
-  @override
-  String livePendingNoReferee(int mat) {
-    return 'Tapiz $mat sin árbitro';
-  }
-
-  @override
-  String get livePendingNoRefereeHint => 'No recibe grupos hasta tenerlo';
-
-  @override
-  String livePendingUngrouped(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count alumnos sin grupo',
-      one: '1 alumno sin grupo',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get livePendingUngroupedHint => 'Hazles un grupo para que compitan';
-
-  @override
-  String get liveReview => 'Revisar';
+  String get liveReview => 'Revisar resultado';
 
   @override
   String get liveAssign => 'Asignar';
 
   @override
-  String get liveMakeGroups => 'Crear grupos';
-
-  @override
   String get liveTimelineTitle => 'Previsión del día';
-
-  @override
-  String get liveTimelineHint =>
-      'Cada tramo es un grupo. Gris: jugado; oscuro: en curso; con borde: por jugar.';
 
   @override
   String get liveTimelineEmpty => 'Sin grupos en ningún tapiz todavía.';
@@ -5120,31 +5391,28 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get liveStretchDone => 'jugado';
+  String get liveStretchDone => 'disputado';
 
   @override
   String get liveStretchLive => 'en curso';
 
   @override
-  String get liveStretchTodo => 'por jugar';
+  String get liveStretchTodo => 'por disputar';
 
   @override
   String get liveStateLive => 'En curso';
 
   @override
-  String get liveStateReview => 'En revisión';
+  String get liveStateReview => 'Parado: revisar';
 
   @override
-  String get liveStateNoReferee => 'Sin árbitro';
+  String get liveStateNoMatManager => 'Sin encargado';
 
   @override
   String get liveStateIdle => 'Libre';
 
   @override
   String get liveStateDone => 'Acabado';
-
-  @override
-  String get liveNext => 'Siguiente';
 
   @override
   String get liveGroup => 'Grupo';
@@ -5164,17 +5432,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String liveTestValue(String test, int number, int of) {
-    return '$test, $number de $of';
+    return '$test, prueba $number de $of';
   }
 
   @override
   String get liveProgress => 'Avance';
 
   @override
-  String get liveReferee => 'Árbitro';
-
-  @override
-  String get liveEnds => 'Acaba hacia';
+  String get liveMatManager => 'Encargado';
 
   @override
   String liveVs(String red, String blue) {
@@ -5189,19 +5454,63 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sin grupos. El próximo grupo puede venir aquí.';
 
   @override
-  String get liveNoRefereeHint => 'No recibe grupos hasta que tenga árbitro.';
+  String get liveNoMatManagerHint =>
+      'Nadie puede arbitrar aquí hasta que le asignes un encargado.';
+
+  @override
+  String get liveSectionNext => 'Después';
+
+  @override
+  String get liveSectionMat => 'Todo el tapiz';
+
+  @override
+  String liveStartedAtTime(String time) {
+    return 'Empezó a las $time';
+  }
+
+  @override
+  String liveMatchesOf(int done, int all) {
+    return '$done de $all combates';
+  }
+
+  @override
+  String liveMatEnds(String time) {
+    return 'Termina hacia las $time';
+  }
+
+  @override
+  String liveDoneNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ha terminado sus $count combates.',
+      one: 'Ha terminado su único combate.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveLastAt(String time) {
+    return 'Último a las $time';
+  }
+
+  @override
+  String get liveIdleNote =>
+      'Sin combate. Esperando a que el encargado empiece el siguiente.';
+
+  @override
+  String liveMatManagerIs(String name) {
+    return 'Encargado: $name';
+  }
 
   @override
   String get liveInReviewHint =>
-      'Un móvil mandó un resultado que choca con el servidor: decide cuál vale.';
+      'Un móvil mandó un resultado distinto al del servidor. El tapiz no sigue hasta que decidas cuál vale.';
 
   @override
   String liveOpenBoard(int mat) {
     return 'Ver el tablero del tapiz $mat';
   }
-
-  @override
-  String get resultsDownloads => 'Descargas';
 
   @override
   String get settingsMissingTitle => 'Te falta para el día';
@@ -5228,7 +5537,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get settingsMissingReferees => 'Tapices con árbitro';
+  String get settingsMissingMatManagers => 'Tapices con encargado';
 
   @override
   String get settingsMissingParticipants => 'Inscribir alumnos';
@@ -5241,20 +5550,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsSectionEventHint => 'Nombre, fecha, duración y puntos';
-
-  @override
-  String get settingsSectionMats => 'Tapices y árbitros';
-
-  @override
-  String settingsSectionMatsHint(int mats, int referees) {
-    String _temp0 = intl.Intl.pluralLogic(
-      mats,
-      locale: localeName,
-      other: '$mats tapices',
-      one: '1 tapiz',
-    );
-    return '$_temp0, $referees con árbitro';
-  }
 
   @override
   String settingsSectionStaffHint(int count) {
@@ -5297,7 +5592,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsSectionWarningsHint =>
-      'Los que elige el árbitro al advertir';
+      'Los que elige el encargado al advertir';
 
   @override
   String settingsSectionOrganizationsHint(int count) {
@@ -5312,7 +5607,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get settingsSectionRulebookHint => 'El PDF que abren los árbitros';
+  String get settingsSectionRulebookHint => 'El PDF que abren los encargados';
 
   @override
   String get settingsBackToIndex => 'Ajustes';
@@ -5346,6 +5641,2152 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get podiumAwaitsReferee =>
-      'Falta el desempate del árbitro: no entregues aún.';
+  String get errorMedalsDelivered =>
+      'Las medallas de este grupo ya se entregaron y su resultado no se puede cambiar. Si hace falta, deshaz «Entregado» en Podios.';
+
+  @override
+  String get liveMedalsTitle => 'Medallas por entregar';
+
+  @override
+  String get liveMedalsDeliver => 'Entregados';
+
+  @override
+  String get liveMedalsNotYet => 'Aún no';
+
+  @override
+  String get liveMedalsTieWaits => 'Falta el desempate del encargado';
+
+  @override
+  String liveMedalsOpen(int count) {
+    return 'Ver podios y entregados ($count)';
+  }
+
+  @override
+  String liveMedalsAllDone(int count) {
+    return 'Medallas: todo entregado ($count)';
+  }
+
+  @override
+  String get liveMedalsSeePodiums => 'Ver podios';
+
+  @override
+  String podiumsCount(int pending, int done) {
+    String _temp0 = intl.Intl.pluralLogic(
+      pending,
+      locale: localeName,
+      other: '$pending por entregar',
+      one: '1 por entregar',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      done,
+      locale: localeName,
+      other: '$done entregados',
+      one: '1 entregado',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get podiumDeliver => 'Premios entregados';
+
+  @override
+  String get podiumDeliverAfterTie => 'Se podrá marcar al decidir el empate';
+
+  @override
+  String podiumsDelivered(int count) {
+    return 'Entregados ($count)';
+  }
+
+  @override
+  String podiumDeliveredBy(String time, String who) {
+    return 'Entregado a las $time por $who';
+  }
+
+  @override
+  String podiumDeliveredAt(String time) {
+    return 'Entregado a las $time';
+  }
+
+  @override
+  String get podiumDeliveryPending =>
+      'Entregado. Pendiente de enviar: se enviará al volver la conexión.';
+
+  @override
+  String podiumDeliveredDone(String group) {
+    return '$group: entregado';
+  }
+
+  @override
+  String get podiumDeliverRefused =>
+      'No se ha podido marcar: puede que el grupo haya cambiado. Vuelve a mirarlo.';
+
+  @override
+  String get podiumsAllDelivered => 'Todo entregado';
+
+  @override
+  String get podiumsAllDeliveredHint =>
+      'Los grupos que acaben aparecerán aquí solos.';
+
+  @override
+  String podiumUndoLabel(String group) {
+    return 'Deshacer: $group';
+  }
+
+  @override
+  String get podiumAwaitsMatManager =>
+      'Falta el desempate del encargado: no entregues aún.';
+
+  @override
+  String get errorWildcardsOff =>
+      'Este evento no usa comodines: el club puede activarlos en Ajustes.';
+
+  @override
+  String get groupingTabFree => 'Sin grupo';
+
+  @override
+  String get groupingTabDone => 'Grupos hechos';
+
+  @override
+  String groupingFreeCount(int count) {
+    return '$count sin grupo';
+  }
+
+  @override
+  String groupingDoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grupos hechos',
+      one: '1 grupo hecho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupingByAge => 'Por edad';
+
+  @override
+  String get columnStudent => 'Alumno';
+
+  @override
+  String get columnWeight => 'Peso';
+
+  @override
+  String get columnAge => 'Edad';
+
+  @override
+  String sortedAscending(String column) {
+    return '$column, de menor a mayor. Toca para invertir';
+  }
+
+  @override
+  String sortedDescending(String column) {
+    return '$column, de mayor a menor. Toca para invertir';
+  }
+
+  @override
+  String sortedAz(String column) {
+    return '$column, de la A a la Z. Toca para invertir';
+  }
+
+  @override
+  String sortedZa(String column) {
+    return '$column, de la Z a la A. Toca para invertir';
+  }
+
+  @override
+  String sortBy(String column) {
+    return 'Ordenar por $column';
+  }
+
+  @override
+  String get measureMissingShort => 'Falta';
+
+  @override
+  String participantInSlot(String name, int slot) {
+    return '$name, en el hueco $slot';
+  }
+
+  @override
+  String get draftOptions => 'Opciones';
+
+  @override
+  String get draftOptionsOpen => 'Opciones del grupo nuevo';
+
+  @override
+  String get draftFold => 'Plegar el grupo nuevo';
+
+  @override
+  String draftOfSize(int size) {
+    return 'de $size';
+  }
+
+  @override
+  String get draftHowMany => 'Cuántos por grupo';
+
+  @override
+  String get matLoad => 'por disputar';
+
+  @override
+  String get matNoGroups => 'Inhabilitado: no admite grupos';
+
+  @override
+  String matManagerGroups(String matManager, int groups) {
+    String _temp0 = intl.Intl.pluralLogic(
+      groups,
+      locale: localeName,
+      other: '$groups grupos',
+      one: '1 grupo',
+    );
+    return '$matManager · $_temp0';
+  }
+
+  @override
+  String createGroupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltan $count para crear',
+      one: 'Falta 1 para crear',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String createGroupOnMat(int number) {
+    return 'Crear grupo en el tapiz $number';
+  }
+
+  @override
+  String get createGroupAuto => 'Crear grupo en el tapiz automático';
+
+  @override
+  String get doneGroupNotStarted => 'Sin empezar';
+
+  @override
+  String get doneGroupStarted => 'Combates empezados';
+
+  @override
+  String get doneGroupsNote =>
+      'Un grupo con combates empezados ya no se deshace aquí.';
+
+  @override
+  String get doneGroupsEmpty => 'Aún no hay grupos en esta categoría.';
+
+  @override
+  String get chooseActionHint =>
+      'Queda guardado con el punto: se ve en «Último», en Últimas acciones y en la línea de tiempo.';
+
+  @override
+  String bandMatchShort(int match, int matches) {
+    return 'Combate $match/$matches';
+  }
+
+  @override
+  String whatPointWhy(int points, String reason, String corner) {
+    return '+$points $reason, $corner';
+  }
+
+  @override
+  String get settingsSectionPodiums => 'Podios y empates';
+
+  @override
+  String get settingsAboutPodiums =>
+      'Quién recibe cada medalla y qué pasa si empatan a combates ganados.';
+
+  @override
+  String podiumFirsts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count primeros',
+      one: '1 primero',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String podiumSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count segundos',
+      one: '1 segundo',
+      zero: 'ningún segundo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String podiumThirds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count terceros',
+      one: '1 tercero',
+      zero: 'ningún tercero',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listTwo(String first, String last) {
+    return '$first y $last';
+  }
+
+  @override
+  String get podiumMedalsTitle => 'Medallas de cada grupo';
+
+  @override
+  String get podiumMedalsHint =>
+      'Se reparten en el orden de la clasificación del grupo.';
+
+  @override
+  String get podiumFirstsLabel => 'Primeros';
+
+  @override
+  String get podiumSecondsLabel => 'Segundos';
+
+  @override
+  String get podiumThirdsLabel => 'Terceros';
+
+  @override
+  String podiumNobody(String metal) {
+    return '$metal: nadie';
+  }
+
+  @override
+  String podiumPlaces(String metal, String places) {
+    return '$metal: $places de la clasificación';
+  }
+
+  @override
+  String podiumPlaceRange(int from, int to) {
+    return 'del $from.º al $to.º';
+  }
+
+  @override
+  String podiumPlaceThe(int place) {
+    return 'el $place.º';
+  }
+
+  @override
+  String get podiumNoMedal => 'sin medalla';
+
+  @override
+  String podiumExample(String four, String three) {
+    return 'Así queda un grupo de 4: $four. Un grupo de 3: $three.';
+  }
+
+  @override
+  String get podiumTieTitle => 'Si empatan a combates ganados';
+
+  @override
+  String get tieShare => 'Comparten el puesto';
+
+  @override
+  String get tieShareHint => 'Los dos quedan 2.º y el siguiente pasa a 3.º.';
+
+  @override
+  String get tieCriteria => 'Desempatar con estos criterios';
+
+  @override
+  String get tieCriteriaHint =>
+      'Se aplican en orden hasta que uno quede por delante.';
+
+  @override
+  String get tieMatch => 'Combate de desempate';
+
+  @override
+  String get tieMatchHint =>
+      'Se añade un combate entre los empatados en el mismo tapiz.';
+
+  @override
+  String get tieClub => 'Lo decide el club';
+
+  @override
+  String get tieClubHint =>
+      'Resultados avisa del empate y el club elige el orden.';
+
+  @override
+  String get criterionHeadToHead => 'Quién ganó el combate entre ellos';
+
+  @override
+  String get criterionPoints => 'Más puntos a favor';
+
+  @override
+  String get criterionPointDiff => 'Más diferencia de puntos a favor';
+
+  @override
+  String get criterionFewerWarnings => 'Menos advertencias';
+
+  @override
+  String criterionUp(String name) {
+    return 'Subir: $name';
+  }
+
+  @override
+  String criterionRemove(String name) {
+    return 'Quitar: $name';
+  }
+
+  @override
+  String get criterionAdd => 'Añadir criterio';
+
+  @override
+  String get tieStillTied => 'Si siguen empatados';
+
+  @override
+  String get podiumPerCategoryTitle => 'Por categoría';
+
+  @override
+  String get podiumPerCategoryBody =>
+      'Estos valen para todas las categorías. Una categoría puede tener los suyos: se cambia al editarla, en Categorías.';
+
+  @override
+  String get podiumInvalid =>
+      'Revisa el podio: hace falta al menos un primero y como mucho 16 medallas.';
+
+  @override
+  String get categoryMats => 'Tapices';
+
+  @override
+  String get categoryMatsOwn => 'Cada grupo en su tapiz';
+
+  @override
+  String get categoryMatsShared => 'Repartidos';
+
+  @override
+  String get categoryMatsOwnHint =>
+      'Cada grupo combate entero en el tapiz que se le da.';
+
+  @override
+  String get categoryMatsSharedHint =>
+      'Repartidos: sus combates no tienen tapiz fijo y los coge el primer tapiz libre.';
+
+  @override
+  String get categoryMatsLater =>
+      'Cambiarlo solo afecta a los grupos que se hagan después.';
+
+  @override
+  String get categoryPodium => 'Podio y empates';
+
+  @override
+  String get categoryPodiumEvent => 'Los del evento';
+
+  @override
+  String get categoryPodiumOwn => 'Propios';
+
+  @override
+  String get categoryRowMatsShared => 'Repartida entre tapices';
+
+  @override
+  String get categoryRowPodiumEvent => 'Podio del evento';
+
+  @override
+  String categoryRowPodiumOwn(String summary) {
+    return 'Podio propio: $summary';
+  }
+
+  @override
+  String get tiebreakMatchAdd => 'Añadir combate de desempate';
+
+  @override
+  String get tiebreakMatchAdded => 'Combate de desempate añadido al tapiz';
+
+  @override
+  String get tiebreakMatchDue =>
+      'Hay un empate por una medalla. Se desempata con un combate entre ellos en el mismo tapiz.';
+
+  @override
+  String get tiebreakMatchRunning =>
+      'El combate de desempate está en el tapiz: el puesto se decide al acabarlo.';
+
+  @override
+  String resultsGroup(int number) {
+    return 'Grupo $number';
+  }
+
+  @override
+  String resultsGroupOf(int number, String category) {
+    return '$category, grupo $number';
+  }
+
+  @override
+  String resultsGroupsDone(int done, int total) {
+    return '$done de $total grupos acabados';
+  }
+
+  @override
+  String resultsGroupsDonePodium(int done, int total, String podium) {
+    return '$done de $total grupos acabados. Podio: $podium';
+  }
+
+  @override
+  String get resultsStateDone => 'Acabado';
+
+  @override
+  String get resultsStateTie => 'Empate por decidir';
+
+  @override
+  String resultsStateLive(int played, int matches) {
+    return 'En curso: $played de $matches combates';
+  }
+
+  @override
+  String get resultsStateTodo => 'Por empezar';
+
+  @override
+  String get resultsProvisional => 'Provisional: puede cambiar';
+
+  @override
+  String get resultsNotStarted => 'Todavía no ha disputado ningún combate.';
+
+  @override
+  String resultsTieDecide(String names, int place) {
+    return '$names siguen empatados tras los desempates. Elige quién queda $place.º.';
+  }
+
+  @override
+  String resultsTieMatch(String names, int place) {
+    return '$names empatan por el $place.º puesto. Se desempata con un combate entre ellos en el mismo tapiz.';
+  }
+
+  @override
+  String get tieAlertMatchTitle => 'Falta el combate de desempate';
+
+  @override
+  String tieAlertPlace(String group, int place) {
+    return '$group: el $place.º puesto está sin decidir.';
+  }
+
+  @override
+  String tieAlertWaits(String names) {
+    return '$names. Las medallas del grupo esperan.';
+  }
+
+  @override
+  String get tieAlertDecide => 'Decidir ahora';
+
+  @override
+  String tieDialogTitle(int number) {
+    return 'Empate en el Grupo $number';
+  }
+
+  @override
+  String get tieDialogLater => 'Decidir después';
+
+  @override
+  String tiesWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count empates por decidir',
+      one: '1 empate por decidir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String resultsTieDecideAction(int place) {
+    return 'Decidir el $place.º puesto';
+  }
+
+  @override
+  String get resultsNoGroupsTitle => 'Todavía no hay grupos';
+
+  @override
+  String get resultsNoGroupsBody =>
+      'Los resultados salen aquí en cuanto se crean los grupos y se disputa el primer combate.';
+
+  @override
+  String get resultsNoGroupsAction => 'Crear grupos';
+
+  @override
+  String matManagerTitle(int mat) {
+    return 'Encargado del tapiz $mat';
+  }
+
+  @override
+  String get matManagerHint =>
+      'Quien lo lleve entra en la pantalla del tapiz y puntúa sus combates.';
+
+  @override
+  String get matManagerHere => 'Lleva este tapiz ahora';
+
+  @override
+  String matManagerFree(String user) {
+    return '$user. Sin tapiz';
+  }
+
+  @override
+  String matManagerUser(String user) {
+    return 'Usuario: $user';
+  }
+
+  @override
+  String get matManagerNoName => 'Sin nombre puesto';
+
+  @override
+  String matManagerElsewhere(int mat) {
+    return 'Lleva el tapiz $mat: se quedaría sin encargado';
+  }
+
+  @override
+  String get matManagerNoneHint =>
+      'Nadie puede puntuar en este tapiz hasta que elijas a alguien';
+
+  @override
+  String addMatTitle(int mat) {
+    return 'Añadir el tapiz $mat';
+  }
+
+  @override
+  String get addMatHint => 'Se añade al final. ¿Quién lo llevará?';
+
+  @override
+  String get addMatLater => 'Lo decido después';
+
+  @override
+  String get addMatLaterHint => 'El tapiz se añade sin encargado';
+
+  @override
+  String get matQrTitle => '¿No tiene cuenta en Brackety?';
+
+  @override
+  String get matQrHint =>
+      'Escribe su nombre y que escanee el QR con su móvil. Entra solo en este evento.';
+
+  @override
+  String get matQrNameExample => 'Por ejemplo, Marta Gil';
+
+  @override
+  String get matQrCreate => 'Crear acceso por QR';
+
+  @override
+  String get matQrShort => 'QR';
+
+  @override
+  String get matManagerNone => 'Sin encargado';
+
+  @override
+  String get importStepTemplate => 'Plantilla';
+
+  @override
+  String get importStepUpload => 'Subir';
+
+  @override
+  String get importStepReview => 'Revisar';
+
+  @override
+  String importStepOf(int step, int total, String name) {
+    return 'Paso $step de $total: $name';
+  }
+
+  @override
+  String get importTemplateTitle => 'Rellena la plantilla';
+
+  @override
+  String get importTemplateBody =>
+      'Una fila por alumno. Rellénala con tu hoja de cálculo y guárdala como CSV, separado por punto y coma.';
+
+  @override
+  String get importColColumn => 'Columna';
+
+  @override
+  String get importColWhat => 'Qué poner';
+
+  @override
+  String get importColExample => 'Ejemplo';
+
+  @override
+  String get importColRequired => 'Obligatorio';
+
+  @override
+  String get importColBirth => 'Día/mes/año. Obligatorio';
+
+  @override
+  String get importColSex => 'Mujer u Hombre (vale M, H o F)';
+
+  @override
+  String get importColIfAsked => 'Si el evento lo pide';
+
+  @override
+  String get importColWeight => 'Si el evento lo pide. Con coma o punto';
+
+  @override
+  String get importColCategory => 'Opcional: sin ella, la de su edad';
+
+  @override
+  String get importColFirstNameExample => 'Lucía';
+
+  @override
+  String get importColLastNameExample => 'García López';
+
+  @override
+  String get importColSexExample => 'Mujer';
+
+  @override
+  String get importColCategoryExample => '8-10 años';
+
+  @override
+  String get importAiTitle =>
+      '¿Tienes la lista en PDF, en una foto o en otro formato?';
+
+  @override
+  String get importAiBody =>
+      'Puedes pedírselo a la IA que uses. Copia este texto y pégaselo junto con tu lista: te devolverá la plantilla rellena. Revisa el resultado antes de subirlo.';
+
+  @override
+  String importAiPrompt(String header) {
+    return 'Convierte la lista de alumnos que te adjunto (PDF, foto, Excel o texto) en un CSV para Brackety.\nUsa esta cabecera exacta, separada por punto y coma:\n$header\nReglas:\n- Una fila por alumno, en el mismo orden que la lista.\n- fecha_nacimiento en formato dd/mm/aaaa.\n- sexo: Mujer u Hombre. Si la lista no lo dice, déjalo vacío: no lo deduzcas del nombre.\n- estatura_cm en centímetros y peso_kg en kilos con coma decimal (27,5), solo si aparecen.\n- categoria vacía, salvo que la lista la indique.\n- No inventes nada: si falta un dato, deja la celda vacía y avísame al final de qué alumnos faltan datos.\nDevuélveme el CSV en un bloque de texto para copiarlo, sin nada más dentro.';
+  }
+
+  @override
+  String get importAiCopy => 'Copiar el texto';
+
+  @override
+  String get importAiCopied => 'Texto copiado';
+
+  @override
+  String get importAiPrivacy =>
+      'La lista tiene datos personales, a menudo de menores. Al pegarla en una IA, esos datos llegan a ese servicio: usa solo una que tu club pueda usar con estos datos.';
+
+  @override
+  String get importTemplateDone => 'Ya la tengo rellena';
+
+  @override
+  String get liveSharedTitle => 'Combates repartidos';
+
+  @override
+  String liveSharedLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count combates: los coge el primer tapiz libre',
+      one: 'Queda 1 combate: lo coge el primer tapiz libre',
+      zero: 'Todos disputados',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorMatsShared =>
+      'Esta categoría reparte sus combates entre los tapices libres: sus grupos no eligen tapiz.';
+
+  @override
+  String get errorNoTiebreakDue =>
+      'Ningún empate de este grupo espera un combate de desempate.';
+
+  @override
+  String get importPickCsv => 'Elegir el CSV';
+
+  @override
+  String get importCsvBody =>
+      'Rellena la plantilla y guárdala como CSV (en Excel: Archivo > Guardar como > CSV). Se lee en este dispositivo y no se envía nada hasta revisar.';
+
+  @override
+  String importCsvRead(int count, String file) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alumnos leídos de $file',
+      one: '1 alumno leído de $file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCsvErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Corrige estas $count líneas del archivo y vuelve a elegirlo:',
+      one: 'Corrige esta línea del archivo y vuelve a elegirlo:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCsvLine(int line, String problem) {
+    return 'Línea $line: $problem';
+  }
+
+  @override
+  String get importCsvEmpty => 'el archivo está vacío';
+
+  @override
+  String importCsvHeader(String header) {
+    return 'la primera fila no es la de la plantilla ($header)';
+  }
+
+  @override
+  String get importCsvExtra => 'tiene más columnas que la plantilla';
+
+  @override
+  String importCsvSex(String value) {
+    return 'sexo «$value»: escribe Mujer u Hombre';
+  }
+
+  @override
+  String importCsvHeight(String value) {
+    return 'estatura «$value»: centímetros sin decimales, como 128';
+  }
+
+  @override
+  String importCsvWeight(String value) {
+    return 'peso «$value»: kilos con coma, como 27,5';
+  }
+
+  @override
+  String importReview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Revisar $count alumnos',
+      one: 'Revisar 1 alumno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importCheckError =>
+      'No se ha podido comprobar la lista. Inténtalo de nuevo.';
+
+  @override
+  String entriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inscritos',
+      one: '1 inscrito',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entriesSearch => 'Buscar por nombre';
+
+  @override
+  String get entriesRegister => 'Inscribir';
+
+  @override
+  String get entriesMore => 'Más acciones';
+
+  @override
+  String get entriesImportCsv => 'Importar desde CSV';
+
+  @override
+  String get entriesExport => 'Exportar inscripciones';
+
+  @override
+  String get entriesAll => 'Todos';
+
+  @override
+  String get entriesUngrouped => 'Sin grupo';
+
+  @override
+  String get entriesMissing => 'Faltan datos';
+
+  @override
+  String get entriesAnyCategory => 'Todas las categorías';
+
+  @override
+  String get entriesAnyClub => 'Todos los clubes';
+
+  @override
+  String get entriesNoMatch => 'Nadie coincide con la búsqueda o los filtros.';
+
+  @override
+  String get entriesPick => 'Elige a alguien de la lista para ver sus datos.';
+
+  @override
+  String get entriesNoHeight => 'Falta estatura';
+
+  @override
+  String get entriesNoWeight => 'Falta peso';
+
+  @override
+  String entriesAge(int age) {
+    return '$age años';
+  }
+
+  @override
+  String get entriesBirth => 'Nacimiento';
+
+  @override
+  String get entriesHeight => 'Estatura';
+
+  @override
+  String get entriesGroup => 'Grupo';
+
+  @override
+  String get entriesEdit => 'Editar';
+
+  @override
+  String get entriesDelete => 'Borrar inscripción';
+
+  @override
+  String get entriesDeleteBody =>
+      'Se borra su inscripción en este evento. No se puede deshacer.';
+
+  @override
+  String get entryStepPerson => 'Persona';
+
+  @override
+  String get entryStepCompetition => 'Competición';
+
+  @override
+  String get entryStepConfirm => 'Confirmar';
+
+  @override
+  String get entryNext => 'Siguiente';
+
+  @override
+  String get entryBack => 'Atrás';
+
+  @override
+  String entryByAge(String category) {
+    return 'Por edad le toca $category.';
+  }
+
+  @override
+  String get entryNoAgeCategory =>
+      'Ninguna categoría cubre su edad: elige una a mano.';
+
+  @override
+  String entryConsent(String privacy) {
+    return 'La persona inscrita (o su madre, padre o tutor si es menor) conoce la $privacy de Brackety y acepta que sus datos se guarden para gestionar el evento.';
+  }
+
+  @override
+  String get entryConsentRequired => 'Marca la casilla para inscribir.';
+
+  @override
+  String get testRulebookHint =>
+      'Solo para esta prueba. Si no subes ninguno, el encargado ve el reglamento general.';
+
+  @override
+  String get testRestTitle => 'Descanso';
+
+  @override
+  String get testRest => 'Descanso mínimo entre combates (segundos)';
+
+  @override
+  String testRestHint(int seconds) {
+    return 'El del evento son $seconds s. Se puede cambiar aunque ya haya combates jugados.';
+  }
+
+  @override
+  String get testRestInvalid => 'Entre 0 y 600 segundos';
+
+  @override
+  String get testWarningsTitle => 'Advertencias';
+
+  @override
+  String get testWarningPoints => 'Puntos al rival por advertencia';
+
+  @override
+  String get testWarningPointsHint =>
+      'Separados por comas: la 1.ª, la 2.ª… La última se repite. Ejemplo: 0, 1, 2';
+
+  @override
+  String get testWarningPointsInvalid =>
+      'Números de 0 a 20 separados por comas (hasta 10)';
+
+  @override
+  String get testDisqualifyAt => 'Advertencias para descalificar';
+
+  @override
+  String get testDisqualifyAtHint => '0: nunca descalifica.';
+
+  @override
+  String get testDisqualifyAtInvalid => 'Entre 0 y 10';
+
+  @override
+  String get testOwnReasons => 'Motivos propios de esta prueba';
+
+  @override
+  String get testOwnReasonsOn => 'El árbitro elige entre los de abajo.';
+
+  @override
+  String get testOwnReasonsOff =>
+      'Usa la lista global del evento (si la cambias, esta prueba la sigue):';
+
+  @override
+  String get testReasons => 'Motivos';
+
+  @override
+  String get testReasonsHint =>
+      'Uno por línea. «Otro» siempre se puede escribir a mano.';
+
+  @override
+  String get testReasonsInvalid => 'Hasta 20 motivos de 60 letras como mucho';
+
+  @override
+  String get testRulebookTitle => 'Reglamento de la prueba';
+
+  @override
+  String get testRulebookAfterSave =>
+      'Guarda la prueba para poder subir su reglamento.';
+
+  @override
+  String get rulebookNow => 'Ahora en tu tapiz';
+
+  @override
+  String get rulebookGeneral => 'Reglamento general';
+
+  @override
+  String get rulebookGeneralHint => 'Para las pruebas sin reglamento propio';
+
+  @override
+  String get rulebookLoading => 'Cargando el reglamento…';
+
+  @override
+  String get rulebookRetry => 'Reintentar';
+
+  @override
+  String get rulebookUnreadable => 'Este PDF no se puede mostrar';
+
+  @override
+  String get rulebookUnreadableHint =>
+      'El archivo está dañado o protegido. Puedes descargarlo y abrirlo con otra app.';
+
+  @override
+  String get rulebookDownload => 'Descargar PDF';
+
+  @override
+  String get rulebookFullScreen => 'Abrir a pantalla completa';
+
+  @override
+  String get rulebookClose => 'Cerrar el reglamento';
+
+  @override
+  String get rulebookSearch => 'Buscar en el reglamento';
+
+  @override
+  String get rulebookSearchClose => 'Cerrar búsqueda';
+
+  @override
+  String get rulebookPrevMatch => 'Resultado anterior';
+
+  @override
+  String get rulebookNextMatch => 'Resultado siguiente';
+
+  @override
+  String get rulebookNoMatches => 'Sin resultados';
+
+  @override
+  String rulebookPage(int page, int count) {
+    return 'Página $page de $count';
+  }
+
+  @override
+  String get rulebookZoomIn => 'Ampliar';
+
+  @override
+  String get rulebookZoomOut => 'Reducir';
+
+  @override
+  String get rulebookFitWidth => 'Ajustar al ancho';
+
+  @override
+  String get rulebookOutline => 'Índice';
+
+  @override
+  String get rulebookMore => 'Más opciones del reglamento';
+
+  @override
+  String rulebookMatches(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String groupCreatedTitle(int number) {
+    return 'Grupo $number creado';
+  }
+
+  @override
+  String groupCreatedPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count integrantes',
+      one: '1 integrante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupCreatedGoesTo(String mat) {
+    return 'Va al $mat';
+  }
+
+  @override
+  String groupCreatedLeft(int count, String category) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count sin grupo en $category.',
+      one: 'Queda 1 sin grupo en $category.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupCreatedAllDone(String category) {
+    return 'Todos los de $category tienen grupo.';
+  }
+
+  @override
+  String get groupCreatedNext => 'Crear el siguiente grupo';
+
+  @override
+  String get groupCreatedOtherCategory => 'Ir a otra categoría';
+
+  @override
+  String get clubMatLive => 'En directo';
+
+  @override
+  String get clubMatWatchFull => 'Ver en pantalla completa';
+
+  @override
+  String clubMatScore(int red, int blue) {
+    return 'Rojo $red, azul $blue';
+  }
+
+  @override
+  String get clubMatWaiting => 'Esperando combate';
+
+  @override
+  String get clubMatWaitingBody =>
+      'Cuando el encargado empiece el siguiente, lo verás aquí en directo.';
+
+  @override
+  String clubMatLastFinished(String time) {
+    return 'Último acabado a las $time';
+  }
+
+  @override
+  String clubMatDone(int number) {
+    return 'Tapiz $number acabado';
+  }
+
+  @override
+  String clubMatDoneBody(String time) {
+    return 'El último acabó a las $time.';
+  }
+
+  @override
+  String standingsTiesTitle(int count) {
+    return 'Empate por decidir ($count)';
+  }
+
+  @override
+  String standingsInPlayTitle(int count) {
+    return 'En juego ($count)';
+  }
+
+  @override
+  String standingsDoneTitle(int count) {
+    return 'Acabados ($count)';
+  }
+
+  @override
+  String standingsAllDone(int mat) {
+    return 'Todos los grupos del Tapiz $mat han acabado';
+  }
+
+  @override
+  String get standingsAllDoneBody =>
+      'Están en «Acabados», plegados. Ábrelo para ver cada podio.';
+
+  @override
+  String get watchLatest => 'Lo último';
+
+  @override
+  String watchWaitingNext(String mat) {
+    return 'Esperando el siguiente combate del $mat. Te avisamos aquí al empezar.';
+  }
+
+  @override
+  String watchNewMatch(String mat) {
+    return 'Ha empezado otro combate en el $mat';
+  }
+
+  @override
+  String watchNewMatchWho(int group, String red, String blue) {
+    return 'Grupo $group: $red contra $blue';
+  }
+
+  @override
+  String get watchNewMatchOpen => 'Ver el nuevo combate';
+
+  @override
+  String get watchStayHere => 'Quedarme aquí';
+
+  @override
+  String get notFoundTitle => 'Esta página no existe';
+
+  @override
+  String notFoundBody(String path) {
+    return 'La dirección $path no lleva a ninguna pantalla. Puede que el enlace esté mal copiado o que la pantalla haya cambiado de sitio.';
+  }
+
+  @override
+  String get notFoundToEvents => 'Ir a Mis eventos';
+
+  @override
+  String get notFoundToStart => 'Ir al inicio';
+
+  @override
+  String setupLess(String label) {
+    return 'Menos: $label';
+  }
+
+  @override
+  String setupMore(String label) {
+    return 'Más: $label';
+  }
+
+  @override
+  String get setupNoDate => 'sin fecha';
+
+  @override
+  String get setupClearDate => 'Quitar la fecha';
+
+  @override
+  String get setupSport => 'Deporte';
+
+  @override
+  String setupSportNoRules(String name) {
+    return '$name (sin reglas todavía)';
+  }
+
+  @override
+  String get setupKindTitle => '¿Qué vas a organizar?';
+
+  @override
+  String get setupKindHint =>
+      'Lo demás se elige en los pasos siguientes; todo se puede cambiar después en Ajustes.';
+
+  @override
+  String get setupKindLeagueHint =>
+      'Varias fases que suman en una clasificación.';
+
+  @override
+  String get setupLeagueTitle => 'La liga';
+
+  @override
+  String get setupLeagueHint =>
+      'Las fases, sus fechas y deportes van en el paso siguiente.';
+
+  @override
+  String get setupTournamentTitle => 'El torneo';
+
+  @override
+  String get setupDateTitle => 'Fecha y lugar';
+
+  @override
+  String get setupPhaseName => 'Nombre de la fase';
+
+  @override
+  String get setupDate => 'Fecha';
+
+  @override
+  String get setupPlace => 'Lugar';
+
+  @override
+  String get setupOptional => 'Opcional';
+
+  @override
+  String get setupGlobalStandings => 'Clasificación global';
+
+  @override
+  String get setupGlobalStandingsHint =>
+      'Además de la de cada categoría, una con todas juntas.';
+
+  @override
+  String get setupMedals => 'Medallas y empates';
+
+  @override
+  String get setupChange => 'Cambiar';
+
+  @override
+  String setupMedalsOwn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categorías con medallas propias',
+      one: '1 categoría con medallas propias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get setupDone => 'Hecho';
+
+  @override
+  String get setupMedalsByCategory => 'Categorías con medallas distintas';
+
+  @override
+  String get setupMedalsByCategoryHint =>
+      'Por defecto todas dan las mismas medallas.';
+
+  @override
+  String get setupMedalsAsEvent => 'Como el evento';
+
+  @override
+  String get setupMatsKnown => 'Ya lo sé';
+
+  @override
+  String get setupMatsOnTheDay => 'Lo decido el día';
+
+  @override
+  String get setupPhasesTitle => 'Fases';
+
+  @override
+  String get setupPhasesHint =>
+      'Ahora se crea la primera; cada una de las demás se prepara cuando le toque, con lo que ya sepas de ella.';
+
+  @override
+  String get setupSameSport => '¿Todas las fases del mismo deporte?';
+
+  @override
+  String get setupFirstPhaseSport => 'Deporte de la Fase 1';
+
+  @override
+  String get setupPhaseCount => 'Número de fases';
+
+  @override
+  String setupPhaseN(int number) {
+    return 'Fase $number';
+  }
+
+  @override
+  String get setupMatsLabel => 'Tapices (opcional)';
+
+  @override
+  String setupAges(int min, int max) {
+    return 'De $min a $max años';
+  }
+
+  @override
+  String setupAgesFrom(int min) {
+    return 'De $min años en adelante';
+  }
+
+  @override
+  String get setupCategoriesTitle => 'Categorías';
+
+  @override
+  String get setupCategoriesHint =>
+      'Solo nombre y edades. Cómo compite cada una (individual o por equipos, grupos, tiempos) lo dice cada prueba.';
+
+  @override
+  String get setupCategoriesEmpty =>
+      'Sin categorías todavía: añade al menos una. Si van todos juntos, una de 0 años en adelante.';
+
+  @override
+  String get setupAgesInvalid => 'Edades entre 0 y 120.';
+
+  @override
+  String get setupCategoryNameTaken => 'Ya hay una categoría con ese nombre.';
+
+  @override
+  String get setupAgesNoTop => 'Vacío: sin tope';
+
+  @override
+  String get testFormatTitle => 'Cómo se compite';
+
+  @override
+  String get testFormatTeams => 'Por equipos';
+
+  @override
+  String get testTeamSize => 'Personas por equipo';
+
+  @override
+  String get testGroupsFrom => 'Grupos de, como mínimo';
+
+  @override
+  String get testGroupsTo => 'Grupos de, como máximo';
+
+  @override
+  String get testReturnLegHint => 'Todos contra todos dos veces.';
+
+  @override
+  String get testMatsTitle => 'Tapices';
+
+  @override
+  String get testMatsOwn => 'Un tapiz por grupo';
+
+  @override
+  String get testMatsShared => 'Al primer tapiz libre';
+
+  @override
+  String get testWildcards => 'Comodines';
+
+  @override
+  String get testWildcardsHint =>
+      'El ayudante puede completar un grupo o un equipo con alguien que ya tiene uno; sus combates no le puntúan. Vale para todo el evento.';
+
+  @override
+  String testTeamsOf(int count) {
+    return 'Equipos de $count';
+  }
+
+  @override
+  String get testNoLimit => 'sin límite';
+
+  @override
+  String get testPlaysTitle => 'Categorías que la juegan';
+
+  @override
+  String get testPlaysNoCategories =>
+      'Todavía no hay categorías: añádelas en su paso.';
+
+  @override
+  String testVariantOf(String summary) {
+    return 'Variante: $summary';
+  }
+
+  @override
+  String get testVariant => 'Variante';
+
+  @override
+  String testVariantTitle(String category) {
+    return 'Variante de $category';
+  }
+
+  @override
+  String get testAsTheTest => 'Como la prueba';
+
+  @override
+  String get testVariantEmptyHint => 'Vacío: como la prueba';
+
+  @override
+  String get testVariantOwnActions => 'Acciones propias';
+
+  @override
+  String get setupTemplateTitle => 'Añadir prueba';
+
+  @override
+  String get setupTemplateHint =>
+      'Empieza con las reglas de un deporte y cámbialas a tu gusto.';
+
+  @override
+  String get setupTemplateNoRules =>
+      'Reglas pendientes: todavía no se puede usar';
+
+  @override
+  String setupTemplateRules(String length, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count acciones',
+      one: '1 acción',
+    );
+    return '$length por combate, $_temp0';
+  }
+
+  @override
+  String get setupCopyFrom => 'Copiar de otro evento o fase';
+
+  @override
+  String get setupCopyFromHint =>
+      'Por ejemplo, las pruebas del Trofeo de Navidad.';
+
+  @override
+  String get setupBlankTest => 'Prueba en blanco';
+
+  @override
+  String get setupPointAction => 'Punto';
+
+  @override
+  String setupCopyAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Añadir $count',
+      one: 'Añadir 1',
+      zero: 'Añadir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get setupCopyNoEvents => 'No organizas otros eventos todavía.';
+
+  @override
+  String get setupCopyNoTests => 'Este evento no tiene pruebas.';
+
+  @override
+  String get setupTestsTitle => 'Pruebas';
+
+  @override
+  String get setupTestsHint =>
+      'Cada prueba dice sus reglas, cómo compiten sus categorías y la variante de cada una.';
+
+  @override
+  String get setupTestsEmpty => 'Sin pruebas todavía: añade al menos una.';
+
+  @override
+  String get setupTestsEmptyPhase =>
+      'Sin pruebas propias: puedes traer las de la fase anterior en «Qué se trae» o prepararlas después en Ajustes.';
+
+  @override
+  String setupTestPlayedBy(String categories) {
+    return 'La juegan: $categories';
+  }
+
+  @override
+  String get setupOrderTitle => 'Orden en cada categoría';
+
+  @override
+  String get setupOrder => 'Ordenar';
+
+  @override
+  String get presetGroups => 'Creador de grupos';
+
+  @override
+  String get presetMat => 'Encargado de tapiz';
+
+  @override
+  String get presetPodiums => 'Entregador de premios';
+
+  @override
+  String get presetControl => 'Mesa de control';
+
+  @override
+  String get presetEntries => 'Inscripción y pesaje';
+
+  @override
+  String get presetView => 'Solo mirar';
+
+  @override
+  String get personQrTitle => 'Acceso por QR';
+
+  @override
+  String get personInviteTitle => 'Invitar al equipo';
+
+  @override
+  String get personCreateQr => 'Crear QR';
+
+  @override
+  String get personSendInvite => 'Enviar invitación';
+
+  @override
+  String get personByEmail => 'Por email';
+
+  @override
+  String get personByQr => 'Por QR';
+
+  @override
+  String get personQrHint =>
+      'Para quien no tiene cuenta: entra escaneando el QR y solo vale para esta fase.';
+
+  @override
+  String get personEmailHint =>
+      'Le llega un enlace; entra con su cuenta o la crea.';
+
+  @override
+  String get personEmail => 'Email';
+
+  @override
+  String get personEmailInvalid => 'Escribe un email válido.';
+
+  @override
+  String get personName => 'Nombre';
+
+  @override
+  String get personScope => 'Para';
+
+  @override
+  String get personAllPhases => 'Todas las fases';
+
+  @override
+  String get personThisPhase => 'Solo esta fase';
+
+  @override
+  String get personWhatTheyDo => 'Qué puede hacer';
+
+  @override
+  String get setupTeamTitle => 'Equipo';
+
+  @override
+  String get setupTeamHint =>
+      'Ayudantes y encargados: cada uno con lo que puede hacer. Puedes añadirlos después en Ajustes.';
+
+  @override
+  String get setupTeamEmpty => 'Nadie todavía. Sin equipo, lo haces todo tú.';
+
+  @override
+  String get setupTeamQrLater => 'QR al crear';
+
+  @override
+  String get setupTeamInviteLater => 'Se invita al crear';
+
+  @override
+  String setupRemovePerson(String name) {
+    return 'Quitar a $name';
+  }
+
+  @override
+  String get setupCreateQr => 'Crear acceso por QR';
+
+  @override
+  String setupMatsAsBefore(int count) {
+    return 'Como la anterior ($count)';
+  }
+
+  @override
+  String get setupMatsOther => 'Otro número';
+
+  @override
+  String get setupCarryTitle => 'Qué se trae';
+
+  @override
+  String get setupCarryHint =>
+      'De la fase anterior. Lo que no traigas lo puedes preparar después en Ajustes.';
+
+  @override
+  String get setupCarryStaff => 'Equipo y permisos';
+
+  @override
+  String get setupCarryStaffHint =>
+      'Menos quien entró por QR o era solo para esa fase.';
+
+  @override
+  String get setupMatsManagersTitle => 'Tapices y encargados';
+
+  @override
+  String get setupMatsManagersHint =>
+      'Cada fase puede tener más o menos tapices. El encargado se puede cambiar luego en Ajustes › Tapices.';
+
+  @override
+  String get setupMatAsBefore => 'Como en la fase anterior';
+
+  @override
+  String get setupMatChanged => 'Cambiado';
+
+  @override
+  String get setupMatNew => 'Nuevo en esta fase';
+
+  @override
+  String setupMatTaken(String name, int number) {
+    return '$name · Tapiz $number';
+  }
+
+  @override
+  String get setupMatsNoStaff =>
+      'No traes el equipo de la fase anterior, así que aún no hay a quién elegir. Invítalo en Ajustes › Equipo y elige los encargados en Ajustes › Tapices.';
+
+  @override
+  String get setupMatsNobodyCan =>
+      'Nadie del equipo que traes puede llevar un tapiz. Dale el permiso «Llevar su tapiz» en Ajustes › Equipo y elige los encargados en Ajustes › Tapices.';
+
+  @override
+  String setupMatsSummary(int mats, int managed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mats,
+      locale: localeName,
+      other: '$mats tapices',
+      one: '1 tapiz',
+    );
+    return '$_temp0 · $managed con encargado';
+  }
+
+  @override
+  String get setupCarryCategories => 'Categorías';
+
+  @override
+  String get setupCarryCategoriesHint =>
+      'Las mismas en todas las fases. Sin ellas, todos juntos en una.';
+
+  @override
+  String get setupCarryClubs => 'Clubes';
+
+  @override
+  String get setupCarryClubsHint => 'Los clubes que participan.';
+
+  @override
+  String get setupCarryMeasures => 'Peso y estatura';
+
+  @override
+  String get setupCarryMeasuresHint => 'Lo que se pide de cada inscrito.';
+
+  @override
+  String get setupCarryTests => 'Pruebas';
+
+  @override
+  String get setupCarryTestsHint =>
+      'Apagado por defecto: cada fase prepara las suyas.';
+
+  @override
+  String get setupCarryTestsOwn => 'Esta fase ya tiene las suyas.';
+
+  @override
+  String get setupEntriesTitle => 'Inscritos';
+
+  @override
+  String setupEntriesAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Volver a inscribir a las $count',
+      one: 'Volver a inscribir a 1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get setupEntriesAllHint =>
+      'Todos los de la liga, con sus datos de la última fase.';
+
+  @override
+  String get setupEntriesSome => 'Elegir a quién';
+
+  @override
+  String setupEntriesChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elegidas',
+      one: '1 elegida',
+      zero: 'Nadie elegido todavía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get setupEntriesChoose => 'Elegir a quién';
+
+  @override
+  String get setupEntriesNone => 'Nadie todavía';
+
+  @override
+  String get setupEntriesNoneHint =>
+      'Se inscriben después desde Inscripciones.';
+
+  @override
+  String setupEntriesMinors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hay $count menores',
+      one: 'Hay 1 menor',
+    );
+    return '$_temp0: hace falta el consentimiento de sus tutores.';
+  }
+
+  @override
+  String get setupEntriesEveryCategory => 'Todas';
+
+  @override
+  String setupEntriesMarkVisible(int count) {
+    return 'Marcar los $count que se ven';
+  }
+
+  @override
+  String setupEntriesUnmarkVisible(int count) {
+    return 'Desmarcar los $count que se ven';
+  }
+
+  @override
+  String get setupProblemName => 'Falta el nombre.';
+
+  @override
+  String get setupProblemDate => 'Falta la fecha.';
+
+  @override
+  String get setupProblemSport => 'Falta el deporte.';
+
+  @override
+  String get setupProblemCategories => 'Falta al menos una categoría.';
+
+  @override
+  String get setupProblemTests => 'Falta al menos una prueba.';
+
+  @override
+  String setupWarnCategoryWithoutTests(String category) {
+    return '$category no juega ninguna prueba.';
+  }
+
+  @override
+  String setupWarnTestWithoutCategories(String test) {
+    return 'Nadie juega $test.';
+  }
+
+  @override
+  String get setupWarnNoMats =>
+      'Sin tapices todavía: los añades en Ajustes antes del día.';
+
+  @override
+  String get setupReviewTitle => 'Revisar';
+
+  @override
+  String get setupReviewHint => 'Todo se puede cambiar después en Ajustes.';
+
+  @override
+  String get setupNoName => 'Sin nombre';
+
+  @override
+  String setupReviewPhases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fases',
+      one: '1 fase',
+    );
+    return '$_temp0; ahora se crea la primera';
+  }
+
+  @override
+  String get setupEntriesAllShort => 'Todos los de la liga';
+
+  @override
+  String get setupStepKind => 'Tipo';
+
+  @override
+  String get setupStepEvent => 'Datos';
+
+  @override
+  String get setupNewLeague => 'Nueva liga';
+
+  @override
+  String get setupNewTournament => 'Nuevo torneo';
+
+  @override
+  String setupPreparePhase(int number) {
+    return 'Preparar la Fase $number';
+  }
+
+  @override
+  String get setupDraftSaved =>
+      'Borrador guardado: lo sigues desde Mis eventos.';
+
+  @override
+  String get setupOffline =>
+      'Sin conexión: no se ha creado nada. Inténtalo de nuevo cuando vuelva la red.';
+
+  @override
+  String get setupFailed => 'No se ha podido crear: no se ha guardado nada.';
+
+  @override
+  String get setupSaveDraft => 'Guardar borrador y salir';
+
+  @override
+  String get setupCreateTournament => 'Crear torneo';
+
+  @override
+  String get setupPrepare => 'Preparar la fase';
+
+  @override
+  String get setupNext => 'Siguiente';
+
+  @override
+  String get setupBack => 'Atrás';
+
+  @override
+  String setupStepOf(int number, int count, String name) {
+    return 'Paso $number de $count: $name';
+  }
+
+  @override
+  String get draftsTitle => 'Borradores';
+
+  @override
+  String draftsSaved(String when) {
+    return 'Guardado el $when';
+  }
+
+  @override
+  String get draftsDelete => 'Borrar borrador';
+
+  @override
+  String draftsDeleteConfirm(String title) {
+    return '¿Borrar el borrador «$title»? No se puede deshacer.';
+  }
+
+  @override
+  String get leagueClose => 'Cerrar la liga';
+
+  @override
+  String get leagueCloseConfirm =>
+      'La liga pasa a Finalizados. Los resultados se pueden seguir corrigiendo, y se puede volver a abrir desde la liga.';
+
+  @override
+  String get leagueClosed => 'Liga cerrada: está en Finalizados.';
+
+  @override
+  String get homeBetweenPhases => 'Entre fases';
+
+  @override
+  String get homeGoesOnQuestion => '¿Sigue la liga?';
+
+  @override
+  String get homeGoesOnHint =>
+      'Esta liga no dijo cuántas fases tiene. Si sigue, prepara la siguiente; si no, ciérrala y pasará a Finalizados.';
+
+  @override
+  String homeGoesOnYes(int number) {
+    return 'Sí, preparar la Fase $number';
+  }
+
+  @override
+  String get homeGoesOnNo => 'No, cerrar la liga';
+
+  @override
+  String homePhaseOverOn(String date) {
+    return 'Acabada el $date';
+  }
+
+  @override
+  String homePhaseToPrepare(String date) {
+    return '$date · por preparar';
+  }
+
+  @override
+  String get leaguePlanCount => 'Número de fases';
+
+  @override
+  String get leaguePlanOpenHint =>
+      'Sin número fijo: al acabar cada fase se pregunta si la liga sigue.';
+
+  @override
+  String get leaguePlanToPrepare => 'por preparar';
+
+  @override
+  String get leagueReopen => 'Volver a abrir la liga';
+
+  @override
+  String get errorDraftTooBig =>
+      'El borrador es demasiado grande para guardarse.';
+
+  @override
+  String get errorFormatDiffers =>
+      'Una categoría juega dos pruebas con formatos distintos: deja el mismo formato en las dos.';
+
+  @override
+  String get errorOrderInvalid =>
+      'El orden de las pruebas no coincide con las pruebas de la categoría. Vuelve a abrir el evento y prueba otra vez.';
+
+  @override
+  String get errorPhasesBelowPlayed =>
+      'La liga ya tiene más fases que ese número.';
+
+  @override
+  String get errorPlanInvalid =>
+      'Hay una fase prevista repetida o más allá del número de fases.';
+
+  @override
+  String get errorStaffEmailRequired =>
+      'Falta el email de una persona del equipo.';
+
+  @override
+  String get errorStaffNameRequired =>
+      'Falta el nombre de una persona del equipo con acceso por QR.';
+
+  @override
+  String get errorTooManyDrafts =>
+      'Ya tienes 20 borradores: borra alguno para guardar otro.';
+
+  @override
+  String get errorUnknownCategory =>
+      'Una de las categorías ya no existe o está repetida. Vuelve a abrir el evento y prueba otra vez.';
+
+  @override
+  String get settingsRulesInTests =>
+      'Cada prueba tiene su duración, sus puntos y su diferencia: se cambian en Ajustes › Pruebas.';
+
+  @override
+  String get divisionTitle => 'Dividir por peso o estatura';
+
+  @override
+  String get divisionHint =>
+      'Como en cualquier arte marcial: una categoría por cada clase dentro de estas edades.';
+
+  @override
+  String get divisionNone => 'No dividir';
+
+  @override
+  String get divisionWeight => 'Por peso';
+
+  @override
+  String get divisionHeight => 'Por estatura';
+
+  @override
+  String divisionLimits(String unit) {
+    return 'Límites en $unit';
+  }
+
+  @override
+  String get divisionLimitsHint => 'Separados por comas. Ej.: 30, 40, 50';
+
+  @override
+  String get divisionLimitsInvalid =>
+      'Escribe números entre 1 y 300, separados por comas.';
+
+  @override
+  String get divisionOver => 'Más de';
+
+  @override
+  String get divisionUpTo => 'Hasta';
+
+  @override
+  String get divisionOpen => 'Sin límite';
+
+  @override
+  String get divisionEmptyClass => '«Más de» tiene que ser menor que «Hasta».';
+
+  @override
+  String get divisionNoLimits => 'Pon al menos un límite o elige «No dividir».';
+
+  @override
+  String get categoryNoTop => 'Sin tope';
+
+  @override
+  String categoryAgesTaken(String ages) {
+    return 'Ya usadas: $ages';
+  }
+
+  @override
+  String categoryClash(String name) {
+    return 'Coincide con «$name». Cambia las edades o divide por peso o estatura.';
+  }
+
+  @override
+  String categoryAddSeveral(int count) {
+    return 'Añadir $count categorías';
+  }
+
+  @override
+  String get setupSportHelp =>
+      '¿No está tu deporte? Déjalo sin elegir: las reglas las pones tú en Pruebas.';
+
+  @override
+  String get setupSeveralTests => 'Varias pruebas en el evento';
+
+  @override
+  String setupSeveralTestsHint(String sport) {
+    return 'Por ejemplo, Tambo y Grappling el mismo día. Si no, todas las categorías compiten con las reglas de $sport y te saltas el paso Pruebas.';
+  }
+
+  @override
+  String setupSportRules(String sport) {
+    return 'Todas las categorías, con las reglas de $sport. Se cambian después en Ajustes › Pruebas.';
+  }
+
+  @override
+  String get testMoreOptions => 'Más opciones';
+
+  @override
+  String get testMoreOptionsHint =>
+      'Grupos, tapices, desempates, descanso, advertencias y reglamento';
+
+  @override
+  String get setupCopyPickEvent => '¿De qué evento o fase?';
+
+  @override
+  String get setupCopyPickTests => 'Marca las pruebas que quieres copiar';
+
+  @override
+  String get setupTemplateBlankHint =>
+      'Pones tú la duración y las acciones que puntúan.';
+
+  @override
+  String get categoryMoreFormat =>
+      'Duración propia, equipos, grupos, tapices y medallas';
+
+  @override
+  String get categoryMorePodium => 'Medallas y empates propios';
+
+  @override
+  String get setupSportNone => 'Ninguno de la lista';
+
+  @override
+  String get settingsMoreHint =>
+      'Equipos, superioridad, descanso mínimo y puntos por asistir';
+
+  @override
+  String get setupMoreHint => 'Medallas, empates, peso y estatura';
+
+  @override
+  String get setupSaveDraftShort => 'Guardar borrador';
+
+  @override
+  String get presetAdmin => 'Administrador del evento';
+
+  @override
+  String get presetAdminHint => 'Todo lo del día salvo el personal y reabrir';
+
+  @override
+  String get presetMatHint => 'Arbitra los combates de su tapiz';
+
+  @override
+  String get presetGroupsHint =>
+      'Hace grupos y equipos; apunta pesos y estaturas';
+
+  @override
+  String get presetPodiumsHint =>
+      'Ve los podios y marca las medallas entregadas';
+
+  @override
+  String get presetControlHint =>
+      'Mueve grupos y combates; resuelve revisiones';
+
+  @override
+  String get presetEntriesHint =>
+      'Da de alta alumnos; apunta pesos y estaturas';
+
+  @override
+  String get presetViewHint => 'Ve grupos, tapices y combates sin cambiar nada';
+
+  @override
+  String get presetCustom => 'Personalizado';
+
+  @override
+  String get presetCustomHint => 'Marca tú cada permiso';
+
+  @override
+  String get presetLabel => 'Tipo de ayudante';
+
+  @override
+  String get presetChoose => 'Elige qué hará';
+
+  @override
+  String get presetNoneYet =>
+      'Elige qué hará para poder continuar. No se marca nada por defecto.';
+
+  @override
+  String get presetCan => 'Podrá';
+
+  @override
+  String get presetSomethingElse => '¿Algo distinto? Elige «Personalizado».';
+
+  @override
+  String get permissionsBefore => 'Antes de competir';
+
+  @override
+  String get permissionsOnMat => 'En el tapiz';
+
+  @override
+  String get permissionsDesk => 'Mesa del evento';
+
+  @override
+  String get permissionsEnd => 'Al terminar';
+
+  @override
+  String get permissionsSensitive => 'Datos sensibles';
+
+  @override
+  String get permissionMoveGroupsNeedsMat => 'Primero «Llevar su tapiz»';
+
+  @override
+  String get permissionViewIncluded =>
+      'Va incluido con el panel, las revisiones o los podios';
+
+  @override
+  String get permissionPersonalDataNote =>
+      'Fechas de nacimiento y datos de menores';
 }

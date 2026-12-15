@@ -29,7 +29,7 @@ import org.junit.jupiter.params.provider.ValueSource;
  * A whole day on 3 mats with {@link MatchDispatch} (Raul, 2026-11-13): individual groups with wildcards who are real
  * in another group or in a team, team groups of teams of 2 and 3 (with wildcard teams) whose matches go to the mats
  * free of individual matches, and the least rest between two matches of a person. Matches end at random (points or
- * time) and each idle mat starts its proposal, as the referees would.
+ * time) and each idle mat starts its proposal, as the mat managers would.
  */
 class MatchDispatchSimulationTest {
 

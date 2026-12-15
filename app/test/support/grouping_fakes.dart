@@ -11,13 +11,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Mat 1 with a referee, mat 2 without one.
+/// Mat 1 with a mat manager, mat 2 without one.
 final fakeMatsOverride = matsOverviewProvider.overrideWith(
   (ref, _) async => [
     MatOverview(
       id: 'm1',
       number: 1,
-      referee: 'arbitro1',
+      matManager: 'arbitro1',
       groups: 0,
       pendingMatches: 0,
       matchInProgress: false,

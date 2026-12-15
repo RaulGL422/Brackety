@@ -48,8 +48,9 @@ public record EventResults(
     public record SideEntry(UUID personId, Integer teamNumber) {}
 
     /**
-     * {@code matNumber}: null for a team match not started (in the pool). {@code test}: the name of its test (Trofeo de
-     * Navidad); absent for the event's own rules.
+     * {@code matNumber}: null for a match not started of a group without mat (in the pool). {@code test}: the name of its
+     * test (Trofeo de Navidad); absent for the event's own rules. {@code tiebreak}: a match to break a tie, which counts
+     * for nothing else; absent when not.
      */
     public record MatchEntry(
             int groupNumber,
@@ -71,7 +72,9 @@ public record EventResults(
             String endReason,
 
             @JsonInclude(JsonInclude.Include.NON_NULL) @Size(max = 60)
-            String test) {}
+            String test,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean tiebreak) {}
 
     /**
      * {@code undoesPosition}: for an undo, the position of the action it undoes in the same match. {@code deltaMs}: for

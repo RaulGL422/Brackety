@@ -17,7 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * A material change of the terms or the privacy policy asks for a new acceptance (docs/modulos/legal-paginas.md).
- * Only of whoever accepted an earlier version: an account that never accepted one (a QR referee) is not stopped.
+ * Only of whoever accepted an earlier version: an account that never accepted one (a QR mat manager) is not stopped.
  */
 @Service
 class ConsentService {

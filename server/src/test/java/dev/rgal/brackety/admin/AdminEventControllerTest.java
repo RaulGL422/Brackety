@@ -39,7 +39,7 @@ class AdminEventControllerTest extends AdminApiTestBase {
         admin(get("/api/v1/admin/events/" + eventId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.mats[0].number").value(1))
-                .andExpect(jsonPath("$.mats[0].referee").value("arbitro1"))
+                .andExpect(jsonPath("$.mats[0].matManager").value("arbitro1"))
                 .andExpect(jsonPath("$.groups", hasSize(2)))
                 .andExpect(jsonPath("$.groups[0].number").value(1))
                 .andExpect(jsonPath("$.groups[0].category").value("4-6"))
@@ -86,8 +86,8 @@ class AdminEventControllerTest extends AdminApiTestBase {
     @Test
     void aResetMatchIsPendingAgainWithNothingRecorded() throws Exception {
         var match = match(young, 0, 1);
-        referee(match, "START", null, 0);
-        referee(match, "POINT", "RED", 1);
+        matManager(match, "START", null, 0);
+        matManager(match, "POINT", "RED", 1);
 
         admin(post("/api/v1/admin/matches/" + match + "/reset").content(REASON)).andExpect(status().isNoContent());
 
@@ -101,7 +101,7 @@ class AdminEventControllerTest extends AdminApiTestBase {
                 .isZero();
         assertThat(audit("MATCH_RESET")).containsExactly(match + " Prueba antes de la fase");
         // It can be played again from the start.
-        referee(match, "START", null, 0);
+        matManager(match, "START", null, 0);
     }
 
     @Test
@@ -131,7 +131,7 @@ class AdminEventControllerTest extends AdminApiTestBase {
         jdbc.sql("""
                         insert into team (id, event_id, category_id, number, ghost, created_at)
                         values (?, ?, (select id from event_category where name = '4-6'), 1, false, now())""").params(team, eventId).update();
-        referee(match(young, 0, 1), "START", null, 0);
+        matManager(match(young, 0, 1), "START", null, 0);
 
         admin(post("/api/v1/admin/events/" + eventId + "/clear-competition").content(REASON))
                 .andExpect(status().isOk())

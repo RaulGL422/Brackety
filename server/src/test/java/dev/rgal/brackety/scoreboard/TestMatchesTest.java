@@ -33,14 +33,14 @@ class TestMatchesTest extends EventApiTest {
     private static final String DUEL = """
             {"name":"El duelo","matchSeconds":0,"pointsLimit":1,"scoring":{"actions":[{"value":1,"label":"Atrapar el kombo"}],
              "warningPoints":[0],"warningsToDisqualify":0,"superiorityGap":0,"pointsAfterTime":false,
-             "disqualificationScores":false,"oneHandWarnings":false,"finishes":[],"tiebreaks":["REFEREE"],
+             "disqualificationScores":false,"oneHandWarnings":false,"finishes":[],"tiebreaks":["MAT_MANAGER"],
              "classification":[]}}""";
     private static final String STANDING = """
             {"name":"Lucha pie","matchSeconds":45,"pointsLimit":3,"scoring":{"actions":[
              {"value":1,"label":"Sacar del cuadrado"},{"value":1,"label":"Llegar a la espalda"},
              {"value":1,"label":"Derribar"}],
              "warningPoints":[0],"warningsToDisqualify":0,"superiorityGap":0,"pointsAfterTime":true,
-             "disqualificationScores":false,"oneHandWarnings":false,"finishes":[],"tiebreaks":["REFEREE"],
+             "disqualificationScores":false,"oneHandWarnings":false,"finishes":[],"tiebreaks":["MAT_MANAGER"],
              "classification":[]}}""";
 
     @Autowired
@@ -266,14 +266,14 @@ class TestMatchesTest extends EventApiTest {
     // Over both tests: the first wins everything, the second and third win the same with the same points and no
     // warnings (each beats the other once), the last wins nothing.
     @Test
-    void aTieForSecondWaitsForTheRefereeAndTheirChoiceIsKept() throws Exception {
+    void aTieForSecondWaitsForTheMatManagerAndTheirChoiceIsKept() throws Exception {
         playGroup();
         var standings = "/api/v1/events/" + eventId + "/groups/" + group() + "/standings";
 
         call(get(standings), "ayudante1")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.complete").value(true))
-                .andExpect(jsonPath("$.awaitsReferee").value(true))
+                .andExpect(jsonPath("$.awaitsMatManager").value(true))
                 .andExpect(
                         jsonPath("$.rows[0].competitorId").value(fighters.get(0).toString()))
                 .andExpect(jsonPath("$.rows[0].wins").value(6))
@@ -291,7 +291,7 @@ class TestMatchesTest extends EventApiTest {
 
         call(put(tiebreak).content(order), "arbitro1")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.awaitsReferee").value(false))
+                .andExpect(jsonPath("$.awaitsMatManager").value(false))
                 .andExpect(
                         jsonPath("$.rows[1].competitorId").value(fighters.get(2).toString()))
                 .andExpect(jsonPath("$.rows[1].place").value(2))
@@ -305,8 +305,81 @@ class TestMatchesTest extends EventApiTest {
                 .isEqualTo(2);
     }
 
+    // A category whose ties go to a tiebreak match (Ajustes, «Podios y empates»): the mat manager adds it, it is fought
+    // on
+    // the group's mat and it only orders the tied ones.
     @Test
-    void fewerWarningsBreakTheTieBeforeTheReferee() throws Exception {
+    void aTieOfACategoryWithTiebreakMatchesIsFoughtOnTheGroupsMat() throws Exception {
+        call(
+                        put("/api/v1/events/" + eventId + "/categories")
+                                .content("""
+                        {"categories":[{"id":"%s","name":"4-6","minAge":4,"maxAge":6,"format":"INDIVIDUAL",
+                         "testIds":["%s","%s"],
+                         "podium":{"firsts":1,"seconds":1,"thirds":2,"tie":"MATCH"}}]}""".formatted(category, tests.get(0), tests.get(1))),
+                        "club1")
+                .andExpect(status().isOk());
+        playGroup();
+        var group = "/api/v1/events/" + eventId + "/groups/" + group();
+
+        call(get(group + "/standings"), "club1")
+                .andExpect(jsonPath("$.pendingTie").value("MATCH"))
+                .andExpect(jsonPath("$.awaitsMatManager").value(true))
+                .andExpect(jsonPath("$.rows[1].tied").value(true))
+                .andExpect(jsonPath("$.rows[3].place").value(3));
+        call(
+                        put(group + "/tiebreak")
+                                .content("{\"order\":[\"%s\",\"%s\"]}".formatted(fighters.get(2), fighters.get(1))),
+                        "club1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("NOT_THE_TIE"));
+        call(post(group + "/tiebreak-matches"), "ayudante1").andExpect(status().isForbidden());
+        call(post(group + "/tiebreak-matches"), "arbitro1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pendingTie").value("MATCH_RUNNING"));
+        call(post(group + "/tiebreak-matches"), "arbitro1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("NO_TIEBREAK_DUE"));
+
+        var tiebreak = jdbc.sql("select id, red_participant_id, mat_id, modality_id, order_index from fight_match"
+                        + " where event_id = ? and tiebreak")
+                .param(eventId)
+                .query((rs, i) -> new Object[] {
+                    rs.getObject(1, UUID.class),
+                    rs.getObject(2, UUID.class),
+                    rs.getObject(3, UUID.class),
+                    rs.getObject(4, UUID.class),
+                    rs.getInt(5)
+                })
+                .single();
+        assertThat(tiebreak[2])
+                .isEqualTo(jdbc.sql("select mat_id from fight_group where id = ?")
+                        .param(group())
+                        .query(UUID.class)
+                        .single());
+        assertThat(tiebreak[3]).isEqualTo(tests.get(0));
+        assertThat(tiebreak[4]).isEqualTo(12);
+        var thirdWins = fighters.get(2).equals(tiebreak[1]) ? "RED" : "BLUE";
+        jdbc.sql("update fight_match set status = 'FINISHED', started_at = now(), finished_at = now(), winner_side = ?,"
+                        + " end_reason = 'POINTS' where id = ?")
+                .params(thirdWins, tiebreak[0])
+                .update();
+
+        call(get(group + "/standings"), "club1")
+                .andExpect(jsonPath("$.pendingTie").doesNotExist())
+                .andExpect(
+                        jsonPath("$.rows[1].competitorId").value(fighters.get(2).toString()))
+                .andExpect(jsonPath("$.rows[1].place").value(2))
+                .andExpect(jsonPath("$.rows[1].wins").value(3))
+                .andExpect(jsonPath("$.rows[2].place").value(3));
+        assertThat(jdbc.sql("select count(*) from fight_match where event_id = ? and tiebreak and status = 'FINISHED'")
+                        .param(eventId)
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(1);
+    }
+
+    @Test
+    void fewerWarningsBreakTheTieBeforeTheMatManager() throws Exception {
         playGroup();
         var warned = jdbc.sql("select id from fight_match where event_id = ? and red_participant_id = ? limit 1")
                 .params(eventId, fighters.get(1))
@@ -318,7 +391,7 @@ class TestMatchesTest extends EventApiTest {
                 .update();
 
         call(get("/api/v1/events/" + eventId + "/groups/" + group() + "/standings"), "club1")
-                .andExpect(jsonPath("$.awaitsReferee").value(false))
+                .andExpect(jsonPath("$.awaitsMatManager").value(false))
                 .andExpect(
                         jsonPath("$.rows[1].competitorId").value(fighters.get(2).toString()))
                 .andExpect(jsonPath("$.rows[1].place").value(2))
@@ -342,16 +415,52 @@ class TestMatchesTest extends EventApiTest {
                 .andExpect(jsonPath("$[0].groupId").value(group().toString()))
                 .andExpect(jsonPath("$[0].categoryName").value("4-6"))
                 .andExpect(jsonPath("$[0].finishedAt").isNotEmpty())
-                .andExpect(jsonPath("$[0].awaitsReferee").value(true))
+                .andExpect(jsonPath("$[0].awaitsMatManager").value(true))
                 .andExpect(jsonPath("$[0].places[0].name").value("Peque0 Prueba"))
                 .andExpect(jsonPath("$[0].places[0].place").value(1))
                 .andExpect(jsonPath("$[0].places[1].tied").value(true))
                 .andExpect(jsonPath("$[0].places[3].place").value(3));
     }
 
-    // A helper only for the medals sees them and nothing else of the event; a plain helper does not see them.
+    // «Resultados» lists every group, not begun ones too, with how far it is and the tie that waits.
     @Test
-    void onlyThePodiumsPermissionOpensTheMedalsToAHelper() throws Exception {
+    void theClubSeesEveryGroupWithItsStateAndTheTieThatWaits() throws Exception {
+        var results = "/api/v1/events/" + eventId + "/group-results";
+        call(get(results), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].groupId").value(group().toString()))
+                .andExpect(jsonPath("$[0].categoryName").value("4-6"))
+                .andExpect(jsonPath("$[0].state").value("TODO"))
+                .andExpect(jsonPath("$[0].played").value(0))
+                .andExpect(jsonPath("$[0].pendingTie").doesNotExist())
+                .andExpect(jsonPath("$[0].rows.length()").value(4));
+
+        playGroup();
+
+        call(get(results), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].state").value("DONE"))
+                .andExpect(jsonPath("$[0].played").value(matchCount()))
+                .andExpect(jsonPath("$[0].finishedAt").isNotEmpty())
+                .andExpect(jsonPath("$[0].pendingTie").value("DECIDE"))
+                .andExpect(jsonPath("$[0].rows[0].name").value("Peque0 Prueba"))
+                .andExpect(jsonPath("$[0].rows[0].position").value(1))
+                .andExpect(jsonPath("$[0].rows[1].tied").value(true))
+                .andExpect(jsonPath("$[0].rows[1].competitorId").isNotEmpty());
+        call(get(results), "ayudante1").andExpect(status().isForbidden());
+    }
+
+    private int matchCount() {
+        return jdbc.sql("select count(*) from fight_match where event_id = ?")
+                .param(eventId)
+                .query(Integer.class)
+                .single();
+    }
+
+    // A helper for the medals sees them and, like VIEW, the groups (Raul, 2026-12-14), but changes nothing else.
+    @Test
+    void thePodiumsPermissionOpensTheMedalsAndTheGroupsToAHelper() throws Exception {
         playGroup();
         var podiums = "/api/v1/events/" + eventId + "/podiums";
         call(get(podiums), "ayudante1").andExpect(status().isForbidden());
@@ -367,7 +476,95 @@ class TestMatchesTest extends EventApiTest {
                 .andExpect(jsonPath("$[0].places.length()").value(4));
         call(get("/api/v1/events/" + eventId + "/participants"), "ayudante1").andExpect(status().isForbidden());
         call(get("/api/v1/events/" + eventId + "/groups/" + group() + "/standings"), "ayudante1")
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
+        assertThat(jdbc.sql("select permissions from event_staff_permissions where account_id = ?")
+                        .param(accountId("ayudante1"))
+                        .query(String.class)
+                        .single())
+                .isEqualTo("PODIUMS,VIEW");
+    }
+
+    // «Premios entregados»: anyone who sees the podiums marks it, everyone sees who and when, and it can be undone.
+    @Test
+    void theMedalTableMarksAGroupDeliveredAndUndoesIt() throws Exception {
+        playGroup();
+        var podiums = "/api/v1/events/" + eventId + "/podiums";
+        var delivered = podiums + "/" + group() + "/delivered";
+        var yes = "{\"delivered\":true}";
+        call(
+                        put("/api/v1/events/" + eventId + "/staff/" + accountId("ayudante1") + "/permissions")
+                                .content("{\"permissions\":[\"PODIUMS\"]}"),
+                        "club1")
+                .andExpect(status().is2xxSuccessful());
+
+        call(post(delivered).content(yes), "ayudante1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PODIUM_AWAITS_MAT_MANAGER"));
+
+        var warned = jdbc.sql("select id from fight_match where event_id = ? and red_participant_id = ? limit 1")
+                .params(eventId, fighters.get(1))
+                .query(UUID.class)
+                .single();
+        jdbc.sql("insert into match_event (id, match_id, position, type, side, reason, at, clock_ms)"
+                        + " values (?, ?, 1, 'WARNING', 'RED', 'Agarre', now(), 0)")
+                .params(UUID.randomUUID(), warned)
+                .update();
+
+        call(post(delivered).content(yes), "ayudante1").andExpect(status().isNoContent());
+        // Sent again from a device that was offline: still the first one who marked it.
+        call(post(delivered).content(yes), "club1").andExpect(status().isNoContent());
+        assertThat(jdbc.sql("select delivered_by from fight_group where id = ?")
+                        .param(group())
+                        .query(UUID.class)
+                        .single())
+                .isEqualTo(accountId("ayudante1"));
+        call(get(podiums), "club1")
+                .andExpect(jsonPath("$[0].deliveredAt").isNotEmpty())
+                .andExpect(jsonPath("$[0].deliveredBy").value("ayudante1"));
+
+        // Handed out, its results are locked: no tie decision, no reopened match.
+        var group = "/api/v1/events/" + eventId + "/groups/" + group();
+        call(
+                        put(group + "/tiebreak")
+                                .content("{\"order\":[\"%s\",\"%s\"]}".formatted(fighters.get(2), fighters.get(1))),
+                        "club1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MEDALS_DELIVERED"));
+        call(post(group + "/tiebreak-matches"), "club1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MEDALS_DELIVERED"));
+        var reopen = post("/api/v1/matches/" + warned + "/events")
+                .content("{\"type\":\"REOPEN\",\"reason\":\"Punto sin anotar\",\"knownEvents\":1}");
+        call(reopen, "arbitro1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MEDALS_DELIVERED"));
+        assertThat(jdbc.sql("select count(*) from match_event where match_id = ?")
+                        .param(warned)
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(1);
+
+        call(post(delivered).content("{\"delivered\":false}"), "club1").andExpect(status().isNoContent());
+        call(get(podiums), "ayudante1")
+                .andExpect(jsonPath("$[0].deliveredAt").doesNotExist())
+                .andExpect(jsonPath("$[0].deliveredBy").doesNotExist());
+        assertThat(jdbc.sql("select count(*) from fight_group where id = ? and delivered_by is null")
+                        .param(group())
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(1);
+        // Undone, it can be edited again: the lock is gone, whatever else the rules say.
+        call(post(group + "/tiebreak-matches"), "club1")
+                .andExpect(jsonPath("$.code").value("NO_TIEBREAK_DUE"));
+
+        call(post(podiums + "/" + UUID.randomUUID() + "/delivered").content(yes), "club1")
+                .andExpect(status().isNotFound());
+        call(
+                        put("/api/v1/events/" + eventId + "/staff/" + accountId("ayudante1") + "/permissions")
+                                .content("{\"permissions\":[]}"),
+                        "club1")
+                .andExpect(status().is2xxSuccessful());
+        call(post(delivered).content(yes), "ayudante1").andExpect(status().isForbidden());
     }
 
     // The strongest wins; between the second and third fighters, the duel goes to one and standing to the other.

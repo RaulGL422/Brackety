@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /**
  * {@code teamSize} is null in an individual category. A group has {@code minGroupSize} to {@code maxGroupSize}
@@ -28,6 +30,15 @@ public class EventCategory {
         TEAM
     }
 
+    /**
+     * How its matches go to the mats, when the event lets each category choose (EventOptions.sharedMats): OWN, each
+     * group on a mat of its own; SHARED, its matches wait for the first free mat.
+     */
+    public enum MatMode {
+        OWN,
+        SHARED
+    }
+
     /** A category's groups before sizes could be chosen: of 4, one leg (old event packages). */
     public static final int GROUP_SIZE = 4;
 
@@ -35,6 +46,9 @@ public class EventCategory {
     public static final int NEW_MIN_GROUP_SIZE = 3;
 
     public static final int NEW_MAX_GROUP_SIZE = 5;
+
+    /** The oldest age a category takes (CategoryRequest). */
+    public static final int MAX_AGE = 120;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -53,6 +67,9 @@ public class EventCategory {
     private int maxGroupSize = GROUP_SIZE;
     private boolean returnLeg;
 
+    /** The one a new event is born with (docs/producto/montar-evento.md); renamed or re-aged, it is the club's. */
+    private boolean allAges;
+
     /** Its own match length; null follows its modality. */
     private Integer matchSeconds;
 
@@ -63,6 +80,17 @@ public class EventCategory {
     @OrderColumn(name = "position")
     @Column(name = "modality_id")
     private List<UUID> testIds = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    private MatMode matMode = MatMode.OWN;
+
+    /** Its own medals and ties; null follows the event's. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    private PodiumRules podium;
+
+    /** Its weight or height class inside its ages; null: everyone of those ages. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    private CategoryDivision division;
 
     protected EventCategory() {}
 
@@ -76,7 +104,18 @@ public class EventCategory {
         update(name, minAge, maxAge, teamSize);
     }
 
+    /** Everyone together, until the club makes its own categories. */
+    public static EventCategory forAllAges(UUID eventId, String name) {
+        var category = new EventCategory(eventId, name, 0, MAX_AGE);
+        category.setGroups(NEW_MIN_GROUP_SIZE, NEW_MAX_GROUP_SIZE, false);
+        category.allAges = true;
+        return category;
+    }
+
     public void update(String name, int minAge, int maxAge, Integer teamSize) {
+        if (!name.equals(this.name) || minAge != this.minAge || maxAge != this.maxAge || teamSize != null) {
+            allAges = false;
+        }
         this.name = name;
         this.minAge = minAge;
         this.maxAge = maxAge;
@@ -95,11 +134,31 @@ public class EventCategory {
         var copy = new EventCategory(otherEventId, name, minAge, maxAge, teamSize);
         copy.matchSeconds = matchSeconds;
         copy.setGroups(minGroupSize, maxGroupSize, returnLeg);
+        copy.matMode = matMode;
+        copy.podium = podium;
+        copy.division = division;
         return copy;
     }
 
     public void setMatchSeconds(Integer matchSeconds) {
         this.matchSeconds = matchSeconds;
+    }
+
+    public MatMode getMatMode() {
+        return matMode;
+    }
+
+    public void setMatMode(MatMode matMode) {
+        this.matMode = matMode;
+    }
+
+    /** Null: the event's. */
+    public PodiumRules getPodium() {
+        return podium;
+    }
+
+    public void setPodium(PodiumRules podium) {
+        this.podium = podium;
     }
 
     public Integer getMatchSeconds() {
@@ -117,6 +176,10 @@ public class EventCategory {
 
     public UUID getId() {
         return id;
+    }
+
+    public boolean isAllAges() {
+        return allAges;
     }
 
     public UUID getEventId() {
@@ -157,6 +220,14 @@ public class EventCategory {
 
     public boolean isReturnLeg() {
         return returnLeg;
+    }
+
+    public CategoryDivision getDivision() {
+        return division;
+    }
+
+    public void setDivision(CategoryDivision division) {
+        this.division = division;
     }
 
     public boolean contains(int age) {

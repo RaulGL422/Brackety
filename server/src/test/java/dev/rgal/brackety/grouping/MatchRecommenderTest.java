@@ -78,6 +78,32 @@ class MatchRecommenderTest {
         assertThat(MatchRecommender.recommend(List.of(next), ctx)).contains(next);
     }
 
+    // Each test its own rest: the same fighter, 60 s after their last match, is ready for one test and not another.
+    @Test
+    void eachTestWaitsItsOwnRest() {
+        var a = UUID.randomUUID();
+        var group = UUID.randomUUID();
+        var shortRest = new Candidate(UUID.randomUUID(), group, 1, 1, a, UUID.randomUUID(), 0);
+        var longRest = new Candidate(UUID.randomUUID(), group, 1, 2, a, UUID.randomUUID(), 0);
+        var waived = new Candidate(UUID.randomUUID(), group, 1, 3, a, UUID.randomUUID(), 0);
+        var ctx = new Context(
+                START.plusSeconds(60),
+                MATCH.plus(CHANGEOVER),
+                Map.of(a, START),
+                Map.of(group, START),
+                Map.of(),
+                Set.of(),
+                Set.of(),
+                Map.of(),
+                Duration.ofSeconds(30),
+                Map.of(longRest.matchId(), Duration.ofSeconds(90), waived.matchId(), Duration.ZERO));
+
+        assertThat(ctx.isReady(shortRest)).isTrue();
+        assertThat(ctx.isReady(longRest)).isFalse();
+        assertThat(ctx.readyAt(longRest)).isEqualTo(START.plusSeconds(90));
+        assertThat(ctx.isReady(waived)).isTrue();
+    }
+
     @Test
     void neverRecommendsAFighterWhoIsFightingOnAnotherMat() {
         var mat = new SimulatedMat();

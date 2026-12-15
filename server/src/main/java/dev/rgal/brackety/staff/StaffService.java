@@ -28,7 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The event's helpers and referees with their own accounts (F1-5, docs/modulos/ayudantes-permisos.md): the club
+ * The event's helpers and mat managers with their own accounts (F1-5, docs/modulos/ayudantes-permisos.md): the club
  * invites them by email, they accept with that same email, and the club can take them out again.
  */
 @Service
@@ -86,9 +86,29 @@ public class StaffService {
     /** Sends the link; inviting the same address for the same role again sends a new one. */
     @Transactional
     public InvitationResponse invite(UUID eventId, UUID accountId, String email, EventRole role) {
+        return invite(eventId, accountId, email, role, null, false);
+    }
+
+    /**
+     * {@code permissions}: what they may do once in (null: the role's defaults); {@code thisPhaseOnly}: a new phase does
+     * not bring them. Without a role, whoever may run a mat is a mat manager and anyone else a helper.
+     */
+    @Transactional
+    public InvitationResponse invite(
+            UUID eventId,
+            UUID accountId,
+            String email,
+            EventRole chosenRole,
+            Set<EventPermission> permissions,
+            boolean thisPhaseOnly) {
+        var role = chosenRole != null
+                ? chosenRole
+                : permissions != null && permissions.contains(EventPermission.OWN_MAT)
+                        ? EventRole.MAT_MANAGER
+                        : EventRole.GROUPER;
         access.require(eventId, accountId, EventRole.CLUB);
         if (role == EventRole.CLUB) {
-            throw EventException.invalid("Invite a helper or a referee.");
+            throw EventException.invalid("Invite a helper or a mat manager.");
         }
         var address = Account.normalizeEmail(email);
         var invited = accounts.findByEmail(address);
@@ -113,6 +133,7 @@ public class StaffService {
                     }
                     return invitations.save(new StaffInvitation(eventId, address, role, Sha256.hex(raw), now));
                 });
+        invitation.grant(permissions, thisPhaseOnly);
         var event = event(eventId);
         var locale = invited.map(a -> Locale.forLanguageTag(a.getLocale())).orElse(Locale.forLanguageTag("es"));
         emails.invitation(address, locale, event, organizer(event), role, raw);
@@ -154,13 +175,19 @@ public class StaffService {
         }
         var eventId = invitation.getEventId();
         if (!access.roles(eventId, accountId).contains(invitation.getRole())) {
-            staff.save(new EventStaff(eventId, accountId, invitation.getRole()));
+            var member = new EventStaff(eventId, accountId, invitation.getRole());
+            member.setThisPhaseOnly(invitation.isThisPhaseOnly());
+            staff.save(member);
+            staff.flush();
+        }
+        if (invitation.getPermissions() != null) {
+            access.setPermissions(eventId, accountId, invitation.getPermissions());
         }
         invitation.accept(accountId, clock.instant());
         return eventId;
     }
 
-    /** Takes a helper or referee out of the event; a referee must leave their mat first. */
+    /** Takes a helper or mat manager out of the event; a mat manager must leave their mat first. */
     @Transactional
     public void remove(UUID eventId, UUID accountId, UUID memberId, EventRole role) {
         access.require(eventId, accountId, EventRole.CLUB);
@@ -172,11 +199,11 @@ public class StaffService {
                 .findFirst()
                 .orElseThrow(EventException::notFound);
         // Only a mat the settings show as theirs: without OWN_MAT the settings leave them out of the list.
-        if (role == EventRole.REFEREE
+        if (role == EventRole.MAT_MANAGER
                 && access.has(eventId, memberId, EventPermission.OWN_MAT)
-                && !mats.findByEventIdAndRefereeAccountIdOrderByNumber(eventId, memberId)
+                && !mats.findByEventIdAndMatManagerAccountIdOrderByNumber(eventId, memberId)
                         .isEmpty()) {
-            throw EventException.conflict("REFEREE_ON_MAT", "Take them off their mat first.");
+            throw EventException.conflict("MAT_MANAGER_ON_MAT", "Take them off their mat first.");
         }
         staff.delete(member);
         staff.flush();
@@ -186,10 +213,17 @@ public class StaffService {
         releaseMatsWithoutOwnMat(eventId, memberId);
     }
 
-    /** What a helper or referee may do; the club's own permissions are not for changing. */
+    /** What a helper or mat manager may do; the club's own permissions are not for changing. */
     @Transactional
     public Set<EventPermission> permissions(
             UUID eventId, UUID accountId, UUID memberId, Set<EventPermission> permissions) {
+        return permissions(eventId, accountId, memberId, permissions, null);
+    }
+
+    /** {@code thisPhaseOnly}: null keeps it. */
+    @Transactional
+    public Set<EventPermission> permissions(
+            UUID eventId, UUID accountId, UUID memberId, Set<EventPermission> permissions, Boolean thisPhaseOnly) {
         access.require(eventId, accountId, EventRole.CLUB);
         var roles = access.roles(eventId, memberId);
         if (roles.isEmpty()) {
@@ -199,6 +233,11 @@ public class StaffService {
             throw EventException.invalid("The club may do everything in its event.");
         }
         access.setPermissions(eventId, memberId, permissions);
+        if (thisPhaseOnly != null) {
+            staff.findByEventId(eventId).stream()
+                    .filter(s -> s.getAccountId().equals(memberId))
+                    .forEach(s -> s.setThisPhaseOnly(thisPhaseOnly));
+        }
         releaseMatsWithoutOwnMat(eventId, memberId);
         return access.permissions(eventId, memberId, roles);
     }

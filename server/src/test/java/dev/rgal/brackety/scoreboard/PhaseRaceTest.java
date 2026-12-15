@@ -17,7 +17,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Server battery, «Concurrencia» (docs/04-testing.md, GR-8): the club finishes the phase while a referee's start or
+ * Server battery, «Concurrencia» (docs/04-testing.md, GR-8): the club finishes the phase while a mat manager's start or
  * reopen is on its way. The action saw the phase in progress, then waited for the event row the finish held; once
  * it gets it the phase is finished, so it must be refused and no match may be left in progress. Deterministic: a
  * transaction plays the finish and holds the event row until the action is waiting for it.

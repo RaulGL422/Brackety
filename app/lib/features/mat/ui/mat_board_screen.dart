@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/keep_screen_on.dart';
+import '../../../core/status_tag.dart';
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../control/control_ui.dart';
@@ -18,21 +19,17 @@ import '../../match/data/match_view.dart';
 import '../../match/ui/fighter_text.dart';
 import '../../offline/state/board_providers.dart';
 import '../../offline/ui/sync_status_icon.dart';
-import '../../phase/ui/phase_bar.dart';
 import '../../rulebook/rulebook_ui.dart';
 import '../../scoreboard/ui/match_corrections.dart';
 
+import 'mat_tie_alerts.dart';
+
+part 'club_mat_board.dart';
 part 'mat_queue.dart';
 part 'mat_queue_row.dart';
 
-/// Which part of the mat a screen shows: inside the referee's event (TN-3), «Mi tapiz» is the
-/// match to play and what comes next, «Combates» every match and group; the club sees it all.
-enum MatBoardPart { all, now, matches }
-
-/// The referee's mat: what to do now first (the match in progress, the next one), then
-/// what comes later, what is finished and the groups on it.
-/// With [readOnly] (the club) every match opens its timeline instead of the scoreboard.
-/// The referee gets it through the device's queue and cache ([localBoardProvider]).
+/// A mat's board with its own header: the club watching it (with [readOnly] every match opens
+/// its timeline instead of the scoreboard) and a mat manager who opens it without the event's tabs.
 /// [matNumber] titles the screen before the board loads (or if it fails).
 class MatBoardScreen extends ConsumerWidget {
   const MatBoardScreen({
@@ -40,37 +37,23 @@ class MatBoardScreen extends ConsumerWidget {
     required this.matId,
     this.readOnly = false,
     this.matNumber,
-    this.part = MatBoardPart.all,
   });
 
   final String matId;
   final bool readOnly;
   final int? matNumber;
-  final MatBoardPart part;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = BracketyColors.of(context);
     final text = Theme.of(context).textTheme;
-    final queued = !readOnly;
-    final provider = queued
-        ? cachedBoardProvider(matId)
-        : matBoardProvider(matId);
-    final board = queued
-        ? ref.watch(localBoardProvider(matId))
-        : ref.watch(provider);
+    final board = _watch(ref, matId, readOnly);
     final number = board.value?.matNumber ?? matNumber;
-    // The referee moves matches on their own mat; watching, only the control panel changes anything.
-    final controls =
-        !readOnly ||
-        switch (board.value?.eventId) {
-          final eventId? =>
-            ref
-                .watch(myPermissionsProvider(eventId))
-                .contains(EventPermission.control),
-          null => false,
-        };
+    final eventId = board.value?.eventId;
+    final permissions = eventId == null
+        ? const <EventPermission>{}
+        : ref.watch(myPermissionsProvider(eventId));
     final toPlay = board.value?.matches
         .where((m) => m.status != MatchStatus.finished)
         .length;
@@ -82,48 +65,31 @@ class MatBoardScreen extends ConsumerWidget {
           backgroundColor: colors.band,
           foregroundColor: colors.onBand,
           shape: const Border(),
-          toolbarHeight: 88,
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (!readOnly)
-                Text(
-                  l10n.matYours,
-                  style: text.bodyMedium?.copyWith(color: colors.onBand),
-                ),
-              // On a narrow phone the number must shrink, never be cut: it is what the referee checks.
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  number == null ? '' : l10n.matTitle(number),
-                  style: text.displaySmall?.copyWith(color: colors.onBand),
-                ),
-              ),
-            ],
+          toolbarHeight: 80,
+          // On a narrow phone the number must shrink, never be cut: it is what the mat manager checks.
+          title: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              number == null ? '' : l10n.matTitle(number),
+              style: text.displaySmall?.copyWith(color: colors.onBand),
+            ),
           ),
           actions: [
-            // Inside the event the rulebook has its own tab.
-            if (part == MatBoardPart.all)
-              if (board.value?.eventId case final eventId?)
-                RulebookButton(eventId: eventId, color: colors.onBand),
-            if (queued) const SyncStatusIcon(),
-            // GR-4: a referee the club lets move groups sees every mat's.
-            if (board.value?.eventId case final eventId?
-                when ref
-                    .watch(myPermissionsProvider(eventId))
-                    .any(
-                      (p) =>
-                          p == EventPermission.moveGroups ||
-                          p == EventPermission.control,
-                    ))
+            if (eventId != null)
+              RulebookButton(eventId: eventId, color: colors.onBand),
+            if (!readOnly) const SyncStatusIcon(),
+            // GR-4: a mat manager the club lets move groups sees every mat's.
+            if (eventId != null &&
+                (permissions.contains(EventPermission.moveGroups) ||
+                    permissions.contains(EventPermission.control)))
               IconButton(
                 tooltip: l10n.matGroupsTitle,
                 color: colors.onBand,
                 icon: const Icon(Icons.view_column_outlined),
                 onPressed: () => context.push('/events/$eventId/mat-groups'),
               ),
-            if (readOnly && controls)
+            if (readOnly && permissions.contains(EventPermission.control))
               if (board.value case final b?
                   when b.eventId != null &&
                       b.mats.any((m) => m.id == matId && !m.disabled))
@@ -132,9 +98,9 @@ class MatBoardScreen extends ConsumerWidget {
                   matId: matId,
                   board: b,
                   color: colors.onBand,
-                  onChanged: () => ref.invalidate(provider),
+                  onChanged: () => ref.invalidate(matBoardProvider(matId)),
                 ),
-            if (toPlay != null && toPlay > 0)
+            if (readOnly && toPlay != null && toPlay > 0)
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.l),
                 child: Text(
@@ -144,187 +110,71 @@ class MatBoardScreen extends ConsumerWidget {
               ),
           ],
         ),
-        body: Column(
-          children: [
-            if (!readOnly)
-              if (board.value?.eventId case final eventId?)
-                PhaseBar(eventId: eventId),
-            Expanded(
-              child: AsyncView(
-                value: board,
-                onRetry: () => ref.invalidate(provider),
-                data: (board) => board.groups.isEmpty
-                    ? Center(child: Text(l10n.matEmpty))
-                    : RefreshIndicator(
-                        onRefresh: () => ref.refresh(provider.future),
-                        child: _BoardList(
-                          board: board,
-                          readOnly: readOnly,
-                          part: part,
-                          onRefresh: () => ref.invalidate(provider),
-                          // Club (control panel) and referee (move a match): after a change, the board again.
-                          onControl: controls
-                              ? () => ref.invalidate(provider)
-                              : null,
-                        ),
-                      ),
-              ),
-            ),
-          ],
-        ),
+        body: MatBoardBody(matId: matId, readOnly: readOnly),
       ),
     );
   }
 }
 
-class _BoardList extends StatelessWidget {
-  const _BoardList({
-    required this.board,
-    required this.readOnly,
-    required this.part,
-    required this.onRefresh,
-    this.onControl,
-  });
+/// The mat manager's board comes through the device's queue and cache ([localBoardProvider]).
+AsyncValue<MatBoard> _watch(WidgetRef ref, String matId, bool readOnly) =>
+    readOnly
+    ? ref.watch(matBoardProvider(matId))
+    : ref.watch(localBoardProvider(matId));
 
-  final MatBoard board;
+/// The board without a header: the mat manager's matches (what to play now and the queue) or,
+/// with [readOnly], everything the club watches.
+class MatBoardBody extends ConsumerWidget {
+  const MatBoardBody({super.key, required this.matId, this.readOnly = false});
+
+  final String matId;
   final bool readOnly;
-  final MatBoardPart part;
-
-  /// Loads the board again: for everyone, also whoever only watches.
-  final VoidCallback onRefresh;
-
-  /// Pending matches get a menu: the control panel's for the club, moving to another mat for
-  /// the referee; groups only for the club.
-  final VoidCallback? onControl;
 
   @override
-  Widget build(BuildContext context) {
-    if (part == MatBoardPart.matches) {
-      return _Queue(
-        board: board,
-        readOnly: readOnly,
-        onRefresh: onRefresh,
-        onControl: onControl,
-      );
-    }
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final byStatus = {
-      for (final status in MatchStatus.values)
-        status: board.matches.where((m) => m.status == status).toList(),
-    };
-    final recommended = board.matches
-        .where((m) => m.id == board.recommendedMatchId)
-        .firstOrNull;
-    final busy = byStatus[MatchStatus.inProgress]!.isNotEmpty;
-    // With a match in progress nothing is put forward: one match at a time on a mat.
-    final others = byStatus[MatchStatus.pending]!
-        .where((m) => busy || m.id != board.recommendedMatchId)
-        .toList();
-    // «Mi tapiz» leaves the played ones and the groups to «Combates».
-    final lists = part == MatBoardPart.all;
-    final available = others.where((m) => m.available).toList();
-    final waiting = others.where((m) => !m.available).toList();
-    Widget section(String title) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xl, bottom: AppSpacing.s),
-      child: Text(title, style: text.titleMedium),
-    );
-    return LayoutBuilder(
-      builder: (context, constraints) => ListView(
-        padding: EdgeInsets.fromLTRB(
-          _gutter(constraints.maxWidth),
-          AppSpacing.l,
-          _gutter(constraints.maxWidth),
-          AppSpacing.xxl,
-        ),
-        children: [
-          for (final m in byStatus[MatchStatus.inProgress]!)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.l),
-              child: _FeaturedMatch(
+    final board = _watch(ref, matId, readOnly);
+    final refresh = readOnly
+        ? () => ref.refresh(matBoardProvider(matId).future)
+        : () => ref.refresh(cachedBoardProvider(matId).future);
+    void reload() => readOnly
+        ? ref.invalidate(matBoardProvider(matId))
+        : ref.invalidate(cachedBoardProvider(matId));
+    // The mat manager moves matches on their own mat; watching, only the control panel changes anything.
+    final controls =
+        !readOnly ||
+        switch (board.value?.eventId) {
+          final eventId? =>
+            ref
+                .watch(myPermissionsProvider(eventId))
+                .contains(EventPermission.control),
+          null => false,
+        };
+    return AsyncView(
+      value: board,
+      onRetry: reload,
+      data: (board) => board.groups.isEmpty
+          ? Center(child: Text(l10n.matEmpty))
+          : readOnly
+          ? RefreshIndicator(
+              onRefresh: refresh,
+              child: _BoardList(
                 board: board,
-                match: m,
-                readOnly: readOnly,
-                inProgress: true,
+                onRefresh: reload,
+                onControl: controls ? reload : null,
               ),
-            ),
-          if (board.syncingMats.isNotEmpty && !board.offline)
-            _SyncingNotice(mats: board.syncingMats, onRecheck: onRefresh),
-          if (!board.offline)
-            _RestEndRefresh(board: board, onRefresh: onRefresh),
-          if (board.teamPool)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.m),
-              child: Text(l10n.matTeamPoolNotice, style: text.bodySmall),
-            ),
-          if (board.offline)
-            const _OfflineNotice()
-          else if (busy)
-            Text(l10n.matOneAtATime)
-          else if (recommended == null)
-            Text(l10n.matNoneAvailable)
-          else
-            _FeaturedMatch(
+            )
+          : _MatManagerBoard(
+              matId: matId,
               board: board,
-              match: recommended,
-              readOnly: readOnly,
-              onControl: onControl,
+              onRefresh: reload,
+              refresh: refresh,
             ),
-          if (available.isNotEmpty) ...[
-            // With a match in progress none of them can start yet: not "available".
-            section(busy ? l10n.matQueued : l10n.matPending),
-            _MatchList(
-              board: board,
-              matches: available,
-              readOnly: readOnly,
-              onControl: onControl,
-            ),
-          ],
-          if (waiting.isNotEmpty) ...[
-            section(l10n.matWaitingTitle),
-            _MatchList(
-              board: board,
-              matches: waiting,
-              readOnly: readOnly,
-              onControl: onControl,
-            ),
-          ],
-          if (lists && byStatus[MatchStatus.finished]!.isNotEmpty) ...[
-            section(l10n.matFinished),
-            _MatchList(
-              board: board,
-              matches: byStatus[MatchStatus.finished]!,
-              readOnly: readOnly,
-            ),
-          ],
-          if (lists) section(l10n.matGroups),
-          if (lists)
-            Wrap(
-              spacing: AppSpacing.s,
-              runSpacing: AppSpacing.s,
-              children: [
-                for (final g in board.groups)
-                  _GroupCard(
-                    group: g,
-                    eventId: board.offline ? null : board.eventId,
-                    control:
-                        !readOnly || onControl == null || board.eventId == null
-                        ? null
-                        : _groupMenu(board, g, onControl!),
-                  ),
-              ],
-            ),
-        ],
-      ),
     );
   }
-
-  /// On wide windows the board keeps a reading width instead of stretching.
-  static double _gutter(double width) =>
-      max(AppSpacing.l, (width - AppSizes.readingMaxWidth) / 2);
 }
 
-/// The menu of a pending match: the club's control panel, or the referee's move to another
+/// The menu of a pending match: the club's control panel, or the mat manager's move to another
 /// mat (it needs network: the server checks the match is theirs). Null without the event.
 Widget? _matchMenu(
   MatBoard board,
@@ -342,7 +192,7 @@ Widget? _matchMenu(
         )
       : board.offline
       ? null
-      : RefereeMoveMenu(board: board, match: match, onChanged: onChanged);
+      : MatManagerMoveMenu(board: board, match: match, onChanged: onChanged);
 }
 
 /// The club's menu of an individual group: groups of teams have no mat to change.
@@ -361,7 +211,7 @@ Widget? _groupMenu(MatBoard board, BoardGroup group, VoidCallback onChanged) {
   );
 }
 
-/// The event's mats changed a moment ago (one more or less, a referee, a mat out of use) and
+/// The event's mats changed a moment ago (one more or less, a mat manager, a mat out of use) and
 /// [mats] have not got it yet: say so, so nobody waits without knowing for whom. Nothing is
 /// blocked. It asks again every few seconds until they all have it.
 class _SyncingNotice extends StatefulWidget {
@@ -510,8 +360,8 @@ class _OfflineNotice extends StatelessWidget {
   }
 }
 
-/// The match to act on: the one in progress (ink band) or the next one (gold band),
-/// with both fighters large and one clear button.
+/// The match to act on: the one in progress (ink band) or the recommended one (thick frame),
+/// both fighters large, its test, group and category as labelled columns, and one clear button.
 class _FeaturedMatch extends ConsumerWidget {
   const _FeaturedMatch({
     required this.board,
@@ -519,7 +369,6 @@ class _FeaturedMatch extends ConsumerWidget {
     required this.readOnly,
     this.inProgress = false,
     this.onControl,
-    this.brief = false,
   });
 
   final MatBoard board;
@@ -527,9 +376,6 @@ class _FeaturedMatch extends ConsumerWidget {
   final bool readOnly;
   final bool inProgress;
   final VoidCallback? onControl;
-
-  /// In «Combates», over the queue: without the sentence on why it is recommended.
-  final bool brief;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -541,6 +387,9 @@ class _FeaturedMatch extends ConsumerWidget {
         ? (scheme.inverseSurface, scheme.onInverseSurface)
         : (scheme.surfaceContainerLow, scheme.onSurface);
     final group = board.groups.where((g) => g.id == match.groupId).firstOrNull;
+    final menu = !inProgress && onControl != null
+        ? _matchMenu(board, match, readOnly, onControl!)
+        : null;
     return Card(
       clipBehavior: Clip.antiAlias,
       shape: inProgress
@@ -555,9 +404,11 @@ class _FeaturedMatch extends ConsumerWidget {
           ColoredBox(
             color: band,
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.l,
-                vertical: AppSpacing.s,
+              padding: EdgeInsetsDirectional.only(
+                start: AppSpacing.l,
+                end: menu == null ? AppSpacing.l : 0,
+                top: AppSpacing.s,
+                bottom: AppSpacing.s,
               ),
               child: Row(
                 spacing: AppSpacing.s,
@@ -569,70 +420,61 @@ class _FeaturedMatch extends ConsumerWidget {
                   ),
                   Expanded(
                     child: Text(
-                      inProgress ? l10n.matInProgress : l10n.matRecommended,
+                      inProgress
+                          ? (readOnly ? l10n.clubMatLive : l10n.matInProgress)
+                          : l10n.matRecommended,
                       style: text.titleSmall?.copyWith(color: onBand),
                     ),
                   ),
-                  if (!inProgress && onControl != null)
-                    _matchMenu(board, match, readOnly, onControl!) ??
-                        const SizedBox.shrink(),
+                  ?menu,
                 ],
               ),
             ),
           ),
           if (!inProgress) const Divider(),
-          // No onTap: only the button opens it; tapping the names opened it by surprise.
-          ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.l,
-              vertical: AppSpacing.s,
-            ),
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.m,
-              children: [
-                _CornerLine(
-                  side: Side.red,
-                  here: board.matNumber,
-                  fighter: match.red,
-                  corner: inProgress ? null : match.redCorner,
-                  large: true,
-                ),
-                _CornerLine(
-                  side: Side.blue,
-                  here: board.matNumber,
-                  fighter: match.blue,
-                  corner: inProgress ? null : match.blueCorner,
-                  large: true,
-                ),
-              ],
-            ),
-          ),
+          // No tap on the names: only the button opens it; tapping them opened it by surprise.
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.l,
-              0,
-              AppSpacing.l,
-              AppSpacing.l,
-            ),
+            padding: const EdgeInsets.all(AppSpacing.l),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.m,
+              spacing: AppSpacing.l,
               children: [
-                if (!inProgress && !brief)
-                  Text(l10n.matRecommendedWhy, style: text.bodyMedium),
-                if (match.test case final test?)
-                  Text(
-                    match.testNumber == null || match.tests == null
-                        ? test
-                        : l10n.matTestOf(test, match.testNumber!, match.tests!),
-                    style: text.titleSmall,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.m,
+                  children: [
+                    for (final side in Side.values)
+                      _CornerLine(
+                        side: side,
+                        here: board.matNumber,
+                        fighter: side == Side.red ? match.red : match.blue,
+                        corner: inProgress
+                            ? null
+                            : side == Side.red
+                            ? match.redCorner
+                            : match.blueCorner,
+                        withPending: readOnly,
+                        large: true,
+                      ),
+                  ],
+                ),
+                if (readOnly)
+                  Semantics(
+                    label: l10n.clubMatScore(match.redScore, match.blueScore),
+                    child: ExcludeSemantics(
+                      child: Text(
+                        '${match.redScore} – ${match.blueScore}',
+                        textAlign: TextAlign.center,
+                        style: text.displaySmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
                   ),
-                if (group != null)
+                _Facts(match: match, group: group),
+                if (!inProgress && !readOnly)
                   Text(
-                    match.inReview
-                        ? l10n.matInReview
-                        : l10n.matGroupHeader(group.number, group.categoryName),
+                    l10n.matRecommendedWhy,
                     style: text.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -644,23 +486,86 @@ class _FeaturedMatch extends ConsumerWidget {
                   ),
                   child: Text(
                     readOnly
-                        ? l10n.matWatch
+                        ? l10n.clubMatWatchFull
                         : inProgress
                         ? l10n.matBackToScoreboard
                         : l10n.matStartRecommended,
                   ),
                 ),
+                // Apart from the main button: it is rarely what the mat manager wants.
                 if (inProgress && !readOnly)
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.block),
-                    label: Text(l10n.cancelMatch),
-                    onPressed: () => cancelMatch(context, ref, match.id),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: scheme.onSurface,
+                        minimumSize: const Size(0, AppSizes.touchTarget),
+                      ),
+                      icon: const Icon(Icons.block),
+                      label: Text(l10n.cancelMatch),
+                      onPressed: () => cancelMatch(context, ref, match.id),
+                    ),
                   ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The match's test, group and category, each under its label; in review, that instead.
+class _Facts extends StatelessWidget {
+  const _Facts({required this.match, required this.group});
+
+  final BoardMatch match;
+  final BoardGroup? group;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    Widget fact(String label, String value, {String? note}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+        ),
+        Text(value, style: text.titleMedium),
+        if (note != null)
+          Text(
+            note,
+            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.s,
+      children: [
+        if (match.inReview) Text(l10n.matInReview, style: text.titleSmall),
+        Wrap(
+          spacing: AppSpacing.xl,
+          runSpacing: AppSpacing.m,
+          children: [
+            if (match.test case final test?)
+              fact(
+                l10n.liveTest,
+                test,
+                note: match.testNumber == null || match.tests == null
+                    ? null
+                    : l10n.matTestNumber(match.testNumber!, match.tests!),
+              ),
+            if (group != null) ...[
+              fact(l10n.liveGroup, '${group!.number}'),
+              fact(l10n.categoryLabel, group!.categoryName),
+            ],
+          ],
+        ),
+      ],
     );
   }
 }
@@ -811,7 +716,13 @@ String waitText(BuildContext context, BoardMatch match) {
 /// Where a pending fighter is now, in one short line; null when they are free with nothing else.
 /// Matches left only on [here], the mat on screen, do not name it again: two lines less per
 /// fighter on a phone.
-String? cornerText(BuildContext context, CornerState? state, int here) {
+/// [withPending]: also how many matches they have left (the club; the mat manager does not need it).
+String? cornerText(
+  BuildContext context,
+  CornerState? state,
+  int here, {
+  bool withPending = true,
+}) {
   if (state == null) return null;
   final l10n = AppLocalizations.of(context);
   final locale = Localizations.localeOf(context).toLanguageTag();
@@ -827,7 +738,7 @@ String? cornerText(BuildContext context, CornerState? state, int here) {
             )
     else if (freeAt != null)
       l10n.cornerResting(DateFormat.Hms(locale).format(freeAt)),
-    if (state.pendingMats.isNotEmpty)
+    if (withPending && state.pendingMats.isNotEmpty)
       state.pendingMats.every((m) => m == here)
           ? l10n.cornerPendingHere(state.pendingMats.length)
           : l10n.cornerPending(
@@ -847,6 +758,7 @@ class _CornerLine extends StatelessWidget {
     required this.here,
     required this.fighter,
     this.corner,
+    this.withPending = true,
     this.large = false,
   });
 
@@ -856,6 +768,7 @@ class _CornerLine extends StatelessWidget {
   final int here;
   final Fighter fighter;
   final CornerState? corner;
+  final bool withPending;
   final bool large;
 
   @override
@@ -866,7 +779,12 @@ class _CornerLine extends StatelessWidget {
     final corner = side == Side.red ? l10n.cornerRed : l10n.cornerBlue;
     final color = side == Side.red ? CompetitorColor.red : CompetitorColor.blue;
     final members = fighter.membersLine;
-    final where = cornerText(context, this.corner, here);
+    final where = cornerText(
+      context,
+      this.corner,
+      here,
+      withPending: withPending,
+    );
     final details = [
       if (members != null)
         Text(

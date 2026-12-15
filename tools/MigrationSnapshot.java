@@ -87,29 +87,29 @@ public class MigrationSnapshot {
     }
 
     // A disqualification ends a match at once: no waiting for its clock.
-    private void play(String referee, int mat, int finished, boolean leaveOneRunning) throws Exception {
+    private void play(String matManager, int mat, int finished, boolean leaveOneRunning) throws Exception {
         var matId = single("select id from mat where number = " + mat);
         for (int i = 0; i < finished; i++) {
-            var match = recommended(referee, matId);
-            act(referee, match, "{\"type\":\"START\"");
-            act(referee, match, "{\"type\":\"POINT\",\"side\":\"RED\"");
-            act(referee, match, "{\"type\":\"POINT\",\"side\":\"BLUE\"");
-            act(referee, match, "{\"type\":\"POINT\",\"side\":\"RED\"");
-            act(referee, match, "{\"type\":\"DISQUALIFICATION\",\"side\":\"BLUE\",\"reason\":\"Prueba\"");
-            act(referee, match, "{\"type\":\"FINISH\"");
+            var match = recommended(matManager, matId);
+            act(matManager, match, "{\"type\":\"START\"");
+            act(matManager, match, "{\"type\":\"POINT\",\"side\":\"RED\"");
+            act(matManager, match, "{\"type\":\"POINT\",\"side\":\"BLUE\"");
+            act(matManager, match, "{\"type\":\"POINT\",\"side\":\"RED\"");
+            act(matManager, match, "{\"type\":\"DISQUALIFICATION\",\"side\":\"BLUE\",\"reason\":\"Prueba\"");
+            act(matManager, match, "{\"type\":\"FINISH\"");
         }
         if (leaveOneRunning) {
-            var match = recommended(referee, matId);
-            act(referee, match, "{\"type\":\"START\"");
-            act(referee, match, "{\"type\":\"POINT\",\"side\":\"BLUE\"");
+            var match = recommended(matManager, matId);
+            act(matManager, match, "{\"type\":\"START\"");
+            act(matManager, match, "{\"type\":\"POINT\",\"side\":\"BLUE\"");
         }
     }
 
-    // What the referee's screen offers next; while the fighters have their least rest, it waits like they would.
-    private String recommended(String referee, String matId) throws Exception {
+    // What the mat manager's screen offers next; while the fighters have their least rest, it waits like they would.
+    private String recommended(String matManager, String matId) throws Exception {
         var board = "";
         for (int attempt = 0; attempt < 30; attempt++) {
-            board = send(referee, "GET", "/api/v1/mats/" + matId + "/board", "");
+            board = send(matManager, "GET", "/api/v1/mats/" + matId + "/board", "");
             var match = RECOMMENDED.matcher(board);
             if (match.find()) {
                 return match.group(1);
@@ -129,9 +129,9 @@ public class MigrationSnapshot {
         return ids;
     }
 
-    private void act(String referee, String match, String action) throws Exception {
+    private void act(String matManager, String match, String action) throws Exception {
         var known = single("select count(*) from match_event where match_id = '" + match + "' and not automatic");
-        send(referee, "POST", "/api/v1/matches/" + match + "/events", action + ",\"knownEvents\":" + known + "}");
+        send(matManager, "POST", "/api/v1/matches/" + match + "/events", action + ",\"knownEvents\":" + known + "}");
     }
 
     void dump(Path dir, String release) throws Exception {

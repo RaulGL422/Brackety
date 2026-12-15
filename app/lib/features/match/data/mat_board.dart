@@ -101,7 +101,7 @@ WaitReason? waitReasonFromJson(String? value) => switch (value) {
   _ => null,
 };
 
-/// Where a pending match's fighter (every person of a team) is now, so the referee knows when to
+/// Where a pending match's fighter (every person of a team) is now, so the mat manager knows when to
 /// call them: fighting on a mat, free at a time (an estimate while fighting; null if free now) and
 /// the mats where they still have other matches, one entry per match.
 class CornerState {

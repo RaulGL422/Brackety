@@ -12,7 +12,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * After the event's mats change (one more or less, a referee, a mat out of use), which referees have not loaded their
+ * After the event's mats change (one more or less, a mat manager, a mat out of use), which mat managers have not loaded their
  * board since (Raul, 2026-11-14: "estuvimos un ratito esperando"). Every board says so for a minute at most, so
  * nobody waits without knowing for whom. In memory: after a restart there is nothing to wait for.
  */
@@ -43,19 +43,19 @@ public class MatSync {
         }
     }
 
-    /** The mat's referee has just loaded its board. */
+    /** The mat's mat manager has just loaded its board. */
     public void seen(UUID matId) {
         seen.put(matId, clock.instant());
     }
 
-    /** The numbers of the event's mats with a referee whose board has not loaded since the change; empty after a minute. */
+    /** The numbers of the event's mats with a mat manager whose board has not loaded since the change; empty after a minute. */
     public List<Integer> waitingFor(UUID eventId, List<Mat> mats) {
         var at = changed.get(eventId);
         if (at == null || clock.instant().isAfter(at.plus(WINDOW))) {
             return List.of();
         }
         return mats.stream()
-                .filter(m -> m.getRefereeAccountId() != null)
+                .filter(m -> m.getMatManagerAccountId() != null)
                 .filter(m -> seen.getOrDefault(m.getId(), Instant.MIN).isBefore(at))
                 .map(Mat::getNumber)
                 .toList();

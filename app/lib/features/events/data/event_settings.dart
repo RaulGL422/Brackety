@@ -2,14 +2,15 @@ import 'event_category.dart';
 import 'event_test.dart';
 import 'measure_rules.dart';
 import 'participant.dart';
+import 'podium_rules.dart';
 import 'staff_member.dart';
 
 class EventSettings {
   const EventSettings({
     required this.name,
     required this.date,
-    required this.matReferees,
-    required this.referees,
+    required this.managersByMat,
+    required this.matManagers,
     this.staff = const [],
     required this.categories,
     required this.matchLength,
@@ -27,7 +28,14 @@ class EventSettings {
     this.ownWarningReasons,
     this.sportWarningReasons = const [],
     this.tests = const [],
+    this.variants = const [],
+    this.place,
     this.scoring = const {},
+    this.multipleTests = false,
+    this.teamCategories = false,
+    this.wildcards = true,
+    this.sharedMats = false,
+    this.podium = PodiumRules.standard,
   });
 
   factory EventSettings.fromJson(Map<String, dynamic> json) {
@@ -39,9 +47,9 @@ class EventSettings {
     return EventSettings(
       name: json['name'] as String,
       date: DateTime.parse(json['date'] as String),
-      matReferees: [for (final m in mats) m['refereeId'] as String?],
-      referees: [
-        for (final r in json['referees'] as List)
+      managersByMat: [for (final m in mats) m['matManagerId'] as String?],
+      matManagers: [
+        for (final r in json['matManagers'] as List)
           StaffMember.fromJson(r as Map<String, dynamic>),
       ],
       staff: [
@@ -83,8 +91,21 @@ class EventSettings {
       sportWarningReasons: [
         for (final r in reasons?['sport'] as List? ?? const []) r as String,
       ],
-      tests: _tests(json['tests'] as List?),
+      tests: [
+        for (final t in _tests(json['tests'] as List?))
+          if (t.variantOf == null) t,
+      ],
+      variants: [
+        for (final t in _tests(json['tests'] as List?))
+          if (t.variantOf != null) t,
+      ],
+      place: json['place'] as String?,
       scoring: json['scoring'] as Map<String, dynamic>? ?? const {},
+      multipleTests: json['multipleTests'] as bool? ?? false,
+      teamCategories: json['teamCategories'] as bool? ?? false,
+      wildcards: json['wildcards'] as bool? ?? true,
+      sharedMats: json['sharedMats'] as bool? ?? false,
+      podium: PodiumRules.maybeFromJson(json['podium']) ?? PodiumRules.standard,
     );
   }
 
@@ -96,13 +117,13 @@ class EventSettings {
   final String name;
   final DateTime date;
 
-  /// One entry per mat, mat 1 first: the referee's account id, or null.
-  final List<String?> matReferees;
+  /// One entry per mat, mat 1 first: the mat manager's account id, or null.
+  final List<String?> managersByMat;
 
-  /// Accounts that can referee a mat in this event.
-  final List<StaffMember> referees;
+  /// Accounts that can run a mat in this event.
+  final List<StaffMember> matManagers;
 
-  /// Every helper and referee, with the person behind each account.
+  /// Every helper and mat manager, with the person behind each account.
   final List<StaffMember> staff;
   final List<EventCategory> categories;
   final Duration matchLength;
@@ -139,8 +160,32 @@ class EventSettings {
   /// The event's tests (Trofeo de Navidad); empty: every match on the event's own rules.
   final List<EventTest> tests;
 
+  /// Each category's own version of a test, when it has one (docs/producto/asistente-eventos.md).
+  final List<EventTest> variants;
+
+  /// Where it is held; null: not said.
+  final String? place;
+
   /// The event's own scoring rules, as the server sent them: a new test starts from them.
   final Map<String, dynamic> scoring;
+
+  /// The advanced options (docs/producto/montar-evento.md): off, the Tests section and everything
+  /// about teams stay hidden.
+  final bool multipleTests;
+  final bool teamCategories;
+
+  /// Off, the helper never sees «Comodín»; an older server always had them.
+  final bool wildcards;
+
+  /// Each category chooses whether its matches go to the free mats; off, every group gets a mat.
+  final bool sharedMats;
+
+  /// The event's medals and ties; a category may have its own.
+  final PodiumRules podium;
+
+  /// A category's own podium, else the event's.
+  PodiumRules podiumOf(String categoryId) =>
+      categories.where((c) => c.id == categoryId).firstOrNull?.podium ?? podium;
 }
 
 /// As the server allows (WarningReasonsRequest).

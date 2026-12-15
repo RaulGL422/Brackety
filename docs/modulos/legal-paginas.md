@@ -4,7 +4,7 @@
 Páginas legales públicas y control de cumplimiento mínimo antes de publicar.
 
 ## Páginas (ES y EN)
-Política de privacidad, términos de uso, política de cookies, aviso legal, contacto/reportes. Incluyen: responsable (Raul, persona física), finalidades, base jurídica, destinatarios (Cloudflare, Resend, Firebase, Apple, Google, Anthropic), retención, derechos y cómo ejercerlos, menores, no gestión de pagos, canal de reportes.
+Política de privacidad, términos de uso, política de cookies, aviso legal, contacto/reportes. Incluyen: responsable (Raul, persona física), finalidades, base jurídica, destinatarios (Cloudflare, Resend, Firebase, Apple, Google), retención, derechos y cómo ejercerlos, menores, no gestión de pagos, canal de reportes.
 - Titular: nombre completo y `privacidad@rgal.dev`, sin NIF ni domicilio (decidido por Raul el 2026-11-04; se amplía con la revisión legal). Ambos por variables de entorno (`LEGAL_OWNER_NAME`, `PRIVACY_CONTACT_EMAIL`), nunca en el repo.
 - Los textos se sirven también desde el servidor del pabellón (`servidor-local.md`): sin Internet deben seguir visibles.
 

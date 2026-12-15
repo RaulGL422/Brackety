@@ -16,14 +16,6 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --create-home --uid 10001 brackety
 USER brackety
-# Claude Code reads the lists of the participant import (docs/modulos/importacion-alumnos.md). Native
-# installer (no Node.js), pinned so two builds carry the same CLI; it only reads with ANTHROPIC_API_KEY.
-ARG CLAUDE_CODE_VERSION=2.1.316
-ENV HOME=/home/brackety \
-    PATH=/home/brackety/.local/bin:$PATH \
-    DISABLE_AUTOUPDATER=1
-RUN curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_CODE_VERSION" \
-    && claude --version
 # Last, so a new version or commit does not rebuild the layers above.
 ARG BRACKETY_VERSION=local
 ARG BRACKETY_COMMIT=""

@@ -6,6 +6,75 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+## 0.11.0 (2026-12-14)
+
+### Nuevo
+- Trofeo de Navidad (escenario): cada prueba trae su reglamento en PDF, y viajan en el paquete exportado.
+- Superadmin: «Importar evento» (Eventos) y «Darle un evento» (ficha de un club) crean un evento a partir de un paquete, sin personas, con un resumen antes de crear.
+- Personal: «Tipo de ayudante» en un desplegable (Administrador del evento, Encargado de tapiz, Creador de grupos, Entregador de premios…) o «Personalizado»; al crear un acceso ya no sale nada marcado. «Importar CSV» va con «Resolver revisiones» y los podios dejan ver grupos y tapices.
+- Reglamento: se lee dentro de la app (buscar, índice, zoom, descargar); en el escritorio del encargado, al lado del combate.
+- Crear evento: el deporte es opcional («Ninguno de la lista»); con un solo deporte no hay paso Pruebas.
+- Categorías por peso o estatura dentro de sus edades (p. ej. Cadete -40 kg, -50 kg, +50 kg), al crear y en Ajustes; el choque de edades se ve al escribir.
+- Asistente: «Atrás» y «Siguiente» al final de cada paso y «Guardar borrador» visible también en el móvil; los borradores salen aunque no haya eventos.
+- Prueba, categoría y Evento y reglas: lo que casi nadie toca, plegado en «Más opciones».
+- Preparar la fase: el paso «Tapices y encargados» deja elegir el encargado de cada tapiz entre el equipo que viene; empieza como en la fase anterior.
+- Ajustes › Pruebas: cada prueba tiene su propio descanso mínimo, sus puntos y su límite de advertencias, sus motivos (o la lista global) y su PDF de reglamento. El encargado, en Reglamento, ve primero el de la prueba que se juega en su tapiz.
+- Página «Esta página no existe» para una dirección que no lleva a ninguna pantalla, con la dirección y un botón a Mis eventos.
+- Empate por decidir a la vista: al acabar el último combate de un grupo empatado, el encargado ve una ventana para ordenar a los empatados; si la deja, queda un aviso ámbar arriba de Combates y un contador en Clasificación. El club lo ve y lo decide en la tarjeta del tapiz de Directo.
+- Inscripciones rehecha: buscador, filtros «Sin grupo» y «Faltan datos» con su número, categoría y club; avisos en ámbar; el detalle al lado en PC y a pantalla completa en móvil, con «Borrar inscripción» aparte. Importar, reinscribir y exportar en «⋮».
+- Inscribir por pasos (Persona, Competición, Confirmar), con la categoría que le toca por edad y una casilla de privacidad obligatoria para todos.
+- Podios: «Premios entregados» en cada grupo; lo entregado baja plegado con hora y quién, y se deshace. Lo ven todos y funciona sin red. También en Directo («Medallas por entregar»). Un grupo entregado no deja cambiar su resultado hasta deshacerlo.
+- Acceso por QR de ayudante: al crearlo se marcan sus permisos (p. ej. solo «Podios» para la mesa de medallas). En el Trofeo de Navidad, `ayudante2` solo ve los podios.
+- Ajustes > «Podios y empates»: cuántos primeros, segundos y terceros, y qué hacer si empatan (compartir, criterios en orden, combate de desempate o lo decide el club). Cada categoría puede tener el suyo.
+- Combates repartidos por categoría (se elige en cada prueba): cada grupo en su tapiz o al primer tapiz libre. Directo enseña cómo van los repartidos.
+- Resultados > Por grupos: estado de cada grupo, «Provisional» mientras se juega y el empate pendiente para decidirlo o lanzar el desempate.
+- Importar empieza por la plantilla, con un texto para pedir a una IA que la rellene y el aviso de datos personales.
+- «Nuevo evento» es un asistente por pasos para liga o torneo: datos, fases (liga), categorías (nombre y edades), pruebas (de la plantilla del deporte, copiadas de otro evento o en blanco) con las categorías que las juegan y cómo compiten, equipo y revisar. «Guardar borrador y salir» en cualquier paso; los borradores salen en Mis eventos y se siguen en otro dispositivo.
+- Cada prueba dice cómo se compite (solo o por equipos, grupos, ida y vuelta, tapices) y una categoría puede tener su variante (equipos, tiempo, límite o acciones propias). Ya no hay «Opciones avanzadas»: lo que usan las pruebas se activa solo.
+- Liga por fases: número de fases y lo que se sepa de cada una (fecha, lugar, deporte), editable en la pantalla de la liga. Entre fases, Mis eventos enseña la siguiente y «Preparar la Fase N»; sin número de fases pregunta «¿Sigue la liga?». «Cerrar la liga» la pasa a Finalizados y se puede volver a abrir.
+- Preparar la fase siguiente con el mismo asistente: qué se trae de la anterior (equipo, tapices, categorías, clubes, medidas, pruebas) y a quién se inscribe.
+- Equipo sin «Papel»: cada persona con sus permisos y, en liga, «Todas las fases» o «Solo esta fase» (también editable después).
+- Lugar del evento, en el asistente y en Ajustes › Evento y reglas.
+- Con pruebas, Ajustes › Evento y reglas ya no enseña la duración, los puntos ni la diferencia del evento: son de cada prueba.
+- Un evento nuevo trae la categoría «Todas las edades»: la primera categoría que crees la sustituye.
+- Franja de comenzar con la lista de lo que falta: solo el día del evento y solo para quien puede comenzarlo. Lo correcto en tres líneas, todos los avisos y el bloqueo si el servidor no tiene contacto de privacidad.
+- Ayudantes y árbitros no entran al evento hasta que el club lo comienza; quien inscribe, mide o hace equipos sí, solo a eso.
+- Escenarios `trofeo-navidad` (a media mañana) y `trofeo-navidad-grupos`.
+- «Comodines» en Ajustes › Pruebas (y en el asistente), apagada en los eventos nuevos: sin ella el ayudante no ve la opción de comodín.
+- Marcador del árbitro rehecho para escritorio, tablet y móvil: textos y botones más grandes, «Sin tiempo» en vez de una raya, Deshacer con su palabra. Cada punto guarda por qué fue: con varias acciones, +N pregunta cuál («+4 Espalda») y se ve en el pie, Últimas acciones y Deshacer. Grappling ya separa cada acción (Montada, Espalda…), también en los eventos creados.
+
+### Cambiado
+- Direcciones más cortas: los ids pasan de 36 a 22 caracteres y la pantalla del encargado es `/events/…/mat/…`. Los enlaces viejos siguen funcionando.
+- Escenario Trofeo de Navidad: cada prueba advierte por sus actos prohibidos del reglamento y, detrás, los del punto 4.
+- Admin › Escenarios: plegados por categoría (Competición abierta; Cuentas y acceso y Otros, cerradas).
+- Combate en pantalla completa: las dos esquinas a color con club, marcador grande y advertencias; el reloj debajo y «Lo último» al lado en escritorio. Si empieza otro combate en el mismo tapiz, una banda ofrece ir a él.
+- Mi tapiz › Clasificación: primero los empates por decidir (en ámbar), luego los grupos en juego y al final «Acabados», plegado, con el podio de cada grupo en una línea.
+- Panel del club › tapiz: sin «Combate recomendado». Si no hay combate en marcha, «Esperando combate»; cuando el encargado lo empieza, se ve en directo con el marcador. «Por disputar» y «Disputados» salen plegados.
+- Al crear un grupo sale una ventana grande con su número, el tapiz al que va y sus integrantes con su club; sigue pudiendo deshacerse.
+- Marcador: tras confirmar «Finalizar» vuelve directamente al tapiz; fuera la nota «Puede empezar» de cada esquina (sigue «Descansando hasta las…»).
+- Importar alumnos solo con la plantilla CSV, leída en el móvil u ordenador: los errores salen con su línea antes de enviar nada. Ya no hay fotos ni texto pegado, y el botón sale siempre.
+- Subir el archivo de un dispositivo sin conexión admite su reloj hasta 10 minutos desfasado (antes, 1 minuto por delante y nada por detrás).
+- «Árbitro» pasa a «Encargado» en toda la app (en inglés, «Mat manager»), también «Decisión del encargado». Las apps instaladas deben actualizarse.
+- Tapices: añadir tapiz y elegir encargado en un solo diálogo, con acceso QR para quien no tiene cuenta; guarda al momento. En móvil, cada tapiz de Directo lleva su previsión.
+- Crear grupos (ayudante): la tarjeta dice «Entrar al evento»; sin la franja «Evento en curso»; pestañas «Sin grupo» y «Grupos hechos» (en escritorio, al lado); tabla con Estatura y Peso que ordena tocando el título; «Por edad» arriba; el grupo nuevo se pliega y sus opciones muestran los tapices con los combates por disputar.
+- Directo ya no tiene «Pendiente de ti»: la revisión y el tapiz sin árbitro van en la tarjeta de su tapiz, y «Sin grupo» es un número del resumen.
+- Pantalla del árbitro rediseñada: «Tapiz N» grande con el reglamento en la cabecera; en el móvil, pestañas Combates y Clasificación; en escritorio, la clasificación en un panel lateral. La cola, por prueba con su hora aproximada; lo que frena un combate, en una etiqueta que explica el porqué al pulsarla; la hora prevista de un combate, manteniendo pulsada su fila o pasando el ratón. Clasificación en tabla, con el desempate dentro.
+- Crear grupos abre con 4 huecos (el grupo habitual); 3 o 5, en «Opciones».
+- Directo: cada tapiz dice de qué habla cada dato («Ahora», «Después» con su grupo y «Todo el tapiz»); en revisión, el aviso y «Revisar resultado» arriba; en móvil, el avance de cada grupo.
+
+### Arreglado
+- Reglamento subido, cambiado o quitado: el encargado lo ve sin recargar. También se actualizan solos los inscritos, la fase y los desempates decididos en otro dispositivo.
+- Encargado: si el organizador le cambia o le quita el tapiz, su pantalla y «Mis eventos» lo siguen sin recargar.
+- Asistente de eventos en móvil: el botón «Siguiente» de la barra inferior se ve entero en vez de «Siguie…».
+- Podios: «Premios entregados» ya no parpadea entre puesto y quitado al marcarlo; la marca se queda hasta que llega la lista nueva del servidor.
+- Tapiz con dos categorías de pruebas distintas: cada una pasa a su siguiente prueba sin esperar a la otra; el tapiz ya no se queda sin combate recomendado.
+- Podios, Clasificación del grupo, Novedades y Conexión: al recargar la página sale la flecha de volver.
+- PC: la rueda del ratón también desplaza la página sobre los márgenes vacíos, no solo sobre el contenido.
+- Previsión del día en PC: los grupos que coinciden en un tapiz (o van muy seguidos) se apilan en carriles en vez de taparse.
+- Web y admin: «Actualizar» ya no puede abrir la versión vieja guardada en el navegador; pide la nueva al servidor.
+- Entrar con el QR de un encargado ya carga sus eventos (se quedaba en «No se pudieron cargar los datos» también al reintentar).
+- Marcador: dos luchadores con el mismo nombre ya no salen como «Gana Noa»; se añade el apellido hasta distinguirlos.
+
 ## 0.10.0 (2026-12-03)
 
 ### Nuevo
@@ -16,6 +85,8 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ### Cambiado
 - Competiciones sin nada de liga (TN-1): sin «fase» en Mis eventos, Personal, QR ni descargas; sin puntos por asistir ni clasificación de liga. Una liga con solo su primera fase ya se ve como liga, con «Ver la liga».
 - Invitaciones: abrir el enlace con la cuenta invitada ya entra en el evento, sin pantalla de aceptar.
+
+- Directo: cada tapiz dice de qué habla cada dato («Ahora», «Después» con su grupo y «Todo el tapiz»); en revisión, el aviso y «Revisar resultado» arriba; en móvil, el avance de cada grupo.
 
 ### Arreglado
 - Resultados: el desplegable de categoría ya no se sale con el texto al 200 % (GR-11).

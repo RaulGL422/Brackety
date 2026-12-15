@@ -345,7 +345,6 @@ class _TeamGroups extends ConsumerStatefulWidget {
 class _TeamGroupsState extends ConsumerState<_TeamGroups> {
   var _draft = const DraftGroup(ofTeams: true);
   var _sizes = (4, 4);
-  String? _matId;
 
   // Always within the category's sizes: a fresh draft takes the largest.
   DraftGroup get _group => _draft.fitTo(_sizes.$1, _sizes.$2);
@@ -377,16 +376,20 @@ class _TeamGroupsState extends ConsumerState<_TeamGroups> {
       eventId: widget.categoryKey.eventId,
       categoryId: widget.categoryKey.categoryId,
       group: _group,
-      matId: _matId,
+      matId: null,
       refresh: () => _refresh(ref, widget.categoryKey),
       label: label,
+      members: [
+        for (final id in _group.members)
+          for (final t in teams)
+            if (t.id == id) (name: l10n.teamName(t.number), club: null),
+      ],
     );
     if (!mounted) return;
     setState(() {
       _busy = false;
       if (created) {
         _group = _fresh();
-        _matId = null;
       }
     });
   }
@@ -644,12 +647,12 @@ class _TeamGroupsState extends ConsumerState<_TeamGroups> {
     final panel = !groups
         ? null
         : DraftPanel(
-            eventId: key.eventId,
             group: _group,
-            matId: _matId,
             busy: _busy,
+            wildcards:
+                ref.watch(myEventProvider(key.eventId)).value?.wildcards ??
+                true,
             onChanged: _change,
-            onMatChanged: (id) => setState(() => _matId = id),
             onCreate: _create,
             minSize: _sizes.$1,
             maxSize: _sizes.$2,

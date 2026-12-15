@@ -10,14 +10,14 @@ class FakeEventsApi implements EventsApi {
   FakeEventsApi({
     this.total = 1,
     this.package,
-    this.secondReferee = false,
+    this.secondMatManager = false,
     this.secondDisabled = false,
   });
 
   final int total;
 
-  /// Mat 2 with a referee (by default it has none).
-  final bool secondReferee;
+  /// Mat 2 with a mat manager (by default it has none).
+  final bool secondMatManager;
 
   /// Mat 2 out of use.
   final bool secondDisabled;
@@ -107,7 +107,7 @@ class FakeEventsApi implements EventsApi {
       AdminMat(
         id: 'm1',
         number: 1,
-        referee: 'arbitro1',
+        matManager: 'arbitro1',
         plan: [
           AdminPlannedMatch(
             matchId: 'g1-m2',
@@ -122,7 +122,7 @@ class FakeEventsApi implements EventsApi {
       AdminMat(
         id: 'm2',
         number: 2,
-        referee: secondReferee ? 'arbitro2' : null,
+        matManager: secondMatManager ? 'arbitro2' : null,
         disabled: secondDisabled,
       ),
     ],
@@ -243,7 +243,7 @@ void main() {
 
       await openDetail(tester);
       expect(find.text('Mat 1: arbitro1'), findsOneWidget);
-      expect(find.text('Mat 2: no referee'), findsOneWidget);
+      expect(find.text('Mat 2: no mat manager'), findsOneWidget);
       expect(find.text('Group 1, 4-6'), findsOneWidget);
       expect(find.text('Made by Ana López (ayudante1)'), findsWidgets);
       expect(find.text('Leo Molina'), findsWidgets);
@@ -253,7 +253,7 @@ void main() {
       expect(find.text('15–3'), findsWidgets);
       expect(find.text('1 pending match, starting at 09:30'), findsOneWidget);
 
-      // Mat 1 unfolds the order its referee would get the matches in.
+      // Mat 1 unfolds the order its mat manager would get the matches in.
       await tester.tap(find.text('Mat 1: arbitro1'));
       await tester.pumpAndSettle();
       expect(find.text('09:30'), findsOneWidget);
@@ -335,11 +335,11 @@ void main() {
       );
       expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
 
-      await giveReason(tester, 'Empezó sin el árbitro');
+      await giveReason(tester, 'Empezó sin el encargado');
       await tester.tap(confirm);
       await tester.pumpAndSettle();
 
-      expect(api.calls, ['reset g1-m1: Empezó sin el árbitro']);
+      expect(api.calls, ['reset g1-m1: Empezó sin el encargado']);
       expect(find.text('Match restarted.'), findsOneWidget);
     },
   );
@@ -360,15 +360,17 @@ void main() {
     expect(api.calls, ['waiveRest g1-m2']);
   });
 
-  testWidgets('a group moves to a mat without a referee yet', (tester) async {
+  testWidgets('a group moves to a mat without a mat manager yet', (
+    tester,
+  ) async {
     useSize(tester, screenSizes['desktop']!);
     final api = await open(tester);
     await openDetail(tester);
 
     await tester.tap(find.text('Move the group to another mat').first);
     await tester.pumpAndSettle();
-    // Mat 2 has no referee yet but takes groups (Raul, 2026-11-22); mat 1 is its own.
-    await tester.tap(find.textContaining('Mat 2 · no referee'));
+    // Mat 2 has no mat manager yet but takes groups (Raul, 2026-11-22); mat 1 is its own.
+    await tester.tap(find.textContaining('Mat 2 · no mat manager'));
     await tester.pumpAndSettle();
     expect(api.calls.single, startsWith('moveGroup '));
     expect(api.calls.single, endsWith(' m2'));
@@ -394,7 +396,7 @@ void main() {
     tester,
   ) async {
     useSize(tester, screenSizes['desktop']!);
-    final api = FakeEventsApi(secondReferee: true);
+    final api = FakeEventsApi(secondMatManager: true);
     await pumpAdmin(
       tester,
       location: '/events',
@@ -406,7 +408,7 @@ void main() {
 
     await tapText(tester, 'Disable mat');
     expect(find.text('Disable mat 1?'), findsOneWidget);
-    // Only group 1 is on mat 1; it may go to mat 2, which has a referee.
+    // Only group 1 is on mat 1; it may go to mat 2, which has a mat manager.
     await tester.tap(find.byType(DropdownButtonFormField<String?>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mat 2: arbitro2').last);

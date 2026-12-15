@@ -10,8 +10,10 @@ import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.Mat;
 import dev.rgal.brackety.event.MatRepository;
+import dev.rgal.brackety.event.Modality;
 import dev.rgal.brackety.grouping.Competitor;
 import dev.rgal.brackety.grouping.CompetitorDirectory;
+import dev.rgal.brackety.grouping.FightGroup;
 import dev.rgal.brackety.grouping.FightGroupRepository;
 import dev.rgal.brackety.grouping.GroupMember;
 import dev.rgal.brackety.grouping.GroupMemberRepository;
@@ -43,7 +45,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class ScoreboardService {
+public class ScoreboardService {
 
     static final String MATCH_CONFLICT = "MATCH_CONFLICT";
     static final String MATCH_IN_REVIEW = "MATCH_IN_REVIEW";
@@ -60,7 +62,7 @@ class ScoreboardService {
             MatchEventType.DISQUALIFICATION,
             MatchEventType.SUBMISSION,
             MatchEventType.EXTRA_TIME,
-            MatchEventType.REFEREE_DECISION);
+            MatchEventType.MAT_MANAGER_DECISION);
     private static final Set<MatchEventType> NEED_REASON = EnumSet.of(
             MatchEventType.WARNING,
             MatchEventType.ONE_HAND_WARNING,
@@ -72,7 +74,7 @@ class ScoreboardService {
             EnumSet.of(MatchEventType.SUBMISSION, MatchEventType.POINT, MatchEventType.POINT_REMOVED);
 
     /** {@code conflictCode}: null when the action is applied (now or before), else the code of the 409. */
-    record Recorded(MatchView view, String conflictCode) {}
+    public record Recorded(MatchView view, String conflictCode) {}
 
     private final MatchRepository matches;
     private final EventPhase phase;
@@ -129,7 +131,7 @@ class ScoreboardService {
                         : "The match is waiting for the club's review.");
     }
 
-    /** For the mat's referee and the club (who follows the timeline). */
+    /** For the mat's mat manager and the club (who follows the timeline). */
     @Transactional(readOnly = true)
     MatchView view(UUID matchId, UUID accountId) {
         var match = matches.findById(matchId).orElseThrow(EventException::notFound);
@@ -137,11 +139,11 @@ class ScoreboardService {
         if (roles.isEmpty()) {
             throw EventException.notFound();
         }
-        // A team match in the pool can go to any mat: every referee may open it.
+        // A team match in the pool can go to any mat: every mat manager may open it.
         var mat = matOrNull(match);
         var granted = access.permissions(match.getEventId(), accountId, roles);
         var allowed = EventPermission.watchesMats(granted)
-                || (mat == null ? granted.contains(EventPermission.OWN_MAT) : isReferee(mat, accountId, granted));
+                || (mat == null ? granted.contains(EventPermission.OWN_MAT) : isMatManager(mat, accountId, granted));
         if (!allowed) {
             throw EventException.forbidden();
         }
@@ -149,7 +151,7 @@ class ScoreboardService {
     }
 
     /**
-     * Only the referee of the mat writes its matches. An action with {@code opId} (docs/modulos/offline.md)
+     * Only the mat manager of the mat writes its matches. An action with {@code opId} (docs/modulos/offline.md)
      * is applied once and at its own time; if it clashes, it is kept for the club's review instead.
      */
     @Transactional
@@ -159,32 +161,32 @@ class ScoreboardService {
         if (roles.isEmpty()) {
             throw EventException.notFound();
         }
-        var mat = match.getMatId() == null ? refereeMatOf(match, accountId).orElse(null) : mat(match);
-        if (mat == null || !isReferee(mat, accountId, access.permissions(match.getEventId(), accountId, roles))) {
+        var mat = match.getMatId() == null ? matManagerMatOf(match, accountId).orElse(null) : mat(match);
+        if (mat == null || !isMatManager(mat, accountId, access.permissions(match.getEventId(), accountId, roles))) {
             throw EventException.forbidden();
         }
         phase.requireInProgress(match.getEventId());
         return apply(match, mat, accountId, request);
     }
 
-    /** The mat a team match from the pool goes to: the one of the referee who starts it. */
-    Optional<Mat> refereeMatOf(Match match, UUID accountId) {
-        return mats.findByEventIdAndRefereeAccountIdOrderByNumber(match.getEventId(), accountId).stream()
+    /** The mat a team match from the pool goes to: the one of the mat manager who starts it. */
+    Optional<Mat> matManagerMatOf(Match match, UUID accountId) {
+        return mats.findByEventIdAndMatManagerAccountIdOrderByNumber(match.getEventId(), accountId).stream()
                 .findFirst();
     }
 
     /**
-     * An action rescued from a device's CSV (OfflineImportService): the club already checked, {@code actorId} is
-     * the referee who made it. Same path as the queue, so a known {@code opId} changes nothing.
+     * An action rescued from a device's CSV (OfflineImportService), or played back by a test scenario: the caller
+     * already checked, {@code actorId} is the mat manager who made it. Same path as the queue, so a known {@code opId} changes nothing.
      */
     @Transactional
-    Recorded recordImported(UUID matchId, UUID actorId, MatchEventRequest request) {
+    public Recorded recordImported(UUID matchId, UUID actorId, MatchEventRequest request) {
         var match = matches.lockById(matchId).orElseThrow(EventException::notFound);
         phase.requireInProgress(match.getEventId());
         var mat = match.getMatId() == null
-                ? refereeMatOf(match, actorId)
+                ? matManagerMatOf(match, actorId)
                         .orElseThrow(() -> EventException.conflict(
-                                "REFEREE_WITHOUT_MAT", "The referee of this action has no mat now."))
+                                "MAT_MANAGER_WITHOUT_MAT", "The mat manager of this action has no mat now."))
                 : mat(match);
         return apply(match, mat, actorId, request);
     }
@@ -221,7 +223,7 @@ class ScoreboardService {
             throw EventException.invalid("Say which fighter.");
         }
         if (NEED_REASON.contains(type) && reason.isEmpty()) {
-            throw EventException.invalid("A warning or disqualification needs a reason.");
+            throw EventException.invalid("This action needs a reason.");
         }
         var adjust = type == MatchEventType.CLOCK_ADJUST;
         if (adjust && (request.deltaMs() == null || request.deltaMs() == 0)) {
@@ -244,7 +246,7 @@ class ScoreboardService {
                 scores && request.points() != null ? request.points() : 1);
     }
 
-    // Online the referee sees the clash at once: refused, not sent to the club's review.
+    // Online the mat manager sees the clash at once: refused, not sent to the club's review.
     private String recordOnline(Match match, Event event, MatchWriter.Action action, int knownEvents, Instant now) {
         if (match.isInReview()) {
             throw offlineConflict(MATCH_IN_REVIEW);
@@ -255,6 +257,9 @@ class ScoreboardService {
                     MATCH_STALE, "The match changed on another device: check the scoreboard and try again.");
         }
         writer.append(match, event, history, action, now, true, true).ifPresent(refusal -> {
+            if (FightGroup.DELIVERED_DETAIL.equals(refusal.detail())) {
+                throw EventException.conflict(FightGroup.MEDALS_DELIVERED, refusal.detail());
+            }
             throw switch (refusal.cause()) {
                 case AGE -> EventException.invalid(refusal.detail());
                 // MAT_BUSY, FIGHTER_BUSY, FIGHTER_RESTING…: the same names the review shows.
@@ -338,11 +343,11 @@ class ScoreboardService {
                 now,
                 match.isInReview() ? review(match, pending, actors) : null,
                 match.getStatus() == Match.Status.PENDING ? around.readyAt(now) : null,
-                event.warningReasons(),
+                Modality.warningReasons(event, match.getModalityId()),
                 rules.scoring(),
                 state.winner(now).orElse(null),
                 state.needsExtraTime(now),
-                state.needsRefereeDecision(now),
+                state.needsMatManagerDecision(now),
                 rules.test(),
                 around.progress());
     }
@@ -420,8 +425,8 @@ class ScoreboardService {
                 around.readyAt());
     }
 
-    private static boolean isReferee(Mat mat, UUID accountId, Set<EventPermission> granted) {
-        return granted.contains(EventPermission.OWN_MAT) && accountId.equals(mat.getRefereeAccountId());
+    private static boolean isMatManager(Mat mat, UUID accountId, Set<EventPermission> granted) {
+        return granted.contains(EventPermission.OWN_MAT) && accountId.equals(mat.getMatManagerAccountId());
     }
 
     /** Null for a team match in the pool. */

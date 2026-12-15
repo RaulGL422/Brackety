@@ -49,11 +49,11 @@ public final class AdminEventDtos {
     public record TeamPerson(UUID participantId, String name, boolean ghost) {}
 
     /**
-     * {@code referee}: the referee ("Juan Pérez (arbitro1)", or the sign-in alone), null when the mat has none.
+     * {@code mat manager}: the mat manager ("Juan Pérez (arbitro1)", or the sign-in alone), null when the mat has none.
      * {@code plan}: its
-     * pending matches in the order the referee would be offered them if everything goes as planned.
+     * pending matches in the order the mat manager would be offered them if everything goes as planned.
      */
-    public record Mat(UUID id, int number, String referee, boolean disabled, List<PlannedMatch> plan) {}
+    public record Mat(UUID id, int number, String matManager, boolean disabled, List<PlannedMatch> plan) {}
 
     /** {@code startsAt}: estimated, with every match at its full time plus the changeover. */
     public record PlannedMatch(UUID matchId, int groupNumber, String category, Instant startsAt, Side red, Side blue) {}

@@ -16,20 +16,20 @@ public class Mat {
 
     private UUID eventId;
     private int number;
-    private UUID refereeAccountId;
+    private UUID matManagerAccountId;
 
     /** Out of use since then (F1-1); null while in use. */
     private Instant disabledAt;
 
-    /** The referee it had when put out of use: "Enable" gives it back. */
-    private UUID disabledRefereeAccountId;
+    /** The mat manager it had when put out of use: "Enable" gives it back. */
+    private UUID disabledMatManagerAccountId;
 
     protected Mat() {}
 
-    public Mat(UUID eventId, int number, UUID refereeAccountId) {
+    public Mat(UUID eventId, int number, UUID matManagerAccountId) {
         this.eventId = eventId;
         this.number = number;
-        this.refereeAccountId = refereeAccountId;
+        this.matManagerAccountId = matManagerAccountId;
     }
 
     public UUID getId() {
@@ -44,57 +44,57 @@ public class Mat {
         return number;
     }
 
-    public UUID getRefereeAccountId() {
-        return refereeAccountId;
+    public UUID getMatManagerAccountId() {
+        return matManagerAccountId;
     }
 
     public Instant getDisabledAt() {
         return disabledAt;
     }
 
-    public UUID getDisabledRefereeAccountId() {
-        return disabledRefereeAccountId;
+    public UUID getDisabledMatManagerAccountId() {
+        return disabledMatManagerAccountId;
     }
 
     public boolean isDisabled() {
         return disabledAt != null;
     }
 
-    /** A referee assigned in the settings also puts a mat out of use back in use. */
-    void assignReferee(UUID refereeAccountId) {
-        this.refereeAccountId = refereeAccountId;
-        if (refereeAccountId != null) {
+    /** A mat manager assigned in the settings also puts a mat out of use back in use. */
+    void assignMatManager(UUID matManagerAccountId) {
+        this.matManagerAccountId = matManagerAccountId;
+        if (matManagerAccountId != null) {
             this.disabledAt = null;
-            this.disabledRefereeAccountId = null;
+            this.disabledMatManagerAccountId = null;
         }
     }
 
     /**
-     * Out of use: it gets no groups and takes no team matches until it is enabled again or gets a referee in the
-     * settings. A mat that just has no referee yet is still in use (Raul, 2026-11-22).
+     * Out of use: it gets no groups and takes no team matches until it is enabled again or gets a mat manager in the
+     * settings. A mat that just has no mat manager yet is still in use (Raul, 2026-11-22).
      */
     public void disable(Instant at) {
-        this.disabledRefereeAccountId = refereeAccountId;
+        this.disabledMatManagerAccountId = matManagerAccountId;
         this.disabledAt = at;
-        this.refereeAccountId = null;
+        this.matManagerAccountId = null;
     }
 
-    /** Without {@code accountId} as referee, also the one it would get back when enabled. */
+    /** Without {@code accountId} as mat manager, also the one it would get back when enabled. */
     public boolean release(UUID accountId) {
-        var held = accountId.equals(refereeAccountId) || accountId.equals(disabledRefereeAccountId);
-        if (accountId.equals(refereeAccountId)) {
-            refereeAccountId = null;
+        var held = accountId.equals(matManagerAccountId) || accountId.equals(disabledMatManagerAccountId);
+        if (accountId.equals(matManagerAccountId)) {
+            matManagerAccountId = null;
         }
-        if (accountId.equals(disabledRefereeAccountId)) {
-            disabledRefereeAccountId = null;
+        if (accountId.equals(disabledMatManagerAccountId)) {
+            disabledMatManagerAccountId = null;
         }
         return held;
     }
 
-    /** Back in use with the referee it had. */
+    /** Back in use with the mat manager it had. */
     public void enable() {
-        this.refereeAccountId = disabledRefereeAccountId;
+        this.matManagerAccountId = disabledMatManagerAccountId;
         this.disabledAt = null;
-        this.disabledRefereeAccountId = null;
+        this.disabledMatManagerAccountId = null;
     }
 }

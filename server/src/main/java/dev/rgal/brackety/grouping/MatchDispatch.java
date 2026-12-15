@@ -30,15 +30,15 @@ final class MatchDispatch {
     record MatView(
             UUID matId,
             int number,
-            boolean hasReferee,
+            boolean hasMatManager,
             boolean running,
             Instant lastFinished,
             Set<UUID> justFought,
             List<Candidate> individual) {
 
-        /** A mat with a referee and no individual match pending takes team matches from the pool. */
+        /** A mat with a mat manager and no individual match pending takes team matches from the pool. */
         boolean takesPool() {
-            return hasReferee && individual.isEmpty();
+            return hasMatManager && individual.isEmpty();
         }
     }
 
@@ -53,7 +53,7 @@ final class MatchDispatch {
     /**
      * As above, but a mat keeps the pool match {@code kept} for it (the last proposal, mat id → match id) while it can
      * still start it (Raul, 2026-11-14): a mat taken out, or one more, deals again only what changed, instead of moving
-     * the matches the referees have already called.
+     * the matches the mat managers have already called.
      */
     static Map<UUID, Candidate> recommend(
             List<MatView> mats,

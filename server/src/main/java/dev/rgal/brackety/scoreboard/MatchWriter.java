@@ -5,6 +5,8 @@ import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.grouping.Competitor;
 import dev.rgal.brackety.grouping.CompetitorDirectory;
 import dev.rgal.brackety.grouping.Competitors;
+import dev.rgal.brackety.grouping.FightGroup;
+import dev.rgal.brackety.grouping.FightGroupRepository;
 import dev.rgal.brackety.grouping.Match;
 import dev.rgal.brackety.grouping.MatchRepository;
 import dev.rgal.brackety.participant.Participant;
@@ -44,6 +46,7 @@ class MatchWriter {
     private final CompetitorDirectory directory;
     private final EventPhase phase;
     private final MatchRulesService rules;
+    private final FightGroupRepository groups;
 
     MatchWriter(
             MatchRepository matches,
@@ -51,13 +54,15 @@ class MatchWriter {
             ParticipantRepository participants,
             CompetitorDirectory directory,
             EventPhase phase,
-            MatchRulesService rules) {
+            MatchRulesService rules,
+            FightGroupRepository groups) {
         this.matches = matches;
         this.matchEvents = matchEvents;
         this.participants = participants;
         this.directory = directory;
         this.phase = phase;
         this.rules = rules;
+        this.groups = groups;
     }
 
     /**
@@ -147,6 +152,13 @@ class MatchWriter {
             Instant now,
             boolean checkOtherMats,
             boolean checkRest) {
+        // A group whose medals are handed out keeps its results (Raul, 2026-12-10).
+        if (action.type() == MatchEventType.REOPEN
+                && groups.findById(match.getGroupId())
+                        .filter(g -> g.getDeliveredAt() != null)
+                        .isPresent()) {
+            return Optional.of(new Refusal(Cause.RULES, FightGroup.DELIVERED_DETAIL));
+        }
         var refused = state.refuse(
                 action.type(),
                 action.side(),

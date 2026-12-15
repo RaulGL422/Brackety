@@ -12,6 +12,10 @@ import '../data/standing_row.dart';
 /// Scores and mats change while the club watches: they follow the event on the live socket.
 Set<String> eventTopics(String eventId) => {'event:$eventId'};
 
+/// The event's writes but a match's score: for what changes now and then (rulebook, mats,
+/// participants), with no request on every point.
+Set<String> configTopics(String eventId) => {'config:$eventId'};
+
 /// Who downloaded personal data in the event (Staff settings).
 final exportAuditProvider = FutureProvider.autoDispose
     .family<List<ExportAuditEntry>, String>(
@@ -25,7 +29,20 @@ final eventSettingsProvider = FutureProvider.autoDispose
 
 final participantsProvider = FutureProvider.autoDispose
     .family<List<Participant>, String>(
-      (ref, eventId) => ref.watch(clubRepositoryProvider).participants(eventId),
+      (ref, eventId) => liveReload(
+        ref,
+        configTopics(eventId),
+        () => ref.watch(clubRepositoryProvider).participants(eventId),
+      ),
+    );
+
+final groupNumbersProvider = FutureProvider.autoDispose
+    .family<Map<String, int>, String>(
+      (ref, eventId) => liveReload(
+        ref,
+        configTopics(eventId),
+        () => ref.watch(clubRepositoryProvider).groupNumbers(eventId),
+      ),
     );
 
 final standingsProvider = FutureProvider.autoDispose

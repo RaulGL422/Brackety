@@ -7,8 +7,8 @@ Herramienta del ayudante en su ubicación: grupo, combates, marcador, tiempo y s
 - El ayudante ve el **grupo actual** asignado a su tapiz (puede tener varios) y el listado de combates respetando los descansos del evento.
 - Marcador según el reglamento de la modalidad/fase/categoría: botones de puntos válidos, límites automáticos (p. ej. 15 en tambo, 30 corta el combate en derribos), una técnica una vez (suelo).
 - Cronómetro por modalidad (tambo 2:00, derribos 1:30; suelo pendiente) con pausa y reanudación.
-- Amonestaciones y avisos, cambios de participante, observaciones por combate, firma del árbitro/mesa.
-- **PDF del reglamento** accesible desde la pantalla de marcador.
+- Amonestaciones y avisos, cambios de participante, observaciones por combate, firma del encargado/mesa.
+- **PDF del reglamento** accesible desde la pantalla de marcador, en el visor de la app (`rulebook_viewer.dart`, pdfrx): nunca sale de la app.
 - Foto del alumno visible solo con permiso de marcador, en su tapiz y evento.
 - Un solo escritor por tapiz; traspaso explícito (`offline.md`).
 - Deshacer última acción con registro de auditoría.

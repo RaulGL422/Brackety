@@ -14,13 +14,16 @@ import org.springframework.stereotype.Component;
 
 /**
  * What a client can follow (docs/modulos/tiempo-real.md): {@code event:<id>} (anything of the event: mats,
- * standings), {@code mat:<id>} (a mat's board, which changes with any match of the event: a fighter busy on
- * another mat) and {@code match:<id>} (one scoreboard). Only staff of the event follow any of them.
+ * standings), {@code config:<id>} (the same event, but not for a match's score: what changes now and then, such as
+ * its rulebook, mats or participants, followed without a request on every point), {@code mat:<id>} (a mat's board,
+ * which changes with any match of the event: a fighter busy on another mat) and {@code match:<id>} (one
+ * scoreboard). Only staff of the event follow any of them.
  */
 @Component
 public class LiveTopics {
 
     private static final String EVENT = "event:";
+    private static final String CONFIG = "config:";
     private static final String MAT = "mat:";
     private static final String MATCH = "match:";
 
@@ -40,6 +43,10 @@ public class LiveTopics {
         return EVENT + eventId;
     }
 
+    public static String config(UUID eventId) {
+        return CONFIG + eventId;
+    }
+
     public static String mat(UUID matId) {
         return MAT + matId;
     }
@@ -51,14 +58,23 @@ public class LiveTopics {
     /** The topics a write to a path with these variables may change; empty when it says nothing of an event. */
     Set<String> changedBy(Map<String, String> pathVariables) {
         var topics = new LinkedHashSet<String>();
-        uuid(pathVariables.get("eventId")).ifPresent(id -> topics.add(event(id)));
-        uuid(pathVariables.get("matchId")).flatMap(matches::findById).ifPresent(match -> {
+        var matchId = uuid(pathVariables.get("matchId"));
+        uuid(pathVariables.get("eventId")).ifPresent(id -> {
+            topics.add(event(id));
+            if (matchId.isEmpty()) {
+                topics.add(config(id));
+            }
+        });
+        matchId.flatMap(matches::findById).ifPresent(match -> {
             topics.add(match(match.getId()));
             topics.add(event(match.getEventId()));
         });
-        uuid(pathVariables.get("groupId"))
-                .flatMap(groups::findById)
-                .ifPresent(group -> topics.add(event(group.getEventId())));
+        uuid(pathVariables.get("groupId")).flatMap(groups::findById).ifPresent(group -> {
+            topics.add(event(group.getEventId()));
+            if (matchId.isEmpty()) {
+                topics.add(config(group.getEventId()));
+            }
+        });
         return topics;
     }
 
@@ -71,6 +87,11 @@ public class LiveTopics {
             return uuid(topic.substring(EVENT.length()))
                     .filter(eventId -> isStaff(eventId, accountId))
                     .map(LiveTopics::event);
+        }
+        if (topic.startsWith(CONFIG)) {
+            return uuid(topic.substring(CONFIG.length()))
+                    .filter(eventId -> isStaff(eventId, accountId))
+                    .map(LiveTopics::config);
         }
         if (topic.startsWith(MAT)) {
             return uuid(topic.substring(MAT.length()))

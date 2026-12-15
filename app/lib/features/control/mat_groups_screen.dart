@@ -179,7 +179,7 @@ class _MatColumn extends StatelessWidget {
   }
 }
 
-/// The mat's number large, as on the hall's signs, and below who referees it (or that it is out of use).
+/// The mat's number large, as on the hall's signs, and below who runs it (or that it is out of use).
 class _MatHeader extends StatelessWidget {
   const _MatHeader({required this.mat});
 
@@ -207,7 +207,7 @@ class _MatHeader extends StatelessWidget {
               child: Text(
                 mat.disabled
                     ? l10n.matGroupsDisabled
-                    : mat.referee ?? l10n.matNoReferee,
+                    : mat.matManager ?? l10n.matNoMatManager,
                 style: muted,
               ),
             ),
@@ -328,7 +328,7 @@ class _GroupTile extends StatelessWidget {
         PopupMenuItem(
           value: mat,
           child: Text(
-            '${l10n.matTitle(mat.number)} · ${mat.referee ?? l10n.matNoReferee}',
+            '${l10n.matTitle(mat.number)} · ${mat.matManager ?? l10n.matNoMatManager}',
           ),
         ),
     ],

@@ -5,10 +5,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasSize;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -19,55 +16,28 @@ import dev.rgal.brackety.participant.Participant;
 import dev.rgal.brackety.participant.ParticipantRepository;
 import dev.rgal.brackety.participant.Sex;
 import dev.rgal.brackety.participant.importing.dto.ImportRow;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
-import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 // The demo event is on 2027-03-10: someone born on 2018-01-01 is 9 (category "9-10").
 class ParticipantImportControllerTest extends EventApiTest {
 
-    private static final MockMultipartFile PHOTO =
-            new MockMultipartFile("files", "lista.png", "image/png", new byte[] {1, 2, 3});
-
-    @MockitoBean
-    ListReader reader;
-
     @Autowired
     ParticipantRepository participants;
 
-    @BeforeEach
-    void readerIsSetUp() {
-        when(reader.isAvailable()).thenReturn(true);
-    }
-
     @Test
-    void aListIsReadAndCheckedWithoutKeepingAnything() throws Exception {
-        when(reader.read(any()))
-                .thenReturn(List.of(
-                        row("Ana", "Prueba", LocalDate.of(2018, 1, 1), null),
-                        row("Bea", "Prueba", LocalDate.of(2018, 1, 1), "cat. 7-8"),
-                        new ImportRow(
-                                "Irene",
-                                "Vidal",
-                                null,
-                                "30/02/2017",
-                                Sex.FEMALE,
-                                300,
-                                null,
-                                null,
-                                null,
-                                List.of("lastName"))));
+    void aListIsCheckedWithoutKeepingAnything() throws Exception {
+        var rows = List.of(
+                row("Ana", "Prueba", LocalDate.of(2018, 1, 1), null),
+                row("Bea", "Prueba", LocalDate.of(2018, 1, 1), "cat. 7-8"),
+                new ImportRow(
+                        "Irene", "Vidal", null, "30/02/2017", Sex.FEMALE, 300, null, null, null, List.of("lastName")));
 
-        read(PHOTO)
+        call(post(path("/check")).content(json(rows, null)), "club1")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(3)))
                 .andExpect(jsonPath("$[0].categoryName").value("9-10"))
@@ -82,29 +52,12 @@ class ParticipantImportControllerTest extends EventApiTest {
     }
 
     @Test
-    void readingNeedsTheConsentTheClubAndAReader() throws Exception {
-        upload(multipart(path("/read")).file(PHOTO), "club1").andExpect(status().isBadRequest());
-        read(new MockMultipartFile("files", "virus.exe", "application/octet-stream", new byte[] {1}))
-                .andExpect(status().isBadRequest());
-        upload(multipart(path("/read")).file(PHOTO).param("consentVersion", "v1"), "ayudante1")
+    void onlyWhoEntersPeopleChecksAList() throws Exception {
+        call(
+                        post(path("/check"))
+                                .content(json(List.of(row("Ana", "Prueba", LocalDate.of(2018, 1, 1), null)), null)),
+                        "ayudante1")
                 .andExpect(status().isForbidden());
-
-        when(reader.isAvailable()).thenReturn(false);
-        call(get(path("/available")), "club1").andExpect(jsonPath("$.available").value(false));
-        read(PHOTO).andExpect(status().isServiceUnavailable());
-    }
-
-    @Test
-    void aListThatCannotBeReadSaysSoAndTheReadsPerHourAreLimited() throws Exception {
-        when(reader.read(any())).thenThrow(new ListReadException("broken"));
-        read(PHOTO).andExpect(status().isBadGateway());
-
-        for (int i = 1; i < ParticipantImportService.MAX_READS_PER_HOUR; i++) {
-            read(PHOTO);
-        }
-        read(PHOTO).andExpect(status().isTooManyRequests());
-        clock.advance(Duration.ofMinutes(61));
-        read(PHOTO).andExpect(status().isBadGateway());
     }
 
     @Test
@@ -126,7 +79,7 @@ class ParticipantImportControllerTest extends EventApiTest {
         assertThat(jdbc.sql("select consent_version from participant_import")
                         .query(String.class)
                         .single())
-                .isEqualTo("v1");
+                .isEqualTo("v2");
 
         register(row("ANA ", "prueba", LocalDate.of(2018, 1, 1), null))
                 .andExpect(status().isUnprocessableContent())
@@ -135,33 +88,37 @@ class ParticipantImportControllerTest extends EventApiTest {
                 .andExpect(jsonPath("$.rows[1].errors[*].code", contains("ALREADY_REGISTERED", "DUPLICATE_IN_LIST")));
     }
 
-    // Who enters people may also read and register a list (Raul, 2026-11-24); a helper without it may not.
+    // Who enters people may also check and register a list (Raul, 2026-11-24); a helper without it may not.
     @Test
     void aHelperWhoEntersPeopleImportsAList() throws Exception {
-        when(reader.read(any())).thenReturn(List.of(row("Ana", "Prueba", LocalDate.of(2018, 1, 1), null)));
         call(
                         put("/api/v1/events/" + eventId + "/staff/" + accountId("ayudante1") + "/permissions")
                                 .content("{\"permissions\":[\"PARTICIPANTS\"]}"),
                         "club1")
                 .andExpect(status().is2xxSuccessful());
 
-        call(get(path("/available")), "ayudante1")
-                .andExpect(jsonPath("$.available").value(true));
-        upload(multipart(path("/read")).file(PHOTO).param("consentVersion", "v1"), "ayudante1")
+        call(
+                        post(path("/check"))
+                                .content(json(List.of(row("Ana", "Prueba", LocalDate.of(2018, 1, 1), null)), null)),
+                        "ayudante1")
                 .andExpect(status().isOk());
         call(
                         post(path(""))
-                                .content(json(List.of(row("Ana", "Prueba", LocalDate.of(2018, 1, 1), null)), "v1")),
+                                .content(json(List.of(row("Ana", "Prueba", LocalDate.of(2018, 1, 1), null)), "v2")),
                         "ayudante1")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.registered").value(1));
         assertThat(count("participant")).isEqualTo(1);
-        call(get(path("/available")), "ayudante2").andExpect(status().isForbidden());
+        call(
+                        post(path(""))
+                                .content(json(List.of(row("Bea", "Prueba", LocalDate.of(2018, 1, 1), null)), "v2")),
+                        "ayudante2")
+                .andExpect(status().isForbidden());
     }
 
     @Test
     void registeringNeedsTheCurrentConsent() throws Exception {
-        call(post(path("")).content(json(List.of(row("Ana", "Prueba", LocalDate.of(2018, 1, 1), null)), "v0")), "club1")
+        call(post(path("")).content(json(List.of(row("Ana", "Prueba", LocalDate.of(2018, 1, 1), null)), "v1")), "club1")
                 .andExpect(status().isBadRequest());
         assertThat(count("participant")).isZero();
     }
@@ -250,17 +207,8 @@ class ParticipantImportControllerTest extends EventApiTest {
                 .andExpect(status().isConflict());
     }
 
-    private ResultActions read(MockMultipartFile file) throws Exception {
-        return upload(multipart(path("/read")).file(file).param("consentVersion", "v1"), "club1");
-    }
-
     private ResultActions register(ImportRow... rows) throws Exception {
-        return call(post(path("")).content(json(List.of(rows), "v1")), "club1");
-    }
-
-    private ResultActions upload(MockMultipartHttpServletRequestBuilder request, String user) throws Exception {
-        var token = auth.login(user, user, "127.0.0.1").accessToken();
-        return mvc.perform(request.header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
+        return call(post(path("")).content(json(List.of(rows), "v2")), "club1");
     }
 
     private String json(List<ImportRow> rows, String consentVersion) throws Exception {

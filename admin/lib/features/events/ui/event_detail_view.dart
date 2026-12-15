@@ -345,7 +345,7 @@ String sideName(AppLocalizations l10n, AdminSide side) {
   return side.ghost ? l10n.ghostName(name) : name;
 }
 
-/// A mat, its referee and, folded, the order its pending matches would come up in.
+/// A mat, its mat manager and, folded, the order its pending matches would come up in.
 class _MatPlan extends StatelessWidget {
   const _MatPlan({required this.event, required this.mat});
 
@@ -363,9 +363,9 @@ class _MatPlan extends StatelessWidget {
         title: Text(
           mat.disabled
               ? l10n.eventMatDisabled(mat.number)
-              : mat.referee == null
-              ? l10n.eventMatNoReferee(mat.number)
-              : l10n.eventMatReferee(mat.number, mat.referee!),
+              : mat.matManager == null
+              ? l10n.eventMatNoMatManager(mat.number)
+              : l10n.eventMatManager(mat.number, mat.matManager!),
         ),
         subtitle: Text(
           mat.plan.isEmpty
@@ -385,7 +385,7 @@ class _MatPlan extends StatelessWidget {
         children: [
           if (mat.disabled)
             EnableMatButton(event: event, mat: mat)
-          else if (mat.referee != null)
+          else if (mat.matManager != null)
             DisableMatButton(event: event, mat: mat),
           if (mat.plan.isNotEmpty) Text(l10n.planHint, style: text.bodySmall),
           for (final (i, p) in mat.plan.indexed)

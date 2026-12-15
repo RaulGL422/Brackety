@@ -30,7 +30,7 @@ class PasswordField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
 
-  /// Ready to type on arrival: the only field left to fill (GR-2, a QR referee back in).
+  /// Ready to type on arrival: the only field left to fill (GR-2, a QR mat manager back in).
   final bool autofocus;
 
   @override

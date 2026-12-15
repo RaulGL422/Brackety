@@ -8,7 +8,7 @@ import '../../events/data/club_repository.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/state/club_providers.dart';
 
-/// The warning reasons the referee picks with one tap (F1-4): the sport's until the club changes them. Saved at
+/// The warning reasons the mat manager picks with one tap (F1-4): the sport's until the club changes them. Saved at
 /// once, as the rest of the settings. "Otro" is always there on the scoreboard.
 class WarningReasonsEditor extends ConsumerStatefulWidget {
   const WarningReasonsEditor({

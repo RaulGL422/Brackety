@@ -18,7 +18,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
-/** Línea de tiempo: every referee action of every match, in order, as the club reviews it. */
+/** Línea de tiempo: every mat manager action of every match, in order, as the club reviews it. */
 @Component
 class TimelineSheet implements Sheet<TimelineSheet.Row> {
 

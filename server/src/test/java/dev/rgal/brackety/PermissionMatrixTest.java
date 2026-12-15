@@ -70,7 +70,7 @@ class PermissionMatrixTest extends EventApiTest {
         ANONYMOUS,
         OUTSIDER,
         TEMPORARY,
-        REFEREE,
+        MAT_MANAGER,
         GROUPER,
         SUPERADMIN,
         CLUB;
@@ -268,16 +268,7 @@ class PermissionMatrixTest extends EventApiTest {
                 .param(rival)
                 .update();
         var token = "Bearer " + login(rival, PASSWORD);
-        var created = mvc.perform(post("/api/v1/events")
-                        .header(HttpHeaders.AUTHORIZATION, token)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"name":"Rival","date":"2027-05-08","discipline":"TAMBO","mats":2}"""))
-                .andExpect(status().isCreated())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-        var own = UUID.fromString(JsonPath.read(created, "$.eventId"));
+        var own = newEvent(rival, "Rival", "TAMBO", 2);
         startPhase(own);
         ids.put("eventId", own.toString());
         var before = snapshot(eventId);
@@ -336,7 +327,7 @@ class PermissionMatrixTest extends EventApiTest {
                 .results()
                 .map(m -> m.group(1))
                 .anyMatch(name ->
-                        !Set.of("eventId", "type", "preset", "matReferees").contains(name));
+                        !Set.of("eventId", "type", "preset", "managersByMat").contains(name));
     }
 
     private static List<Row> broken(Row row) {
@@ -473,9 +464,9 @@ class PermissionMatrixTest extends EventApiTest {
         ids.put("type", "terms");
         ids.put("preset", "standings");
         ids.put(
-                "matReferees",
+                "managersByMat",
                 jdbc
-                        .sql("select referee_account_id from mat where event_id = ? order by number")
+                        .sql("select mat_manager_account_id from mat where event_id = ? order by number")
                         .param(eventId)
                         .query(UUID.class)
                         .list()
@@ -490,6 +481,16 @@ class PermissionMatrixTest extends EventApiTest {
                         .file(new MockMultipartFile("file", "reglamento.pdf", "application/pdf", PDF))
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + login("club1", "club1")))
                 .andExpect(status().isOk());
+        call(put("/api/v1/events/" + eventId + "/tests").content("""
+                        {"tests":[{"name":"El duelo","matchSeconds":0,"pointsLimit":1,"scoring":{
+                         "actions":[{"value":1,"label":"Atrapar el kombo"}],"warningPoints":[0],"warningsToDisqualify":0,
+                         "superiorityGap":0,"pointsAfterTime":false,"disqualificationScores":false,
+                         "oneHandWarnings":false,"finishes":[],"tiebreaks":["MAT_MANAGER"],"classification":[]}}]}"""), "club1").andExpect(status().isOk());
+        ids.put("testId", one("select id from modality where event_id = ? and position > 1", eventId));
+        mvc.perform(multipart(HttpMethod.PUT, "/api/v1/events/" + eventId + "/rulebook/tests/" + ids.get("testId"))
+                        .file(new MockMultipartFile("file", "prueba.pdf", "application/pdf", PDF))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + login("club1", "club1")))
+                .andExpect(status().is2xxSuccessful());
         return new Fixture(ids, tokens(ids));
     }
 
@@ -524,16 +525,16 @@ class PermissionMatrixTest extends EventApiTest {
         var tokens = new EnumMap<Role, String>(Role.class);
         tokens.put(Role.CLUB, login("club1", "club1"));
         tokens.put(Role.GROUPER, login("ayudante1", "ayudante1"));
-        // The referee of the group's mat; the temporary one referees another.
-        var referee = one(
-                "select a.email from mat m join account a on a.id = m.referee_account_id where m.id = ?::uuid",
+        // The mat manager of the group's mat; the temporary one mat managers another.
+        var matManager = one(
+                "select a.email from mat m join account a on a.id = m.mat_manager_account_id where m.id = ?::uuid",
                 ids.get("matId"));
-        tokens.put(Role.REFEREE, login(referee, referee));
+        tokens.put(Role.MAT_MANAGER, login(matManager, matManager));
         tokens.put(Role.OUTSIDER, login(outsider(), PASSWORD));
         var other = one("select number from mat where id = ?::uuid", ids.get("mat2Id"));
         var created = call(
                         post("/api/v1/events/" + eventId + "/temporary-access")
-                                .content("{\"name\":\"Juan\",\"role\":\"REFEREE\",\"mat\":%s}".formatted(other)),
+                                .content("{\"name\":\"Juan\",\"role\":\"MAT_MANAGER\",\"mat\":%s}".formatted(other)),
                         "club1")
                 .andReturn()
                 .getResponse()

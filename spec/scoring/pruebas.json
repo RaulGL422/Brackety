@@ -1,5 +1,5 @@
 {
-  "_about": "Rules the XIV Trofeo de Navidad needs (docs/producto/competicion-2026-12-20.md): several actions of the same value told apart by name, actions locked until another one or a reset, actions that need others first, the referee naming the winner of a tie, and tests without a clock. Same format as tambo.json; a POINT says which action in its reason.",
+  "_about": "Rules the XIV Trofeo de Navidad needs (docs/producto/competicion-2026-12-20.md): several actions of the same value told apart by name, actions locked until another one or a reset, actions that need others first, the mat manager naming the winner of a tie, and tests without a clock. Same format as tambo.json; a POINT says which action in its reason.",
   "rules": {"length": 90, "pointsLimit": 16, "scoring": {"actions": [
     {"value": 2, "label": "Inversión"},
     {"value": 3, "label": "Inmovilización lateral", "repeat": "UNTIL", "unlockedBy": ["Montada"]},
@@ -7,7 +7,7 @@
     {"value": 4, "label": "Montada trasera"},
     {"value": 5, "label": "Juji gatame", "requires": ["Inmovilización lateral", "Montada", "Montada trasera"]},
     {"value": 1, "label": "Ventaja", "repeat": "ONCE"}
-  ], "warningPoints": [0], "warningsToDisqualify": 0, "superiorityGap": 0, "pointsAfterTime": true, "disqualificationScores": false, "oneHandWarnings": false, "finishes": [], "tiebreaks": ["LAST_TO_SCORE", "REFEREE"], "classification": []}},
+  ], "warningPoints": [0], "warningsToDisqualify": 0, "superiorityGap": 0, "pointsAfterTime": true, "disqualificationScores": false, "oneHandWarnings": false, "finishes": [], "tiebreaks": ["LAST_TO_SCORE", "MAT_MANAGER"], "classification": []}},
   "cases": [
     {
       "name": "a value with several actions needs to say which one",
@@ -167,7 +167,7 @@
       }
     },
     {
-      "name": "a tie the last to score settles needs no referee",
+      "name": "a tie the last to score settles needs no mat manager",
       "entries": [
         {"id": "s", "action": "START", "at": 0},
         {"id": "r1", "action": "POINT", "at": 1, "side": "RED", "value": 2, "reason": "Inversión"},
@@ -176,15 +176,15 @@
       "at": 91,
       "expect": {
         "winner": "BLUE",
-        "needsReferee": false,
+        "needsMatManager": false,
         "refuse": [
-          {"action": "REFEREE_DECISION", "side": "RED", "expect": "noRefereeDecision"},
+          {"action": "MAT_MANAGER_DECISION", "side": "RED", "expect": "noMatManagerDecision"},
           {"action": "FINISH", "expect": null}
         ]
       }
     },
     {
-      "name": "a tie nothing settles waits for the referee to name the winner",
+      "name": "a tie nothing settles waits for the mat manager to name the winner",
       "entries": [
         {"id": "s", "action": "START", "at": 0}
       ],
@@ -192,26 +192,26 @@
       "expect": {
         "endReason": "TIME",
         "winner": null,
-        "needsReferee": true,
+        "needsMatManager": true,
         "needsExtraTime": false,
         "refuse": [
-          {"action": "FINISH", "expect": "refereePending"},
-          {"action": "REFEREE_DECISION", "side": "BLUE", "expect": null},
+          {"action": "FINISH", "expect": "matManagerPending"},
+          {"action": "MAT_MANAGER_DECISION", "side": "BLUE", "expect": null},
           {"action": "EXTRA_TIME", "side": "BLUE", "expect": "notInThisSport"}
         ]
       }
     },
     {
-      "name": "the referee's choice wins the match, and can be undone",
+      "name": "the mat manager's choice wins the match, and can be undone",
       "entries": [
         {"id": "s", "action": "START", "at": 0},
-        {"id": "d", "action": "REFEREE_DECISION", "at": 91, "side": "BLUE"}
+        {"id": "d", "action": "MAT_MANAGER_DECISION", "at": 91, "side": "BLUE"}
       ],
       "at": 92,
       "expect": {
-        "endReason": "REFEREE",
+        "endReason": "MAT_MANAGER",
         "winner": "BLUE",
-        "needsReferee": false,
+        "needsMatManager": false,
         "lastUndoable": "d",
         "refuse": [
           {"action": "FINISH", "expect": null},
@@ -220,20 +220,20 @@
       }
     },
     {
-      "name": "the referee cannot decide before the time ends",
+      "name": "the mat manager cannot decide before the time ends",
       "entries": [
         {"id": "s", "action": "START", "at": 0}
       ],
       "at": 30,
       "expect": {
         "refuse": [
-          {"action": "REFEREE_DECISION", "side": "RED", "expect": "noRefereeDecision"}
+          {"action": "MAT_MANAGER_DECISION", "side": "RED", "expect": "noMatManagerDecision"}
         ]
       }
     },
     {
       "name": "a reset only exists where some action waits for one",
-      "rules": {"scoring": {"actions": [{"value": 1, "label": "Atrapar el kombo"}], "warningPoints": [0], "warningsToDisqualify": 0, "superiorityGap": 0, "pointsAfterTime": false, "disqualificationScores": false, "oneHandWarnings": false, "finishes": [], "tiebreaks": ["REFEREE"], "classification": []}},
+      "rules": {"scoring": {"actions": [{"value": 1, "label": "Atrapar el kombo"}], "warningPoints": [0], "warningsToDisqualify": 0, "superiorityGap": 0, "pointsAfterTime": false, "disqualificationScores": false, "oneHandWarnings": false, "finishes": [], "tiebreaks": ["MAT_MANAGER"], "classification": []}},
       "entries": [
         {"id": "s", "action": "START", "at": 0}
       ],
@@ -246,7 +246,7 @@
     },
     {
       "name": "a test without a clock never ends by time",
-      "rules": {"length": 0, "pointsLimit": 1, "scoring": {"actions": [{"value": 1, "label": "Atrapar el kombo"}], "warningPoints": [0], "warningsToDisqualify": 0, "superiorityGap": 0, "pointsAfterTime": false, "disqualificationScores": false, "oneHandWarnings": false, "finishes": [], "tiebreaks": ["REFEREE"], "classification": []}},
+      "rules": {"length": 0, "pointsLimit": 1, "scoring": {"actions": [{"value": 1, "label": "Atrapar el kombo"}], "warningPoints": [0], "warningsToDisqualify": 0, "superiorityGap": 0, "pointsAfterTime": false, "disqualificationScores": false, "oneHandWarnings": false, "finishes": [], "tiebreaks": ["MAT_MANAGER"], "classification": []}},
       "entries": [
         {"id": "s", "action": "START", "at": 0}
       ],
@@ -255,7 +255,7 @@
         "running": true,
         "elapsed": 1000,
         "endReason": null,
-        "needsReferee": false,
+        "needsMatManager": false,
         "refuse": [
           {"action": "POINT", "side": "RED", "value": 1, "expect": null},
           {"action": "STOP", "expect": null},
@@ -266,7 +266,7 @@
     },
     {
       "name": "without a clock the first catch wins",
-      "rules": {"length": 0, "pointsLimit": 1, "scoring": {"actions": [{"value": 1, "label": "Atrapar el kombo"}], "warningPoints": [0], "warningsToDisqualify": 0, "superiorityGap": 0, "pointsAfterTime": false, "disqualificationScores": false, "oneHandWarnings": false, "finishes": [], "tiebreaks": ["REFEREE"], "classification": []}},
+      "rules": {"length": 0, "pointsLimit": 1, "scoring": {"actions": [{"value": 1, "label": "Atrapar el kombo"}], "warningPoints": [0], "warningsToDisqualify": 0, "superiorityGap": 0, "pointsAfterTime": false, "disqualificationScores": false, "oneHandWarnings": false, "finishes": [], "tiebreaks": ["MAT_MANAGER"], "classification": []}},
       "entries": [
         {"id": "s", "action": "START", "at": 0},
         {"id": "b1", "action": "POINT", "at": 3, "side": "BLUE", "value": 1}
@@ -278,7 +278,7 @@
       }
     },
     {
-      "name": "warnings give nothing; the referee disqualifies by hand",
+      "name": "warnings give nothing; the mat manager disqualifies by hand",
       "entries": [
         {"id": "s", "action": "START", "at": 0},
         {"id": "w1", "action": "WARNING", "at": 1, "side": "RED"},

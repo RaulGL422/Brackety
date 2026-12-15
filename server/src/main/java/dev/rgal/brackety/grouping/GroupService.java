@@ -5,6 +5,9 @@ import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
+import dev.rgal.brackety.event.EventOptionsService;
+import dev.rgal.brackety.event.EventOrganization;
+import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.event.EventService;
@@ -20,6 +23,7 @@ import dev.rgal.brackety.participant.Participant;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +34,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class GroupService {
+public class GroupService {
 
     /** Whoever groups, forms teams, measures or only looks reads the categories and who is in them. */
     // Also who enters people: they choose each one's category (Raul, 2026-11-24).
@@ -59,6 +63,8 @@ class GroupService {
     private final CompetitionCleanup cleanup;
     private final Clock clock;
     private final StaffNames staffNames;
+    private final EventOptionsService options;
+    private final EventOrganizationRepository organizations;
 
     GroupService(
             FightGroupRepository groups,
@@ -77,7 +83,10 @@ class GroupService {
             CompetitionCleanup cleanup,
             Clock clock,
             StaffNames staffNames,
-            EventPhase phase) {
+            EventPhase phase,
+            EventOptionsService options,
+            EventOrganizationRepository organizations) {
+        this.organizations = organizations;
         this.phase = phase;
         this.groups = groups;
         this.members = members;
@@ -95,6 +104,7 @@ class GroupService {
         this.cleanup = cleanup;
         this.clock = clock;
         this.staffNames = staffNames;
+        this.options = options;
     }
 
     /** Categories with participants, youngest first. */
@@ -132,6 +142,15 @@ class GroupService {
                 .toList();
     }
 
+    /** The group number of each participant in one, for the entries list. */
+    @Transactional(readOnly = true)
+    Map<UUID, Integer> groupNumbers(UUID eventId, UUID accountId) {
+        access.require(eventId, accountId, EventPermission.PARTICIPANTS);
+        var numbers = new HashMap<UUID, Integer>();
+        roster.groupedIds(eventId).forEach((participant, group) -> numbers.put(participant, group.getNumber()));
+        return numbers;
+    }
+
     /** A category's participants by name; those already in a group or team say which one and where. */
     @Transactional(readOnly = true)
     List<CategoryParticipant> categoryParticipants(UUID eventId, UUID categoryId, UUID accountId) {
@@ -144,6 +163,8 @@ class GroupService {
                 mats.findByEventIdOrderByNumber(eventId).stream().collect(Collectors.toMap(Mat::getId, Mat::getNumber));
         var started = new HashSet<>(groups.startedIds(eventId));
         var labels = staffNames.labels(eventId);
+        var clubs = organizations.findWithOrganizationByEventId(eventId).stream()
+                .collect(Collectors.toMap(EventOrganization::getId, EventOrganization::getName));
         return roster.inCategory(event, category).stream()
                 .map(p -> {
                     var group = grouped.get(p.getId());
@@ -159,37 +180,43 @@ class GroupService {
                             teamNumbers.get(p.getId()),
                             group == null ? null : group.getId(),
                             group != null && started.contains(group.getId()),
-                            group == null ? null : labels.get(group.getCreatedBy()));
+                            group == null ? null : labels.get(group.getCreatedBy()),
+                            p.getOrganizationId() == null ? null : clubs.get(p.getOrganizationId()));
                 })
                 .toList();
     }
 
     @Transactional
-    CreateGroupsResponse create(UUID eventId, UUID accountId, CreateGroupsRequest request) {
+    public CreateGroupsResponse create(UUID eventId, UUID accountId, CreateGroupsRequest request) {
         access.require(eventId, accountId, EventPermission.GROUPS);
         phase.requireInProgress(eventId);
         var event = events.lock(eventId);
         var category = roster.category(eventId, request.categoryId());
         checkParticipantGroups(event, category, request.groups());
         checkTeamGroups(event, category, request.groups());
-        var individual = request.groups().stream().anyMatch(g -> !g.isOfTeams());
-        if (!individual && request.matId() != null) {
-            throw EventException.invalid("Groups of teams have no mat: their matches go to the free mats.");
+        if (request.groups().stream()
+                .anyMatch(g -> !g.ghosts().isEmpty() || !g.wildcardTeams().isEmpty())) {
+            options.requireWildcards(event);
         }
-        // Team matches go to whichever mat is free of individual ones (MatchPool): only individual groups get a mat.
-        var mat = !individual
+        // A category whose matches go to the free mats (MatchPool) gives its groups no mat; any other, one each.
+        var shared = options.sharesMats(event, category);
+        if (shared && request.matId() != null) {
+            throw EventException.invalid(
+                    "MATS_SHARED", "This category's matches go to the free mats: no mat to choose.");
+        }
+        var mat = shared
                 ? null
                 : request.matId() == null
                         ? schedule.soonestFree(event, clock.instant())
-                                .orElseThrow(() ->
-                                        EventException.conflict("NO_REFEREE_ON_MATS", "No mat has a referee yet."))
+                                .orElseThrow(() -> EventException.conflict(
+                                        "NO_MAT_MANAGER_ON_MATS", "No mat has a mat manager yet."))
                         : chosenMat(event, request.matId());
         var number = groups.maxNumber(eventId);
         var numbers = new ArrayList<Integer>();
         var ids = new ArrayList<UUID>();
         for (var group : request.groups()) {
             number++;
-            ids.add(save(event, category, group.isOfTeams() ? null : mat, number, accountId, group));
+            ids.add(save(event, category, mat, number, accountId, group));
             numbers.add(number);
         }
         return new CreateGroupsResponse(
@@ -221,7 +248,7 @@ class GroupService {
         var mat = mats.findById(matId)
                 .filter(m -> m.getEventId().equals(event.getId()))
                 .orElseThrow(() -> EventException.invalid("That mat is not in this event."));
-        // Without a referee yet it still takes groups (Raul, 2026-11-22): only a disabled mat does not.
+        // Without a mat manager yet it still takes groups (Raul, 2026-11-22): only a disabled mat does not.
         if (mat.isDisabled()) {
             throw EventException.conflict("MAT_DISABLED", "That mat is disabled.");
         }

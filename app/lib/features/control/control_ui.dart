@@ -41,11 +41,12 @@ String controlErrorText(AppLocalizations l10n, DioException e) =>
       'MATCH_IN_REVIEW' => l10n.controlMatInReview,
       'NO_OTHER_MAT' => l10n.controlNoOtherMat,
       'MAT_NOT_DISABLED' => l10n.controlMatNotDisabled,
-      'REFEREE_GONE' || 'REFEREE_ON_OTHER_MAT' => l10n.controlMatRefereeTaken,
+      'MAT_MANAGER_GONE' ||
+      'MAT_MANAGER_ON_OTHER_MAT' => l10n.controlMatManagerTaken,
       _ => errorMessage(l10n, e, l10n.controlError),
     };
 
-/// A mat with a referee other than [current]; null if cancelled.
+/// A mat with a mat manager other than [current]; null if cancelled.
 Future<MatOverview?> pickMat(
   BuildContext context,
   WidgetRef ref,
@@ -54,7 +55,7 @@ Future<MatOverview?> pickMat(
 }) async {
   final l10n = AppLocalizations.of(context);
   final mats = (await ref.read(matsOverviewProvider(eventId).future))
-      .where((m) => m.referee != null && m.number != current)
+      .where((m) => m.matManager != null && m.number != current)
       .toList();
   if (!context.mounted) return null;
   return showDialog<MatOverview>(
@@ -71,7 +72,7 @@ Future<MatOverview?> pickMat(
           SimpleDialogOption(
             onPressed: () => Navigator.pop(context, m),
             child: Text(
-              l10n.controlMatOption(m.number, m.referee!, m.pendingMatches),
+              l10n.controlMatOption(m.number, m.matManager!, m.pendingMatches),
             ),
           ),
       ],
@@ -79,9 +80,9 @@ Future<MatOverview?> pickMat(
   );
 }
 
-/// For the referee, on a pending match of their mat: send it to another mat with a referee.
-class RefereeMoveMenu extends ConsumerWidget {
-  const RefereeMoveMenu({
+/// For the mat manager, on a pending match of their mat: send it to another mat with a mat manager.
+class MatManagerMoveMenu extends ConsumerWidget {
+  const MatManagerMoveMenu({
     super.key,
     required this.board,
     required this.match,
@@ -128,7 +129,7 @@ class RefereeMoveMenu extends ConsumerWidget {
           context,
           () => ref
               .read(controlRepositoryProvider)
-              .moveAsReferee(match.id, mat.id),
+              .moveAsMatManager(match.id, mat.id),
         )) {
           onChanged();
         }
@@ -210,9 +211,9 @@ class MatchControlMenu extends ConsumerWidget {
   }
 }
 
-/// For the club, on a mat with a referee: put it out of use. Each individual group with
+/// For the club, on a mat with a mat manager: put it out of use. Each individual group with
 /// pending matches goes to the mat chosen for it, or the one free first; it takes no more team
-/// matches. A referee in the settings puts it back.
+/// matches. A mat manager in the settings puts it back.
 /// Puts the mat out of use after the club chooses where each of its groups goes; says how it went.
 /// True if it was disabled.
 Future<bool> disableMat(
@@ -250,7 +251,7 @@ Future<bool> disableMat(
   }
 }
 
-/// Puts a mat out of use back in use with the referee it had; says how it went.
+/// Puts a mat out of use back in use with the mat manager it had; says how it went.
 Future<void> enableMat(
   BuildContext context,
   WidgetRef ref, {

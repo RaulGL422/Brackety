@@ -11,6 +11,7 @@ import 'mat_overview.dart';
 import 'measure_rules.dart';
 import 'participant.dart';
 import 'participant_record.dart';
+import 'podium_rules.dart';
 import 'results_import.dart';
 import 'sex.dart';
 import 'standing_row.dart';
@@ -58,11 +59,32 @@ class ClubRepository {
     return EventSettings.fromJson(response.data!);
   }
 
+  /// Changes only the event's advanced options, the rest of [current] sent as it is.
+  Future<EventSettings> saveOptions(
+    String eventId,
+    EventSettings current, {
+    PodiumRules? podium,
+  }) => saveSettings(
+    eventId,
+    name: current.name,
+    date: current.date,
+    managersByMat: current.managersByMat,
+    matchLength: current.matchLength,
+    pointsLimit: current.pointsLimit,
+    attendancePoints: current.attendancePoints,
+    teamMatchLength: current.teamMatchLength,
+    teamPointsLimit: current.teamPointsLimit,
+    minRest: current.minRest,
+    superiorityGap: current.superiorityGap,
+    place: current.place,
+    podium: podium,
+  );
+
   Future<EventSettings> saveSettings(
     String eventId, {
     required String name,
     required DateTime date,
-    required List<String?> matReferees,
+    required List<String?> managersByMat,
     required Duration matchLength,
     required int pointsLimit,
     required int attendancePoints,
@@ -70,13 +92,15 @@ class ClubRepository {
     required int teamPointsLimit,
     required Duration minRest,
     required int superiorityGap,
+    required String? place,
+    PodiumRules? podium,
   }) async {
     final response = await _dio.put<Map<String, dynamic>>(
       '/api/v1/events/$eventId/settings',
       data: {
         'name': name,
         'date': _day.format(date),
-        'matReferees': matReferees,
+        'managersByMat': managersByMat,
         'matchSeconds': matchLength.inSeconds,
         'pointsLimit': pointsLimit,
         'attendancePoints': attendancePoints,
@@ -84,6 +108,9 @@ class ClubRepository {
         'teamPointsLimit': teamPointsLimit,
         'minRestSeconds': minRest.inSeconds,
         'superiorityGap': superiorityGap,
+        'place': place,
+        // Null keeps what the event has.
+        'podium': ?podium?.sendable.toJson(),
       },
     );
     return EventSettings.fromJson(response.data!);
@@ -114,14 +141,17 @@ class ClubRepository {
   }
 
   /// The event's tests, all of them: one left out is removed (409 if a category fights it).
+  /// [wildcards]: null keeps whether helpers may fill groups with them.
   Future<List<EventTest>> saveTests(
     String eventId,
-    List<EventTest> tests,
-  ) async {
+    List<EventTest> tests, {
+    bool? wildcards,
+  }) async {
     final response = await _dio.put<List<dynamic>>(
       '/api/v1/events/$eventId/tests',
       data: {
         'tests': [for (final t in tests) t.toJson()],
+        'wildcards': ?wildcards,
       },
     );
     return [
@@ -145,6 +175,14 @@ class ClubRepository {
       for (final o in response.data!)
         Organization.fromJson(o as Map<String, dynamic>),
     ];
+  }
+
+  /// The group number of each participant already in one, by participant id.
+  Future<Map<String, int>> groupNumbers(String eventId) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/events/$eventId/participants/groups',
+    );
+    return response.data!.cast<String, int>();
   }
 
   Future<List<Participant>> participants(String eventId) async {

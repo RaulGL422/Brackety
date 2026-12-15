@@ -10,8 +10,8 @@ import '../../support/fakes.dart';
 import '../../support/offline_fakes.dart';
 import '../auth/server_fakes.dart';
 
-const _owner = 'referee-a@test.local';
-const _other = 'referee-b@test.local';
+const _owner = 'matManager-a@test.local';
+const _other = 'matManager-b@test.local';
 
 void main() {
   late TestClock clock;

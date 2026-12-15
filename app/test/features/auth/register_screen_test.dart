@@ -96,7 +96,7 @@ void main() {
       expect(find.text('Account type'), findsOneWidget);
       expect(find.text('About you'), findsOneWidget);
       expect(
-        find.text('Helps at events: groups, table or refereeing.'),
+        find.text('Helps at events: groups, table or running a mat.'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

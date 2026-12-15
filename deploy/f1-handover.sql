@@ -32,8 +32,8 @@ begin
     set email = new_email, password_hash = hash, email_verified = true, sessions_revoked_at = now(), updated_at = now()
     where id = club_id;
 
-    -- The generic accounts (no @: the helpers, referees and hall package staff) stay for the history of who
-    -- refereed what, but nobody signs in with them again.
+    -- The generic accounts (no @: the helpers, mat managers and hall package staff) stay for the history of who
+    -- managed what, but nobody signs in with them again.
     create temporary table retired on commit drop as
     select id from account where position('@' in email) = 0 and status = 'ACTIVE' and suspended_at is null;
 

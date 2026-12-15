@@ -1,6 +1,18 @@
 import 'measure_rules.dart';
 
-enum EventRole { club, grouper, referee }
+enum EventRole {
+  club('CLUB'),
+  grouper('GROUPER'),
+  matManager('MAT_MANAGER');
+
+  const EventRole(this.wire);
+
+  final String wire;
+
+  /// Null for one this app does not know yet: a newer server's.
+  static EventRole? fromWire(String wire) =>
+      values.where((r) => r.wire == wire).firstOrNull;
+}
 
 /// Whether the club has started or finished a phase; an older server's events have not started.
 enum PhaseState {
@@ -16,7 +28,7 @@ enum PhaseState {
       values.where((s) => s.wire == wire).firstOrNull ?? notStarted;
 }
 
-/// What a helper or referee may do in an event, as the club chose (F1-7 C); the club may do all.
+/// What a helper or mat manager may do in an event, as the club chose (F1-7 C); the club may do all.
 enum EventPermission {
   view('VIEW'),
   groups('GROUPS'),
@@ -26,7 +38,6 @@ enum EventPermission {
   phase('PHASE'),
   control('CONTROL'),
   reviews('REVIEWS'),
-  deviceImport('DEVICE_IMPORT'),
   participants('PARTICIPANTS'),
   moveGroups('MOVE_GROUPS'),
   personalData('PERSONAL_DATA'),
@@ -36,9 +47,10 @@ enum EventPermission {
 
   final String wire;
 
-  /// Null for one this app does not know yet: a newer server's.
-  static EventPermission? fromWire(String wire) =>
-      values.where((p) => p.wire == wire).firstOrNull;
+  /// Null for one this app does not know yet: a newer server's. DEVICE_IMPORT is now part of the reviews.
+  static EventPermission? fromWire(String wire) => wire == 'DEVICE_IMPORT'
+      ? reviews
+      : values.where((p) => p.wire == wire).firstOrNull;
 
   static Set<EventPermission> fromJson(Object? json) => {
     for (final p in json as List? ?? const []) ?fromWire(p as String),
@@ -61,6 +73,11 @@ class MyEvent {
     this.isCompetition = false,
     this.measures = const MeasureRules(),
     this.phaseState = PhaseState.notStarted,
+    this.wildcards = true,
+    this.place,
+    this.plannedPhases,
+    this.leagueClosed = false,
+    this.phasesAhead = const [],
   }) : leagueId = leagueId ?? id,
        leagueName = leagueName ?? name;
 
@@ -70,7 +87,7 @@ class MyEvent {
     date: DateTime.parse(json['date'] as String),
     roles: {
       for (final role in json['roles'] as List)
-        EventRole.values.byName((role as String).toLowerCase()),
+        ?EventRole.fromWire(role as String),
     },
     permissions: EventPermission.fromJson(json['permissions']),
     matId: json['matId'] as String?,
@@ -88,6 +105,14 @@ class MyEvent {
           MeasureRequirement.optional,
     ),
     phaseState: PhaseState.fromWire(json['phaseState']),
+    wildcards: json['wildcards'] as bool? ?? true,
+    place: json['place'] as String?,
+    plannedPhases: json['plannedPhases'] as int?,
+    leagueClosed: json['leagueClosed'] as bool? ?? false,
+    phasesAhead: [
+      for (final p in json['phasesAhead'] as List? ?? const [])
+        PlannedPhase.fromJson(p as Map<String, dynamic>),
+    ],
   );
 
   final String id;
@@ -113,13 +138,10 @@ class MyEvent {
       can(EventPermission.reviews) ||
       can(EventPermission.view);
 
-  /// A helper with something in the event's panel: its mats, its participants or a device's CSV.
-  bool get opensPanel =>
-      watchesMats ||
-      can(EventPermission.participants) ||
-      can(EventPermission.deviceImport);
+  /// A helper with something in the event's panel: its mats or its participants.
+  bool get opensPanel => watchesMats || can(EventPermission.participants);
 
-  /// The referee's mat, if any.
+  /// The mat manager's mat, if any.
   final String? matId;
   final int? matNumber;
 
@@ -135,4 +157,59 @@ class MyEvent {
   final MeasureRules measures;
 
   final PhaseState phaseState;
+
+  /// Whether a group or a team may be filled in with wildcards; an older server always allowed them.
+  final bool wildcards;
+
+  /// Where it is held; null: not said.
+  final String? place;
+
+  /// How many phases its league will have; null: the club never said (older leagues).
+  final int? plannedPhases;
+
+  /// The club closed the league: it is over, whatever its plan said.
+  final bool leagueClosed;
+
+  /// The league's phases still to prepare, for its club (docs/producto/asistente-eventos.md).
+  final List<PlannedPhase> phasesAhead;
+}
+
+/// A phase of the league still to prepare: what the club already knows of it.
+class PlannedPhase {
+  const PlannedPhase({
+    required this.number,
+    required this.name,
+    this.date,
+    this.place,
+    this.discipline,
+    this.mats,
+  });
+
+  factory PlannedPhase.fromJson(Map<String, dynamic> json) => PlannedPhase(
+    number: json['number'] as int,
+    name: json['name'] as String,
+    date: switch (json['date']) {
+      final String d => DateTime.parse(d),
+      _ => null,
+    },
+    place: json['place'] as String?,
+    discipline: json['discipline'] as String?,
+    mats: json['mats'] as int?,
+  );
+
+  final int number;
+  final String name;
+  final DateTime? date;
+  final String? place;
+  final String? discipline;
+  final int? mats;
+
+  Map<String, dynamic> toJson() => {
+    'number': number,
+    'name': name,
+    'date': ?date?.toIso8601String().substring(0, 10),
+    'place': ?place,
+    'discipline': ?discipline,
+    'mats': ?mats,
+  };
 }

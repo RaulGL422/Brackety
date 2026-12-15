@@ -159,7 +159,8 @@ class EventResultsTransfer {
                         actions.getOrDefault(uuid(rs, "id"), List.of()),
                         rs.getString("winner_side"),
                         rs.getString("end_reason"),
-                        testNames.get(uuid(rs, "modality_id"))))
+                        testNames.get(uuid(rs, "modality_id")),
+                        rs.getBoolean("tiebreak") ? Boolean.TRUE : null))
                 .list()
                 .stream()
                 .sorted((a, b) -> a.groupNumber() != b.groupNumber()
@@ -221,16 +222,19 @@ class EventResultsTransfer {
                         .update();
             }
         }
+        // A category's variant of a test has the test's name: «name|category», the test itself «name|null».
         var tests = new HashMap<String, UUID>();
-        jdbc.sql("select id, name from modality where event_id = ? and position > 1")
+        jdbc.sql("select id, name, category_id from modality where event_id = ? and position > 1")
                 .param(eventId)
                 .query(rs -> {
-                    tests.put(rs.getString("name"), uuid(rs, "id"));
+                    tests.put(rs.getString("name") + "|" + rs.getObject("category_id"), uuid(rs, "id"));
                 });
         var groups = new HashMap<Integer, UUID>();
+        var groupCategories = new HashMap<Integer, UUID>();
         for (var g : results.groups()) {
             var id = UUID.randomUUID();
             groups.put(g.number(), id);
+            groupCategories.put(g.number(), categories.get(g.categoryName()));
             jdbc.sql("insert into fight_group (id, event_id, category_id, mat_id, number, created_by, created_at)"
                             + " values (?, ?, ?, ?, ?, ?, ?)")
                     .params(
@@ -260,8 +264,8 @@ class EventResultsTransfer {
             jdbc.sql("insert into fight_match (id, event_id, group_id, mat_id, order_index, red_participant_id,"
                             + " blue_participant_id, red_team_id, blue_team_id, status, red_score, blue_score,"
                             + " started_at, finished_at, elapsed_ms, running_since, disqualified_side, review_reason,"
-                            + " winner_side, end_reason, modality_id)"
-                            + " values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                            + " winner_side, end_reason, modality_id, tiebreak)"
+                            + " values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
                     .params(
                             id,
                             eventId,
@@ -283,7 +287,8 @@ class EventResultsTransfer {
                             m.reviewReason(),
                             m.winnerSide(),
                             m.endReason(),
-                            m.test() == null ? null : required(tests, m.test(), "match test"))
+                            m.test() == null ? null : test(tests, m.test(), groupCategories.get(m.groupNumber())),
+                            Boolean.TRUE.equals(m.tiebreak()))
                     .update();
             var actionIds = new HashMap<Integer, UUID>();
             for (var a : m.actions()) {
@@ -327,6 +332,11 @@ class EventResultsTransfer {
 
     private static UUID team(Map<Integer, UUID> teams, SideEntry side) {
         return side.teamNumber() == null ? null : required(teams, side.teamNumber(), "match team");
+    }
+
+    private static UUID test(Map<String, UUID> tests, String name, UUID categoryId) {
+        var variant = tests.get(name + "|" + categoryId);
+        return variant != null ? variant : required(tests, name + "|null", "match test");
     }
 
     private static <K> UUID required(Map<K, UUID> ids, K key, String what) {

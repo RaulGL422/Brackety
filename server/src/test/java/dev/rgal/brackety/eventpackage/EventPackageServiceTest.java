@@ -2,15 +2,21 @@ package dev.rgal.brackety.eventpackage;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import dev.rgal.brackety.auth.account.ProfileType;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventApiTest;
+import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventPermission;
+import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.RulebookService;
 import dev.rgal.brackety.event.TestSports;
 import dev.rgal.brackety.participant.Participant;
 import dev.rgal.brackety.participant.ParticipantRepository;
+import dev.rgal.brackety.setup.EventSetupApiTest;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,7 +33,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-// The demo event (5 mats with referees, 9 categories, the 4 oldest by teams) with yoseikan-f1 style participants.
+// The demo event (5 mats with mat managers, 9 categories, the 4 oldest by teams) with yoseikan-f1 style participants.
 class EventPackageServiceTest extends EventApiTest {
 
     private static final List<String> NAMES = List.of("Lucía", "Hugo", "Martina", "Mateo", "Sofía", "Álvaro");
@@ -72,7 +78,8 @@ class EventPackageServiceTest extends EventApiTest {
         jdbc.sql("update modality set changeover_seconds = 20").update();
         jdbc.sql("update modality_rules set match_seconds = 90, points_limit = 12 where format = 'INDIVIDUAL'")
                 .update();
-        jdbc.sql("update mat set referee_account_id = null where number = 5").update();
+        jdbc.sql("update mat set mat_manager_account_id = null where number = 5")
+                .update();
     }
 
     @Test
@@ -103,23 +110,23 @@ class EventPackageServiceTest extends EventApiTest {
                         assertThat(List.of(c.minGroupSize(), c.maxGroupSize())).containsExactly(3, 5))
                 .satisfies(c -> assertThat(c.returnLeg()).isTrue());
         assertThat(loaded.mats()).isEqualTo(exported.mats()).hasSize(5);
-        assertThat(loaded.mats().get(4).refereeUsername()).isNull();
+        assertThat(loaded.mats().get(4).matManagerUsername()).isNull();
         assertThat(loaded.participants()).isEqualTo(exported.participants()).hasSize(PARTICIPANTS);
         assertThat(loaded.participants())
                 .filteredOn(p -> "15-16".equals(p.categoryName()))
                 .hasSize(2);
         assertThat(count("event")).isOne();
-        // The referees on the laptop read the same rulebook.
+        // The mat managers on the laptop read the same rulebook.
         assertThat(loaded.rulebook()).isEqualTo(exported.rulebook());
         assertThat(loaded.rulebook().fileName()).isEqualTo("Reglamento F1.pdf");
     }
 
     @Test
-    void theClubsChoicesInStaffTravelAndAHelperCanRefereeOnTheLaptop() {
+    void theClubsChoicesInStaffTravelAndAHelperCanMatManagerOnTheLaptop() {
         access.setPermissions(
                 eventId, accountId("ayudante1"), EnumSet.of(EventPermission.VIEW, EventPermission.OWN_MAT));
         access.setPermissions(eventId, accountId("arbitro5"), EnumSet.noneOf(EventPermission.class));
-        jdbc.sql("update mat set referee_account_id = ? where number = 5")
+        jdbc.sql("update mat set mat_manager_account_id = ? where number = 5")
                 .param(accountId("ayudante1"))
                 .update();
         var exported = packages.export(eventId, accountId("club1"));
@@ -140,7 +147,7 @@ class EventPackageServiceTest extends EventApiTest {
         // Nobody else was chosen for: they keep their role's defaults.
         assertThat(access.has(loaded, accountId("arbitro1"), EventPermission.OWN_MAT))
                 .isTrue();
-        assertThat(packages.export(loaded, accountId("club1")).mats().get(4).refereeUsername())
+        assertThat(packages.export(loaded, accountId("club1")).mats().get(4).matManagerUsername())
                 .isEqualTo("ayudante1");
     }
 
@@ -153,17 +160,17 @@ class EventPackageServiceTest extends EventApiTest {
 
         assertThat(count("account")).isEqualTo(STAFF);
         assertThat(created).hasSize(STAFF);
-        var referee = created.stream()
+        var matManager = created.stream()
                 .filter(a -> a.username().equals("arbitro1"))
                 .findFirst()
                 .orElseThrow();
-        assertThat(referee.roles()).isEqualTo("REFEREE");
-        assertThat(referee.mats()).isEqualTo("1");
-        assertThat(referee.password())
+        assertThat(matManager.roles()).isEqualTo("MAT_MANAGER");
+        assertThat(matManager.mats()).isEqualTo("1");
+        assertThat(matManager.password())
                 .hasSize(StaffPasswords.LENGTH)
                 .matches("[" + StaffPasswords.ALPHABET + "]+")
                 .doesNotContain("l", "1", "o", "0");
-        assertThat(auth.login("arbitro1", referee.password(), "127.0.0.1").emailVerified())
+        assertThat(auth.login("arbitro1", matManager.password(), "127.0.0.1").emailVerified())
                 .isTrue();
         assertThatThrownBy(() -> auth.login("arbitro1", "arbitro1", "127.0.0.1"));
         assertThat(created).extracting(LoadedPackage.NewAccount::password).doesNotHaveDuplicates();
@@ -283,6 +290,35 @@ class EventPackageServiceTest extends EventApiTest {
                 .isEqualTo(240);
     }
 
+    // docs/producto/asistente-eventos.md: a category's own variant of a test goes with its category.
+    @Test
+    void aCategorysVariantTravelsWithItsCategory() throws Exception {
+        call(
+                        put("/api/v1/events/" + eventId + "/tests").content("""
+                        {"tests":[{"name":"Suelo","matchSeconds":60,"pointsLimit":0,"scoring":%s,"format":%s,
+                          "plays":[{"categoryId":"%s","matchSeconds":30},{"categoryId":"%s"}]}]}""".formatted(
+                                        EventSetupApiTest.SCORING,
+                                        EventSetupApiTest.FORMAT,
+                                        categoryId("7-8"),
+                                        categoryId("9-10"))),
+                        "club1")
+                .andExpect(status().isOk());
+        var exported = packages.export(eventId, accountId("club1"));
+        emptyDatabase();
+
+        var loaded =
+                packages.export(packages.load(json.writeValueAsBytes(exported)).eventId(), accountId("club1"));
+
+        assertThat(loaded.event().tests()).isEqualTo(exported.event().tests());
+        assertThat(loaded.event().tests())
+                .extracting(EventPackage.TestEntry::category, EventPackage.TestEntry::matchSeconds)
+                .containsExactly(tuple(null, 60), tuple("7-8", 30));
+        assertThat(loaded.categories())
+                .filteredOn(c -> List.of("7-8", "9-10").contains(c.name()))
+                .extracting(EventPackage.Category::tests)
+                .containsExactly(List.of("Suelo"), List.of("Suelo"));
+    }
+
     @Test
     void aVersion3FileWithoutRulesLoadsAsTambo() {
         var file = edit(root -> {
@@ -295,6 +331,44 @@ class EventPackageServiceTest extends EventApiTest {
         var loaded = packages.export(packages.load(file).eventId(), accountId("club1"));
 
         assertThat(loaded.event().scoring()).isEqualTo(TestSports.TAMBO);
+    }
+
+    @Test
+    void aFileFromBeforeSharedMatsKeepsTheTeamsOnTheFreeMats() {
+        var file = edit(root -> {
+            root.withObject("event").remove("sharedMats");
+            root.get("categories").forEach(c -> ((ObjectNode) c).remove("matMode"));
+        });
+        emptyDatabase();
+
+        var loaded = packages.export(packages.load(file).eventId(), accountId("club1"));
+
+        assertThat(loaded.event().sharedMats()).isTrue();
+        assertThat(loaded.categories())
+                // The file leaves out OWN, the default.
+                .allSatisfy(c ->
+                        assertThat(c.matMode()).isEqualTo(c.teamSize() == null ? null : EventCategory.MatMode.SHARED));
+        assertThat(loaded.categories()).anyMatch(c -> c.teamSize() == null);
+        assertThat(loaded.categories()).anyMatch(c -> c.teamSize() != null);
+    }
+
+    @Test
+    void aFileFromBeforeMatManagersKeepsEachMatsManager() {
+        var current = edit(root -> {});
+        var old = new String(current, StandardCharsets.UTF_8)
+                .replace("\"matManagerUsername\"", "\"refereeUsername\"")
+                .replace("\"MAT_MANAGER\"", "\"REFEREE\"")
+                .replace("\"MAT_MANAGER_DECISION\"", "\"REFEREE_DECISION\"");
+        assertThat(old).contains("\"refereeUsername\"").contains("\"REFEREE\"");
+        emptyDatabase();
+
+        var loaded = packages.export(
+                packages.load(old.getBytes(StandardCharsets.UTF_8)).eventId(), accountId("club1"));
+
+        assertThat(loaded.mats())
+                .extracting(EventPackage.MatEntry::matManagerUsername)
+                .containsExactly("arbitro1", "arbitro2", "arbitro3", "arbitro4", null);
+        assertThat(loaded.staff()).anyMatch(s -> s.role() == EventRole.MAT_MANAGER);
     }
 
     @Test
@@ -319,8 +393,8 @@ class EventPackageServiceTest extends EventApiTest {
                 new Case(r -> participant(r, 1).put("firstName", " "), "participants[1].firstName"),
                 new Case(r -> participant(r, 2).put("birthDate", "2020-13-40"), "participants[2].birthDate"),
                 new Case(r -> mat(r, 1).put("number", 1), "mats: numbers"),
-                new Case(r -> mat(r, 0).put("refereeUsername", "ayudante1"), "mats[0].refereeUsername"),
-                new Case(r -> chosen(r, "arbitro1"), "mats[0].refereeUsername"),
+                new Case(r -> mat(r, 0).put("matManagerUsername", "ayudante1"), "mats[0].matManagerUsername"),
+                new Case(r -> chosen(r, "arbitro1"), "mats[0].matManagerUsername"),
                 new Case(r -> chosen(r, "club1"), "staffPermissions[0].username"),
                 new Case(r -> r.withObject("owner").put("username", "arbitro1"), "owner: must be in staff"),
                 new Case(r -> r.withObject("event").put("matchSeconds", 0), "event.matchSeconds"),
@@ -354,15 +428,15 @@ class EventPackageServiceTest extends EventApiTest {
         assertThat(count("participant")).isEqualTo(PARTICIPANTS);
         var lines = Files.readAllLines(credentials);
         assertThat(lines).hasSize(STAFF + 1).first().isEqualTo(EventPackageLoader.CREDENTIALS_HEADER);
-        var referee = lines.stream()
+        var matManager = lines.stream()
                 .filter(l -> l.startsWith("arbitro2;"))
                 .findFirst()
                 .orElseThrow()
                 .split(";");
-        assertThat(referee).hasSize(4);
-        assertThat(referee[1]).isEqualTo("REFEREE");
-        assertThat(referee[3]).isEqualTo("2");
-        assertThat(auth.login("arbitro2", referee[2], "127.0.0.1").accessToken())
+        assertThat(matManager).hasSize(4);
+        assertThat(matManager[1]).isEqualTo("MAT_MANAGER");
+        assertThat(matManager[3]).isEqualTo("2");
+        assertThat(auth.login("arbitro2", matManager[2], "127.0.0.1").accessToken())
                 .isNotBlank();
     }
 

@@ -37,12 +37,12 @@ class AdminMetricsControllerTest extends AdminApiTestBase {
     void theScoreboardShowsInTheActivity() throws Exception {
         var match = match(young, 0, 1);
 
-        referee(match, "START", null, 0);
-        referee(match, "POINT", "RED", 1);
+        matManager(match, "START", null, 0);
+        matManager(match, "POINT", "RED", 1);
         var body = metrics();
 
         assertThat((int) JsonPath.read(body, "$.activity.matchesInProgress")).isOne();
-        // The automatic stops are not the referee's: only START and POINT count.
+        // The automatic stops are not the mat manager's: only START and POINT count.
         assertThat((int) JsonPath.read(body, "$.activity.scoreboardActions24h")).isEqualTo(2);
     }
 

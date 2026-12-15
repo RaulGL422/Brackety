@@ -36,6 +36,8 @@ class FakeLeagueRepository extends Fake implements LeagueRepository {
     required Podium podium,
     required List<CategoryPodium> categoryPodiums,
     required bool globalStandings,
+    int? plannedPhases,
+    List<PlannedPhase>? plan,
   }) async {
     savedPodium = podium;
     savedGlobal = globalStandings;
@@ -179,7 +181,7 @@ void main() {
         id: 'x',
         name: 'Open',
         date: DateTime(2026),
-        roles: {EventRole.referee},
+        roles: {EventRole.matManager},
       ),
       phase('e1', 1, {EventRole.club}),
     ]);
@@ -204,6 +206,17 @@ void main() {
     );
   });
 
+  test('a mat manager let in by QR reads their event', () {
+    final event = MyEvent.fromJson({
+      'id': 'e9',
+      'name': 'Copa',
+      'date': '2026-11-14',
+      'roles': ['MAT_MANAGER', 'SOMETHING_NEWER'],
+    });
+
+    expect(event.roles, {EventRole.matManager});
+  });
+
   testWidgets('the phase switcher hides on a phase the account does not run', (
     tester,
   ) async {
@@ -215,7 +228,7 @@ void main() {
             (ref) async => [
               phase('e1', 1, {EventRole.club}),
               phase('e2', 2, {EventRole.club}),
-              phase('e3', 3, {EventRole.referee}),
+              phase('e3', 3, {EventRole.matManager}),
             ],
           ),
         ],

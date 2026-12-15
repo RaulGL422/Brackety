@@ -6,6 +6,7 @@ import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.MeasureRequirement;
+import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.ScoringRules;
 import dev.rgal.brackety.league.Podium;
 import dev.rgal.brackety.participant.Sex;
@@ -70,7 +71,7 @@ public record EventPackage(
             @NotBlank @Size(max = 80) String name) {}
 
     /**
-     * What the club chose for a helper or referee in «Personal»; whoever is missing keeps the defaults of their roles.
+     * What the club chose for a helper or mat manager in «Personal»; whoever is missing keeps the defaults of their roles.
      * Absent in files from before the choice existed.
      */
     public record StaffPermissions(
@@ -110,19 +111,30 @@ public record EventPackage(
             @Valid ScoringRules scoring,
 
             @JsonInclude(JsonInclude.Include.NON_EMPTY) @Size(max = 20)
-            List<@NotNull @Valid TestEntry> tests) {
+            List<@NotNull @Valid TestEntry> tests,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean sharedMats,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL) PodiumRules podium) {
 
         public List<TestEntry> testsOrEmpty() {
             return tests == null ? List.of() : tests;
         }
     }
 
-    /** A test of the event (Trofeo de Navidad); its name is how categories and matches name it. */
+    /**
+     * A test of the event (Trofeo de Navidad); its name is how categories and matches name it. {@code category}: set on a
+     * category's variant of the test of that name (docs/producto/asistente-eventos.md).
+     */
     public record TestEntry(
             @NotBlank @Size(max = 60) String name,
             @Min(0) @Max(1200) int matchSeconds,
             @Min(0) @Max(100) int pointsLimit,
-            @NotNull @Valid ScoringRules scoring) {}
+            @NotNull @Valid ScoringRules scoring,
+            @Min(0) @Max(600) Integer minRestSeconds,
+            @Size(max = 20) List<@NotBlank @Size(max = 60) String> warningReasons,
+            @Valid RulebookEntry rulebook,
+            @Size(max = 40) String category) {}
 
     public record LeagueEntry(
             @NotBlank @Size(max = 120) String name,
@@ -149,7 +161,8 @@ public record EventPackage(
 
     /**
      * {@code teamSize}: null for an individual category. {@code matchSeconds}: null follows the modality. Group sizes
-     * and return leg: absent in files from before GR-5 (groups of 4, one leg).
+     * and return leg: absent in files from before GR-5 (groups of 4, one leg). {@code matMode}: absent for OWN;
+     * {@code podium}: absent when it follows the event's.
      */
     public record Category(
             @NotBlank @Size(max = 40) String name,
@@ -163,7 +176,11 @@ public record EventPackage(
             Boolean returnLeg,
 
             @JsonInclude(JsonInclude.Include.NON_EMPTY) @Size(max = 10)
-            List<@NotBlank @Size(max = 60) String> tests) {
+            List<@NotBlank @Size(max = 60) String> tests,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL) EventCategory.MatMode matMode,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL) PodiumRules podium) {
 
         public List<String> testsOrEmpty() {
             return tests == null ? List.of() : tests;
@@ -172,6 +189,11 @@ public record EventPackage(
         EventCategory toCategory(UUID eventId) {
             var category = new EventCategory(eventId, name.strip(), minAge, maxAge, teamSize);
             category.setMatchSeconds(matchSeconds);
+            // A file from before the option: its team groups went to the free mats, the rest to their own mat.
+            if (matMode != null || category.isTeam()) {
+                category.setMatMode(matMode == null ? EventCategory.MatMode.SHARED : matMode);
+            }
+            category.setPodium(podium);
             category.setGroups(
                     minGroupSize == null ? EventCategory.GROUP_SIZE : minGroupSize,
                     maxGroupSize == null ? EventCategory.GROUP_SIZE : maxGroupSize,
@@ -184,7 +206,7 @@ public record EventPackage(
             @NotBlank @Size(max = 120) String name,
             @Size(max = 20) String shortName) {}
 
-    public record MatEntry(@Min(1) int number, String refereeUsername) {}
+    public record MatEntry(@Min(1) int number, String matManagerUsername) {}
 
     /**
      * {@code categoryName}: the category chosen for them, or null to follow their age. {@code personId}: the same

@@ -56,8 +56,8 @@ class SettingsWhilePlayingTest extends ScoreboardApiTest {
 
     // The same name and mats as now, with the given fields changed.
     private ResultActions save(String fields) throws Exception {
-        var referees = jdbc
-                .sql("select referee_account_id from mat where event_id = ? order by number")
+        var matManagers = jdbc
+                .sql("select mat_manager_account_id from mat where event_id = ? order by number")
                 .param(eventId)
                 .query(UUID.class)
                 .list()
@@ -65,7 +65,7 @@ class SettingsWhilePlayingTest extends ScoreboardApiTest {
                 .map(r -> r == null ? "null" : "\"" + r + "\"")
                 .collect(Collectors.joining(","));
         var date = fields.contains("\"date\"") ? "" : "\"date\":\"2027-03-10\",";
-        var body = "{\"name\":\"Fase 1\",%s\"matReferees\":[%s],%s}".formatted(date, referees, fields);
+        var body = "{\"name\":\"Fase 1\",%s\"managersByMat\":[%s],%s}".formatted(date, matManagers, fields);
         return call(put(settings()).content(body), "club1");
     }
 

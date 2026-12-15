@@ -10,13 +10,16 @@ import dev.rgal.brackety.auth.AuthIntegrationTest;
 import dev.rgal.brackety.auth.AuthService;
 import dev.rgal.brackety.auth.account.VerifiedAccounts;
 import dev.rgal.brackety.devdata.ScenarioContext;
+import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategoryRepository;
+import dev.rgal.brackety.event.EventOptionsService;
 import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventRepository;
 import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.EventStaffRepository;
 import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.event.OrganizationRepository;
+import dev.rgal.brackety.event.RulebookService;
 import dev.rgal.brackety.league.NewEventService;
 import dev.rgal.brackety.participant.ParticipantRepository;
 import java.nio.charset.StandardCharsets;
@@ -39,10 +42,10 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 /**
  * The whole XIV Trofeo de Navidad through the real API (docs/producto/competicion-2026-12-20.md), from the scenario's
- * event: the club starts it, the helper makes groups of 4 with each age band on its mat, and the referees play what
+ * event: the club starts it, the helper makes groups of 4 with each age band on its mat, and the mat managers play what
  * their board proposes, scoring actions by name (a locked or not yet allowed one is refused and they press another),
- * the duel without a clock and the referee deciding ties at the end of the time. At the end every match is played,
- * every mat went through its tests in order, every group has one first and one second (the referee breaking a tie
+ * the duel without a clock and the mat manager deciding ties at the end of the time. At the end every match is played,
+ * every mat went through its tests in order, every group has one first and one second (the mat manager breaking a tie
  * when nothing else does) and the downloads still work.
  */
 class ChristmasTrophyDayTest extends AuthIntegrationTest {
@@ -85,13 +88,22 @@ class ChristmasTrophyDayTest extends AuthIntegrationTest {
     @Autowired
     ParticipantRepository participants;
 
+    @Autowired
+    EventAccess access;
+
+    @Autowired
+    EventOptionsService options;
+
+    @Autowired
+    RulebookService rulebooks;
+
     private final Random random = new Random(2026);
     private final Map<String, String> tokens = new HashMap<>();
     private UUID eventId;
 
     @Test
     void theWholeTrophyIsPlayedTestAfterTestOnEveryMat() throws Exception {
-        new ChristmasTrophyScenario(
+        new ChristmasTrophy(
                         accounts,
                         newEvents,
                         events,
@@ -101,22 +113,25 @@ class ChristmasTrophyDayTest extends AuthIntegrationTest {
                         categories,
                         clubs,
                         eventClubs,
-                        participants)
-                .seed(new ScenarioContext(clock));
+                        participants,
+                        access,
+                        options,
+                        rulebooks)
+                .setUp(new ScenarioContext(clock), 0);
         eventId = jdbc.sql("select id from event").query(UUID.class).single();
         // Nobody waits to rest between matches here: the order of the tests is what is under test.
         jdbc.sql("update modality set min_rest_seconds = 0, changeover_seconds = 0")
                 .update();
         call("club1", post(events("/phase/start")));
-        for (var band : ChristmasTrophyScenario.BANDS) {
+        for (var band : ChristmasTrophy.BANDS) {
             makeGroups(band);
         }
 
         var played = new HashMap<Integer, List<Integer>>();
         for (int round = 0; round < 500 && pending() > 0; round++) {
-            // The clock runs on: sessions are signed in again, as the referees' phones renew them.
+            // The clock runs on: sessions are signed in again, as the mat managers' phones renew them.
             tokens.clear();
-            for (var band : ChristmasTrophyScenario.BANDS) {
+            for (var band : ChristmasTrophy.BANDS) {
                 playNext(band)
                         .ifPresent(stage -> played.computeIfAbsent(band.mat(), m -> new ArrayList<>())
                                 .add(stage));
@@ -124,7 +139,7 @@ class ChristmasTrophyDayTest extends AuthIntegrationTest {
         }
 
         assertThat(pending()).as("matches left").isZero();
-        for (var band : ChristmasTrophyScenario.BANDS) {
+        for (var band : ChristmasTrophy.BANDS) {
             var stages = played.get(band.mat());
             assertThat(stages).as("tests played on mat %d", band.mat()).isSortedAccordingTo(Integer::compare);
             assertThat(stages.getLast()).isEqualTo(band.tests().size() - 1);
@@ -136,7 +151,7 @@ class ChristmasTrophyDayTest extends AuthIntegrationTest {
     }
 
     // Groups of 4 in each band, on the band's mat.
-    private void makeGroups(ChristmasTrophyScenario.Band band) throws Exception {
+    private void makeGroups(ChristmasTrophy.Band band) throws Exception {
         var category = jdbc.sql("select id from event_category where name = ?")
                 .param(band.name())
                 .query(UUID.class)
@@ -157,39 +172,39 @@ class ChristmasTrophyDayTest extends AuthIntegrationTest {
     }
 
     // The match the band's mat proposes, played to the end; its test's place in the band's tests.
-    private java.util.Optional<Integer> playNext(ChristmasTrophyScenario.Band band) throws Exception {
-        var referee = "arbitro" + band.mat();
+    private java.util.Optional<Integer> playNext(ChristmasTrophy.Band band) throws Exception {
+        var matManager = "arbitro" + band.mat();
         String match = JsonPath.read(
-                call(referee, get("/api/v1/mats/" + matId(band.mat()) + "/board")), "$.recommendedMatchId");
+                call(matManager, get("/api/v1/mats/" + matId(band.mat()) + "/board")), "$.recommendedMatchId");
         if (match == null) {
             return java.util.Optional.empty();
         }
-        var view = act(referee, match, "{\"type\":\"START\"");
+        var view = act(matManager, match, "{\"type\":\"START\"");
         String test = JsonPath.read(view, "$.test");
         List<Map<String, Object>> actions = JsonPath.read(view, "$.scoring.actions");
         int length = JsonPath.read(view, "$.lengthSeconds");
         for (int i = 0; i < MOST_ACTIONS && ended(view) == null; i++) {
             var action = actions.get(random.nextInt(actions.size()));
-            var answer = send(referee, match, """
+            var answer = send(matManager, match, """
                     {"type":"POINT","side":"%s","points":%d,"reason":"%s\"""".formatted(
                             random.nextBoolean() ? "RED" : "BLUE", action.get("value"), action.get("label")));
-            // Locked, or not yet allowed: the referee presses something else.
+            // Locked, or not yet allowed: the mat manager presses something else.
             assertThat(answer.getStatus()).as(answer.getContentAsString()).isIn(200, 409);
-            view = view(referee, match);
+            view = view(matManager, match);
             clock.advance(Duration.ofSeconds(2));
         }
         if (ended(view) == null) {
             assertThat(length).as("only a timed test ends without its limit").isPositive();
             clock.advance(Duration.ofSeconds(length));
-            view = view(referee, match);
+            view = view(matManager, match);
         }
-        if (Boolean.TRUE.equals(JsonPath.read(view, "$.needsRefereeDecision"))) {
+        if (Boolean.TRUE.equals(JsonPath.read(view, "$.needsMatManagerDecision"))) {
             act(
-                    referee,
+                    matManager,
                     match,
-                    "{\"type\":\"REFEREE_DECISION\",\"side\":\"" + (random.nextBoolean() ? "RED" : "BLUE") + "\"");
+                    "{\"type\":\"MAT_MANAGER_DECISION\",\"side\":\"" + (random.nextBoolean() ? "RED" : "BLUE") + "\"");
         }
-        act(referee, match, "{\"type\":\"FINISH\"");
+        act(matManager, match, "{\"type\":\"FINISH\"");
         return java.util.Optional.of(band.tests().indexOf(test));
     }
 
@@ -201,7 +216,7 @@ class ChristmasTrophyDayTest extends AuthIntegrationTest {
             var path = events("/groups/" + group.getKey() + "/standings");
             var standings = call("club1", get(path));
             assertThat((Boolean) JsonPath.read(standings, "$.complete")).isTrue();
-            if (Boolean.TRUE.equals(JsonPath.read(standings, "$.awaitsReferee"))) {
+            if (Boolean.TRUE.equals(JsonPath.read(standings, "$.awaitsMatManager"))) {
                 List<String> tied = JsonPath.read(standings, "$.rows[?(@.tied == true)].competitorId");
                 standings = call(
                         "arbitro" + group.getValue(),

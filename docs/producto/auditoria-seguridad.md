@@ -24,7 +24,7 @@ Pedido de Raul: preparar la app para uso formal. Atacar la app como lo haría al
 | S2 | Media | El socket en vivo no revalidaba la sesión: una cuenta suspendida, borrada o con contraseña cambiada seguía oyendo cambios hasta 12 h (portátil) | Arreglado: cada latido (25 s) vuelve a validar el token |
 | S3 | Baja | Sin `Content-Security-Policy` | Mínima añadida (`frame-ancestors`, `base-uri`, `object-src`, `form-action`); la completa necesita prueba en navegador |
 | S4 | Baja | Suscripciones del socket no se revisan si sacan a alguien del staff (solo oye "algo cambió", sin datos) | Pendiente; se resuelve al reconectar |
-| S5 | Info | La importación offline atribuye cada acción al árbitro que diga el CSV si es del staff | Por diseño: el archivo sale del dispositivo del árbitro |
+| S5 | Info | La importación offline atribuye cada acción al encargado que diga el CSV si es del staff | Por diseño: el archivo sale del dispositivo del encargado |
 
 ## Rendimiento (sentencias SQL por lectura)
 | Lectura | Antes | Ahora | Causa |
@@ -47,3 +47,11 @@ Pedido de Raul: preparar la app para uso formal. Atacar la app como lo haría al
 
 ## Endpoints
 Ver `auditoria-endpoints.md`.
+
+## Revisión 2026-12-04 (rama `chore/tests-qa`)
+Pasada atacando los huecos aún no cubiertos; ninguno resultó explotable.
+- **Rate limit por IP**: no es falsificable con `X-Forwarded-For`. Cloudflare añade la IP real como último valor y Tomcat (`forward-headers-strategy=native`) toma el primer valor no interno por la derecha; el que inyecte el atacante queda a la izquierda. Depende de que el host público pase **siempre** por el túnel (puertos solo en `127.0.0.1`) y de **no** añadir `trustedProxies` a Tomcat: ambas cosas romperían la garantía.
+- **Importación `claude -p`**: inyección de prompt contenida (sin herramientas ni settings, carpeta vacía, salida por esquema y cada campo revalidado). Lo peor que logra: datos sucios en el import de ese club, que se revisan antes de aplicar.
+- **Descargas**: fórmulas CSV y XLSX neutralizadas, ahora con test (`ExportInjectionTest`).
+- **JWT**: `HS256` fijado con clave simétrica; `alg=none` y confusión RS/HS no aplican.
+- Nuevos tests de la batería «Ataques»: `ApiFuzzTest` (ningún endpoint da 5xx con entrada hostil) y sincronización offline solapada y desordenada (`OfflineImportControllerTest`).

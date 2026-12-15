@@ -9,7 +9,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * A referee or helper let in by QR (docs/modulos/ayudantes-permisos.md): a temporary account for one phase, signed
+ * A mat manager or helper let in by QR (docs/modulos/ayudantes-permisos.md): a temporary account for one phase, signed
  * in with a single-use code or its sign-in and password. It ends with the phase or when the club ends it; a phase
  * created while it is open gets a copy.
  */

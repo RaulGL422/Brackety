@@ -164,14 +164,14 @@ class ConcurrencyTest extends EventApiTest {
     @Test
     void aGroupMovedWhileItsMatchStartsIsEitherMovedOrStarted() throws Exception {
         var club = token("club1");
-        var referee = token("arbitro1");
+        var matManager = token("arbitro1");
 
         for (int round = 0; round < 5; round++) {
             var group = group(1, students(4));
             var match = firstMatchOf(group);
             var statuses = atOnce(
                     () -> send(club, moveGroup(group, mat(3))).getStatus(),
-                    () -> send(referee, action(match, "START", null, 0)).getStatus());
+                    () -> send(matManager, action(match, "START", null, 0)).getStatus());
 
             var started = count("select count(*) from fight_match where id = ? and status = 'IN_PROGRESS'", match);
             if (started == 1) {
@@ -222,7 +222,7 @@ class ConcurrencyTest extends EventApiTest {
             var created = body(send(
                     club,
                     post("/api/v1/events/" + eventId + "/temporary-access")
-                            .content("{\"name\":\"Juan %d\",\"role\":\"REFEREE\",\"mat\":3}".formatted(round))));
+                            .content("{\"name\":\"Juan %d\",\"role\":\"MAT_MANAGER\",\"mat\":3}".formatted(round))));
             var link = JsonPath.<String>read(created, "$.link");
             var code = link.substring(link.indexOf("code=") + 5);
             var signIn = post("/api/v1/auth/temporary").content("{\"token\":\"%s\"}".formatted(code));

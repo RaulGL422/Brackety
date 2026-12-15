@@ -56,8 +56,8 @@ class ControlRepository {
     },
   );
 
-  /// The referee sends one of their mat's pending matches to another mat.
-  Future<void> moveAsReferee(String matchId, String matId) =>
+  /// The mat manager sends one of their mat's pending matches to another mat.
+  Future<void> moveAsMatManager(String matchId, String matId) =>
       _dio.post<void>('/api/v1/matches/$matchId/move', data: {'matId': matId});
 
   /// The mat goes out of use: its groups go to the mats free first, its pinned team matches to the pool.
@@ -78,7 +78,7 @@ class ControlRepository {
     );
   }
 
-  /// A mat out of use goes back in use with the referee it had.
+  /// A mat out of use goes back in use with the mat manager it had.
   Future<void> enableMat(String eventId, String matId) =>
       _dio.post<void>('${_base(eventId)}/mats/$matId/enable');
 

@@ -17,8 +17,8 @@ enum EndReason {
   submission,
   extraTime,
 
-  /// Tied after every tiebreaker, the referee named the winner.
-  referee,
+  /// Tied after every tiebreaker, the mat manager named the winner.
+  matManager,
 }
 
 Side? sideFromJson(Object? value) => switch (value) {
@@ -37,7 +37,7 @@ EndReason? endReasonFromJson(Object? value) => switch (value) {
   'WARNINGS' => EndReason.warnings,
   'SUBMISSION' => EndReason.submission,
   'EXTRA_TIME' => EndReason.extraTime,
-  'REFEREE' => EndReason.referee,
+  'MAT_MANAGER' => EndReason.matManager,
   _ => null,
 };
 
@@ -49,7 +49,7 @@ String? endReasonToJson(EndReason? reason) => switch (reason) {
   EndReason.warnings => 'WARNINGS',
   EndReason.submission => 'SUBMISSION',
   EndReason.extraTime => 'EXTRA_TIME',
-  EndReason.referee => 'REFEREE',
+  EndReason.matManager => 'MAT_MANAGER',
   null => null,
 };
 
@@ -77,14 +77,14 @@ enum MatchAction {
   /// The side that won the extra time of a match tied after every tiebreaker (grappling).
   extraTime,
 
-  /// The side the referee names the winner of a match tied after every tiebreaker.
-  refereeDecision,
+  /// The side the mat manager names the winner of a match tied after every tiebreaker.
+  matManagerDecision,
 
-  /// The referee sends the fighters back to the start: the actions locked until a reset are
+  /// The mat manager sends the fighters back to the start: the actions locked until a reset are
   /// free again.
   positionReset;
 
-  /// What an UNDO can take back: the referee's scoring actions, not the clock's start and
+  /// What an UNDO can take back: the mat manager's scoring actions, not the clock's start and
   /// stop nor the outcome.
   bool get undoable => switch (this) {
     point ||
@@ -95,7 +95,7 @@ enum MatchAction {
     disqualification ||
     submission ||
     extraTime ||
-    refereeDecision ||
+    matManagerDecision ||
     positionReset => true,
     start || stop || finish || cancel || reopen || undo => false,
   };
@@ -105,7 +105,7 @@ enum MatchAction {
     pointRemoved => 'POINT_REMOVED',
     clockAdjust => 'CLOCK_ADJUST',
     extraTime => 'EXTRA_TIME',
-    refereeDecision => 'REFEREE_DECISION',
+    matManagerDecision => 'MAT_MANAGER_DECISION',
     positionReset => 'POSITION_RESET',
     _ => name.toUpperCase(),
   };
@@ -482,7 +482,7 @@ class MatchView {
     this.ruledWinner,
     this.winnerRuled = false,
     this.needsExtraTime = false,
-    this.needsRefereeDecision = false,
+    this.needsMatManagerDecision = false,
     this.test,
     this.progress,
   });
@@ -524,7 +524,7 @@ class MatchView {
     ruledWinner: sideFromJson(json['winner']),
     winnerRuled: json.containsKey('winner'),
     needsExtraTime: json['needsExtraTime'] as bool? ?? false,
-    needsRefereeDecision: json['needsRefereeDecision'] as bool? ?? false,
+    needsMatManagerDecision: json['needsMatManagerDecision'] as bool? ?? false,
     test: json['test'] as String?,
     progress: switch (json['progress']) {
       final Map<String, dynamic> p => MatchProgress.fromJson(p),
@@ -550,7 +550,7 @@ class MatchView {
     'endReason': endReasonToJson(endReason),
     if (winnerRuled) 'winner': sideToJson(ruledWinner),
     'needsExtraTime': needsExtraTime,
-    'needsRefereeDecision': needsRefereeDecision,
+    'needsMatManagerDecision': needsMatManagerDecision,
     'test': test,
     'progress': progress?.toJson(),
     'red': red.toJson(),
@@ -599,7 +599,7 @@ class MatchView {
   /// The event's warning reasons, picked with one tap (F1-4); "Otro" is typed.
   final List<String> warningReasons;
 
-  /// How the match's sport scores (the referee's buttons and rules), from the server.
+  /// How the match's sport scores (the mat manager's buttons and rules), from the server.
   final Scoring scoring;
 
   /// Who won by the sport's rules and tiebreaks, as the server or the device's replay says;
@@ -608,11 +608,11 @@ class MatchView {
   final Side? ruledWinner;
   final bool winnerRuled;
 
-  /// The time ended on a tie no tiebreak settles: the referee says who won the extra time.
+  /// The time ended on a tie no tiebreak settles: the mat manager says who won the extra time.
   final bool needsExtraTime;
 
-  /// The same tie, in a sport where the referee names the winner with no extra time.
-  final bool needsRefereeDecision;
+  /// The same tie, in a sport where the mat manager names the winner with no extra time.
+  final bool needsMatManagerDecision;
 
   /// The name of the match's test (Trofeo de Navidad); null for the event's own rules.
   final String? test;
@@ -648,7 +648,7 @@ class MatchView {
     ruledWinner: ruledWinner,
     winnerRuled: winnerRuled,
     needsExtraTime: needsExtraTime,
-    needsRefereeDecision: needsRefereeDecision,
+    needsMatManagerDecision: needsMatManagerDecision,
     test: test,
     progress: progress,
   );

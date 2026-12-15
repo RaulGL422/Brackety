@@ -113,11 +113,11 @@ void main() {
             reason: 'needs extra time',
           );
         }
-        if (expect_.containsKey('needsReferee')) {
+        if (expect_.containsKey('needsMatManager')) {
           expect(
-            match.needsRefereeDecision(now),
-            expect_['needsReferee'],
-            reason: 'needs the referee',
+            match.needsMatManagerDecision(now),
+            expect_['needsMatManager'],
+            reason: 'needs the mat manager',
           );
         }
         if (expect_.containsKey('disqualified')) {
