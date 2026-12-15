@@ -32,7 +32,7 @@ Línea de infraestructura; puede ir en paralelo con la etapa 2 (otro worktree).
 8. Release `vX.Y.Z` con la batería completa.
 
 ## Después · Etapa 2: arreglos de la F1 (antes de la F2)
-1. F1-2 Comodín guardado como normal (crítico): arreglado en la app (2026-11-16); falta revisar los datos de la F1 en la Pi.
+1. F1-2 Comodín guardado como normal (crítico): arreglado en la app (2026-11-16).
 2. F1-1 Inhabilitar tapiz visible y con estado.
 3. F1-3 Puntos fuera de tiempo: fusionado (#120, 2026-11-17).
 4. F1-4 Motivos de advertencia predefinidos y "Otro": fusionado (#121, 2026-11-17).

@@ -56,7 +56,7 @@ Todo está fusionado; falta comprobarlo en debug o en la Pi.
 - [ ] Importación de alumnos: una lectura real en la Pi.
 - [ ] Prototipo y F1: crear grupos con tapiz, marcador con reglas y mesa, comodines (#104, F1-2), feedback in situ, inhabilitar tapiz (#97, #105), propuestas estables (#100), advertencias en la ficha (#99), diálogos en móvil (#98).
 - [ ] Datos tras la F1: M1 reglas (#107), alumno único (#109), club único (#111), sexo y peso (#112), peso obligatorio (#113), edades mezcladas (#114).
-- [ ] Antes de desplegar #109 en la Pi: `select person_id from participant group by person_id having count(distinct birth_date) > 1;` vacío. Revisar los comodines de la F1 y su clasificación.
+- [ ] Antes de desplegar #109 en la Pi: `select person_id from participant group by person_id having count(distinct birth_date) > 1;` vacío.
 - [ ] Descargas: CSV por categoría (#108), PDF (#110), nombres de archivo (#132).
 - [ ] Fase: comenzar, finalizar con pendientes, reabrir con motivo y correo del día siguiente (#129).
 - [ ] Personal: dar y quitar permisos; ayudante solo de mirar, otro solo de alumnos, encargado que hace grupos (#130, #131). Invitar a un email real con Resend (#122).
