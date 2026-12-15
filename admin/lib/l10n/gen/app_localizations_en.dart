@@ -1193,4 +1193,189 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get userSupportDisabled => 'Support disabled';
+
+  @override
+  String get importTitle => 'Import event';
+
+  @override
+  String get importGiveTitle => 'Give an event';
+
+  @override
+  String get importClose => 'Close';
+
+  @override
+  String get importIntro =>
+      'Creates a new event in a club\'s account with the setup of an exported package. Nobody comes with it.';
+
+  @override
+  String get importFile => 'Event file';
+
+  @override
+  String get importChooseFile => 'Choose file (.brackety or .zip)';
+
+  @override
+  String get importChangeFile => 'Change file';
+
+  @override
+  String get importFileInvalid =>
+      'This file is not a Brackety package. Export the event again with «Export package».';
+
+  @override
+  String get importComes => 'What comes';
+
+  @override
+  String get importStays => 'What stays out';
+
+  @override
+  String importCategories(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories: $names',
+      one: '1 category: $names',
+      zero: 'No categories',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importTests(int count, int rulebooks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tests, $rulebooks with rulebook',
+      one: '1 test, $rulebooks with rulebook',
+      zero: 'No tests',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importMats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mats, no manager',
+      one: '1 mat, no manager',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importRules => 'Scoring, warnings and podiums';
+
+  @override
+  String get importRulebook => 'Event rulebook';
+
+  @override
+  String importParticipants(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count participants',
+      one: '1 participant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importStaff(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count staff members',
+      one: '1 staff member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importClubs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clubs',
+      one: '1 club',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importResults => 'Groups and results';
+
+  @override
+  String get importRulebookMissing => 'Event rulebook: not included';
+
+  @override
+  String get importAccount => 'Club account';
+
+  @override
+  String get importSearchHint => 'Search by email or club name';
+
+  @override
+  String get importOnlyClubs => 'Only club accounts are shown';
+
+  @override
+  String get importNoClubs => 'No club account matches.';
+
+  @override
+  String get importChangeAccount => 'Change account';
+
+  @override
+  String get importName => 'Name';
+
+  @override
+  String get importChooseDate => 'Choose date';
+
+  @override
+  String importDate(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String get importMissing =>
+      'Choose the file, the account, the name and the date to go on.';
+
+  @override
+  String get importCancel => 'Cancel';
+
+  @override
+  String get importCreate => 'Create event';
+
+  @override
+  String importCreateFor(String email) {
+    return 'Create event in $email';
+  }
+
+  @override
+  String get importCreating => 'Creating…';
+
+  @override
+  String importDone(String email) {
+    return 'Event created in $email\'s account';
+  }
+
+  @override
+  String importDoneDetail(String name, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '«$name», $dateString. It has no participants or staff: the club adds them in the app.';
+  }
+
+  @override
+  String get importDoneRulebook =>
+      'The event rulebook was not in the file: the club can upload it in the app.';
+
+  @override
+  String get importSeeEvent => 'See the event';
+
+  @override
+  String get importAnother => 'Import another';
+
+  @override
+  String get userGiveEvent => 'Give an event';
 }

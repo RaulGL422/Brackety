@@ -2005,6 +2005,240 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Soporte quitado'**
   String get userSupportDisabled;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar evento'**
+  String get importTitle;
+
+  /// No description provided for @importGiveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Darle un evento'**
+  String get importGiveTitle;
+
+  /// No description provided for @importClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get importClose;
+
+  /// No description provided for @importIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea un evento nuevo en la cuenta de un club con la configuración de un paquete exportado. Entra sin personas.'**
+  String get importIntro;
+
+  /// No description provided for @importFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Fichero del evento'**
+  String get importFile;
+
+  /// No description provided for @importChooseFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fichero (.brackety o .zip)'**
+  String get importChooseFile;
+
+  /// No description provided for @importChangeFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar fichero'**
+  String get importChangeFile;
+
+  /// No description provided for @importFileInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Este fichero no es un paquete de Brackety. Exporta el evento otra vez con «Exportar paquete».'**
+  String get importFileInvalid;
+
+  /// No description provided for @importComes.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que entra'**
+  String get importComes;
+
+  /// No description provided for @importStays.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que se queda fuera'**
+  String get importStays;
+
+  /// No description provided for @importCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin categorías} =1{1 categoría: {names}} other{{count} categorías: {names}}}'**
+  String importCategories(int count, String names);
+
+  /// No description provided for @importTests.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin pruebas} =1{1 prueba, {rulebooks} con reglamento} other{{count} pruebas, {rulebooks} con reglamento}}'**
+  String importTests(int count, int rulebooks);
+
+  /// No description provided for @importMats.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 tapiz, sin encargado} other{{count} tapices, sin encargado}}'**
+  String importMats(int count);
+
+  /// No description provided for @importRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntuación, avisos y podios'**
+  String get importRules;
+
+  /// No description provided for @importRulebook.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamento general'**
+  String get importRulebook;
+
+  /// No description provided for @importParticipants.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 inscrito} other{{count} inscritos}}'**
+  String importParticipants(int count);
+
+  /// No description provided for @importStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 persona del personal} other{{count} personas del personal}}'**
+  String importStaff(int count);
+
+  /// No description provided for @importClubs.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 club} other{{count} clubes}}'**
+  String importClubs(int count);
+
+  /// No description provided for @importResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Los grupos y resultados'**
+  String get importResults;
+
+  /// No description provided for @importRulebookMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamento general: no viene'**
+  String get importRulebookMissing;
+
+  /// No description provided for @importAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta del club'**
+  String get importAccount;
+
+  /// No description provided for @importSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Busca por email o nombre del club'**
+  String get importSearchHint;
+
+  /// No description provided for @importOnlyClubs.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo salen cuentas de club'**
+  String get importOnlyClubs;
+
+  /// No description provided for @importNoClubs.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna cuenta de club coincide.'**
+  String get importNoClubs;
+
+  /// No description provided for @importChangeAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar cuenta'**
+  String get importChangeAccount;
+
+  /// No description provided for @importName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get importName;
+
+  /// No description provided for @importChooseDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fecha'**
+  String get importChooseDate;
+
+  /// No description provided for @importDate.
+  ///
+  /// In es, this message translates to:
+  /// **'{date}'**
+  String importDate(DateTime date);
+
+  /// No description provided for @importMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el fichero, la cuenta, el nombre y la fecha para seguir.'**
+  String get importMissing;
+
+  /// No description provided for @importCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get importCancel;
+
+  /// No description provided for @importCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear evento'**
+  String get importCreate;
+
+  /// No description provided for @importCreateFor.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear evento en {email}'**
+  String importCreateFor(String email);
+
+  /// No description provided for @importCreating.
+  ///
+  /// In es, this message translates to:
+  /// **'Creando…'**
+  String get importCreating;
+
+  /// No description provided for @importDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento creado en la cuenta de {email}'**
+  String importDone(String email);
+
+  /// No description provided for @importDoneDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'«{name}», {date}. Está sin inscritos ni personal: el club los añade desde la app.'**
+  String importDoneDetail(String name, DateTime date);
+
+  /// No description provided for @importDoneRulebook.
+  ///
+  /// In es, this message translates to:
+  /// **'El reglamento general no venía en el fichero: el club puede subirlo desde la app.'**
+  String get importDoneRulebook;
+
+  /// No description provided for @importSeeEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el evento'**
+  String get importSeeEvent;
+
+  /// No description provided for @importAnother.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar otro'**
+  String get importAnother;
+
+  /// No description provided for @userGiveEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Darle un evento'**
+  String get userGiveEvent;
 }
 
 class _AppLocalizationsDelegate

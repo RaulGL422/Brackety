@@ -25,7 +25,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 - «Premios entregados» en Podios (compartido, deshacer, sin red): Podios, Directo y resultado bloqueado al entregar: en pruebas (#263).
 - Aviso de empate por decidir (ventana al acabar el grupo, aviso fijo en Combates, contador en Clasificación y Directo): en pruebas (`feat/tie-alert`).
 - Asistente: deporte opcional, clases de peso/estatura, botones al final del paso y «Más opciones»: en PR (`feat/asistente-ux`).
-- Plantillas de evento en producción y cuenta de soporte por script (`09-despliegue.md`): servidor y script hechos, pantalla del superadmin pendiente de propuesta (`feat/import-event`).
+- Plantillas de evento en producción y cuenta de soporte por script (`09-despliegue.md`): servidor, script y pantallas del superadmin hechos (#288).
 - Esperando a Raul: puntuación de la F2 y las preguntas de `pendientes.md`.
 
 ## Módulos
