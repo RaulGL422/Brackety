@@ -6,6 +6,8 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+## 0.11.0 (2026-12-14)
+
 ### Nuevo
 - Trofeo de Navidad (escenario): cada prueba trae su reglamento en PDF, y viajan en el paquete exportado.
 - Superadmin: «Importar evento» (Eventos) y «Darle un evento» (ficha de un club) crean un evento a partir de un paquete, sin personas, con un resumen antes de crear.
