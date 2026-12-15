@@ -60,6 +60,14 @@ Otro proyecto de compose (`brackety-debug`) con su BD, sus puertos (8090-8092), 
 ## Backups y restaurar
 En `09-despliegue-backups.md`.
 
+## Cuenta de soporte en producción
+- En la Pi: `./support-account.sh <email> [organización]`. Pide la contraseña sin mostrarla (≥10; vacía en una cuenta que ya existe la deja igual), enseña en seco cómo queda y aplica solo si se escribe `SUPPORT`.
+- Deja la cuenta verificada, con perfil Club validado y soporte. La primera vez la app pide aceptar los textos legales. Quitar soporte: superadmin, Usuarios.
+
+## Evento preparado para un club
+- En debug: abrir el escenario (p. ej. el Trofeo, con los PDF de sus pruebas), «Exportar paquete» (`.brackety`).
+- En producción, superadmin: «Importar evento» con la cuenta del club, nombre, fecha y el fichero. Entra sin personas; el reglamento general se sube desde la app si el paquete no lo trae.
+
 ## Datos de la F1 a producción (`modulos/entornos.md`)
 Los datos se quedan en la BD de la Pi: la cuenta `club1` pasa a ser la de la entidad (la lleva Raul) y las genéricas se retiran.
 1. **Resultados del pabellón**: si no se importaron, en el panel del club, "Importar resultados del pabellón" con el `.zip` del portátil.

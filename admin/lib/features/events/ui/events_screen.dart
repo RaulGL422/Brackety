@@ -7,6 +7,7 @@ import '../../../core/reason_dialog.dart';
 import '../../../core/run_action.dart';
 import '../../../core/table_line.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../import_event/ui/import_event_dialog.dart';
 import '../data/events_api.dart';
 import '../state/events_controller.dart';
 import 'event_detail_view.dart';
@@ -40,7 +41,21 @@ class _EventList extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PageHeader(title: l10n.eventsTitle, onRefresh: refresh),
+        PageHeader(
+          title: l10n.eventsTitle,
+          onRefresh: refresh,
+          action: FilledButton.icon(
+            icon: const Icon(Icons.download),
+            label: Text(l10n.importTitle),
+            onPressed: () async {
+              final eventId = await showImportEvent(context);
+              refresh();
+              if (eventId != null) {
+                ref.read(selectedEventProvider.notifier).open(eventId);
+              }
+            },
+          ),
+        ),
         const _EventReset(),
         const SizedBox(height: AppSpacing.m),
         Expanded(

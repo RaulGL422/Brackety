@@ -15,6 +15,7 @@ import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.EventStaffRepository;
 import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.event.OrganizationRepository;
+import dev.rgal.brackety.event.RulebookService;
 import dev.rgal.brackety.grouping.GroupService;
 import dev.rgal.brackety.grouping.MatchRepository;
 import dev.rgal.brackety.league.NewEventService;
@@ -56,7 +57,8 @@ class ChristmasTrophyGroupsScenario implements Scenario {
             MatchRepository matches,
             JdbcClient jdbc,
             EventAccess access,
-            EventOptionsService options) {
+            EventOptionsService options,
+            RulebookService rulebooks) {
         this.trophy = new ChristmasTrophy(
                 accounts,
                 newEvents,
@@ -69,7 +71,8 @@ class ChristmasTrophyGroupsScenario implements Scenario {
                 eventClubs,
                 participants,
                 access,
-                options);
+                options,
+                rulebooks);
         this.events = events;
         this.groups = groups;
         this.scoreboard = scoreboard;

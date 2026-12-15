@@ -1,5 +1,4 @@
 import 'package:brackety/core/download/file_download.dart';
-import 'package:brackety/core/upload/file_upload.dart';
 import 'package:brackety/features/rulebook/rulebook.dart';
 import 'package:brackety/features/rulebook/rulebook_ui.dart';
 import 'package:brackety/features/rulebook/rulebook_viewer.dart';

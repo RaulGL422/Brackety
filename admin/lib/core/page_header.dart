@@ -3,12 +3,18 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 
-/// Page title with a refresh button.
+/// Page title with a refresh button and, after it, the page's own [action].
 class PageHeader extends StatelessWidget {
-  const PageHeader({super.key, required this.title, required this.onRefresh});
+  const PageHeader({
+    super.key,
+    required this.title,
+    required this.onRefresh,
+    this.action,
+  });
 
   final String title;
   final VoidCallback onRefresh;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +29,10 @@ class PageHeader extends StatelessWidget {
           icon: const Icon(Icons.refresh),
           onPressed: onRefresh,
         ),
+        if (action case final action?) ...[
+          const SizedBox(width: AppSpacing.s),
+          action,
+        ],
       ],
     );
   }

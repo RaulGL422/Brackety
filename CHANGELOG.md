@@ -7,6 +7,8 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ## Sin publicar (en debug)
 
 ### Nuevo
+- Trofeo de Navidad (escenario): cada prueba trae su reglamento en PDF, y viajan en el paquete exportado.
+- Superadmin: «Importar evento» (Eventos) y «Darle un evento» (ficha de un club) crean un evento a partir de un paquete, sin personas, con un resumen antes de crear.
 - Personal: «Tipo de ayudante» en un desplegable (Administrador del evento, Encargado de tapiz, Creador de grupos, Entregador de premios…) o «Personalizado»; al crear un acceso ya no sale nada marcado. «Importar CSV» va con «Resolver revisiones» y los podios dejan ver grupos y tapices.
 - Reglamento: se lee dentro de la app (buscar, índice, zoom, descargar); en el escritorio del encargado, al lado del combate.
 - Crear evento: el deporte es opcional («Ninguno de la lista»); con un solo deporte no hay paso Pruebas.

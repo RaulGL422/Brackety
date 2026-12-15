@@ -1,10 +1,14 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/reason_dialog.dart';
 import '../../../core/run_action.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/state/events_controller.dart';
+import '../../import_event/data/import_event_api.dart';
+import '../../import_event/ui/import_event_dialog.dart';
 import '../data/users_api.dart';
 import '../state/users_controller.dart';
 import 'users_screen.dart';
@@ -108,6 +112,12 @@ class _Detail extends ConsumerWidget {
             spacing: AppSpacing.m,
             runSpacing: AppSpacing.s,
             children: [
+              if (user.profiles.contains('CLUB') && !user.suspended)
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.download),
+                  label: Text(l10n.userGiveEvent),
+                  onPressed: () => _giveEvent(context, ref),
+                ),
               if (user.suspended)
                 OutlinedButton.icon(
                   icon: const Icon(Icons.lock_open),
@@ -146,6 +156,22 @@ class _Detail extends ConsumerWidget {
 
   UserDetailController _controller(WidgetRef ref) =>
       ref.read(userDetailProvider(d.user.id).notifier);
+
+  Future<void> _giveEvent(BuildContext context, WidgetRef ref) async {
+    final user = d.user;
+    final eventId = await showImportEvent(
+      context,
+      account: ClubAccount(
+        id: user.id,
+        email: user.email,
+        organization: user.organization,
+      ),
+    );
+    ref.invalidate(userDetailProvider(user.id));
+    if (eventId == null || !context.mounted) return;
+    ref.read(selectedEventProvider.notifier).open(eventId);
+    context.go('/events');
+  }
 
   Future<void> _suspend(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
