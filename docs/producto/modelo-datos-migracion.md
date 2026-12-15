@@ -1,6 +1,6 @@
 # Modelo de datos: plan de migración
 
-Cómo pasar de lo actual al objetivo ligero de `modelo-datos.md` (un dato en un solo sitio) sin perder los datos de la F1 (van a producción) y sin parar el desarrollo del calendario (20-12 y 24-01).
+Cómo pasar de lo actual al objetivo ligero de `modelo-datos.md` (un dato en un solo sitio) sin parar el desarrollo del calendario (20-12 y 24-01).
 
 ## Reglas
 - **Ampliar, migrar, recortar.** Cada cambio en tres pasos: se añade lo nuevo junto a lo viejo y se rellena con una migración, el código pasa a usar lo nuevo y lo viejo se borra en una release posterior. Así un despliegue a medias nunca rompe nada.
