@@ -132,7 +132,7 @@ public class EventPhase {
     public void forceFinish(UUID eventId) {
         var event = lock(eventId);
         if (event.phaseState() == PhaseState.FINISHED) {
-            throw EventException.conflict("PHASE_ALREADY_FINISHED", "The phase is already finished.");
+            throw EventException.conflict(FINISHED, "The phase is already finished.");
         }
         if (event.phaseState() == PhaseState.NOT_STARTED) {
             event.start(clock.instant());
