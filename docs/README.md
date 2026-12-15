@@ -17,7 +17,7 @@ Mapa de qué vive dónde. Un hecho está en un solo documento; los demás lo enl
 |---|---|
 | raíz `00`-`10` | Fundamentos: visión, arquitectura, stack, git, tests, seguridad, RGPD, diseño, ejecución local, despliegue, entorno |
 | `modulos/` | Un documento por módulo, siempre con las mismas secciones: Objetivo, Reglas, Datos, API, Pantallas, Offline, Tests, Estado |
-| `producto/` | Planes y propuestas que cruzan módulos: hoja de ruta, calidad, auditoría y limpieza, modelo de datos, diseño, eventos, exportaciones, plantillas, gestión del club |
+| `producto/` | Planes y propuestas que cruzan módulos: hoja de ruta, calidad, auditoría y limpieza, modelo de datos, diseño, eventos, exportaciones, plantillas, gestión del club, premios y pantalla de la liga |
 | `roles/` | Qué puede hacer cada tipo de usuario |
 | `reglamentos/` | Reglamentos reales de los deportes (Yoseikan 2027) |
 | `historico/` | Lo ya cerrado que se guarda como referencia (pruebas y revisión de la F1). No hace falta leerlo para trabajar |
