@@ -3,7 +3,6 @@
 Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra (queda en git y en `decisiones.md`).
 
 ## 1. Preguntas para Raul
-Liga y premios (rediseño de la pantalla de la liga): `pendientes-liga.md`.
 ### Producto
 - [ ] Combate de desempate: hoy usa la primera prueba de la categoría. ¿Elegir la prueba al lanzarlo?
 - [ ] GR-2 (cuando Raul pueda; el arreglo no la espera): probar en debug con el iPhone (Safari) el QR abierto desde la cámara y desde una web lectora; volver a entrar con usuario y contraseña. Debug ya preparado (2026-11-22): `ACCESS_TTL=1m`, cuenta `club1`/`club1`, evento «Open de Grappling». Al acabar, quitar `ACCESS_TTL` de `deploy/.env.debug` en la Pi (copia en `.env.debug.bak-gr2`) y `./deploy.sh debug`.
