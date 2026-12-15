@@ -47,10 +47,11 @@ evento por defecto; la categoría puede cambiarlo). Dos ramas: `feat/liga` (A) y
   quien le sigue no lo alcanza ganándolo todo en las fases que faltan. Máximo por combate guardado en
   cada prueba (lo rellena la plantilla del deporte: tambo 15, suelo 29, derribos 30; expresión técnica
   vacío). Una fase futura sin configurar o de otro deporte sin tope indicado: no se asegura nada.
-- **Podios del ayudante**: «Ordenar: Lo último primero / Por categoría» y filtros Categoría, Prueba o
-  división y Por entregar / Entregados. Orden por defecto según el ajuste: premios al final (por
-  categoría) → por categoría; por grupo o al acabar la categoría → lo último primero. En la última fase
-  de una liga con premios al final, pestaña «Premios de la liga» (usa los endpoints de A).
+- **Podios del ayudante**: filtros Categoría y Por entregar / Entregados; sin filtro por prueba. El
+  orden lo elige el club en el ajuste «Premios» (torneo, fase o liga): «Lo último primero» o «Por
+  categoría»; el ayudante no lo cambia. Valor inicial: premios al final → por categoría; por grupo o
+  al acabar la categoría → lo último primero. En la última fase de una liga con premios al final,
+  pestaña «Premios de la liga» (usa los endpoints de A).
 
 ## Orden
 A primero. B empieza en paralelo desde `development`; la pestaña «Premios de la liga» de Podios y los
