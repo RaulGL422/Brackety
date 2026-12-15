@@ -262,6 +262,10 @@ public class Event {
         return attendancePoints;
     }
 
+    public void setAttendancePoints(int attendancePoints) {
+        this.attendancePoints = attendancePoints;
+    }
+
     /** On a server that loaded it from a package: the event's id on the server it came from. */
     public UUID getOriginEventId() {
         return originEventId;

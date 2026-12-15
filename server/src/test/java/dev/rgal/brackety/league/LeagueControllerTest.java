@@ -216,6 +216,85 @@ class LeagueControllerTest extends EventApiTest {
     }
 
     @Test
+    void leaguePrizesWaitForTheCategoryAndTheClubOrPodiumsHelpersHandThemOut() throws Exception {
+        var kids = new ArrayList<UUID>();
+        for (var name : List.of("Ana", "Bea", "Cris", "Dani")) {
+            kids.add(participant(eventId, name, 9));
+        }
+        group(eventId, kids);
+        var first = match(kids.get(0), kids.get(1));
+        act(first, "START", null);
+        act(first, "POINT", "RED");
+        clock.advance(Duration.ofMinutes(3));
+        act(first, "FINISH", null);
+        var prizes = league(eventId) + "/prizes";
+        var nineTen = "$[?(@.categoryName == '9-10')]";
+
+        call(get(prizes), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(nineTen + ".ready").value(contains(false)))
+                .andExpect(jsonPath(nineTen + ".places[0].firstName").value(contains("Ana")));
+        call(put(prizes + "/9-10").content("{\"delivered\":true}"), "club1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("LEAGUE_CATEGORY_NOT_OVER"));
+
+        jdbc.sql("update fight_match set status = 'FINISHED', finished_at = now() where event_id = ?")
+                .param(eventId)
+                .update();
+        call(put(prizes + "/9-10").content("{\"delivered\":true}"), "club1").andExpect(status().isNoContent());
+        call(put(prizes + "/9-10").content("{\"delivered\":true}"), "club1").andExpect(status().isNoContent());
+        call(get(prizes), "club1")
+                .andExpect(jsonPath(nineTen + ".ready").value(contains(true)))
+                .andExpect(jsonPath(nineTen + ".deliveredBy").value(contains("club1")))
+                .andExpect(jsonPath(nineTen + ".deliveredPodium").value(contains(nullValue())));
+        assertThat(jdbc.sql("select count(*) from league_prize_delivery")
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(1);
+
+        // The podium changes after handing out: a warning with who had a medal then; it stays handed out.
+        call(put(league(eventId)).content("""
+                        {"name":"Liga Yoseikan 2027","podium":{"firsts":2,"seconds":2,"thirds":3},
+                         "categoryPodiums":[{"categoryName":"9-10","podium":{"firsts":1,"seconds":0,"thirds":0}}]}"""), "club1").andExpect(status().isOk());
+        call(get(prizes), "club1")
+                .andExpect(jsonPath(nineTen + ".deliveredAt").value(contains(org.hamcrest.Matchers.notNullValue())))
+                .andExpect(jsonPath(nineTen + ".deliveredPodium[0]").value(contains("1 Ana Prueba")));
+
+        // A helper without «Podios» may not; with it, in the last phase, they may.
+        call(get(prizes), "ayudante2").andExpect(status().isForbidden());
+        call(
+                        put("/api/v1/events/" + eventId + "/staff/" + accountId("ayudante2") + "/permissions")
+                                .content("{\"permissions\":[\"PODIUMS\"]}"),
+                        "club1")
+                .andExpect(status().is2xxSuccessful());
+        call(put(prizes + "/9-10").content("{\"delivered\":false}"), "ayudante2")
+                .andExpect(status().isNoContent());
+        call(get(prizes), "ayudante2")
+                .andExpect(jsonPath(nineTen + ".deliveredAt").value(contains(nullValue())));
+
+        // With more phases planned this is not the last one: nothing is ready and the helper is out.
+        call(put(league(eventId)).content("""
+                        {"name":"Liga Yoseikan 2027","podium":{"firsts":2,"seconds":2,"thirds":3},
+                         "categoryPodiums":[],"plannedPhases":4}"""), "club1").andExpect(status().isOk());
+        call(get(prizes), "ayudante2").andExpect(status().isForbidden());
+        call(get(prizes), "club1").andExpect(jsonPath(nineTen + ".ready").value(contains(false)));
+    }
+
+    @Test
+    void attendancePointsAreTheLeaguesAndAPhaseMayHaveItsOwn() throws Exception {
+        var phase2 = newPhase();
+        call(put(league(eventId)).content("""
+                        {"name":"Liga Yoseikan 2027","podium":{"firsts":2,"seconds":2,"thirds":3},
+                         "categoryPodiums":[],"attendancePoints":8,"phaseAttendance":{"2":5}}"""), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attendancePoints").value(8))
+                .andExpect(jsonPath("$.phases[0].attendancePoints").value(8))
+                .andExpect(jsonPath("$.phases[1].attendancePoints").value(5));
+        call(get("/api/v1/events/" + phase2 + "/settings"), "club1")
+                .andExpect(jsonPath("$.attendancePoints").value(5));
+    }
+
+    @Test
     void aPersonIsOneRowInEveryPhase() throws Exception {
         var kids = new ArrayList<UUID>();
         for (var name : List.of("Ana", "Bea", "Cris", "Dani")) {

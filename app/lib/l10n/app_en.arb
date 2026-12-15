@@ -1411,6 +1411,7 @@
   "errorCategoryAgesInverted": "A category's minimum age is above its maximum.",
   "errorCategoryAgesOverlap": "Two categories share ages: each age goes to one only.",
   "errorGroupNotOver": "The mat manager breaks a tie once every match of the group is over.",
+  "errorLeagueCategoryNotOver": "The category still fights in the last phase: its prizes are handed out when it ends.",
   "errorNotTheTie": "Order exactly those tied for first or second.",
   "errorTestsInUse": "A category with groups keeps its tests.",
   "errorTestInUse": "A test some category fights cannot be removed.",

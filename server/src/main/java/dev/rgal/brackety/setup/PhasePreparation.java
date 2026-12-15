@@ -91,7 +91,8 @@ class PhasePreparation {
                 sport,
                 request.name().strip(),
                 request.date(),
-                Objects.requireNonNullElse(request.attendancePoints(), source.getAttendancePoints()),
+                Objects.requireNonNullElse(
+                        request.attendancePoints(), leagues.leagueOf(eventId).getAttendancePoints()),
                 clock.instant()));
         phase.setup().setPlace(request.place());
         var carry = Objects.requireNonNullElse(request.carry(), Carry.DEFAULT);
