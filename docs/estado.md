@@ -28,7 +28,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 - Plantillas de evento en producción y cuenta de soporte por script (`09-despliegue.md`): servidor, script y pantallas del superadmin hechos (#288).
 - Directo: medallas solo en torneos y con scroll, «Combates repartidos» arriba, 5 últimos resultados y «Ver más» (#294). Superadmin: «Finalizar a la fuerza» (`modulos/superadmin-reportes.md`, #295).
 - Rediseño de la pantalla de la liga, premios configurables y ajustes de fase/torneo/liga: propuesta en otra sesión (`feat/liga`).
-- Pantalla de la liga y premios (`producto/premios.md`): decidido, en curso (`feat/liga`, #296; `feat/premios`).
+- Pantalla de la liga y premios (`producto/premios.md`): decidido, en curso (`feat/liga`, #296). Ajuste «Premios» (B): propuesta de lo que faltaba en el canvas, esperando a Raul (`feat/premios`).
 - Esperando a Raul: puntuación de la F2 y las preguntas de `pendientes.md`.
 
 ## Módulos
