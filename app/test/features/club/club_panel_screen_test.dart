@@ -239,6 +239,16 @@ void main() {
     permissions: {...EventPermission.values},
   );
 
+  /// A tournament: it hands out medals as its groups end; a league's phase does not.
+  final tournament = MyEvent(
+    id: 'e1',
+    name: 'Trofeo',
+    date: DateTime(2026, 11, 14),
+    roles: {EventRole.club},
+    permissions: {...EventPermission.values},
+    isCompetition: true,
+  );
+
   final settings = EventSettings(
     // Team matches of 4:00, so the individual 3:00 is the only one on screen.
     teamMatchLength: const Duration(minutes: 4),
@@ -684,10 +694,18 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('live shows the day and what waits on each mat on $device', (
+    testWidgets('a league phase hands out no medals in live on $device', (
       tester,
     ) async {
       await pumpPanel(tester, size);
+      await scrolledTo(tester, 'Latest results');
+      expect(find.text('Medals to hand out'), findsNothing);
+    });
+
+    testWidgets('live shows the day and what waits on each mat on $device', (
+      tester,
+    ) async {
+      await pumpPanel(tester, size, me: tournament);
 
       // Live is the first tab (TN-2, option B).
       expect(find.text('Played'), findsOneWidget);

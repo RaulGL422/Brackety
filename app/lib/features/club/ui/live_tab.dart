@@ -92,10 +92,12 @@ class _LiveState extends ConsumerState<_Live> {
     ],
   );
 
-  /// Beside the mats on a wide window: the medals to hand out above the last results.
+  /// Beside the mats on a wide window: the medals to hand out above the last results. A league
+  /// hands out its medals when it ends, not in each phase (Raul, 2026-12-15).
   Widget _aside(Widget results) => Column(
     children: [
-      LiveMedals(eventId: widget.eventId),
+      if (ref.watch(isCompetitionProvider(widget.eventId)))
+        LiveMedals(eventId: widget.eventId),
       results,
     ],
   );
@@ -139,6 +141,8 @@ class _LiveState extends ConsumerState<_Live> {
                 now: now,
               ),
             const SizedBox(height: AppSpacing.l),
+            // Groups waiting for a free mat: up here, not below every mat (Raul, 2026-12-15).
+            SharedMatches(eventId: eventId),
             if (side)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,10 +155,8 @@ class _LiveState extends ConsumerState<_Live> {
             else ...[
               _grid(columns),
               const SizedBox(height: AppSpacing.l),
-              _aside(SharedMatches(eventId: eventId)),
-              results,
+              _aside(results),
             ],
-            if (side) SharedMatches(eventId: eventId),
           ],
         );
       },
