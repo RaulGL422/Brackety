@@ -44,18 +44,20 @@ class LiveMedals extends ConsumerWidget {
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxHeight: 320),
                     child: Scrollbar(
-                      child: ListView(
-                        shrinkWrap: true,
+                      child: SingleChildScrollView(
                         primary: false,
-                        children: [
-                          for (final p in pending)
-                            _Row(
-                              podium: p,
-                              onDelivered: () => unawaited(
-                                markDelivered(context, ref, eventId, p, true),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final p in pending)
+                              _Row(
+                                podium: p,
+                                onDelivered: () => unawaited(
+                                  markDelivered(context, ref, eventId, p, true),
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
