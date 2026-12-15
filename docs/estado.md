@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-12. Única fuente de "qué está hecho". El detalle de cada cosa vive en su doc; aquí solo el estado.
+Última actualización: 2026-12-15. Única fuente de "qué está hecho". El detalle de cada cosa vive en su doc; aquí solo el estado.
 
 - **Momento**: Fase 1 de la liga jugada el 2026-11-14 con éxito. Pausa para organizarse y limpiar (`producto/roadmap.md`).
 - **Próximos hitos**: competición el 2026-12-20 y Fase 2 el 2027-01-24.
@@ -26,6 +26,8 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 - Aviso de empate por decidir (ventana al acabar el grupo, aviso fijo en Combates, contador en Clasificación y Directo): en pruebas (`feat/tie-alert`).
 - Asistente: deporte opcional, clases de peso/estatura, botones al final del paso y «Más opciones»: en PR (`feat/asistente-ux`).
 - Plantillas de evento en producción y cuenta de soporte por script (`09-despliegue.md`): servidor, script y pantallas del superadmin hechos (#288).
+- Directo: medallas solo en torneos y con scroll, «Combates repartidos» arriba, 5 últimos resultados y «Ver más» (#294). Superadmin: «Finalizar a la fuerza» (`modulos/superadmin-reportes.md`, #295).
+- Rediseño de la pantalla de la liga, premios configurables y ajustes de fase/torneo/liga: propuesta en otra sesión (`feat/liga`).
 - Esperando a Raul: puntuación de la F2 y las preguntas de `pendientes.md`.
 
 ## Módulos
