@@ -29,8 +29,7 @@ Línea de infraestructura; puede ir en paralelo con la etapa 2 (otro worktree).
 5. Google OAuth (web y Android) y keystore propio para la APK.
 6. Entorno **debug** en la Pi, con su URL y escenarios en el superadmin (`modulos/entornos.md`).
 7. `DEMO_ACCOUNTS_ENABLED=false` y fuera las cuentas genéricas en producción.
-8. Todos los datos de la F1 a producción, en una cuenta privada de la entidad que lleva Raul y que cederá al club cuando la app esté estable.
-9. Release `vX.Y.Z` con la batería completa.
+8. Release `vX.Y.Z` con la batería completa.
 
 ## Después · Etapa 2: arreglos de la F1 (antes de la F2)
 1. F1-2 Comodín guardado como normal (crítico): arreglado en la app (2026-11-16); falta revisar los datos de la F1 en la Pi.

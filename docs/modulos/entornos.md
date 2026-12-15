@@ -23,7 +23,6 @@
 - Debug: imágenes `dev` construidas en cada push a `development`; se actualiza solo o con `./deploy.sh debug`.
 - Dónde (Raul, 2026-11-16): en la misma Pi, con otro proyecto de compose (`-p brackety-debug`), límites de CPU y memoria, y **parado los días de evento**.
 - Antes de abrir producción al club (de `pendientes.md`): SSD, backups cifrados con restauración probada, `PRIVACY_CONTACT_EMAIL`, Resend, Google OAuth, túnel con rate limiting y `DEMO_ACCOUNTS_ENABLED=false`.
-- Datos de la F1 (Raul, 2026-11-16): pasan **todos** a producción, en una cuenta privada de la entidad que lleva Raul. Cuando la app esté estable, se cede al club (p. ej. cambiando el email de la cuenta al del club).
 
 ### La Pi de Raul (producción)
 Pasos generales en `../09-despliegue.md`; aquí lo propio de esta Pi.

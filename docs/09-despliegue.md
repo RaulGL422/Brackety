@@ -68,15 +68,6 @@ En `09-despliegue-backups.md`.
 - En debug: abrir el escenario (p. ej. el Trofeo, con los PDF de sus pruebas), «Exportar paquete» (`.brackety`).
 - En producción, superadmin: «Importar evento» con la cuenta del club, nombre, fecha y el fichero. Entra sin personas; el reglamento general se sube desde la app si el paquete no lo trae.
 
-## Datos de la F1 a producción (`modulos/entornos.md`)
-Los datos se quedan en la BD de la Pi.
-1. **Resultados del pabellón**: si no se importaron, en el panel del club, "Importar resultados del pabellón" con el `.zip` del portátil.
-2. **Antes de actualizar**, con la versión vieja: exportar "Todo el evento (.zip)" de cada fase y la clasificación de la liga. Son la referencia y llevan datos de menores: guardarlos cifrados y borrarlos tras la comprobación.
-3. `./backup.sh` y, en `psql`, `select person_id from participant group by person_id having count(distinct birth_date) > 1;` debe salir vacío (si no, corregir esos nacimientos antes: la migración de personas toma el último).
-4. SSD (paso 3 del primer arranque) si aún no está, `DEMO_ACCOUNTS_ENABLED=false` en `.env` y `./deploy.sh pi` con la versión nueva.
-5. **Comprobar**: la clasificación de la liga y los resultados por categoría salen con los mismos puestos y puntos que en el paso 2.
-- **Ceder al club** (cuando la app esté estable): desde la cuenta `club1`, Ajustes → cambiar email al del club (necesita Resend). El club pone su contraseña con "¿Olvidaste tu contraseña?".
-
 ## Portátil del pabellón (sin Internet ni Docker)
 Carpeta portable con PostgreSQL, Java, API y web: cómo generarla y usarla en `modulos/servidor-local.md`.
 
