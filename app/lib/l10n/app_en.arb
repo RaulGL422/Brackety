@@ -11,6 +11,8 @@
   "liveStartedAt": "Under way since {time}",
   "liveRecentTitle": "Latest results",
   "liveRecentEmpty": "No match has finished yet.",
+  "liveRecentMore": "See more ({count} left)",
+  "@liveRecentMore": {"placeholders": {"count": {"type": "int"}}},
   "matShort": "Mat {mat}",
   "liveResultDraw": "Draw: {red} and {blue}",
   "liveResultBeat": "beats {loser}",

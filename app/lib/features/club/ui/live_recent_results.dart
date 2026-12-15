@@ -7,15 +7,23 @@ import '../../events/data/mat_overview.dart';
 
 /// The day: its state and since when, matches disputed of all, the expected end and the mats in
 /// use; finishing it (or reopening it) closes the card, away from what is touched often.
-class RecentResults extends StatelessWidget {
+class RecentResults extends StatefulWidget {
   const RecentResults({super.key, required this.mats});
 
   final List<MatOverview> mats;
 
-  static const _shown = 8;
+  @override
+  State<RecentResults> createState() => _RecentResultsState();
+}
+
+class _RecentResultsState extends State<RecentResults> {
+  /// Five at first so the cards below stay in reach; «Ver más» adds five (Raul, 2026-12-15).
+  static const _step = 5;
+  var _shown = _step;
 
   @override
   Widget build(BuildContext context) {
+    final mats = widget.mats;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final results = [
@@ -55,6 +63,15 @@ class RecentResults extends StatelessWidget {
             for (final (i, r) in results.take(_shown).indexed) ...[
               if (i > 0) const Divider(height: 1),
               _ResultRow(mat: r.mat, result: r.result),
+            ],
+            if (results.length > _shown) ...[
+              const Divider(height: 1),
+              TextButton.icon(
+                style: TextButton.styleFrom(alignment: Alignment.centerLeft),
+                onPressed: () => setState(() => _shown += _step),
+                icon: const Icon(Icons.expand_more),
+                label: Text(l10n.liveRecentMore(results.length - _shown)),
+              ),
             ],
           ],
         ),

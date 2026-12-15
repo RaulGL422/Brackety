@@ -40,13 +40,25 @@ class LiveMedals extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _Header(pending: pending.length, done: done),
-                  for (final p in pending)
-                    _Row(
-                      podium: p,
-                      onDelivered: () => unawaited(
-                        markDelivered(context, ref, eventId, p, true),
+                  // Many groups end at once: a box that scrolls, so the cards below stay near.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 320),
+                    child: Scrollbar(
+                      child: ListView(
+                        shrinkWrap: true,
+                        primary: false,
+                        children: [
+                          for (final p in pending)
+                            _Row(
+                              podium: p,
+                              onDelivered: () => unawaited(
+                                markDelivered(context, ref, eventId, p, true),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
+                  ),
                   const Divider(height: 1),
                   TextButton.icon(
                     style: TextButton.styleFrom(

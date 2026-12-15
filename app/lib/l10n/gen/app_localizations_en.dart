@@ -63,6 +63,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveRecentEmpty => 'No match has finished yet.';
 
   @override
+  String liveRecentMore(int count) {
+    return 'See more ($count left)';
+  }
+
+  @override
   String matShort(int mat) {
     return 'Mat $mat';
   }
