@@ -16,6 +16,8 @@
   "@liveStartedAt": {"placeholders": {"time": {"type": "String"}}},
   "liveRecentTitle": "Últimos resultados",
   "liveRecentEmpty": "Aún no ha acabado ningún combate.",
+  "liveRecentMore": "Ver más (quedan {count})",
+  "@liveRecentMore": {"placeholders": {"count": {"type": "int"}}},
   "matShort": "Tapiz {mat}",
   "@matShort": {"placeholders": {"mat": {"type": "int"}}},
   "liveResultDraw": "Empate: {red} y {blue}",

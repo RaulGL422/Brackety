@@ -63,6 +63,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get liveRecentEmpty => 'Aún no ha acabado ningún combate.';
 
   @override
+  String liveRecentMore(int count) {
+    return 'Ver más (quedan $count)';
+  }
+
+  @override
   String matShort(int mat) {
     return 'Tapiz $mat';
   }
