@@ -124,7 +124,23 @@ public class EventPhase {
         return PhaseView.of(event, events.countPendingMatches(eventId), legal.isPrivacyContactConfigured());
     }
 
-    /** {@code accountId} null: it finished by itself (PhaseAutoClose). */
+    /**
+     * The superadmin's way out: finishes it even with a match in progress or in review, or before it started. Such
+     * matches stay as they are, unplayed, until the club reopens it.
+     */
+    @Transactional
+    public void forceFinish(UUID eventId) {
+        var event = lock(eventId);
+        if (event.phaseState() == PhaseState.FINISHED) {
+            throw EventException.conflict("PHASE_ALREADY_FINISHED", "The phase is already finished.");
+        }
+        if (event.phaseState() == PhaseState.NOT_STARTED) {
+            event.start(clock.instant());
+        }
+        close(event, Action.FINISH, null);
+    }
+
+    /** {@code accountId} null: it finished by itself (PhaseAutoClose) or the superadmin finished it. */
     void close(Event event, Action action, UUID accountId) {
         var unplayed = events.countPendingMatches(event.getId());
         event.finish(clock.instant());

@@ -87,6 +87,7 @@ class _Detail extends ConsumerWidget {
                   ? null
                   : () => _clear(context, ref),
             ),
+            _FinishButton(event: event),
           ],
         ),
         const SizedBox(height: AppSpacing.l),
@@ -127,6 +128,53 @@ class _Detail extends ConsumerWidget {
           .read(eventDetailProvider(event.id).notifier)
           .clearCompetition(reason),
       done: (cleared) => l10n.competitionCleared(cleared.groups, cleared.teams),
+      notFound: l10n.eventChanged,
+    );
+  }
+}
+
+/// The superadmin's way out of a phase left open; once finished it says so, and the club reopens it.
+class _FinishButton extends ConsumerWidget {
+  const _FinishButton({required this.event});
+
+  final AdminEventDetail event;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    if (event.finished) {
+      return Chip(
+        avatar: const Icon(Icons.flag_outlined),
+        label: Text(l10n.eventFinished),
+      );
+    }
+    return OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: scheme.error,
+        side: BorderSide(color: scheme.error, width: 2),
+      ),
+      icon: const Icon(Icons.flag_outlined),
+      label: Text(l10n.eventForceFinish),
+      onPressed: () => _finish(context, ref),
+    );
+  }
+
+  Future<void> _finish(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final reason = await askReason(
+      context,
+      title: l10n.eventForceFinishTitle(event.name),
+      body: l10n.eventForceFinishBody,
+      confirmLabel: l10n.eventForceFinish,
+      typeToConfirm: event.name,
+    );
+    if (reason == null || !context.mounted) return;
+    await runAction(
+      context,
+      () =>
+          ref.read(eventDetailProvider(event.id).notifier).forceFinish(reason),
+      done: (_) => l10n.eventForceFinished,
       notFound: l10n.eventChanged,
     );
   }

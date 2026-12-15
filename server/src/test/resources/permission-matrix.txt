@@ -76,6 +76,7 @@ POST /api/v1/admin/auth/login | superadmin
 POST /api/v1/admin/event-reset | superadmin
 POST /api/v1/admin/events/import | superadmin
 POST /api/v1/admin/events/{eventId}/clear-competition | superadmin
+POST /api/v1/admin/events/{eventId}/finish | superadmin
 POST /api/v1/admin/events/{eventId}/control/matches/{matchId}/waive-rest | superadmin
 POST /api/v1/admin/events/{eventId}/control/mats/{matId}/disable | superadmin
 POST /api/v1/admin/events/{eventId}/control/mats/{matId}/enable | superadmin

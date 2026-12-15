@@ -157,6 +157,46 @@ class AdminEventControllerTest extends AdminApiTestBase {
     }
 
     @Test
+    void theSuperadminFinishesThePhaseEvenWithAMatchUnderWay() throws Exception {
+        var match = match(young, 0, 1);
+        jdbc.sql("update fight_match set status = 'IN_PROGRESS' where id = ?")
+                .param(match)
+                .update();
+        admin(get("/api/v1/admin/events/" + eventId))
+                .andExpect(jsonPath("$.phaseState").value("IN_PROGRESS"));
+
+        admin(post("/api/v1/admin/events/" + eventId + "/finish").content(REASON))
+                .andExpect(status().isNoContent());
+
+        admin(get("/api/v1/admin/events/" + eventId))
+                .andExpect(jsonPath("$.phaseState").value("FINISHED"));
+        // The club sees it finished; the match is left as it was, for a reopening.
+        call(get("/api/v1/events/" + eventId + "/phase"), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("FINISHED"));
+        assertThat(jdbc.sql("select status from fight_match where id = ?")
+                        .param(match)
+                        .query(String.class)
+                        .single())
+                .isEqualTo("IN_PROGRESS");
+        assertThat(rows("select count(*) from event_phase_change where event_id = ? and action = 'FINISH'", eventId))
+                .isOne();
+        assertThat(audit("CONTROL_CHANGE")).containsExactly(eventId + " phase force-finished: Prueba antes de la fase");
+
+        admin(post("/api/v1/admin/events/" + eventId + "/finish").content(REASON))
+                .andExpect(status().isConflict());
+        admin(post("/api/v1/admin/events/" + eventId + "/finish").content("{}")).andExpect(status().isBadRequest());
+        admin(post("/api/v1/admin/events/" + UUID.randomUUID() + "/finish").content(REASON))
+                .andExpect(status().isNotFound());
+        call(
+                        post("/api/v1/admin/events/" + eventId + "/finish")
+                                .header(CloudflareAccess.HEADER, cloudflare.assertion())
+                                .content(REASON),
+                        "club1")
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void everyOperationNeedsAReasonAndChangesNothingWithout() throws Exception {
         var match = match(young, 0, 1);
         var blank = """
