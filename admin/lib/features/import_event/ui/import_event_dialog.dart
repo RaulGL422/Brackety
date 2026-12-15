@@ -10,6 +10,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/admin_api_error.dart';
 import '../../auth/ui/admin_texts.dart';
 import '../data/import_event_api.dart';
+import 'import_summary_view.dart';
 
 /// Gives a club a new event set up from a package, with nobody in it. With [account] the club is fixed
 /// («Darle un evento» in its card). Returns the new event's id when the superadmin asks to see it.
@@ -168,38 +169,13 @@ class _ImportEventFormState extends ConsumerState<ImportEventForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     // Full screen on a phone: the buttons stay at the bottom.
     final compact = WindowSize.of(context) == WindowSize.compact;
     return Column(
       mainAxisSize: compact ? MainAxisSize.max : MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.l,
-            AppSpacing.s,
-            0,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  widget.account == null
-                      ? l10n.importTitle
-                      : l10n.importGiveTitle,
-                  style: text.headlineSmall,
-                ),
-              ),
-              IconButton(
-                tooltip: l10n.importClose,
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
-        ),
+        _header(l10n),
         Flexible(
           fit: compact ? FlexFit.tight : FlexFit.loose,
           child: SingleChildScrollView(
@@ -209,296 +185,185 @@ class _ImportEventFormState extends ConsumerState<ImportEventForm> {
               AppSpacing.xl,
               AppSpacing.l,
             ),
-            child: _created == null ? _form(l10n) : _done(l10n, _created!),
+            child: _created == null
+                ? _form(l10n)
+                : ImportDone(
+                    email: _account!.email,
+                    name: _name.text.trim(),
+                    date: _date!,
+                    created: _created!,
+                    onAgain: _again,
+                  ),
           ),
         ),
-        if (_created == null) _footer(l10n),
+        if (_created == null)
+          ImportFooter(
+            // The account is only named once everything is ready.
+            email: _ready ? _account!.email : null,
+            creating: _creating,
+            onCreate: _create,
+          ),
       ],
     );
   }
 
-  Widget _form(AppLocalizations l10n) {
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final compact = WindowSize.of(context) == WindowSize.compact;
-    final date = _date;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.l,
+  Widget _header(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.xl,
+      AppSpacing.l,
+      AppSpacing.s,
+      0,
+    ),
+    child: Row(
       children: [
-        Text(l10n.importIntro),
-        Text(l10n.importFile, style: text.titleSmall),
-        if (_file == null)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.upload_file),
-              label: Text(l10n.importChooseFile),
-              onPressed: _pick,
-            ),
-          )
-        else
-          Row(
-            spacing: AppSpacing.m,
-            children: [
-              const Icon(Icons.description_outlined),
-              Expanded(child: Text(_file!.name)),
-              if (_reading)
-                const SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              TextButton(
-                onPressed: _reading ? null : _pick,
-                child: Text(l10n.importChangeFile),
-              ),
-            ],
+        Expanded(
+          child: Text(
+            widget.account == null ? l10n.importTitle : l10n.importGiveTitle,
+            style: Theme.of(context).textTheme.headlineSmall,
           ),
-        if (_fileError case final error?) _alert(error),
-        if (_summary case final s?) _summaryView(l10n, s, compact),
-        Text(l10n.importAccount, style: text.titleSmall),
-        if (_account case final account?)
-          Row(
-            spacing: AppSpacing.m,
-            children: [
-              const Icon(Icons.groups_outlined),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(account.email),
-                    if (account.organization case final organization?)
-                      Text(
-                        organization,
-                        style: TextStyle(color: scheme.onSurfaceVariant),
-                      ),
-                  ],
-                ),
-              ),
-              if (widget.account == null)
-                TextButton(
-                  onPressed: () => setState(() => _account = null),
-                  child: Text(l10n.importChangeAccount),
-                ),
-            ],
-          )
-        else ...[
-          TextField(
-            controller: _search,
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search),
-              hintText: l10n.importSearchHint,
-              helperText: l10n.importOnlyClubs,
-            ),
-            onChanged: _searchClubs,
-          ),
-          for (final club in _matches.take(5))
-            ListTile(
-              title: Text(club.email),
-              subtitle: club.organization == null
-                  ? null
-                  : Text(club.organization!),
-              onTap: () => setState(() {
-                _account = club;
-                _matches = const [];
-                _search.clear();
-              }),
-            ),
-          if (_search.text.trim().isNotEmpty && _matches.isEmpty)
-            Text(
-              l10n.importNoClubs,
-              style: TextStyle(color: scheme.onSurfaceVariant),
-            ),
-        ],
-        Flex(
-          direction: compact ? Axis.vertical : Axis.horizontal,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSpacing.m,
-          children: [
-            Flexible(
-              flex: compact ? 0 : 2,
-              child: TextField(
-                controller: _name,
-                maxLength: 120,
-                decoration: InputDecoration(labelText: l10n.importName),
-                onChanged: (_) => setState(() {}),
-              ),
-            ),
-            Flexible(
-              flex: compact ? 0 : 1,
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                ),
-                icon: const Icon(Icons.event),
-                label: Text(
-                  date == null ? l10n.importChooseDate : l10n.importDate(date),
-                ),
-                onPressed: _pickDate,
-              ),
-            ),
-          ],
         ),
-        if (_createError case final error?) _alert(error),
+        IconButton(
+          tooltip: l10n.importClose,
+          icon: const Icon(Icons.close),
+          onPressed: () => Navigator.pop(context),
+        ),
       ],
-    );
-  }
+    ),
+  );
 
-  Widget _summaryView(AppLocalizations l10n, ImportSummary s, bool compact) {
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    Widget box(String title, List<String> lines, {required bool filled}) =>
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.l),
-          decoration: BoxDecoration(
-            color: filled ? scheme.surfaceContainer : null,
-            border: filled ? null : Border.all(color: scheme.outlineVariant),
-            borderRadius: BorderRadius.circular(AppRadius.m),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.xs,
-            children: [
-              Text(title, style: text.titleSmall),
-              for (final line in lines) Text(line),
-            ],
-          ),
-        );
-    final comes = box(l10n.importComes, [
-      l10n.importCategories(s.categories.length, s.categories.join(', ')),
-      l10n.importTests(s.tests, s.testRulebooks),
-      l10n.importMats(s.mats),
-      l10n.importRules,
-      if (s.rulebook) l10n.importRulebook,
-    ], filled: true);
-    final stays = box(l10n.importStays, [
-      l10n.importParticipants(s.participants),
-      l10n.importStaff(s.staff),
-      l10n.importClubs(s.organizations),
-      if (s.results) l10n.importResults,
-      if (!s.rulebook) l10n.importRulebookMissing,
-    ], filled: false);
-    return compact
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.m,
-            children: [comes, stays],
-          )
-        : IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.m,
-              children: [
-                Expanded(child: comes),
-                Expanded(child: stays),
-              ],
-            ),
-          );
-  }
+  Widget _form(AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: AppSpacing.l,
+    children: [
+      Text(l10n.importIntro),
+      ..._fileField(l10n),
+      ..._accountField(l10n),
+      _nameAndDate(l10n),
+      if (_createError case final error?) ImportAlert(error),
+    ],
+  );
 
-  Widget _alert(String message) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.m),
-        decoration: BoxDecoration(
-          color: scheme.errorContainer,
-          borderRadius: BorderRadius.circular(AppRadius.m),
+  List<Widget> _fileField(AppLocalizations l10n) => [
+    Text(l10n.importFile, style: Theme.of(context).textTheme.titleSmall),
+    if (_file == null)
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: OutlinedButton.icon(
+          icon: const Icon(Icons.upload_file),
+          label: Text(l10n.importChooseFile),
+          onPressed: _pick,
         ),
-        child: Text(message, style: TextStyle(color: scheme.onErrorContainer)),
-      ),
-    );
-  }
-
-  Widget _footer(AppLocalizations l10n) {
-    final account = _account;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.l,
-        AppSpacing.xl,
-        AppSpacing.xl,
-      ),
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.s,
+      )
+    else
+      Row(
+        spacing: AppSpacing.m,
         children: [
-          if (!_ready) Text(l10n.importMissing),
-          Wrap(
-            alignment: WrapAlignment.end,
-            spacing: AppSpacing.m,
-            runSpacing: AppSpacing.s,
-            children: [
-              OutlinedButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.importCancel),
-              ),
-              FilledButton.icon(
-                icon: _creating
-                    ? const SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.add),
-                label: Text(
-                  _creating
-                      ? l10n.importCreating
-                      : _ready
-                      ? l10n.importCreateFor(account!.email)
-                      : l10n.importCreate,
-                ),
-                onPressed: _ready && !_creating ? _create : null,
-              ),
-            ],
+          const Icon(Icons.description_outlined),
+          Expanded(child: Text(_file!.name)),
+          if (_reading)
+            const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          TextButton(
+            onPressed: _reading ? null : _pick,
+            child: Text(l10n.importChangeFile),
           ),
         ],
       ),
-    );
-  }
+    if (_fileError case final error?) ImportAlert(error),
+    if (_summary case final s?) ImportSummaryView(s),
+  ];
 
-  Widget _done(AppLocalizations l10n, ImportSummary created) {
-    final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.l,
-      children: [
+  List<Widget> _accountField(AppLocalizations l10n) {
+    final scheme = Theme.of(context).colorScheme;
+    return [
+      Text(l10n.importAccount, style: Theme.of(context).textTheme.titleSmall),
+      if (_account case final account?)
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSpacing.m,
           children: [
-            const Icon(Icons.check_circle_outline, size: 28),
+            const Icon(Icons.groups_outlined),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.xs,
                 children: [
-                  Text(
-                    l10n.importDone(_account!.email),
-                    style: text.titleMedium,
-                  ),
-                  Text(l10n.importDoneDetail(_name.text.trim(), _date!)),
+                  Text(account.email),
+                  if (account.organization case final organization?)
+                    Text(
+                      organization,
+                      style: TextStyle(color: scheme.onSurfaceVariant),
+                    ),
                 ],
               ),
             ),
+            if (widget.account == null)
+              TextButton(
+                onPressed: () => setState(() => _account = null),
+                child: Text(l10n.importChangeAccount),
+              ),
           ],
+        )
+      else ...[
+        TextField(
+          controller: _search,
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.search),
+            hintText: l10n.importSearchHint,
+            helperText: l10n.importOnlyClubs,
+          ),
+          onChanged: _searchClubs,
         ),
-        if (!created.rulebook) Text(l10n.importDoneRulebook),
-        Wrap(
-          spacing: AppSpacing.m,
-          runSpacing: AppSpacing.s,
-          children: [
-            FilledButton(
-              onPressed: () => Navigator.pop(context, created.eventId),
-              child: Text(l10n.importSeeEvent),
+        for (final club in _matches.take(5))
+          ListTile(
+            title: Text(club.email),
+            subtitle: club.organization == null
+                ? null
+                : Text(club.organization!),
+            onTap: () => setState(() {
+              _account = club;
+              _matches = const [];
+              _search.clear();
+            }),
+          ),
+        if (_search.text.trim().isNotEmpty && _matches.isEmpty)
+          Text(
+            l10n.importNoClubs,
+            style: TextStyle(color: scheme.onSurfaceVariant),
+          ),
+      ],
+    ];
+  }
+
+  Widget _nameAndDate(AppLocalizations l10n) {
+    final compact = WindowSize.of(context) == WindowSize.compact;
+    final date = _date;
+    return Flex(
+      direction: compact ? Axis.vertical : Axis.horizontal,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.m,
+      children: [
+        Flexible(
+          flex: compact ? 0 : 2,
+          child: TextField(
+            controller: _name,
+            maxLength: 120,
+            decoration: InputDecoration(labelText: l10n.importName),
+            onChanged: (_) => setState(() {}),
+          ),
+        ),
+        Flexible(
+          flex: compact ? 0 : 1,
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
             ),
-            OutlinedButton(onPressed: _again, child: Text(l10n.importAnother)),
-          ],
+            icon: const Icon(Icons.event),
+            label: Text(
+              date == null ? l10n.importChooseDate : l10n.importDate(date),
+            ),
+            onPressed: _pickDate,
+          ),
         ),
       ],
     );
