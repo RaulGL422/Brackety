@@ -233,7 +233,15 @@ class ChristmasTrophyScenariosTest extends AuthIntegrationTest {
         var file = json.writeValueAsBytes(packages.export(trophy.getKey(), trophy.getValue()));
         var club = accounts.club("otro-club@example.test", null, null);
 
-        var imported = packages.importTemplate(file, club, "XV Trofeo de Navidad", LocalDate.of(2027, 12, 18));
+        var summary = packages.importTemplate(file, null, null, null, true);
+        assertThat(summary.eventId()).isNull();
+        assertThat(summary.categories()).hasSize(ChristmasTrophy.BANDS.size());
+        assertThat(summary.testRulebooks()).isEqualTo(ChristmasTrophy.TESTS.size());
+        assertThat(summary.participants()).isPositive();
+        assertThat(summary.rulebook()).isFalse();
+
+        var imported = packages.importTemplate(file, club, "XV Trofeo de Navidad", LocalDate.of(2027, 12, 18), false)
+                .eventId();
 
         assertThat(rulebooks.findTests(imported))
                 .extracting(r -> r.getFileName())

@@ -295,28 +295,78 @@ public class EventPackageService {
 
     /**
      * The superadmin gives a club account a new event set up as the package's (settings, tests, categories, mats and
-     * rulebooks) but with nobody in it: no participants, staff, clubs or results.
+     * rulebooks) but with nobody in it: no participants, staff, clubs or results. With {@code dryRun} nothing is
+     * created and the account, name and date may be null: it only says what the file brings.
      */
     @Transactional
-    public UUID importTemplate(byte[] content, UUID ownerAccountId, String name, LocalDate date) {
-        var owner = accounts.findById(ownerAccountId).orElseThrow(EventException::notFound);
-        var isClub = profiles.findByAccountId(ownerAccountId).stream().anyMatch(p -> p.getType() == ProfileType.CLUB);
-        if (!isClub) {
-            throw EventException.invalid("The account has no Club profile.");
-        }
+    public TemplateImport importTemplate(
+            byte[] content, UUID ownerAccountId, String name, LocalDate date, boolean dryRun) {
+        var owner = ownerAccountId == null ? null : clubUsername(ownerAccountId);
         EventPackage p;
         try {
             p = parse(content);
         } catch (InvalidEventPackageException e) {
             throw EventException.invalid("Not a valid event file: " + e.getMessage());
         }
-        var template = withNobody(p, owner.getEmail(), name, date);
+        if (!dryRun && (owner == null || name == null || name.isBlank() || date == null)) {
+            throw EventException.invalid("The account, name and date are needed.");
+        }
+        var template = withNobody(
+                p,
+                owner != null ? owner : p.owner().username(),
+                name != null && !name.isBlank() ? name.strip() : p.event().name(),
+                date != null ? date : p.event().date());
         try {
             EventPackageRules.check(template, validator);
         } catch (InvalidEventPackageException e) {
             throw EventException.invalid("Not a valid event file: " + e.getMessage());
         }
-        return insert(template, false).eventId();
+        var eventId = dryRun ? null : insert(template, false).eventId();
+        return TemplateImport.of(eventId, p);
+    }
+
+    /** What an event import brings and what it leaves out. {@code eventId}: null in a dry run. */
+    public record TemplateImport(
+            UUID eventId,
+            String name,
+            List<String> categories,
+            int tests,
+            int testRulebooks,
+            int mats,
+            boolean rulebook,
+            int participants,
+            int staff,
+            int organizations,
+            boolean results) {
+
+        static TemplateImport of(UUID eventId, EventPackage p) {
+            var tests = p.event().testsOrEmpty().stream()
+                    .filter(t -> t.category() == null)
+                    .toList();
+            var owner = p.owner().username();
+            return new TemplateImport(
+                    eventId,
+                    p.event().name(),
+                    p.categories().stream().map(Category::name).toList(),
+                    tests.size(),
+                    (int) tests.stream().filter(t -> t.rulebook() != null).count(),
+                    p.mats().size(),
+                    p.rulebook() != null,
+                    p.participants().size(),
+                    (int) p.staff().stream()
+                            .filter(m -> !m.username().equals(owner))
+                            .count(),
+                    p.organizationsOrEmpty().size(),
+                    p.results() != null && !p.results().isEmpty());
+        }
+    }
+
+    private String clubUsername(UUID accountId) {
+        var account = accounts.findById(accountId).orElseThrow(EventException::notFound);
+        if (profiles.findByAccountId(accountId).stream().noneMatch(p -> p.getType() == ProfileType.CLUB)) {
+            throw EventException.invalid("The account has no Club profile.");
+        }
+        return account.getEmail();
     }
 
     // The package's setup, owned by {@code username} alone, with a new name and date and nobody else in it.

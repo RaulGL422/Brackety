@@ -67,6 +67,32 @@ class AdminEventImportTest extends AdminApiTestBase {
     }
 
     @Test
+    void aDryRunSaysWhatTheFileBringsAndCreatesNothing() throws Exception {
+        var file = json.writeValueAsBytes(packages.export(eventId, accountId("club1")));
+        var events = rows("select count(*) from event");
+
+        var body = mvc.perform(post("/api/v1/admin/events/import")
+                        .param("dryRun", "true")
+                        .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                        .content(file)
+                        .header(CloudflareAccess.HEADER, cloudflare.assertion())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        assertThat((Object) JsonPath.read(body, "$.eventId")).isNull();
+        assertThat(JsonPath.<Integer>read(body, "$.participants"))
+                .isEqualTo(rows("select count(*) from participant where event_id = ?", eventId));
+        assertThat(JsonPath.<Integer>read(body, "$.mats"))
+                .isEqualTo(rows("select count(*) from mat where event_id = ?", eventId));
+        assertThat(rows("select count(*) from event")).isEqualTo(events);
+        // Without the account, name and date nothing is created.
+        importing(file, accountId("club1"), "", "2027-12-18").andExpect(status().isBadRequest());
+    }
+
+    @Test
     void onlyIntoAClubAndOnlyByTheSuperadmin() throws Exception {
         var file = json.writeValueAsBytes(packages.export(eventId, accountId("club1")));
         var events = rows("select count(*) from event");
