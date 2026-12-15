@@ -12,3 +12,4 @@ Anteriores:
 - `decisiones-2026-12-01.md`: del 1 al 14 de diciembre (Trofeo de Navidad, encargado, permisos, URLs cortas).
 
 - 2026-12-14 · Plantillas de evento en producción: solo el superadmin importa un paquete (`.brackety` o `.zip`) en la cuenta de un club, con nombre y fecha nuevos y sin personas (inscritos, personal, clubes ni resultados); van ajustes, pruebas, categorías, tapices y reglamentos. Cuenta de soporte con perfil Club por script (`deploy/support-account.sh`) · Raul: reutilizar la configuración de debug; no desde una cuenta de la app porque daría a una sesión robada acceso a todos los clubes.
+- 2026-12-15 · Fuera el traspaso de `club1` a la cuenta de la entidad (`f1-handover.sh`) · Raul: ya no hace falta.
