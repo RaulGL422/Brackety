@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/error_codes.dart';
-import '../../core/upload/file_upload.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'rulebook.dart';
 import 'rulebook_viewer.dart';
