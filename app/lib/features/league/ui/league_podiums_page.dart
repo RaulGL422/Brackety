@@ -1,40 +1,29 @@
 import 'package:brackety_core/brackety_core.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/count_stepper.dart';
-import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../events/state/events_providers.dart';
 import '../data/league_models.dart';
-import '../data/league_repository.dart';
-import '../state/league_providers.dart';
+import 'league_actions.dart';
 
-/// The league's name and its podiums: one for every category, and those categories with their own.
-Future<void> showLeagueSettings(
-  BuildContext context,
-  String eventId,
-  League league,
-) => showDialog<void>(
-  context: context,
-  builder: (_) => _LeagueSettingsDialog(eventId: eventId, league: league),
-);
-
-class _LeagueSettingsDialog extends ConsumerStatefulWidget {
-  const _LeagueSettingsDialog({required this.eventId, required this.league});
+/// «Podios y clasificación» in the league's settings: the podium of every category, those
+/// categories with their own, and whether there are also standings of every category together.
+class LeaguePodiumsPage extends ConsumerStatefulWidget {
+  const LeaguePodiumsPage({
+    super.key,
+    required this.eventId,
+    required this.league,
+  });
 
   final String eventId;
   final League league;
 
   @override
-  ConsumerState<_LeagueSettingsDialog> createState() =>
-      _LeagueSettingsDialogState();
+  ConsumerState<LeaguePodiumsPage> createState() => _LeaguePodiumsPageState();
 }
 
-class _LeagueSettingsDialogState extends ConsumerState<_LeagueSettingsDialog> {
-  final _form = GlobalKey<FormState>();
-  late final _name = TextEditingController(text: widget.league.name);
+class _LeaguePodiumsPageState extends ConsumerState<LeaguePodiumsPage> {
   late var _podium = widget.league.podium;
   late var _global = widget.league.globalStandings;
 
@@ -45,120 +34,64 @@ class _LeagueSettingsDialogState extends ConsumerState<_LeagueSettingsDialog> {
   var _saving = false;
 
   @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    return AlertDialog(
-      scrollable: true,
-      actionsOverflowDirection: VerticalDirection.up,
-      actionsOverflowButtonSpacing: 8,
-      title: Text(l10n.leagueEdit),
-      content: SizedBox(
-        width: 480,
-        child: Form(
-          key: _form,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextFormField(
-                  controller: _name,
-                  decoration: InputDecoration(labelText: l10n.leagueName),
-                  maxLength: 120,
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
-                ),
-                const SizedBox(height: AppSpacing.m),
-                Text(l10n.leaguePodium, style: text.titleSmall),
-                Text(l10n.leaguePodiumHint, style: text.bodySmall),
-                const SizedBox(height: AppSpacing.s),
-                _PodiumPicker(
-                  podium: _podium,
-                  onChanged: (p) => setState(() => _podium = p),
-                ),
-                const SizedBox(height: AppSpacing.m),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.leagueGlobalStandings),
-                  subtitle: Text(l10n.leagueGlobalStandingsHint),
-                  value: _global,
-                  onChanged: (v) => setState(() => _global = v),
-                ),
-                if (widget.league.categoryNames.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.l),
-                  Text(l10n.leagueCategoryPodiums, style: text.titleSmall),
-                  Text(l10n.leagueCategoryPodiumsHint, style: text.bodySmall),
-                  for (final category in widget.league.categoryNames)
-                    _CategoryPodium(
-                      category: category,
-                      general: _podium,
-                      own: _own[category],
-                      onChanged: (p) => setState(
-                        () => p == null
-                            ? _own.remove(category)
-                            : _own[category] = p,
-                      ),
-                    ),
-                ],
-              ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.leaguePodium, style: text.titleSmall),
+        Text(l10n.leaguePodiumHint, style: text.bodySmall),
+        const SizedBox(height: AppSpacing.s),
+        _PodiumPicker(
+          podium: _podium,
+          onChanged: (p) => setState(() => _podium = p),
+        ),
+        const SizedBox(height: AppSpacing.m),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.leagueGlobalStandings),
+          subtitle: Text(l10n.leagueGlobalStandingsHint),
+          value: _global,
+          onChanged: (v) => setState(() => _global = v),
+        ),
+        if (widget.league.categoryNames.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.l),
+          Text(l10n.leagueCategoryPodiums, style: text.titleSmall),
+          Text(l10n.leagueCategoryPodiumsHint, style: text.bodySmall),
+          for (final category in widget.league.categoryNames)
+            _CategoryPodium(
+              category: category,
+              general: _podium,
+              own: _own[category],
+              onChanged: (p) => setState(
+                () => p == null ? _own.remove(category) : _own[category] = p,
+              ),
             ),
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.pop(context),
-          child: Text(CoreLocalizations.of(context).cancel),
-        ),
-        FilledButton(
-          onPressed: _saving ? null : _save,
-          child: Text(CoreLocalizations.of(context).save),
-        ),
+        ],
+        LeagueSaveButton(saving: _saving, onPressed: _save),
       ],
     );
   }
 
   Future<void> _save() async {
-    if (!_form.currentState!.validate()) return;
-    final l10n = AppLocalizations.of(context);
-    final toasts = Toasts.of(context);
     setState(() => _saving = true);
-    try {
-      await ref
-          .read(leagueRepositoryProvider)
-          .save(
-            widget.eventId,
-            name: _name.text.trim(),
-            podium: _podium,
-            globalStandings: _global,
-            categoryPodiums: [
-              for (final MapEntry(:key, :value) in _own.entries)
-                CategoryPodium(categoryName: key, podium: value),
-            ],
-          );
-      ref
-        ..invalidate(leagueProvider(widget.eventId))
-        ..invalidate(leagueStandingsProvider(widget.eventId))
-        ..invalidate(myEventsProvider);
-      if (mounted) Navigator.pop(context);
-    } on DioException catch (e) {
-      if (mounted) setState(() => _saving = false);
-      toasts.show(
-        errorMessage(
-          l10n,
-          e,
-          e.response?.statusCode == 400 ? l10n.saveInvalid : l10n.saveError,
-        ),
-        kind: ToastKind.error,
-      );
-    }
+    await changeLeague(
+      context,
+      ref,
+      widget.eventId,
+      (r) => r.save(
+        widget.eventId,
+        name: widget.league.name,
+        podium: _podium,
+        globalStandings: _global,
+        categoryPodiums: [
+          for (final MapEntry(:key, :value) in _own.entries)
+            CategoryPodium(categoryName: key, podium: value),
+        ],
+      ),
+    );
+    if (mounted) setState(() => _saving = false);
   }
 }
 

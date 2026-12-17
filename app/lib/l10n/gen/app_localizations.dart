@@ -7362,6 +7362,12 @@ abstract class AppLocalizations {
   /// **'El encargado desempata cuando el grupo ha acabado todos sus combates.'**
   String get errorGroupNotOver;
 
+  /// No description provided for @errorLeagueCategoryNotOver.
+  ///
+  /// In es, this message translates to:
+  /// **'La categoría aún combate en la última fase: sus premios se entregan al acabar.'**
+  String get errorLeagueCategoryNotOver;
+
   /// No description provided for @errorNotTheTie.
   ///
   /// In es, this message translates to:
@@ -12089,6 +12095,618 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Fechas de nacimiento y datos de menores'**
   String get permissionPersonalDataNote;
+
+  /// No description provided for @leagueSettingsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes de la liga'**
+  String get leagueSettingsTitle;
+
+  /// No description provided for @leagueBackToLeague.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a la liga'**
+  String get leagueBackToLeague;
+
+  /// No description provided for @leagueKindSport.
+  ///
+  /// In es, this message translates to:
+  /// **'Liga por fases · {sport}'**
+  String leagueKindSport(String sport);
+
+  /// No description provided for @leagueMeta.
+  ///
+  /// In es, this message translates to:
+  /// **'{phases, plural, =1{1 fase} other{{phases} fases}} · {played, plural, =0{ninguna jugada} =1{1 jugada} other{{played} jugadas}} · {categories, plural, =1{1 categoría} other{{categories} categorías}} · {people, plural, =1{1 persona} other{{people} personas}}'**
+  String leagueMeta(int phases, int played, int categories, int people);
+
+  /// No description provided for @leagueClosedChip.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrada · en Finalizados'**
+  String get leagueClosedChip;
+
+  /// No description provided for @leaguePhaseTileDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Acabada · {count}'**
+  String leaguePhaseTileDone(int count);
+
+  /// No description provided for @leaguePhaseTileLive.
+  ///
+  /// In es, this message translates to:
+  /// **'En curso · {count} inscritos'**
+  String leaguePhaseTileLive(int count);
+
+  /// No description provided for @leaguePhaseTileNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente · {count} inscritos'**
+  String leaguePhaseTileNext(int count);
+
+  /// No description provided for @leaguePhaseTilePlanned.
+  ///
+  /// In es, this message translates to:
+  /// **'Prevista'**
+  String get leaguePhaseTilePlanned;
+
+  /// No description provided for @leaguePhaseNoDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin fecha'**
+  String get leaguePhaseNoDate;
+
+  /// No description provided for @leagueStepLiveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La Fase {number} se juega hoy'**
+  String leagueStepLiveTitle(int number);
+
+  /// No description provided for @leagueStepLiveBody.
+  ///
+  /// In es, this message translates to:
+  /// **'La clasificación suma cada combate al acabar. Sigue el día desde el panel de la fase.'**
+  String get leagueStepLiveBody;
+
+  /// No description provided for @leagueStepOpenPanel.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir el panel de la Fase {number}'**
+  String leagueStepOpenPanel(int number);
+
+  /// No description provided for @leagueStepOpenPhase.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir la Fase {number}'**
+  String leagueStepOpenPhase(int number);
+
+  /// No description provided for @leagueStepComingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La Fase {number} es el {date}'**
+  String leagueStepComingTitle(int number, String date);
+
+  /// No description provided for @leagueStepComingBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Aún no hay inscritos.} =1{Hay 1 inscrito.} other{Hay {count} inscritos.}} Termina de montar la fase (tapices, equipo, inscripciones) desde su panel.'**
+  String leagueStepComingBody(int count);
+
+  /// No description provided for @leagueStepBetweenTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La Fase {number} acabó el {date}'**
+  String leagueStepBetweenTitle(int number, String date);
+
+  /// No description provided for @leagueStepBetweenBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Prepara la Fase {next} con lo que ya sabe la liga: categorías, equipo, clubes y quién se reinscribe.'**
+  String leagueStepBetweenBody(int next);
+
+  /// No description provided for @leagueStepOverTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{La fase ha acabado} other{Las {count} fases han acabado}}'**
+  String leagueStepOverTitle(int count);
+
+  /// No description provided for @leagueStepOverBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrega los premios de la liga por categoría y después ciérrala. Llevas {done} de {total} categorías entregadas.'**
+  String leagueStepOverBody(int done, int total);
+
+  /// No description provided for @leagueStepClosedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Liga cerrada'**
+  String get leagueStepClosedTitle;
+
+  /// No description provided for @leagueStepClosedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Sigue en Finalizados. Puedes corregir resultados de cualquier fase y la clasificación se recalcula.'**
+  String get leagueStepClosedBody;
+
+  /// No description provided for @leagueDeliverPrizes.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregar los premios'**
+  String get leagueDeliverPrizes;
+
+  /// No description provided for @leagueSeePrizes.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver la entrega de premios'**
+  String get leagueSeePrizes;
+
+  /// No description provided for @leagueStandingsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Clasificación'**
+  String get leagueStandingsTitle;
+
+  /// No description provided for @leagueStandingsAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Suma de las fases: {points} por asistir más los puntos de los combates.'**
+  String leagueStandingsAbout(int points);
+
+  /// No description provided for @leagueDownload.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar'**
+  String get leagueDownload;
+
+  /// No description provided for @leagueMedalsLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Medallas: {podium}'**
+  String leagueMedalsLine(String podium);
+
+  /// No description provided for @leaguePlace.
+  ///
+  /// In es, this message translates to:
+  /// **'Puesto'**
+  String get leaguePlace;
+
+  /// No description provided for @leaguePerson.
+  ///
+  /// In es, this message translates to:
+  /// **'Persona'**
+  String get leaguePerson;
+
+  /// No description provided for @leagueWarningsColumn.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos'**
+  String get leagueWarningsColumn;
+
+  /// No description provided for @leagueTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get leagueTotal;
+
+  /// No description provided for @leaguePhaseShort.
+  ///
+  /// In es, this message translates to:
+  /// **'F{number}'**
+  String leaguePhaseShort(int number);
+
+  /// No description provided for @leagueAbsent.
+  ///
+  /// In es, this message translates to:
+  /// **'No vino'**
+  String get leagueAbsent;
+
+  /// No description provided for @leagueNoPointsYet.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay puntos'**
+  String get leagueNoPointsYet;
+
+  /// No description provided for @leagueNoPointsYetBody.
+  ///
+  /// In es, this message translates to:
+  /// **'La clasificación aparece al acabar el primer combate.'**
+  String get leagueNoPointsYetBody;
+
+  /// No description provided for @leagueStandingsLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'Fila con borde grueso: corte del podio. «–»: no vino; «·»: aún no se ha jugado. Toca una persona para ver su ficha.'**
+  String get leagueStandingsLegend;
+
+  /// No description provided for @leagueWarningsShort.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 aviso} other{{count} avisos}}'**
+  String leagueWarningsShort(int count);
+
+  /// No description provided for @leagueDisqualifiedShort.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} descalif.'**
+  String leagueDisqualifiedShort(int count);
+
+  /// No description provided for @leagueSectionName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get leagueSectionName;
+
+  /// No description provided for @leagueSectionPhases.
+  ///
+  /// In es, this message translates to:
+  /// **'Fases'**
+  String get leagueSectionPhases;
+
+  /// No description provided for @leagueSectionAttendance.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos por asistir'**
+  String get leagueSectionAttendance;
+
+  /// No description provided for @leagueSectionPodiums.
+  ///
+  /// In es, this message translates to:
+  /// **'Podios y clasificación'**
+  String get leagueSectionPodiums;
+
+  /// No description provided for @leagueSectionDelivery.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrega de premios'**
+  String get leagueSectionDelivery;
+
+  /// No description provided for @leagueSectionClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar la liga'**
+  String get leagueSectionClose;
+
+  /// No description provided for @leagueGroupLeague.
+  ///
+  /// In es, this message translates to:
+  /// **'La liga'**
+  String get leagueGroupLeague;
+
+  /// No description provided for @leagueGroupStandings.
+  ///
+  /// In es, this message translates to:
+  /// **'Clasificación'**
+  String get leagueGroupStandings;
+
+  /// No description provided for @leagueGroupPrizes.
+  ///
+  /// In es, this message translates to:
+  /// **'Premios'**
+  String get leagueGroupPrizes;
+
+  /// No description provided for @leagueGroupEnd.
+  ///
+  /// In es, this message translates to:
+  /// **'Final de la liga'**
+  String get leagueGroupEnd;
+
+  /// No description provided for @leagueAboutName.
+  ///
+  /// In es, this message translates to:
+  /// **'Sale en Mis eventos, en la pantalla de la liga, en la clasificación y en las descargas. Cada fase tiene su nombre en sus propios Ajustes.'**
+  String get leagueAboutName;
+
+  /// No description provided for @leagueAboutPhases.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuántas fases tiene la liga y lo que ya sabes de las que faltan. Cada fase se monta del todo al prepararla.'**
+  String get leagueAboutPhases;
+
+  /// No description provided for @leagueAboutAttendance.
+  ///
+  /// In es, this message translates to:
+  /// **'Los que suma cada persona por venir a una fase, además de los de sus combates. Cambiarlos recalcula la clasificación.'**
+  String get leagueAboutAttendance;
+
+  /// No description provided for @leagueAboutPodiums.
+  ///
+  /// In es, this message translates to:
+  /// **'Las medallas que da la liga al final, sobre la suma de todas las fases.'**
+  String get leagueAboutPodiums;
+
+  /// No description provided for @leagueAboutDelivery.
+  ///
+  /// In es, this message translates to:
+  /// **'Los podios finales de cada categoría, para marcarlos entregados.'**
+  String get leagueAboutDelivery;
+
+  /// No description provided for @leagueAboutClose.
+  ///
+  /// In es, this message translates to:
+  /// **'La pasa a Finalizados en Mis eventos. Se pueden seguir corrigiendo resultados y se puede volver a abrir.'**
+  String get leagueAboutClose;
+
+  /// No description provided for @leagueHintPhases.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 fase} other{{count} fases}}: {played} jugadas'**
+  String leagueHintPhases(int count, int played);
+
+  /// No description provided for @leagueHintAttendance.
+  ///
+  /// In es, this message translates to:
+  /// **'{points} en cada fase'**
+  String leagueHintAttendance(int points);
+
+  /// No description provided for @leagueHintAttendanceOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'{points} en cada fase; {count, plural, =1{1 fase con otros} other{{count} fases con otros}}'**
+  String leagueHintAttendanceOwn(int points, int count);
+
+  /// No description provided for @leagueHintDelivery.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {total} categorías entregadas'**
+  String leagueHintDelivery(int done, int total);
+
+  /// No description provided for @leagueHintDeliveryWaits.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abre al acabar la última fase'**
+  String get leagueHintDeliveryWaits;
+
+  /// No description provided for @leagueHintClose.
+  ///
+  /// In es, this message translates to:
+  /// **'La pasa a Finalizados; se puede reabrir'**
+  String get leagueHintClose;
+
+  /// No description provided for @leagueHintClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrada; se puede reabrir'**
+  String get leagueHintClosed;
+
+  /// No description provided for @leaguePlayedPhase.
+  ///
+  /// In es, this message translates to:
+  /// **'Fase {number} · jugada'**
+  String leaguePlayedPhase(int number);
+
+  /// No description provided for @leagueOpenItsPanel.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir su panel'**
+  String get leagueOpenItsPanel;
+
+  /// No description provided for @leagueAttendanceAll.
+  ///
+  /// In es, this message translates to:
+  /// **'En todas las fases'**
+  String get leagueAttendanceAll;
+
+  /// No description provided for @leagueAttendanceRange.
+  ///
+  /// In es, this message translates to:
+  /// **'De 0 a 100.'**
+  String get leagueAttendanceRange;
+
+  /// No description provided for @leagueAttendanceOwnTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Fases con otros puntos'**
+  String get leagueAttendanceOwnTitle;
+
+  /// No description provided for @leagueAttendanceOwnHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por si una fase cuenta distinto. Las demás, {points}.'**
+  String leagueAttendanceOwnHint(int points);
+
+  /// No description provided for @leagueAttendanceAsLeague.
+  ///
+  /// In es, this message translates to:
+  /// **'Como la liga'**
+  String get leagueAttendanceAsLeague;
+
+  /// No description provided for @leagueAttendanceOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'Propios: {points}'**
+  String leagueAttendanceOwn(int points);
+
+  /// No description provided for @leagueChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get leagueChange;
+
+  /// No description provided for @leagueDeliveryWhoTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién puede entregar'**
+  String get leagueDeliveryWhoTitle;
+
+  /// No description provided for @leagueDeliveryWhoClub.
+  ///
+  /// In es, this message translates to:
+  /// **'El club, siempre. Y los ayudantes con el permiso Podios en la última fase (se da en Ajustes de la fase › Equipo).'**
+  String get leagueDeliveryWhoClub;
+
+  /// No description provided for @leagueDeliveryOpens.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abre al acabar la última fase'**
+  String get leagueDeliveryOpens;
+
+  /// No description provided for @leagueDeliveryOpensHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada categoría se puede entregar en cuanto termina en esa fase, sin esperar a las demás.'**
+  String get leagueDeliveryOpensHint;
+
+  /// No description provided for @leagueOpenDelivery.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir la entrega'**
+  String get leagueOpenDelivery;
+
+  /// No description provided for @leagueClosePlayed.
+  ///
+  /// In es, this message translates to:
+  /// **'Fases jugadas'**
+  String get leagueClosePlayed;
+
+  /// No description provided for @leagueCloseDelivered.
+  ///
+  /// In es, this message translates to:
+  /// **'Premios entregados'**
+  String get leagueCloseDelivered;
+
+  /// No description provided for @leagueOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {total}'**
+  String leagueOf(int done, int total);
+
+  /// No description provided for @leagueCloseNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar la liga ahora'**
+  String get leagueCloseNow;
+
+  /// No description provided for @leagueCloseUndelivered.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Falta 1 categoría por entregar.} other{Faltan {count} categorías por entregar.}} Puedes cerrarla igual y entregarlas después.'**
+  String leagueCloseUndelivered(int count);
+
+  /// No description provided for @leaguePrizesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrega de premios'**
+  String get leaguePrizesTitle;
+
+  /// No description provided for @leaguePrizesProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {total} categorías entregadas'**
+  String leaguePrizesProgress(int done, int total);
+
+  /// No description provided for @leaguePrizesSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Clasificación final de la liga. Al entregar, se avisa si luego cambia el podio.'**
+  String get leaguePrizesSub;
+
+  /// No description provided for @leaguePrizesAllDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo entregado'**
+  String get leaguePrizesAllDone;
+
+  /// No description provided for @leaguePrizesAllDoneSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya puedes cerrar la liga; se puede reabrir.'**
+  String get leaguePrizesAllDoneSub;
+
+  /// No description provided for @leaguePrizesAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas ({count})'**
+  String leaguePrizesAll(int count);
+
+  /// No description provided for @leaguePrizesTodo.
+  ///
+  /// In es, this message translates to:
+  /// **'Por entregar ({count})'**
+  String leaguePrizesTodo(int count);
+
+  /// No description provided for @leaguePrizesDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregadas ({count})'**
+  String leaguePrizesDone(int count);
+
+  /// No description provided for @leaguePrizeDelivered.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregado'**
+  String get leaguePrizeDelivered;
+
+  /// No description provided for @leaguePrizeTodo.
+  ///
+  /// In es, this message translates to:
+  /// **'Por entregar'**
+  String get leaguePrizeTodo;
+
+  /// No description provided for @leaguePrizeWaits.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún combaten'**
+  String get leaguePrizeWaits;
+
+  /// No description provided for @leaguePrizePending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente de enviar'**
+  String get leaguePrizePending;
+
+  /// No description provided for @leaguePrizeMark.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar entregado'**
+  String get leaguePrizeMark;
+
+  /// No description provided for @leaguePrizeOpensLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abre al acabar la categoría'**
+  String get leaguePrizeOpensLater;
+
+  /// No description provided for @leaguePrizeNoMedals.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin medallas: nadie tiene puntos.'**
+  String get leaguePrizeNoMedals;
+
+  /// No description provided for @leaguePrizeOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin red: se enviará al volver la conexión.'**
+  String get leaguePrizeOffline;
+
+  /// No description provided for @leaguePrizeChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'El podio cambió después de entregar. Entonces era: {before}'**
+  String leaguePrizeChanged(String before);
+
+  /// No description provided for @leaguePrizeEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay categorías con personas en la liga.'**
+  String get leaguePrizeEmpty;
+
+  /// No description provided for @leagueAttendanceInLeague.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos por asistir: {points}. Se cambian en Ajustes de la liga.'**
+  String leagueAttendanceInLeague(int points);
+
+  /// No description provided for @leagueCannotOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'No puedes ver esta liga'**
+  String get leagueCannotOpen;
+
+  /// No description provided for @leagueSeeRecord.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver su ficha'**
+  String get leagueSeeRecord;
 }
 
 class _AppLocalizationsDelegate
