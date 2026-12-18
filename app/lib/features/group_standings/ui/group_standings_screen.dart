@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../events/data/my_event.dart';
-import '../../events/state/events_providers.dart';
+import '../state/group_remarks.dart';
 import '../state/group_standings_providers.dart';
 import 'standings_table.dart';
 import 'student_remarks_parts.dart';
+import 'tie_order.dart';
 
 /// A group's places counting every test (Trofeo de Navidad): wins, then points, then fewer
 /// warnings. A tie for first or second, once the group is over, the mat manager orders by hand.
@@ -30,10 +30,7 @@ class GroupStandingsScreen extends ConsumerWidget {
     final group = (eventId: eventId, groupId: groupId);
     final provider = groupStandingsProvider(group);
     final standings = ref.watch(provider);
-    final permissions = ref.watch(myPermissionsProvider(eventId));
-    final canEdit =
-        permissions.contains(EventPermission.control) ||
-        permissions.contains(EventPermission.ownMat);
+    final canEdit = ref.watch(canRemarkProvider(eventId));
     return Scaffold(
       appBar: AppBar(
         leading: UpButton(label: l10n.eventsTitle, fallback: '/'),
@@ -59,10 +56,7 @@ class GroupStandingsScreen extends ConsumerWidget {
                         ? l10n.standingsProvisional
                         : l10n.standingsTieLater,
                   ),
-                Text(l10n.standingsTapHint),
-                const SizedBox(height: AppSpacing.s),
-                const RemarksLegend(),
-                const SizedBox(height: AppSpacing.m),
+                const RemarksHint(),
                 StandingsTable(
                   rows: s.rows,
                   onTap: (row) => showStudentRemarks(

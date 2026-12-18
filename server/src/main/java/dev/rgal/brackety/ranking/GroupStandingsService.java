@@ -1,11 +1,9 @@
 package dev.rgal.brackety.ranking;
 
 import dev.rgal.brackety.event.Event;
-import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
 import dev.rgal.brackety.event.EventOptionsService;
-import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.MatSync;
@@ -49,7 +47,6 @@ import org.springframework.transaction.annotation.Transactional;
 class GroupStandingsService {
 
     private final EventService events;
-    private final EventAccess access;
     private final EventOptionsService options;
     private final EventCategoryRepository categories;
     private final FightGroupRepository groups;
@@ -66,7 +63,6 @@ class GroupStandingsService {
 
     GroupStandingsService(
             EventService events,
-            EventAccess access,
             EventOptionsService options,
             EventCategoryRepository categories,
             FightGroupRepository groups,
@@ -81,7 +77,6 @@ class GroupStandingsService {
             JdbcClient jdbc,
             Clock clock) {
         this.events = events;
-        this.access = access;
         this.options = options;
         this.categories = categories;
         this.groups = groups;
@@ -99,15 +94,8 @@ class GroupStandingsService {
 
     @Transactional(readOnly = true)
     GroupStandings standings(UUID eventId, UUID groupId, UUID accountId) {
-        access.require(
-                eventId,
-                accountId,
-                EventPermission.VIEW,
-                EventPermission.CONTROL,
-                EventPermission.REVIEWS,
-                EventPermission.GROUPS,
-                EventPermission.OWN_MAT);
-        return standings(events.get(eventId), group(eventId, groupId), true);
+        managers.requireViewer(eventId, accountId);
+        return standings(events.get(eventId), managers.group(eventId, groupId), true);
     }
 
     /** Every group of the event with its places so far: final once all its matches are over. */
@@ -165,7 +153,7 @@ class GroupStandingsService {
      */
     @Transactional
     GroupStandings decide(UUID eventId, UUID groupId, UUID accountId, List<UUID> order) {
-        var group = group(eventId, groupId);
+        var group = managers.group(eventId, groupId);
         managers.require(eventId, group, accountId);
         group.requireNotDelivered();
         var event = events.get(eventId);
@@ -200,7 +188,7 @@ class GroupStandingsService {
     @Transactional
     GroupStandings addTiebreak(UUID eventId, UUID groupId, UUID accountId) {
         phase.requireInProgress(eventId);
-        var group = group(eventId, groupId);
+        var group = managers.group(eventId, groupId);
         managers.require(eventId, group, accountId);
         group.requireNotDelivered();
         var groupMatches = matches.lockByGroupId(groupId);
@@ -221,12 +209,6 @@ class GroupStandingsService {
         }
         matSync.changed(eventId);
         return standings(event, group, true);
-    }
-
-    private FightGroup group(UUID eventId, UUID groupId) {
-        return groups.findById(groupId)
-                .filter(g -> g.getEventId().equals(eventId))
-                .orElseThrow(EventException::notFound);
     }
 
     private GroupStandings standings(Event event, FightGroup group, boolean withDecision) {

@@ -5,8 +5,8 @@ import '../../../core/medal.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../group_standings/data/group_result.dart';
 import '../../group_standings/data/group_standings.dart';
-import '../../group_standings/ui/standings_table.dart';
 import '../../group_standings/ui/tie_alert.dart';
+import '../../group_standings/ui/tie_order.dart';
 
 class GroupResultCard extends StatelessWidget {
   const GroupResultCard({

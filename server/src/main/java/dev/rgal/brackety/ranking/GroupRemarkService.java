@@ -1,12 +1,8 @@
 package dev.rgal.brackety.ranking;
 
-import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventException;
-import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.StaffNames;
-import dev.rgal.brackety.grouping.FightGroup;
-import dev.rgal.brackety.grouping.FightGroupRepository;
 import dev.rgal.brackety.grouping.GroupMember;
 import dev.rgal.brackety.grouping.GroupMemberRepository;
 import dev.rgal.brackety.grouping.Match;
@@ -34,9 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class GroupRemarkService {
 
-    private final EventAccess access;
     private final EventService events;
-    private final FightGroupRepository groups;
     private final GroupMemberRepository members;
     private final GroupManagers managers;
     private final GroupRemarks remarks;
@@ -46,9 +40,7 @@ class GroupRemarkService {
     private final Clock clock;
 
     GroupRemarkService(
-            EventAccess access,
             EventService events,
-            FightGroupRepository groups,
             GroupMemberRepository members,
             GroupManagers managers,
             GroupRemarks remarks,
@@ -56,9 +48,7 @@ class GroupRemarkService {
             MatchRepository matches,
             MatchSnapshots snapshots,
             Clock clock) {
-        this.access = access;
         this.events = events;
-        this.groups = groups;
         this.members = members;
         this.managers = managers;
         this.remarks = remarks;
@@ -70,15 +60,8 @@ class GroupRemarkService {
 
     @Transactional(readOnly = true)
     GroupRemark.All list(UUID eventId, UUID groupId, UUID accountId) {
-        access.require(
-                eventId,
-                accountId,
-                EventPermission.VIEW,
-                EventPermission.CONTROL,
-                EventPermission.REVIEWS,
-                EventPermission.GROUPS,
-                EventPermission.OWN_MAT);
-        group(eventId, groupId);
+        managers.requireViewer(eventId, accountId);
+        managers.group(eventId, groupId);
         return views(eventId, groupId);
     }
 
@@ -86,7 +69,7 @@ class GroupRemarkService {
     @Transactional
     GroupRemark.All add(
             UUID eventId, UUID groupId, UUID accountId, UUID id, UUID competitorId, Kind kind, String text) {
-        var group = group(eventId, groupId);
+        var group = managers.group(eventId, groupId);
         managers.require(eventId, group, accountId);
         if (kind == Kind.WARNING) {
             group.requireNotDelivered();
@@ -104,7 +87,7 @@ class GroupRemarkService {
 
     @Transactional
     GroupRemark.All remove(UUID eventId, UUID groupId, UUID remarkId, UUID accountId) {
-        var group = group(eventId, groupId);
+        var group = managers.group(eventId, groupId);
         managers.require(eventId, group, accountId);
         var remark =
                 remarks.find(remarkId).filter(r -> r.groupId().equals(groupId)).orElseThrow(EventException::notFound);
@@ -152,11 +135,5 @@ class GroupRemarkService {
                     }
                 });
         return new GroupRemark.All(events.get(eventId).warningReasons(), result);
-    }
-
-    private FightGroup group(UUID eventId, UUID groupId) {
-        return groups.findById(groupId)
-                .filter(g -> g.getEventId().equals(eventId))
-                .orElseThrow(EventException::notFound);
     }
 }

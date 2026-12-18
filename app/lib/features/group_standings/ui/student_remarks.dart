@@ -10,6 +10,7 @@ import '../data/group_remark.dart';
 import '../data/group_standings.dart';
 import '../state/group_remarks.dart';
 import '../state/group_standings_providers.dart';
+import 'remark_tile.dart';
 import 'student_remarks_parts.dart';
 
 enum _Mode { card, warning, note }
@@ -83,8 +84,6 @@ class _StudentRemarksState extends ConsumerState<StudentRemarks> {
             p.competitorId == widget.competitorId)
           p,
     ];
-    final colors = BracketyColors.of(context);
-    final scheme = Theme.of(context).colorScheme;
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.l),
       children: [
@@ -95,37 +94,7 @@ class _StudentRemarksState extends ConsumerState<StudentRemarks> {
           name: _name(l10n, row),
           onClose: widget.onClose,
         ),
-        if (!widget.canEdit)
-          RemarksBanner(
-            title: l10n.remarksReadOnlyTitle,
-            body: l10n.remarksReadOnly,
-            fill: scheme.surfaceContainerHigh,
-            ink: scheme.onSurface,
-          ),
-        if (pending.isNotEmpty)
-          RemarksBanner(
-            title: l10n.remarksOfflineTitle,
-            body: l10n.remarksOffline,
-            fill: colors.warningContainer,
-            ink: colors.onWarningContainer,
-          ),
-        if (_tieChanged && standings.pendingTie != null)
-          RemarksBanner(
-            title: l10n.remarksTieTitle,
-            body: l10n.remarksTieBody,
-            fill: colors.warningContainer,
-            ink: colors.onWarningContainer,
-            action: widget.onClose == null
-                ? null
-                : (label: l10n.remarksDecide, onPressed: widget.onClose!),
-          ),
-        if (_failed)
-          RemarksBanner(
-            title: l10n.remarksErrorTitle,
-            body: l10n.remarksError,
-            fill: scheme.errorContainer,
-            ink: scheme.onErrorContainer,
-          ),
+        ..._banners(l10n, standings, waiting: pending.isNotEmpty),
         ...switch (_mode) {
           _Mode.card => _card(l10n, row, pending),
           _Mode.warning => _warningForm(l10n, row),
@@ -134,6 +103,39 @@ class _StudentRemarksState extends ConsumerState<StudentRemarks> {
       ],
     );
   }
+
+  List<Widget> _banners(
+    AppLocalizations l10n,
+    GroupStandings standings, {
+    required bool waiting,
+  }) => [
+    if (!widget.canEdit)
+      RemarksBanner(
+        title: l10n.remarksReadOnlyTitle,
+        body: l10n.remarksReadOnly,
+      ),
+    if (waiting)
+      RemarksBanner(
+        title: l10n.remarksOfflineTitle,
+        body: l10n.remarksOffline,
+        tone: RemarksTone.warning,
+      ),
+    if (_tieChanged && standings.pendingTie != null)
+      RemarksBanner(
+        title: l10n.remarksTieTitle,
+        body: l10n.remarksTieBody,
+        tone: RemarksTone.warning,
+        action: widget.onClose == null
+            ? null
+            : (label: l10n.remarksDecide, onPressed: widget.onClose!),
+      ),
+    if (_failed)
+      RemarksBanner(
+        title: l10n.remarksErrorTitle,
+        body: l10n.remarksError,
+        tone: RemarksTone.error,
+      ),
+  ];
 
   String _name(AppLocalizations l10n, StandingsRow row) =>
       row.teamNumber == null ? row.name : l10n.teamName(row.teamNumber!);
@@ -145,44 +147,9 @@ class _StudentRemarksState extends ConsumerState<StudentRemarks> {
   ) {
     final remarks = ref.watch(groupRemarksProvider(widget.group));
     final mine = remarks.value?.of(widget.competitorId);
-    final inMatch = row.warnings - row.offMatchWarnings;
     return [
-      Row(
-        spacing: AppSpacing.s,
-        children: [
-          RemarksStat(l10n.standingsColWinsFull, row.wins),
-          RemarksStat(l10n.standingsColPointsFull, row.points),
-          RemarksStat(
-            l10n.standingsColWarningsFull,
-            row.warnings,
-            detail: row.warnings == 0
-                ? l10n.remarksNone
-                : row.offMatchWarnings == 0
-                ? l10n.remarksSplitMatch(inMatch)
-                : l10n.remarksSplit(inMatch, row.offMatchWarnings),
-            warning: true,
-          ),
-        ],
-      ),
-      if (widget.canEdit) ...[
-        const SizedBox(height: AppSpacing.l),
-        Wrap(
-          spacing: AppSpacing.s,
-          runSpacing: AppSpacing.s,
-          children: [
-            FilledButton.icon(
-              onPressed: () => setState(() => _mode = _Mode.warning),
-              icon: const Icon(Icons.flag_outlined),
-              label: Text(l10n.remarksAddWarning),
-            ),
-            OutlinedButton.icon(
-              onPressed: () => setState(() => _mode = _Mode.note),
-              icon: const Icon(Icons.edit_note),
-              label: Text(l10n.remarksAddNote),
-            ),
-          ],
-        ),
-      ],
+      RemarksStats(row: row),
+      if (widget.canEdit) _actions(l10n),
       const SizedBox(height: AppSpacing.l),
       Semantics(
         header: true,
@@ -217,6 +184,26 @@ class _StudentRemarksState extends ConsumerState<StudentRemarks> {
         ),
     ];
   }
+
+  Widget _actions(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.l),
+    child: Wrap(
+      spacing: AppSpacing.s,
+      runSpacing: AppSpacing.s,
+      children: [
+        FilledButton.icon(
+          onPressed: () => setState(() => _mode = _Mode.warning),
+          icon: const Icon(Icons.flag_outlined),
+          label: Text(l10n.remarksAddWarning),
+        ),
+        OutlinedButton.icon(
+          onPressed: () => setState(() => _mode = _Mode.note),
+          icon: const Icon(Icons.edit_note),
+          label: Text(l10n.remarksAddNote),
+        ),
+      ],
+    ),
+  );
 
   List<Widget> _warningForm(AppLocalizations l10n, StandingsRow row) {
     final text = Theme.of(context).textTheme;

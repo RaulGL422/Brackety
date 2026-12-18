@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/data/api_error.dart';
+import '../../events/data/my_event.dart';
+import '../../events/state/events_providers.dart';
 import '../../offline/data/offline_store.dart';
 import '../../offline/state/offline_sync.dart';
 import '../data/group_remark.dart';
@@ -15,6 +17,17 @@ final groupRemarksProvider = FutureProvider.autoDispose
       (ref, group) =>
           ref.watch(groupStandingsRepositoryProvider).remarks(group),
     );
+
+/// The club (or control) and the mat manager of a mat give warnings and notes; the server checks
+/// the mat.
+final canRemarkProvider = Provider.autoDispose.family<bool, String>((
+  ref,
+  eventId,
+) {
+  final permissions = ref.watch(myPermissionsProvider(eventId));
+  return permissions.contains(EventPermission.control) ||
+      permissions.contains(EventPermission.ownMat);
+});
 
 final pendingRemarksProvider =
     NotifierProvider<PendingRemarks, List<PendingRemark>>(PendingRemarks.new);

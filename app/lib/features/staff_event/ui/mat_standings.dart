@@ -4,13 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/status_tag.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../events/data/my_event.dart';
-import '../../events/state/events_providers.dart';
 import '../../group_standings/data/group_standings.dart';
+import '../../group_standings/state/group_remarks.dart';
 import '../../group_standings/state/group_standings_providers.dart';
 import '../../group_standings/ui/standings_table.dart';
 import '../../group_standings/ui/student_remarks.dart';
 import '../../group_standings/ui/student_remarks_parts.dart';
+import '../../group_standings/ui/tie_order.dart';
 import '../../match/data/mat_board.dart';
 import '../../offline/state/board_providers.dart';
 import 'mat_done_groups.dart';
@@ -48,10 +48,7 @@ class _MatStandingsState extends ConsumerState<MatStandings> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final panel = constraints.maxWidth >= MatStandings._panelFrom;
-        final permissions = ref.watch(myPermissionsProvider(eventId));
-        final canEdit =
-            permissions.contains(EventPermission.control) ||
-            permissions.contains(EventPermission.ownMat);
+        final canEdit = ref.watch(canRemarkProvider(eventId));
         void pick(GroupRef group, StandingsRow row) => panel
             ? setState(
                 () => _open = (group: group, competitorId: row.competitorId),
@@ -93,7 +90,6 @@ class _MatStandingsState extends ConsumerState<MatStandings> {
       value: board,
       onRetry: () => ref.invalidate(cachedBoardProvider(widget.matId)),
       data: (board) {
-        final (:ties, :playing, :done) = _sort(board);
         return LayoutBuilder(
           builder: (context, constraints) {
             final two = constraints.maxWidth >= MatStandings._twoColumnsFrom;
@@ -110,46 +106,7 @@ class _MatStandingsState extends ConsumerState<MatStandings> {
                 ),
                 child: ListView(
                   padding: EdgeInsets.all(two ? AppSpacing.xl : AppSpacing.l),
-                  children: [
-                    if (board.groups.isEmpty) Text(l10n.matEmpty),
-                    if (board.groups.isNotEmpty) ...[
-                      Text(l10n.standingsTapHint),
-                      const SizedBox(height: AppSpacing.s),
-                      const RemarksLegend(),
-                    ],
-                    if (ties.isNotEmpty) ...[
-                      _Heading(l10n.standingsTiesTitle(ties.length)),
-                      _Cards(
-                        eventId: eventId,
-                        groups: ties,
-                        width: width,
-                        pick: pick,
-                        selected: selected,
-                        tie: true,
-                      ),
-                    ],
-                    if (playing.isNotEmpty) ...[
-                      _Heading(l10n.standingsInPlayTitle(playing.length)),
-                      _Cards(
-                        eventId: eventId,
-                        groups: playing,
-                        width: width,
-                        pick: pick,
-                        selected: selected,
-                      ),
-                    ],
-                    if (done.isNotEmpty) ...[
-                      if (ties.isEmpty && playing.isEmpty)
-                        MatAllDone(matNumber: board.matNumber),
-                      const SizedBox(height: AppSpacing.l),
-                      MatDoneGroups(
-                        eventId: eventId,
-                        done: done,
-                        pick: pick,
-                        selected: selected,
-                      ),
-                    ],
-                  ],
+                  children: _sections(l10n, board, width, pick, selected),
                 ),
               ),
             );
@@ -157,6 +114,52 @@ class _MatStandingsState extends ConsumerState<MatStandings> {
         );
       },
     );
+  }
+
+  List<Widget> _sections(
+    AppLocalizations l10n,
+    MatBoard board,
+    double width,
+    OnPick pick,
+    String? selected,
+  ) {
+    final (:ties, :playing, :done) = _sort(board);
+    return [
+      if (board.groups.isEmpty) Text(l10n.matEmpty),
+      if (board.groups.isNotEmpty) const RemarksHint(),
+      if (ties.isNotEmpty) ...[
+        _Heading(l10n.standingsTiesTitle(ties.length)),
+        _Cards(
+          eventId: eventId,
+          groups: ties,
+          width: width,
+          pick: pick,
+          selected: selected,
+          tie: true,
+        ),
+      ],
+      if (playing.isNotEmpty) ...[
+        _Heading(l10n.standingsInPlayTitle(playing.length)),
+        _Cards(
+          eventId: eventId,
+          groups: playing,
+          width: width,
+          pick: pick,
+          selected: selected,
+        ),
+      ],
+      if (done.isNotEmpty) ...[
+        if (ties.isEmpty && playing.isEmpty)
+          MatAllDone(matNumber: board.matNumber),
+        const SizedBox(height: AppSpacing.l),
+        MatDoneGroups(
+          eventId: eventId,
+          done: done,
+          pick: pick,
+          selected: selected,
+        ),
+      ],
+    ];
   }
 
   /// Half the content, less the gaps, for two groups side by side.
@@ -267,19 +270,7 @@ class _GroupCard extends ConsumerWidget {
               spacing: AppSpacing.m,
               children: [
                 Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.bandGroup(group.number),
-                          style: theme.textTheme.titleLarge,
-                        ),
-                        Text(group.categoryName, style: muted),
-                      ],
-                    ),
-                  ),
+                  child: _Title(group: group, muted: muted),
                 ),
                 if (s != null) _State(done: s.complete),
               ],
@@ -306,6 +297,29 @@ class _GroupCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The group's number over its category.
+class _Title extends StatelessWidget {
+  const _Title({required this.group, required this.muted});
+
+  final BoardGroup group;
+  final TextStyle? muted;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          AppLocalizations.of(context).bandGroup(group.number),
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        Text(group.categoryName, style: muted),
+      ],
+    ),
+  );
 }
 
 /// Provisional or final, with its icon and word.

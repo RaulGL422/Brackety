@@ -102,15 +102,7 @@ class _RecordView extends ConsumerWidget {
             if (personId case final person?)
               _LeagueIncidents(eventId: eventId, personId: person)
             else
-              _Incidents(
-                phases: [
-                  (
-                    name: null,
-                    matches: record.matches,
-                    offMatch: record.offMatch,
-                  ),
-                ],
-              ),
+              _Incidents.day(record),
             const SizedBox(height: AppSpacing.m),
             if (record.matches.isEmpty) Text(l10n.recordNoMatches),
             for (final m in record.matches) _MatchCard(match: m),
@@ -157,6 +149,14 @@ class _LeagueIncidents extends ConsumerWidget {
 /// any match after them.
 class _Incidents extends StatelessWidget {
   const _Incidents({required this.phases, this.league = false});
+
+  /// One day of the event, without a phase name.
+  _Incidents.day(ParticipantRecord record)
+    : this(
+        phases: [
+          (name: null, matches: record.matches, offMatch: record.offMatch),
+        ],
+      );
 
   final List<
     ({String? name, List<RecordMatch> matches, List<OffMatchWarning> offMatch})
@@ -216,19 +216,31 @@ class _Incidents extends StatelessWidget {
               ),
             for (final m in p.matches)
               for (final i in m.incidents) _IncidentTile(match: m, incident: i),
-            for (final w in p.offMatch)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('${l10n.remarksKindWarning} · ${w.reason}'),
-                subtitle: Text(
-                  [
-                    l10n.bandGroup(w.groupNumber),
-                    if (w.by != null) l10n.incidentBy(w.by!),
-                  ].join(' · '),
-                ),
-              ),
+            for (final w in p.offMatch) _OffMatchTile(warning: w),
           ],
       ],
+    );
+  }
+}
+
+/// A warning put from «Clasificación»: why, in which group and who.
+class _OffMatchTile extends StatelessWidget {
+  const _OffMatchTile({required this.warning});
+
+  final OffMatchWarning warning;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text('${l10n.remarksKindWarning} · ${warning.reason}'),
+      subtitle: Text(
+        [
+          l10n.bandGroup(warning.groupNumber),
+          if (warning.by != null) l10n.incidentBy(warning.by!),
+        ].join(' · '),
+      ),
     );
   }
 }

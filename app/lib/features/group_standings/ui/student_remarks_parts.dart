@@ -1,9 +1,7 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/status_tag.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../data/group_remark.dart';
 import '../data/group_standings.dart';
 import 'student_remarks.dart';
 
@@ -75,24 +73,38 @@ class RemarksHeader extends StatelessWidget {
   }
 }
 
+enum RemarksTone { info, warning, error }
+
 class RemarksBanner extends StatelessWidget {
   const RemarksBanner({
     super.key,
     required this.title,
     required this.body,
-    required this.fill,
-    required this.ink,
+    this.tone = RemarksTone.info,
     this.action,
   });
 
   final String title;
   final String body;
-  final Color fill;
-  final Color ink;
+  final RemarksTone tone;
   final ToastAction? action;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = BracketyColors.of(context);
+    final (fill, ink) = switch (tone) {
+      RemarksTone.info => (scheme.surfaceContainerHigh, scheme.onSurface),
+      RemarksTone.warning => (
+        colors.warningContainer,
+        colors.onWarningContainer,
+      ),
+      RemarksTone.error => (scheme.errorContainer, scheme.onErrorContainer),
+    };
+    return _framed(fill, ink);
+  }
+
+  Widget _framed(Color fill, Color ink) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.m),
     child: Semantics(
       liveRegion: true,
@@ -130,6 +142,36 @@ class RemarksBanner extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Wins, points and warnings, these split between matches and away from them.
+class RemarksStats extends StatelessWidget {
+  const RemarksStats({super.key, required this.row});
+
+  final StandingsRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final inMatch = row.warnings - row.offMatchWarnings;
+    return Row(
+      spacing: AppSpacing.s,
+      children: [
+        RemarksStat(l10n.standingsColWinsFull, row.wins),
+        RemarksStat(l10n.standingsColPointsFull, row.points),
+        RemarksStat(
+          l10n.standingsColWarningsFull,
+          row.warnings,
+          detail: row.warnings == 0
+              ? l10n.remarksNone
+              : row.offMatchWarnings == 0
+              ? l10n.remarksSplitMatch(inMatch)
+              : l10n.remarksSplit(inMatch, row.offMatchWarnings),
+          warning: true,
+        ),
+      ],
+    );
+  }
 }
 
 class RemarksStat extends StatelessWidget {
@@ -179,94 +221,6 @@ class RemarksStat extends StatelessWidget {
   }
 }
 
-/// One warning or note: what it is, its text, when and who; a match's is removed from the match.
-class RemarkTile extends StatelessWidget {
-  const RemarkTile({
-    super.key,
-    required this.remark,
-    this.onRemove,
-    this.pending = false,
-  });
-
-  final GroupRemark remark;
-  final VoidCallback? onRemove;
-  final bool pending;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = BracketyColors.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    final note = remark.kind == RemarkKind.note;
-    final kind = switch (remark.kind) {
-      RemarkKind.warning => l10n.remarksKindWarning,
-      RemarkKind.note => l10n.remarksKindNote,
-      RemarkKind.matchWarning => switch (remark.test) {
-        final test? => l10n.remarksKindMatch(remark.match ?? 0, test),
-        null => l10n.remarksKindMatchNoTest(remark.match ?? 0),
-      },
-    };
-    final meta = remark.kind == RemarkKind.matchWarning
-        ? l10n.remarksFromMatch
-        : switch ((remark.at, remark.by)) {
-            (final at?, final by) => l10n.remarksMeta(
-              MaterialLocalizations.of(context)
-                  .formatTimeOfDay(TimeOfDay.fromDateTime(at.toLocal())),
-              by ?? '',
-            ),
-            _ => null,
-          };
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: theme.dividerColor)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpacing.m,
-        children: [
-          CircleAvatar(
-            radius: 16,
-            backgroundColor: note
-                ? colors.actionContainer
-                : colors.warningContainer,
-            foregroundColor: note
-                ? colors.onActionContainer
-                : colors.onWarningContainer,
-            child: Icon(note ? Icons.edit_note : Icons.flag_outlined, size: 18),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 2,
-              children: [
-                Text(kind, style: theme.textTheme.labelMedium),
-                Text(remark.text ?? l10n.remarksOneHand),
-                if (meta != null) Text(meta, style: muted),
-                if (pending)
-                  StatusTag(
-                    icon: Icons.cloud_off,
-                    label: l10n.remarksPending,
-                    fill: colors.warningContainer,
-                    ink: colors.onWarningContainer,
-                  ),
-              ],
-            ),
-          ),
-          if (onRemove != null)
-            OutlinedButton(
-              onPressed: onRemove,
-              child: Text(l10n.remarksRemove),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 class RemarkFormButtons extends StatelessWidget {
   const RemarkFormButtons({
     super.key,
@@ -293,6 +247,24 @@ class RemarkFormButtons extends StatelessWidget {
       ),
       FilledButton(onPressed: saving ? null : onConfirm, child: Text(confirm)),
     ],
+  );
+}
+
+/// How to open a student, and what the table's flag and pencil mean.
+class RemarksHint extends StatelessWidget {
+  const RemarksHint({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.m),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.s,
+      children: [
+        Text(AppLocalizations.of(context).standingsTapHint),
+        const RemarksLegend(),
+      ],
+    ),
   );
 }
 
