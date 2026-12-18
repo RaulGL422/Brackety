@@ -103,11 +103,16 @@ extension _MatchRefusals on MatchState {
             : !_started
             ? MatchRefusal.notStarted
             : null,
+      // Conduct after the bell is still sanctioned (Raul, 2026-12-18).
       MatchAction.warning ||
       MatchAction.oneHandWarning ||
-      MatchAction.disqualification ||
-      MatchAction.submission ||
-      MatchAction.positionReset =>
+      MatchAction.disqualification =>
+        overButTime
+            ? MatchRefusal.over
+            : !_started
+            ? MatchRefusal.notStarted
+            : null,
+      MatchAction.submission || MatchAction.positionReset =>
         over
             ? MatchRefusal.over
             : !_started

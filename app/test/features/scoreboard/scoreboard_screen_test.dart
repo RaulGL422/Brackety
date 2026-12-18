@@ -326,35 +326,34 @@ void main() {
   });
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets(
-      'at 0:00 the last point still counts but no warning on $device',
-      (tester) async {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final (repository, _) = await open(
-          tester,
-          matchView(
-            status: MatchStatus.inProgress,
-            remaining: Duration.zero,
-            endReason: EndReason.time,
-          ),
-        );
+    testWidgets('at 0:00 the last point and a warning still count on $device', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (repository, _) = await open(
+        tester,
+        matchView(
+          status: MatchStatus.inProgress,
+          remaining: Duration.zero,
+          endReason: EndReason.time,
+        ),
+      );
 
-        final warnings = tester.widget<OutlinedButton>(
-          find.descendant(of: flag(0), matching: find.byType(OutlinedButton)),
-        );
-        expect(warnings.onPressed, isNull);
-        await tester.tap(find.widgetWithText(FilledButton, '+1').last);
-        await settle(tester);
+      final warnings = tester.widget<OutlinedButton>(
+        find.descendant(of: flag(0), matching: find.byType(OutlinedButton)),
+      );
+      expect(warnings.onPressed, isNotNull);
+      await tester.tap(find.widgetWithText(FilledButton, '+1').last);
+      await settle(tester);
 
-        expect(repository.sent.single.$1, MatchAction.point);
-        expect(repository.sent.single.$2, Side.blue);
-        expect(tester.takeException(), isNull);
+      expect(repository.sent.single.$1, MatchAction.point);
+      expect(repository.sent.single.$2, Side.blue);
+      expect(tester.takeException(), isNull);
 
-        await tester.pumpWidget(const SizedBox());
-      },
-    );
+      await tester.pumpWidget(const SizedBox());
+    });
   }
 
   testWidgets('going back from a match that is over finishes it', (
