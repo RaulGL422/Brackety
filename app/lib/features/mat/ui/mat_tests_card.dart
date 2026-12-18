@@ -84,7 +84,7 @@ class _TestSteps extends StatelessWidget {
               spacing: AppSpacing.xs,
               children: [
                 Container(
-                  height: AppSpacing.xs + 2,
+                  height: AppSpacing.xs,
                   decoration: BoxDecoration(
                     color: colors.onBand.withValues(
                       alpha: n == current ? 1 : (n < current ? 0.5 : 0.2),
@@ -125,15 +125,15 @@ class _TestChanged extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final seen = ref.watch(seenMatTestsProvider);
+    final notifier = ref.read(seenMatTestsProvider.notifier);
     final now = {for (final t in tests) '$matId/${t.category}': ?t.current};
-    final unseen = {
+    // New here, or back to an earlier test after a correction: noted without a notice.
+    final quiet = {
       for (final e in now.entries)
-        if (!seen.containsKey(e.key)) e.key: e.value,
+        if ((seen[e.key] ?? e.value + 1) > e.value) e.key: e.value,
     };
-    if (unseen.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => ref.read(seenMatTestsProvider.notifier).see(unseen),
-      );
+    if (quiet.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => notifier.see(quiet));
     }
     final changed = [
       for (final t in tests)
@@ -143,7 +143,7 @@ class _TestChanged extends ConsumerWidget {
     if (changed.isEmpty) return const SizedBox.shrink();
     return _ChangedBanner(
       changed: changed,
-      onSeen: () => ref.read(seenMatTestsProvider.notifier).see({
+      onSeen: () => notifier.see({
         for (final t in changed) '$matId/${t.category}': t.current!,
       }),
     );
@@ -222,6 +222,8 @@ class _TestsNow extends StatelessWidget {
   final String matId;
   final MatBoard board;
 
+  static bool shows(MatBoard board) => matTests(board).any((t) => t.tests > 1);
+
   @override
   Widget build(BuildContext context) {
     final tests = [
@@ -236,52 +238,6 @@ class _TestsNow extends StatelessWidget {
         _TestsCard(tests: tests),
         _TestChanged(matId: matId, tests: tests),
       ],
-    );
-  }
-}
-
-/// The queue of a mat with several categories, each at its own test, in playing order: each row
-/// says its category and test, and the first match of a group's new test is tagged.
-class _MixedQueue extends StatelessWidget {
-  const _MixedQueue({
-    required this.board,
-    required this.matches,
-    required this.after,
-    required this.onControl,
-  });
-
-  final MatBoard board;
-  final List<BoardMatch> matches;
-  final BoardMatch? after;
-  final VoidCallback onControl;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final categoryOf = {for (final g in board.groups) g.id: g.categoryName};
-    final opening = newTestMatchIds(board);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (final (i, m) in matches.indexed) ...[
-            if (i > 0) const Divider(),
-            _QueueRow(
-              board: board,
-              match: m,
-              number: i + (after == null ? 1 : 2),
-              onControl: onControl,
-              testLine: [
-                ?categoryOf[m.groupId],
-                ?m.test,
-                if (m.testNumber != null && m.tests != null)
-                  l10n.matTestNumber(m.testNumber!, m.tests!),
-              ].join(' · '),
-              opensTest: opening.contains(m.id),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

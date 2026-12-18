@@ -40,7 +40,7 @@ class _MatManagerBoard extends ConsumerWidget {
     final featured = running ?? recommended;
     final queue = toPlay.where((m) => m != featured).toList();
     final now = <Widget>[
-      _TestsNow(matId: matId, board: board),
+      if (_TestsNow.shows(board)) _TestsNow(matId: matId, board: board),
       for (final t in ties) matTieAlert(l10n, board, t),
       if (board.syncingMats.isNotEmpty && !board.offline)
         _SyncingNotice(mats: board.syncingMats, onRecheck: onRefresh),
@@ -208,8 +208,9 @@ class _SectionTitle extends StatelessWidget {
 }
 
 /// The queue on one sheet, numbered after the match to play, with a heading where a test begins.
-/// With [mixed] categories (each at its own test) it stays in playing order: each row says its
-/// category and test, and the first match of a group's new test is tagged.
+/// With [mixed] categories (each at its own test) there is no heading, they would alternate: each
+/// row says its category and test, and the first match of a group's new test is tagged. Groups of
+/// one category share its test (the server waits for all of them), so headings are enough.
 class _QueueSheet extends StatelessWidget {
   const _QueueSheet({
     required this.board,
@@ -227,19 +228,25 @@ class _QueueSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (mixed) {
-      return _MixedQueue(
-        board: board,
-        matches: matches,
-        after: after,
-        onControl: onControl,
-      );
+    final l10n = AppLocalizations.of(context);
+    final categoryOf = {for (final g in board.groups) g.id: g.categoryName};
+    final opening = mixed ? newTestMatchIds(board) : const <String>{};
+    String? testLine(BoardMatch m) {
+      if (!mixed) return null;
+      final parts = [
+        ?categoryOf[m.groupId],
+        ?m.test,
+        if (m.testNumber != null && m.tests != null)
+          l10n.matTestNumber(m.testNumber!, m.tests!),
+      ];
+      return parts.isEmpty ? null : parts.join(' · ');
     }
+
     var previous = after?.test;
     String? shown;
     final children = <Widget>[];
     for (final (i, m) in matches.indexed) {
-      if (m.test != null && m.test != shown) {
+      if (!mixed && m.test != null && m.test != shown) {
         children.add(
           _TestHeader(
             match: m,
@@ -257,6 +264,8 @@ class _QueueSheet extends StatelessWidget {
           match: m,
           number: i + (after == null ? 1 : 2),
           onControl: onControl,
+          testLine: testLine(m),
+          opensTest: opening.contains(m.id),
         ),
       );
     }

@@ -61,7 +61,8 @@ class _TestChangeNoticeState extends ConsumerState<TestChangeNotice> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        widget.child,
+        // A screen reader cannot reach the board under the notice either.
+        ExcludeSemantics(excluding: show, child: widget.child),
         if (show)
           _Notice(
             view: widget.view,
@@ -94,7 +95,9 @@ class _Notice extends ConsumerWidget {
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.l),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 760),
+                constraints: const BoxConstraints(
+                  maxWidth: AppSizes.readingMaxWidth,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppSpacing.m,
