@@ -24,31 +24,34 @@ void main() {
     );
   });
 
+  // Raul, 2026-12-18: a group maker made the medal presenter must lose the groups.
+  testWidgets('another kind replaces the boxes; custom keeps them', (
+    tester,
+  ) async {
+    final chosen = {...PermissionPreset.groups.permissions};
+    await _pump(tester, chosen);
+    expect(find.text('Group maker'), findsOneWidget);
+    expect(find.byType(CheckboxListTile), findsNothing);
+
+    await tester.tap(find.text('Group maker'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Medal presenter').last);
+    await tester.pumpAndSettle();
+    expect(chosen, {EventPermission.podiums, EventPermission.view});
+
+    await tester.tap(find.text('Medal presenter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Custom').last);
+    await tester.pumpAndSettle();
+    expect(chosen, {EventPermission.podiums, EventPermission.view});
+    expect(find.byType(CheckboxListTile), findsNWidgets(12));
+  });
+
   testWidgets(
     'custom boxes: moving groups needs the mat, reviews bring seeing',
     (tester) async {
       final chosen = {EventPermission.ownMat, EventPermission.moveGroups};
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: lightTheme(),
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            ...coreLocalizationsDelegates,
-          ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: StatefulBuilder(
-                builder: (context, setState) => PermissionPicker(
-                  chosen: chosen,
-                  onChanged: () => setState(() {}),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+      await _pump(tester, chosen);
       expect(find.byType(CheckboxListTile), findsNWidgets(12));
 
       await tester.tap(find.text('Run their mat'));
@@ -68,4 +71,28 @@ void main() {
       );
     },
   );
+}
+
+Future<void> _pump(WidgetTester tester, Set<EventPermission> chosen) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: lightTheme(),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...coreLocalizationsDelegates,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: StatefulBuilder(
+            builder: (context, setState) => PermissionPicker(
+              chosen: chosen,
+              onChanged: () => setState(() {}),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
 }

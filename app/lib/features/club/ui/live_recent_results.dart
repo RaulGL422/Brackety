@@ -1,5 +1,6 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
@@ -104,6 +105,9 @@ class _ResultRow extends StatelessWidget {
     return MergeSemantics(
       child: ListTile(
         minLeadingWidth: 56,
+        onTap: result.matchId == null
+            ? null
+            : () => context.push('/club/matches/${result.matchId}'),
         leading: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

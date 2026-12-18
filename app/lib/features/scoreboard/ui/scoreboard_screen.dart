@@ -14,6 +14,7 @@ import '../../match/ui/timeline_list.dart';
 import '../../match/ui/undo_text.dart';
 import '../../offline/state/board_providers.dart';
 import '../../offline/ui/sync_status_icon.dart';
+import '../../rulebook/rulebook_ui.dart';
 import '../state/bell.dart';
 import '../state/match_controller.dart';
 import 'board_scale.dart';
@@ -138,6 +139,8 @@ class ScoreboardScreen extends ConsumerWidget {
       titleSpacing: 0,
       title: view == null ? null : BandTitle(view: view),
       actions: [
+        if (view?.eventId case final eventId?)
+          RulebookButton(eventId: eventId, test: view!.test),
         const SyncStatusIcon(),
         if (view != null)
           IconButton(
