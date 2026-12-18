@@ -22,7 +22,8 @@ class MatchesSheetTest {
 
     @Test
     void theDisqualifiedSideLosesWithMorePoints() {
-        assertThat(MatchesSheet.winner(finished(6, 3, "RED", "BLUE"), red, blue)).isEqualTo("Martina López");
+        assertThat(MatchesSheet.winner(finished(6, 3, "RED", "BLUE"), red, blue))
+                .isEqualTo("Martina López");
         assertThat(MatchesSheet.winner(finished(6, 3, "RED", null), red, blue)).isEqualTo("Martina López");
     }
 

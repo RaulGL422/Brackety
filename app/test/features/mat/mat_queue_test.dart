@@ -1,6 +1,7 @@
 import 'package:brackety/features/mat/ui/mat_board_screen.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
 import 'package:brackety/features/match/data/match_view.dart';
+import 'package:brackety/features/match/ui/winner_tag.dart';
 import 'package:brackety/features/offline/state/board_providers.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
@@ -324,7 +325,10 @@ void main() {
     );
 
     expect(find.text('Nothing to play'), findsOneWidget);
-    expect(find.text('Ana'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(ResultLine), matching: find.text('1')),
+      findsOneWidget,
+    );
+    expect(find.text('Wins'), findsNothing);
   });
 }
