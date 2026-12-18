@@ -22,9 +22,31 @@ Map<String, bool> marksOf(Map<String, bool> all, String eventId) => {
 
 /// The medal table keeps marking without network (Raul, 2026-12-10): the marks wait on the device
 /// and go when the background check finds the server again.
-class PodiumDeliveries extends Notifier<Map<String, bool>> {
-  static const _name = 'podium-deliveries';
+class PodiumDeliveries extends DeliveryQueue {
+  @override
+  String get storeName => 'podium-deliveries';
+
+  @override
+  Future<void> sendOne(String eventId, String id, bool delivered) => ref
+      .read(groupStandingsRepositoryProvider)
+      .deliver(eventId, id, delivered);
+
+  @override
+  FutureProvider<Object?> listOf(String eventId) => podiumsProvider(eventId);
+}
+
+/// Marks of «entregado» made on the device, `eventId/id` → delivered, sent one by one; without
+/// network they wait and go when the server answers again.
+abstract class DeliveryQueue extends Notifier<Map<String, bool>> {
   var _sending = false;
+
+  /// Where the marks wait on the device.
+  String get storeName;
+
+  Future<void> sendOne(String eventId, String id, bool delivered);
+
+  /// The list the marks show on, reloaded once one is sent.
+  FutureProvider<Object?> listOf(String eventId);
 
   OfflineStore get _store => ref.read(offlineStoreProvider);
 
@@ -38,17 +60,17 @@ class PodiumDeliveries extends Notifier<Map<String, bool>> {
   }
 
   Future<void> _load() async {
-    final saved = await _store.read(_name);
+    final saved = await _store.read(storeName);
     if (saved is! Map || !ref.mounted) return;
     state = {...saved.cast<String, bool>(), ...state};
     unawaited(send());
   }
 
   /// False when the server refused it (a tie reopened, no permission): the mark is dropped.
-  Future<bool> mark(String eventId, String groupId, bool delivered) async {
-    state = {...state, '$eventId/$groupId': delivered};
+  Future<bool> mark(String eventId, String id, bool delivered) async {
+    state = {...state, '$eventId/$id': delivered};
     await _save();
-    return send(only: '$eventId/$groupId');
+    return send(only: '$eventId/$id');
   }
 
   /// Sends what waits; [only] says whether that one was refused.
@@ -60,11 +82,10 @@ class PodiumDeliveries extends Notifier<Map<String, bool>> {
       // Each turn sends one and removes it, so marks made while sending go too.
       while (state.isNotEmpty) {
         final MapEntry(:key, :value) = state.entries.first;
-        final [eventId, groupId] = key.split('/');
+        final slash = key.indexOf('/');
+        final eventId = key.substring(0, slash);
         try {
-          await ref
-              .read(groupStandingsRepositoryProvider)
-              .deliver(eventId, groupId, value);
+          await sendOne(eventId, key.substring(slash + 1), value);
         } on DioException catch (e) {
           if (ApiError.from(e).noResponse) {
             if (ref.mounted) {
@@ -89,8 +110,8 @@ class PodiumDeliveries extends Notifier<Map<String, bool>> {
   }
 
   Future<void> _reload(String eventId) async {
-    ref.invalidate(podiumsProvider(eventId));
-    final podiums = ref.listen(podiumsProvider(eventId).future, (_, _) {});
+    ref.invalidate(listOf(eventId));
+    final podiums = ref.listen(listOf(eventId).future, (_, _) {});
     try {
       await podiums.read().timeout(const Duration(seconds: 10));
     } on Object {
@@ -102,7 +123,7 @@ class PodiumDeliveries extends Notifier<Map<String, bool>> {
 
   Future<void> _save() async {
     try {
-      await _store.write(_name, state);
+      await _store.write(storeName, state);
     } on OfflineStoreException {
       // Kept in memory: it still goes while the app stays open.
     }

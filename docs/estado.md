@@ -14,6 +14,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 - Acceso por QR para ayudantes y encargados sin cuenta (`modulos/ayudantes-permisos.md`): fusionado (#162), release v0.8.1.
 - Tras el grappling del 2026-11-21: superioridad en Ajustes (#165). Arreglos GR-1 a GR-12 para el 20-12 (`producto/feedback-grappling.md`): GR-3 (#169), GR-11 (#170), GR-10 (#171) y GR-2 (#172, #173) hechos; GR-5 (#174, #175), GR-4 (grupos por tapiz), GR-1 (marcador del encargado), GR-8 sesiones (#179), matriz de permisos (#180), día completo de torneo (#181), concurrencia (#182, #183), ataques (#184, #187), migración, liga de dos fases y equipos (#190): GR-8 completo; repaso de diseño de GR-2, GR-4 y GR-5 (#193); resto pendiente. GR-7 y GR-12, pantalla a pantalla con Raul.
 - GR-1 marcador del encargado rediseñado (escritorio, tablet y móvil; porqué de cada punto; grappling v2), #249.
+- Marcador: advertencias y descalificación con el tiempo acabado (`decisiones.md`, 2026-12-18), #309.
 - Exportaciones a medida (`producto/exportaciones.md`): paso 1 (#186, #188) y servidor y pantalla (#191), permiso de datos personales y «Para publicar» (#195) y auditoría de descargas (#196) en pruebas.
 - Trofeo de Navidad del 20-12 (`producto/competicion-2026-12-20.md`), rama `feat/pruebas` (#220): pasos 1 (porqué del punto, bloqueos, decisión del encargado, sin reloj), 2 (pruebas por categoría) 3 (el tapiz pasa de prueba), 4 (clasificación del grupo), 5 (marcador), 6 (escenario y día completo) y 7 (pantalla de pruebas) hechos; falta la prueba a mano de Raul.
 - Prioridad hasta el 20-12 (`producto/competicion-2026-12-20.md`): P0-2 y P1-12 hechos (#225); TN-1 (tipo del evento, sin «Fase» en competiciones, #226); TN-6 (marcador: acción abajo a la izquierda, Deshacer a la derecha, tocar el reloj para ajustarlo, confirmar Finalizar, #228); TN-3 (encargado: «Abrir el evento» y pestañas Mi tapiz/Combates/Clasificación/Reglamento o Más), #229); TN-4 (Combates: recomendado arriba y la cola en orden con la prueba de cada combate), #230); TN-7 (crear grupos: por estatura, lo hecho plegado arriba, el grupo abajo, aviso con «Deshacer», #231); TN-1 repaso de pantallas y descargas (#235); TN-2 (panel del club, opción B, #236); mesa de medallas (permiso `PODIUMS` y pantalla «Podios», #239); ensayo local del Trofeo y sus 8 arreglos (`fix/ensayo-trofeo`); cada descarga, a medida (`producto/exportaciones-descargas.md`, #237); rediseño de la pantalla del encargado (Combates y Clasificación, panel lateral en escritorio, #247); crear grupos del ayudante rehecho y comodines como opción avanzada (#248).
@@ -30,6 +31,8 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 - Rediseño de la pantalla de la liga, premios configurables y ajustes de fase/torneo/liga: propuesta en otra sesión (`feat/liga`).
 - Pantalla de la liga y premios (`producto/premios.md`): decidido, en curso (`feat/liga`, #296; `feat/premios`).
 - Clasificación del encargado: los grupos acabados se despliegan con su tabla y los desempates decididos marcados: en PR (`feat/staff-done-standings`).
+- Pantalla de la liga y premios (`producto/premios.md`): decidido, en curso (`feat/liga`, #296). Ajuste «Premios» (B): propuesta de lo que faltaba en el canvas, esperando a Raul (`feat/premios`).
+- Pantalla de la liga y premios (`producto/premios.md`): bloque A hecho (`feat/liga`, #296); `feat/premios` en curso.
 - Esperando a Raul: puntuación de la F2 y las preguntas de `pendientes.md`.
 
 ## Módulos
@@ -45,7 +48,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | `ayudantes-permisos` | pendiente | Adelantado: invitaciones (#122), permisos por persona (#130, #131, #133, #192) y tipos de ayudante (#284) |
 | `puntuacion` | pendiente | Tambo y grappling como plantillas de datos (paso 1); plan en `producto/plantillas-deporte.md` |
 | `liga` | pendiente | |
-| `liga-fases` | en pruebas | Fases, reinscripción, puntos por asistir, podios; Mis eventos por estado |
+| `liga-fases` | en pruebas | Fases, reinscripción, puntos por asistir, podios; Mis eventos por estado; pantalla, ajustes y premios de la liga (#296) |
 | `torneo` | pendiente | Lo pide la competición del 20-12 |
 | `marcador-tapiz` | pendiente | Adelantado por el prototipo |
 | `tiempo-real` | en pruebas | Avisos por WebSocket con sondeo de respaldo |

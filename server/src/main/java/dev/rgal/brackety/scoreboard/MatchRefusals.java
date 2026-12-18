@@ -75,8 +75,9 @@ final class MatchRefusals {
             case STOP -> match.isRunning(now) ? null : "The clock is not running.";
             case POINT ->
                 (match.rules().scoring().pointsAfterTime() ? overButTime : over) ? OVER : started ? null : NOT_STARTED;
-            case WARNING, ONE_HAND_WARNING, DISQUALIFICATION, SUBMISSION, POSITION_RESET ->
-                over ? OVER : started ? null : NOT_STARTED;
+            // Conduct after the bell is still sanctioned (Raul, 2026-12-18).
+            case WARNING, ONE_HAND_WARNING, DISQUALIFICATION -> overButTime ? OVER : started ? null : NOT_STARTED;
+            case SUBMISSION, POSITION_RESET -> over ? OVER : started ? null : NOT_STARTED;
             // A correction: also once the time or the points ended the match, which it may reopen.
             case POINT_REMOVED ->
                 !started
