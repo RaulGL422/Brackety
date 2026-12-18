@@ -6,6 +6,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+- Clasificación: tocar a un niño abre su ficha para ponerle una advertencia fuera de combate (cuenta en el desempate) o una nota; sale en la ficha de la liga y en la descarga de grupos.
 - Marcador: en un empate que decide el encargado, «Gana …» ya se lee en modo oscuro y con el competidor blanco.
 - Superadmin: «Finalizar a la fuerza» en el detalle del evento (con motivo y nombre), aunque haya combates en curso o en revisión.
 - Directo: «Medallas por entregar» solo en torneos (la liga entrega al acabar) y con scroll; «Combates repartidos» sube encima de los tapices; «Últimos resultados» enseña 5 y «Ver más».
