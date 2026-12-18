@@ -132,8 +132,10 @@ public class DemoSetup {
             var now = clock.instant();
             var club = verifiedAccounts.club(CLUB, DEMO_CLUB_NAME, DEMO_CLUB_CIF);
             var date = eventDate.isBlank() ? LocalDate.now(clock) : LocalDate.parse(eventDate);
-            var league = leagues.save(new League(club, "Liga Yoseikan 2027", now));
-            // Liga Yoseikan, Fase 1: 10 points for attending.
+            var newLeague = new League(club, "Liga Yoseikan 2027", now);
+            // Liga Yoseikan: 10 points for attending.
+            newLeague.setAttendancePoints(10);
+            var league = leagues.save(newLeague);
             var tambo = sports.latest("TAMBO");
             var event = events.save(new Event(
                     club,

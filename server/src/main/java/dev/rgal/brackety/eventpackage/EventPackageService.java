@@ -438,6 +438,7 @@ public class EventPackageService {
             // A package from before F2-4 has none: off, as every league until then.
             league.update(league.getName(), leagueEntry.podium(), Boolean.TRUE.equals(leagueEntry.globalStandings()));
         }
+        league.setAttendancePoints(settings.attendancePoints());
         league = leagues.save(league);
         if (leagueEntry != null) {
             for (var c : leagueEntry.categoryPodiums()) {

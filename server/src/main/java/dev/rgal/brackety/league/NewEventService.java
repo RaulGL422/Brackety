@@ -73,9 +73,10 @@ public class NewEventService {
         if (kind == EventKind.LEAGUE && request.globalStandings()) {
             league.update(name, league.getPodium(), true);
         }
-        league = leagues.save(league);
         // Attendance points only make sense across the phases of a league.
         var attendance = kind == EventKind.LEAGUE ? LEAGUE_ATTENDANCE_POINTS : 0;
+        league.setAttendancePoints(attendance);
+        league = leagues.save(league);
         var event = new Event(
                 accountId,
                 league.getId(),

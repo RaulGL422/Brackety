@@ -30,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
  * with what the club brings, its own tests and the people it enters again. All at once or nothing.
  */
 @Service
-class PhasePreparation {
+public class PhasePreparation {
 
     private final EventService eventService;
     private final EventRepository events;
@@ -76,7 +76,7 @@ class PhasePreparation {
     }
 
     @Transactional
-    PhaseResponse prepare(UUID eventId, UUID accountId, PrepareRequest request) {
+    public PhaseResponse prepare(UUID eventId, UUID accountId, PrepareRequest request) {
         access.require(eventId, accountId, EventRole.CLUB);
         legal.requirePrivacyContact();
         var sport = sports.playable(SportCatalog.orOther(request.discipline()));
@@ -91,7 +91,8 @@ class PhasePreparation {
                 sport,
                 request.name().strip(),
                 request.date(),
-                Objects.requireNonNullElse(request.attendancePoints(), source.getAttendancePoints()),
+                Objects.requireNonNullElse(
+                        request.attendancePoints(), leagues.leagueOf(eventId).getAttendancePoints()),
                 clock.instant()));
         phase.setup().setPlace(request.place());
         var carry = Objects.requireNonNullElse(request.carry(), Carry.DEFAULT);

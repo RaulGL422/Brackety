@@ -30,6 +30,7 @@ GET /api/v1/events/{eventId}/invitations | -
 GET /api/v1/events/{eventId}/league | -
 GET /api/v1/events/{eventId}/league/candidates | -
 GET /api/v1/events/{eventId}/league/people/{personId}/record | participants
+GET /api/v1/events/{eventId}/league/prizes | podiums
 GET /api/v1/events/{eventId}/league/standings | -
 GET /api/v1/events/{eventId}/mat-groups | control groups move_groups podiums reviews view
 GET /api/v1/events/{eventId}/mats | control groups podiums reviews view
@@ -82,6 +83,7 @@ PUT /api/v1/events/{eventId}/control/matches/{matchId}/mat | control
 PUT /api/v1/events/{eventId}/exports/presets/{preset} | participants
 PUT /api/v1/events/{eventId}/groups/{groupId}/tiebreak | control
 PUT /api/v1/events/{eventId}/league | -
+PUT /api/v1/events/{eventId}/league/prizes/{categoryName} | podiums
 PUT /api/v1/events/{eventId}/measures | -
 PUT /api/v1/events/{eventId}/organizations | -
 PUT /api/v1/events/{eventId}/participants/{participantId} | participants

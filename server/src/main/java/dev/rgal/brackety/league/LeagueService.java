@@ -118,6 +118,14 @@ public class LeagueService {
         if (request.plannedPhases() != null) {
             planner.plan(league, request.plannedPhases(), request.plan() == null ? List.of() : request.plan());
         }
+        if (request.attendancePoints() != null) {
+            league.setAttendancePoints(request.attendancePoints());
+            var own = request.phaseAttendance() == null ? Map.<Integer, Integer>of() : request.phaseAttendance();
+            for (var phase : events.findByLeagueIdOrderByPhaseNumber(league.getId())) {
+                events.setAttendancePoints(
+                        phase.getId(), own.getOrDefault(phase.getPhaseNumber(), request.attendancePoints()));
+            }
+        }
         return response(league);
     }
 
@@ -272,6 +280,7 @@ public class LeagueService {
                 sports.latest().stream().map(DisciplineResponse::of).toList(),
                 league.getPlannedPhases(),
                 league.getClosedAt() != null,
-                planner.ahead(league));
+                planner.ahead(league),
+                league.getAttendancePoints());
     }
 }
