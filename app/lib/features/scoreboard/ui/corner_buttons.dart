@@ -100,25 +100,22 @@ class CornerButtons extends StatelessWidget {
         var primary = (short ? 64.0 : 84.0) * k;
         var secondary = (short ? 52.0 : 60.0) * k;
         var rows = rowsOf(primary, secondary);
-        var caption = _caption(l10n, values);
+        final caption = _caption(l10n, values);
         final gaps = gap * (rows.length - 1);
         double tall(double p, double s) =>
             rows.fold(gaps, (sum, row) => sum + (row.$1 ? p : s));
-        // Little room under the reserved name and score: the caption goes first, then the rows
-        // shrink, never under a touch target (Raul, 2026-12-18).
+        // Little room under the reserved name and score: the caption (why a + is off) keeps one
+        // line, then the rows shrink, never under a touch target (Raul, 2026-12-18).
         final room = size.maxHeight;
-        final captionLines = min(caption.length, short ? 2 : 3);
-        final captionHeight =
-            MediaQuery.textScalerOf(context).scale(15 * k) *
-                1.4 *
-                captionLines +
-            gap;
-        if (caption.isNotEmpty &&
-            tall(primary, secondary) + captionHeight > room) {
-          caption = [];
+        final line = MediaQuery.textScalerOf(context).scale(15 * k) * 1.4;
+        var captionLines = min(caption.length, short ? 2 : 3);
+        if (tall(primary, secondary) + line * captionLines + gap > room) {
+          captionLines = min(captionLines, 1);
         }
-        if (tall(primary, secondary) > room) {
-          final squeeze = (room - gaps) / (tall(primary, secondary) - gaps);
+        final captionHeight = caption.isEmpty ? 0 : line * captionLines + gap;
+        if (tall(primary, secondary) + captionHeight > room) {
+          final squeeze =
+              (room - captionHeight - gaps) / (tall(primary, secondary) - gaps);
           primary = max(primary * squeeze, AppSizes.touchTarget);
           secondary = max(secondary * squeeze, AppSizes.touchTarget);
           rows = rowsOf(primary, secondary);
@@ -144,7 +141,7 @@ class CornerButtons extends StatelessWidget {
                   caption.join('\n'),
                   style: Theme.of(context).textTheme.bodyMedium
                       ?.copyWith(color: color.onColor, fontSize: 15 * k),
-                  maxLines: short ? 2 : 3,
+                  maxLines: captionLines,
                   overflow: TextOverflow.ellipsis,
                 ),
             ],

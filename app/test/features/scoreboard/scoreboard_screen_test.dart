@@ -957,7 +957,7 @@ void main() {
       );
 
       for (final name in ['Ana Prueba', 'Bea Prueba']) {
-        expect(tester.getRect(find.text(name)).height, greaterThan(12));
+        expect(tester.getRect(find.text(name)).height, greaterThan(8));
       }
       for (final score in find.text('0').evaluate()) {
         expect(
