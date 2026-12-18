@@ -40,6 +40,7 @@ class _MatManagerBoard extends ConsumerWidget {
     final featured = running ?? recommended;
     final queue = toPlay.where((m) => m != featured).toList();
     final now = <Widget>[
+      _TestsNow(matId: matId, board: board),
       for (final t in ties) matTieAlert(l10n, board, t),
       if (board.syncingMats.isNotEmpty && !board.offline)
         _SyncingNotice(mats: board.syncingMats, onRecheck: onRefresh),
@@ -68,6 +69,7 @@ class _MatManagerBoard extends ConsumerWidget {
           matches: queue,
           after: featured,
           onControl: onRefresh,
+          mixed: matTests(board).length > 1,
         ),
       ],
       if (played.isNotEmpty)
@@ -206,21 +208,33 @@ class _SectionTitle extends StatelessWidget {
 }
 
 /// The queue on one sheet, numbered after the match to play, with a heading where a test begins.
+/// With [mixed] categories (each at its own test) it stays in playing order: each row says its
+/// category and test, and the first match of a group's new test is tagged.
 class _QueueSheet extends StatelessWidget {
   const _QueueSheet({
     required this.board,
     required this.matches,
     required this.after,
     required this.onControl,
+    this.mixed = false,
   });
 
   final MatBoard board;
   final List<BoardMatch> matches;
   final BoardMatch? after;
   final VoidCallback onControl;
+  final bool mixed;
 
   @override
   Widget build(BuildContext context) {
+    if (mixed) {
+      return _MixedQueue(
+        board: board,
+        matches: matches,
+        after: after,
+        onControl: onControl,
+      );
+    }
     var previous = after?.test;
     String? shown;
     final children = <Widget>[];

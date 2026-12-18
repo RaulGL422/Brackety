@@ -25,6 +25,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 - «Premios entregados» en Podios (compartido, deshacer, sin red): Podios, Directo y resultado bloqueado al entregar: en pruebas (#263).
 - Aviso de empate por decidir (ventana al acabar el grupo, aviso fijo en Combates, contador en Clasificación y Directo): en pruebas (`feat/tie-alert`).
 - Asistente: deporte opcional, clases de peso/estatura, botones al final del paso y «Más opciones»: en PR (`feat/asistente-ux`).
+- Cambio de prueba bien visible (aviso en el marcador, prueba de cada categoría en Mi tapiz): en PR (`fix/test-change-alert`).
 - Plantillas de evento en producción y cuenta de soporte por script (`09-despliegue.md`): servidor, script y pantallas del superadmin hechos (#288).
 - Directo: medallas solo en torneos y con scroll, «Combates repartidos» arriba, 5 últimos resultados y «Ver más» (#294). Superadmin: «Finalizar a la fuerza» (`modulos/superadmin-reportes.md`, #295).
 - Rediseño de la pantalla de la liga, premios configurables y ajustes de fase/torneo/liga: propuesta en otra sesión (`feat/liga`).

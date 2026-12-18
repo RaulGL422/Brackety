@@ -82,22 +82,7 @@ class _Notice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = BracketyColors.of(context);
-    final text = Theme.of(context).textTheme;
     final test = view.test!;
-    final progress = view.progress!;
-    final muted = text.bodyMedium?.copyWith(
-      color: colors.onBand.withValues(alpha: 0.75),
-    );
-    Widget fact(String label, String value) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: muted),
-        Text(value, style: text.titleMedium?.copyWith(color: colors.onBand)),
-      ],
-    );
-    final actions = [
-      for (final a in view.scoring.actions) '${a.label} +${a.value}',
-    ].join(' · ');
     return Semantics(
       scopesRoute: true,
       explicitChildNodes: true,
@@ -114,72 +99,16 @@ class _Notice extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppSpacing.m,
                   children: [
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Chip(
-                        avatar: Icon(
-                          Icons.swap_horiz,
-                          color: colors.onWarningContainer,
-                        ),
-                        label: Text(l10n.testChangeTitle),
-                        labelStyle: text.labelLarge?.copyWith(
-                          color: colors.onWarningContainer,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        backgroundColor: colors.warningContainer,
-                        side: BorderSide.none,
-                      ),
-                    ),
-                    Text(
-                      l10n.testChangeWhere(
-                        progress.test!,
-                        progress.tests ?? progress.test!,
-                        view.groupNumber,
-                      ),
-                      style: muted,
-                    ),
-                    Text(
-                      test,
-                      style: text.displayMedium?.copyWith(color: colors.onBand),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.m),
-                      decoration: BoxDecoration(
-                        color: colors.warningContainer,
-                        borderRadius: BorderRadius.circular(AppRadius.m),
-                      ),
-                      child: Text(
-                        l10n.testChangeSamePairs,
-                        style: text.titleMedium?.copyWith(
-                          color: colors.onWarningContainer,
-                        ),
-                      ),
-                    ),
-                    Wrap(
-                      spacing: AppSpacing.xl,
-                      runSpacing: AppSpacing.m,
-                      children: [
-                        fact(
-                          l10n.testChangeTime,
-                          view.length == Duration.zero
-                              ? l10n.testChangeNoClock
-                              : clockText(view.length),
-                        ),
-                        if (view.pointsLimit > 0)
-                          fact(
-                            l10n.testChangeWins,
-                            l10n.testChangeWinsAt(view.pointsLimit),
-                          ),
-                        if (actions.isNotEmpty)
-                          fact(l10n.testChangeScores, actions),
-                      ],
-                    ),
+                    _Heading(view: view),
+                    _Rules(view: view),
                     const SizedBox(height: AppSpacing.s),
                     FilledButton(
                       style: FilledButton.styleFrom(
                         backgroundColor: colors.onBand,
                         foregroundColor: colors.band,
-                        minimumSize: const Size.fromHeight(56),
+                        minimumSize: const Size.fromHeight(
+                          AppSizes.buttonHeight,
+                        ),
                       ),
                       onPressed: onStart,
                       child: Text(l10n.testChangeStart(test)),
@@ -190,7 +119,9 @@ class _Notice extends ConsumerWidget {
                         style: OutlinedButton.styleFrom(
                           foregroundColor: colors.onBand,
                           side: BorderSide(color: colors.onBand),
-                          minimumSize: const Size.fromHeight(48),
+                          minimumSize: const Size.fromHeight(
+                            AppSizes.touchTarget,
+                          ),
                         ),
                         onPressed: () =>
                             openTestRulebook(context, ref, eventId, test),
@@ -203,6 +134,108 @@ class _Notice extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The new test's rules at a glance: time, what wins and what scores.
+class _Rules extends StatelessWidget {
+  const _Rules({required this.view});
+
+  final MatchView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = BracketyColors.of(context);
+    final text = Theme.of(context).textTheme;
+    Widget fact(String label, String value) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: text.bodyMedium?.copyWith(
+            color: colors.onBand.withValues(alpha: 0.75),
+          ),
+        ),
+        Text(value, style: text.titleMedium?.copyWith(color: colors.onBand)),
+      ],
+    );
+    final actions = [
+      for (final a in view.scoring.actions) '${a.label} +${a.value}',
+    ].join(' · ');
+    return Wrap(
+      spacing: AppSpacing.xl,
+      runSpacing: AppSpacing.m,
+      children: [
+        fact(
+          l10n.testChangeTime,
+          view.length == Duration.zero
+              ? l10n.testChangeNoClock
+              : clockText(view.length),
+        ),
+        if (view.pointsLimit > 0)
+          fact(l10n.testChangeWins, l10n.testChangeWinsAt(view.pointsLimit)),
+        if (actions.isNotEmpty) fact(l10n.testChangeScores, actions),
+      ],
+    );
+  }
+}
+
+/// «Cambia la prueba», which test of how many, its name big and that the pairs repeat.
+class _Heading extends StatelessWidget {
+  const _Heading({required this.view});
+
+  final MatchView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = BracketyColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final test = view.test!;
+    final progress = view.progress!;
+    final muted = text.bodyMedium?.copyWith(
+      color: colors.onBand.withValues(alpha: 0.75),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.m,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Chip(
+            avatar: Icon(Icons.swap_horiz, color: colors.onWarningContainer),
+            label: Text(l10n.testChangeTitle),
+            labelStyle: text.labelLarge?.copyWith(
+              color: colors.onWarningContainer,
+              fontWeight: FontWeight.w700,
+            ),
+            backgroundColor: colors.warningContainer,
+            side: BorderSide.none,
+          ),
+        ),
+        Text(
+          l10n.testChangeWhere(
+            progress.test!,
+            progress.tests ?? progress.test!,
+            view.groupNumber,
+          ),
+          style: muted,
+        ),
+        Text(test, style: text.displayMedium?.copyWith(color: colors.onBand)),
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.m),
+          decoration: BoxDecoration(
+            color: colors.warningContainer,
+            borderRadius: BorderRadius.circular(AppRadius.m),
+          ),
+          child: Text(
+            l10n.testChangeSamePairs,
+            style: text.titleMedium?.copyWith(color: colors.onWarningContainer),
+          ),
+        ),
+      ],
     );
   }
 }

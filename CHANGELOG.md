@@ -6,6 +6,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+- Cambio de prueba bien visible: el marcador tapa el primer combate de una prueba nueva de cada grupo con su nombre y reglas hasta pulsar «Empezar» (vibra); Mi tapiz enseña la prueba de ahora de cada categoría, avisa «Ha cambiado la prueba» y, con varias categorías, la cola va en orden de juego con la prueba en cada fila y «Prueba nueva para el grupo N».
 - Marcador: en un empate que decide el encargado, «Gana …» ya se lee en modo oscuro y con el competidor blanco.
 - Superadmin: «Finalizar a la fuerza» en el detalle del evento (con motivo y nombre), aunque haya combates en curso o en revisión.
 - Directo: «Medallas por entregar» solo en torneos (la liga entrega al acabar) y con scroll; «Combates repartidos» sube encima de los tapices; «Últimos resultados» enseña 5 y «Ver más».

@@ -10,6 +10,8 @@ class _QueueRow extends StatelessWidget {
     required this.number,
     this.onControl,
     this.showTest = false,
+    this.testLine,
+    this.opensTest = false,
   });
 
   final MatBoard board;
@@ -19,6 +21,12 @@ class _QueueRow extends StatelessWidget {
 
   /// The played ones have no heading per test: each says its own.
   final bool showTest;
+
+  /// In a queue of several categories: its category and test, in place of the heading.
+  final String? testLine;
+
+  /// The first match of a new test for its group: tagged so it is not taken for a repeat.
+  final bool opensTest;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +49,11 @@ class _QueueRow extends StatelessWidget {
     final planned = match.plannedAt == null || finished || tag != null
         ? null
         : l10n.matPlannedAt(_hourOf(context, match.plannedAt!));
-    final side = [if (group != null) Text(group, style: muted), ?tag];
+    final side = [
+      if (group != null) Text(group, style: muted),
+      if (opensTest) _newTestTag(context, match),
+      ?tag,
+    ];
     final names = _Pair(match: match, winner: _winner(match));
     final row = InkWell(
       onTap: locked || finished ? null : () => _open(context, match, false),
@@ -57,7 +69,7 @@ class _QueueRow extends StatelessWidget {
           child: _RowContent(
             number: number,
             names: names,
-            test: showTest ? match.test : null,
+            test: testLine ?? (showTest ? match.test : null),
             side: side,
             score: finished ? '${match.redScore} – ${match.blueScore}' : null,
             menu: menu,
@@ -136,7 +148,11 @@ class _RowContent extends StatelessWidget {
                   names,
                   if (test != null) Text(test!, style: muted),
                   if (narrow && side.isNotEmpty)
-                    Row(spacing: AppSpacing.m, children: side),
+                    Wrap(
+                      spacing: AppSpacing.m,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: side,
+                    ),
                 ],
               ),
             ),
