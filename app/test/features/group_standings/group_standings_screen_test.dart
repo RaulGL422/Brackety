@@ -1,3 +1,4 @@
+import 'package:brackety/features/events/state/events_providers.dart';
 import 'package:brackety/features/group_standings/data/group_standings.dart';
 import 'package:brackety/features/group_standings/ui/group_standings_screen.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
@@ -95,6 +96,7 @@ void main() {
       ProviderScope(
         overrides: [
           groupStandingsRepositoryProvider.overrideWithValue(repository),
+          myPermissionsProvider.overrideWith((ref, eventId) => const {}),
         ],
         child: MaterialApp(
           builder: (_, child) => ToastHost(child: child!),

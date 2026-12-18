@@ -47,7 +47,7 @@ class MatchStateTest {
     }
 
     @Test
-    void whenTheTimeIsOverTheClockStopsAndOnlyTheLastPointOrFinishAreLeft() {
+    void whenTheTimeIsOverTheClockStopsAndOnlyTheLastPointSanctionsOrFinishAreLeft() {
         add(START, null, 0);
         add(POINT, RED, 10);
 
@@ -57,10 +57,10 @@ class MatchStateTest {
         assertThat(match.isRunning(at(500))).isFalse();
         assertThat(match.endReason(at(500))).contains(EndReason.TIME);
         assertThat(match.refuse(START, at(500))).isPresent();
-        // The last action's point, given at 0:00 (F1-3); sanctions are over.
+        // The last action's point, given at 0:00 (F1-3), and conduct after the bell is still sanctioned.
         assertThat(match.refuse(POINT, at(500))).isEmpty();
-        assertThat(match.refuse(WARNING, at(500))).contains("The match is over.");
-        assertThat(match.refuse(DISQUALIFICATION, at(500))).contains("The match is over.");
+        assertThat(match.refuse(WARNING, at(500))).isEmpty();
+        assertThat(match.refuse(DISQUALIFICATION, at(500))).isEmpty();
         assertThat(match.refuse(FINISH, at(500))).isEmpty();
     }
 

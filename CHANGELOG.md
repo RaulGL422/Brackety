@@ -7,9 +7,16 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 ## Sin publicar (en debug)
 
 - Cambio de prueba bien visible: el marcador tapa el primer combate de una prueba nueva de cada grupo con su nombre y reglas hasta pulsar «Empezar» (vibra); Mi tapiz enseña la prueba de ahora de cada categoría, avisa «Ha cambiado la prueba» y, con varias categorías, la cola va en orden de juego con la prueba en cada fila y «Prueba nueva para el grupo N».
+- Combates acabados (tablero y cola del encargado, ficha del combate, historial del alumno): cada uno con sus puntos al lado de su nombre y «Gana» con copa en el ganador. La cola ya no marca como ganador al descalificado ni deja sin ganador el empate decidido; la descarga de combates tampoco pone «Empate» en ese caso.
+- Encargado, Clasificación: cada grupo acabado se despliega con su tabla completa; quien se desempató por orden del encargado o combate de desempate sale «desempatado».
+- Marcador: con el tiempo acabado (0:00) se pueden seguir poniendo advertencias y descalificar hasta cerrar el combate.
+- Liga rediseñada: fases arriba, «Qué toca ahora», clasificación por categoría con medallas y avisos; Ajustes de la liga (puntos por asistir de la liga con excepción por fase) y «Entregar los premios» por categoría. Escenario `yoseikan-liga`.
+- Marcador: el móvil vibra también cuando quedan 10 segundos (con «Vibrar» activado en Ajustes).
+- Clasificación: tocar a un niño abre su ficha para ponerle una advertencia fuera de combate (cuenta en el desempate) o una nota; sale en la ficha de la liga y en la descarga de grupos.
 - Marcador: en un empate que decide el encargado, «Gana …» ya se lee en modo oscuro y con el competidor blanco.
 - Superadmin: «Finalizar a la fuerza» en el detalle del evento (con motivo y nombre), aunque haya combates en curso o en revisión.
 - Directo: «Medallas por entregar» solo en torneos (la liga entrega al acabar) y con scroll; «Combates repartidos» sube encima de los tapices; «Últimos resultados» enseña 5 y «Ver más».
+- Marcador: en pantallas bajas (móvil apaisado) el nombre y la puntuación siempre se ven; si los botones no caben, encogen y la zona de botones se desplaza.
 - Marcador: botón «Ver reglamento» arriba; si la prueba del combate tiene reglamento propio, abre ese directamente (si no, el general).
 - Directo: pulsar un combate de «Últimos resultados» abre ese combate.
 

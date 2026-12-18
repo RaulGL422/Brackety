@@ -5,7 +5,10 @@ import dev.rgal.brackety.event.EventException;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRepository;
 import dev.rgal.brackety.event.EventService;
+import dev.rgal.brackety.event.StaffNames;
 import dev.rgal.brackety.grouping.CompetitorDirectory;
+import dev.rgal.brackety.grouping.FightGroup;
+import dev.rgal.brackety.grouping.FightGroupRepository;
 import dev.rgal.brackety.grouping.Match;
 import dev.rgal.brackety.grouping.MatchRepository;
 import dev.rgal.brackety.grouping.TeamMember;
@@ -14,6 +17,7 @@ import dev.rgal.brackety.participant.ParticipantRepository;
 import dev.rgal.brackety.ranking.dto.LeagueRecord;
 import dev.rgal.brackety.ranking.dto.ParticipantRecord;
 import dev.rgal.brackety.ranking.dto.ParticipantRecord.Incident;
+import dev.rgal.brackety.ranking.dto.ParticipantRecord.OffMatchWarning;
 import dev.rgal.brackety.ranking.dto.ParticipantRecord.RecordMatch;
 import dev.rgal.brackety.scoreboard.MatchEventType;
 import dev.rgal.brackety.scoreboard.MatchSnapshots;
@@ -27,7 +31,10 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** What the club sees when it opens a participant: their standing and every match, with its warnings. */
+/**
+ * What the club sees when it opens a participant: their standing and every match, with its warnings, and those away
+ * from any match.
+ */
 @Service
 class ParticipantRecordService {
 
@@ -46,6 +53,9 @@ class ParticipantRecordService {
     private final TeamMemberRepository teamMembers;
     private final ParticipantRepository participants;
     private final MatchSnapshots snapshots;
+    private final GroupRemarks remarks;
+    private final FightGroupRepository groups;
+    private final StaffNames staffNames;
 
     ParticipantRecordService(
             StandingsService standings,
@@ -56,7 +66,10 @@ class ParticipantRecordService {
             CompetitorDirectory directory,
             TeamMemberRepository teamMembers,
             ParticipantRepository participants,
-            MatchSnapshots snapshots) {
+            MatchSnapshots snapshots,
+            GroupRemarks remarks,
+            FightGroupRepository groups,
+            StaffNames staffNames) {
         this.standings = standings;
         this.events = events;
         this.eventRepository = eventRepository;
@@ -66,6 +79,9 @@ class ParticipantRecordService {
         this.teamMembers = teamMembers;
         this.participants = participants;
         this.snapshots = snapshots;
+        this.remarks = remarks;
+        this.groups = groups;
+        this.staffNames = staffNames;
     }
 
     @Transactional(readOnly = true)
@@ -76,7 +92,7 @@ class ParticipantRecordService {
                 .filter(r -> r.participantId().equals(participantId))
                 .findFirst()
                 .orElseThrow(EventException::notFound);
-        return new ParticipantRecord(standing, matchesOf(eventId, participantId));
+        return new ParticipantRecord(standing, matchesOf(eventId, participantId), offMatch(eventId, participantId));
     }
 
     /** The person's matches in every phase of the event's league they entered, phase by phase. */
@@ -92,7 +108,8 @@ class ParticipantRecordService {
                                 phase.getId(),
                                 phase.getPhaseNumber(),
                                 phase.getName(),
-                                matchesOf(phase.getId(), p.getId())))
+                                matchesOf(phase.getId(), p.getId()),
+                                offMatch(phase.getId(), p.getId())))
                         .stream())
                 .toList();
         if (phases.isEmpty()) {
@@ -134,6 +151,7 @@ class ParticipantRecordService {
                             own.disqualified(),
                             rival.disqualified(),
                             view.endReason(),
+                            m.getStatus() == Match.Status.FINISHED ? m.getWinnerSide() : null,
                             incidents(view.timeline(), side));
                 })
                 .sorted(Comparator.comparing(RecordMatch::matNumber, Comparator.nullsLast(Comparator.naturalOrder()))
@@ -141,8 +159,21 @@ class ParticipantRecordService {
                 .toList();
     }
 
+    private List<OffMatchWarning> offMatch(UUID eventId, UUID participantId) {
+        var competitors = directory.of(eventId);
+        var numbers = groups.findByEventId(eventId).stream()
+                .collect(Collectors.toMap(FightGroup::getId, FightGroup::getNumber));
+        var names = staffNames.shortLabels(eventId);
+        return remarks.ofEvent(eventId).stream()
+                .filter(r -> r.warning()
+                        && competitors.participants(r.competitorId()).contains(participantId))
+                .map(r -> new OffMatchWarning(
+                        numbers.get(r.groupId()), r.text(), r.createdAt(), names.get(r.createdBy())))
+                .toList();
+    }
+
     // Those of their side that stand: a cancel starts the match over, as the scoreboard does (MatchState).
-    private static List<Incident> incidents(List<TimelineEntry> timeline, Side side) {
+    static List<Incident> incidents(List<TimelineEntry> timeline, Side side) {
         var lastCancel = -1;
         for (int i = 0; i < timeline.size(); i++) {
             if (timeline.get(i).type() == MatchEventType.CANCEL

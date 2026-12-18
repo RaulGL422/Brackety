@@ -79,16 +79,21 @@ void main() {
           .setMockMethodCallHandler(SystemChannels.platform, null),
     );
 
-    test('rings and buzzes at the end by default', () {
+    test('rings and buzzes at 10 seconds and at the end by default', () {
       final fake = FakeBell();
       final bell = PreferredBell(fake, () => const DevicePrefs());
 
       bell
         ..play(BellSound.start)
+        ..play(BellSound.tenSeconds)
         ..play(BellSound.end);
 
-      expect(fake.played, [BellSound.start, BellSound.end]);
-      expect(haptics, hasLength(1));
+      expect(fake.played, [
+        BellSound.start,
+        BellSound.tenSeconds,
+        BellSound.end,
+      ]);
+      expect(haptics, hasLength(2));
     });
 
     test('stays silent and still when the device says so', () {

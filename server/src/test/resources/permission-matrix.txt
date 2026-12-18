@@ -4,6 +4,7 @@
 DELETE /api/v1/admin/auth/locks/{lockId} | -
 DELETE /api/v1/drafts/{id} | -
 DELETE /api/v1/events/{eventId}/groups/{groupId} | grouper club
+DELETE /api/v1/events/{eventId}/groups/{groupId}/remarks/{remarkId} | mat_manager club
 DELETE /api/v1/events/{eventId}/invitations/{invitationId} | club
 DELETE /api/v1/events/{eventId}/exports/presets/{preset} | club
 DELETE /api/v1/events/{eventId}/participants/{participantId} | club
@@ -44,10 +45,12 @@ GET /api/v1/events/{eventId}/exports/presets/{preset} | club
 GET /api/v1/events/{eventId}/exports/sheets | club
 GET /api/v1/events/{eventId}/groups/{groupId}/standings | temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/group-results | club
+GET /api/v1/events/{eventId}/groups/{groupId}/remarks | temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/invitations | club
 GET /api/v1/events/{eventId}/league | club
 GET /api/v1/events/{eventId}/league/candidates | club
 GET /api/v1/events/{eventId}/league/people/{personId}/record | club
+GET /api/v1/events/{eventId}/league/prizes | club
 GET /api/v1/events/{eventId}/league/standings | club
 GET /api/v1/events/{eventId}/mat-groups | grouper club
 GET /api/v1/events/{eventId}/mats | grouper club
@@ -111,6 +114,7 @@ POST /api/v1/events/{eventId}/control/team-members | club | {"participantId":"{t
 POST /api/v1/events/{eventId}/exports | club | {"sheet":"participants","columns":["firstName"]}
 POST /api/v1/events/{eventId}/exports/preview | club | {"sheet":"participants","columns":["firstName"]}
 POST /api/v1/events/{eventId}/groups | grouper club | {"categoryId":"{categoryId}","groups":[{"participantIds":["{free1}","{free2}","{free3}","{free4}"]}]}
+POST /api/v1/events/{eventId}/groups/{groupId}/remarks | mat_manager club | {"id":"{newRemarkId}","competitorId":"{participantId}","kind":"WARNING","text":"Golpear"}
 POST /api/v1/events/{eventId}/groups/{groupId}/tiebreak-matches | mat_manager club
 POST /api/v1/events/{eventId}/import/results | club | bytes
 POST /api/v1/events/{eventId}/invitations | club | {"email":"nuevo@example.test","role":"GROUPER"}
@@ -149,6 +153,7 @@ PUT /api/v1/events/{eventId}/control/groups/{groupId}/order | club | {"matchIds"
 PUT /api/v1/events/{eventId}/control/matches/{matchId}/mat | club | {"matId":"{mat2Id}"}
 PUT /api/v1/events/{eventId}/groups/{groupId}/tiebreak | mat_manager club | {"order":["{participantId}"]}
 PUT /api/v1/events/{eventId}/league | club | {"name":"Liga","podium":{"firsts":2,"seconds":2,"thirds":3},"categoryPodiums":[]}
+PUT /api/v1/events/{eventId}/league/prizes/{categoryName} | club | {"delivered":false}
 PUT /api/v1/events/{eventId}/measures | club | {"weight":"OPTIONAL","height":null}
 PUT /api/v1/events/{eventId}/organizations | club | {"organizations":[]}
 PUT /api/v1/events/{eventId}/participants/{participantId} | club | {"firstName":"Ana","lastName":"Prueba","birthDate":"2021-03-01","sex":"FEMALE","guardianConsent":true,"categoryId":"{categoryId}"}

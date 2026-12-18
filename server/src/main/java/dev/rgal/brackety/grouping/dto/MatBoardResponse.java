@@ -58,7 +58,8 @@ public record MatBoardResponse(
      * available, so a stalled mat never holds it; LATER_TEST (of a test after the one its mat plays now) is a hint
      * too. {@code pool}: a team match waiting for a free mat. {@code test}: its test's name and place among its
      * category's tests ({@code testNumber} of {@code tests}), null on the event's own rules. {@code finishedAt}: when it
-     * ended, to list the played ones last first.
+     * ended, to list the played ones last first. {@code winnerSide}: RED or BLUE once finished with a winner (a tie the
+     * mat manager decided too), null on a draw.
      */
     public record BoardMatch(
             UUID id,
@@ -82,7 +83,8 @@ public record MatBoardResponse(
             String test,
             Integer testNumber,
             Integer tests,
-            Instant finishedAt) {}
+            Instant finishedAt,
+            String winnerSide) {}
 
     /**
      * Where a pending match's fighter (all of a team's people) is now, so the mat manager knows when to call them:

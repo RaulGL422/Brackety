@@ -89,6 +89,11 @@ extension _MatchRefusals on MatchState {
     final over = end != null;
     // The time ended the match, but the last action's point may still come (tambo, F1-3).
     final overButTime = end != null && end != EndReason.time;
+    MatchRefusal? scoringUnless(bool ended) => ended
+        ? MatchRefusal.over
+        : !_started
+        ? MatchRefusal.notStarted
+        : null;
     return switch (action) {
       MatchAction.start =>
         over
@@ -97,22 +102,15 @@ extension _MatchRefusals on MatchState {
             ? MatchRefusal.running
             : null,
       MatchAction.stop => isRunning(now) ? null : MatchRefusal.notRunning,
-      MatchAction.point =>
-        (scoring.pointsAfterTime ? overButTime : over)
-            ? MatchRefusal.over
-            : !_started
-            ? MatchRefusal.notStarted
-            : null,
+      MatchAction.point => scoringUnless(
+        scoring.pointsAfterTime ? overButTime : over,
+      ),
+      // Conduct after the bell is still sanctioned (Raul, 2026-12-18).
       MatchAction.warning ||
       MatchAction.oneHandWarning ||
-      MatchAction.disqualification ||
+      MatchAction.disqualification => scoringUnless(overButTime),
       MatchAction.submission ||
-      MatchAction.positionReset =>
-        over
-            ? MatchRefusal.over
-            : !_started
-            ? MatchRefusal.notStarted
-            : null,
+      MatchAction.positionReset => scoringUnless(over),
       MatchAction.pointRemoved => _refusePointRemoved(side, value),
       MatchAction.clockAdjust => _refuseClockAdjust(now, delta, overButTime),
       MatchAction.extraTime =>

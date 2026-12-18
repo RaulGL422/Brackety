@@ -65,7 +65,7 @@ void main() {
     expect(match.refuse(MatchAction.finish, at(60)), MatchRefusal.notOver);
   });
 
-  test('when the time is over the clock stops and only the last point or finish are left', () {
+  test('when the time is over the clock stops and only the last point, sanctions or finish are left', () {
     add(MatchAction.start, null, 0);
     add(MatchAction.point, Side.red, 10);
 
@@ -75,13 +75,10 @@ void main() {
     expect(match.isRunning(at(500)), isFalse);
     expect(match.endReason(at(500)), EndReason.time);
     expect(match.refuse(MatchAction.start, at(500)), isNotNull);
-    // The last action's point, given at 0:00 (F1-3); sanctions are over.
+    // The last action's point, given at 0:00 (F1-3), and conduct after the bell is still sanctioned.
     expect(match.refuse(MatchAction.point, at(500)), isNull);
-    expect(match.refuse(MatchAction.warning, at(500)), MatchRefusal.over);
-    expect(
-      match.refuse(MatchAction.disqualification, at(500)),
-      MatchRefusal.over,
-    );
+    expect(match.refuse(MatchAction.warning, at(500)), isNull);
+    expect(match.refuse(MatchAction.disqualification, at(500)), isNull);
     expect(match.refuse(MatchAction.finish, at(500)), isNull);
   });
 

@@ -29,6 +29,7 @@ import 'package:brackety/features/league/data/league_models.dart';
 import 'package:brackety/features/league/state/league_providers.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
 import 'package:brackety/features/match/data/scoring.dart';
+import 'package:brackety/features/match/ui/winner_tag.dart';
 import 'package:brackety/features/offline/state/offline_sync.dart';
 import 'package:brackety/features/staff/data/staff_repository.dart';
 import 'package:brackety/features/staff/data/temporary_access.dart';
@@ -410,6 +411,7 @@ void main() {
                   disqualified: false,
                   rivalDisqualified: false,
                   endReason: 'POINTS',
+                  won: false,
                   incidents: [
                     Incident(
                       kind: IncidentKind.warning,
@@ -665,10 +667,21 @@ void main() {
         find.text('Attendance 10 + matches 30 = 40 points'),
         findsOneWidget,
       );
-      expect(find.text('Against Bea Test'), findsOneWidget);
-      expect(find.text('3 - 15'), findsOneWidget);
+      // Red over blue, each with its points; «Wins» on Bea's line, though Zoe's is the record.
+      Finder line(String text) => find.descendant(
+        of: find.byType(ResultLine),
+        matching: find.text(text),
+      );
       expect(
-        find.textContaining('Mat 2 · Group 3 · Lost · 1 warning'),
+        tester.getCenter(line('Wins')).dy,
+        moreOrLessEquals(tester.getCenter(line('15')).dy, epsilon: 2),
+      );
+      expect(
+        tester.getTopLeft(line('3')).dy,
+        lessThan(tester.getTopLeft(line('15')).dy),
+      );
+      expect(
+        find.textContaining('Lost · Mat 2 · Group 3 · 1 warning'),
         findsOneWidget,
       );
       await tester.scrollUntilVisible(
@@ -1537,37 +1550,32 @@ void main() {
     );
   });
 
-  testWidgets('the club changes the attendance points of the phase', (
-    tester,
-  ) async {
-    final repository = FakeClubRepository(settings);
-    await pumpPanel(tester, const Size(360, 800), repository: repository);
-    await openSettings(tester, 'event');
-    await openMore(tester);
+  testWidgets(
+    'a phase shows the league\'s attendance points, set in the league',
+    (tester) async {
+      await pumpPanel(tester, const Size(360, 800));
+      await openSettings(tester, 'event');
+      await openMore(tester);
 
-    // Below the match rules: the list builds it once scrolled to.
-    final attendance = find.widgetWithText(TextFormField, 'Attendance points');
-    await tester.scrollUntilVisible(
-      attendance,
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView).last,
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.enterText(attendance, '101');
-    await tester.pumpAndSettle();
-    await tapSave(tester);
-    expect(find.text('Between 0 and 100'), findsOneWidget);
-    expect(repository.savedAttendance, isEmpty);
-
-    await tester.enterText(attendance, '5');
-    await tester.pumpAndSettle();
-    await tapSave(tester);
-    expect(repository.savedAttendance.last, 5);
-  });
+      // Below the match rules: the list builds it once scrolled to.
+      final attendance = find.textContaining('Changed in the league settings');
+      await tester.scrollUntilVisible(
+        attendance,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(attendance, findsOneWidget);
+      expect(
+        find.widgetWithText(TextFormField, 'Attendance points'),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets('a competition shows no attendance points nor phases', (
     tester,

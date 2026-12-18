@@ -432,6 +432,7 @@ class PermissionMatrixTest extends EventApiTest {
         ids.put("eventId", eventId.toString());
         var category = one("select id from event_category where event_id = ? and name = '4-6'", eventId);
         ids.put("categoryId", category);
+        ids.put("categoryName", "4-6");
         var people = new ArrayList<String>();
         for (int i = 0; i < 8; i++) {
             var participant = new Participant(eventId, clock.instant());
@@ -452,6 +453,12 @@ class PermissionMatrixTest extends EventApiTest {
                 .andExpect(status().isCreated());
         ids.put("groupId", one("select id from fight_group where event_id = ?", eventId));
         ids.put("matchId", one("select id from fight_match where event_id = ? order by order_index limit 1", eventId));
+        ids.put("newRemarkId", UUID.randomUUID().toString());
+        ids.put("remarkId", UUID.randomUUID().toString());
+        jdbc.sql("insert into group_remark (id, group_id, competitor_id, kind, text, created_at)"
+                        + " values (?::uuid, ?::uuid, ?::uuid, 'NOTE', 'Llega tarde', now())")
+                .params(ids.get("remarkId"), ids.get("groupId"), people.get(0))
+                .update();
         ids.put("matId", one("select mat_id from fight_group where event_id = ?", eventId));
         ids.put(
                 "mat2Id",

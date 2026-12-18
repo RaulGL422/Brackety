@@ -2,7 +2,7 @@ part of 'mat_board_screen.dart';
 
 /// A match of the mat manager's queue: its place, red over blue with their full names, its group
 /// when the mat has more than one, and a tag when something holds it (tapped, it says what); or
-/// the score once played. Everything else (where a fighter is, the planned time) is in the tag.
+/// each side's points once played, with «Gana» on the winner's. Everything else (where a fighter is, the planned time) is in the tag.
 class _QueueRow extends StatelessWidget {
   const _QueueRow({
     required this.board,
@@ -54,7 +54,7 @@ class _QueueRow extends StatelessWidget {
       if (opensTest) _newTestTag(context, match),
       ?tag,
     ];
-    final names = _Pair(match: match, winner: _winner(match));
+    final names = _Pair(match: match, finished: finished);
     final row = InkWell(
       onTap: locked || finished ? null : () => _open(context, match, false),
       child: ConstrainedBox(
@@ -71,7 +71,6 @@ class _QueueRow extends StatelessWidget {
             names: names,
             test: testLine ?? (showTest ? match.test : null),
             side: side,
-            score: finished ? '${match.redScore} – ${match.blueScore}' : null,
             menu: menu,
           ),
         ),
@@ -86,13 +85,6 @@ class _QueueRow extends StatelessWidget {
       child: Semantics(hint: planned, child: row),
     );
   }
-
-  static Side? _winner(BoardMatch m) =>
-      m.status != MatchStatus.finished || m.redScore == m.blueScore
-      ? null
-      : m.redScore > m.blueScore
-      ? Side.red
-      : Side.blue;
 }
 
 /// The parts of a queue row in place: on a phone the names keep the whole width and the group
@@ -103,7 +95,6 @@ class _RowContent extends StatelessWidget {
     required this.names,
     required this.test,
     required this.side,
-    required this.score,
     required this.menu,
   });
 
@@ -111,7 +102,6 @@ class _RowContent extends StatelessWidget {
   final Widget names;
   final String? test;
   final List<Widget> side;
-  final String? score;
   final Widget? menu;
 
   /// Under this width the group and the tag go under the names.
@@ -161,8 +151,6 @@ class _RowContent extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: side,
               ),
-            if (score != null)
-              Text(score!, style: theme.textTheme.headlineSmall),
             ?menu,
           ],
         );
@@ -257,37 +245,25 @@ class _NoticeTag extends StatelessWidget {
 }
 
 /// Red over blue, each with their corner's mark and full name (a team: its title and its
-/// people); the winner of a played match in bold.
+/// people); once played, each side's points beside its name and the winner in bold with «Gana».
 class _Pair extends StatelessWidget {
-  const _Pair({required this.match, required this.winner});
+  const _Pair({required this.match, required this.finished});
 
   final BoardMatch match;
-  final Side? winner;
+  final bool finished;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    Widget line(Side side, Fighter f) => Row(
-      spacing: AppSpacing.s,
-      children: [
-        _Mark(
-          color: (side == Side.red ? CompetitorColor.red : CompetitorColor.blue)
-              .color,
-          width: 10,
-          height: 10,
-        ),
-        Flexible(
-          child: Text(
-            f.label(l10n),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontWeight: winner == side ? FontWeight.w800 : FontWeight.w500,
-            ),
-          ),
-        ),
-      ],
+    final winner = finished ? match.winner : null;
+    int score(Side side) => side == Side.red ? match.redScore : match.blueScore;
+    Widget line(Side side, Fighter f) => ResultLine(
+      color:
+          (side == Side.red ? CompetitorColor.red : CompetitorColor.blue).color,
+      name: f.label(l10n),
+      score: finished ? score(side) : null,
+      winner: winner == side,
     );
     final members = [
       ?match.red.membersLine,
@@ -295,8 +271,13 @@ class _Pair extends StatelessWidget {
     ].join(' – ');
     return Semantics(
       label: [
-        '${l10n.cornerRed}: ${match.red.label(l10n)}',
-        '${l10n.cornerBlue}: ${match.blue.label(l10n)}',
+        for (final side in Side.values)
+          [
+            '${side == Side.red ? l10n.cornerRed : l10n.cornerBlue}: '
+                '${(side == Side.red ? match.red : match.blue).label(l10n)}',
+            if (finished) '${score(side)}',
+            if (winner == side) l10n.winnerBadge,
+          ].join(', '),
       ].join('. '),
       excludeSemantics: true,
       child: Column(

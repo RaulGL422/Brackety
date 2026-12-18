@@ -2,9 +2,13 @@ import '../../match/data/mat_board.dart';
 import 'standing_row.dart';
 
 /// One participant's day: their standing row and every match they fight (with their team or as a
-/// ghost too), as the club opens it.
+/// ghost too), as the club opens it; then their warnings away from any match.
 class ParticipantRecord {
-  const ParticipantRecord({required this.standing, required this.matches});
+  const ParticipantRecord({
+    required this.standing,
+    required this.matches,
+    this.offMatch = const [],
+  });
 
   factory ParticipantRecord.fromJson(Map<String, dynamic> json) =>
       ParticipantRecord(
@@ -15,10 +19,37 @@ class ParticipantRecord {
           for (final m in json['matches'] as List)
             RecordMatch.fromJson(m as Map<String, dynamic>),
         ],
+        offMatch: OffMatchWarning.list(json['offMatch']),
       );
 
   final StandingRow standing;
   final List<RecordMatch> matches;
+  final List<OffMatchWarning> offMatch;
+}
+
+/// A warning put from «Clasificación», for the whole group: why, when and who.
+class OffMatchWarning {
+  const OffMatchWarning({
+    required this.groupNumber,
+    required this.reason,
+    this.by,
+  });
+
+  factory OffMatchWarning.fromJson(Map<String, dynamic> json) =>
+      OffMatchWarning(
+        groupNumber: json['groupNumber'] as int,
+        reason: json['reason'] as String,
+        by: json['by'] as String?,
+      );
+
+  static List<OffMatchWarning> list(Object? json) => [
+    for (final w in json as List? ?? const [])
+      OffMatchWarning.fromJson(w as Map<String, dynamic>),
+  ];
+
+  final int groupNumber;
+  final String reason;
+  final String? by;
 }
 
 enum IncidentKind { warning, oneHandWarning, disqualification, overtimePoint }
@@ -69,10 +100,19 @@ class LeagueRecord {
           for (final m in p['matches'] as List)
             RecordMatch.fromJson(m as Map<String, dynamic>),
         ],
+        offMatch: OffMatchWarning.list(p['offMatch']),
       ),
   ]);
 
-  final List<({int number, String name, List<RecordMatch> matches})> phases;
+  final List<
+    ({
+      int number,
+      String name,
+      List<RecordMatch> matches,
+      List<OffMatchWarning> offMatch,
+    })
+  >
+  phases;
 }
 
 /// [red]: they fight in red. [asGhost]: they (or their team) only fill the group in.
@@ -93,6 +133,7 @@ class RecordMatch {
     required this.disqualified,
     required this.rivalDisqualified,
     this.endReason,
+    this.won,
     this.incidents = const [],
   });
 
@@ -116,6 +157,10 @@ class RecordMatch {
     disqualified: json['disqualified'] as bool,
     rivalDisqualified: json['rivalDisqualified'] as bool,
     endReason: json['endReason'] as String?,
+    won: switch (json['winnerSide']) {
+      final String side => side == json['side'],
+      _ => null,
+    },
     incidents: [
       for (final i in json['incidents'] as List? ?? const [])
         Incident.fromJson(i as Map<String, dynamic>),
@@ -142,4 +187,8 @@ class RecordMatch {
   final bool disqualified;
   final bool rivalDisqualified;
   final String? endReason;
+
+  /// Finished: whether they won (a tie the mat manager decided or a disqualification too); null
+  /// on a draw or while it goes on.
+  final bool? won;
 }

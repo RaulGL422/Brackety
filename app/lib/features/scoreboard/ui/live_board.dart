@@ -187,6 +187,7 @@ class _LiveBoardState extends State<LiveBoard> {
               short: short,
               canPoint: scoring || overtime,
               canSanction: scoring,
+              canWarn: scoring || overtime,
               // A correction: also once the time or the points ended it, not after a
               // disqualification.
               canRemove:
