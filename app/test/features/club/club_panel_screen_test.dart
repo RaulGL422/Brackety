@@ -1537,37 +1537,32 @@ void main() {
     );
   });
 
-  testWidgets('the club changes the attendance points of the phase', (
-    tester,
-  ) async {
-    final repository = FakeClubRepository(settings);
-    await pumpPanel(tester, const Size(360, 800), repository: repository);
-    await openSettings(tester, 'event');
-    await openMore(tester);
+  testWidgets(
+    'a phase shows the league\'s attendance points, set in the league',
+    (tester) async {
+      await pumpPanel(tester, const Size(360, 800));
+      await openSettings(tester, 'event');
+      await openMore(tester);
 
-    // Below the match rules: the list builds it once scrolled to.
-    final attendance = find.widgetWithText(TextFormField, 'Attendance points');
-    await tester.scrollUntilVisible(
-      attendance,
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView).last,
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.enterText(attendance, '101');
-    await tester.pumpAndSettle();
-    await tapSave(tester);
-    expect(find.text('Between 0 and 100'), findsOneWidget);
-    expect(repository.savedAttendance, isEmpty);
-
-    await tester.enterText(attendance, '5');
-    await tester.pumpAndSettle();
-    await tapSave(tester);
-    expect(repository.savedAttendance.last, 5);
-  });
+      // Below the match rules: the list builds it once scrolled to.
+      final attendance = find.textContaining('Changed in the league settings');
+      await tester.scrollUntilVisible(
+        attendance,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(attendance, findsOneWidget);
+      expect(
+        find.widgetWithText(TextFormField, 'Attendance points'),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets('a competition shows no attendance points nor phases', (
     tester,
