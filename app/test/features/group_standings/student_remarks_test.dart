@@ -136,10 +136,9 @@ void main() {
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const ToastHost(
-            child: Scaffold(
-              body: MatStandings(eventId: 'e1', matId: 'mat1'),
-            ),
+          builder: (_, child) => ToastHost(child: child!),
+          home: const Scaffold(
+            body: MatStandings(eventId: 'e1', matId: 'mat1'),
           ),
         ),
       ),

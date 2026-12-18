@@ -290,7 +290,7 @@ class RemarksLegend extends StatelessWidget {
             spacing: AppSpacing.xs,
             children: [
               Icon(Icons.flag, size: 14, color: colors.warning),
-              Text(l10n.standingsOffMatchLegend, style: style),
+              Flexible(child: Text(l10n.standingsOffMatchLegend, style: style)),
             ],
           ),
           Row(
@@ -298,7 +298,7 @@ class RemarksLegend extends StatelessWidget {
             spacing: AppSpacing.xs,
             children: [
               Icon(Icons.edit_note, size: 16, color: colors.action),
-              Text(l10n.standingsNoteLegend, style: style),
+              Flexible(child: Text(l10n.standingsNoteLegend, style: style)),
             ],
           ),
         ],
