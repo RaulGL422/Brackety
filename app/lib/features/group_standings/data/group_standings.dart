@@ -58,6 +58,7 @@ class GroupStandings {
 
 /// [position]: 1 for the best, shared by those level. [place]: the medal, 1, 2 or 3, or 0 for
 /// none; tied ones share it. [tied]: in a tie for a medal that still waits, once the group is over.
+/// [decided]: placed by the mat manager's order or a tiebreak match.
 class StandingsRow {
   const StandingsRow({
     required this.competitorId,
@@ -67,6 +68,7 @@ class StandingsRow {
     required this.warnings,
     required this.place,
     required this.tied,
+    this.decided = false,
     this.teamNumber,
     int? position,
   }) : position = position ?? place;
@@ -81,6 +83,7 @@ class StandingsRow {
     place: json['place'] as int,
     position: json['position'] as int?,
     tied: json['tied'] as bool,
+    decided: json['decided'] as bool? ?? false,
   );
 
   final String competitorId;
@@ -92,6 +95,7 @@ class StandingsRow {
   final int position;
   final int place;
   final bool tied;
+  final bool decided;
 }
 
 typedef GroupRef = ({String eventId, String groupId});

@@ -2317,6 +2317,7 @@
   "standingsLine": "{wins, plural, =1{1 victoria} other{{wins} victorias}}, {points, plural, =1{1 punto} other{{points} puntos}}, {warnings, plural, =1{1 advertencia} other{{warnings} advertencias}}",
   "@standingsLine": {"placeholders": {"wins": {"type": "int"}, "points": {"type": "int"}, "warnings": {"type": "int"}}},
   "standingsTied": "Empatado",
+  "standingsDecided": "desempatado",
   "standingsTieTitle": "Empate: el encargado decide el orden",
   "standingsTieHint": "Ordena a los empatados del mejor al peor y guarda.",
   "standingsTieSave": "Guardar el orden",

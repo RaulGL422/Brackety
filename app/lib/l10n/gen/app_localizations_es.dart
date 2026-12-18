@@ -5100,6 +5100,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get standingsTied => 'Empatado';
 
   @override
+  String get standingsDecided => 'desempatado';
+
+  @override
   String get standingsTieTitle => 'Empate: el encargado decide el orden';
 
   @override
