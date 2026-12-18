@@ -63,6 +63,7 @@ Todo está fusionado; falta comprobarlo en debug o en la Pi.
 - [ ] Debug: cargar `yoseikan-f1` en una fecha simulada, copia, cambio y restaurar (#115, #117); `./deploy.sh debug` y `debug-stop` sin tocar producción.
 - [ ] Banner de arranque del servidor (#128) y rediseño neutro en las pantallas de la F1.
 - [ ] Campana del marcador con un iPhone en silencio.
+- [ ] Cambio de prueba (#316): en `trofeo-navidad-grupos`, acabar la 1.ª prueba de un grupo y abrir su siguiente combate (aviso, vibración, «Empezar»); Mi tapiz avisa y, con dos categorías, la cola va en orden.
 
 ## 3. Raul fuera del código (cuentas y servicios)
 - [ ] Cloudflare (túnel, hostnames, Access y WebSocket ya funcionan, 2026-12-03): crear la regla de límite de `/api/v1/auth/` (`09-despliegue.md`, paso 8) y entrar desde datos móviles en el iPhone y un Android (login, marcador y tablero en tiempo real).

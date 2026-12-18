@@ -1,3 +1,4 @@
+import 'package:brackety/features/mat/state/mat_tests.dart';
 import 'package:brackety/features/mat/ui/mat_board_screen.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
 import 'package:brackety/features/match/data/match_view.dart';
@@ -90,7 +91,12 @@ void main() {
     recommendedMatchId: recommended,
   );
 
-  Future<void> open(WidgetTester tester, MatBoard b, {Size? size}) async {
+  Future<void> open(
+    WidgetTester tester,
+    MatBoard b, {
+    Size? size,
+    MatBoard Function()? load,
+  }) async {
     tester.view.physicalSize = size ?? sizes['phone']!;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -99,7 +105,9 @@ void main() {
         overrides: [
           clubEventsOverride,
           ...quietQueueOverrides(),
-          cachedBoardProvider.overrideWith((ref, matId) async => b),
+          cachedBoardProvider.overrideWith(
+            (ref, matId) async => load?.call() ?? b,
+          ),
         ],
         child: MaterialApp(
           theme: lightTheme(),
@@ -151,6 +159,12 @@ void main() {
 
       expect(find.text('Recommended match'), findsOneWidget);
       expect(find.text('Start this match'), findsOneWidget);
+      // On a phone the tests card pushes the queue below the fold.
+      await tester.scrollUntilVisible(
+        find.text('When Suelo is over'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('To be fought'), findsOneWidget);
       expect(find.text('Suelo'), findsWidgets);
       expect(find.text('Test 1 of 2'), findsWidgets);
@@ -167,6 +181,112 @@ void main() {
       await expectLater(tester, meetsGuideline(textContrastGuideline));
     });
   }
+
+  // Two categories on one mat, each at its own test (Raul, 2026-12-18): group 1 of 4-7 años has
+  // played Suelo and opens Lucha pie; group 3 of 8-10 años still plays Pie.
+  MatBoard mixed() => MatBoard(
+    eventId: 'e1',
+    matNumber: 1,
+    groups: [
+      BoardGroup(
+        id: 'g1',
+        number: 1,
+        categoryName: '4-7 años',
+        members: [ana, bea],
+      ),
+      BoardGroup(
+        id: 'g3',
+        number: 3,
+        categoryName: '8-10 años',
+        members: [carla, dora],
+      ),
+    ],
+    matches: [
+      match(
+        'p1',
+        ana,
+        bea,
+        status: MatchStatus.finished,
+        test: 'Suelo',
+        testNumber: 1,
+        finishedAt: DateTime(2026, 12, 20, 10),
+        redScore: 1,
+      ),
+      match('q1', carla, dora, test: 'Pie', testNumber: 1, group: 3),
+      match('q2', ana, bea, test: 'Lucha pie', testNumber: 2),
+      match('q3', dora, carla, test: 'Pie', testNumber: 1, group: 3),
+      match('q4', bea, ana, test: 'Lucha pie', testNumber: 2),
+    ],
+    recommendedMatchId: 'q1',
+  );
+
+  test('each category keeps its own test; a group opening a test is told', () {
+    final tests = matTests(mixed());
+    expect(tests.map((t) => (t.category, t.current)), [
+      ('4-7 años', 2),
+      ('8-10 años', 1),
+    ]);
+    expect(tests.first.names, {1: 'Suelo', 2: 'Lucha pie'});
+    // Only the first match of group 1 in Lucha pie: not its second, not a first test.
+    expect(newTestMatchIds(mixed()), {'q2'});
+  });
+
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('with two categories the queue keeps the playing order and '
+        'each row says its test, on $device', (tester) async {
+      await open(tester, mixed(), size: size);
+
+      expect(find.text('Played now'), findsOneWidget);
+      expect(find.text('4-7 años · Test 2 of 2'), findsOneWidget);
+      expect(find.text('8-10 años · Test 1 of 2'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('New test for group 1'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('4-7 años · Lucha pie · Test 2 of 2'), findsNWidgets(2));
+      expect(find.text('New test for group 1'), findsOneWidget);
+      // No heading per test: with two categories they would alternate.
+      expect(find.text('When Pie is over'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+    });
+  }
+
+  testWidgets('when the mat moves on to the next test it says so until '
+      'Got it', (tester) async {
+    var current = board([
+      match('m1', ana, bea, test: 'Suelo', testNumber: 1),
+      match('m2', ana, bea, test: 'Lucha pie', testNumber: 2),
+    ], recommended: 'm1');
+    await open(tester, current, load: () => current);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MatBoardScreen)),
+    );
+    expect(find.text('Now: Suelo'), findsOneWidget);
+    expect(find.textContaining('The test has changed.'), findsNothing);
+
+    current = board([
+      match(
+        'm1',
+        ana,
+        bea,
+        status: MatchStatus.finished,
+        test: 'Suelo',
+        testNumber: 1,
+        finishedAt: DateTime(2026, 12, 20, 10),
+      ),
+      match('m2', ana, bea, test: 'Lucha pie', testNumber: 2),
+    ], recommended: 'm2');
+    container.invalidate(cachedBoardProvider('mat1'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Now: Lucha pie'), findsOneWidget);
+    expect(find.textContaining('The test has changed.'), findsOneWidget);
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('The test has changed.'), findsNothing);
+  });
 
   testWidgets('a long press on a row shows when it is planned', (tester) async {
     await open(
