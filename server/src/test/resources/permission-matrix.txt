@@ -45,7 +45,7 @@ GET /api/v1/events/{eventId}/exports/presets/{preset} | club
 GET /api/v1/events/{eventId}/exports/sheets | club
 GET /api/v1/events/{eventId}/groups/{groupId}/standings | temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/group-results | club
-GET /api/v1/events/{eventId}/groups/{groupId}/remarks | temporary mat_manager grouper club
+GET /api/v1/events/{eventId}/groups/{groupId}/remarks | mat_manager club
 GET /api/v1/events/{eventId}/invitations | club
 GET /api/v1/events/{eventId}/league | club
 GET /api/v1/events/{eventId}/league/candidates | club

@@ -60,8 +60,8 @@ class GroupRemarkService {
 
     @Transactional(readOnly = true)
     GroupRemark.All list(UUID eventId, UUID groupId, UUID accountId) {
-        managers.requireViewer(eventId, accountId);
-        managers.group(eventId, groupId);
+        // Why each warning was given is for the club and the group's mat manager (Raul, 2026-12-18: minors).
+        managers.require(eventId, managers.group(eventId, groupId), accountId);
         return views(eventId, groupId);
     }
 
@@ -111,6 +111,9 @@ class GroupRemarkService {
                     names.get(r.createdBy()),
                     r.createdAt(),
                     null,
+                    null,
+                    null,
+                    null,
                     null));
         }
         matches.findByEventId(eventId).stream()
@@ -120,18 +123,23 @@ class GroupRemarkService {
                     var view = snapshots.of(m);
                     for (var side : Side.values()) {
                         var fighter = side == Side.RED ? m.getRedId() : m.getBlueId();
+                        var rival = side == Side.RED ? view.blue() : view.red();
                         ParticipantRecordService.incidents(view.timeline(), side).stream()
-                                .filter(i -> !i.kind().equals(MatchEventType.DISQUALIFICATION.name())
-                                        && !i.kind().equals(ParticipantRecordService.OVERTIME_POINT))
+                                .filter(i -> !i.kind().equals(ParticipantRecordService.OVERTIME_POINT))
                                 .forEach(i -> result.add(new GroupRemark(
                                         null,
                                         fighter,
-                                        "MATCH_WARNING",
-                                        i.kind().equals(MatchEventType.WARNING.name()) ? i.reason() : null,
+                                        i.kind().equals(MatchEventType.DISQUALIFICATION.name())
+                                                ? "MATCH_DISQUALIFICATION"
+                                                : "MATCH_WARNING",
+                                        i.kind().equals(MatchEventType.ONE_HAND_WARNING.name()) ? null : i.reason(),
                                         i.by(),
                                         null,
                                         m.getOrderIndex() + 1,
-                                        view.test())));
+                                        view.test(),
+                                        m.getId(),
+                                        rival == null ? null : rival.name(),
+                                        i.clockMs())));
                     }
                 });
         return new GroupRemark.All(events.get(eventId).warningReasons(), result);

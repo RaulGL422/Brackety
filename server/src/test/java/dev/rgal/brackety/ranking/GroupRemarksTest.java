@@ -102,17 +102,29 @@ class GroupRemarksTest extends EventApiTest {
                 .andExpect(status().isOk());
         call(post(events).content("""
                                 {"type":"WARNING","side":"RED","reason":"Golpear","knownEvents":1}"""), matManager()).andExpect(status().isOk());
+        call(post(events).content("""
+                                {"type":"DISQUALIFICATION","side":"BLUE","reason":"Estrangulación","knownEvents":2}"""), matManager()).andExpect(status().isOk());
         add(UUID.randomUUID(), red, "NOTE", "Llega tarde", "club1").andExpect(status().isOk());
+        var blue = jdbc.sql("select blue_participant_id from fight_match where id = ?")
+                .param(match)
+                .query(UUID.class)
+                .single();
 
         call(get(remarks()), matManager())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.remarks.length()").value(2))
+                .andExpect(jsonPath("$.remarks.length()").value(3))
                 .andExpect(jsonPath("$.remarks[0].kind").value("NOTE"))
                 .andExpect(jsonPath("$.remarks[1].kind").value("MATCH_WARNING"))
                 .andExpect(jsonPath("$.remarks[1].competitorId").value(red.toString()))
                 .andExpect(jsonPath("$.remarks[1].text").value("Golpear"))
                 .andExpect(jsonPath("$.remarks[1].match").value(1))
-                .andExpect(jsonPath("$.remarks[1].id").doesNotExist());
+                .andExpect(jsonPath("$.remarks[1].matchId").value(match.toString()))
+                .andExpect(jsonPath("$.remarks[1].rival").value("Peque" + people.indexOf(blue) + " Prueba"))
+                .andExpect(jsonPath("$.remarks[1].clockMs").isNumber())
+                .andExpect(jsonPath("$.remarks[1].id").doesNotExist())
+                .andExpect(jsonPath("$.remarks[2].kind").value("MATCH_DISQUALIFICATION"))
+                .andExpect(jsonPath("$.remarks[2].competitorId").value(blue.toString()))
+                .andExpect(jsonPath("$.remarks[2].text").value("Estrangulación"));
     }
 
     @Test
@@ -162,6 +174,8 @@ class GroupRemarksTest extends EventApiTest {
 
     @Test
     void onlyARankedMemberOfTheGroupAndOnlyWhoDecidesTies() throws Exception {
+        // Why each one was given: only the club and the group's mat manager (Raul, 2026-12-18).
+        call(get(remarks()), "ayudante1").andExpect(status().isForbidden());
         add(UUID.randomUUID(), free, "WARNING", "Golpear", "club1").andExpect(status().isBadRequest());
         add(UUID.randomUUID(), people.get(0), "WARNING", "Golpear", "ayudante1").andExpect(status().isForbidden());
         add(UUID.randomUUID(), people.get(0), "WARNING", " ", "club1").andExpect(status().isBadRequest());
