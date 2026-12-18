@@ -32,10 +32,13 @@ class StatusTag extends StatelessWidget {
         spacing: AppSpacing.xs,
         children: [
           Icon(icon, size: 16, color: ink),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: ink, fontWeight: FontWeight.w700),
+          Flexible(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: ink, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
