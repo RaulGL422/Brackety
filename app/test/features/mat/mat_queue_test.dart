@@ -160,7 +160,11 @@ void main() {
       expect(find.text('Recommended match'), findsOneWidget);
       expect(find.text('Start this match'), findsOneWidget);
       // On a phone the tests card pushes the queue below the fold.
-      await tester.scrollUntilVisible(find.text('When Suelo is over'), 200);
+      await tester.scrollUntilVisible(
+        find.text('When Suelo is over'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('To be fought'), findsOneWidget);
       expect(find.text('Suelo'), findsWidgets);
       expect(find.text('Test 1 of 2'), findsWidgets);
@@ -235,7 +239,11 @@ void main() {
       expect(find.text('Played now'), findsOneWidget);
       expect(find.text('4-7 años · Test 2 of 2'), findsOneWidget);
       expect(find.text('8-10 años · Test 1 of 2'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('New test for group 1'), 200);
+      await tester.scrollUntilVisible(
+        find.text('New test for group 1'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('4-7 años · Lucha pie · Test 2 of 2'), findsNWidgets(2));
       expect(find.text('New test for group 1'), findsOneWidget);
       // No heading per test: with two categories they would alternate.
