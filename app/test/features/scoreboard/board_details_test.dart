@@ -292,7 +292,7 @@ void main() {
 
       expect(find.text('The test changes'), findsOneWidget);
       expect(find.text('Test 2 of 3 · Group 3'), findsOneWidget);
-      expect(find.text('No clock'), findsOneWidget);
+      expect(find.text('Time'), findsOneWidget);
       expect(find.text('First to reach 1'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await expectLater(tester, meetsGuideline(textContrastGuideline));

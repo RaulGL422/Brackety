@@ -91,7 +91,12 @@ void main() {
     recommendedMatchId: recommended,
   );
 
-  Future<void> open(WidgetTester tester, MatBoard b, {Size? size}) async {
+  Future<void> open(
+    WidgetTester tester,
+    MatBoard b, {
+    Size? size,
+    MatBoard Function()? load,
+  }) async {
     tester.view.physicalSize = size ?? sizes['phone']!;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -100,7 +105,9 @@ void main() {
         overrides: [
           clubEventsOverride,
           ...quietQueueOverrides(),
-          cachedBoardProvider.overrideWith((ref, matId) async => b),
+          cachedBoardProvider.overrideWith(
+            (ref, matId) async => load?.call() ?? b,
+          ),
         ],
         child: MaterialApp(
           theme: lightTheme(),
@@ -152,6 +159,8 @@ void main() {
 
       expect(find.text('Recommended match'), findsOneWidget);
       expect(find.text('Start this match'), findsOneWidget);
+      // On a phone the tests card pushes the queue below the fold.
+      await tester.scrollUntilVisible(find.text('When Suelo is over'), 200);
       expect(find.text('To be fought'), findsOneWidget);
       expect(find.text('Suelo'), findsWidgets);
       expect(find.text('Test 1 of 2'), findsWidgets);
@@ -226,6 +235,7 @@ void main() {
       expect(find.text('Played now'), findsOneWidget);
       expect(find.text('4-7 años · Test 2 of 2'), findsOneWidget);
       expect(find.text('8-10 años · Test 1 of 2'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('New test for group 1'), 200);
       expect(find.text('4-7 años · Lucha pie · Test 2 of 2'), findsNWidgets(2));
       expect(find.text('New test for group 1'), findsOneWidget);
       // No heading per test: with two categories they would alternate.
@@ -241,32 +251,10 @@ void main() {
       match('m1', ana, bea, test: 'Suelo', testNumber: 1),
       match('m2', ana, bea, test: 'Lucha pie', testNumber: 2),
     ], recommended: 'm1');
-    tester.view.physicalSize = sizes['phone']!;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final container = ProviderContainer(
-      overrides: [
-        clubEventsOverride,
-        ...quietQueueOverrides(),
-        cachedBoardProvider.overrideWith((ref, matId) async => current),
-      ],
+    await open(tester, current, load: () => current);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MatBoardScreen)),
     );
-    addTearDown(container.dispose);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: lightTheme(),
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            ...coreLocalizationsDelegates,
-          ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const MatBoardScreen(matId: 'mat1'),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
     expect(find.text('Now: Suelo'), findsOneWidget);
     expect(find.textContaining('The test has changed.'), findsNothing);
 
