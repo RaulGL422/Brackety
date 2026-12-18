@@ -4699,6 +4699,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'La categoría aún combate en la última fase: sus premios se entregan al acabar.';
 
   @override
+  String get errorNotInGroup => 'Ese alumno no está en este grupo.';
+
+  @override
   String get errorNotTheTie =>
       'Ordena exactamente a los empatados al primer o segundo puesto.';
 

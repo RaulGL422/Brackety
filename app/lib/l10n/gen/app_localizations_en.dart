@@ -4654,6 +4654,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The category still fights in the last phase: its prizes are handed out when it ends.';
 
   @override
+  String get errorNotInGroup => 'That student is not in this group.';
+
+  @override
   String get errorNotTheTie => 'Order exactly those tied for first or second.';
 
   @override

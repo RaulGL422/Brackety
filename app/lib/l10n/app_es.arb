@@ -2200,6 +2200,7 @@
   "errorCategoryAgesOverlap": "Dos categorías comparten edades: cada edad va a una sola.",
   "errorGroupNotOver": "El encargado desempata cuando el grupo ha acabado todos sus combates.",
   "errorLeagueCategoryNotOver": "La categoría aún combate en la última fase: sus premios se entregan al acabar.",
+  "errorNotInGroup": "Ese alumno no está en este grupo.",
   "errorNotTheTie": "Ordena exactamente a los empatados al primer o segundo puesto.",
   "errorTestsInUse": "Una categoría con grupos mantiene sus pruebas.",
   "errorTestInUse": "No se puede quitar una prueba que usa alguna categoría.",

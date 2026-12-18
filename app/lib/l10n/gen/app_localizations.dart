@@ -7368,6 +7368,12 @@ abstract class AppLocalizations {
   /// **'La categoría aún combate en la última fase: sus premios se entregan al acabar.'**
   String get errorLeagueCategoryNotOver;
 
+  /// No description provided for @errorNotInGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese alumno no está en este grupo.'**
+  String get errorNotInGroup;
+
   /// No description provided for @errorNotTheTie.
   ///
   /// In es, this message translates to:
