@@ -16,7 +16,7 @@ public record ParticipantRecord(StandingRow standing, List<RecordMatch> matches,
     /**
      * {@code side}: RED or BLUE. {@code asGhost}: they (or their team) fill the group in and score nothing here.
      * {@code team}: the team's number when they fight with one. {@code endReason}: POINTS, TIME, DISQUALIFICATION or
-     * null. Warnings and points are their side's; {@code incidents}, each of those warnings and a disqualification.
+     * null. {@code winnerSide}: RED or BLUE once finished with a winner (a decided tie too), null on a draw. Warnings and points are their side's; {@code incidents}, each of those warnings and a disqualification.
      */
     public record RecordMatch(
             UUID matchId,
@@ -34,6 +34,7 @@ public record ParticipantRecord(StandingRow standing, List<RecordMatch> matches,
             boolean disqualified,
             boolean rivalDisqualified,
             String endReason,
+            String winnerSide,
             List<Incident> incidents) {}
 
     /**

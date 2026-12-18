@@ -278,7 +278,8 @@ class MatBoardService {
                 test == null ? null : test.name(),
                 test == null ? null : test.number(),
                 test == null ? null : test.of(),
-                m.getFinishedAt());
+                m.getFinishedAt(),
+                m.getStatus() == Match.Status.FINISHED ? m.getWinnerSide() : null);
     }
 
     private void requireBoardAccess(Mat mat, UUID accountId) {

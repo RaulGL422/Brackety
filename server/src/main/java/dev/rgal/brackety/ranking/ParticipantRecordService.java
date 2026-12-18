@@ -151,6 +151,7 @@ class ParticipantRecordService {
                             own.disqualified(),
                             rival.disqualified(),
                             view.endReason(),
+                            m.getStatus() == Match.Status.FINISHED ? m.getWinnerSide() : null,
                             incidents(view.timeline(), side));
                 })
                 .sorted(Comparator.comparing(RecordMatch::matNumber, Comparator.nullsLast(Comparator.naturalOrder()))

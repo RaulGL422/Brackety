@@ -2850,8 +2850,6 @@
   "groupCreatedOtherCategory": "Ir a otra categoría",
   "clubMatLive": "En directo",
   "clubMatWatchFull": "Ver en pantalla completa",
-  "clubMatScore": "Rojo {red}, azul {blue}",
-  "@clubMatScore": {"placeholders": {"red": {"type": "int"}, "blue": {"type": "int"}}},
   "clubMatWaiting": "Esperando combate",
   "clubMatWaitingBody": "Cuando el encargado empiece el siguiente, lo verás aquí en directo.",
   "clubMatLastFinished": "Último acabado a las {time}",

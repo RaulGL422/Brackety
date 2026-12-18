@@ -10446,12 +10446,6 @@ abstract class AppLocalizations {
   /// **'Ver en pantalla completa'**
   String get clubMatWatchFull;
 
-  /// No description provided for @clubMatScore.
-  ///
-  /// In es, this message translates to:
-  /// **'Rojo {red}, azul {blue}'**
-  String clubMatScore(int red, int blue);
-
   /// No description provided for @clubMatWaiting.
   ///
   /// In es, this message translates to:
