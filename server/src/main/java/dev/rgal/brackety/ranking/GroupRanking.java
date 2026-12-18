@@ -80,9 +80,9 @@ final class GroupRanking {
 
     /**
      * {@code position}: 1 for the best, shared by those level. {@code medal}: 1, 2, 3, or 0 for none. {@code tied}: in
-     * a tie that waits for something.
+     * a tie that waits for something. {@code decided}: placed by the mat manager's order or a tiebreak match.
      */
-    record Ranked(Tally tally, int position, int medal, boolean tied) {
+    record Ranked(Tally tally, int position, int medal, boolean tied, boolean decided) {
         /** As the club and the mat manager see it: {@code who} null for someone no longer entered. */
         GroupStandings.Row row(Competitor who) {
             return new GroupStandings.Row(
@@ -96,7 +96,8 @@ final class GroupRanking {
                     tally.note,
                     position,
                     medal,
-                    tied);
+                    tied,
+                    decided);
         }
     }
 
@@ -113,6 +114,9 @@ final class GroupRanking {
     private final PodiumRules rules;
     private final List<Result> results;
     private final Map<UUID, Integer> decision;
+
+    /** Those a tie left level until the mat manager's order or a tiebreak match placed them. */
+    private final Set<UUID> settled = new HashSet<>();
 
     private GroupRanking(PodiumRules rules, List<Result> results, Map<UUID, Integer> decision) {
         this.rules = rules;
@@ -163,6 +167,7 @@ final class GroupRanking {
                 if (decision.keySet().equals(ids(block))) {
                     var ordered = new ArrayList<>(block);
                     ordered.sort(Comparator.comparingInt(t -> decision.get(t.id)));
+                    settled.addAll(ids(block));
                     ordered.forEach(t -> out.add(new Slot(List.of(t), Kind.ONE, null)));
                 } else {
                     out.add(new Slot(block, Kind.WAITING, Pending.DECIDE));
@@ -183,6 +188,7 @@ final class GroupRanking {
                             .count();
                     var sorted = new ArrayList<>(block);
                     sorted.sort(Comparator.comparingInt(won).reversed());
+                    settled.addAll(ids);
                     // Still level after their tiebreak (a draw, a circle of three): the club orders them.
                     for (var part : split(sorted, won)) {
                         resolve(part, Tie.CLUB, 0, out);
@@ -217,11 +223,14 @@ final class GroupRanking {
             var position = rows.size() + 1;
             var n = slot.tallies().size();
             switch (slot.kind()) {
-                case ONE -> rows.add(new Ranked(slot.tallies().getFirst(), position, rules.medal(index++), false));
+                case ONE -> {
+                    var t = slot.tallies().getFirst();
+                    rows.add(new Ranked(t, position, rules.medal(index++), false, settled.contains(t.id)));
+                }
                 // They share one place: the next one takes the next medal.
                 case SHARED -> {
                     var medal = rules.medal(index++);
-                    slot.tallies().forEach(t -> rows.add(new Ranked(t, position, medal, false)));
+                    slot.tallies().forEach(t -> rows.add(new Ranked(t, position, medal, false, false)));
                 }
                 case WAITING -> {
                     var first = rules.medal(index);
@@ -230,7 +239,7 @@ final class GroupRanking {
                     if (tied && pending == null) {
                         pending = slot.waits();
                     }
-                    slot.tallies().forEach(t -> rows.add(new Ranked(t, position, first, tied)));
+                    slot.tallies().forEach(t -> rows.add(new Ranked(t, position, first, tied, false)));
                     index += n;
                 }
             }

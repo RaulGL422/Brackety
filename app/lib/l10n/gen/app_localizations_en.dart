@@ -5057,6 +5057,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get standingsTied => 'Tied';
 
   @override
+  String get standingsDecided => 'tiebreak decided';
+
+  @override
   String get standingsTieTitle => 'Tie: the mat manager decides the order';
 
   @override

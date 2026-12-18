@@ -116,6 +116,8 @@ class GroupRankingTest {
         assertThat(decided.pending()).isNull();
         assertThat(decided.rows().get(1).tally()).isEqualTo(c);
         assertThat(medals(decided)).containsExactly(1, 2, 3, 3);
+        assertThat(decided.rows().stream().map(Ranked::decided)).containsExactly(false, true, true, false);
+        assertThat(outcome.rows().stream().anyMatch(Ranked::decided)).isFalse();
     }
 
     @Test
@@ -155,6 +157,7 @@ class GroupRankingTest {
         assertThat(fought.pending()).isNull();
         assertThat(fought.rows().get(1).tally()).isEqualTo(c);
         assertThat(medals(fought)).containsExactly(1, 2, 3);
+        assertThat(fought.rows().stream().map(Ranked::decided)).containsExactly(false, true, true);
     }
 
     @Test

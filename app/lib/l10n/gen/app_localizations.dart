@@ -8004,6 +8004,12 @@ abstract class AppLocalizations {
   /// **'Empatado'**
   String get standingsTied;
 
+  /// No description provided for @standingsDecided.
+  ///
+  /// In es, this message translates to:
+  /// **'desempatado'**
+  String get standingsDecided;
+
   /// No description provided for @standingsTieTitle.
   ///
   /// In es, this message translates to:

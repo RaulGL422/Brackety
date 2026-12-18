@@ -2,7 +2,6 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/status_tag.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../group_standings/data/group_standings.dart';
 import '../../group_standings/state/group_remarks.dart';
@@ -272,7 +271,7 @@ class _GroupCard extends ConsumerWidget {
                 Expanded(
                   child: _Title(group: group, muted: muted),
                 ),
-                if (s != null) _State(done: s.complete),
+                if (s != null) MatGroupState(done: s.complete),
               ],
             ),
             if (s == null && standings.hasError)
@@ -320,29 +319,6 @@ class _Title extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// Provisional or final, with its icon and word.
-class _State extends StatelessWidget {
-  const _State({required this.done});
-
-  final bool done;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = BracketyColors.of(context);
-    final (fill, ink) = done
-        ? (colors.successContainer, colors.onSuccessContainer)
-        : (theme.colorScheme.surfaceContainerHigh, theme.colorScheme.onSurface);
-    return StatusTag(
-      icon: done ? Icons.check_circle_outline : Icons.hourglass_bottom,
-      label: done ? l10n.standingsDone : l10n.standingsDraft,
-      fill: fill,
-      ink: ink,
-    );
-  }
 }
 
 /// The tie, framed in amber: it holds the group's medals.

@@ -104,6 +104,7 @@ class _Row extends StatelessWidget {
         if (row.offMatchWarnings > 0) l10n.standingsOffMatchLegend,
         if (row.note) l10n.standingsNoteLegend,
         if (row.tied) l10n.standingsTied,
+        if (row.decided) l10n.standingsDecided,
       ].join('. '),
       button: onTap != null,
       selected: selected,
@@ -139,34 +140,7 @@ class _Row extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: Row(
-            spacing: AppSpacing.xs,
-            children: [
-              Flexible(
-                child: Text(
-                  name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyLarge,
-                ),
-              ),
-              if (row.note)
-                Icon(
-                  Icons.edit_note,
-                  size: 18,
-                  color: BracketyColors.of(context).action,
-                ),
-              if (row.tied)
-                Tooltip(
-                  message: l10n.standingsTied,
-                  child: Icon(
-                    Icons.balance,
-                    size: 18,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-            ],
-          ),
+          child: _Name(row: row, name: name),
         ),
         _Number(row.wins),
         _Number(row.points),
@@ -178,6 +152,58 @@ class _Row extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// The name, «desempatado» when the mat manager or a match placed it, the note's pencil and the tie.
+class _Name extends StatelessWidget {
+  const _Name({required this.row, required this.name});
+
+  final StandingsRow row;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Row(
+      spacing: AppSpacing.xs,
+      children: [
+        Flexible(
+          child: Text(
+            name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyLarge,
+          ),
+        ),
+        if (row.decided)
+          Flexible(
+            child: Text(
+              l10n.standingsDecided,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        if (row.note)
+          Icon(
+            Icons.edit_note,
+            size: 18,
+            color: BracketyColors.of(context).action,
+          ),
+        if (row.tied)
+          Tooltip(
+            message: l10n.standingsTied,
+            child: Icon(
+              Icons.balance,
+              size: 18,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// A figure of the table, right-aligned with even digits so the columns line up.
