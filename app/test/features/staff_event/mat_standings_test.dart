@@ -152,6 +152,11 @@ void main() {
 
       // Opened, the group shows its whole table, the tie it settled marked.
       expect(find.text('Daniel Moreno Ruiz'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Group 1, 4-7 años'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Group 1, 4-7 años'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
@@ -177,11 +182,25 @@ void main() {
 
     expect(find.text('Every group on Mat 1 has finished'), findsOneWidget);
     expect(find.text('In play (0)'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Finished (1)'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Finished (1)'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Group 1, 4-7 años'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Group 1, 4-7 años'));
     await tester.pumpAndSettle();
-    expect(find.text('Daniel Moreno Ruiz'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Daniel Moreno Ruiz'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(tester.takeException(), isNull);
   });
 }
