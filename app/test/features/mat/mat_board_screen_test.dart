@@ -1,5 +1,6 @@
 import 'package:brackety/features/mat/ui/mat_board_screen.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
+import 'package:brackety/features/match/data/match_view.dart';
 import 'package:brackety/features/offline/state/board_providers.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
@@ -39,6 +40,7 @@ void main() {
     status: status,
     redScore: status == MatchStatus.finished ? 4 : 0,
     blueScore: status == MatchStatus.finished ? 15 : 0,
+    winner: status == MatchStatus.finished ? Side.blue : null,
     available: available,
     redCorner: redCorner,
     blueCorner: blueCorner,
@@ -246,10 +248,15 @@ void main() {
           200,
           scrollable: find.byType(Scrollable).last,
         );
-        expect(find.text('4 – 15'), findsNothing);
+        expect(find.text('15'), findsNothing);
         await tester.tap(find.text('Fought'));
         await tester.pumpAndSettle();
-        expect(find.text('4 – 15'), findsOneWidget);
+        // Each side's points on its own line, «Wins» on the winner's.
+        expect(find.text('15'), findsOneWidget);
+        expect(
+          tester.getCenter(find.text('Wins')).dy,
+          moreOrLessEquals(tester.getCenter(find.text('15')).dy, epsilon: 2),
+        );
         expect(tester.takeException(), isNull);
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

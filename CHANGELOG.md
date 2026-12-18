@@ -6,6 +6,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+- Combates acabados (tablero y cola del encargado, ficha del combate, historial del alumno): cada uno con sus puntos al lado de su nombre y «Gana» con copa en el ganador. La cola ya no marca como ganador al descalificado ni deja sin ganador el empate decidido; la descarga de combates tampoco pone «Empate» en ese caso.
 - Marcador: el móvil vibra también cuando quedan 10 segundos (con «Vibrar» activado en Ajustes).
 - Marcador: en un empate que decide el encargado, «Gana …» ya se lee en modo oscuro y con el competidor blanco.
 - Superadmin: «Finalizar a la fuerza» en el detalle del evento (con motivo y nombre), aunque haya combates en curso o en revisión.

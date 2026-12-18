@@ -2010,7 +2010,6 @@
   "groupCreatedOtherCategory": "Go to another category",
   "clubMatLive": "Live",
   "clubMatWatchFull": "Watch full screen",
-  "clubMatScore": "Red {red}, blue {blue}",
   "clubMatWaiting": "Waiting for a match",
   "clubMatWaitingBody": "When the mat manager starts the next one, you will see it here live.",
   "clubMatLastFinished": "Last one finished at {time}",

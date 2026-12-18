@@ -1,5 +1,6 @@
 import 'package:brackety/features/mat/ui/mat_board_screen.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
+import 'package:brackety/features/match/data/match_view.dart';
 import 'package:brackety/features/offline/state/board_providers.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
@@ -41,6 +42,7 @@ void main() {
     int group = 1,
     DateTime? plannedAt,
     bool inReview = false,
+    Side? winner,
   }) => BoardMatch(
     id: id,
     groupId: 'g$group',
@@ -58,6 +60,7 @@ void main() {
     finishedAt: finishedAt,
     plannedAt: plannedAt,
     inReview: inReview,
+    winner: winner,
   );
 
   MatBoard board(
@@ -239,6 +242,7 @@ void main() {
           status: MatchStatus.finished,
           finishedAt: DateTime(2026, 12, 20, 10),
           redScore: 1,
+          winner: Side.red,
         ),
         match(
           'm2',
@@ -247,20 +251,62 @@ void main() {
           status: MatchStatus.finished,
           finishedAt: DateTime(2026, 12, 20, 11),
           blueScore: 2,
+          winner: Side.blue,
         ),
         match('m3', ana, carla),
       ], recommended: 'm3'),
     );
 
-    expect(find.text('1 – 0'), findsNothing);
+    expect(find.text('Wins'), findsNothing);
     await tester.tap(find.text('Fought'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Wins'), findsNWidgets(2));
     expect(
-      tester.getTopLeft(find.text('0 – 2')).dy,
-      lessThan(tester.getTopLeft(find.text('1 – 0')).dy),
+      tester.getTopLeft(find.text('Dora')).dy,
+      lessThan(tester.getTopLeft(find.text('Bea')).dy),
     );
   });
+
+  testWidgets(
+    '«Wins» goes to the winner the server names, not to the most points',
+    (tester) async {
+      // Ana scored more but was disqualified; a 1-1 tie the mat manager gave to Dora.
+      await open(
+        tester,
+        board([
+          match(
+            'm1',
+            ana,
+            bea,
+            status: MatchStatus.finished,
+            finishedAt: DateTime(2026, 12, 20, 10),
+            redScore: 6,
+            blueScore: 3,
+            winner: Side.blue,
+          ),
+          match(
+            'm2',
+            carla,
+            dora,
+            status: MatchStatus.finished,
+            finishedAt: DateTime(2026, 12, 20, 11),
+            redScore: 1,
+            blueScore: 1,
+            winner: Side.blue,
+          ),
+        ]),
+      );
+
+      final wins = find.text('Wins');
+      expect(wins, findsNWidgets(2));
+      double y(Finder f) => tester.getCenter(f).dy;
+      for (final (i, name) in ['Dora', 'Bea'].indexed) {
+        expect(y(wins.at(i)), moreOrLessEquals(y(find.text(name)), epsilon: 2));
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('all played: says so and shows the played ones', (tester) async {
     await open(
@@ -278,6 +324,7 @@ void main() {
     );
 
     expect(find.text('Nothing to play'), findsOneWidget);
-    expect(find.text('1 – 0'), findsOneWidget);
+    expect(find.text('Ana'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
   });
 }

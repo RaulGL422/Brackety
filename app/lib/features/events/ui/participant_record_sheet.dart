@@ -8,6 +8,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../match/data/mat_board.dart';
 import '../../match/ui/mat_label.dart';
 import '../../match/ui/undo_text.dart';
+import '../../match/ui/winner_tag.dart';
 import '../data/participant_record.dart';
 import '../state/club_providers.dart';
 import '../state/events_providers.dart';
@@ -105,7 +106,7 @@ class _RecordView extends ConsumerWidget {
               _Incidents(phases: [(name: null, matches: record.matches)]),
             const SizedBox(height: AppSpacing.m),
             if (record.matches.isEmpty) Text(l10n.recordNoMatches),
-            for (final m in record.matches) _MatchCard(match: m),
+            for (final m in record.matches) _MatchCard(match: m, name: name),
           ],
         );
       },
@@ -244,24 +245,23 @@ class _IncidentTile extends StatelessWidget {
 }
 
 class _MatchCard extends StatelessWidget {
-  const _MatchCard({required this.match});
+  const _MatchCard({required this.match, required this.name});
 
   final RecordMatch match;
+
+  /// The participant whose day this is.
+  final String name;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     final m = match;
     final started = m.status != MatchStatus.pending;
-    final result = m.status != MatchStatus.finished
-        ? null
-        : m.points > m.rivalPoints
-        ? l10n.recordWon
-        : m.points < m.rivalPoints
-        ? l10n.recordLost
-        : l10n.recordDraw;
+    final result = switch (m.won) {
+      true => l10n.recordWon,
+      false => l10n.recordLost,
+      null => l10n.recordDraw,
+    };
     final notes = [
       if (m.team != null) l10n.teamName(m.team!),
       if (m.asGhost) l10n.recordAsGhost,
@@ -273,32 +273,32 @@ class _MatchCard extends StatelessWidget {
     return Card(
       child: ListTile(
         onTap: () => context.push('/club/matches/${m.matchId}'),
-        leading: Icon(
-          Icons.circle,
-          size: 14,
-          color: m.red ? CompetitorColor.red.color : CompetitorColor.blue.color,
-          semanticLabel: m.red ? l10n.cornerRed : l10n.cornerBlue,
+        // Red over blue, as on the mat: each side's points beside its name.
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 2,
+          children: [
+            for (final (redLine, own) in [(true, m.red), (false, !m.red)])
+              ResultLine(
+                color: (redLine ? CompetitorColor.red : CompetitorColor.blue)
+                    .color,
+                name: own ? name : m.rival,
+                score: started ? (own ? m.points : m.rivalPoints) : null,
+                winner: m.status == MatchStatus.finished && m.won == own,
+              ),
+          ],
         ),
-        title: Text(l10n.recordVs(m.rival)),
         subtitle: Text(
           [
-            l10n.recordWhere(matLabel(l10n, m.matNumber), m.groupNumber),
             switch (m.status) {
               MatchStatus.pending => l10n.matchNotStarted,
               MatchStatus.inProgress => l10n.matchLive,
-              MatchStatus.finished => result!,
+              MatchStatus.finished => result,
             },
+            l10n.recordWhere(matLabel(l10n, m.matNumber), m.groupNumber),
             ...notes,
           ].join(' · '),
         ),
-        trailing: started
-            ? Text(
-                '${m.points} - ${m.rivalPoints}',
-                style: text.titleLarge?.copyWith(
-                  color: m.disqualified ? scheme.error : null,
-                ),
-              )
-            : null,
       ),
     );
   }

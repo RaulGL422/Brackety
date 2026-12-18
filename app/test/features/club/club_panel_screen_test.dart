@@ -410,6 +410,7 @@ void main() {
                   disqualified: false,
                   rivalDisqualified: false,
                   endReason: 'POINTS',
+                  won: false,
                   incidents: [
                     Incident(
                       kind: IncidentKind.warning,
@@ -665,10 +666,18 @@ void main() {
         find.text('Attendance 10 + matches 30 = 40 points'),
         findsOneWidget,
       );
-      expect(find.text('Against Bea Test'), findsOneWidget);
-      expect(find.text('3 - 15'), findsOneWidget);
+      // Red over blue, each with its points; «Wins» on Bea's line, though Zoe's is the record.
+      expect(find.text('15'), findsOneWidget);
       expect(
-        find.textContaining('Mat 2 · Group 3 · Lost · 1 warning'),
+        tester.getCenter(find.text('Wins')).dy,
+        moreOrLessEquals(tester.getCenter(find.text('15')).dy, epsilon: 2),
+      );
+      expect(
+        tester.getTopLeft(find.text('3')).dy,
+        lessThan(tester.getTopLeft(find.text('15')).dy),
+      );
+      expect(
+        find.textContaining('Lost · Mat 2 · Group 3 · 1 warning'),
         findsOneWidget,
       );
       await tester.scrollUntilVisible(
