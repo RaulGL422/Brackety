@@ -297,14 +297,46 @@ class _DoneGroups extends StatelessWidget {
         ),
         children: [
           for (final (group, standings) in done)
-            ListTile(
-              title: Text(
-                '${l10n.bandGroup(group.number)}, ${group.categoryName}',
-              ),
-              subtitle: Text(_podium(l10n, standings.rows)),
-            ),
+            _DoneGroup(group: group, standings: standings),
         ],
       ),
+    );
+  }
+}
+
+/// A finished group: its podium in a line, its whole table when opened (Raul, 2026-12-18).
+class _DoneGroup extends StatelessWidget {
+  const _DoneGroup({required this.group, required this.standings});
+
+  final BoardGroup group;
+  final GroupStandings standings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ExpansionTile(
+      shape: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+      collapsedShape: Border(
+        top: BorderSide(color: Theme.of(context).dividerColor),
+      ),
+      minTileHeight: AppSizes.touchTarget + AppSpacing.s,
+      childrenPadding: const EdgeInsets.fromLTRB(
+        AppSpacing.l,
+        0,
+        AppSpacing.l,
+        AppSpacing.l,
+      ),
+      title: Wrap(
+        spacing: AppSpacing.s,
+        runSpacing: AppSpacing.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text('${l10n.bandGroup(group.number)}, ${group.categoryName}'),
+          const _State(done: true),
+        ],
+      ),
+      subtitle: Text(_podium(l10n, standings.rows)),
+      children: [StandingsTable(rows: standings.rows)],
     );
   }
 }

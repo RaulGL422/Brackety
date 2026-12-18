@@ -20,7 +20,12 @@ void main() {
     'desktop': Size(1440, 900),
   };
 
-  StandingsRow row(String name, int place, {bool tied = false}) => StandingsRow(
+  StandingsRow row(
+    String name,
+    int place, {
+    bool tied = false,
+    bool decided = false,
+  }) => StandingsRow(
     competitorId: name,
     name: name,
     wins: 3 - place,
@@ -28,6 +33,7 @@ void main() {
     warnings: 0,
     place: place,
     tied: tied,
+    decided: decided,
   );
 
   BoardGroup group(String id, int number) => BoardGroup(
@@ -55,8 +61,8 @@ void main() {
     complete: true,
     awaitsMatManager: false,
     rows: [
-      row('Alba Martín Romero', 1),
-      row('Sofía López Pérez', 2),
+      row('Alba Martín Romero', 1, decided: true),
+      row('Sofía López Pérez', 2, decided: true),
       row('Leo García Díaz', 3),
       row('Daniel Moreno Ruiz', 3),
     ],
@@ -143,6 +149,22 @@ void main() {
         ),
         findsOneWidget,
       );
+
+      // Opened, the group shows its whole table, the tie it settled marked.
+      expect(find.text('Daniel Moreno Ruiz'), findsNothing);
+      await tester.tap(find.text('Group 1, 4-7 años'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Daniel Moreno Ruiz'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Alba Martín Romero'), findsOneWidget);
+      expect(find.text('tiebreak decided'), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
     });
   }
 
@@ -155,6 +177,11 @@ void main() {
 
     expect(find.text('Every group on Mat 1 has finished'), findsOneWidget);
     expect(find.text('In play (0)'), findsNothing);
+    await tester.tap(find.text('Finished (1)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Group 1, 4-7 años'));
+    await tester.pumpAndSettle();
+    expect(find.text('Daniel Moreno Ruiz'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

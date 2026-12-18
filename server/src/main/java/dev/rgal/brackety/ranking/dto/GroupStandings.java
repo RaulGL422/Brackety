@@ -26,7 +26,8 @@ public record GroupStandings(
     /**
      * Best first. {@code competitorId}: a participant or a team ({@code teamNumber}). {@code position}: 1 for the best,
      * shared by those level. {@code place}: the medal, 1, 2 or 3, or 0 for none; tied competitors share it.
-     * {@code tied}: in a tie for a medal that still waits, once the group is over.
+     * {@code tied}: in a tie for a medal that still waits, once the group is over. {@code decided}: its place came from
+     * the mat manager's order or a tiebreak match.
      */
     public record Row(
             UUID competitorId,
@@ -37,5 +38,6 @@ public record GroupStandings(
             int warnings,
             int position,
             int place,
-            boolean tied) {}
+            boolean tied,
+            boolean decided) {}
 }

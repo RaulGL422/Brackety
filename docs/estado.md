@@ -29,6 +29,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 - Directo: medallas solo en torneos y con scroll, «Combates repartidos» arriba, 5 últimos resultados y «Ver más» (#294). Superadmin: «Finalizar a la fuerza» (`modulos/superadmin-reportes.md`, #295).
 - Rediseño de la pantalla de la liga, premios configurables y ajustes de fase/torneo/liga: propuesta en otra sesión (`feat/liga`).
 - Pantalla de la liga y premios (`producto/premios.md`): decidido, en curso (`feat/liga`, #296; `feat/premios`).
+- Clasificación del encargado: los grupos acabados se despliegan con su tabla y los desempates decididos marcados: en PR (`feat/staff-done-standings`).
 - Esperando a Raul: puntuación de la F2 y las preguntas de `pendientes.md`.
 
 ## Módulos
