@@ -47,8 +47,12 @@ class DecideButton extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(l10n.decideWins(name), style: text.headlineMedium),
-              Text(how, style: text.titleSmall),
+              // The theme styles carry onSurface, which would hide the button's own ink in dark mode.
+              Text(
+                l10n.decideWins(name),
+                style: text.headlineMedium?.copyWith(color: color.color),
+              ),
+              Text(how, style: text.titleSmall?.copyWith(color: color.color)),
             ],
           ),
         ),
