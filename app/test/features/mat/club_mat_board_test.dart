@@ -117,10 +117,14 @@ void main() {
     await open(tester, board([match('m2', MatchStatus.inProgress, red: 2)]));
 
     expect(find.text('Live'), findsOneWidget);
-    // Each side's points beside its name: red's 2 above blue's 1.
+    // Each side's points go with its name, also for a screen reader.
     expect(
-      tester.getTopLeft(find.text('2')).dy,
-      lessThan(tester.getTopLeft(find.text('1')).dy),
+      find.bySemanticsLabel(RegExp(r'Red: Mateo Ruiz García\. 2\b')),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp(r'Blue: Lucía Gómez Ruiz\. 1\b')),
+      findsOneWidget,
     );
     expect(find.text('Watch full screen'), findsOneWidget);
     expect(find.text('Waiting for a match'), findsNothing);
