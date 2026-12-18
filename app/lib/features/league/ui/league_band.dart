@@ -53,13 +53,17 @@ class LeagueBand extends StatelessWidget {
               ),
             )
           else
-            SizedBox(
-              height: 124,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: tiles.length,
-                separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.s),
-                itemBuilder: (_, i) => SizedBox(width: 160, child: tiles[i]),
+            // As tall as the longest tile: a state may wrap with a large font.
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.s,
+                  children: [
+                    for (final t in tiles) SizedBox(width: 160, child: t),
+                  ],
+                ),
               ),
             ),
         ],

@@ -109,13 +109,14 @@ class LeaguePrizeService {
     void deliver(UUID eventId, String categoryName, UUID accountId, boolean delivered) {
         var event = allowed(eventId, accountId);
         var key = new LeaguePrizeDelivery.Key(event.getLeagueId(), categoryName);
+        var podium = podiums(event).get(categoryName);
+        // Undoing one handed out stays possible if the category has gone from the standings since.
+        if (podium == null && !(!delivered && deliveries.existsById(key))) {
+            throw EventException.notFound();
+        }
         if (!delivered) {
             deliveries.deleteById(key);
             return;
-        }
-        var podium = podiums(event).get(categoryName);
-        if (podium == null) {
-            throw EventException.notFound();
         }
         if (!readyCategories(event, Set.of(categoryName)).contains(categoryName)) {
             throw EventException.conflict("LEAGUE_CATEGORY_NOT_OVER", "The category still fights in the last phase.");

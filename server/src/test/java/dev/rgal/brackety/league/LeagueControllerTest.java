@@ -234,6 +234,8 @@ class LeagueControllerTest extends EventApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(nineTen + ".ready").value(contains(false)))
                 .andExpect(jsonPath(nineTen + ".places[0].firstName").value(contains("Ana")));
+        // Neither marked nor undone in a category the league does not have.
+        call(put(prizes + "/Nadie").content("{\"delivered\":false}"), "club1").andExpect(status().isNotFound());
         call(put(prizes + "/9-10").content("{\"delivered\":true}"), "club1")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("LEAGUE_CATEGORY_NOT_OVER"));

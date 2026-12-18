@@ -256,9 +256,10 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    expect(repository.attendance, [
-      (10, {2: 11}),
-    ]);
+    // Records compare their map by identity: field by field.
+    expect(repository.attendance, hasLength(1));
+    expect(repository.attendance.single.$1, 10);
+    expect(repository.attendance.single.$2, {2: 11});
     expect(tester.takeException(), isNull);
   });
 }
