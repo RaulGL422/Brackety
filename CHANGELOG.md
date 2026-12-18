@@ -9,6 +9,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 - Superadmin: «Finalizar a la fuerza» en el detalle del evento (con motivo y nombre), aunque haya combates en curso o en revisión.
 - Directo: «Medallas por entregar» solo en torneos (la liga entrega al acabar) y con scroll; «Combates repartidos» sube encima de los tapices; «Últimos resultados» enseña 5 y «Ver más».
 - Marcador: botón «Ver reglamento» arriba; si la prueba del combate tiene reglamento propio, abre ese directamente (si no, el general).
+- Directo: pulsar un combate de «Últimos resultados» abre ese combate.
 
 ## 0.11.0 (2026-12-14)
 

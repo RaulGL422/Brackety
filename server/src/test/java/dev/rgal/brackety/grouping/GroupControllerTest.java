@@ -297,6 +297,7 @@ class GroupControllerTest extends EventApiTest {
                 .andExpect(jsonPath("$[0].timeline[0].played").value(1))
                 .andExpect(jsonPath("$[0].timeline[0].matches").value(6))
                 .andExpect(jsonPath("$[0].recent", hasSize(1)))
+                .andExpect(jsonPath("$[0].recent[0].matchId").value(matchId(0, 1)))
                 .andExpect(jsonPath("$[0].recent[0].match.group").value(1))
                 .andExpect(jsonPath("$[0].recent[0].finishedAt").isNotEmpty())
                 .andExpect(jsonPath("$[1].recent", hasSize(0)))

@@ -45,8 +45,8 @@ public record MatOverview(
             Integer tests,
             Instant startedAt) {}
 
-    /** A finished match: {@code winner} RED, BLUE or null (a draw); {@code seconds} from its start to its end. */
-    public record Result(MatMatch match, String winner, Instant finishedAt, long seconds) {}
+    /** A finished match, {@code matchId} to open it: {@code winner} RED, BLUE or null (a draw); {@code seconds} from its start to its end. */
+    public record Result(UUID matchId, MatMatch match, String winner, Instant finishedAt, long seconds) {}
 
     /** {@code state}: DONE, LIVE or TODO; {@code played} of its {@code matches} on the mat. */
     public record Stretch(
