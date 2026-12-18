@@ -142,6 +142,8 @@ void main() {
         tester.getTopLeft(find.text('Finished (1)')).dy,
         greaterThan(tester.getTopLeft(find.text('In play (1)')).dy),
       );
+      await tester.ensureVisible(find.text('Finished (1)'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Finished (1)'));
       await tester.pumpAndSettle();
       expect(
@@ -181,6 +183,11 @@ void main() {
 
     expect(find.text('Every group on Mat 1 has finished'), findsOneWidget);
     expect(find.text('In play (0)'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Finished (1)'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.ensureVisible(find.text('Finished (1)'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Finished (1)'));
