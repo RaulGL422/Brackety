@@ -26,9 +26,7 @@ import '../features/grouping/ui/group_builder_screen.dart';
 import '../features/grouping/ui/team_category_screen.dart';
 import '../features/home/ui/events_screen.dart';
 import '../features/importing/ui/import_screen.dart';
-import '../features/league/ui/league_prizes_screen.dart';
-import '../features/league/ui/league_screen.dart';
-import '../features/league/ui/league_settings_screen.dart';
+import '../features/league/ui/league_routes.dart';
 import '../features/legal/ui/legal_page_screen.dart';
 import '../features/mat/ui/mat_board_screen.dart';
 import '../features/scoreboard/ui/match_watch_screen.dart';
@@ -326,32 +324,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           draftId: state.uri.queryParameters['draft'],
         ),
       ),
-      GoRoute(
-        path: '/leagues/:eventId/prizes',
-        builder: (_, state) => LeaguePrizesScreen(
-          eventId: longId(state.pathParameters['eventId']!),
-        ),
-      ),
-      GoRoute(
-        path: '/leagues/:eventId/settings',
-        builder: (_, state) => LeagueSettingsScreen(
-          eventId: longId(state.pathParameters['eventId']!),
-        ),
-      ),
-      GoRoute(
-        path: '/leagues/:eventId/settings/:page',
-        builder: (_, state) => LeagueSettingsScreen(
-          eventId: longId(state.pathParameters['eventId']!),
-          page: state.pathParameters['page'],
-        ),
-      ),
-      GoRoute(
-        path: '/leagues/:eventId',
-        builder: (_, state) => LeagueScreen(
-          key: ValueKey(state.pathParameters['eventId']),
-          eventId: longId(state.pathParameters['eventId']!),
-        ),
-      ),
+      ...leagueRoutes(),
       ...clubPanelRoutes(),
       GoRoute(
         path: '/events/:eventId/mat-groups',

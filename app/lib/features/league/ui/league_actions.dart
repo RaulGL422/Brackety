@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
+import '../data/league_models.dart';
 import '../data/league_repository.dart';
 import '../state/league_providers.dart';
 
@@ -39,6 +41,37 @@ Future<bool> changeLeague(
   }
 }
 
+/// Saves [league] with what a settings page changes; the rest as it is.
+Future<bool> saveLeague(
+  BuildContext context,
+  WidgetRef ref,
+  String eventId,
+  League league, {
+  String? name,
+  Podium? podium,
+  List<CategoryPodium>? categoryPodiums,
+  bool? globalStandings,
+  int? plannedPhases,
+  List<PlannedPhase>? plan,
+  int? attendancePoints,
+  Map<int, int>? phaseAttendance,
+}) => changeLeague(
+  context,
+  ref,
+  eventId,
+  (r) => r.save(
+    eventId,
+    name: name ?? league.name,
+    podium: podium ?? league.podium,
+    categoryPodiums: categoryPodiums ?? league.categoryPodiums,
+    globalStandings: globalStandings ?? league.globalStandings,
+    plannedPhases: plannedPhases,
+    plan: plan,
+    attendancePoints: attendancePoints,
+    phaseAttendance: phaseAttendance,
+  ),
+);
+
 /// «Cerrar la liga» after a confirmation that says how many categories still wait for their
 /// prizes (it closes anyway: docs/producto/premios.md, A); reopening asks nothing.
 Future<bool> closeLeague(
@@ -69,16 +102,18 @@ Future<bool> closeLeague(
   );
 }
 
-/// «Guardar» at the end of a page, busy while sending.
-class LeagueSaveButton extends StatelessWidget {
-  const LeagueSaveButton({
-    super.key,
-    required this.saving,
-    required this.onPressed,
-  });
+/// «Guardar» at the end of a page, off while [onSave] sends.
+class LeagueSaveButton extends StatefulWidget {
+  const LeagueSaveButton({super.key, required this.onSave});
 
-  final bool saving;
-  final VoidCallback onPressed;
+  final Future<void> Function() onSave;
+
+  @override
+  State<LeagueSaveButton> createState() => _LeagueSaveButtonState();
+}
+
+class _LeagueSaveButtonState extends State<LeagueSaveButton> {
+  var _saving = false;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -86,9 +121,18 @@ class LeagueSaveButton extends StatelessWidget {
     child: Align(
       alignment: AlignmentDirectional.centerStart,
       child: FilledButton(
-        onPressed: saving ? null : onPressed,
+        onPressed: _saving ? null : _save,
         child: Text(CoreLocalizations.of(context).save),
       ),
     ),
   );
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    try {
+      await widget.onSave();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 }

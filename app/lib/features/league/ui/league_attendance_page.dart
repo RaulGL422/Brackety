@@ -33,7 +33,6 @@ class _LeagueAttendancePageState extends ConsumerState<LeagueAttendancePage> {
       if (p.attendancePoints != widget.league.attendancePoints)
         p.number: p.attendancePoints,
   };
-  var _saving = false;
 
   @override
   Widget build(BuildContext context) {
@@ -83,28 +82,17 @@ class _LeagueAttendancePageState extends ConsumerState<LeagueAttendancePage> {
               ),
           ],
         ],
-        LeagueSaveButton(saving: _saving, onPressed: _save),
+        LeagueSaveButton(onSave: _save),
       ],
     );
   }
 
-  Future<void> _save() async {
-    final league = widget.league;
-    setState(() => _saving = true);
-    await changeLeague(
-      context,
-      ref,
-      widget.eventId,
-      (r) => r.save(
-        widget.eventId,
-        name: league.name,
-        podium: league.podium,
-        categoryPodiums: league.categoryPodiums,
-        globalStandings: league.globalStandings,
-        attendancePoints: _points,
-        phaseAttendance: _own,
-      ),
-    );
-    if (mounted) setState(() => _saving = false);
-  }
+  Future<void> _save() => saveLeague(
+    context,
+    ref,
+    widget.eventId,
+    widget.league,
+    attendancePoints: _points,
+    phaseAttendance: _own,
+  );
 }

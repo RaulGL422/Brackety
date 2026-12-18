@@ -50,29 +50,7 @@ class _LeaguePhasesPageState extends ConsumerState<LeaguePhasesPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final phase in league.phases)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: CircleAvatar(child: Text('${phase.number}')),
-            title: Text(
-              phase.state == PhaseState.finished
-                  ? l10n.leaguePlayedPhase(phase.number)
-                  : phase.name,
-            ),
-            subtitle: Text(
-              [
-                DateFormat.yMMMMd(locale).format(phase.date),
-                sportName(league.sports, phase.sport, locale),
-                l10n.leaguePhaseEntries(phase.participants),
-              ].join(' · '),
-            ),
-            trailing: clubPhases.contains(phase.eventId)
-                ? TextButton(
-                    onPressed: () =>
-                        context.push('/events/${phase.eventId}/club'),
-                    child: Text(l10n.leagueOpenItsPanel),
-                  )
-                : null,
-          ),
+          _played(l10n, locale, phase, clubPhases.contains(phase.eventId)),
         const SizedBox(height: AppSpacing.m),
         numberStepper(
           context,
@@ -104,6 +82,35 @@ class _LeaguePhasesPageState extends ConsumerState<LeaguePhasesPage> {
       ],
     );
   }
+
+  /// A phase already made: its day, sport and entries, and its panel for those who run it.
+  Widget _played(
+    AppLocalizations l10n,
+    String locale,
+    LeaguePhase phase,
+    bool runs,
+  ) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: CircleAvatar(child: Text('${phase.number}')),
+    title: Text(
+      phase.state == PhaseState.finished
+          ? l10n.leaguePlayedPhase(phase.number)
+          : phase.name,
+    ),
+    subtitle: Text(
+      [
+        DateFormat.yMMMMd(locale).format(phase.date),
+        sportName(league.sports, phase.sport, locale),
+        l10n.leaguePhaseEntries(phase.participants),
+      ].join(' · '),
+    ),
+    trailing: runs
+        ? TextButton(
+            onPressed: () => context.push('/events/${phase.eventId}/club'),
+            child: Text(l10n.leagueOpenItsPanel),
+          )
+        : null,
+  );
 
   /// One planned entry for each phase after the last one played, keeping what is known.
   List<PlannedPhase> _fit(AppLocalizations l10n, int count) {
@@ -156,19 +163,13 @@ class _LeaguePhasesPageState extends ConsumerState<LeaguePhasesPage> {
 
   Future<void> _save(int count, List<PlannedPhase> plan) async {
     setState(() => _saving = true);
-    await changeLeague(
+    await saveLeague(
       context,
       ref,
       widget.eventId,
-      (r) => r.save(
-        widget.eventId,
-        name: league.name,
-        podium: league.podium,
-        categoryPodiums: league.categoryPodiums,
-        globalStandings: league.globalStandings,
-        plannedPhases: count,
-        plan: plan,
-      ),
+      league,
+      plannedPhases: count,
+      plan: plan,
     );
     if (mounted) setState(() => _saving = false);
   }

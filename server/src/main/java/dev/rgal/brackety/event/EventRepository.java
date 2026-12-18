@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface EventRepository extends JpaRepository<Event, UUID> {
@@ -16,6 +17,11 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
     boolean existsByOwnerAccountId(UUID ownerAccountId);
 
     List<Event> findByLeagueIdOrderByPhaseNumber(UUID leagueId);
+
+    /** The league sets it (docs/producto/premios.md, A): what was loaded before is read again. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update Event e set e.attendancePoints = :points where e.id = :eventId")
+    void setAttendancePoints(UUID eventId, int points);
 
     // Serializes group creation in one event: mat choice and group numbers need a stable view.
     @Lock(LockModeType.PESSIMISTIC_WRITE)

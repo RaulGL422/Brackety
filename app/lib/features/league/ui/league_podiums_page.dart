@@ -31,7 +31,6 @@ class _LeaguePodiumsPageState extends ConsumerState<LeaguePodiumsPage> {
   late final _own = {
     for (final c in widget.league.categoryPodiums) c.categoryName: c.podium,
   };
-  var _saving = false;
 
   @override
   Widget build(BuildContext context) {
@@ -69,30 +68,23 @@ class _LeaguePodiumsPageState extends ConsumerState<LeaguePodiumsPage> {
               ),
             ),
         ],
-        LeagueSaveButton(saving: _saving, onPressed: _save),
+        LeagueSaveButton(onSave: _save),
       ],
     );
   }
 
-  Future<void> _save() async {
-    setState(() => _saving = true);
-    await changeLeague(
-      context,
-      ref,
-      widget.eventId,
-      (r) => r.save(
-        widget.eventId,
-        name: widget.league.name,
-        podium: _podium,
-        globalStandings: _global,
-        categoryPodiums: [
-          for (final MapEntry(:key, :value) in _own.entries)
-            CategoryPodium(categoryName: key, podium: value),
-        ],
-      ),
-    );
-    if (mounted) setState(() => _saving = false);
-  }
+  Future<void> _save() => saveLeague(
+    context,
+    ref,
+    widget.eventId,
+    widget.league,
+    podium: _podium,
+    globalStandings: _global,
+    categoryPodiums: [
+      for (final MapEntry(:key, :value) in _own.entries)
+        CategoryPodium(categoryName: key, podium: value),
+    ],
+  );
 }
 
 /// The usual podiums, one tap each: 1 gold, 1 silver and 1 bronze, or 1·1·2 (two bronzes, as in
