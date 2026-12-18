@@ -4132,7 +4132,7 @@ abstract class AppLocalizations {
   /// No description provided for @prefsVibrate.
   ///
   /// In es, this message translates to:
-  /// **'Vibrar al acabar'**
+  /// **'Vibrar a 10 s del final y al acabar'**
   String get prefsVibrate;
 
   /// No description provided for @prefsVibrateHint.

@@ -2574,7 +2574,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'At the start, with 10 seconds left and at the end.';
 
   @override
-  String get prefsVibrate => 'Vibrate at the end';
+  String get prefsVibrate => 'Vibrate 10 s before the end and at the end';
 
   @override
   String get prefsVibrateHint => 'On phones that allow it.';

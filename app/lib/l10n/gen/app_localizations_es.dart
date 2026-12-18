@@ -2586,7 +2586,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get prefsBellHint => 'Al empezar, a falta de 10 segundos y al acabar.';
 
   @override
-  String get prefsVibrate => 'Vibrar al acabar';
+  String get prefsVibrate => 'Vibrar a 10 s del final y al acabar';
 
   @override
   String get prefsVibrateHint => 'En los móviles que lo permiten.';

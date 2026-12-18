@@ -1131,7 +1131,7 @@
   "prefsScoreboardHint": "Para quien lleva un tapiz o la mesa. Cada dispositivo puede tenerlo distinto.",
   "prefsBell": "Campana",
   "prefsBellHint": "Al empezar, a falta de 10 segundos y al acabar.",
-  "prefsVibrate": "Vibrar al acabar",
+  "prefsVibrate": "Vibrar a 10 s del final y al acabar",
   "prefsVibrateHint": "En los móviles que lo permiten.",
   "prefsScreenOn": "Mantener la pantalla encendida",
   "prefsScreenOnHint": "Mientras están abiertos el marcador o el tapiz.",
