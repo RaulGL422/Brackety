@@ -8,7 +8,6 @@ import dev.rgal.brackety.event.EventOptionsService;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.event.EventService;
-import dev.rgal.brackety.event.MatRepository;
 import dev.rgal.brackety.event.MatSync;
 import dev.rgal.brackety.grouping.CompetitorDirectory;
 import dev.rgal.brackety.grouping.Competitors;
@@ -56,7 +55,8 @@ class GroupStandingsService {
     private final FightGroupRepository groups;
     private final GroupMemberRepository members;
     private final MatchRepository matches;
-    private final MatRepository mats;
+    private final GroupManagers managers;
+    private final GroupRemarks remarks;
     private final CompetitorDirectory directory;
     private final MatchWarnings warnings;
     private final EventPhase phase;
@@ -72,7 +72,8 @@ class GroupStandingsService {
             FightGroupRepository groups,
             GroupMemberRepository members,
             MatchRepository matches,
-            MatRepository mats,
+            GroupManagers managers,
+            GroupRemarks remarks,
             CompetitorDirectory directory,
             MatchWarnings warnings,
             EventPhase phase,
@@ -86,7 +87,8 @@ class GroupStandingsService {
         this.groups = groups;
         this.members = members;
         this.matches = matches;
-        this.mats = mats;
+        this.managers = managers;
+        this.remarks = remarks;
         this.directory = directory;
         this.warnings = warnings;
         this.phase = phase;
@@ -164,7 +166,7 @@ class GroupStandingsService {
     @Transactional
     GroupStandings decide(UUID eventId, UUID groupId, UUID accountId, List<UUID> order) {
         var group = group(eventId, groupId);
-        requireMatManagerOf(eventId, group, accountId);
+        managers.require(eventId, group, accountId);
         group.requireNotDelivered();
         var event = events.get(eventId);
         var undecided = standings(event, group, false);
@@ -199,7 +201,7 @@ class GroupStandingsService {
     GroupStandings addTiebreak(UUID eventId, UUID groupId, UUID accountId) {
         phase.requireInProgress(eventId);
         var group = group(eventId, groupId);
-        requireMatManagerOf(eventId, group, accountId);
+        managers.require(eventId, group, accountId);
         group.requireNotDelivered();
         var groupMatches = matches.lockByGroupId(groupId);
         var event = events.lock(eventId);
@@ -219,20 +221,6 @@ class GroupStandingsService {
         }
         matSync.changed(eventId);
         return standings(event, group, true);
-    }
-
-    private void requireMatManagerOf(UUID eventId, FightGroup group, UUID accountId) {
-        if (access.has(eventId, accountId, EventPermission.CONTROL)) {
-            return;
-        }
-        var ownMat = group.getMatId() != null
-                && access.has(eventId, accountId, EventPermission.OWN_MAT)
-                && mats.findById(group.getMatId())
-                        .map(m -> accountId.equals(m.getMatManagerAccountId()))
-                        .orElse(false);
-        if (!ownMat) {
-            throw EventException.forbidden();
-        }
     }
 
     private FightGroup group(UUID eventId, UUID groupId) {
@@ -272,6 +260,9 @@ class GroupStandingsService {
                     .ifPresent(t -> t.add(m, Side.RED, m.getRedScore(), m.getBlueScore(), warned));
             Optional.ofNullable(tallies.get(m.getBlueId()))
                     .ifPresent(t -> t.add(m, Side.BLUE, m.getBlueScore(), m.getRedScore(), warned));
+        }
+        for (var r : remarks.ofGroup(group.getId())) {
+            Optional.ofNullable(tallies.get(r.competitorId())).ifPresent(t -> t.remark(r.warning()));
         }
         var complete = finished.size() == regular.size();
         var results = groupMatches.stream().map(GroupRanking.Result::of).toList();

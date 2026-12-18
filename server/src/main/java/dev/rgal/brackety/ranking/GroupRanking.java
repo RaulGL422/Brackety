@@ -31,6 +31,8 @@ final class GroupRanking {
         int points;
         int against;
         int warnings;
+        int offMatchWarnings;
+        boolean note;
 
         Tally(UUID id) {
             this.id = id;
@@ -42,6 +44,16 @@ final class GroupRanking {
             points += score;
             this.against += against;
             warnings += warned.of(side);
+        }
+
+        /** A warning away from any match counts as one of a match; a note changes nothing. */
+        void remark(boolean warning) {
+            if (warning) {
+                warnings++;
+                offMatchWarnings++;
+            } else {
+                note = true;
+            }
         }
     }
 
@@ -80,6 +92,8 @@ final class GroupRanking {
                     tally.wins,
                     tally.points,
                     tally.warnings,
+                    tally.offMatchWarnings,
+                    tally.note,
                     position,
                     medal,
                     tied);
