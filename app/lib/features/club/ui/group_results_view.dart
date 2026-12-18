@@ -4,15 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/data/event_settings.dart';
 import '../../events/data/podium_rules.dart';
 import '../../events/state/club_providers.dart';
+import '../../events/state/events_providers.dart';
 import '../../group_standings/data/group_result.dart';
+import '../../group_standings/state/group_remarks.dart';
 import '../../group_standings/state/group_standings_providers.dart';
 import 'group_result_card.dart';
+import 'group_results_parts.dart';
 import 'podium_fields.dart';
 
 /// «Resultados», por grupos: one category at a time, each group with its medals so far, how far
-/// it is and, once over, the tie that waits and the way to settle it.
+/// it is and, once over, the tie that waits and the way to settle it. A group opens its sheet
+/// (`GroupSheet`): beside the list on a wide window, on its own page otherwise. The medal table
+/// sees only the medals.
 class GroupResultsView extends ConsumerStatefulWidget {
   const GroupResultsView({
     super.key,
@@ -34,6 +40,22 @@ class GroupResultsView extends ConsumerStatefulWidget {
 class _GroupResultsViewState extends ConsumerState<GroupResultsView> {
   String? _category;
 
+  /// The group whose sheet is open beside the list.
+  String? _open;
+
+  static const _sideBySide = 1100.0;
+  static const _sheetWidth = 460.0;
+
+  void _openGroup(GroupResult group, {required bool wide}) {
+    if (wide) {
+      setState(() => _open = group.groupId);
+    } else {
+      context.push(
+        '/events/${widget.eventId}/groups/${group.groupId}/standings',
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -43,9 +65,7 @@ class _GroupResultsViewState extends ConsumerState<GroupResultsView> {
       value: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),
       data: (groups) {
-        if (groups.isEmpty) {
-          return _NoGroups(eventId: widget.eventId, pad: widget.pad);
-        }
+        if (groups.isEmpty) return _empty();
         final categories = <String, String>{
           for (final g in groups) g.categoryId: g.categoryName ?? '',
         };
@@ -55,45 +75,100 @@ class _GroupResultsViewState extends ConsumerState<GroupResultsView> {
           for (final g in groups)
             if (searching ? _found(g) : g.categoryId == category) g,
         ];
-        return ListView(
-          padding: EdgeInsets.all(widget.pad),
-          children: [
-            if (!searching && categories.length > 1)
-              _CategoryChips(
-                categories: categories,
-                selected: category,
-                onSelected: (id) => setState(() => _category = id),
+        final podiumsOnly = ref.watch(seesOnlyPodiumsProvider(widget.eventId));
+        final manages = ref.watch(canRemarkProvider(widget.eventId));
+        return LayoutBuilder(
+          builder: (context, box) {
+            final wide = box.maxWidth >= _sideBySide;
+            final open = wide
+                ? groups.where((g) => g.groupId == _open).firstOrNull
+                : null;
+            final list = _list(
+              context,
+              l10n,
+              settings,
+              groups,
+              categories,
+              category,
+              shown,
+              searching: searching,
+              card: (g) => GroupResultCard(
+                eventId: widget.eventId,
+                group: g,
+                withCategory: searching,
+                onOpen: podiumsOnly ? null : () => _openGroup(g, wide: wide),
+                selected: g.groupId == open?.groupId,
+                numbers: !podiumsOnly,
+                manages: manages,
               ),
-            if (!searching)
-              _CategoryHeading(
-                name: categories[category]!,
-                groups: [
-                  for (final g in groups)
-                    if (g.categoryId == category) g,
-                ],
-                rules: settings?.podiumOf(category),
-              ),
-            if (shown.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                child: Text(l10n.resultsNoMatch, textAlign: TextAlign.center),
-              )
-            else
-              _CardGrid(
-                children: [
-                  for (final g in shown)
-                    GroupResultCard(
-                      eventId: widget.eventId,
-                      group: g,
-                      withCategory: searching,
-                    ),
-                ],
-              ),
-          ],
+            );
+            return open == null ? list : _beside(list, open);
+          },
         );
       },
     );
   }
+
+  Widget _empty() => NoGroupsYet(
+    eventId: widget.eventId,
+    pad: widget.pad,
+    makesGroups:
+        ref.watch(myEventProvider(widget.eventId)).value?.isClub ?? false,
+  );
+
+  Widget _beside(Widget list, GroupResult open) => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Expanded(child: list),
+      const VerticalDivider(width: 1),
+      SizedBox(
+        width: _sheetWidth,
+        child: GroupSidePanel(
+          eventId: widget.eventId,
+          group: open,
+          onClose: () => setState(() => _open = null),
+        ),
+      ),
+    ],
+  );
+
+  Widget _list(
+    BuildContext context,
+    AppLocalizations l10n,
+    EventSettings? settings,
+    List<GroupResult> groups,
+    Map<String, String> categories,
+    String category,
+    List<GroupResult> shown, {
+    required bool searching,
+    required Widget Function(GroupResult) card,
+  }) => ListView(
+    padding: EdgeInsets.all(widget.pad),
+    children: [
+      if (!searching && categories.length > 1)
+        _CategoryChips(
+          categories: categories,
+          selected: category,
+          onSelected: (id) => setState(() => _category = id),
+        ),
+      if (!searching)
+        _CategoryHeading(
+          name: categories[category]!,
+          groups: [
+            for (final g in groups)
+              if (g.categoryId == category) g,
+          ],
+          rules: settings?.podiumOf(category),
+        ),
+      if (shown.isEmpty)
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Text(l10n.resultsNoMatch, textAlign: TextAlign.center),
+        )
+      else
+        _CardGrid(children: [for (final g in shown) card(g)]),
+    ],
+  );
 
   /// The one chosen, else the first with a tie to settle, else the first.
   String _shownCategory(
@@ -211,69 +286,4 @@ class _CardGrid extends StatelessWidget {
       );
     },
   );
-}
-
-/// Before any group: what fills this tab, and where groups are made.
-class _NoGroups extends StatelessWidget {
-  const _NoGroups({required this.eventId, required this.pad});
-
-  final String eventId;
-  final double pad;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(pad),
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.l,
-            vertical: AppSpacing.xxl,
-          ),
-          child: Column(
-            spacing: AppSpacing.m,
-            children: [
-              CircleAvatar(
-                radius: 36,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                child: Icon(
-                  Icons.grid_view,
-                  size: 32,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              Semantics(
-                header: true,
-                child: Text(
-                  l10n.resultsNoGroupsTitle,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
-                child: Text(
-                  l10n.resultsNoGroupsBody,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, AppSizes.touchTarget),
-                ),
-                icon: const Icon(Icons.grid_view),
-                label: Text(l10n.resultsNoGroupsAction),
-                onPressed: () => context.push('/events/$eventId/categories'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

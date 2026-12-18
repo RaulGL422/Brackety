@@ -448,6 +448,15 @@ class TestMatchesTest extends EventApiTest {
                 .andExpect(jsonPath("$[0].rows[0].position").value(1))
                 .andExpect(jsonPath("$[0].rows[1].tied").value(true))
                 .andExpect(jsonPath("$[0].rows[1].competitorId").isNotEmpty());
+        // Each row carries the table's numbers, the same as the group's «Clasificación».
+        var table = call(get("/api/v1/events/" + eventId + "/groups/" + group() + "/standings"), "club1")
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        call(get(results), "club1")
+                .andExpect(jsonPath("$[0].rows[0].wins").value((int) JsonPath.read(table, "$.rows[0].wins")))
+                .andExpect(jsonPath("$[0].rows[0].points").value((int) JsonPath.read(table, "$.rows[0].points")))
+                .andExpect(jsonPath("$[0].rows[0].warnings").value((int) JsonPath.read(table, "$.rows[0].warnings")));
         call(get(results), "ayudante1").andExpect(status().isForbidden());
     }
 

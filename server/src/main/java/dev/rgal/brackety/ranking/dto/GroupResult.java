@@ -24,7 +24,8 @@ public record GroupResult(
 
     /**
      * Best first. {@code position}: 1 for the best, shared by those level; {@code place}: the medal, 1 to 3, or 0.
-     * {@code members}: a team's people; empty otherwise.
+     * {@code members}: a team's people; empty otherwise. {@code wins}, {@code points} and {@code warnings}: as in the
+     * group's table.
      */
     public record Row(
             UUID competitorId,
@@ -32,6 +33,9 @@ public record GroupResult(
             Integer teamNumber,
             List<String> members,
             String club,
+            int wins,
+            int points,
+            int warnings,
             int position,
             int place,
             boolean tied) {}

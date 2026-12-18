@@ -26,7 +26,7 @@ GET /api/v1/events/{eventId}/exports/audit | -
 GET /api/v1/events/{eventId}/exports/presets/{preset} | participants
 GET /api/v1/events/{eventId}/exports/sheets | participants
 GET /api/v1/events/{eventId}/group-results | control podiums reviews view
-GET /api/v1/events/{eventId}/groups/{groupId}/remarks | control groups own_mat podiums reviews view
+GET /api/v1/events/{eventId}/groups/{groupId}/remarks | control
 GET /api/v1/events/{eventId}/groups/{groupId}/standings | control groups own_mat podiums reviews view
 GET /api/v1/events/{eventId}/invitations | -
 GET /api/v1/events/{eventId}/league | -

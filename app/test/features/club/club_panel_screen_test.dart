@@ -1045,6 +1045,36 @@ void main() {
     });
   }
 
+  // Raul, 2026-12-18: who sees a competition follows its groups' results, read only.
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('a helper who sees a competition reads its groups on $device', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        size,
+        repository: FakeClubRepository(settings),
+        me: MyEvent(
+          id: 'e1',
+          name: 'Trofeo',
+          date: DateTime(2026, 12, 20),
+          roles: const {EventRole.grouper},
+          permissions: const {EventPermission.view},
+          isCompetition: true,
+          phaseState: PhaseState.inProgress,
+        ),
+      );
+
+      await tester.tap(find.text('Results').last);
+      await tester.pumpAndSettle();
+      // The groups only: the rankings and the downloads stay the club's.
+      expect(find.text('By category'), findsNothing);
+      expect(find.text('Export standings'), findsNothing);
+      expect(find.text('Settings'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   for (final MapEntry(key: device, value: size) in sizes.entries) {
     testWidgets(
       'a helper sees only the tabs their permissions open on $device',

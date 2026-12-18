@@ -5,8 +5,10 @@ import 'package:brackety/features/club/ui/mat_manager_dialog.dart';
 import 'package:brackety/features/club/ui/podium_editor.dart';
 import 'package:brackety/features/events/data/club_repository.dart';
 import 'package:brackety/features/events/data/event_settings.dart';
+import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/events/data/podium_rules.dart';
 import 'package:brackety/features/events/data/staff_member.dart';
+import 'package:brackety/features/events/state/events_providers.dart';
 import 'package:brackety/features/group_standings/data/group_result.dart';
 import 'package:brackety/features/group_standings/data/group_standings.dart';
 import 'package:brackety/features/group_standings/state/group_standings_providers.dart';
@@ -15,7 +17,28 @@ import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _Standings extends Fake implements GroupStandingsRepository {
+  @override
+  Future<GroupStandings> load(GroupRef group) async => const GroupStandings(
+    groupNumber: 1,
+    complete: true,
+    awaitsMatManager: false,
+    rows: [
+      StandingsRow(
+        competitorId: 'Ana Test',
+        name: 'Ana Test',
+        wins: 2,
+        points: 6,
+        warnings: 1,
+        place: 1,
+        tied: false,
+      ),
+    ],
+  );
+}
 
 class _Repository extends Fake implements ClubRepository {
   _Repository(this.current);
@@ -39,6 +62,9 @@ class _Repository extends Fake implements ClubRepository {
 
 /// The club panel's new screens (docs/producto/panel-club-rediseno-2.md), at the three sizes.
 void main() {
+  // The group's sheet follows the live socket, which looks for a saved session first.
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
   const sizes = {
     'phone': Size(360, 800),
     'tablet': Size(800, 1280),
@@ -66,6 +92,8 @@ void main() {
         position: position,
         place: place,
         tied: tied,
+        points: 8 - position * 2,
+        warnings: name == 'Ana Test' ? 1 : 0,
       );
 
   final groups = [
@@ -117,6 +145,7 @@ void main() {
     Size size,
     Widget child, {
     double scale = 1,
+    Set<EventPermission>? permissions,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -129,6 +158,11 @@ void main() {
         overrides: [
           clubRepositoryProvider.overrideWithValue(repository),
           groupResultsProvider.overrideWith((ref, _) async => groups),
+          groupStandingsRepositoryProvider.overrideWithValue(_Standings()),
+          // The club, unless a helper is asked for.
+          myPermissionsProvider.overrideWith(
+            (ref, _) => permissions ?? EventPermission.values.toSet(),
+          ),
         ],
         child: MaterialApp(
           builder: (_, child) => ToastHost(child: child!),
@@ -329,6 +363,62 @@ void main() {
       const GroupResultsView(eventId: 'e1', query: '', pad: 16),
       scale: 2,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  // Raul, 2026-12-18: a group's sheet from «Resultados»; the medal table sees only the medals.
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('each group shows its points and warnings on $device', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        size,
+        const GroupResultsView(eventId: 'e1', query: '', pad: 16),
+      );
+      expect(find.text('6 pts'), findsWidgets);
+      expect(find.text('1 warning'), findsOneWidget);
+      expect(find.text('See standings'), findsNWidgets(2));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the medal table sees only the medals on $device', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        size,
+        const GroupResultsView(eventId: 'e1', query: '', pad: 16),
+        permissions: const {EventPermission.view, EventPermission.podiums},
+      );
+      expect(find.text('Ana Test'), findsOneWidget);
+      expect(find.text('See standings'), findsNothing);
+      expect(find.text('6 pts'), findsNothing);
+      expect(find.text('1 warning'), findsNothing);
+      // Nor do they settle the tie.
+      expect(find.textContaining('Settle place'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('on a wide window the sheet opens beside the list', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      sizes['desktop']!,
+      const GroupResultsView(eventId: 'e1', query: '', pad: 16),
+    );
+    await tester.tap(find.text('See standings').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('4-7 años, group 1'), findsOneWidget);
+    expect(find.text('Pts'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close the standings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pts'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

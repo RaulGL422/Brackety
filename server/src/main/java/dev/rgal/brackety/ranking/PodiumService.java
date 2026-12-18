@@ -163,6 +163,9 @@ class PodiumService {
                             row.teamNumber(),
                             members,
                             club,
+                            row.wins(),
+                            row.points(),
+                            row.warnings(),
                             row.position(),
                             row.place(),
                             row.tied());

@@ -29,6 +29,19 @@ final canRemarkProvider = Provider.autoDispose.family<bool, String>((
       permissions.contains(EventPermission.ownMat);
 });
 
+/// The medal table (Podios, with only Ver beside it): sees who gets each medal, not a group's
+/// table nor its warnings (Raul, 2026-12-18).
+final seesOnlyPodiumsProvider = Provider.autoDispose.family<bool, String>((
+  ref,
+  eventId,
+) {
+  final permissions = ref.watch(myPermissionsProvider(eventId));
+  return permissions.contains(EventPermission.podiums) &&
+      !permissions.contains(EventPermission.control) &&
+      !permissions.contains(EventPermission.ownMat) &&
+      !permissions.contains(EventPermission.reviews);
+});
+
 final pendingRemarksProvider =
     NotifierProvider<PendingRemarks, List<PendingRemark>>(PendingRemarks.new);
 
