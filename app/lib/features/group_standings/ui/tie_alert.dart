@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/group_standings.dart';
-import 'standings_table.dart';
+import 'tie_order.dart';
 
 /// A finished group's tie for a medal, in sight until it is settled (Raul, 2026-12-09): on top of
 /// the mat manager's «Combates» and on the mat's card in the club's «Directo». A tiebreak match

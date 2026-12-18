@@ -11,7 +11,7 @@ import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/** Grupos: one row per group member, in the order of the group. */
+/** Grupos: one row per group member, in the order of the group, with their warnings away from any match. */
 @Component
 class GroupsSheet implements Sheet<GroupsSheet.Row> {
 
@@ -22,7 +22,8 @@ class GroupsSheet implements Sheet<GroupsSheet.Row> {
             String createdBy,
             GroupMember member,
             Competitor competitor,
-            String club) {}
+            String club,
+            List<String> offMatch) {}
 
     private static final List<ExportField<Row>> FIELDS = List.of(
             number("group", "Grupo", "Group", r -> r.group().getNumber()),
@@ -53,12 +54,24 @@ class GroupsSheet implements Sheet<GroupsSheet.Row> {
                             ? String.join(", ", r.competitor().memberNames())
                             : null),
             text("club", "Club", "Club", Row::club),
-            text("wildcard", "Comodín", "Wildcard", r -> r.member().isGhost() ? "Sí (combate, no puntúa)" : "No"));
+            text("wildcard", "Comodín", "Wildcard", r -> r.member().isGhost() ? "Sí (combate, no puntúa)" : "No"),
+            number(
+                    "offMatchWarnings",
+                    "Advertencias fuera de combate",
+                    "Warnings away from matches",
+                    r -> r.offMatch().size()),
+            text(
+                    "offMatchReasons",
+                    "Motivos fuera de combate",
+                    "Reasons away from matches",
+                    r -> r.offMatch().isEmpty() ? null : String.join("; ", r.offMatch())));
 
     private final SheetSource source;
+    private final GroupRemarks remarks;
 
-    GroupsSheet(SheetSource source) {
+    GroupsSheet(SheetSource source, GroupRemarks remarks) {
         this.source = source;
+        this.remarks = remarks;
     }
 
     @Override
@@ -89,6 +102,9 @@ class GroupsSheet implements Sheet<GroupsSheet.Row> {
     @Override
     public List<Row> rows(SheetData d) {
         var creators = source.usernames(d.groups().values().stream().map(FightGroup::getCreatedBy));
+        var warnings = remarks.ofEvent(d.event().getId()).stream()
+                .filter(GroupRemarks.Stored::warning)
+                .toList();
         return d.members().stream()
                 .sorted(Comparator.comparingInt((GroupMember m) -> d.groupNumber(m.getGroupId()))
                         .thenComparingInt(GroupMember::getPosition))
@@ -102,7 +118,12 @@ class GroupsSheet implements Sheet<GroupsSheet.Row> {
                             creators.get(g.getCreatedBy()),
                             m,
                             c,
-                            d.clubOf(c));
+                            d.clubOf(c),
+                            warnings.stream()
+                                    .filter(w -> w.groupId().equals(g.getId())
+                                            && w.competitorId().equals(m.getCompetitorId()))
+                                    .map(GroupRemarks.Stored::text)
+                                    .toList());
                 })
                 .toList();
     }

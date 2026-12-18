@@ -26,6 +26,7 @@ import dev.rgal.brackety.participant.ParticipantRepository;
 import dev.rgal.brackety.scoreboard.MatchEventType;
 import dev.rgal.brackety.scoreboard.ScoreboardService;
 import dev.rgal.brackety.scoreboard.Side;
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -125,9 +126,9 @@ class ChristmasTrophyScenario implements Scenario {
         var band = BANDS.get(0);
         var made = start.plus(Duration.ofMinutes(5));
         var people = set.people().get(band.name());
-        var queue = day.queue(
-                band,
-                List.of(day.group(band, people.subList(0, 4), made), day.group(band, people.subList(4, 8), made)));
+        var first = day.group(band, people.subList(0, 4), made);
+        var queue = day.queue(band, List.of(first, day.group(band, people.subList(4, 8), made)));
+        remarks(day.matManager(band), first, people.get(1), start.plus(Duration.ofMinutes(20)));
         var at = start.plus(Duration.ofMinutes(10));
         for (int i = 0; i < 21; i++, at = at.plus(Duration.ofMinutes(2))) {
             var match = queue.get(i);
@@ -160,6 +161,25 @@ class ChristmasTrophyScenario implements Scenario {
             }
         }
         day.send(band, queue.get(21), MatchEventType.START, null, null, now.minusSeconds(40));
+    }
+
+    // Away from any match, from «Clasificación»: a warning that counts in the tiebreak, and a note that does not.
+    private void remarks(UUID by, UUID group, UUID student, Instant at) {
+        var sql = "insert into group_remark (id, group_id, competitor_id, kind, text, created_by, created_at)"
+                + " values (?, ?, ?, ?, ?, ?, ?)";
+        jdbc.sql(sql)
+                .params(UUID.randomUUID(), group, student, "WARNING", "Actitud violenta", by, Timestamp.from(at))
+                .update();
+        jdbc.sql(sql)
+                .params(
+                        UUID.randomUUID(),
+                        group,
+                        student,
+                        "NOTE",
+                        "Se va al baño",
+                        by,
+                        Timestamp.from(at.plusSeconds(60)))
+                .update();
     }
 
     // Mat 2: both groups played to the end. The first, a cycle among three (each beats one and loses to another)

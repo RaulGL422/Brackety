@@ -436,6 +436,7 @@ void main() {
                       ),
                     ]),
                   ],
+                  offMatch: const [],
                 ),
                 (
                   number: 2,
@@ -448,6 +449,13 @@ void main() {
                         clock: Duration(seconds: 70),
                       ),
                     ]),
+                  ],
+                  offMatch: const [
+                    OffMatchWarning(
+                      groupNumber: 3,
+                      reason: 'Actitud violenta',
+                      by: 'arbitro1',
+                    ),
                   ],
                 ),
               ]);
@@ -470,7 +478,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(opened, 'a');
       await tester.tap(
-        find.text('1 warning in the league · 1 disqualification'),
+        find.text('2 warnings in the league · 1 disqualification'),
       );
       await tester.pumpAndSettle();
 
@@ -478,6 +486,10 @@ void main() {
       expect(find.text('Warning · 0:35 · Agarre'), findsOneWidget);
       expect(find.text('Phase 2 · Fase 2'), findsOneWidget);
       expect(find.text('Disqualified · 1:10 · Mordisco'), findsOneWidget);
+      expect(
+        find.text('Warning · away from matches · Actitud violenta'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );

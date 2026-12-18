@@ -21,3 +21,4 @@ Anteriores:
 - 2026-12-18 · Clasificación del encargado: los grupos acabados siguen en «Acabados (n)» plegado, y cada uno se despliega en el sitio con su tabla; los desempates decididos se marcan · Raul, sobre el canvas «Clasificación del tapiz: grupos acabados».
 - 2026-12-18 · Las advertencias y la descalificación se pueden poner con el tiempo acabado, mientras el combate no se cierra, en todas las pruebas · Raul: una conducta tras el final se sanciona siempre.
 - 2026-12-18 · Premios de la liga: se mantiene «con empate sin decidir no se entrega» (hoy el empate comparte medalla) y el premio general queda para más adelante (`producto/premios.md`) · Raul.
+- 2026-12-18 · Advertencias y notas fuera de combate desde «Clasificación»: la advertencia es del grupo y cuenta en el desempate, no da puntos ni descalifica; notas privadas del club y el staff del tapiz (`producto/competicion-2026-12-20.md`, paso 8) · Raul, sobre el canvas «Advertencias fuera de combate».

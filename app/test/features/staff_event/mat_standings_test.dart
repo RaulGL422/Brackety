@@ -1,3 +1,4 @@
+import 'package:brackety/features/events/state/events_providers.dart';
 import 'package:brackety/features/group_standings/data/group_standings.dart';
 import 'package:brackety/features/group_standings/state/group_standings_providers.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
@@ -89,6 +90,7 @@ void main() {
         overrides: [
           ...quietQueueOverrides(),
           cachedBoardProvider.overrideWith((ref, matId) async => board),
+          myPermissionsProvider.overrideWith((ref, eventId) => const {}),
           groupStandingsProvider.overrideWith(
             (ref, g) async => standings[g.groupId]!,
           ),
@@ -140,6 +142,8 @@ void main() {
         tester.getTopLeft(find.text('Finished (1)')).dy,
         greaterThan(tester.getTopLeft(find.text('In play (1)')).dy),
       );
+      await tester.ensureVisible(find.text('Finished (1)'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Finished (1)'));
       await tester.pumpAndSettle();
       expect(
@@ -179,6 +183,11 @@ void main() {
 
     expect(find.text('Every group on Mat 1 has finished'), findsOneWidget);
     expect(find.text('In play (0)'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Finished (1)'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.ensureVisible(find.text('Finished (1)'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Finished (1)'));

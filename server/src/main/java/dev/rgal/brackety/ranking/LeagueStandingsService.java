@@ -58,6 +58,7 @@ class LeagueStandingsService {
     private final CompetitorDirectory directory;
     private final ParticipantRepository participants;
     private final MatchSnapshots snapshots;
+    private final GroupRemarks remarks;
     private final Clock clock;
 
     LeagueStandingsService(
@@ -72,8 +73,10 @@ class LeagueStandingsService {
             CompetitorDirectory directory,
             ParticipantRepository participants,
             MatchSnapshots snapshots,
+            GroupRemarks remarks,
             Clock clock) {
         this.clock = clock;
+        this.remarks = remarks;
         this.matches = matches;
         this.directory = directory;
         this.participants = participants;
@@ -177,7 +180,8 @@ class LeagueStandingsService {
 
     private record Discipline(Map<UUID, Integer> warnings, Map<UUID, Integer> disqualifications) {}
 
-    // Per person, from every started match of every phase: a team's warnings count for each of its members.
+    // Per person, from every started match of every phase and the warnings away from them: a team's warnings count
+    // for each of its members.
     private Discipline discipline(List<Event> phases) {
         var warnings = new HashMap<UUID, Integer>();
         var disqualifications = new HashMap<UUID, Integer>();
@@ -197,6 +201,13 @@ class LeagueStandingsService {
                         warnings.merge(person, corner.warnings() + corner.oneHandWarnings(), Integer::sum);
                         disqualifications.merge(person, corner.disqualified() ? 1 : 0, Integer::sum);
                     }
+                }
+            }
+            for (var r : remarks.ofEvent(phase.getId())) {
+                if (r.warning()) {
+                    competitors
+                            .participants(r.competitorId())
+                            .forEach(p -> warnings.merge(persons.get(p), 1, Integer::sum));
                 }
             }
         }

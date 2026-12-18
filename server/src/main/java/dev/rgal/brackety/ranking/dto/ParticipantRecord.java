@@ -1,13 +1,17 @@
 package dev.rgal.brackety.ranking.dto;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
 /**
  * One participant's day for the club: their row of the phase standings and every match they fight, directly, with
- * their team or as a ghost, in the order they come on each mat.
+ * their team or as a ghost, in the order they come on each mat; then the warnings away from any match.
  */
-public record ParticipantRecord(StandingRow standing, List<RecordMatch> matches) {
+public record ParticipantRecord(StandingRow standing, List<RecordMatch> matches, List<OffMatchWarning> offMatch) {
+
+    /** A warning put from «Clasificación», on them or their team, for the whole group. {@code by}: who put it. */
+    public record OffMatchWarning(int groupNumber, String reason, Instant at, String by) {}
 
     /**
      * {@code side}: RED or BLUE. {@code asGhost}: they (or their team) fill the group in and score nothing here.
