@@ -6,6 +6,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+- Marcador: el móvil vibra también cuando quedan 10 segundos (con «Vibrar» activado en Ajustes).
 - Marcador: en un empate que decide el encargado, «Gana …» ya se lee en modo oscuro y con el competidor blanco.
 - Superadmin: «Finalizar a la fuerza» en el detalle del evento (con motivo y nombre), aunque haya combates en curso o en revisión.
 - Directo: «Medallas por entregar» solo en torneos (la liga entrega al acabar) y con scroll; «Combates repartidos» sube encima de los tapices; «Últimos resultados» enseña 5 y «Ver más».
