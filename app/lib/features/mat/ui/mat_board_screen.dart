@@ -23,11 +23,13 @@ import '../../offline/ui/sync_status_icon.dart';
 import '../../rulebook/rulebook_ui.dart';
 import '../../scoreboard/ui/match_corrections.dart';
 
+import '../state/mat_tests.dart';
 import 'mat_tie_alerts.dart';
 
 part 'club_mat_board.dart';
 part 'mat_queue.dart';
 part 'mat_queue_row.dart';
+part 'mat_tests_card.dart';
 
 /// A mat's board with its own header: the club watching it (with [readOnly] every match opens
 /// its timeline instead of the scoreboard) and a mat manager who opens it without the event's tabs.

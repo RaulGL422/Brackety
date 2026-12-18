@@ -22,6 +22,7 @@ import 'clock_bar.dart';
 import 'live_board.dart';
 import 'match_corrections.dart';
 import 'scoreboard_band.dart';
+import 'test_change_notice.dart';
 import 'warnings_sheet.dart';
 
 /// How long the "undone" message stays.
@@ -67,7 +68,10 @@ class ScoreboardScreen extends ConsumerWidget {
                     child: AsyncView(
                       value: match,
                       onRetry: () => ref.invalidate(provider),
-                      data: (view) => _board(context, ref, view, leave),
+                      data: (view) => TestChangeNotice(
+                        view: view,
+                        child: _board(context, ref, view, leave),
+                      ),
                     ),
                   ),
                 ],

@@ -7732,6 +7732,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionPersonalDataNote => 'Birth dates and minors\' data';
 
   @override
+  String get testChangeTitle => 'The test changes';
+
+  @override
+  String testChangeWhere(int test, int tests, int group) {
+    return 'Test $test of $tests · Group $group';
+  }
+
+  @override
+  String get testChangeSamePairs =>
+      'The pairs repeat: it is another test, with other rules.';
+
+  @override
+  String get testChangeTime => 'Time';
+
+  @override
+  String get testChangeNoClock => 'No clock';
+
+  @override
+  String get testChangeWins => 'Wins';
+
+  @override
+  String testChangeWinsAt(int points) {
+    return 'First to reach $points';
+  }
+
+  @override
+  String get testChangeScores => 'Scores';
+
+  @override
+  String testChangeStart(String test) {
+    return 'Start $test';
+  }
+
+  @override
+  String get matTestsNow => 'Played now';
+
+  @override
+  String get matTestsAllDone => 'Every test played';
+
+  @override
+  String matTestStepDone(String test) {
+    return 'Done: $test';
+  }
+
+  @override
+  String matTestStepNow(String test) {
+    return 'Now: $test';
+  }
+
+  @override
+  String matTestStepLater(String test) {
+    return 'Later: $test';
+  }
+
+  @override
+  String get matTestChanged => 'The test has changed.';
+
+  @override
+  String matTestChangedText(String category, String test) {
+    return '$category: $test is played now. The pairs repeat, with other rules.';
+  }
+
+  @override
+  String get matTestChangedOk => 'Got it';
+
+  @override
+  String matNewTestTag(int group) {
+    return 'New test for group $group';
+  }
+
+  @override
   String get standingsTapHint =>
       'Tap a student to see or add warnings and notes away from matches.';
 

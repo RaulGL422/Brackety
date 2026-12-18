@@ -7801,6 +7801,77 @@ class AppLocalizationsEs extends AppLocalizations {
       'Fechas de nacimiento y datos de menores';
 
   @override
+  String get testChangeTitle => 'Cambia la prueba';
+
+  @override
+  String testChangeWhere(int test, int tests, int group) {
+    return 'Prueba $test de $tests · Grupo $group';
+  }
+
+  @override
+  String get testChangeSamePairs =>
+      'Las parejas se repiten: es otra prueba, con otras reglas.';
+
+  @override
+  String get testChangeTime => 'Tiempo';
+
+  @override
+  String get testChangeNoClock => 'Sin tiempo';
+
+  @override
+  String get testChangeWins => 'Gana';
+
+  @override
+  String testChangeWinsAt(int points) {
+    return 'El primero en llegar a $points';
+  }
+
+  @override
+  String get testChangeScores => 'Puntúa';
+
+  @override
+  String testChangeStart(String test) {
+    return 'Empezar $test';
+  }
+
+  @override
+  String get matTestsNow => 'Se juega ahora';
+
+  @override
+  String get matTestsAllDone => 'Todas las pruebas jugadas';
+
+  @override
+  String matTestStepDone(String test) {
+    return 'Hecha: $test';
+  }
+
+  @override
+  String matTestStepNow(String test) {
+    return 'Ahora: $test';
+  }
+
+  @override
+  String matTestStepLater(String test) {
+    return 'Después: $test';
+  }
+
+  @override
+  String get matTestChanged => 'Ha cambiado la prueba.';
+
+  @override
+  String matTestChangedText(String category, String test) {
+    return '$category: ahora se juega $test. Las parejas se repiten, con otras reglas.';
+  }
+
+  @override
+  String get matTestChangedOk => 'Entendido';
+
+  @override
+  String matNewTestTag(int group) {
+    return 'Prueba nueva para el grupo $group';
+  }
+
+  @override
   String get standingsTapHint =>
       'Toca a un alumno para ver o poner advertencias y notas fuera de los combates.';
 

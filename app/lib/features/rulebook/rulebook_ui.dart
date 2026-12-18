@@ -31,24 +31,32 @@ class RulebookButton extends ConsumerWidget {
       icon: const Icon(Icons.menu_book_outlined),
       color: color,
       tooltip: l10n.rulebookOpen,
-      onPressed: () {
-        final own = ref
-            .read(testRulebooksProvider(eventId))
-            .value
-            ?.where((t) => t.testName == test)
-            .firstOrNull;
-        if (own == null) {
-          openRulebooks(context, ref, eventId, currentTest: test);
-        } else {
-          openRulebook(
-            context,
-            ref,
-            eventId,
-            testId: own.testId,
-            title: own.testName,
-          );
-        }
-      },
+      onPressed: () => openTestRulebook(context, ref, eventId, test),
+    );
+  }
+}
+
+/// The rulebook of [test] when it has its own; else the list, with [test] first.
+void openTestRulebook(
+  BuildContext context,
+  WidgetRef ref,
+  String eventId,
+  String? test,
+) {
+  final own = ref
+      .read(testRulebooksProvider(eventId))
+      .value
+      ?.where((t) => t.testName == test)
+      .firstOrNull;
+  if (own == null) {
+    openRulebooks(context, ref, eventId, currentTest: test);
+  } else {
+    openRulebook(
+      context,
+      ref,
+      eventId,
+      testId: own.testId,
+      title: own.testName,
     );
   }
 }

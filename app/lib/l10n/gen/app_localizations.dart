@@ -12102,6 +12102,114 @@ abstract class AppLocalizations {
   /// **'Fechas de nacimiento y datos de menores'**
   String get permissionPersonalDataNote;
 
+  /// No description provided for @testChangeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambia la prueba'**
+  String get testChangeTitle;
+
+  /// No description provided for @testChangeWhere.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba {test} de {tests} · Grupo {group}'**
+  String testChangeWhere(int test, int tests, int group);
+
+  /// No description provided for @testChangeSamePairs.
+  ///
+  /// In es, this message translates to:
+  /// **'Las parejas se repiten: es otra prueba, con otras reglas.'**
+  String get testChangeSamePairs;
+
+  /// No description provided for @testChangeTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo'**
+  String get testChangeTime;
+
+  /// No description provided for @testChangeNoClock.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tiempo'**
+  String get testChangeNoClock;
+
+  /// No description provided for @testChangeWins.
+  ///
+  /// In es, this message translates to:
+  /// **'Gana'**
+  String get testChangeWins;
+
+  /// No description provided for @testChangeWinsAt.
+  ///
+  /// In es, this message translates to:
+  /// **'El primero en llegar a {points}'**
+  String testChangeWinsAt(int points);
+
+  /// No description provided for @testChangeScores.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntúa'**
+  String get testChangeScores;
+
+  /// No description provided for @testChangeStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar {test}'**
+  String testChangeStart(String test);
+
+  /// No description provided for @matTestsNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Se juega ahora'**
+  String get matTestsNow;
+
+  /// No description provided for @matTestsAllDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las pruebas jugadas'**
+  String get matTestsAllDone;
+
+  /// No description provided for @matTestStepDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Hecha: {test}'**
+  String matTestStepDone(String test);
+
+  /// No description provided for @matTestStepNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora: {test}'**
+  String matTestStepNow(String test);
+
+  /// No description provided for @matTestStepLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Después: {test}'**
+  String matTestStepLater(String test);
+
+  /// No description provided for @matTestChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Ha cambiado la prueba.'**
+  String get matTestChanged;
+
+  /// No description provided for @matTestChangedText.
+  ///
+  /// In es, this message translates to:
+  /// **'{category}: ahora se juega {test}. Las parejas se repiten, con otras reglas.'**
+  String matTestChangedText(String category, String test);
+
+  /// No description provided for @matTestChangedOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get matTestChangedOk;
+
+  /// No description provided for @matNewTestTag.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba nueva para el grupo {group}'**
+  String matNewTestTag(int group);
+
   /// No description provided for @standingsTapHint.
   ///
   /// In es, this message translates to:

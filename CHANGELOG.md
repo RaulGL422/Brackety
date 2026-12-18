@@ -6,6 +6,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+- Cambio de prueba bien visible: el marcador tapa el primer combate de una prueba nueva de cada grupo con su nombre y reglas hasta pulsar «Empezar» (vibra); Mi tapiz enseña la prueba de ahora de cada categoría, avisa «Ha cambiado la prueba» y, con varias categorías, la cola va en orden de juego con la prueba en cada fila y «Prueba nueva para el grupo N».
 - Combates acabados (tablero y cola del encargado, ficha del combate, historial del alumno): cada uno con sus puntos al lado de su nombre y «Gana» con copa en el ganador. La cola ya no marca como ganador al descalificado ni deja sin ganador el empate decidido; la descarga de combates tampoco pone «Empate» en ese caso.
 - Encargado, Clasificación: cada grupo acabado se despliega con su tabla completa; quien se desempató por orden del encargado o combate de desempate sale «desempatado».
 - Marcador: con el tiempo acabado (0:00) se pueden seguir poniendo advertencias y descalificar hasta cerrar el combate.
