@@ -4,6 +4,7 @@ import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 /// «Últimos resultados» in Directo: five at first, «Ver más» adds five.
 void main() {
@@ -22,6 +23,7 @@ void main() {
     recent: [
       for (var i = 0; i < results; i++)
         MatResult(
+          matchId: 'match-$i',
           match: MatMatch(
             red: 'Rojo $i',
             blue: 'Azul $i',
@@ -70,5 +72,38 @@ void main() {
     await pump(tester, 5);
     expect(find.byType(ListTile), findsNWidgets(5));
     expect(find.textContaining('Ver más'), findsNothing);
+  });
+
+  testWidgets('tapping a result opens its match', (tester) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => Scaffold(
+            body: SingleChildScrollView(child: RecentResults(mats: [mat(2)])),
+          ),
+        ),
+        GoRoute(
+          path: '/club/matches/:matchId',
+          builder: (_, state) =>
+              Text('Combate ${state.pathParameters['matchId']}'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp.router(
+        locale: const Locale('es'),
+        theme: lightTheme(),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...coreLocalizationsDelegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    await tester.tap(find.text('Rojo 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Combate match-1'), findsOneWidget);
   });
 }
