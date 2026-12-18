@@ -1,13 +1,15 @@
-/// A warning or a note put on a group's competitor away from any match, or a warning of one of
-/// the group's matches ([matchWarning]: removed only from that match).
+/// A warning or a note put on a group's competitor away from any match, or a warning or the
+/// disqualification of one of the group's matches (removed only from that match).
 enum RemarkKind {
   warning,
   note,
-  matchWarning;
+  matchWarning,
+  matchDisqualification;
 
   static RemarkKind fromJson(Object? json) => switch (json) {
     'WARNING' => warning,
     'NOTE' => note,
+    'MATCH_DISQUALIFICATION' => matchDisqualification,
     _ => matchWarning,
   };
 
@@ -15,11 +17,14 @@ enum RemarkKind {
     warning => 'WARNING',
     note => 'NOTE',
     matchWarning => 'MATCH_WARNING',
+    matchDisqualification => 'MATCH_DISQUALIFICATION',
   };
+
+  bool get fromMatch => this == matchWarning || this == matchDisqualification;
 }
 
-/// [id] and [at]: null for a match warning. [text]: null for a one-hand warning. [match]: its
-/// number among the group's matches, and [test] its test, for a match warning.
+/// [id] and [at]: null for a match's. [text]: null for a one-hand warning. For a match's: [match],
+/// its number among the group's matches, its [test], [matchId], the [rival]'s name and [clock].
 class GroupRemark {
   const GroupRemark({
     required this.competitorId,
@@ -30,6 +35,9 @@ class GroupRemark {
     this.at,
     this.match,
     this.test,
+    this.matchId,
+    this.rival,
+    this.clock,
   });
 
   factory GroupRemark.fromJson(Map<String, dynamic> json) => GroupRemark(
@@ -44,6 +52,12 @@ class GroupRemark {
     },
     match: json['match'] as int?,
     test: json['test'] as String?,
+    matchId: json['matchId'] as String?,
+    rival: json['rival'] as String?,
+    clock: switch (json['clockMs']) {
+      final int ms => Duration(milliseconds: ms),
+      _ => null,
+    },
   );
 
   final String? id;
@@ -54,6 +68,9 @@ class GroupRemark {
   final DateTime? at;
   final int? match;
   final String? test;
+  final String? matchId;
+  final String? rival;
+  final Duration? clock;
 }
 
 /// The group's remarks, with the event's warning reasons to pick from.

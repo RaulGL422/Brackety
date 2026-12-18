@@ -12977,6 +12977,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver su ficha'**
   String get leagueSeeRecord;
+
+  /// No description provided for @remarksKindOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Descalificación · combate {match} · {test}'**
+  String remarksKindOut(int match, String test);
+
+  /// No description provided for @remarksKindOutNoTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Descalificación · combate {match}'**
+  String remarksKindOutNoTest(int match);
+
+  /// No description provided for @remarksAgainst.
+  ///
+  /// In es, this message translates to:
+  /// **'contra {rival}'**
+  String remarksAgainst(String rival);
+
+  /// No description provided for @remarksClock.
+  ///
+  /// In es, this message translates to:
+  /// **'reloj {clock}'**
+  String remarksClock(String clock);
+
+  /// No description provided for @remarksOpenMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre el combate'**
+  String get remarksOpenMatch;
+
+  /// No description provided for @groupRemarksTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Advertencias y notas del grupo} =1{Advertencias y notas del grupo · 1 advertencia} other{Advertencias y notas del grupo · {count} advertencias}}'**
+  String groupRemarksTitle(int count);
+
+  /// No description provided for @groupRemarksEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie tiene advertencias, descalificaciones ni notas en este grupo.'**
+  String get groupRemarksEmpty;
+
+  /// No description provided for @resultsGroupWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin advertencias} =1{1 advertencia} other{{count} advertencias}}'**
+  String resultsGroupWarnings(int count);
+
+  /// No description provided for @resultsOpenGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver clasificación'**
+  String get resultsOpenGroup;
+
+  /// No description provided for @resultsPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'{points} pts'**
+  String resultsPoints(int points);
+
+  /// No description provided for @resultsCloseGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar la clasificación'**
+  String get resultsCloseGroup;
 }
 
 class _AppLocalizationsDelegate

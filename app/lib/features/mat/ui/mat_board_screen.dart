@@ -14,6 +14,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../control/control_ui.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
+import '../../group_standings/state/group_remarks.dart';
 import '../../match/data/mat_board.dart';
 import '../../match/data/match_view.dart';
 import '../../match/ui/fighter_text.dart';
@@ -925,7 +926,7 @@ class _Mark extends StatelessWidget {
   );
 }
 
-class _GroupCard extends StatelessWidget {
+class _GroupCard extends ConsumerWidget {
   const _GroupCard({required this.group, this.eventId, this.control});
 
   final BoardGroup group;
@@ -937,7 +938,7 @@ class _GroupCard extends StatelessWidget {
   final Widget? control;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return Card(
@@ -967,7 +968,9 @@ class _GroupCard extends StatelessWidget {
                 style: text.bodySmall,
               ),
             const SizedBox(height: AppSpacing.s),
-            if (eventId case final eventId?)
+            // The medal table sees only who gets each medal (Raul, 2026-12-18).
+            if (eventId case final eventId?
+                when !ref.watch(seesOnlyPodiumsProvider(eventId)))
               TextButton.icon(
                 icon: const Icon(Icons.leaderboard_outlined),
                 label: Text(l10n.groupStandingsAction),

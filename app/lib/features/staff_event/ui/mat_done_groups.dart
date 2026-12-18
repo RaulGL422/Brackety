@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../core/status_tag.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../group_standings/data/group_standings.dart';
+import '../../group_standings/ui/group_sheet.dart';
 import '../../group_standings/ui/standings_table.dart';
 import '../../match/data/mat_board.dart';
 
@@ -63,6 +64,7 @@ class MatDoneGroups extends StatelessWidget {
         children: [
           for (final (group, standings) in done)
             _DoneGroup(
+              eventId: eventId,
               group: group,
               standings: standings,
               onTap: (row) => pick((eventId: eventId, groupId: group.id), row),
@@ -77,12 +79,14 @@ class MatDoneGroups extends StatelessWidget {
 /// A finished group: its podium in a line, its whole table when opened (Raul, 2026-12-18).
 class _DoneGroup extends StatelessWidget {
   const _DoneGroup({
+    required this.eventId,
     required this.group,
     required this.standings,
     required this.onTap,
     required this.selected,
   });
 
+  final String eventId;
   final BoardGroup group;
   final GroupStandings standings;
   final ValueChanged<StandingsRow> onTap;
@@ -117,6 +121,11 @@ class _DoneGroup extends StatelessWidget {
           rows: standings.rows,
           onTap: onTap,
           selectedId: selected,
+        ),
+        GroupRemarksList(
+          group: (eventId: eventId, groupId: group.id),
+          standings: standings,
+          folded: true,
         ),
       ],
     );

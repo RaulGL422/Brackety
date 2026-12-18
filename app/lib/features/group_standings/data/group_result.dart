@@ -64,7 +64,8 @@ class GroupResult {
 }
 
 /// [position]: 1 for the best, shared by those level; [place]: the medal, 1 to 3, or 0.
-/// [members]: a team's people; empty for a single fighter.
+/// [members]: a team's people; empty for a single fighter. [wins], [points] and [warnings]: as in
+/// the group's table.
 class ResultRow {
   const ResultRow({
     required this.competitorId,
@@ -75,6 +76,9 @@ class ResultRow {
     this.teamNumber,
     this.members = const [],
     this.club,
+    this.wins = 0,
+    this.points = 0,
+    this.warnings = 0,
   });
 
   factory ResultRow.fromJson(Map<String, dynamic> json) => ResultRow(
@@ -88,6 +92,10 @@ class ResultRow {
     position: json['position'] as int,
     place: json['place'] as int,
     tied: json['tied'] as bool,
+    // A copy saved on the device before they came has none.
+    wins: json['wins'] as int? ?? 0,
+    points: json['points'] as int? ?? 0,
+    warnings: json['warnings'] as int? ?? 0,
   );
 
   final String competitorId;
@@ -98,4 +106,7 @@ class ResultRow {
   final int position;
   final int place;
   final bool tied;
+  final int wins;
+  final int points;
+  final int warnings;
 }

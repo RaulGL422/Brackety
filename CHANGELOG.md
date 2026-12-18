@@ -6,6 +6,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+- Resultados: cada grupo con puntos y advertencias y «Ver clasificación», que abre la ficha del grupo (a la derecha en escritorio) con todas sus advertencias, descalificaciones y notas, contra quién y con qué reloj. Los ayudantes que ven el evento ya tienen Resultados (solo lectura); la mesa de medallas solo ve las medallas, y el motivo de las advertencias solo lo ven el club y el encargado.
 - Combates acabados (tablero y cola del encargado, ficha del combate, historial del alumno): cada uno con sus puntos al lado de su nombre y «Gana» con copa en el ganador. La cola ya no marca como ganador al descalificado ni deja sin ganador el empate decidido; la descarga de combates tampoco pone «Empate» en ese caso.
 - Encargado, Clasificación: cada grupo acabado se despliega con su tabla completa; quien se desempató por orden del encargado o combate de desempate sale «desempatado».
 - Marcador: con el tiempo acabado (0:00) se pueden seguir poniendo advertencias y descalificar hasta cerrar el combate.

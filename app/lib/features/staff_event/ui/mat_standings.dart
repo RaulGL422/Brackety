@@ -6,6 +6,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../group_standings/data/group_standings.dart';
 import '../../group_standings/state/group_remarks.dart';
 import '../../group_standings/state/group_standings_providers.dart';
+import '../../group_standings/ui/group_sheet.dart';
 import '../../group_standings/ui/standings_table.dart';
 import '../../group_standings/ui/student_remarks.dart';
 import '../../group_standings/ui/student_remarks_parts.dart';
@@ -286,6 +287,7 @@ class _GroupCard extends ConsumerWidget {
                 onTap: (row) => pick(groupRef, row),
                 selectedId: selected,
               ),
+              GroupRemarksList(group: groupRef, standings: s, folded: true),
               if (s.pendingTie != null) ...[
                 const Divider(),
                 PendingTieBlock(group: groupRef, standings: s),

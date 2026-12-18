@@ -112,7 +112,16 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
         _PanelTab.control,
       if (me?.can(EventPermission.participants) ?? false)
         _PanelTab.participants,
-      if (isClub) _PanelTab.standings,
+      // Who sees the event follows its groups' results, read only (Raul, 2026-12-18).
+      if (isClub ||
+          (ref.watch(isCompetitionProvider(widget.eventId)) &&
+              {
+                EventPermission.view,
+                EventPermission.control,
+                EventPermission.reviews,
+                EventPermission.podiums,
+              }.any((p) => me?.can(p) ?? false)))
+        _PanelTab.standings,
       if (isClub) _PanelTab.settings,
     ];
     final asked = _PanelTab.values.asNameMap()[widget.tab];

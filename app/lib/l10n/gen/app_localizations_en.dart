@@ -8322,4 +8322,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leagueSeeRecord => 'See their record';
+
+  @override
+  String remarksKindOut(int match, String test) {
+    return 'Disqualification · match $match · $test';
+  }
+
+  @override
+  String remarksKindOutNoTest(int match) {
+    return 'Disqualification · match $match';
+  }
+
+  @override
+  String remarksAgainst(String rival) {
+    return 'against $rival';
+  }
+
+  @override
+  String remarksClock(String clock) {
+    return 'clock $clock';
+  }
+
+  @override
+  String get remarksOpenMatch => 'Opens the match';
+
+  @override
+  String groupRemarksTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Group warnings and notes · $count warnings',
+      one: 'Group warnings and notes · 1 warning',
+      zero: 'Group warnings and notes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupRemarksEmpty =>
+      'Nobody in this group has warnings, disqualifications or notes.';
+
+  @override
+  String resultsGroupWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count warnings',
+      one: '1 warning',
+      zero: 'No warnings',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get resultsOpenGroup => 'See standings';
+
+  @override
+  String resultsPoints(int points) {
+    return '$points pts';
+  }
+
+  @override
+  String get resultsCloseGroup => 'Close the standings';
 }

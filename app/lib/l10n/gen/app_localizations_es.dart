@@ -8405,4 +8405,66 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get leagueSeeRecord => 'Ver su ficha';
+
+  @override
+  String remarksKindOut(int match, String test) {
+    return 'Descalificación · combate $match · $test';
+  }
+
+  @override
+  String remarksKindOutNoTest(int match) {
+    return 'Descalificación · combate $match';
+  }
+
+  @override
+  String remarksAgainst(String rival) {
+    return 'contra $rival';
+  }
+
+  @override
+  String remarksClock(String clock) {
+    return 'reloj $clock';
+  }
+
+  @override
+  String get remarksOpenMatch => 'Abre el combate';
+
+  @override
+  String groupRemarksTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Advertencias y notas del grupo · $count advertencias',
+      one: 'Advertencias y notas del grupo · 1 advertencia',
+      zero: 'Advertencias y notas del grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupRemarksEmpty =>
+      'Nadie tiene advertencias, descalificaciones ni notas en este grupo.';
+
+  @override
+  String resultsGroupWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count advertencias',
+      one: '1 advertencia',
+      zero: 'Sin advertencias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get resultsOpenGroup => 'Ver clasificación';
+
+  @override
+  String resultsPoints(int points) {
+    return '$points pts';
+  }
+
+  @override
+  String get resultsCloseGroup => 'Cerrar la clasificación';
 }
