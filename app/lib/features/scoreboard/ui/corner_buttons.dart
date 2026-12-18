@@ -23,7 +23,7 @@ typedef CornerChoice = ({MatchAction action, String? finish});
 /// then Avisos and the sport's finishes. On a phone the flag closes the +N row and the finishes the
 /// −N one, as trophies. A +N with several actions asks which one scored; with one, it is saved
 /// with it at once. [canPoint]: the points, also when the clock already shows 0:00 (F1-3).
-/// [canSanction]: the flag and the wins. [canRemove]: taking points back is a correction, also
+/// [canSanction]: the wins. [canWarn]: the flag, also once the time ended. [canRemove]: taking points back is a correction, also
 /// once the time or the points ended the match. [extraTimeDue], [matManagerDue]: a tie no tiebreak
 /// settled; the mat manager says who won, and only that. [locks]: what this corner cannot score now.
 class CornerButtons extends StatelessWidget {
@@ -34,6 +34,7 @@ class CornerButtons extends StatelessWidget {
     required this.scoring,
     required this.canPoint,
     required this.canSanction,
+    required this.canWarn,
     required this.canRemove,
     required this.extraTimeDue,
     this.matManagerDue = false,
@@ -50,6 +51,7 @@ class CornerButtons extends StatelessWidget {
   final Scoring scoring;
   final bool canPoint;
   final bool canSanction;
+  final bool canWarn;
   final bool canRemove;
   final bool extraTimeDue;
   final bool matManagerDue;
@@ -337,7 +339,7 @@ class CornerButtons extends StatelessWidget {
       cornerLabel,
       corner.warnings + corner.oneHandWarnings,
     ),
-    onPressed: canSanction ? onFlag : null,
+    onPressed: canWarn ? onFlag : null,
   );
 
   // A narrow cell has no room for the name: a trophy, named in its tooltip.
