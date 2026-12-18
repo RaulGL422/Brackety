@@ -34,6 +34,9 @@ public class League {
     /** How many phases it will have; null: the club has not said (older leagues), so the app asks. */
     private Integer plannedPhases;
 
+    /** Points for attending each phase; a phase may have other (docs/producto/premios.md, A). */
+    private int attendancePoints;
+
     /** The club closed it: it goes to «Finalizados». Results can still be corrected. */
     private Instant closedAt;
 
@@ -84,6 +87,14 @@ public class League {
 
     public void setPlannedPhases(Integer plannedPhases) {
         this.plannedPhases = plannedPhases;
+    }
+
+    public int getAttendancePoints() {
+        return attendancePoints;
+    }
+
+    public void setAttendancePoints(int attendancePoints) {
+        this.attendancePoints = attendancePoints;
     }
 
     public Instant getClosedAt() {

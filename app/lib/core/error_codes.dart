@@ -29,6 +29,7 @@ String? errorCodeMessage(AppLocalizations l10n, String? code) => switch (code) {
   'FIGHTER_RESTING' => l10n.errorFighterResting,
   'FORMAT_DIFFERS' => l10n.errorFormatDiffers,
   'GROUP_NOT_OVER' => l10n.errorGroupNotOver,
+  'LEAGUE_CATEGORY_NOT_OVER' => l10n.errorLeagueCategoryNotOver,
   'GROUP_SIZE' => l10n.errorGroupSize,
   'GROUP_SIZE_INVERTED' => l10n.errorGroupSizeInverted,
   'GROUP_STARTED' => l10n.controlGroupStarted,

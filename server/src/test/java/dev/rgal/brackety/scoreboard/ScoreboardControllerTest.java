@@ -39,11 +39,13 @@ class ScoreboardControllerTest extends ScoreboardApiTest {
                 .andExpect(jsonPath("$.remainingMs").value(0))
                 .andExpect(jsonPath("$.running").value(false))
                 .andExpect(jsonPath("$.endReason").value("TIME"));
-        // The last action's point, at 0:00 (F1-3); warnings are over.
+        // The last action's point, at 0:00 (F1-3), and a warning: conduct after the bell counts.
         event(match, "POINT", "BLUE")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.blue.points").value(1));
-        event(match, "WARNING", "RED", "Agarre").andExpect(status().isConflict());
+        event(match, "WARNING", "RED", "Agarre")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.red.warnings").value(1));
         event(match, "FINISH")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("FINISHED"));
@@ -54,7 +56,7 @@ class ScoreboardControllerTest extends ScoreboardApiTest {
 
         call(get(path(match)), "club1")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.timeline", hasSize(7)))
+                .andExpect(jsonPath("$.timeline", hasSize(8)))
                 .andExpect(jsonPath("$.timeline[1].type").value("POINT"))
                 .andExpect(jsonPath("$.timeline[1].actor").value("arbitro1"))
                 .andExpect(jsonPath("$.timeline[1].clockMs").value(30_000))

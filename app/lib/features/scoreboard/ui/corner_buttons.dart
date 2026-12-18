@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
@@ -21,7 +23,7 @@ typedef CornerChoice = ({MatchAction action, String? finish});
 /// then Avisos and the sport's finishes. On a phone the flag closes the +N row and the finishes the
 /// −N one, as trophies. A +N with several actions asks which one scored; with one, it is saved
 /// with it at once. [canPoint]: the points, also when the clock already shows 0:00 (F1-3).
-/// [canSanction]: the flag and the wins. [canRemove]: taking points back is a correction, also
+/// [canSanction]: the wins. [canWarn]: the flag, also once the time ended. [canRemove]: taking points back is a correction, also
 /// once the time or the points ended the match. [extraTimeDue], [matManagerDue]: a tie no tiebreak
 /// settled; the mat manager says who won, and only that. [locks]: what this corner cannot score now.
 class CornerButtons extends StatelessWidget {
@@ -32,6 +34,7 @@ class CornerButtons extends StatelessWidget {
     required this.scoring,
     required this.canPoint,
     required this.canSanction,
+    required this.canWarn,
     required this.canRemove,
     required this.extraTimeDue,
     this.matManagerDue = false,
@@ -48,6 +51,7 @@ class CornerButtons extends StatelessWidget {
   final Scoring scoring;
   final bool canPoint;
   final bool canSanction;
+  final bool canWarn;
   final bool canRemove;
   final bool extraTimeDue;
   final bool matManagerDue;
@@ -73,42 +77,77 @@ class CornerButtons extends StatelessWidget {
     if (extraTimeDue || matManagerDue) return _decide(l10n, color, cornerLabel);
     final k = BoardScale.of(context);
     final values = {for (final a in scoring.actions) a.value}.toList()..sort();
-    final primary = (short ? 64.0 : 84.0) * k;
-    final secondary = (short ? 52.0 : 60.0) * k;
     final gap = AppSpacing.s * k;
     return LayoutBuilder(
       builder: (context, size) {
-        final rows = values.length == 1
-            ? _singleValue(context, l10n, values.single, color, cornerLabel)
-            : _severalValues(context, l10n, values, color, cornerLabel, (
-                size.maxWidth,
-                gap,
-                k,
-              ));
+        List<(bool, List<Widget>)> rowsOf(double primary, double secondary) =>
+            values.length == 1
+            ? _singleValue(
+                context,
+                l10n,
+                values.single,
+                color,
+                cornerLabel,
+                primary,
+              )
+            : _severalValues(
+                context,
+                l10n,
+                values,
+                color,
+                cornerLabel,
+                (size.maxWidth, gap, k),
+                (primary, secondary),
+              );
+        var primary = (short ? 64.0 : 84.0) * k;
+        var secondary = (short ? 52.0 : 60.0) * k;
+        var rows = rowsOf(primary, secondary);
         final caption = _caption(l10n, values);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: gap,
-          children: [
-            // Fixed: with large text the labels shrink, the rows do not grow over the score.
-            for (final (adds, row) in rows)
-              SizedBox(
-                height: adds ? primary : secondary,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: gap,
-                  children: row,
+        final gaps = gap * (rows.length - 1);
+        double tall(double p, double s) =>
+            rows.fold(gaps, (sum, row) => sum + (row.$1 ? p : s));
+        // Little room under the reserved name and score: the caption (why a + is off) keeps one
+        // line, then the rows shrink, never under a touch target (Raul, 2026-12-18).
+        final room = size.maxHeight;
+        final line = MediaQuery.textScalerOf(context).scale(15 * k) * 1.4;
+        var captionLines = min(caption.length, short ? 2 : 3);
+        if (tall(primary, secondary) + line * captionLines + gap > room) {
+          captionLines = min(captionLines, 1);
+        }
+        final captionHeight = caption.isEmpty ? 0 : line * captionLines + gap;
+        if (tall(primary, secondary) + captionHeight > room) {
+          final squeeze =
+              (room - captionHeight - gaps) / (tall(primary, secondary) - gaps);
+          primary = max(primary * squeeze, AppSizes.touchTarget);
+          secondary = max(secondary * squeeze, AppSizes.touchTarget);
+          rows = rowsOf(primary, secondary);
+        }
+        // Scrolls only when even the smallest rows do not fit (a tiny window, large text).
+        return SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: gap,
+            children: [
+              // Fixed: with large text the labels shrink, the rows do not grow over the score.
+              for (final (adds, row) in rows)
+                SizedBox(
+                  height: adds ? primary : secondary,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: gap,
+                    children: row,
+                  ),
                 ),
-              ),
-            if (caption.isNotEmpty)
-              Text(
-                caption.join('\n'),
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: color.onColor, fontSize: 15 * k),
-                maxLines: short ? 2 : 3,
-                overflow: TextOverflow.ellipsis,
-              ),
-          ],
+              if (caption.isNotEmpty)
+                Text(
+                  caption.join('\n'),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: color.onColor, fontSize: 15 * k),
+                  maxLines: captionLines,
+                  overflow: TextOverflow.ellipsis,
+                ),
+            ],
+          ),
         );
       },
     );
@@ -142,9 +181,8 @@ class CornerButtons extends StatelessWidget {
     int value,
     CompetitorColor color,
     String cornerLabel,
+    double height,
   ) {
-    final k = BoardScale.of(context);
-    final height = (short ? 64.0 : 84.0) * k;
     return [
       (
         true,
@@ -161,7 +199,7 @@ class CornerButtons extends StatelessWidget {
               height,
             ),
           ),
-          SizedBox(width: AppSpacing.m * k),
+          SizedBox(width: AppSpacing.m * BoardScale.of(context)),
           Expanded(child: _remove(value, color, cornerLabel, height)),
           Expanded(child: _flag(l10n, color, cornerLabel)),
         ],
@@ -187,12 +225,11 @@ class CornerButtons extends StatelessWidget {
     CompetitorColor color,
     String cornerLabel,
     (double, double, double) room,
+    (double, double) heights,
   ) {
-    final k = room.$3;
+    final (primary, secondary) = heights;
     final named = scoring.actions.length > 1;
     final wins = scoring.finishes;
-    final primary = (short ? 64.0 : 84.0) * k;
-    final secondary = (short ? 52.0 : 60.0) * k;
     final atEnds = short && _fits(values.length + 1, room);
     final perRow = _perRow(values.length, room);
     final chunks = [
@@ -302,7 +339,7 @@ class CornerButtons extends StatelessWidget {
       cornerLabel,
       corner.warnings + corner.oneHandWarnings,
     ),
-    onPressed: canSanction ? onFlag : null,
+    onPressed: canWarn ? onFlag : null,
   );
 
   // A narrow cell has no room for the name: a trophy, named in its tooltip.
