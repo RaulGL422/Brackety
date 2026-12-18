@@ -168,7 +168,7 @@
       }
     },
     {
-      "name": "nothing scores once the time is over (art. 29)",
+      "name": "nothing scores once the time is over (art. 29), but conduct is still sanctioned",
       "entries": [
         {"id": "s", "action": "START", "at": 0},
         {"id": "r1", "action": "POINT", "at": 1, "side": "RED", "value": 2}
@@ -179,7 +179,7 @@
         "elapsed": 300,
         "refuse": [
           {"action": "POINT", "expect": "over", "value": 1},
-          {"action": "WARNING", "expect": "over"},
+          {"action": "WARNING", "expect": null},
           {"action": "SUBMISSION", "expect": "over"},
           {"action": "POINT_REMOVED", "expect": null, "side": "RED", "value": 2}
         ]

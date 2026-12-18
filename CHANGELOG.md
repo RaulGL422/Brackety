@@ -6,10 +6,14 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+- Marcador: con el tiempo acabado (0:00) se pueden seguir poniendo advertencias y descalificar hasta cerrar el combate.
+- Liga rediseñada: fases arriba, «Qué toca ahora», clasificación por categoría con medallas y avisos; Ajustes de la liga (puntos por asistir de la liga con excepción por fase) y «Entregar los premios» por categoría. Escenario `yoseikan-liga`.
+- Marcador: el móvil vibra también cuando quedan 10 segundos (con «Vibrar» activado en Ajustes).
 - Clasificación: tocar a un niño abre su ficha para ponerle una advertencia fuera de combate (cuenta en el desempate) o una nota; sale en la ficha de la liga y en la descarga de grupos.
 - Marcador: en un empate que decide el encargado, «Gana …» ya se lee en modo oscuro y con el competidor blanco.
 - Superadmin: «Finalizar a la fuerza» en el detalle del evento (con motivo y nombre), aunque haya combates en curso o en revisión.
 - Directo: «Medallas por entregar» solo en torneos (la liga entrega al acabar) y con scroll; «Combates repartidos» sube encima de los tapices; «Últimos resultados» enseña 5 y «Ver más».
+- Marcador: en pantallas bajas (móvil apaisado) el nombre y la puntuación siempre se ven; si los botones no caben, encogen y la zona de botones se desplaza.
 - Marcador: botón «Ver reglamento» arriba; si la prueba del combate tiene reglamento propio, abre ese directamente (si no, el general).
 - Directo: pulsar un combate de «Últimos resultados» abre ese combate.
 

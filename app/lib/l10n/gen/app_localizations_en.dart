@@ -2574,7 +2574,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'At the start, with 10 seconds left and at the end.';
 
   @override
-  String get prefsVibrate => 'Vibrate at the end';
+  String get prefsVibrate => 'Vibrate 10 s before the end and at the end';
 
   @override
   String get prefsVibrateHint => 'On phones that allow it.';
@@ -4648,6 +4648,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorGroupNotOver =>
       'The mat manager breaks a tie once every match of the group is over.';
+
+  @override
+  String get errorLeagueCategoryNotOver =>
+      'The category still fights in the last phase: its prizes are handed out when it ends.';
 
   @override
   String get errorNotTheTie => 'Order exactly those tied for first or second.';
@@ -7879,4 +7883,442 @@ class AppLocalizationsEn extends AppLocalizations {
   String remarksMeta(String time, String by) {
     return '$time · $by';
   }
+
+  @override
+  String get leagueSettingsTitle => 'League settings';
+
+  @override
+  String get leagueBackToLeague => 'Back to the league';
+
+  @override
+  String leagueKindSport(String sport) {
+    return 'League by phases · $sport';
+  }
+
+  @override
+  String leagueMeta(int phases, int played, int categories, int people) {
+    String _temp0 = intl.Intl.pluralLogic(
+      phases,
+      locale: localeName,
+      other: '$phases phases',
+      one: '1 phase',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      categories,
+      locale: localeName,
+      other: '$categories categories',
+      one: '1 category',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: '$people people',
+      one: '1 person',
+    );
+    return '$_temp0 · $played played · $_temp1 · $_temp2';
+  }
+
+  @override
+  String get leagueClosedChip => 'Closed · in Finished';
+
+  @override
+  String leaguePhaseTileDone(int count) {
+    return 'Finished · $count';
+  }
+
+  @override
+  String leaguePhaseTileLive(int count) {
+    return 'On now · $count entered';
+  }
+
+  @override
+  String leaguePhaseTileNext(int count) {
+    return 'Next · $count entered';
+  }
+
+  @override
+  String get leaguePhaseTilePlanned => 'Planned';
+
+  @override
+  String get leaguePhaseNoDate => 'No date';
+
+  @override
+  String leagueStepLiveTitle(int number) {
+    return 'Phase $number is on today';
+  }
+
+  @override
+  String get leagueStepLiveBody =>
+      'The standings add each match when it ends. Follow the day from the phase panel.';
+
+  @override
+  String leagueStepOpenPanel(int number) {
+    return 'Open the panel of phase $number';
+  }
+
+  @override
+  String leagueStepOpenPhase(int number) {
+    return 'Open phase $number';
+  }
+
+  @override
+  String leagueStepComingTitle(int number, String date) {
+    return 'Phase $number is on $date';
+  }
+
+  @override
+  String leagueStepComingBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entered.',
+      one: '1 entered.',
+      zero: 'Nobody entered yet.',
+    );
+    return '$_temp0 Finish setting up the phase (mats, staff, entries) from its panel.';
+  }
+
+  @override
+  String leagueStepBetweenTitle(int number, String date) {
+    return 'Phase $number ended on $date';
+  }
+
+  @override
+  String leagueStepBetweenBody(int next) {
+    return 'Prepare phase $next with what the league already knows: categories, staff, clubs and who enters again.';
+  }
+
+  @override
+  String leagueStepOverTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The $count phases are over',
+      one: 'The phase is over',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leagueStepOverBody(int done, int total) {
+    return 'Hand out the league prizes by category, then close it. $done of $total categories handed out.';
+  }
+
+  @override
+  String get leagueStepClosedTitle => 'League closed';
+
+  @override
+  String get leagueStepClosedBody =>
+      'It stays in Finished. Results of any phase can still be corrected and the standings follow.';
+
+  @override
+  String get leagueDeliverPrizes => 'Hand out the prizes';
+
+  @override
+  String get leagueSeePrizes => 'See the prize handout';
+
+  @override
+  String get leagueStandingsTitle => 'Standings';
+
+  @override
+  String leagueStandingsAbout(int points) {
+    return 'Sum of the phases: $points for attending plus the points of the matches.';
+  }
+
+  @override
+  String get leagueDownload => 'Download';
+
+  @override
+  String leagueMedalsLine(String podium) {
+    return 'Medals: $podium';
+  }
+
+  @override
+  String get leaguePlace => 'Place';
+
+  @override
+  String get leaguePerson => 'Person';
+
+  @override
+  String get leagueWarningsColumn => 'Warnings';
+
+  @override
+  String get leagueTotal => 'Total';
+
+  @override
+  String leaguePhaseShort(int number) {
+    return 'P$number';
+  }
+
+  @override
+  String get leagueAbsent => 'Absent';
+
+  @override
+  String get leagueNoPointsYet => 'No points yet';
+
+  @override
+  String get leagueNoPointsYetBody =>
+      'The standings show once the first match ends.';
+
+  @override
+  String get leagueStandingsLegend =>
+      'Thick line: the podium cut. «–»: absent; «·»: not played yet. Tap a person for their record.';
+
+  @override
+  String leagueWarningsShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count warnings',
+      one: '1 warning',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leagueDisqualifiedShort(int count) {
+    return '$count disq.';
+  }
+
+  @override
+  String get leagueSectionName => 'Name';
+
+  @override
+  String get leagueSectionPhases => 'Phases';
+
+  @override
+  String get leagueSectionAttendance => 'Points for attending';
+
+  @override
+  String get leagueSectionPodiums => 'Podiums and standings';
+
+  @override
+  String get leagueSectionDelivery => 'Prize handout';
+
+  @override
+  String get leagueSectionClose => 'Close the league';
+
+  @override
+  String get leagueGroupLeague => 'The league';
+
+  @override
+  String get leagueGroupStandings => 'Standings';
+
+  @override
+  String get leagueGroupPrizes => 'Prizes';
+
+  @override
+  String get leagueGroupEnd => 'End of the league';
+
+  @override
+  String get leagueAboutName =>
+      'Shown in My events, on the league screen, in the standings and in downloads. Each phase has its own name in its settings.';
+
+  @override
+  String get leagueAboutPhases =>
+      'How many phases the league has and what you know of those to come. Each phase is set up in full when prepared.';
+
+  @override
+  String get leagueAboutAttendance =>
+      'What each person adds for coming to a phase, besides their matches. Changing them recalculates the standings.';
+
+  @override
+  String get leagueAboutPodiums =>
+      'The medals the league gives at the end, on the sum of every phase.';
+
+  @override
+  String get leagueAboutDelivery =>
+      'The final podium of each category, to mark them handed out.';
+
+  @override
+  String get leagueAboutClose =>
+      'Moves it to Finished in My events. Results can still be corrected and it can be opened again.';
+
+  @override
+  String leagueHintPhases(int count, int played) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count phases',
+      one: '1 phase',
+    );
+    return '$_temp0: $played played';
+  }
+
+  @override
+  String leagueHintAttendance(int points) {
+    return '$points in each phase';
+  }
+
+  @override
+  String leagueHintAttendanceOwn(int points, int count) {
+    return '$points in each phase; $count with other points';
+  }
+
+  @override
+  String leagueHintDelivery(int done, int total) {
+    return '$done of $total categories handed out';
+  }
+
+  @override
+  String get leagueHintDeliveryWaits => 'Opens when the last phase ends';
+
+  @override
+  String get leagueHintClose => 'Moves it to Finished; it can be reopened';
+
+  @override
+  String get leagueHintClosed => 'Closed; it can be reopened';
+
+  @override
+  String leaguePlayedPhase(int number) {
+    return 'Phase $number · played';
+  }
+
+  @override
+  String get leagueOpenItsPanel => 'Open its panel';
+
+  @override
+  String get leagueAttendanceAll => 'In every phase';
+
+  @override
+  String get leagueAttendanceRange => 'From 0 to 100.';
+
+  @override
+  String get leagueAttendanceOwnTitle => 'Phases with other points';
+
+  @override
+  String leagueAttendanceOwnHint(int points) {
+    return 'In case a phase counts differently. The rest, $points.';
+  }
+
+  @override
+  String get leagueAttendanceAsLeague => 'As the league';
+
+  @override
+  String leagueAttendanceOwn(int points) {
+    return 'Own: $points';
+  }
+
+  @override
+  String get leagueChange => 'Change';
+
+  @override
+  String get leagueDeliveryWhoTitle => 'Who can hand them out';
+
+  @override
+  String get leagueDeliveryWhoClub =>
+      'The club, always. And helpers with the Podiums permission in the last phase (given in the phase settings › Staff).';
+
+  @override
+  String get leagueDeliveryOpens => 'Opens when the last phase ends';
+
+  @override
+  String get leagueDeliveryOpensHint =>
+      'Each category can be handed out as soon as it ends in that phase, without waiting for the rest.';
+
+  @override
+  String get leagueOpenDelivery => 'Open the handout';
+
+  @override
+  String get leagueClosePlayed => 'Phases played';
+
+  @override
+  String get leagueCloseDelivered => 'Prizes handed out';
+
+  @override
+  String leagueOf(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get leagueCloseNow => 'Close the league now';
+
+  @override
+  String leagueCloseUndelivered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories still to hand out.',
+      one: '1 category still to hand out.',
+    );
+    return '$_temp0 You can close it anyway and hand them out later.';
+  }
+
+  @override
+  String get leaguePrizesTitle => 'Prize handout';
+
+  @override
+  String leaguePrizesProgress(int done, int total) {
+    return '$done of $total categories handed out';
+  }
+
+  @override
+  String get leaguePrizesSub =>
+      'Final league standings. Once handed out, a change in the podium is flagged.';
+
+  @override
+  String get leaguePrizesAllDone => 'All handed out';
+
+  @override
+  String get leaguePrizesAllDoneSub =>
+      'You can close the league now; it can be reopened.';
+
+  @override
+  String leaguePrizesAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String leaguePrizesTodo(int count) {
+    return 'To hand out ($count)';
+  }
+
+  @override
+  String leaguePrizesDone(int count) {
+    return 'Handed out ($count)';
+  }
+
+  @override
+  String get leaguePrizeDelivered => 'Handed out';
+
+  @override
+  String get leaguePrizeTodo => 'To hand out';
+
+  @override
+  String get leaguePrizeWaits => 'Still fighting';
+
+  @override
+  String get leaguePrizePending => 'Waiting to send';
+
+  @override
+  String get leaguePrizeMark => 'Mark handed out';
+
+  @override
+  String get leaguePrizeOpensLater => 'Opens when the category ends';
+
+  @override
+  String get leaguePrizeNoMedals => 'No medals: nobody has points.';
+
+  @override
+  String get leaguePrizeOffline =>
+      'No network: it will go when the connection is back.';
+
+  @override
+  String leaguePrizeChanged(String before) {
+    return 'The podium changed after handing out. Then it was: $before';
+  }
+
+  @override
+  String get leaguePrizeEmpty => 'No categories with people in the league yet.';
+
+  @override
+  String leagueAttendanceInLeague(int points) {
+    return 'Points for attending: $points. Changed in the league settings.';
+  }
+
+  @override
+  String get leagueCannotOpen => 'You cannot see this league';
+
+  @override
+  String get leagueSeeRecord => 'See their record';
 }

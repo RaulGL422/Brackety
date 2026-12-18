@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/settings_tile.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/data/my_event.dart';
@@ -41,7 +42,7 @@ class SettingsIndex extends ConsumerWidget {
           const SizedBox(height: AppSpacing.l),
         ],
         for (final g in SettingsGroup.values) ...[
-          _GroupHeading(groupTitle(l10n, g)),
+          SettingsGroupHeading(groupTitle(l10n, g)),
           Card(
             margin: const EdgeInsets.only(bottom: AppSpacing.l),
             clipBehavior: Clip.antiAlias,
@@ -50,8 +51,8 @@ class SettingsIndex extends ConsumerWidget {
                 // Tests only with «Varias pruebas por categoría» (docs/producto/montar-evento.md).
                 for (final (i, s) in g.sections.indexed) ...[
                   if (i > 0) const Divider(height: 1, indent: 72),
-                  _SectionTile(
-                    section: s,
+                  SettingsTile(
+                    icon: sectionIcon(s),
                     title: sectionTitle(l10n, s, competition: competition),
                     hint: _hint(l10n, s),
                     selected: s == selected,
@@ -134,132 +135,5 @@ class SettingsIndex extends ConsumerWidget {
           go: () => context.replace('/events/$eventId/club/participants'),
         ),
     ];
-  }
-}
-
-class _GroupHeading extends StatelessWidget {
-  const _GroupHeading(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xs,
-        vertical: AppSpacing.s,
-      ),
-      child: Semantics(
-        header: true,
-        child: Text(
-          text,
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A page of the index: its icon in a square, its name and what it holds now. Selected (wide
-/// windows), an action-coloured bar on its edge as well as the fill.
-class _SectionTile extends StatelessWidget {
-  const _SectionTile({
-    required this.section,
-    required this.title,
-    required this.hint,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final SettingsSection section;
-  final String title;
-  final String hint;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final colors = BracketyColors.of(context);
-    return Material(
-      color: selected ? colors.actionContainer : Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Semantics(
-          selected: selected,
-          button: true,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 64),
-            decoration: BoxDecoration(
-              border: BorderDirectional(
-                start: BorderSide(
-                  color: selected ? colors.action : Colors.transparent,
-                  width: 4,
-                ),
-              ),
-            ),
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              AppSpacing.m,
-              AppSpacing.m,
-              AppSpacing.m,
-              AppSpacing.m,
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? colors.action
-                        : scheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(AppRadius.l),
-                  ),
-                  child: Icon(
-                    sectionIcon(section),
-                    size: 22,
-                    color: selected ? colors.onAction : scheme.onSurface,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.m),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: selected ? colors.onActionContainer : null,
-                        ),
-                      ),
-                      Text(
-                        hint,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: selected
-                              ? colors.onActionContainer
-                              : scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  Icons.chevron_right,
-                  color: selected
-                      ? colors.onActionContainer
-                      : scheme.onSurfaceVariant,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

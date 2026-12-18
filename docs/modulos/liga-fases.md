@@ -18,11 +18,13 @@ Liga cuyo cada fase es un minievento (caso real: Liga Yoseikan, 4 fases).
 
 ## Pantallas
 - Mis eventos (Raul, 2026-11-26): «En curso», «Próximos» y «Finalizados» según el estado de la fase (`phaseState` en `GET /api/v1/events`); cada liga una vez, en su fase de ahora. Fila de fases deslizable con la actual en el centro; cada fase abre la suya. El club abre o prepara la fase y ve la liga; ayudante o encargado: con una tarea, su botón; con varias, «Entrar al evento»; sin tarea, «Por decidir». El tapiz se abre al empezar la fase. «Nuevo evento» solo para club o entidad.
-- Pantalla de la liga (`/leagues/<fase>`): fases (fecha, modalidad, inscritos; cada una abre su panel), «Preparar la Fase N» (asistente, `producto/asistente-eventos.md`), número de fases y fases previstas, cerrar o reabrir la liga, clasificación acumulada por categoría con puntos por fase y medallas, CSV (web), y editar nombre y podios.
+- Pantalla de la liga (`/leagues/<fase>`, canvas aprobado 2026-12-15): banda con las fases (también las previstas), «Qué toca ahora», clasificación por categoría con columnas por fase, medallas, corte del podio, avisos y descalificados, y «Descargar» (web). En móvil, columnas F1-F4 y la persona abre su detalle por fase.
+- Ajustes de la liga (`/leagues/<fase>/settings`): Nombre, Fases, Puntos por asistir (de la liga y excepción por fase), Podios y clasificación, Entrega de premios y Cerrar la liga (avisa si faltan categorías; se puede reabrir).
+- Entrega de premios (`/leagues/<fase>/prizes`): podio final por categoría, marcar y deshacer sin red; el club o «Podios» en la última fase. Si el podio cambia tras entregar, aviso y la entrega sigue.
 - Podios: el general con un toque ("1 oro · 1 plata · 1 bronce", "1·1·2" u "Otro" con contadores −/+); cada categoría "Como el general" o "Propio" con el mismo selector.
 - Panel de una fase: la flecha vuelve a la liga; selector de fase arriba (si hay más de una).
 - Inscripciones: "Inscribir de otras fases" (búsqueda, seleccionar todos, consentimiento de tutores si hay menores).
-- Puntuaciones, Tapices, Inscripciones y Configuración siguen siendo de la fase abierta. En Configuración, los puntos por asistir de la fase (0-100; recalculan la clasificación de la liga).
+- Puntuaciones, Tapices, Inscripciones y Configuración siguen siendo de la fase abierta. Los puntos por asistir se cambian en Ajustes de la liga.
 
 ## Tests
 Reinscripción, agrupación por categoría/estatura/peso, acumulación entre fases, asistencia, semilla.

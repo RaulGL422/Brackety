@@ -326,35 +326,34 @@ void main() {
   });
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets(
-      'at 0:00 the last point still counts but no warning on $device',
-      (tester) async {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final (repository, _) = await open(
-          tester,
-          matchView(
-            status: MatchStatus.inProgress,
-            remaining: Duration.zero,
-            endReason: EndReason.time,
-          ),
-        );
+    testWidgets('at 0:00 the last point and a warning still count on $device', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (repository, _) = await open(
+        tester,
+        matchView(
+          status: MatchStatus.inProgress,
+          remaining: Duration.zero,
+          endReason: EndReason.time,
+        ),
+      );
 
-        final warnings = tester.widget<OutlinedButton>(
-          find.descendant(of: flag(0), matching: find.byType(OutlinedButton)),
-        );
-        expect(warnings.onPressed, isNull);
-        await tester.tap(find.widgetWithText(FilledButton, '+1').last);
-        await settle(tester);
+      final warnings = tester.widget<OutlinedButton>(
+        find.descendant(of: flag(0), matching: find.byType(OutlinedButton)),
+      );
+      expect(warnings.onPressed, isNotNull);
+      await tester.tap(find.widgetWithText(FilledButton, '+1').last);
+      await settle(tester);
 
-        expect(repository.sent.single.$1, MatchAction.point);
-        expect(repository.sent.single.$2, Side.blue);
-        expect(tester.takeException(), isNull);
+      expect(repository.sent.single.$1, MatchAction.point);
+      expect(repository.sent.single.$2, Side.blue);
+      expect(tester.takeException(), isNull);
 
-        await tester.pumpWidget(const SizedBox());
-      },
-    );
+      await tester.pumpWidget(const SizedBox());
+    });
   }
 
   testWidgets('going back from a match that is over finishes it', (
@@ -936,4 +935,36 @@ void main() {
     expect(repository.sent.last, (MatchAction.pointRemoved, Side.red, null));
     expect(repository.sentPoints.last, 3);
   });
+  // On short screens only the buttons showed (Raul, 2026-12-18): the name and the score keep
+  // their room, also with four values and the text at 200 %.
+  for (final (device, size, text) in [
+    ('a small phone', const Size(360, 640), 1.0),
+    ('a phone on its side', const Size(640, 360), 1.0),
+    ('a phone with large text', const Size(360, 800), 2.0),
+  ]) {
+    testWidgets('the name and the score stay visible on $device', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = text;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await open(
+        tester,
+        matchView(status: MatchStatus.inProgress, scoring: grappling),
+      );
+
+      for (final name in ['Ana Prueba', 'Bea Prueba']) {
+        expect(tester.getRect(find.text(name)).height, greaterThan(8));
+      }
+      for (final score in find.text('0').evaluate()) {
+        expect(
+          tester.getRect(find.byWidget(score.widget)).height,
+          greaterThan(30),
+        );
+      }
+      expect(find.text('+4'), findsNWidgets(2));
+    });
+  }
 }

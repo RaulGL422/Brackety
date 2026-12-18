@@ -8,8 +8,8 @@ import 'package:brackety/features/home/ui/events_screen.dart';
 import 'package:brackety/features/league/data/league_models.dart';
 import 'package:brackety/features/league/data/league_repository.dart';
 import 'package:brackety/features/league/state/league_providers.dart';
-import 'package:brackety/features/league/ui/league_settings_dialog.dart';
-import 'package:brackety/features/league/ui/league_tab.dart';
+import 'package:brackety/features/league/ui/league_podiums_page.dart';
+import 'package:brackety/features/league/ui/league_screen.dart';
 import 'package:brackety/features/league/ui/phase_switcher.dart';
 import 'package:brackety/features/league/ui/reenrol_dialog.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 class FakeLeagueRepository extends Fake implements LeagueRepository {
   FakeLeagueRepository([this.saved]);
@@ -38,6 +39,8 @@ class FakeLeagueRepository extends Fake implements LeagueRepository {
     required bool globalStandings,
     int? plannedPhases,
     List<PlannedPhase>? plan,
+    int? attendancePoints,
+    Map<int, int>? phaseAttendance,
   }) async {
     savedPodium = podium;
     savedGlobal = globalStandings;
@@ -91,6 +94,7 @@ void main() {
         date: DateTime(2026, 11, 14),
         sport: 'TAMBO',
         participants: 40,
+        state: PhaseState.finished,
       ),
       LeaguePhase(
         eventId: 'e2',
@@ -99,6 +103,7 @@ void main() {
         date: DateTime(2026, 12, 12),
         sport: 'TAMBO',
         participants: 1,
+        state: PhaseState.inProgress,
       ),
     ],
     categoryNames: const ['4-7', '8-11'],
@@ -165,6 +170,27 @@ void main() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: home,
+        ),
+      );
+
+  /// [screen] under a router, as the app opens it (its back button asks the router).
+  Widget routed(Widget screen, {List<Override> overrides = const []}) =>
+      ProviderScope(
+        overrides: [
+          clubPhasesProvider.overrideWith((ref, _) async => const []),
+          ...overrides,
+        ],
+        child: MaterialApp.router(
+          builder: (_, child) => ToastHost(child: child!),
+          theme: lightTheme(),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...coreLocalizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: GoRouter(
+            routes: [GoRoute(path: '/', builder: (_, _) => screen)],
+          ),
         ),
       );
 
@@ -289,8 +315,8 @@ void main() {
         sports: league.sports,
       );
       await tester.pumpWidget(
-        app(
-          const Scaffold(body: LeagueTab(eventId: 'e2')),
+        routed(
+          const LeagueScreen(eventId: 'e2'),
           overrides: [
             leagueProvider.overrideWith((ref, _) async => perCategory),
             leagueStandingsProvider.overrideWith((ref, _) async => standings),
@@ -305,51 +331,49 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the league tab lists phases and medals on $device', (
-      tester,
-    ) async {
-      setSize(tester, size);
-      await tester.pumpWidget(
-        app(
-          const Scaffold(body: LeagueTab(eventId: 'e2')),
-          overrides: [
-            leagueProvider.overrideWith((ref, _) async => league),
-            leagueStandingsProvider.overrideWith((ref, _) async => standings),
-          ],
-        ),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'the league screen shows phases, next step and medals on $device',
+      (tester) async {
+        setSize(tester, size);
+        await tester.pumpWidget(
+          routed(
+            const LeagueScreen(eventId: 'e2'),
+            overrides: [
+              leagueProvider.overrideWith((ref, _) async => league),
+              leagueStandingsProvider.overrideWith((ref, _) async => standings),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Liga Yoseikan'), findsOneWidget);
-      expect(find.text('This phase'), findsNothing);
-      expect(find.textContaining('40 entries'), findsOneWidget);
-      expect(find.text('Zoe Test'), findsOneWidget);
-      expect(
-        find.textContaining(
-          'Phase 1: 30 (10 for attending + 20 in matches)\n'
-          'Phase 2: 15 (10 for attending + 5 in matches)',
-        ),
-        findsOneWidget,
-      );
-      expect(find.textContaining('Phase 2: not entered'), findsOneWidget);
-      // Warnings and disqualifications stand out on their own.
-      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.block), findsOneWidget);
-      // One heading per category, in the league's order.
-      expect(find.text('8-11 · 1 person'), findsOneWidget);
-      expect(find.text('4-7 · 1 person'), findsOneWidget);
-      expect(find.byTooltip('Gold'), findsOneWidget);
+        expect(find.text('Liga Yoseikan'), findsNWidgets(2));
+        expect(find.text('Finished · 40'), findsOneWidget);
+        expect(find.text('On now · 1 entered'), findsOneWidget);
+        expect(find.text('Phase 2 is on today'), findsOneWidget);
+        expect(find.text('Open the panel of phase 2'), findsOneWidget);
+        expect(find.text('Zoe Test'), findsOneWidget);
+        if (size.width >= 720) {
+          // Each phase's points and how they add up; absent, said in words.
+          expect(find.text('10 + 20'), findsOneWidget);
+          expect(find.text('10 + 5'), findsOneWidget);
+          expect(find.text('Absent'), findsOneWidget);
+        }
+        // A disqualification stands out over the warnings.
+        expect(find.text('1 disq.'), findsOneWidget);
+        // One heading per category, in the league's order.
+        expect(find.text('8-11 · 1 person'), findsOneWidget);
+        expect(find.text('4-7 · 1 person'), findsOneWidget);
+        expect(find.byTooltip('Gold'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('All categories'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('All categories'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('4-7').last);
-      await tester.pumpAndSettle();
-      expect(find.text('Zoe Test'), findsNothing);
-      expect(find.text('Bea Test'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        await tester.ensureVisible(find.widgetWithText(ChoiceChip, '4-7'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(ChoiceChip, '4-7'));
+        await tester.pumpAndSettle();
+        expect(find.text('Zoe Test'), findsNothing);
+        expect(find.text('Bea Test'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
   testWidgets(
@@ -375,8 +399,8 @@ void main() {
           );
       String? opened;
       await tester.pumpWidget(
-        app(
-          const Scaffold(body: LeagueTab(eventId: 'e2')),
+        routed(
+          const LeagueScreen(eventId: 'e2'),
           overrides: [
             leagueProvider.overrideWith((ref, _) async => league),
             leagueStandingsProvider.overrideWith((ref, _) async => standings),
@@ -445,6 +469,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Zoe Test'));
       await tester.pumpAndSettle();
+      // On a phone, first each phase's points in words; their record from there.
+      expect(
+        find.text('Phase 1: 30 (10 for attending + 20 in matches)'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('See their record'));
+      await tester.pumpAndSettle();
       expect(opened, 'a');
       await tester.tap(
         find.text('2 warnings in the league · 1 disqualification'),
@@ -471,17 +502,13 @@ void main() {
       await tester.pumpWidget(
         app(
           Scaffold(
-            body: Builder(
-              builder: (context) => TextButton(
-                onPressed: () => showLeagueSettings(context, 'e2', league),
-                child: const Text('open'),
-              ),
+            body: ListView(
+              children: [LeaguePodiumsPage(eventId: 'e2', league: league)],
             ),
           ),
           overrides: [leagueRepositoryProvider.overrideWithValue(repository)],
         ),
       );
-      await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
       // The league's 2·2·3 is no usual one: "Other" with its counters.

@@ -432,6 +432,7 @@ class PermissionMatrixTest extends EventApiTest {
         ids.put("eventId", eventId.toString());
         var category = one("select id from event_category where event_id = ? and name = '4-6'", eventId);
         ids.put("categoryId", category);
+        ids.put("categoryName", "4-6");
         var people = new ArrayList<String>();
         for (int i = 0; i < 8; i++) {
             var participant = new Participant(eventId, clock.instant());

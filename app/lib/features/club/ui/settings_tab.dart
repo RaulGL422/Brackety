@@ -4,6 +4,7 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/more_options.dart';
@@ -271,22 +272,20 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
               onChanged: (_) => _change(() {}),
               onFieldSubmitted: (_) => _save(),
             ),
-            // Only a league's phases add attendance points; a competition has none.
+            // Only a league's phases add attendance points; they are set in the league's
+            // settings (docs/producto/premios.md, A), the phase only shows them.
             if (!competition) ...[
               const SizedBox(height: AppSpacing.m),
-              TextFormField(
-                controller: _attendance,
-                decoration: InputDecoration(
-                  labelText: l10n.leagueAttendancePoints,
-                  helperText: l10n.settingsAttendanceHint,
-                  helperMaxLines: 3,
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.how_to_reg_outlined),
+                title: Text(
+                  l10n.leagueAttendanceInLeague(_saved.attendancePoints),
                 ),
-                keyboardType: TextInputType.number,
-                validator: (v) => parseAttendancePoints(v ?? '') == null
-                    ? l10n.leagueAttendanceInvalid
-                    : null,
-                onChanged: (_) => _change(() {}),
-                onFieldSubmitted: (_) => _save(),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(
+                  '/leagues/${widget.eventId}/settings/attendance',
+                ),
               ),
             ],
           ],
