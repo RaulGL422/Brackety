@@ -7725,4 +7725,158 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionPersonalDataNote => 'Birth dates and minors\' data';
+
+  @override
+  String get standingsTapHint =>
+      'Tap a student to see or add warnings and notes away from matches.';
+
+  @override
+  String get standingsOffMatchLegend => 'includes warnings away from matches';
+
+  @override
+  String get standingsNoteLegend => 'has a note';
+
+  @override
+  String remarksSplit(int inMatch, int offMatch) {
+    return '$inMatch in matches · $offMatch away';
+  }
+
+  @override
+  String remarksSplitMatch(int inMatch) {
+    return '$inMatch in matches';
+  }
+
+  @override
+  String get remarksNone => 'none';
+
+  @override
+  String get remarksAddWarning => 'Give a warning';
+
+  @override
+  String get remarksAddNote => 'Add a note';
+
+  @override
+  String get remarksHistory => 'Warnings and notes';
+
+  @override
+  String get remarksEmpty =>
+      'No warnings or notes. Those of their matches will show here too.';
+
+  @override
+  String get remarksKindWarning => 'Warning · away from matches';
+
+  @override
+  String get remarksKindNote => 'Note';
+
+  @override
+  String remarksKindMatch(int match, String test) {
+    return 'Warning · match $match · $test';
+  }
+
+  @override
+  String remarksKindMatchNoTest(int match) {
+    return 'Warning · match $match';
+  }
+
+  @override
+  String get remarksOneHand => 'Warning for hitting with one hand';
+
+  @override
+  String get remarksFromMatch => 'removed from the match';
+
+  @override
+  String get remarksPending => 'Waiting to be sent';
+
+  @override
+  String get remarksRemove => 'Remove';
+
+  @override
+  String get remarksRemoveWarning =>
+      'Remove this warning? It stops counting for the tiebreak; who removed it and when are kept.';
+
+  @override
+  String get remarksRemoveNote =>
+      'Remove this note? Who removed it and when are kept.';
+
+  @override
+  String get remarksRemoved => 'Removed';
+
+  @override
+  String get remarksWarnTitle => 'Warning away from matches';
+
+  @override
+  String get remarksWarnHint =>
+      'For the whole group, not one test. It counts for the «fewer warnings» tiebreak.';
+
+  @override
+  String get remarksReason => 'Reason';
+
+  @override
+  String get remarksOtherReason => 'Other reason (optional)';
+
+  @override
+  String get remarksOtherHint => 'Write the reason';
+
+  @override
+  String get remarksPickReason => 'Pick a reason or write another.';
+
+  @override
+  String remarksEffect(String name, int from, int to) {
+    return '$name\'s warnings in the group: $from → $to.';
+  }
+
+  @override
+  String get remarksNoteHint =>
+      'It does not change the standings. The club and whoever can see this mat see it.';
+
+  @override
+  String get remarksNoteLabel => 'Note';
+
+  @override
+  String get remarksNoteEmpty => 'Write the note.';
+
+  @override
+  String get remarksSaveNote => 'Save note';
+
+  @override
+  String remarksWarned(String name) {
+    return 'Warning given to $name';
+  }
+
+  @override
+  String get remarksNoted => 'Note saved';
+
+  @override
+  String get remarksTieTitle => 'A tie changes.';
+
+  @override
+  String get remarksTieBody => 'The order has to be decided again.';
+
+  @override
+  String get remarksDecide => 'Decide the order';
+
+  @override
+  String get remarksReadOnlyTitle => 'Read only.';
+
+  @override
+  String get remarksReadOnly =>
+      'The mat manager of this mat and the club give warnings and notes.';
+
+  @override
+  String get remarksOfflineTitle => 'No network.';
+
+  @override
+  String get remarksOffline =>
+      'It is kept on this device and goes when the connection is back.';
+
+  @override
+  String get remarksErrorTitle => 'Could not save.';
+
+  @override
+  String get remarksError => 'Try again; what you picked is still here.';
+
+  @override
+  String remarksMeta(String time, String by) {
+    return '$time · $by';
+  }
 }

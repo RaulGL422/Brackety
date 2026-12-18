@@ -4,17 +4,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/status_tag.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/data/my_event.dart';
+import '../../events/state/events_providers.dart';
 import '../../group_standings/data/group_standings.dart';
 import '../../group_standings/state/group_standings_providers.dart';
 import '../../group_standings/ui/standings_table.dart';
+import '../../group_standings/ui/student_remarks.dart';
+import '../../group_standings/ui/student_remarks_parts.dart';
 import '../../match/data/mat_board.dart';
 import '../../offline/state/board_providers.dart';
+import 'mat_done_groups.dart';
 
 /// «Clasificación» inside the mat manager's event (Raul, 2026-12-10): first the groups whose tie
 /// waits for the mat manager, with its order right there; then those in play with their whole
 /// table; the finished ones at the end, always folded, one line each with its podium. Two columns
-/// on wide windows.
-class MatStandings extends ConsumerWidget {
+/// on wide windows. A student tapped opens their warnings and notes (Raul, 2026-12-18): beside the
+/// tables on wide windows, from below on narrow ones.
+class MatStandings extends ConsumerStatefulWidget {
   const MatStandings({super.key, required this.eventId, required this.matId});
 
   final String eventId;
@@ -23,18 +29,74 @@ class MatStandings extends ConsumerWidget {
   /// From here two groups go side by side.
   static const _twoColumnsFrom = 840.0;
 
+  /// From here the student's card sits beside the tables.
+  static const _panelFrom = 1100.0;
+  static const _panelWidth = 440.0;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MatStandings> createState() => _MatStandingsState();
+}
+
+class _MatStandingsState extends ConsumerState<MatStandings> {
+  /// The student open beside the tables.
+  ({GroupRef group, String competitorId})? _open;
+
+  String get eventId => widget.eventId;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final panel = constraints.maxWidth >= MatStandings._panelFrom;
+        final permissions = ref.watch(myPermissionsProvider(eventId));
+        final canEdit =
+            permissions.contains(EventPermission.control) ||
+            permissions.contains(EventPermission.ownMat);
+        void pick(GroupRef group, StandingsRow row) => panel
+            ? setState(
+                () => _open = (group: group, competitorId: row.competitorId),
+              )
+            : showStudentRemarks(
+                context,
+                group: group,
+                competitorId: row.competitorId,
+                canEdit: canEdit,
+              );
+        final open = panel ? _open : null;
+        final list = _list(context, pick, open?.competitorId);
+        if (open == null) return list;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: list),
+            const VerticalDivider(width: 1),
+            SizedBox(
+              width: MatStandings._panelWidth,
+              child: StudentRemarks(
+                key: ValueKey(open.competitorId),
+                group: open.group,
+                competitorId: open.competitorId,
+                canEdit: canEdit,
+                onClose: () => setState(() => _open = null),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _list(BuildContext context, OnPick pick, String? selected) {
     final l10n = AppLocalizations.of(context);
-    final board = ref.watch(localBoardProvider(matId));
+    final board = ref.watch(localBoardProvider(widget.matId));
     return AsyncView(
       value: board,
-      onRetry: () => ref.invalidate(cachedBoardProvider(matId)),
+      onRetry: () => ref.invalidate(cachedBoardProvider(widget.matId)),
       data: (board) {
-        final (:ties, :playing, :done) = _sort(ref, board);
+        final (:ties, :playing, :done) = _sort(board);
         return LayoutBuilder(
           builder: (context, constraints) {
-            final two = constraints.maxWidth >= _twoColumnsFrom;
+            final two = constraints.maxWidth >= MatStandings._twoColumnsFrom;
             final width = two
                 ? _columnWidth(constraints.maxWidth)
                 : double.infinity;
@@ -50,24 +112,42 @@ class MatStandings extends ConsumerWidget {
                   padding: EdgeInsets.all(two ? AppSpacing.xl : AppSpacing.l),
                   children: [
                     if (board.groups.isEmpty) Text(l10n.matEmpty),
+                    if (board.groups.isNotEmpty) ...[
+                      Text(l10n.standingsTapHint),
+                      const SizedBox(height: AppSpacing.s),
+                      const RemarksLegend(),
+                    ],
                     if (ties.isNotEmpty) ...[
                       _Heading(l10n.standingsTiesTitle(ties.length)),
                       _Cards(
                         eventId: eventId,
                         groups: ties,
                         width: width,
+                        pick: pick,
+                        selected: selected,
                         tie: true,
                       ),
                     ],
                     if (playing.isNotEmpty) ...[
                       _Heading(l10n.standingsInPlayTitle(playing.length)),
-                      _Cards(eventId: eventId, groups: playing, width: width),
+                      _Cards(
+                        eventId: eventId,
+                        groups: playing,
+                        width: width,
+                        pick: pick,
+                        selected: selected,
+                      ),
                     ],
                     if (done.isNotEmpty) ...[
                       if (ties.isEmpty && playing.isEmpty)
-                        _AllDone(matNumber: board.matNumber),
+                        MatAllDone(matNumber: board.matNumber),
                       const SizedBox(height: AppSpacing.l),
-                      _DoneGroups(done: done),
+                      MatDoneGroups(
+                        eventId: eventId,
+                        done: done,
+                        pick: pick,
+                        selected: selected,
+                      ),
                     ],
                   ],
                 ),
@@ -80,7 +160,7 @@ class MatStandings extends ConsumerWidget {
   }
 
   /// Half the content, less the gaps, for two groups side by side.
-  static double _columnWidth(double width) =>
+  double _columnWidth(double width) =>
       (width.clamp(0, AdaptiveScaffold.maxContentWidth) -
           2 * AppSpacing.xl -
           AppSpacing.l) /
@@ -92,7 +172,7 @@ class MatStandings extends ConsumerWidget {
     List<BoardGroup> playing,
     List<(BoardGroup, GroupStandings)> done,
   })
-  _sort(WidgetRef ref, MatBoard board) {
+  _sort(MatBoard board) {
     final ties = <BoardGroup>[];
     final playing = <BoardGroup>[];
     final done = <(BoardGroup, GroupStandings)>[];
@@ -117,12 +197,16 @@ class _Cards extends StatelessWidget {
     required this.eventId,
     required this.groups,
     required this.width,
+    required this.pick,
+    required this.selected,
     this.tie = false,
   });
 
   final String eventId;
   final List<BoardGroup> groups;
   final double width;
+  final OnPick pick;
+  final String? selected;
   final bool tie;
 
   @override
@@ -133,7 +217,13 @@ class _Cards extends StatelessWidget {
       for (final group in groups)
         SizedBox(
           width: width,
-          child: _GroupCard(eventId: eventId, group: group, tie: tie),
+          child: _GroupCard(
+            eventId: eventId,
+            group: group,
+            pick: pick,
+            selected: selected,
+            tie: tie,
+          ),
         ),
     ],
   );
@@ -143,11 +233,15 @@ class _GroupCard extends ConsumerWidget {
   const _GroupCard({
     required this.eventId,
     required this.group,
+    required this.pick,
+    required this.selected,
     required this.tie,
   });
 
   final String eventId;
   final BoardGroup group;
+  final OnPick pick;
+  final String? selected;
   final bool tie;
 
   @override
@@ -197,7 +291,11 @@ class _GroupCard extends ConsumerWidget {
             if (s != null) ...[
               if (!s.complete && s.tied.isNotEmpty)
                 Text(l10n.standingsTieLater, style: muted),
-              StandingsTable(rows: s.rows),
+              StandingsTable(
+                rows: s.rows,
+                onTap: (row) => pick(groupRef, row),
+                selectedId: selected,
+              ),
               if (s.pendingTie != null) ...[
                 const Divider(),
                 PendingTieBlock(group: groupRef, standings: s),
@@ -253,70 +351,3 @@ class _Heading extends StatelessWidget {
     ),
   );
 }
-
-/// Nothing left to play or decide on the mat.
-class _AllDone extends StatelessWidget {
-  const _AllDone({required this.matNumber});
-
-  final int matNumber;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.xs,
-      children: [
-        Text(l10n.standingsAllDone(matNumber), style: text.titleLarge),
-        Text(l10n.standingsAllDoneBody),
-      ],
-    );
-  }
-}
-
-/// The finished groups, folded: each one a line with its podium.
-class _DoneGroups extends StatelessWidget {
-  const _DoneGroups({required this.done});
-
-  final List<(BoardGroup, GroupStandings)> done;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: ExpansionTile(
-        shape: const Border(),
-        collapsedShape: const Border(),
-        minTileHeight: AppSizes.touchTarget + AppSpacing.s,
-        title: Text(
-          l10n.standingsDoneTitle(done.length),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        children: [
-          for (final (group, standings) in done)
-            ListTile(
-              title: Text(
-                '${l10n.bandGroup(group.number)}, ${group.categoryName}',
-              ),
-              subtitle: Text(_podium(l10n, standings.rows)),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// «1.º Ana · 2.º Bea · 3.º Carla y Dani»: those level share their place.
-String _podium(AppLocalizations l10n, List<StandingsRow> rows) => [
-  for (final place in [1, 2, 3])
-    if ([
-          for (final r in rows)
-            if (r.place == place) r.name,
-        ]
-        case [...final first, final last])
-      '${l10n.standingsPlace(place)} '
-          '${first.isEmpty ? last : l10n.legalListAnd(first.join(', '), last)}',
-].join(' · ');

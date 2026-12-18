@@ -7794,4 +7794,159 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get permissionPersonalDataNote =>
       'Fechas de nacimiento y datos de menores';
+
+  @override
+  String get standingsTapHint =>
+      'Toca a un alumno para ver o poner advertencias y notas fuera de los combates.';
+
+  @override
+  String get standingsOffMatchLegend => 'incluye advertencias fuera de combate';
+
+  @override
+  String get standingsNoteLegend => 'tiene nota';
+
+  @override
+  String remarksSplit(int inMatch, int offMatch) {
+    return '$inMatch en combate · $offMatch fuera';
+  }
+
+  @override
+  String remarksSplitMatch(int inMatch) {
+    return '$inMatch en combate';
+  }
+
+  @override
+  String get remarksNone => 'ninguna';
+
+  @override
+  String get remarksAddWarning => 'Poner advertencia';
+
+  @override
+  String get remarksAddNote => 'Añadir nota';
+
+  @override
+  String get remarksHistory => 'Advertencias y notas';
+
+  @override
+  String get remarksEmpty =>
+      'Sin advertencias ni notas. Las de sus combates también aparecerán aquí.';
+
+  @override
+  String get remarksKindWarning => 'Advertencia · fuera de combate';
+
+  @override
+  String get remarksKindNote => 'Nota';
+
+  @override
+  String remarksKindMatch(int match, String test) {
+    return 'Advertencia · combate $match · $test';
+  }
+
+  @override
+  String remarksKindMatchNoTest(int match) {
+    return 'Advertencia · combate $match';
+  }
+
+  @override
+  String get remarksOneHand => 'Advertencia por golpear con una mano';
+
+  @override
+  String get remarksFromMatch => 'se quita desde el combate';
+
+  @override
+  String get remarksPending => 'Pendiente de enviar';
+
+  @override
+  String get remarksRemove => 'Quitar';
+
+  @override
+  String get remarksRemoveWarning =>
+      '¿Quitar esta advertencia? Deja de contar en el desempate; queda quién la quitó y cuándo.';
+
+  @override
+  String get remarksRemoveNote =>
+      '¿Quitar esta nota? Queda quién la quitó y cuándo.';
+
+  @override
+  String get remarksRemoved => 'Quitada';
+
+  @override
+  String get remarksWarnTitle => 'Poner advertencia fuera de combate';
+
+  @override
+  String get remarksWarnHint =>
+      'Vale para todo el grupo, no para una prueba. Cuenta en el desempate «menos advertencias».';
+
+  @override
+  String get remarksReason => 'Motivo';
+
+  @override
+  String get remarksOtherReason => 'Otro motivo (opcional)';
+
+  @override
+  String get remarksOtherHint => 'Escribe el motivo';
+
+  @override
+  String get remarksPickReason => 'Elige un motivo o escribe otro.';
+
+  @override
+  String remarksEffect(String name, int from, int to) {
+    return 'Advertencias de $name en el grupo: $from → $to.';
+  }
+
+  @override
+  String get remarksNoteHint =>
+      'No cambia la clasificación. La ven el club y quien tenga acceso a este tapiz.';
+
+  @override
+  String get remarksNoteLabel => 'Nota';
+
+  @override
+  String get remarksNoteEmpty => 'Escribe la nota.';
+
+  @override
+  String get remarksSaveNote => 'Guardar nota';
+
+  @override
+  String remarksWarned(String name) {
+    return 'Advertencia puesta a $name';
+  }
+
+  @override
+  String get remarksNoted => 'Nota guardada';
+
+  @override
+  String get remarksTieTitle => 'Cambia un empate.';
+
+  @override
+  String get remarksTieBody => 'Hay que decidir el orden otra vez.';
+
+  @override
+  String get remarksDecide => 'Decidir el orden';
+
+  @override
+  String get remarksReadOnlyTitle => 'Solo lectura.';
+
+  @override
+  String get remarksReadOnly =>
+      'Ponen advertencias y notas el encargado de este tapiz y el club.';
+
+  @override
+  String get remarksOfflineTitle => 'Sin red.';
+
+  @override
+  String get remarksOffline =>
+      'Está guardada en este dispositivo y se enviará al volver la conexión.';
+
+  @override
+  String get remarksErrorTitle => 'No se ha podido guardar.';
+
+  @override
+  String get remarksError =>
+      'Inténtalo otra vez; no se ha perdido lo que has elegido.';
+
+  @override
+  String remarksMeta(String time, String by) {
+    return '$time · $by';
+  }
 }

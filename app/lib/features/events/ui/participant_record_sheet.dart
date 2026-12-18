@@ -102,7 +102,15 @@ class _RecordView extends ConsumerWidget {
             if (personId case final person?)
               _LeagueIncidents(eventId: eventId, personId: person)
             else
-              _Incidents(phases: [(name: null, matches: record.matches)]),
+              _Incidents(
+                phases: [
+                  (
+                    name: null,
+                    matches: record.matches,
+                    offMatch: record.offMatch,
+                  ),
+                ],
+              ),
             const SizedBox(height: AppSpacing.m),
             if (record.matches.isEmpty) Text(l10n.recordNoMatches),
             for (final m in record.matches) _MatchCard(match: m),
@@ -133,7 +141,11 @@ class _LeagueIncidents extends ConsumerWidget {
         league: true,
         phases: [
           for (final p in league.phases)
-            (name: l10n.recordPhase(p.number, p.name), matches: p.matches),
+            (
+              name: l10n.recordPhase(p.number, p.name),
+              matches: p.matches,
+              offMatch: p.offMatch,
+            ),
         ],
       ),
     );
@@ -141,11 +153,15 @@ class _LeagueIncidents extends ConsumerWidget {
 }
 
 /// How many warnings next to the points; unfolded, each one (and a disqualification) with its
-/// match, minute, reason and mat manager, under its phase's name when there is one.
+/// match, minute, reason and mat manager, under its phase's name when there is one; those away from
+/// any match after them.
 class _Incidents extends StatelessWidget {
   const _Incidents({required this.phases, this.league = false});
 
-  final List<({String? name, List<RecordMatch> matches})> phases;
+  final List<
+    ({String? name, List<RecordMatch> matches, List<OffMatchWarning> offMatch})
+  >
+  phases;
   final bool league;
 
   @override
@@ -155,9 +171,10 @@ class _Incidents extends StatelessWidget {
       for (final p in phases)
         for (final m in p.matches) ...m.incidents,
     ];
-    final warnings = all.where((i) => i.isWarning).length;
-    final disqualifications = all.length - warnings;
-    if (all.isEmpty) {
+    final offMatch = phases.fold(0, (n, p) => n + p.offMatch.length);
+    final warnings = all.where((i) => i.isWarning).length + offMatch;
+    final disqualifications = all.length + offMatch - warnings;
+    if (all.isEmpty && offMatch == 0) {
       return Padding(
         padding: const EdgeInsets.only(top: AppSpacing.s),
         child: Text(
@@ -184,7 +201,8 @@ class _Incidents extends StatelessWidget {
       subtitle: Text(l10n.recordIncidentsHint),
       children: [
         for (final p in phases)
-          if (p.matches.any((m) => m.incidents.isNotEmpty)) ...[
+          if (p.matches.any((m) => m.incidents.isNotEmpty) ||
+              p.offMatch.isNotEmpty) ...[
             if (p.name != null)
               Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -198,6 +216,17 @@ class _Incidents extends StatelessWidget {
               ),
             for (final m in p.matches)
               for (final i in m.incidents) _IncidentTile(match: m, incident: i),
+            for (final w in p.offMatch)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text('${l10n.remarksKindWarning} · ${w.reason}'),
+                subtitle: Text(
+                  [
+                    l10n.bandGroup(w.groupNumber),
+                    if (w.by != null) l10n.incidentBy(w.by!),
+                  ].join(' · '),
+                ),
+              ),
           ],
       ],
     );

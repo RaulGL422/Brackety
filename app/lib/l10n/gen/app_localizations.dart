@@ -12089,6 +12089,270 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Fechas de nacimiento y datos de menores'**
   String get permissionPersonalDataNote;
+
+  /// No description provided for @standingsTapHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca a un alumno para ver o poner advertencias y notas fuera de los combates.'**
+  String get standingsTapHint;
+
+  /// No description provided for @standingsOffMatchLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'incluye advertencias fuera de combate'**
+  String get standingsOffMatchLegend;
+
+  /// No description provided for @standingsNoteLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'tiene nota'**
+  String get standingsNoteLegend;
+
+  /// No description provided for @remarksSplit.
+  ///
+  /// In es, this message translates to:
+  /// **'{inMatch} en combate · {offMatch} fuera'**
+  String remarksSplit(int inMatch, int offMatch);
+
+  /// No description provided for @remarksSplitMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'{inMatch} en combate'**
+  String remarksSplitMatch(int inMatch);
+
+  /// No description provided for @remarksNone.
+  ///
+  /// In es, this message translates to:
+  /// **'ninguna'**
+  String get remarksNone;
+
+  /// No description provided for @remarksAddWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Poner advertencia'**
+  String get remarksAddWarning;
+
+  /// No description provided for @remarksAddNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir nota'**
+  String get remarksAddNote;
+
+  /// No description provided for @remarksHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencias y notas'**
+  String get remarksHistory;
+
+  /// No description provided for @remarksEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin advertencias ni notas. Las de sus combates también aparecerán aquí.'**
+  String get remarksEmpty;
+
+  /// No description provided for @remarksKindWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia · fuera de combate'**
+  String get remarksKindWarning;
+
+  /// No description provided for @remarksKindNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota'**
+  String get remarksKindNote;
+
+  /// No description provided for @remarksKindMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia · combate {match} · {test}'**
+  String remarksKindMatch(int match, String test);
+
+  /// No description provided for @remarksKindMatchNoTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia · combate {match}'**
+  String remarksKindMatchNoTest(int match);
+
+  /// No description provided for @remarksOneHand.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia por golpear con una mano'**
+  String get remarksOneHand;
+
+  /// No description provided for @remarksFromMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'se quita desde el combate'**
+  String get remarksFromMatch;
+
+  /// No description provided for @remarksPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente de enviar'**
+  String get remarksPending;
+
+  /// No description provided for @remarksRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get remarksRemove;
+
+  /// No description provided for @remarksRemoveWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar esta advertencia? Deja de contar en el desempate; queda quién la quitó y cuándo.'**
+  String get remarksRemoveWarning;
+
+  /// No description provided for @remarksRemoveNote.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar esta nota? Queda quién la quitó y cuándo.'**
+  String get remarksRemoveNote;
+
+  /// No description provided for @remarksRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitada'**
+  String get remarksRemoved;
+
+  /// No description provided for @remarksWarnTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Poner advertencia fuera de combate'**
+  String get remarksWarnTitle;
+
+  /// No description provided for @remarksWarnHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Vale para todo el grupo, no para una prueba. Cuenta en el desempate «menos advertencias».'**
+  String get remarksWarnHint;
+
+  /// No description provided for @remarksReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo'**
+  String get remarksReason;
+
+  /// No description provided for @remarksOtherReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro motivo (opcional)'**
+  String get remarksOtherReason;
+
+  /// No description provided for @remarksOtherHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el motivo'**
+  String get remarksOtherHint;
+
+  /// No description provided for @remarksPickReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un motivo o escribe otro.'**
+  String get remarksPickReason;
+
+  /// No description provided for @remarksEffect.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencias de {name} en el grupo: {from} → {to}.'**
+  String remarksEffect(String name, int from, int to);
+
+  /// No description provided for @remarksNoteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'No cambia la clasificación. La ven el club y quien tenga acceso a este tapiz.'**
+  String get remarksNoteHint;
+
+  /// No description provided for @remarksNoteLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota'**
+  String get remarksNoteLabel;
+
+  /// No description provided for @remarksNoteEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe la nota.'**
+  String get remarksNoteEmpty;
+
+  /// No description provided for @remarksSaveNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar nota'**
+  String get remarksSaveNote;
+
+  /// No description provided for @remarksWarned.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia puesta a {name}'**
+  String remarksWarned(String name);
+
+  /// No description provided for @remarksNoted.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota guardada'**
+  String get remarksNoted;
+
+  /// No description provided for @remarksTieTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambia un empate.'**
+  String get remarksTieTitle;
+
+  /// No description provided for @remarksTieBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay que decidir el orden otra vez.'**
+  String get remarksTieBody;
+
+  /// No description provided for @remarksDecide.
+  ///
+  /// In es, this message translates to:
+  /// **'Decidir el orden'**
+  String get remarksDecide;
+
+  /// No description provided for @remarksReadOnlyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo lectura.'**
+  String get remarksReadOnlyTitle;
+
+  /// No description provided for @remarksReadOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Ponen advertencias y notas el encargado de este tapiz y el club.'**
+  String get remarksReadOnly;
+
+  /// No description provided for @remarksOfflineTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin red.'**
+  String get remarksOfflineTitle;
+
+  /// No description provided for @remarksOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Está guardada en este dispositivo y se enviará al volver la conexión.'**
+  String get remarksOffline;
+
+  /// No description provided for @remarksErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido guardar.'**
+  String get remarksErrorTitle;
+
+  /// No description provided for @remarksError.
+  ///
+  /// In es, this message translates to:
+  /// **'Inténtalo otra vez; no se ha perdido lo que has elegido.'**
+  String get remarksError;
+
+  /// No description provided for @remarksMeta.
+  ///
+  /// In es, this message translates to:
+  /// **'{time} · {by}'**
+  String remarksMeta(String time, String by);
 }
 
 class _AppLocalizationsDelegate
