@@ -17,3 +17,4 @@ Anteriores:
 - 2026-12-15 · El superadmin puede finalizar a la fuerza un evento (fase), aunque haya combates en curso o en revisión o no haya empezado; esos combates quedan como están y el club puede reabrirlo · Raul: salida para eventos que se quedan abiertos.
 - 2026-12-15 · Pantalla de la liga rehecha, «Ajustes de la liga» aparte, entrega de premios de la liga y ajuste «Premios» configurable (`producto/premios.md`) · Raul, sobre el canvas «Pantalla de la liga · rediseño».
 - 2026-12-15 · Podios del ayudante: el orden lo elige el club en el ajuste «Premios», sin filtro por prueba (`producto/premios.md`) · Raul: el ayudante solo entrega.
+- 2026-12-18 · Las advertencias y la descalificación se pueden poner con el tiempo acabado, mientras el combate no se cierra, en todas las pruebas · Raul: una conducta tras el final se sanciona siempre.

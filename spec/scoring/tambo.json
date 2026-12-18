@@ -73,7 +73,7 @@
       }
     },
     {
-      "name": "when the time is over the clock stops and only the last point, a correction or finish are left",
+      "name": "when the time is over the clock stops and only the last point, a sanction, a correction or finish are left",
       "entries": [
         {"id": "s", "action": "START", "at": 0}
       ],
@@ -84,9 +84,9 @@
         "endReason": "TIME",
         "refuse": [
           {"action": "POINT", "expect": null},
-          {"action": "WARNING", "expect": "over"},
-          {"action": "ONE_HAND_WARNING", "expect": "over"},
-          {"action": "DISQUALIFICATION", "expect": "over"},
+          {"action": "WARNING", "expect": null},
+          {"action": "ONE_HAND_WARNING", "expect": null},
+          {"action": "DISQUALIFICATION", "expect": null},
           {"action": "START", "expect": "over"},
           {"action": "STOP", "expect": "notRunning"},
           {"action": "FINISH", "expect": null},
