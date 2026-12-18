@@ -58,8 +58,8 @@ class PreferredBell implements Bell {
   void play(BellSound sound) {
     final prefs = _prefs();
     if (prefs.bell) _bell.play(sound);
-    // The end is what a mat manager must not miss: it buzzes too, where the device can.
-    if (prefs.vibrate && sound == BellSound.end) {
+    // The end and the last 10 seconds are what a referee must not miss: they buzz too, where the device can.
+    if (prefs.vibrate && sound != BellSound.start) {
       unawaited(HapticFeedback.vibrate());
     }
   }

@@ -155,6 +155,38 @@ class StaffPermissionsTest extends EventApiTest {
         call(get(participants()), "ayudante1").andExpect(status().isForbidden());
     }
 
+    // Raul, 2026-12-18: a group maker made the medal table kept looking like a group maker.
+    @Test
+    void aGroupMakerTurnedMedalTableLosesTheGroupsButKeepsSeeing() throws Exception {
+        var helper = accountId("ayudante1");
+        var podiums = "/api/v1/events/" + eventId + "/podiums";
+        call(
+                        put(permissions(helper))
+                                .content("{\"permissions\":[\"VIEW\",\"GROUPS\",\"TEAMS\",\"MEASURES\"]}"),
+                        "club1")
+                .andExpect(status().isOk());
+
+        call(put(permissions(helper)).content("{\"permissions\":[\"PODIUMS\"]}"), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", Matchers.containsInAnyOrder("PODIUMS", "VIEW")));
+
+        call(get("/api/v1/events"), "ayudante1")
+                .andExpect(jsonPath("$[0].permissions", Matchers.containsInAnyOrder("PODIUMS", "VIEW")));
+        call(get("/api/v1/events/" + eventId + "/settings"), "club1")
+                .andExpect(jsonPath("$.staff[?(@.username == 'ayudante1')].permissions[*]")
+                        .value(Matchers.containsInAnyOrder("PODIUMS", "VIEW")));
+        call(get(podiums), "ayudante1").andExpect(status().isOk());
+        call(get(mats()), "ayudante1").andExpect(status().isOk());
+        call(get("/api/v1/mats/" + mat(2) + "/board"), "ayudante1").andExpect(status().isOk());
+        call(
+                        post("/api/v1/events/" + eventId + "/groups")
+                                .content("{\"categoryId\":\"%s\",\"groups\":[{\"participantIds\":[\"%s\",\"%s\"]}]}"
+                                        .formatted(eventId, UUID.randomUUID(), UUID.randomUUID())),
+                        "ayudante1")
+                .andExpect(status().isForbidden());
+        call(get(participants()), "ayudante1").andExpect(status().isForbidden());
+    }
+
     @Test
     void whoeverManagesParticipantsReadsTheCategoriesButNotTheStaff() throws Exception {
         call(put(permissions(accountId("ayudante1"))).content("{\"permissions\":[\"PARTICIPANTS\"]}"), "club1")
