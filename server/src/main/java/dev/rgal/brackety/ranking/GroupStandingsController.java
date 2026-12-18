@@ -65,8 +65,7 @@ class GroupStandingsController {
     }
 
     @GetMapping("/remarks")
-    List<GroupRemark> remarks(
-            @PathVariable UUID eventId, @PathVariable UUID groupId, @AuthenticationPrincipal Jwt jwt) {
+    GroupRemark.All remarks(@PathVariable UUID eventId, @PathVariable UUID groupId, @AuthenticationPrincipal Jwt jwt) {
         return remarks.list(eventId, groupId, CurrentAccount.id(jwt));
     }
 
@@ -78,7 +77,7 @@ class GroupStandingsController {
             @NotBlank @Size(max = 200) String text) {}
 
     @PostMapping("/remarks")
-    List<GroupRemark> addRemark(
+    GroupRemark.All addRemark(
             @PathVariable UUID eventId,
             @PathVariable UUID groupId,
             @Valid @RequestBody RemarkRequest request,
@@ -94,7 +93,7 @@ class GroupStandingsController {
     }
 
     @DeleteMapping("/remarks/{remarkId}")
-    List<GroupRemark> removeRemark(
+    GroupRemark.All removeRemark(
             @PathVariable UUID eventId,
             @PathVariable UUID groupId,
             @PathVariable UUID remarkId,

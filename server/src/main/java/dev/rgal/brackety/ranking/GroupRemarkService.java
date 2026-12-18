@@ -3,6 +3,7 @@ package dev.rgal.brackety.ranking;
 import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventException;
 import dev.rgal.brackety.event.EventPermission;
+import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.StaffNames;
 import dev.rgal.brackety.grouping.FightGroup;
 import dev.rgal.brackety.grouping.FightGroupRepository;
@@ -34,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 class GroupRemarkService {
 
     private final EventAccess access;
+    private final EventService events;
     private final FightGroupRepository groups;
     private final GroupMemberRepository members;
     private final GroupManagers managers;
@@ -45,6 +47,7 @@ class GroupRemarkService {
 
     GroupRemarkService(
             EventAccess access,
+            EventService events,
             FightGroupRepository groups,
             GroupMemberRepository members,
             GroupManagers managers,
@@ -54,6 +57,7 @@ class GroupRemarkService {
             MatchSnapshots snapshots,
             Clock clock) {
         this.access = access;
+        this.events = events;
         this.groups = groups;
         this.members = members;
         this.managers = managers;
@@ -65,7 +69,7 @@ class GroupRemarkService {
     }
 
     @Transactional(readOnly = true)
-    List<GroupRemark> list(UUID eventId, UUID groupId, UUID accountId) {
+    GroupRemark.All list(UUID eventId, UUID groupId, UUID accountId) {
         access.require(
                 eventId,
                 accountId,
@@ -80,7 +84,7 @@ class GroupRemarkService {
 
     /** {@code id}: chosen by the app, so sending it again after a lost answer adds nothing. */
     @Transactional
-    List<GroupRemark> add(
+    GroupRemark.All add(
             UUID eventId, UUID groupId, UUID accountId, UUID id, UUID competitorId, Kind kind, String text) {
         var group = group(eventId, groupId);
         managers.require(eventId, group, accountId);
@@ -99,7 +103,7 @@ class GroupRemarkService {
     }
 
     @Transactional
-    List<GroupRemark> remove(UUID eventId, UUID groupId, UUID remarkId, UUID accountId) {
+    GroupRemark.All remove(UUID eventId, UUID groupId, UUID remarkId, UUID accountId) {
         var group = group(eventId, groupId);
         managers.require(eventId, group, accountId);
         var remark =
@@ -112,7 +116,7 @@ class GroupRemarkService {
     }
 
     // Those away from any match, the latest first; then each match's that stand, in the order they were fought.
-    private List<GroupRemark> views(UUID eventId, UUID groupId) {
+    private GroupRemark.All views(UUID eventId, UUID groupId) {
         var names = staffNames.shortLabels(eventId);
         var result = new ArrayList<GroupRemark>();
         for (var r : remarks.ofGroup(groupId)) {
@@ -147,7 +151,7 @@ class GroupRemarkService {
                                         view.test())));
                     }
                 });
-        return result;
+        return new GroupRemark.All(events.get(eventId).warningReasons(), result);
     }
 
     private FightGroup group(UUID eventId, UUID groupId) {

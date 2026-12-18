@@ -75,9 +75,10 @@ class GroupRemarksTest extends EventApiTest {
         // The mat manager sees both, with who put them; the club's record of the student shows the warning only.
         call(get(remarks()), matManager())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[?(@.kind == 'WARNING')].text").value("Actitud violenta"))
-                .andExpect(jsonPath("$[?(@.kind == 'WARNING')].by").isNotEmpty());
+                .andExpect(jsonPath("$.reasons").isNotEmpty())
+                .andExpect(jsonPath("$.remarks.length()").value(2))
+                .andExpect(jsonPath("$.remarks[?(@.kind == 'WARNING')].text").value("Actitud violenta"))
+                .andExpect(jsonPath("$.remarks[?(@.kind == 'WARNING')].by").isNotEmpty());
         call(get("/api/v1/events/" + eventId + "/participants/" + people.get(0) + "/record"), "club1")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.offMatch.length()").value(1))
@@ -105,13 +106,13 @@ class GroupRemarksTest extends EventApiTest {
 
         call(get(remarks()), matManager())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].kind").value("NOTE"))
-                .andExpect(jsonPath("$[1].kind").value("MATCH_WARNING"))
-                .andExpect(jsonPath("$[1].competitorId").value(red.toString()))
-                .andExpect(jsonPath("$[1].text").value("Golpear"))
-                .andExpect(jsonPath("$[1].match").value(1))
-                .andExpect(jsonPath("$[1].id").doesNotExist());
+                .andExpect(jsonPath("$.remarks.length()").value(2))
+                .andExpect(jsonPath("$.remarks[0].kind").value("NOTE"))
+                .andExpect(jsonPath("$.remarks[1].kind").value("MATCH_WARNING"))
+                .andExpect(jsonPath("$.remarks[1].competitorId").value(red.toString()))
+                .andExpect(jsonPath("$.remarks[1].text").value("Golpear"))
+                .andExpect(jsonPath("$.remarks[1].match").value(1))
+                .andExpect(jsonPath("$.remarks[1].id").doesNotExist());
     }
 
     @Test
@@ -131,7 +132,7 @@ class GroupRemarksTest extends EventApiTest {
 
         call(delete(remarks() + "/" + id), matManager())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.remarks.length()").value(0));
 
         assertThat(row(standings("club1"), people.get(0), "warnings")).isEqualTo(0);
         assertThat(rows(

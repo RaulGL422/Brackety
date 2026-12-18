@@ -1,6 +1,7 @@
 package dev.rgal.brackety.ranking.dto;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -10,4 +11,8 @@ import java.util.UUID;
  * number among the group's matches and {@code test} its test, for a match warning.
  */
 public record GroupRemark(
-        UUID id, UUID competitorId, String kind, String text, String by, Instant at, Integer match, String test) {}
+        UUID id, UUID competitorId, String kind, String text, String by, Instant at, Integer match, String test) {
+
+    /** The group's, with the event's warning reasons to pick from (the global list, not a test's). */
+    public record All(List<String> reasons, List<GroupRemark> remarks) {}
+}
