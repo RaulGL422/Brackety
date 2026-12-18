@@ -935,4 +935,36 @@ void main() {
     expect(repository.sent.last, (MatchAction.pointRemoved, Side.red, null));
     expect(repository.sentPoints.last, 3);
   });
+  // On short screens only the buttons showed (Raul, 2026-12-18): the name and the score keep
+  // their room, also with four values and the text at 200 %.
+  for (final (device, size, text) in [
+    ('a small phone', const Size(360, 640), 1.0),
+    ('a phone on its side', const Size(640, 360), 1.0),
+    ('a phone with large text', const Size(360, 800), 2.0),
+  ]) {
+    testWidgets('the name and the score stay visible on $device', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = text;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await open(
+        tester,
+        matchView(status: MatchStatus.inProgress, scoring: grappling),
+      );
+
+      for (final name in ['Ana Prueba', 'Bea Prueba']) {
+        expect(tester.getRect(find.text(name)).height, greaterThan(8));
+      }
+      for (final score in find.text('0').evaluate()) {
+        expect(
+          tester.getRect(find.byWidget(score.widget)).height,
+          greaterThan(30),
+        );
+      }
+      expect(find.text('+4'), findsNWidgets(2));
+    });
+  }
 }
