@@ -100,6 +100,7 @@ class LeaguePhase {
     required this.participants,
     this.state = PhaseState.notStarted,
     this.place,
+    this.attendancePoints = 0,
   });
 
   factory LeaguePhase.fromJson(Map<String, dynamic> json) => LeaguePhase(
@@ -111,6 +112,7 @@ class LeaguePhase {
     date: DateTime.parse(json['date'] as String),
     sport: json['discipline'] as String,
     participants: json['participants'] as int,
+    attendancePoints: json['attendancePoints'] as int? ?? 0,
   );
 
   final String eventId;
@@ -123,6 +125,7 @@ class LeaguePhase {
   final int participants;
   final PhaseState state;
   final String? place;
+  final int attendancePoints;
 }
 
 class League {
@@ -137,6 +140,7 @@ class League {
     this.plannedPhases,
     this.closed = false,
     this.plan = const [],
+    this.attendancePoints = 0,
   });
 
   factory League.fromJson(Map<String, dynamic> json) => League(
@@ -159,6 +163,7 @@ class League {
       for (final p in json['plan'] as List? ?? const [])
         PlannedPhase.fromJson(p as Map<String, dynamic>),
     ],
+    attendancePoints: json['attendancePoints'] as int? ?? 0,
   );
 
   final String name;
@@ -184,8 +189,79 @@ class League {
   /// The phases still to prepare.
   final List<PlannedPhase> plan;
 
+  /// For attending each phase; a phase may have other ([LeaguePhase.attendancePoints]).
+  final int attendancePoints;
+
   /// The number of the next phase to prepare.
   int get nextNumber => phases.isEmpty ? 1 : phases.last.number + 1;
+
+  /// How many phases it has in all, those still to prepare included.
+  int get phaseCount => [
+    plannedPhases ?? 0,
+    phases.length,
+    if (plan.isNotEmpty) plan.last.number,
+  ].reduce((a, b) => a > b ? a : b);
+
+  /// Every phase is played and no more are coming (with no number set, the last one played).
+  bool get over =>
+      phases.isNotEmpty &&
+      phases.last.state == PhaseState.finished &&
+      phases.length >= phaseCount;
+}
+
+/// A category's prizes on the final league standings (docs/producto/premios.md, A).
+class LeaguePrize {
+  const LeaguePrize({
+    required this.categoryName,
+    required this.ready,
+    required this.places,
+    this.deliveredAt,
+    this.deliveredBy,
+    this.deliveredPodium,
+  });
+
+  factory LeaguePrize.fromJson(Map<String, dynamic> json) => LeaguePrize(
+    categoryName: json['categoryName'] as String,
+    ready: json['ready'] as bool,
+    places: [
+      for (final p in (json['places'] as List).cast<Map<String, dynamic>>())
+        (
+          medal: p['medal'] as int,
+          position: p['position'] as int,
+          name: '${p['firstName']} ${p['lastName']}',
+          organizationName: p['organizationName'] as String?,
+          total: p['total'] as int,
+        ),
+    ],
+    deliveredAt: switch (json['deliveredAt']) {
+      final String at => DateTime.parse(at).toLocal(),
+      _ => null,
+    },
+    deliveredBy: json['deliveredBy'] as String?,
+    deliveredPodium: (json['deliveredPodium'] as List?)?.cast<String>(),
+  );
+
+  final String categoryName;
+
+  /// Its matches in the last phase are over: it can be handed out.
+  final bool ready;
+  final List<
+    ({
+      int medal,
+      int position,
+      String name,
+      String? organizationName,
+      int total,
+    })
+  >
+  places;
+  final DateTime? deliveredAt;
+  final String? deliveredBy;
+
+  /// Who had a medal when handed out ("1 Ana García"), only when the podium changed since.
+  final List<String>? deliveredPodium;
+
+  bool get delivered => deliveredAt != null;
 }
 
 /// Someone entered in another phase and not in this one, with their latest entry.

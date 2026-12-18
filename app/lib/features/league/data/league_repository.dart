@@ -30,6 +30,8 @@ class LeagueRepository {
     required bool globalStandings,
     int? plannedPhases,
     List<PlannedPhase>? plan,
+    int? attendancePoints,
+    Map<int, int>? phaseAttendance,
   }) async {
     final response = await _dio.put<Map<String, dynamic>>(
       _path(eventId),
@@ -40,6 +42,12 @@ class LeagueRepository {
         'globalStandings': globalStandings,
         'plannedPhases': ?plannedPhases,
         if (plan != null) 'plan': [for (final p in plan) p.toJson()],
+        'attendancePoints': ?attendancePoints,
+        if (phaseAttendance != null)
+          'phaseAttendance': {
+            for (final MapEntry(:key, :value) in phaseAttendance.entries)
+              '$key': value,
+          },
       },
     );
     return League.fromJson(response.data!);
@@ -89,6 +97,24 @@ class LeagueRepository {
     );
     return response.data!['added'] as int;
   }
+
+  Future<List<LeaguePrize>> prizes(String eventId) async {
+    final response = await _dio.get<List<dynamic>>('${_path(eventId)}/prizes');
+    return [
+      for (final p in response.data!.cast<Map<String, dynamic>>())
+        LeaguePrize.fromJson(p),
+    ];
+  }
+
+  /// Idempotent: the device without network sends it again.
+  Future<void> deliverPrize(
+    String eventId,
+    String categoryName,
+    bool delivered,
+  ) => _dio.put<void>(
+    '${_path(eventId)}/prizes/${Uri.encodeComponent(categoryName)}',
+    data: {'delivered': delivered},
+  );
 
   Future<LeagueStandings> standings(String eventId) async {
     final response = await _dio.get<Map<String, dynamic>>(

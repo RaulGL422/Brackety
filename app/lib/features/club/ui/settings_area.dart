@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/settings_tile.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/state/club_providers.dart';
@@ -142,23 +143,12 @@ class _BackToIndex extends StatelessWidget {
   final Future<bool> Function() mayLeave;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: AppSpacing.s, top: AppSpacing.xs),
-    child: Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: TextButton.icon(
-        style: TextButton.styleFrom(
-          minimumSize: const Size(0, AppSizes.touchTarget),
-        ),
-        icon: const Icon(Icons.arrow_back),
-        label: Text(AppLocalizations.of(context).settingsBackToIndex),
-        onPressed: () async {
-          if (await mayLeave() && context.mounted) {
-            context.replace('/events/$eventId/club/settings');
-          }
-        },
-      ),
-    ),
+  Widget build(BuildContext context) => SettingsBackToIndex(
+    onPressed: () async {
+      if (await mayLeave() && context.mounted) {
+        context.replace('/events/$eventId/club/settings');
+      }
+    },
   );
 }
 
