@@ -172,7 +172,7 @@ class ParticipantRecordService {
     }
 
     // Those of their side that stand: a cancel starts the match over, as the scoreboard does (MatchState).
-    private static List<Incident> incidents(List<TimelineEntry> timeline, Side side) {
+    static List<Incident> incidents(List<TimelineEntry> timeline, Side side) {
         var lastCancel = -1;
         for (int i = 0; i < timeline.size(); i++) {
             if (timeline.get(i).type() == MatchEventType.CANCEL

@@ -8,10 +8,17 @@ import dev.rgal.brackety.grouping.FightGroup;
 import dev.rgal.brackety.grouping.FightGroupRepository;
 import dev.rgal.brackety.grouping.GroupMember;
 import dev.rgal.brackety.grouping.GroupMemberRepository;
+import dev.rgal.brackety.grouping.Match;
+import dev.rgal.brackety.grouping.MatchRepository;
 import dev.rgal.brackety.ranking.GroupRemarks.Kind;
 import dev.rgal.brackety.ranking.GroupRemarks.Stored;
 import dev.rgal.brackety.ranking.dto.GroupRemark;
+import dev.rgal.brackety.scoreboard.MatchEventType;
+import dev.rgal.brackety.scoreboard.MatchSnapshots;
+import dev.rgal.brackety.scoreboard.Side;
 import java.time.Clock;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -32,6 +39,8 @@ class GroupRemarkService {
     private final GroupManagers managers;
     private final GroupRemarks remarks;
     private final StaffNames staffNames;
+    private final MatchRepository matches;
+    private final MatchSnapshots snapshots;
     private final Clock clock;
 
     GroupRemarkService(
@@ -41,6 +50,8 @@ class GroupRemarkService {
             GroupManagers managers,
             GroupRemarks remarks,
             StaffNames staffNames,
+            MatchRepository matches,
+            MatchSnapshots snapshots,
             Clock clock) {
         this.access = access;
         this.groups = groups;
@@ -48,6 +59,8 @@ class GroupRemarkService {
         this.managers = managers;
         this.remarks = remarks;
         this.staffNames = staffNames;
+        this.matches = matches;
+        this.snapshots = snapshots;
         this.clock = clock;
     }
 
@@ -98,12 +111,43 @@ class GroupRemarkService {
         return views(eventId, groupId);
     }
 
+    // Those away from any match, the latest first; then each match's that stand, in the order they were fought.
     private List<GroupRemark> views(UUID eventId, UUID groupId) {
         var names = staffNames.shortLabels(eventId);
-        return remarks.ofGroup(groupId).stream()
-                .map(r -> new GroupRemark(
-                        r.id(), r.competitorId(), r.kind().name(), r.text(), names.get(r.createdBy()), r.createdAt()))
-                .toList();
+        var result = new ArrayList<GroupRemark>();
+        for (var r : remarks.ofGroup(groupId)) {
+            result.add(new GroupRemark(
+                    r.id(),
+                    r.competitorId(),
+                    r.kind().name(),
+                    r.text(),
+                    names.get(r.createdBy()),
+                    r.createdAt(),
+                    null,
+                    null));
+        }
+        matches.findByEventId(eventId).stream()
+                .filter(m -> m.getGroupId().equals(groupId) && m.getStatus() != Match.Status.PENDING)
+                .sorted(Comparator.comparingInt(Match::getOrderIndex))
+                .forEach(m -> {
+                    var view = snapshots.of(m);
+                    for (var side : Side.values()) {
+                        var fighter = side == Side.RED ? m.getRedId() : m.getBlueId();
+                        ParticipantRecordService.incidents(view.timeline(), side).stream()
+                                .filter(i -> !i.kind().equals(MatchEventType.DISQUALIFICATION.name())
+                                        && !i.kind().equals(ParticipantRecordService.OVERTIME_POINT))
+                                .forEach(i -> result.add(new GroupRemark(
+                                        null,
+                                        fighter,
+                                        "MATCH_WARNING",
+                                        i.kind().equals(MatchEventType.WARNING.name()) ? i.reason() : null,
+                                        i.by(),
+                                        null,
+                                        m.getOrderIndex() + 1,
+                                        view.test())));
+                    }
+                });
+        return result;
     }
 
     private FightGroup group(UUID eventId, UUID groupId) {

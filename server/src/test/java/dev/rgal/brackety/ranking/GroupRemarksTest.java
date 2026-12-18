@@ -87,6 +87,34 @@ class GroupRemarksTest extends EventApiTest {
     }
 
     @Test
+    void theListAlsoShowsTheWarningsOfTheGroupsMatches() throws Exception {
+        var match = jdbc.sql("select id from fight_match where group_id = ? order by order_index limit 1")
+                .param(groupId)
+                .query(UUID.class)
+                .single();
+        var red = jdbc.sql("select red_participant_id from fight_match where id = ?")
+                .param(match)
+                .query(UUID.class)
+                .single();
+        var events = "/api/v1/matches/" + match + "/events";
+        call(post(events).content("{\"type\":\"START\",\"knownEvents\":0}"), matManager())
+                .andExpect(status().isOk());
+        call(post(events).content("""
+                                {"type":"WARNING","side":"RED","reason":"Golpear","knownEvents":1}"""), matManager()).andExpect(status().isOk());
+        add(UUID.randomUUID(), red, "NOTE", "Llega tarde", "club1").andExpect(status().isOk());
+
+        call(get(remarks()), matManager())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].kind").value("NOTE"))
+                .andExpect(jsonPath("$[1].kind").value("MATCH_WARNING"))
+                .andExpect(jsonPath("$[1].competitorId").value(red.toString()))
+                .andExpect(jsonPath("$[1].text").value("Golpear"))
+                .andExpect(jsonPath("$[1].match").value(1))
+                .andExpect(jsonPath("$[1].id").doesNotExist());
+    }
+
+    @Test
     void sentTwiceItIsPutOnce() throws Exception {
         var id = UUID.randomUUID();
         add(id, people.get(0), "WARNING", "Golpear", matManager()).andExpect(status().isOk());
