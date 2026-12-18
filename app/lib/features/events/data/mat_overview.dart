@@ -138,9 +138,11 @@ class MatResult {
     required this.finishedAt,
     required this.length,
     this.winner,
+    this.matchId,
   });
 
   factory MatResult.fromJson(Map<String, dynamic> json) => MatResult(
+    matchId: json['matchId'] as String?,
     match: MatMatch.maybe(json['match'])!,
     winner: switch (json['winner']) {
       'RED' => CompetitorSide.red,
@@ -151,6 +153,7 @@ class MatResult {
     length: Duration(seconds: json['seconds'] as int),
   );
 
+  final String? matchId;
   final MatMatch match;
   final CompetitorSide? winner;
   final DateTime finishedAt;
