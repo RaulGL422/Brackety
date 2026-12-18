@@ -6763,11 +6763,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clubMatWatchFull => 'Ver en pantalla completa';
 
   @override
-  String clubMatScore(int red, int blue) {
-    return 'Rojo $red, azul $blue';
-  }
-
-  @override
   String get clubMatWaiting => 'Esperando combate';
 
   @override
