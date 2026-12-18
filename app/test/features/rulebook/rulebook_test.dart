@@ -28,8 +28,10 @@ class _FakeRulebooks extends RulebookRepository {
     null => null,
   };
 
+  List<TestRulebook> testRulebooks = const [];
+
   @override
-  Future<List<TestRulebook>> tests(String eventId) async => const [];
+  Future<List<TestRulebook>> tests(String eventId) async => testRulebooks;
 
   @override
   Future<List<int>?> pdf(String eventId, [String? testId]) async {
@@ -185,6 +187,27 @@ void main() {
     await tester.tap(find.byIcon(Icons.menu_book_outlined));
     await tester.pumpAndSettle();
     expect(find.text('Rulebook'), findsOneWidget);
+    expect(find.text('PDF of 3 bytes'), findsOneWidget);
+  });
+
+  // Raul, 2026-12-18: on the scoreboard, a test with its own rulebook opens it, no list.
+  testWidgets('the scoreboard opens the match test\'s own rulebook', (
+    tester,
+  ) async {
+    rulebooks
+      ..bytes = [1, 2, 3]
+      ..testRulebooks = const [
+        (testId: 't1', testName: 'Kata', fileName: 'kata.pdf', sizeBytes: 3),
+        (testId: 't2', testName: 'Randori', fileName: 'r.pdf', sizeBytes: 3),
+      ];
+    await tester.pumpWidget(
+      app(const RulebookButton(eventId: 'e1', test: 'Randori')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.menu_book_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Randori'), findsOneWidget);
+    expect(find.text('Kata'), findsNothing);
     expect(find.text('PDF of 3 bytes'), findsOneWidget);
   });
 
