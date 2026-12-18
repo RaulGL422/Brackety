@@ -8,6 +8,7 @@ import 'package:brackety/features/scoreboard/state/bell.dart';
 import 'package:brackety/features/scoreboard/ui/clock_bar.dart';
 import 'package:brackety/features/scoreboard/ui/scoreboard_screen.dart';
 import 'package:brackety/features/scoreboard/ui/scoreboard_text.dart';
+import 'package:brackety/features/scoreboard/ui/test_change_notice.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety/l10n/gen/app_localizations_es.dart';
 import 'package:brackety_core/brackety_core.dart';
@@ -263,6 +264,82 @@ void main() {
     await settle(tester);
 
     expect(find.text('board'), findsOneWidget);
+  });
+
+  for (final (device, size) in [
+    ('phone', const Size(360, 800)),
+    ('tablet', const Size(800, 1280)),
+    ('desktop', const Size(1440, 900)),
+  ]) {
+    testWidgets('a new test covers the board until Start on $device', (
+      tester,
+    ) async {
+      final repository = await open(
+        tester,
+        matchView(
+          test: 'El duelo (kombo)',
+          length: Duration.zero,
+          pointsLimit: 1,
+          progress: const MatchProgress(
+            test: 2,
+            tests: 3,
+            match: 1,
+            matches: 6,
+          ),
+        ),
+        size: size,
+      );
+
+      expect(find.text('The test changes'), findsOneWidget);
+      expect(find.text('Test 2 of 3 · Group 3'), findsOneWidget);
+      expect(find.text('No clock'), findsOneWidget);
+      expect(find.text('First to reach 1'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+      await tester.tap(find.text('Start El duelo (kombo)'));
+      await settle(tester);
+      expect(find.text('The test changes'), findsNothing);
+      expect(repository.sent, isEmpty);
+    });
+  }
+
+  test('one notice per group and test, whatever plays in between', () {
+    MatchView next({int group = 3, int test = 2, int match = 1}) => MatchView(
+      id: 'x',
+      eventId: 'e',
+      groupNumber: group,
+      status: MatchStatus.pending,
+      length: const Duration(minutes: 1),
+      pointsLimit: 3,
+      remaining: const Duration(minutes: 1),
+      running: false,
+      red: corner('r'),
+      blue: corner('b'),
+      timeline: const [],
+      test: 'T$test',
+      progress: MatchProgress(test: test, tests: 3, match: match, matches: 6),
+    );
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    bool shows(MatchView v) {
+      final key = newTestKey(v);
+      return key != null &&
+          !container.read(announcedTestsProvider).contains(key);
+    }
+
+    expect(newTestKey(next(test: 1)), isNull);
+    expect(newTestKey(next(match: 2)), isNull);
+    expect(shows(next()), isTrue);
+    container.read(announcedTestsProvider.notifier).add(newTestKey(next())!);
+    // Another category's group alternates on the mat: its own test change still shows once.
+    expect(shows(next(group: 5, test: 3)), isTrue);
+    container
+        .read(announcedTestsProvider.notifier)
+        .add(newTestKey(next(group: 5, test: 3))!);
+    expect(shows(next()), isFalse);
+    expect(shows(next(group: 5, test: 3)), isFalse);
+    expect(shows(next(test: 3)), isTrue);
   });
 
   test('the notes read as in the design', () {
