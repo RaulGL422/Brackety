@@ -133,6 +133,7 @@ class RecordMatch {
     required this.disqualified,
     required this.rivalDisqualified,
     this.endReason,
+    this.won,
     this.incidents = const [],
   });
 
@@ -156,6 +157,10 @@ class RecordMatch {
     disqualified: json['disqualified'] as bool,
     rivalDisqualified: json['rivalDisqualified'] as bool,
     endReason: json['endReason'] as String?,
+    won: switch (json['winnerSide']) {
+      final String side => side == json['side'],
+      _ => null,
+    },
     incidents: [
       for (final i in json['incidents'] as List? ?? const [])
         Incident.fromJson(i as Map<String, dynamic>),
@@ -182,4 +187,8 @@ class RecordMatch {
   final bool disqualified;
   final bool rivalDisqualified;
   final String? endReason;
+
+  /// Finished: whether they won (a tie the mat manager decided or a disqualification too); null
+  /// on a draw or while it goes on.
+  final bool? won;
 }

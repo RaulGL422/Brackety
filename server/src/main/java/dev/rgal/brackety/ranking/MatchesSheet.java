@@ -127,10 +127,16 @@ class MatchesSheet implements Sheet<MatchesSheet.Row> {
                 .toList();
     }
 
-    /** The disqualified side loses; otherwise the higher score. Only for finished matches. */
+    /**
+     * The winner the match stored (a tie the mat manager decided too); without one, the disqualified side loses,
+     * otherwise the higher score. Only for finished matches.
+     */
     static String winner(Match m, Competitor red, Competitor blue) {
         if (m.getStatus() != Match.Status.FINISHED) {
             return null;
+        }
+        if (m.getWinnerSide() != null) {
+            return Side.RED.name().equals(m.getWinnerSide()) ? red.name() : blue.name();
         }
         if (m.getDisqualifiedSide() != null) {
             return Side.RED.name().equals(m.getDisqualifiedSide()) ? blue.name() : red.name();

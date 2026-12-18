@@ -1,3 +1,5 @@
+import 'match_view.dart';
+
 enum MatchStatus { pending, inProgress, finished }
 
 MatchStatus matchStatusFromJson(String value) => switch (value) {
@@ -151,6 +153,7 @@ class BoardMatch {
     this.testNumber,
     this.tests,
     this.finishedAt,
+    this.winner,
   });
 
   factory BoardMatch.fromJson(Map<String, dynamic> json) => BoardMatch(
@@ -182,6 +185,11 @@ class BoardMatch {
     tests: json['tests'] as int?,
     finishedAt: switch (json['finishedAt']) {
       final String at => DateTime.parse(at),
+      _ => null,
+    },
+    winner: switch (json['winnerSide']) {
+      'RED' => Side.red,
+      'BLUE' => Side.blue,
       _ => null,
     },
   );
@@ -229,12 +237,16 @@ class BoardMatch {
   /// When it ended: the played ones are listed last first.
   final DateTime? finishedAt;
 
+  /// Finished: who won, a tie the mat manager decided or a disqualification too; null on a draw.
+  final Side? winner;
+
   BoardMatch copyWith({
     MatchStatus? status,
     int? redScore,
     int? blueScore,
     bool? available,
     bool? inReview,
+    Side? Function()? winner,
   }) => BoardMatch(
     id: id,
     groupId: groupId,
@@ -257,6 +269,7 @@ class BoardMatch {
     testNumber: testNumber,
     tests: tests,
     finishedAt: finishedAt,
+    winner: winner == null ? this.winner : winner(),
   );
 }
 
