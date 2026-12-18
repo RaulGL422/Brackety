@@ -18,3 +18,4 @@ Anteriores:
 - 2026-12-15 · Pantalla de la liga rehecha, «Ajustes de la liga» aparte, entrega de premios de la liga y ajuste «Premios» configurable (`producto/premios.md`) · Raul, sobre el canvas «Pantalla de la liga · rediseño».
 - 2026-12-15 · Podios del ayudante: el orden lo elige el club en el ajuste «Premios», sin filtro por prueba (`producto/premios.md`) · Raul: el ayudante solo entrega.
 - 2026-12-18 · Las advertencias y la descalificación se pueden poner con el tiempo acabado, mientras el combate no se cierra, en todas las pruebas · Raul: una conducta tras el final se sanciona siempre.
+- 2026-12-18 · Premios de la liga: se mantiene «con empate sin decidir no se entrega» (hoy el empate comparte medalla) y el premio general queda para más adelante (`producto/premios.md`) · Raul.
