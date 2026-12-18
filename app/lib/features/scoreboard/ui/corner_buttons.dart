@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
@@ -73,42 +75,80 @@ class CornerButtons extends StatelessWidget {
     if (extraTimeDue || matManagerDue) return _decide(l10n, color, cornerLabel);
     final k = BoardScale.of(context);
     final values = {for (final a in scoring.actions) a.value}.toList()..sort();
-    final primary = (short ? 64.0 : 84.0) * k;
-    final secondary = (short ? 52.0 : 60.0) * k;
     final gap = AppSpacing.s * k;
     return LayoutBuilder(
       builder: (context, size) {
-        final rows = values.length == 1
-            ? _singleValue(context, l10n, values.single, color, cornerLabel)
-            : _severalValues(context, l10n, values, color, cornerLabel, (
-                size.maxWidth,
-                gap,
-                k,
-              ));
-        final caption = _caption(l10n, values);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: gap,
-          children: [
-            // Fixed: with large text the labels shrink, the rows do not grow over the score.
-            for (final (adds, row) in rows)
-              SizedBox(
-                height: adds ? primary : secondary,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: gap,
-                  children: row,
+        List<(bool, List<Widget>)> rowsOf(double primary, double secondary) =>
+            values.length == 1
+            ? _singleValue(
+                context,
+                l10n,
+                values.single,
+                color,
+                cornerLabel,
+                primary,
+              )
+            : _severalValues(
+                context,
+                l10n,
+                values,
+                color,
+                cornerLabel,
+                (size.maxWidth, gap, k),
+                (primary, secondary),
+              );
+        var primary = (short ? 64.0 : 84.0) * k;
+        var secondary = (short ? 52.0 : 60.0) * k;
+        var rows = rowsOf(primary, secondary);
+        var caption = _caption(l10n, values);
+        final gaps = gap * (rows.length - 1);
+        double tall(double p, double s) =>
+            rows.fold(gaps, (sum, row) => sum + (row.$1 ? p : s));
+        // Little room under the reserved name and score: the caption goes first, then the rows
+        // shrink, never under a touch target (Raul, 2026-12-18).
+        final room = size.maxHeight;
+        final captionLines = min(caption.length, short ? 2 : 3);
+        final captionHeight =
+            MediaQuery.textScalerOf(context).scale(15 * k) *
+                1.4 *
+                captionLines +
+            gap;
+        if (caption.isNotEmpty &&
+            tall(primary, secondary) + captionHeight > room) {
+          caption = [];
+        }
+        if (tall(primary, secondary) > room) {
+          final squeeze = (room - gaps) / (tall(primary, secondary) - gaps);
+          primary = max(primary * squeeze, AppSizes.touchTarget);
+          secondary = max(secondary * squeeze, AppSizes.touchTarget);
+          rows = rowsOf(primary, secondary);
+        }
+        // Scrolls only when even the smallest rows do not fit (a tiny window, large text).
+        return SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: gap,
+            children: [
+              // Fixed: with large text the labels shrink, the rows do not grow over the score.
+              for (final (adds, row) in rows)
+                SizedBox(
+                  height: adds ? primary : secondary,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: gap,
+                    children: row,
+                  ),
                 ),
-              ),
-            if (caption.isNotEmpty)
-              Text(
-                caption.join('\n'),
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: color.onColor, fontSize: 15 * k),
-                maxLines: short ? 2 : 3,
-                overflow: TextOverflow.ellipsis,
-              ),
-          ],
+              if (caption.isNotEmpty)
+                Text(
+                  caption.join('\n'),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: color.onColor, fontSize: 15 * k),
+                  maxLines: short ? 2 : 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+            ],
+          ),
         );
       },
     );
@@ -142,9 +182,8 @@ class CornerButtons extends StatelessWidget {
     int value,
     CompetitorColor color,
     String cornerLabel,
+    double height,
   ) {
-    final k = BoardScale.of(context);
-    final height = (short ? 64.0 : 84.0) * k;
     return [
       (
         true,
@@ -161,7 +200,7 @@ class CornerButtons extends StatelessWidget {
               height,
             ),
           ),
-          SizedBox(width: AppSpacing.m * k),
+          SizedBox(width: AppSpacing.m * BoardScale.of(context)),
           Expanded(child: _remove(value, color, cornerLabel, height)),
           Expanded(child: _flag(l10n, color, cornerLabel)),
         ],
@@ -187,12 +226,11 @@ class CornerButtons extends StatelessWidget {
     CompetitorColor color,
     String cornerLabel,
     (double, double, double) room,
+    (double, double) heights,
   ) {
-    final k = room.$3;
+    final (primary, secondary) = heights;
     final named = scoring.actions.length > 1;
     final wins = scoring.finishes;
-    final primary = (short ? 64.0 : 84.0) * k;
-    final secondary = (short ? 52.0 : 60.0) * k;
     final atEnds = short && _fits(values.length + 1, room);
     final perRow = _perRow(values.length, room);
     final chunks = [

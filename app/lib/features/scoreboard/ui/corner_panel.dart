@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
@@ -34,6 +36,10 @@ class CornerPanel extends StatelessWidget {
 
   /// A phone on its side: little height, so the score beside the name and tighter margins.
   final bool scoreBeside;
+
+  /// The name and the score always keep this much height; the buttons get the rest (Raul,
+  /// 2026-12-18: on short screens only the buttons showed).
+  static const _reserved = 56.0;
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +100,16 @@ class CornerPanel extends StatelessWidget {
             ),
           ),
         if (note != null) _Note(text: note, color: color),
-        ?buttons,
+        if (buttons case final buttons?)
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: max(
+                0,
+                size.maxHeight - (_reserved + AppSpacing.s) * k,
+              ),
+            ),
+            child: buttons,
+          ),
       ],
     );
   }
