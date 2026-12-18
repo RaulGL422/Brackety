@@ -28,7 +28,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 - Plantillas de evento en producción y cuenta de soporte por script (`09-despliegue.md`): servidor, script y pantallas del superadmin hechos (#288).
 - Directo: medallas solo en torneos y con scroll, «Combates repartidos» arriba, 5 últimos resultados y «Ver más» (#294). Superadmin: «Finalizar a la fuerza» (`modulos/superadmin-reportes.md`, #295).
 - Rediseño de la pantalla de la liga, premios configurables y ajustes de fase/torneo/liga: propuesta en otra sesión (`feat/liga`).
-- Pantalla de la liga y premios (`producto/premios.md`): decidido, en curso (`feat/liga`, #296; `feat/premios`).
+- Pantalla de la liga y premios (`producto/premios.md`): bloque A hecho (`feat/liga`, #296); `feat/premios` en curso.
 - Esperando a Raul: puntuación de la F2 y las preguntas de `pendientes.md`.
 
 ## Módulos
@@ -44,7 +44,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | `ayudantes-permisos` | pendiente | Adelantado: invitaciones (#122), permisos por persona (#130, #131, #133, #192) y tipos de ayudante (#284) |
 | `puntuacion` | pendiente | Tambo y grappling como plantillas de datos (paso 1); plan en `producto/plantillas-deporte.md` |
 | `liga` | pendiente | |
-| `liga-fases` | en pruebas | Fases, reinscripción, puntos por asistir, podios; Mis eventos por estado |
+| `liga-fases` | en pruebas | Fases, reinscripción, puntos por asistir, podios; Mis eventos por estado; pantalla, ajustes y premios de la liga (#296) |
 | `torneo` | pendiente | Lo pide la competición del 20-12 |
 | `marcador-tapiz` | pendiente | Adelantado por el prototipo |
 | `tiempo-real` | en pruebas | Avisos por WebSocket con sondeo de respaldo |
