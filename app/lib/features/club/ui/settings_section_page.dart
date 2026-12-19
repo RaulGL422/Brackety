@@ -92,17 +92,21 @@ class SettingsSectionPage extends StatelessWidget {
         format: settings.tests.isEmpty,
         tests: settings.tests,
       ),
-      SettingsSection.tests => TestsEditor(
-        eventId: eventId,
-        settings: settings,
+      SettingsSection.tests => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.l,
+        children: [
+          TestsEditor(eventId: eventId, settings: settings),
+          PodiumEditor(eventId: eventId, settings: settings, ties: true),
+        ],
       ),
-      SettingsSection.podiums => PodiumEditor(
-        eventId: eventId,
-        settings: settings,
-      ),
-      SettingsSection.prizes => PrizesEditor(
-        eventId: eventId,
-        settings: settings,
+      SettingsSection.prizes => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.l,
+        children: [
+          PrizesEditor(eventId: eventId, settings: settings),
+          PodiumEditor(eventId: eventId, settings: settings, ties: false),
+        ],
       ),
       SettingsSection.mats => MatsTab(eventId: eventId, embedded: true),
       SettingsSection.organizations => OrganizationsEditor(
@@ -253,7 +257,6 @@ class _Title extends ConsumerWidget {
     SettingsSection.prizes => l10n.settingsAboutPrizes,
     SettingsSection.categories => l10n.settingsAboutCategories,
     SettingsSection.tests => l10n.settingsAboutTests,
-    SettingsSection.podiums => l10n.settingsAboutPodiums,
     SettingsSection.staff => l10n.settingsAboutStaff,
     SettingsSection.organizations => l10n.settingsAboutOrganizations,
     SettingsSection.downloads => l10n.settingsAboutDownloads,

@@ -37,14 +37,32 @@ class PodiumFields extends StatelessWidget {
 
 /// Only what equal wins do, for a test's own way (the medals stay the event's).
 class TieFields extends StatelessWidget {
-  const TieFields({super.key, required this.value, required this.onChanged});
+  const TieFields({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.framed = false,
+  });
 
   final PodiumRules value;
-  final ValueChanged<PodiumRules> onChanged;
+  final ValueChanged<PodiumRules>? onChanged;
+  final bool framed;
 
   @override
   Widget build(BuildContext context) =>
-      _Ties(value: value, onChanged: onChanged, framed: false);
+      _Ties(value: value, onChanged: onChanged, framed: framed);
+}
+
+/// Only the medals, for «Premios».
+class MedalFields extends StatelessWidget {
+  const MedalFields({super.key, required this.value, required this.onChanged});
+
+  final PodiumRules value;
+  final ValueChanged<PodiumRules>? onChanged;
+
+  @override
+  Widget build(BuildContext context) =>
+      _Medals(value: value, onChanged: onChanged, framed: true);
 }
 
 /// How many of each medal, with the places each one takes.

@@ -11,17 +11,21 @@ import '../../events/data/podium_rules.dart';
 import '../../events/state/club_providers.dart';
 import 'podium_fields.dart';
 
-/// «Podios y empates»: the event's medals and ties, for every category without its own. Saved at
-/// once, as the rest of the settings.
+/// The event's medals (in «Premios») or its ties (in «Pruebas»), for every category without its own.
+/// Saved at once, as the rest of the settings.
 class PodiumEditor extends ConsumerStatefulWidget {
   const PodiumEditor({
     super.key,
     required this.eventId,
     required this.settings,
+    required this.ties,
   });
 
   final String eventId;
   final EventSettings settings;
+
+  /// The ties; otherwise the medals.
+  final bool ties;
 
   @override
   ConsumerState<PodiumEditor> createState() => _PodiumEditorState();
@@ -67,11 +71,18 @@ class _PodiumEditorState extends ConsumerState<PodiumEditor> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    if (widget.ties) {
+      return TieFields(
+        value: _podium,
+        onChanged: _saving ? null : _save,
+        framed: true,
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.l,
       children: [
-        PodiumFields(value: _podium, onChanged: _saving ? null : _save),
+        MedalFields(value: _podium, onChanged: _saving ? null : _save),
         Card(
           margin: EdgeInsets.zero,
           child: Padding(
