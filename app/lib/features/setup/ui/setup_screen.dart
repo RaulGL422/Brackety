@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../club/ui/test_from_sport.dart';
 import '../../events/data/event_category.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
@@ -18,7 +19,6 @@ import 'setup_steps.dart';
 import 'step_review.dart';
 import 'steps_mats.dart';
 import 'steps_prepare.dart';
-import 'test_sources.dart';
 
 /// The creation assistant (docs/producto/asistente-eventos.md): a new league or tournament, or
 /// [fromEventId]'s league's next phase. [draftId]: goes on with a saved draft.

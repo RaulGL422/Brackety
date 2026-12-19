@@ -13,10 +13,10 @@ import '../../events/data/test_plays.dart';
 import '../../events/state/club_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
 import '../../league/data/league_models.dart';
+import '../../league/data/league_repository.dart';
 import '../../league/ui/sport_picker.dart';
-import '../../setup/data/setup_repository.dart';
-import '../../setup/ui/test_sources.dart';
 import 'ordered_picker.dart';
+import 'test_from_sport.dart';
 import 'test_page.dart';
 
 /// The event's tests (Trofeo de Navidad, docs/producto/competicion-2026-12-20.md) and which
@@ -81,12 +81,13 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
         ? EventTest.blank(widget.settings.scoring)
         : _tests[index];
     if (index == null && widget.settings.severalSports) {
-      final sports = await ref.read(setupSportsProvider.future);
+      final sports = await ref.read(sportsProvider.future);
       if (!mounted) return;
       final code = await showSportPicker(
         context,
         sports: sports,
         playableOnly: true,
+        onCreated: () => ref.invalidate(sportsProvider),
       );
       final sport = sports.where((s) => s.code == code).firstOrNull;
       if (sport == null || !mounted) return;
@@ -179,7 +180,7 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final sports = ref.watch(setupSportsProvider).value ?? const <Sport>[];
+    final sports = ref.watch(sportsProvider).value ?? const <Sport>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

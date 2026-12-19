@@ -1,5 +1,6 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/more_options.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -9,6 +10,7 @@ import '../../events/data/measure_rules.dart';
 import '../../league/data/league_models.dart';
 import '../../league/ui/phase_fields.dart';
 import '../data/setup_draft.dart';
+import '../data/setup_repository.dart';
 import 'podium_sheet.dart';
 import 'setup_widgets.dart';
 
@@ -310,6 +312,9 @@ class SportAndTests extends StatelessWidget {
       children: [
         SportField(
           sports: sports,
+          onCreated: () =>
+              ProviderScope.containerOf(context)
+                  .invalidate(setupSportsProvider),
           value: draft.discipline,
           label: label,
           onChanged: (v) {

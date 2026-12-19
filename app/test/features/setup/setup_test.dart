@@ -193,18 +193,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Next waits for a sport, picked from the list with its search box.
-      await tester.tap(find.text(es.sportPickerChoose));
-      await tester.pumpAndSettle();
-      expect(find.text(es.sportPickerMissingTitle), findsOneWidget);
-      await tester.enterText(find.byType(TextField).last, 'zzz');
-      await tester.pumpAndSettle();
-      expect(find.text(es.sportPickerEmpty), findsOneWidget);
-      await tester.enterText(find.byType(TextField).last, 'tam');
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Tambo'));
-      await tester.pumpAndSettle();
-
       final steps = SetupStep.of(SetupMode.league);
       for (var i = 1; i < steps.length; i++) {
         // Right after the step's content, not in a bar at the window's foot.
@@ -221,6 +209,19 @@ void main() {
         await tester.tap(find.text(es.setupNext));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: steps[i].name);
+        if (steps[i] == SetupStep.event) {
+          // Next waits for a sport, picked from the list with its search box.
+          await tester.tap(find.text(es.sportPickerChoose));
+          await tester.pumpAndSettle();
+          expect(find.text(es.sportPickerMissingTitle), findsOneWidget);
+          await tester.enterText(find.byType(TextField).last, 'zzz');
+          await tester.pumpAndSettle();
+          expect(find.text(es.sportPickerEmpty), findsOneWidget);
+          await tester.enterText(find.byType(TextField).last, 'tam');
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Tambo'));
+          await tester.pumpAndSettle();
+        }
       }
       // The last step creates; with nothing filled in it cannot yet.
       expect(find.text(es.setupProblemTests), findsOneWidget);

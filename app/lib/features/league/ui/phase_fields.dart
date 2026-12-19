@@ -142,11 +142,15 @@ class SportField extends StatelessWidget {
     required this.onChanged,
     this.label,
     this.playableOnly = true,
+    this.onCreated,
   });
 
   final List<Sport> sports;
   final String? value;
   final ValueChanged<String> onChanged;
+
+  /// A sport was created: whoever holds the list reloads it.
+  final VoidCallback? onCreated;
   final String? label;
 
   /// Off for a phase planned ahead: its sport may get its rules later (Suelo, Derribos…).
@@ -163,6 +167,7 @@ class SportField extends StatelessWidget {
           context,
           sports: sports,
           playableOnly: playableOnly,
+          onCreated: onCreated,
         );
         if (code != null) onChanged(code);
       },

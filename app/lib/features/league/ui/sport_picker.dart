@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../setup/data/setup_repository.dart';
 import '../data/league_models.dart';
+import '../data/league_repository.dart';
 
 /// Opens the list of sports with a search box; returns the [Sport.code] picked. «Crear deporte»
 /// adds one of the club's own and picks it.
@@ -14,16 +14,26 @@ Future<String?> showSportPicker(
   BuildContext context, {
   required List<Sport> sports,
   required bool playableOnly,
+  VoidCallback? onCreated,
 }) => showDialog<String>(
   context: context,
-  builder: (_) => _SportPicker(sports: sports, playableOnly: playableOnly),
+  builder: (_) => _SportPicker(
+    sports: sports,
+    playableOnly: playableOnly,
+    onCreated: onCreated,
+  ),
 );
 
 class _SportPicker extends ConsumerStatefulWidget {
-  const _SportPicker({required this.sports, required this.playableOnly});
+  const _SportPicker({
+    required this.sports,
+    required this.playableOnly,
+    this.onCreated,
+  });
 
   final List<Sport> sports;
   final bool playableOnly;
+  final VoidCallback? onCreated;
 
   @override
   ConsumerState<_SportPicker> createState() => _SportPickerState();
@@ -51,8 +61,9 @@ class _SportPickerState extends ConsumerState<_SportPicker> {
       _error = null;
     });
     try {
-      final sport = await ref.read(setupRepositoryProvider).createSport(name);
-      ref.invalidate(setupSportsProvider);
+      final sport = await ref.read(leagueRepositoryProvider).createSport(name);
+      ref.invalidate(sportsProvider);
+      widget.onCreated?.call();
       if (mounted) Navigator.of(context).pop(sport.code);
     } on DioException catch (e) {
       if (mounted) {
@@ -97,58 +108,63 @@ class _SportPickerState extends ConsumerState<_SportPicker> {
                 label: Text(l10n.sportPickerFilters),
               ),
             ),
-            Flexible(
-              child: shown.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.all(AppSpacing.l),
-                      child: Text(l10n.sportPickerEmpty),
-                    )
-                  : ListView(
-                      shrinkWrap: true,
-                      children: [
-                        for (final s in shown)
-                          ListTile(
-                            title: Text(
-                              s.available || !widget.playableOnly
-                                  ? s.name(language)
-                                  : l10n.setupSportNoRules(s.name(language)),
-                            ),
-                            enabled: s.available || !widget.playableOnly,
-                            onTap: () => Navigator.of(context).pop(s.code),
-                          ),
-                      ],
-                    ),
-            ),
+            Flexible(child: _list(l10n, language, shown)),
             const Divider(),
-            if (!_creating)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.sportPickerMissingTitle),
-                subtitle: Text(l10n.sportPickerMissingBody),
-                trailing: OutlinedButton(
-                  onPressed: () => setState(() => _creating = true),
-                  child: Text(l10n.sportPickerCreate),
-                ),
-              )
-            else ...[
-              TextField(
-                controller: _name,
-                autofocus: true,
-                maxLength: 60,
-                decoration: InputDecoration(
-                  labelText: l10n.sportPickerName,
-                  errorText: _error,
-                ),
-                onSubmitted: (_) => _create(l10n),
-              ),
-              FilledButton(
-                onPressed: _busy ? null : () => _create(l10n),
-                child: Text(l10n.sportPickerCreate),
-              ),
-            ],
+            ..._createSection(l10n),
           ],
         ),
       ),
     );
   }
+
+  Widget _list(AppLocalizations l10n, String language, List<Sport> shown) =>
+      shown.isEmpty
+      ? Padding(
+          padding: const EdgeInsets.all(AppSpacing.l),
+          child: Text(l10n.sportPickerEmpty),
+        )
+      : ListView(
+          shrinkWrap: true,
+          children: [
+            for (final s in shown)
+              ListTile(
+                title: Text(
+                  s.available || !widget.playableOnly
+                      ? s.name(language)
+                      : l10n.setupSportNoRules(s.name(language)),
+                ),
+                enabled: s.available || !widget.playableOnly,
+                onTap: () => Navigator.of(context).pop(s.code),
+              ),
+          ],
+        );
+
+  List<Widget> _createSection(AppLocalizations l10n) => [
+    if (!_creating)
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.sportPickerMissingTitle),
+        subtitle: Text(l10n.sportPickerMissingBody),
+        trailing: OutlinedButton(
+          onPressed: () => setState(() => _creating = true),
+          child: Text(l10n.sportPickerCreate),
+        ),
+      )
+    else ...[
+      TextField(
+        controller: _name,
+        autofocus: true,
+        maxLength: 60,
+        decoration: InputDecoration(
+          labelText: l10n.sportPickerName,
+          errorText: _error,
+        ),
+        onSubmitted: (_) => _create(l10n),
+      ),
+      FilledButton(
+        onPressed: _busy ? null : () => _create(l10n),
+        child: Text(l10n.sportPickerCreate),
+      ),
+    ],
+  ];
 }
