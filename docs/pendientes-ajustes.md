@@ -7,6 +7,10 @@ Decisiones y reparto en `producto/ajustes-rediseno.md`. Propuesta en el canvas �
 - [ ] Preparar los equipos antes de empezar el evento, para que un torneo por equipos (por ejemplo, de fútbol) llegue montado.
 - [ ] Eliminatoria (cuadro): sale bloqueada en Evento y en cada categoría hasta que exista.
 
+- [ ] Cuenta del club inscrito: que cada club vea las fichas de sus deportistas desde su cuenta (hoy los clubes son del organizador, sin cuenta).
+- [ ] Foto del deportista en la ficha (nunca pública): no hay dónde subir ni guardar fotos.
+- [ ] Ficha: el puesto en la cola del tapiz de cada enfrentamiento pendiente (hoy solo el tapiz).
+
 ## Lo que conlleva el rediseño
 - [ ] Rehacer el modelo de datos (entidad-relación desde cero) y su migración: sin datos duplicados, inútiles ni en sitios equivocados.
 - [ ] Ampliar los tests para cubrir cada detalle del cambio (servidor, pantallas y migración con datos de escenario).

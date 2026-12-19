@@ -54,9 +54,16 @@ Diseño aprobado por Raul el 2026-12-19: canvas «Ajustes y panel del club · de
 ## Datos
 Cada sesión escribe aquí su parte del modelo (tablas, relaciones, migración de los datos de hoy).
 
+### Personas (sesión 4, `V20261220_1300__participant_paid.sql`)
+- `participant` + `paid` (no nulo, `false`), `paid_changed_by` → `account` (al borrar la cuenta, nulo) y `paid_changed_at`. Sin historial: la última vez. Los inscritos de hoy quedan «no pagado».
+- `PUT /events/{id}/participants/{pid}/paid` con permiso Inscripciones; la respuesta del inscrito lleva `paid`, `paidBy` y `paidAt`. Columna «Pagado» en la descarga de inscritos.
+- Expediente del deportista: + `groupId` y `notes` (notas fuera de combate, solo para el club). Clasificación del grupo: + `losses`.
+- Personal, Clubes y ficha no cambian tablas: personal (`event_staff`, permisos, QR) y clubes (`organization`, `event_organization`) siguen igual.
+
 ## Tests
 - Servidor: servicio y controller de cada regla nueva, migración probada con datos de escenario (`docs/08-ejecucion-local.md`), matriz de permisos de los endpoints nuevos.
 - Front: widget test de cada pantalla nueva en 3 tamaños.
 
 ## Estado
-- 2026-12-19: diseño aprobado y dudas contestadas. Sin programar.
+- 2026-12-19: diseño aprobado y dudas contestadas.
+- 2026-12-19: sesión 4 (Personas) programada en `feat/ajustes-personas`.
