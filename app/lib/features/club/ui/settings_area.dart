@@ -66,6 +66,7 @@ class SettingsTab extends ConsumerWidget {
     required this.unsaved,
     required this.mayLeave,
     this.section,
+    this.item,
   });
 
   final String eventId;
@@ -78,6 +79,9 @@ class SettingsTab extends ConsumerWidget {
 
   /// The open page's name; null on the index.
   final String? section;
+
+  /// One thing inside the open page (a person, a club); null on the page itself.
+  final String? item;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,20 +101,18 @@ class SettingsTab extends ConsumerWidget {
             onOpen: (s) => _open(context, s),
           );
           if (box.maxWidth >= 900) {
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(width: 320, child: index),
-                const VerticalDivider(width: 1),
-                Expanded(child: _page(open ?? SettingsSection.event, settings)),
-              ],
-            );
+            return _wide(index, open ?? SettingsSection.event, settings);
           }
           if (open == null) return index;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _BackToIndex(eventId: eventId, mayLeave: mayLeave),
+              _BackToIndex(
+                eventId: eventId,
+                mayLeave: mayLeave,
+                // Inside a page, back goes to the page.
+                to: item == null ? null : section,
+              ),
               Expanded(child: _page(open, settings)),
             ],
           );
@@ -119,8 +121,33 @@ class SettingsTab extends ConsumerWidget {
     );
   }
 
+  /// The index at the left and the page at the right; inside a page, the way back to it.
+  Widget _wide(Widget index, SettingsSection open, EventSettings settings) =>
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 320, child: index),
+          const VerticalDivider(width: 1),
+          Expanded(
+            child: item == null
+                ? _page(open, settings)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _BackToIndex(
+                        eventId: eventId,
+                        mayLeave: mayLeave,
+                        to: section,
+                      ),
+                      Expanded(child: _page(open, settings)),
+                    ],
+                  ),
+          ),
+        ],
+      );
+
   Future<void> _open(BuildContext context, SettingsSection s) async {
-    if (s.name == section) return;
+    if (s.name == section && item == null) return;
     if (await mayLeave() && context.mounted) {
       context.replace('/events/$eventId/club/settings/${s.name}');
     }
@@ -128,25 +155,29 @@ class SettingsTab extends ConsumerWidget {
 
   Widget _page(SettingsSection open, EventSettings settings) =>
       SettingsSectionPage(
-        key: ValueKey(open),
+        key: ValueKey((open, item)),
         eventId: eventId,
         section: open,
+        item: item,
         settings: settings,
         unsaved: unsaved,
       );
 }
 
 class _BackToIndex extends StatelessWidget {
-  const _BackToIndex({required this.eventId, required this.mayLeave});
+  const _BackToIndex({required this.eventId, required this.mayLeave, this.to});
 
   final String eventId;
   final Future<bool> Function() mayLeave;
+  final String? to;
 
   @override
   Widget build(BuildContext context) => SettingsBackToIndex(
     onPressed: () async {
       if (await mayLeave() && context.mounted) {
-        context.replace('/events/$eventId/club/settings');
+        context.replace(
+          '/events/$eventId/club/settings${to == null ? '' : '/$to'}',
+        );
       }
     },
   );

@@ -28,6 +28,7 @@ List<GoRoute> clubPanelRoutes() {
     eventId: longId(state.pathParameters['eventId']!),
     tab: state.pathParameters['tab'],
     section: state.pathParameters['section'],
+    item: state.pathParameters['item'],
   );
   return [
     GoRoute(path: '/events/:eventId/club', builder: (_, state) => panel(state)),
@@ -38,6 +39,11 @@ List<GoRoute> clubPanelRoutes() {
     // A page of Ajustes (TN-2): /events/:eventId/club/settings/mats.
     GoRoute(
       path: '/events/:eventId/club/:tab/:section',
+      builder: (_, state) => panel(state),
+    ),
+    // One thing inside a page of Ajustes: /events/:eventId/club/settings/staff/<accountId>.
+    GoRoute(
+      path: '/events/:eventId/club/:tab/:section/:item',
       builder: (_, state) => panel(state),
     ),
   ];
@@ -52,6 +58,7 @@ class ClubPanelScreen extends ConsumerStatefulWidget {
     required this.eventId,
     this.tab,
     this.section,
+    this.item,
   });
 
   final String eventId;
@@ -61,6 +68,9 @@ class ClubPanelScreen extends ConsumerStatefulWidget {
 
   /// The open page of Ajustes; null on its index.
   final String? section;
+
+  /// One thing inside the page of Ajustes [section]: a person, a club.
+  final String? item;
 
   @override
   ConsumerState<ClubPanelScreen> createState() => _ClubPanelScreenState();
@@ -148,12 +158,16 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
             _PanelTab.standings => ResultsTab(eventId: widget.eventId),
             _PanelTab.mats => LiveTab(eventId: widget.eventId),
             _PanelTab.control => MatsTab(eventId: widget.eventId),
-            _PanelTab.participants => ParticipantsTab(eventId: widget.eventId),
+            _PanelTab.participants => ParticipantsTab(
+              eventId: widget.eventId,
+              participantId: widget.section,
+            ),
             _PanelTab.settings => SettingsTab(
               eventId: widget.eventId,
               unsaved: _settingsUnsaved,
               mayLeave: _mayLeave,
               section: widget.section,
+              item: widget.item,
             ),
             // The medal table typing the address: nothing here is theirs.
             null =>

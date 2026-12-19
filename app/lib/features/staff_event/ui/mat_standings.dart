@@ -283,6 +283,7 @@ class _GroupCard extends ConsumerWidget {
               if (!s.complete && s.tied.isNotEmpty)
                 Text(l10n.standingsTieLater, style: muted),
               StandingsTable(
+                eventId: groupRef.eventId,
                 rows: s.rows,
                 onTap: (row) => pick(groupRef, row),
                 selectedId: selected,

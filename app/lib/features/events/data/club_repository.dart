@@ -245,6 +245,12 @@ class ClubRepository {
         data: {'reasons': reasons},
       );
 
+  Future<void> markPaid(String eventId, String participantId, bool paid) =>
+      _dio.put<void>(
+        '/api/v1/events/$eventId/participants/$participantId/paid',
+        data: {'paid': paid},
+      );
+
   Future<void> deleteParticipant(String eventId, String participantId) =>
       _dio.delete<void>('/api/v1/events/$eventId/participants/$participantId');
 
@@ -253,14 +259,6 @@ class ClubRepository {
       '/api/v1/events/$eventId/participants/$participantId/record',
     );
     return ParticipantRecord.fromJson(response.data!);
-  }
-
-  /// The person's matches in every phase of the event's league.
-  Future<LeagueRecord> leagueRecord(String eventId, String personId) async {
-    final response = await _dio.get<Map<String, dynamic>>(
-      '/api/v1/events/$eventId/league/people/$personId/record',
-    );
-    return LeagueRecord.fromJson(response.data!);
   }
 
   Future<List<StandingRow>> standings(String eventId) async {

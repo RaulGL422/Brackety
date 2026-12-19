@@ -21,9 +21,12 @@ enum _Filter { all, ungrouped, missing }
 /// The people entered in the event (docs/producto/panel-club-rediseno.md, 6): search, filters, and each
 /// one's detail beside the list on wide screens or on its own screen on phones.
 class ParticipantsTab extends ConsumerStatefulWidget {
-  const ParticipantsTab({super.key, required this.eventId});
+  const ParticipantsTab({super.key, required this.eventId, this.participantId});
 
   final String eventId;
+
+  /// The athlete whose sheet opens, from its address (`/events/:eventId/club/participants/:id`).
+  final String? participantId;
 
   @override
   ConsumerState<ParticipantsTab> createState() => _ParticipantsTabState();
@@ -34,7 +37,7 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
   var _filter = _Filter.all;
   String? _category;
   String? _club;
-  String? _selected;
+  late String? _selected = widget.participantId;
 
   String get eventId => widget.eventId;
 
@@ -47,15 +50,18 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
       data: (participants) => LayoutBuilder(
         builder: (context, box) {
           final wide = box.maxWidth >= 900;
+          if (!wide && widget.participantId != null) {
+            return _alone(context, widget.participantId!);
+          }
           final list = _list(context, participants, wide);
           if (!wide) return list;
           return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: list),
+              // The list narrow at the left, the sheet with room at the right (Raul, 2026-12-19).
+              SizedBox(width: 400, child: list),
               const VerticalDivider(width: 1),
-              SizedBox(
-                width: 400,
+              Expanded(
                 child: _selected == null
                     ? Center(
                         child: Padding(
@@ -77,6 +83,31 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
           );
         },
       ),
+    );
+  }
+
+  /// On a phone, the sheet opened by its address takes the tab, with the way back to the list.
+  Widget _alone(BuildContext context, String participantId) {
+    void back() => context.replace('/events/$eventId/club/participants');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            icon: const Icon(Icons.arrow_back),
+            label: Text(AppLocalizations.of(context).sheetBackToEntries),
+            onPressed: back,
+          ),
+        ),
+        Expanded(
+          child: ParticipantDetail(
+            eventId: eventId,
+            participantId: participantId,
+            onDeleted: back,
+          ),
+        ),
+      ],
     );
   }
 
@@ -124,7 +155,12 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
             selected: wide && p.id == _selected,
             onTap: () => wide
                 ? setState(() => _selected = p.id)
-                : showEntryDetail(context, eventId, p),
+                : showEntryDetail(
+                    context,
+                    eventId,
+                    p.id,
+                    name: '${p.firstName} ${p.lastName}',
+                  ),
           ),
       ],
     );
