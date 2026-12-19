@@ -6606,26 +6606,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get testWarningsTitle => 'Advertencias';
 
   @override
-  String get testWarningPoints => 'Puntos al rival por advertencia';
-
-  @override
-  String get testWarningPointsHint =>
-      'Separados por comas: la 1.ª, la 2.ª… La última se repite. Ejemplo: 0, 1, 2';
-
-  @override
-  String get testWarningPointsInvalid =>
-      'Números de 0 a 20 separados por comas (hasta 10)';
-
-  @override
-  String get testDisqualifyAt => 'Advertencias para descalificar';
-
-  @override
-  String get testDisqualifyAtHint => '0: nunca descalifica.';
-
-  @override
-  String get testDisqualifyAtInvalid => 'Entre 0 y 10';
-
-  @override
   String get testOwnReasons => 'Motivos propios de esta prueba';
 
   @override
@@ -6923,6 +6903,52 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errorSportsModeOff =>
       'Activa «Varios deportes dentro del mismo evento» para elegir un deporte en cada prueba.';
+
+  @override
+  String testLadderRow(int n) {
+    return '$n.ª advertencia';
+  }
+
+  @override
+  String testLadderRowDisqualifies(int n) {
+    return '$n.ª advertencia: descalifica';
+  }
+
+  @override
+  String get testLadderGives => 'Puntos que suma el rival';
+
+  @override
+  String get testLadderAdd => 'Añadir advertencia';
+
+  @override
+  String get testLadderRemove => 'Quitar advertencia';
+
+  @override
+  String get testLadderLastDisqualifies => 'La última descalifica';
+
+  @override
+  String get testLadderRepeats =>
+      'Después de la última, vuelve a empezar desde la 1.ª.';
+
+  @override
+  String testLadderStepNone(int n) {
+    return 'la $n.ª no da puntos';
+  }
+
+  @override
+  String testLadderStep(int n, int p) {
+    return 'la $n.ª da $p al rival';
+  }
+
+  @override
+  String testLadderDisqualifies(int n) {
+    return 'la $n.ª descalifica';
+  }
+
+  @override
+  String testLadderSummary(String text) {
+    return 'Resumen: $text.';
+  }
 
   @override
   String get setupSport => 'Deporte';

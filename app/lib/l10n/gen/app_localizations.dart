@@ -10194,42 +10194,6 @@ abstract class AppLocalizations {
   /// **'Advertencias'**
   String get testWarningsTitle;
 
-  /// No description provided for @testWarningPoints.
-  ///
-  /// In es, this message translates to:
-  /// **'Puntos al rival por advertencia'**
-  String get testWarningPoints;
-
-  /// No description provided for @testWarningPointsHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Separados por comas: la 1.ª, la 2.ª… La última se repite. Ejemplo: 0, 1, 2'**
-  String get testWarningPointsHint;
-
-  /// No description provided for @testWarningPointsInvalid.
-  ///
-  /// In es, this message translates to:
-  /// **'Números de 0 a 20 separados por comas (hasta 10)'**
-  String get testWarningPointsInvalid;
-
-  /// No description provided for @testDisqualifyAt.
-  ///
-  /// In es, this message translates to:
-  /// **'Advertencias para descalificar'**
-  String get testDisqualifyAt;
-
-  /// No description provided for @testDisqualifyAtHint.
-  ///
-  /// In es, this message translates to:
-  /// **'0: nunca descalifica.'**
-  String get testDisqualifyAtHint;
-
-  /// No description provided for @testDisqualifyAtInvalid.
-  ///
-  /// In es, this message translates to:
-  /// **'Entre 0 y 10'**
-  String get testDisqualifyAtInvalid;
-
   /// No description provided for @testOwnReasons.
   ///
   /// In es, this message translates to:
@@ -10703,6 +10667,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Activa «Varios deportes dentro del mismo evento» para elegir un deporte en cada prueba.'**
   String get errorSportsModeOff;
+
+  /// No description provided for @testLadderRow.
+  ///
+  /// In es, this message translates to:
+  /// **'{n}.ª advertencia'**
+  String testLadderRow(int n);
+
+  /// No description provided for @testLadderRowDisqualifies.
+  ///
+  /// In es, this message translates to:
+  /// **'{n}.ª advertencia: descalifica'**
+  String testLadderRowDisqualifies(int n);
+
+  /// No description provided for @testLadderGives.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos que suma el rival'**
+  String get testLadderGives;
+
+  /// No description provided for @testLadderAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir advertencia'**
+  String get testLadderAdd;
+
+  /// No description provided for @testLadderRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar advertencia'**
+  String get testLadderRemove;
+
+  /// No description provided for @testLadderLastDisqualifies.
+  ///
+  /// In es, this message translates to:
+  /// **'La última descalifica'**
+  String get testLadderLastDisqualifies;
+
+  /// No description provided for @testLadderRepeats.
+  ///
+  /// In es, this message translates to:
+  /// **'Después de la última, vuelve a empezar desde la 1.ª.'**
+  String get testLadderRepeats;
+
+  /// No description provided for @testLadderStepNone.
+  ///
+  /// In es, this message translates to:
+  /// **'la {n}.ª no da puntos'**
+  String testLadderStepNone(int n);
+
+  /// No description provided for @testLadderStep.
+  ///
+  /// In es, this message translates to:
+  /// **'la {n}.ª da {p} al rival'**
+  String testLadderStep(int n, int p);
+
+  /// No description provided for @testLadderDisqualifies.
+  ///
+  /// In es, this message translates to:
+  /// **'la {n}.ª descalifica'**
+  String testLadderDisqualifies(int n);
+
+  /// No description provided for @testLadderSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen: {text}.'**
+  String testLadderSummary(String text);
 
   /// No description provided for @setupSport.
   ///

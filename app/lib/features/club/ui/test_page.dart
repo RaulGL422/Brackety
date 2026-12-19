@@ -12,6 +12,7 @@ import 'action_dialog.dart';
 import 'ordered_picker.dart';
 import 'test_action_tile.dart';
 import 'test_plays_section.dart';
+import 'warning_ladder.dart';
 
 /// One test of the event, full screen: name, length (0: no clock), points limit, the actions
 /// that score, the tiebreakers and, its own (Raul, 2026-12-10), the least rest, the warnings and
@@ -61,11 +62,9 @@ class _TestPageState extends State<TestPage> {
   late final _rest = TextEditingController(
     text: '${widget.initial.minRestSeconds ?? widget.eventRest.inSeconds}',
   );
-  late final _warningPoints = TextEditingController(
-    text: widget.initial.warningPoints.join(', '),
-  );
-  late final _disqualifyAt = TextEditingController(
-    text: '${widget.initial.warningsToDisqualify}',
+  late var _ladder = WarningLadder.fromRules(
+    widget.initial.warningPoints,
+    widget.initial.warningsToDisqualify,
   );
   late var _ownReasons = widget.initial.warningReasons != null;
   late var _format = widget.initial.format ?? const TestFormat();
@@ -86,8 +85,6 @@ class _TestPageState extends State<TestPage> {
     _length.dispose();
     _limit.dispose();
     _rest.dispose();
-    _warningPoints.dispose();
-    _disqualifyAt.dispose();
     _reasons.dispose();
     super.dispose();
   }
@@ -149,8 +146,8 @@ class _TestPageState extends State<TestPage> {
       tiebreaks: _tiebreaks,
       pointsAfterTime: _pointsAfterTime,
       minRestSeconds: int.parse(_rest.text.trim()),
-      warningPoints: parseWarningPoints(_warningPoints.text)!,
-      warningsToDisqualify: int.parse(_disqualifyAt.text.trim()),
+      warningPoints: _ladder.$1,
+      warningsToDisqualify: _ladder.$2 ? _ladder.$1.length : 0,
       warningReasons: _ownReasons ? reasonLines(_reasons.text) : null,
     );
     Navigator.of(context).pop(
@@ -303,28 +300,10 @@ class _TestPageState extends State<TestPage> {
     const SizedBox(height: AppSpacing.l),
     Text(l10n.testWarningsTitle, style: text.titleSmall),
     const SizedBox(height: AppSpacing.s),
-    TextFormField(
-      controller: _warningPoints,
-      decoration: InputDecoration(
-        labelText: l10n.testWarningPoints,
-        helperText: l10n.testWarningPointsHint,
-        helperMaxLines: 3,
-      ),
-      validator: (v) => parseWarningPoints(v ?? '') == null
-          ? l10n.testWarningPointsInvalid
-          : null,
-    ),
-    const SizedBox(height: AppSpacing.m),
-    TextFormField(
-      controller: _disqualifyAt,
-      decoration: InputDecoration(
-        labelText: l10n.testDisqualifyAt,
-        helperText: l10n.testDisqualifyAtHint,
-        helperMaxLines: 3,
-      ),
-      keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      validator: (v) => _intIn(v, 10, l10n.testDisqualifyAtInvalid),
+    WarningLadder(
+      points: _ladder.$1,
+      lastDisqualifies: _ladder.$2,
+      onChanged: (points, last) => setState(() => _ladder = (points, last)),
     ),
     SwitchListTile(
       contentPadding: EdgeInsets.zero,

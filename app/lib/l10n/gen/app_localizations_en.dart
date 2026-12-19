@@ -6545,26 +6545,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testWarningsTitle => 'Warnings';
 
   @override
-  String get testWarningPoints => 'Points to the rival per warning';
-
-  @override
-  String get testWarningPointsHint =>
-      'Comma separated: the 1st, the 2nd… The last one repeats. Example: 0, 1, 2';
-
-  @override
-  String get testWarningPointsInvalid =>
-      'Numbers from 0 to 20, comma separated (up to 10)';
-
-  @override
-  String get testDisqualifyAt => 'Warnings to disqualify';
-
-  @override
-  String get testDisqualifyAtHint => '0: never disqualifies.';
-
-  @override
-  String get testDisqualifyAtInvalid => 'Between 0 and 10';
-
-  @override
   String get testOwnReasons => 'Reasons of this test';
 
   @override
@@ -6861,6 +6841,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorSportsModeOff =>
       'Turn on «Several sports in the same event» to pick a sport in each test.';
+
+  @override
+  String testLadderRow(int n) {
+    return 'Warning $n';
+  }
+
+  @override
+  String testLadderRowDisqualifies(int n) {
+    return 'Warning $n: disqualifies';
+  }
+
+  @override
+  String get testLadderGives => 'Points the rival gets';
+
+  @override
+  String get testLadderAdd => 'Add warning';
+
+  @override
+  String get testLadderRemove => 'Remove warning';
+
+  @override
+  String get testLadderLastDisqualifies => 'The last one disqualifies';
+
+  @override
+  String get testLadderRepeats =>
+      'After the last one it starts over from the 1st.';
+
+  @override
+  String testLadderStepNone(int n) {
+    return 'warning $n gives no points';
+  }
+
+  @override
+  String testLadderStep(int n, int p) {
+    return 'warning $n gives $p to the rival';
+  }
+
+  @override
+  String testLadderDisqualifies(int n) {
+    return 'warning $n disqualifies';
+  }
+
+  @override
+  String testLadderSummary(String text) {
+    return 'Summary: $text.';
+  }
 
   @override
   String get setupSport => 'Sport';
