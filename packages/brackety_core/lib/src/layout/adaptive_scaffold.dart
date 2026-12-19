@@ -137,42 +137,7 @@ class AdaptiveScaffold extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                height: 72,
-                child: Row(
-                  children: [
-                    if (open)
-                      Expanded(
-                        child: Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                color: fg,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
-                      ),
-                    if (onToggleCollapsed != null)
-                      IconButton(
-                        icon: Icon(
-                          open
-                              ? Icons.keyboard_double_arrow_left
-                              : Icons.keyboard_double_arrow_right,
-                        ),
-                        tooltip: toggleLabel,
-                        color: fg,
-                        style: IconButton.styleFrom(
-                          minimumSize: const Size(44, 44),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          side: BorderSide(color: fg.withValues(alpha: .35)),
-                        ),
-                        onPressed: onToggleCollapsed,
-                      ),
-                  ],
-                ),
-              ),
+              _bandHeader(context, open: open, fg: fg),
               for (var i = 0; i < destinations.length; i++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
@@ -201,6 +166,44 @@ class AdaptiveScaffold extends StatelessWidget {
       ),
     );
   }
+
+  Widget _bandHeader(
+    BuildContext context, {
+    required bool open,
+    required Color fg,
+  }) => SizedBox(
+    height: 72,
+    child: Row(
+      children: [
+        if (open)
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(color: fg, fontWeight: FontWeight.w700),
+            ),
+          ),
+        if (onToggleCollapsed != null)
+          IconButton(
+            icon: Icon(
+              open
+                  ? Icons.keyboard_double_arrow_left
+                  : Icons.keyboard_double_arrow_right,
+            ),
+            tooltip: toggleLabel,
+            color: fg,
+            style: IconButton.styleFrom(
+              minimumSize: const Size(44, 44),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              side: BorderSide(color: fg.withValues(alpha: .35)),
+            ),
+            onPressed: onToggleCollapsed,
+          ),
+      ],
+    ),
+  );
 }
 
 class _BandItem extends StatelessWidget {
