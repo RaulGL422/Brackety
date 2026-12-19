@@ -3,11 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/status_tag.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/mat_overview.dart';
+import '../../match/data/match_view.dart' show EndReason;
+import '../../match/ui/timeline_list.dart' show endLabel;
+import '../../match/ui/winner_tag.dart';
+import 'live_mat_card.dart' show matchGroupName, matchTestName;
 
-/// The day: its state and since when, matches disputed of all, the expected end and the mats in
-/// use; finishing it (or reopening it) closes the card, away from what is touched often.
+/// The last finished matches of every mat, newest first: who won beside each name, as on the mat
+/// manager's board and the group sheet, so a disqualification or a decided tie reads right.
 class RecentResults extends StatefulWidget {
   const RecentResults({super.key, required this.mats});
 
@@ -22,15 +27,26 @@ class _RecentResultsState extends State<RecentResults> {
   static const _step = 5;
   var _shown = _step;
 
+  /// Null: every mat.
+  int? _mat;
+
   @override
   Widget build(BuildContext context) {
-    final mats = widget.mats;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final results = [
-      for (final m in mats)
+    final all = [
+      for (final m in widget.mats)
         for (final r in m.recent) (mat: m.number, result: r),
     ]..sort((a, b) => b.result.finishedAt.compareTo(a.result.finishedAt));
+    final mats = {for (final r in all) r.mat}.toList()..sort();
+    final results = [
+      for (final r in all)
+        if (_mat == null || r.mat == _mat) r,
+    ];
+    void pick(int? mat) => setState(() {
+      _mat = mat;
+      _shown = _step;
+    });
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -50,6 +66,32 @@ class _RecentResultsState extends State<RecentResults> {
                 ),
               ),
             ),
+            if (mats.length > 1)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.l,
+                  AppSpacing.s,
+                  AppSpacing.l,
+                  0,
+                ),
+                child: Wrap(
+                  spacing: AppSpacing.s,
+                  runSpacing: AppSpacing.s,
+                  children: [
+                    ChoiceChip(
+                      label: Text(l10n.liveRecentAllMats),
+                      selected: _mat == null,
+                      onSelected: (_) => pick(null),
+                    ),
+                    for (final mat in mats)
+                      ChoiceChip(
+                        label: Text(l10n.matShort(mat)),
+                        selected: _mat == mat,
+                        onSelected: (_) => pick(mat),
+                      ),
+                  ],
+                ),
+              ),
             const SizedBox(height: AppSpacing.s),
             if (results.isEmpty)
               Padding(
@@ -91,49 +133,87 @@ class _ResultRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
     final m = result.match;
-    final redWon = result.winner == CompetitorSide.red;
-    final (winner, loser, high, low) = redWon || result.winner == null
-        ? (m.red, m.blue, m.redScore, m.blueScore)
-        : (m.blue, m.red, m.blueScore, m.redScore);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
     final length =
         '${result.length.inMinutes}:${(result.length.inSeconds % 60).toString().padLeft(2, '0')}';
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
+    final disqualified = switch (result.disqualified) {
+      CompetitorSide.red => m.red,
+      CompetitorSide.blue => m.blue,
+      null => null,
+    };
+    final tag = switch (result.endReason) {
+      _ when disqualified != null => StatusTag(
+        icon: Icons.block,
+        label: l10n.liveTagDisqualified,
+        fill: scheme.errorContainer,
+        ink: scheme.onErrorContainer,
+      ),
+      EndReason.matManager => StatusTag(
+        icon: Icons.gavel,
+        label: l10n.liveTagMatManager,
+        fill: scheme.secondaryContainer,
+        ink: scheme.onSecondaryContainer,
+      ),
+      _ => null,
+    };
+    final how = [
+      if (disqualified != null)
+        l10n.liveResultDisqualified(disqualified)
+      else if (result.winner == null)
+        l10n.liveResultDraw
+      else if (result.endReason != null)
+        endLabel(l10n, result.endReason),
+      l10n.liveResultLength(length),
+    ].join(' · ');
     return MergeSemantics(
-      child: ListTile(
-        minLeadingWidth: 56,
+      child: InkWell(
         onTap: result.matchId == null
             ? null
             : () => context.push('/club/matches/${result.matchId}'),
-        leading: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              time.format(result.finishedAt),
-              style: theme.textTheme.labelLarge,
-            ),
-            Text(l10n.matShort(mat), style: muted),
-          ],
-        ),
-        title: Text(
-          result.winner == null ? l10n.liveResultDraw(winner, loser) : winner,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        subtitle: Text(
-          [
-            if (result.winner != null) l10n.liveResultBeat(loser),
-            l10n.liveResultLength(length),
-          ].join('\n'),
-          style: muted,
-        ),
-        trailing: Text(
-          '$high–$low',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.l,
+            vertical: AppSpacing.m,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.xs,
+            children: [
+              Wrap(
+                spacing: AppSpacing.s,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    time.format(result.finishedAt),
+                    style: theme.textTheme.labelLarge,
+                  ),
+                  Text(l10n.matShort(mat), style: muted),
+                  Text(matchGroupName(l10n, m), style: muted),
+                  if (matchTestName(l10n, m) case final test?)
+                    Text(test, style: muted),
+                  ?tag,
+                ],
+              ),
+              ResultLine(
+                color: CompetitorColor.red.color,
+                name: m.red,
+                score: m.redScore,
+                winner: result.winner == CompetitorSide.red,
+              ),
+              ResultLine(
+                color: CompetitorColor.blue.color,
+                name: m.blue,
+                score: m.blueScore,
+                winner: result.winner == CompetitorSide.blue,
+              ),
+              Text(how, style: muted),
+            ],
           ),
         ),
       ),

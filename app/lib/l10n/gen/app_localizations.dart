@@ -182,17 +182,35 @@ abstract class AppLocalizations {
   /// **'Tapiz {mat}'**
   String matShort(int mat);
 
+  /// No description provided for @liveRecentAllMats.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get liveRecentAllMats;
+
   /// No description provided for @liveResultDraw.
   ///
   /// In es, this message translates to:
-  /// **'Empate: {red} y {blue}'**
-  String liveResultDraw(String red, String blue);
+  /// **'Empate'**
+  String get liveResultDraw;
 
-  /// No description provided for @liveResultBeat.
+  /// No description provided for @liveResultDisqualified.
   ///
   /// In es, this message translates to:
-  /// **'gana a {loser}'**
-  String liveResultBeat(String loser);
+  /// **'Descalificación de {name}'**
+  String liveResultDisqualified(String name);
+
+  /// No description provided for @liveTagDisqualified.
+  ///
+  /// In es, this message translates to:
+  /// **'Descalificación'**
+  String get liveTagDisqualified;
+
+  /// No description provided for @liveTagMatManager.
+  ///
+  /// In es, this message translates to:
+  /// **'Decidió el encargado'**
+  String get liveTagMatManager;
 
   /// No description provided for @liveResultLength.
   ///

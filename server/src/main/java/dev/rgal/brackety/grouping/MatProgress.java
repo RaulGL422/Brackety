@@ -72,8 +72,14 @@ class MatProgress {
                 .filter(m -> m.getStatus() == Match.Status.FINISHED && m.getFinishedAt() != null)
                 .sorted(Comparator.comparing(Match::getFinishedAt).reversed())
                 .limit(RECENT)
-                .map(m ->
-                        new Result(m.getId(), match(m), m.getWinnerSide(), m.getFinishedAt(), m.getElapsedMs() / 1000))
+                .map(m -> new Result(
+                        m.getId(),
+                        match(m),
+                        m.getWinnerSide(),
+                        m.getFinishedAt(),
+                        m.getElapsedMs() / 1000,
+                        m.getEndReason(),
+                        m.getDisqualifiedSide()))
                 .toList();
     }
 

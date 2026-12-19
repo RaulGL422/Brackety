@@ -73,14 +73,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String liveResultDraw(String red, String blue) {
-    return 'Draw: $red and $blue';
+  String get liveRecentAllMats => 'All';
+
+  @override
+  String get liveResultDraw => 'Draw';
+
+  @override
+  String liveResultDisqualified(String name) {
+    return '$name disqualified';
   }
 
   @override
-  String liveResultBeat(String loser) {
-    return 'beats $loser';
-  }
+  String get liveTagDisqualified => 'Disqualification';
+
+  @override
+  String get liveTagMatManager => 'Mat manager decided';
 
   @override
   String liveResultLength(String length) {
