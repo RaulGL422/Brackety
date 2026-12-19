@@ -54,6 +54,19 @@ Diseño aprobado por Raul el 2026-12-19: canvas «Ajustes y panel del club · de
 ## Datos
 Cada sesión escribe aquí su parte del modelo (tablas, relaciones, migración de los datos de hoy).
 
+### Sesión 1 · Deporte
+```
+account 1─n sport_template (owner_account_id, null = oficial) 1─n sport_template_version
+event ─ sport_version_id → sport_template_version
+event 1─1 event_options (several_sports)
+event 1─n modality (sport_code, tie_rules jsonb) ; category.podium › modality.tie_rules › event_options.podium
+```
+- `sport_template.owner_account_id` (uuid, sin FK; `V20261220_1000`): null = deporte oficial; con valor, solo lo ve esa cuenta. Los datos de hoy no cambian.
+- «Crear deporte» copia las reglas de `OTHER` con el nombre dado (`CUSTOM_xxxxxxxx`, v1). Máx. 30 por cuenta; nombre único entre los visibles.
+- `event_options.several_sports` y `modality.sport_code` (`V20261220_1000_01`): modo «varios deportes»; solo se cambia sin grupos y cada prueba lleva su deporte.
+- `modality.tie_rules` (`V20261220_1000_02`): empates propios de la prueba; orden: categoría › prueba › evento (medallas siempre las de la categoría o del evento).
+- `GET /events/disciplines?q=` devuelve oficiales + propios sin `OTHER`; `POST /events/disciplines` crea. Los eventos que ya tienen `OTHER` lo conservan.
+
 ### Sesión 3 · Evento
 - `event_document` (`V20261220_1200`): id, `event_id` → `event` (borrado en cascada), nombre, descripción, `audience` (`ALL` o roles separados por coma), archivo, PDF, fecha. Sin datos de hoy que migrar.
 - `PodiumRules.prizes` (`NONE` / `BY_GROUP`, por defecto `BY_GROUP`) va dentro del JSON de premios del evento y de la categoría: sin migración.
@@ -79,5 +92,7 @@ Cada sesión escribe aquí su parte del modelo (tablas, relaciones, migración d
 
 ## Estado
 - 2026-12-19: diseño aprobado y dudas contestadas.
+- Sesión 1: hecho selector con buscador, «Crear deporte» y sin «Otro deporte» (deporte obligatorio, ligas incluidas), modo un deporte / varios, escalera de advertencias, empates en la prueba (los de la categoría, en «Podio y empates») y bloqueo del cambio de deporte con enfrentamientos jugados. El paquete del servidor local lleva todo ello. Falta: nombre del sitio de juego (ver `pendientes-ajustes.md`).
+
 - Sesión 3 (#322 y #326): hecho menú encogible, Tapices dentro de Ajustes (sin «Recuperar un dispositivo»), grupos del índice, Reglamento y documentos (con reglamento por prueba), «Documentos» para todo el personal, una cabecera por apartado en móvil, Formato con Eliminatoria bloqueada y Premios (sin premios / por grupo). Falta: Premios por clasificación, por categoría, orden de Podios, Mejor club, puestos asegurados y ocultar el permiso de Podios; encargado y «En uso» desde Directo para ayudantes (cambiar encargado pide servidor); diálogos de Ajustes a pantalla.
 - 2026-12-19: sesión 4 (Personas) programada en `feat/ajustes-personas`.

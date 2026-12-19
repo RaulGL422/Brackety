@@ -6529,26 +6529,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testWarningsTitle => 'Warnings';
 
   @override
-  String get testWarningPoints => 'Points to the rival per warning';
-
-  @override
-  String get testWarningPointsHint =>
-      'Comma separated: the 1st, the 2nd… The last one repeats. Example: 0, 1, 2';
-
-  @override
-  String get testWarningPointsInvalid =>
-      'Numbers from 0 to 20, comma separated (up to 10)';
-
-  @override
-  String get testDisqualifyAt => 'Warnings to disqualify';
-
-  @override
-  String get testDisqualifyAtHint => '0: never disqualifies.';
-
-  @override
-  String get testDisqualifyAtInvalid => 'Between 0 and 10';
-
-  @override
   String get testOwnReasons => 'Reasons of this test';
 
   @override
@@ -6793,6 +6773,119 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupClearDate => 'Clear the date';
+
+  @override
+  String get sportPickerTitle => 'Choose the sport';
+
+  @override
+  String get sportPickerChoose => 'Choose a sport';
+
+  @override
+  String get sportPickerSearch => 'Search sports';
+
+  @override
+  String get sportPickerFilters => 'Filters · coming soon';
+
+  @override
+  String get sportPickerEmpty => 'No sport with that name.';
+
+  @override
+  String get sportPickerMissingTitle => 'Your sport isn\'t listed?';
+
+  @override
+  String get sportPickerMissingBody =>
+      'Create it with its name: only your club sees it, and you set its rules in Tests.';
+
+  @override
+  String get sportPickerCreate => 'Create sport';
+
+  @override
+  String get sportPickerName => 'Sport name';
+
+  @override
+  String get errorSportNameTaken => 'There is already a sport with that name.';
+
+  @override
+  String get errorSportLimit => 'You reached the limit of sports of your own.';
+
+  @override
+  String get eventSeveralSports => 'Several sports in the same event';
+
+  @override
+  String get eventSeveralSportsHint =>
+      'Off: the same sport for the whole event. It can be changed while there are no groups.';
+
+  @override
+  String get errorSportsModeLocked =>
+      'With groups made you can no longer change whether the event has one sport or several.';
+
+  @override
+  String get errorSportsModeOff =>
+      'Turn on «Several sports in the same event» to pick a sport in each test.';
+
+  @override
+  String testLadderRow(int n) {
+    return 'Warning $n';
+  }
+
+  @override
+  String testLadderRowDisqualifies(int n) {
+    return 'Warning $n: disqualifies';
+  }
+
+  @override
+  String get testLadderGives => 'Points the rival gets';
+
+  @override
+  String get testLadderAdd => 'Add warning';
+
+  @override
+  String get testLadderRemove => 'Remove warning';
+
+  @override
+  String get testLadderLastDisqualifies => 'The last one disqualifies';
+
+  @override
+  String get testLadderRepeats =>
+      'After the last one it starts over from the 1st.';
+
+  @override
+  String testLadderStepNone(int n) {
+    return 'warning $n gives no points';
+  }
+
+  @override
+  String testLadderStep(int n, int p) {
+    return 'warning $n gives $p to the rival';
+  }
+
+  @override
+  String testLadderDisqualifies(int n) {
+    return 'warning $n disqualifies';
+  }
+
+  @override
+  String testLadderSummary(String text) {
+    return 'Summary: $text.';
+  }
+
+  @override
+  String get testTiesTitle => 'Ties';
+
+  @override
+  String get testOwnTies => 'This test breaks ties its own way';
+
+  @override
+  String get testOwnTiesOff =>
+      'As the event does. A category may have its own.';
+
+  @override
+  String get testOwnTiesOn =>
+      'Only for the groups of this test; if the category has its own, the category rules.';
+
+  @override
+  String get errorTestSportLocked =>
+      'With matches already played, the test cannot change sport. You can still edit it.';
 
   @override
   String get setupSport => 'Sport';
@@ -7594,10 +7687,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get setupSportHelp =>
-      'Your sport isn\'t listed? Leave it empty: you set the rules in Tests.';
-
-  @override
   String get setupSeveralTests => 'Several tests in the event';
 
   @override
@@ -7632,9 +7721,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryMorePodium => 'Own medals and ties';
-
-  @override
-  String get setupSportNone => 'None from the list';
 
   @override
   String get settingsMoreHint =>

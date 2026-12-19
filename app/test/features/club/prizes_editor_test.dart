@@ -16,6 +16,7 @@ class _Repository extends Fake implements ClubRepository {
     String eventId,
     EventSettings current, {
     PodiumRules? podium,
+    bool? severalSports,
   }) async {
     saved = podium;
     return current;

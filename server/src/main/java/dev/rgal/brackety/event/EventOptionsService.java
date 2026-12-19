@@ -72,13 +72,23 @@ public class EventOptionsService {
                 Objects.requireNonNullElse(request.teamCategories(), current.teamCategories()),
                 Objects.requireNonNullElse(request.wildcards(), current.wildcards()),
                 Objects.requireNonNullElse(request.sharedMats(), current.sharedMats()),
-                Objects.requireNonNullElse(podium, current.podium()));
+                Objects.requireNonNullElse(podium, current.podium()),
+                Objects.requireNonNullElse(request.severalSports(), current.severalSports()));
         var all = categories.findByEventIdOrderByMinAge(event.getId());
         if (current.teamCategories()
                 && !wanted.teamCategories()
                 && all.stream().anyMatch(c -> c.getFormat() == Format.TEAM)) {
             throw EventException.conflict(
                     "TEAM_CATEGORIES_EXIST", "Team categories stay on while a category is a team one.");
+        }
+        if (current.severalSports() != wanted.severalSports()) {
+            if (!categories.findInUse(event.getId()).isEmpty()) {
+                throw EventException.conflict(
+                        "SPORTS_MODE_LOCKED", "The sports of the event cannot change once there are groups.");
+            }
+            if (!wanted.severalSports()) {
+                event.tests().forEach(t -> t.setSportCode(null));
+            }
         }
         if (current.multipleTests() && !wanted.multipleTests()) {
             var inUse = new HashSet<>(categories.findInUse(event.getId()));
@@ -103,11 +113,21 @@ public class EventOptionsService {
                 && of(event).sharedMats();
     }
 
-    /** The medals and ties of this category's groups: its own, else the event's. */
-    public PodiumRules podium(Event event, EventCategory category) {
+    /**
+     * The medals and ties of this category's groups: its own, else the event's medals with the ties of the test the group
+     * plays ({@code modalityId}, may be null) when it has its own.
+     */
+    public PodiumRules podium(Event event, EventCategory category, UUID modalityId) {
         var events = of(event).podium();
         // Whether there are prizes is the event's choice until a category can set its own.
-        return category.getPodium() == null ? events : category.getPodium().withPrizes(events.prizes());
+        if (category.getPodium() != null) {
+            return category.getPodium().withPrizes(events.prizes());
+        }
+        return event.modalities().stream()
+                .filter(m -> m.getId().equals(modalityId) && m.getTieRules() != null)
+                .findFirst()
+                .map(m -> events.withTieOf(m.getTieRules()))
+                .orElse(events);
     }
 
     public void requireWildcards(Event event) {

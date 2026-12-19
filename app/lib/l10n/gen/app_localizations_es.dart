@@ -6590,26 +6590,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get testWarningsTitle => 'Advertencias';
 
   @override
-  String get testWarningPoints => 'Puntos al rival por advertencia';
-
-  @override
-  String get testWarningPointsHint =>
-      'Separados por comas: la 1.ª, la 2.ª… La última se repite. Ejemplo: 0, 1, 2';
-
-  @override
-  String get testWarningPointsInvalid =>
-      'Números de 0 a 20 separados por comas (hasta 10)';
-
-  @override
-  String get testDisqualifyAt => 'Advertencias para descalificar';
-
-  @override
-  String get testDisqualifyAtHint => '0: nunca descalifica.';
-
-  @override
-  String get testDisqualifyAtInvalid => 'Entre 0 y 10';
-
-  @override
   String get testOwnReasons => 'Motivos propios de esta prueba';
 
   @override
@@ -6855,6 +6835,119 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get setupClearDate => 'Quitar la fecha';
+
+  @override
+  String get sportPickerTitle => 'Elige el deporte';
+
+  @override
+  String get sportPickerChoose => 'Elige un deporte';
+
+  @override
+  String get sportPickerSearch => 'Buscar deporte';
+
+  @override
+  String get sportPickerFilters => 'Filtros · próximamente';
+
+  @override
+  String get sportPickerEmpty => 'Ningún deporte con ese nombre.';
+
+  @override
+  String get sportPickerMissingTitle => '¿No está tu deporte?';
+
+  @override
+  String get sportPickerMissingBody =>
+      'Créalo con su nombre: solo lo verá tu club y las reglas las pones en Pruebas.';
+
+  @override
+  String get sportPickerCreate => 'Crear deporte';
+
+  @override
+  String get sportPickerName => 'Nombre del deporte';
+
+  @override
+  String get errorSportNameTaken => 'Ya hay un deporte con ese nombre.';
+
+  @override
+  String get errorSportLimit => 'Has llegado al máximo de deportes propios.';
+
+  @override
+  String get eventSeveralSports => 'Varios deportes dentro del mismo evento';
+
+  @override
+  String get eventSeveralSportsHint =>
+      'Apagado: el mismo deporte para todo el evento. Se puede cambiar mientras no haya grupos.';
+
+  @override
+  String get errorSportsModeLocked =>
+      'Con grupos hechos ya no se puede cambiar si el evento tiene uno o varios deportes.';
+
+  @override
+  String get errorSportsModeOff =>
+      'Activa «Varios deportes dentro del mismo evento» para elegir un deporte en cada prueba.';
+
+  @override
+  String testLadderRow(int n) {
+    return '$n.ª advertencia';
+  }
+
+  @override
+  String testLadderRowDisqualifies(int n) {
+    return '$n.ª advertencia: descalifica';
+  }
+
+  @override
+  String get testLadderGives => 'Puntos que suma el rival';
+
+  @override
+  String get testLadderAdd => 'Añadir advertencia';
+
+  @override
+  String get testLadderRemove => 'Quitar advertencia';
+
+  @override
+  String get testLadderLastDisqualifies => 'La última descalifica';
+
+  @override
+  String get testLadderRepeats =>
+      'Después de la última, vuelve a empezar desde la 1.ª.';
+
+  @override
+  String testLadderStepNone(int n) {
+    return 'la $n.ª no da puntos';
+  }
+
+  @override
+  String testLadderStep(int n, int p) {
+    return 'la $n.ª da $p al rival';
+  }
+
+  @override
+  String testLadderDisqualifies(int n) {
+    return 'la $n.ª descalifica';
+  }
+
+  @override
+  String testLadderSummary(String text) {
+    return 'Resumen: $text.';
+  }
+
+  @override
+  String get testTiesTitle => 'Empates';
+
+  @override
+  String get testOwnTies => 'Esta prueba desempata a su manera';
+
+  @override
+  String get testOwnTiesOff =>
+      'Como el evento. Una categoría puede tener los suyos.';
+
+  @override
+  String get testOwnTiesOn =>
+      'Solo para los grupos de esta prueba; si la categoría tiene los suyos, mandan los de la categoría.';
+
+  @override
+  String get errorTestSportLocked =>
+      'Con enfrentamientos jugados, la prueba no puede cambiar de deporte. Puedes editarla.';
 
   @override
   String get setupSport => 'Deporte';
@@ -7662,10 +7755,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get setupSportHelp =>
-      '¿No está tu deporte? Déjalo sin elegir: las reglas las pones tú en Pruebas.';
-
-  @override
   String get setupSeveralTests => 'Varias pruebas en el evento';
 
   @override
@@ -7701,9 +7790,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get categoryMorePodium => 'Medallas y empates propios';
-
-  @override
-  String get setupSportNone => 'Ninguno de la lista';
 
   @override
   String get settingsMoreHint =>

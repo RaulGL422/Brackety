@@ -34,10 +34,8 @@ class TestsStep extends StatelessWidget {
 
   List<String> get _categories => draft.categoryNames(phaseCategories);
 
-  /// Without a listed sport, «Otro deporte»: a blank test still needs whole scoring rules.
-  Sport? get _sport => sports
-      .where((s) => s.code == (draft.discipline ?? otherSport))
-      .firstOrNull;
+  Sport? get _sport =>
+      sports.where((s) => s.code == draft.discipline).firstOrNull;
 
   Future<EventTest?> _open(
     BuildContext context,

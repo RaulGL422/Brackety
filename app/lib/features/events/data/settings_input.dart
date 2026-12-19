@@ -43,19 +43,6 @@ int? parseAttendancePoints(String text) {
   return value == null || value < 0 || value > 100 ? null : value;
 }
 
-/// "0, 1, 2": what each warning gives the rival, the last one repeating.
-List<int>? parseWarningPoints(String text) {
-  final points = [
-    for (final p in text.split(','))
-      if (p.trim().isNotEmpty) int.tryParse(p.trim()),
-  ];
-  return points.isEmpty ||
-          points.length > 10 ||
-          points.any((p) => p == null || p < 0 || p > 20)
-      ? null
-      : points.cast<int>();
-}
-
 List<String> reasonLines(String text) => [
   for (final r in text.split('\n'))
     if (r.trim().isNotEmpty) r.trim(),

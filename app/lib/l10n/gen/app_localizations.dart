@@ -10164,42 +10164,6 @@ abstract class AppLocalizations {
   /// **'Advertencias'**
   String get testWarningsTitle;
 
-  /// No description provided for @testWarningPoints.
-  ///
-  /// In es, this message translates to:
-  /// **'Puntos al rival por advertencia'**
-  String get testWarningPoints;
-
-  /// No description provided for @testWarningPointsHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Separados por comas: la 1.ª, la 2.ª… La última se repite. Ejemplo: 0, 1, 2'**
-  String get testWarningPointsHint;
-
-  /// No description provided for @testWarningPointsInvalid.
-  ///
-  /// In es, this message translates to:
-  /// **'Números de 0 a 20 separados por comas (hasta 10)'**
-  String get testWarningPointsInvalid;
-
-  /// No description provided for @testDisqualifyAt.
-  ///
-  /// In es, this message translates to:
-  /// **'Advertencias para descalificar'**
-  String get testDisqualifyAt;
-
-  /// No description provided for @testDisqualifyAtHint.
-  ///
-  /// In es, this message translates to:
-  /// **'0: nunca descalifica.'**
-  String get testDisqualifyAtHint;
-
-  /// No description provided for @testDisqualifyAtInvalid.
-  ///
-  /// In es, this message translates to:
-  /// **'Entre 0 y 10'**
-  String get testDisqualifyAtInvalid;
-
   /// No description provided for @testOwnReasons.
   ///
   /// In es, this message translates to:
@@ -10577,6 +10541,192 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Quitar la fecha'**
   String get setupClearDate;
+
+  /// No description provided for @sportPickerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el deporte'**
+  String get sportPickerTitle;
+
+  /// No description provided for @sportPickerChoose.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un deporte'**
+  String get sportPickerChoose;
+
+  /// No description provided for @sportPickerSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar deporte'**
+  String get sportPickerSearch;
+
+  /// No description provided for @sportPickerFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros · próximamente'**
+  String get sportPickerFilters;
+
+  /// No description provided for @sportPickerEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún deporte con ese nombre.'**
+  String get sportPickerEmpty;
+
+  /// No description provided for @sportPickerMissingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No está tu deporte?'**
+  String get sportPickerMissingTitle;
+
+  /// No description provided for @sportPickerMissingBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Créalo con su nombre: solo lo verá tu club y las reglas las pones en Pruebas.'**
+  String get sportPickerMissingBody;
+
+  /// No description provided for @sportPickerCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear deporte'**
+  String get sportPickerCreate;
+
+  /// No description provided for @sportPickerName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del deporte'**
+  String get sportPickerName;
+
+  /// No description provided for @errorSportNameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay un deporte con ese nombre.'**
+  String get errorSportNameTaken;
+
+  /// No description provided for @errorSportLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'Has llegado al máximo de deportes propios.'**
+  String get errorSportLimit;
+
+  /// No description provided for @eventSeveralSports.
+  ///
+  /// In es, this message translates to:
+  /// **'Varios deportes dentro del mismo evento'**
+  String get eventSeveralSports;
+
+  /// No description provided for @eventSeveralSportsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Apagado: el mismo deporte para todo el evento. Se puede cambiar mientras no haya grupos.'**
+  String get eventSeveralSportsHint;
+
+  /// No description provided for @errorSportsModeLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Con grupos hechos ya no se puede cambiar si el evento tiene uno o varios deportes.'**
+  String get errorSportsModeLocked;
+
+  /// No description provided for @errorSportsModeOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa «Varios deportes dentro del mismo evento» para elegir un deporte en cada prueba.'**
+  String get errorSportsModeOff;
+
+  /// No description provided for @testLadderRow.
+  ///
+  /// In es, this message translates to:
+  /// **'{n}.ª advertencia'**
+  String testLadderRow(int n);
+
+  /// No description provided for @testLadderRowDisqualifies.
+  ///
+  /// In es, this message translates to:
+  /// **'{n}.ª advertencia: descalifica'**
+  String testLadderRowDisqualifies(int n);
+
+  /// No description provided for @testLadderGives.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos que suma el rival'**
+  String get testLadderGives;
+
+  /// No description provided for @testLadderAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir advertencia'**
+  String get testLadderAdd;
+
+  /// No description provided for @testLadderRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar advertencia'**
+  String get testLadderRemove;
+
+  /// No description provided for @testLadderLastDisqualifies.
+  ///
+  /// In es, this message translates to:
+  /// **'La última descalifica'**
+  String get testLadderLastDisqualifies;
+
+  /// No description provided for @testLadderRepeats.
+  ///
+  /// In es, this message translates to:
+  /// **'Después de la última, vuelve a empezar desde la 1.ª.'**
+  String get testLadderRepeats;
+
+  /// No description provided for @testLadderStepNone.
+  ///
+  /// In es, this message translates to:
+  /// **'la {n}.ª no da puntos'**
+  String testLadderStepNone(int n);
+
+  /// No description provided for @testLadderStep.
+  ///
+  /// In es, this message translates to:
+  /// **'la {n}.ª da {p} al rival'**
+  String testLadderStep(int n, int p);
+
+  /// No description provided for @testLadderDisqualifies.
+  ///
+  /// In es, this message translates to:
+  /// **'la {n}.ª descalifica'**
+  String testLadderDisqualifies(int n);
+
+  /// No description provided for @testLadderSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen: {text}.'**
+  String testLadderSummary(String text);
+
+  /// No description provided for @testTiesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Empates'**
+  String get testTiesTitle;
+
+  /// No description provided for @testOwnTies.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta prueba desempata a su manera'**
+  String get testOwnTies;
+
+  /// No description provided for @testOwnTiesOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Como el evento. Una categoría puede tener los suyos.'**
+  String get testOwnTiesOff;
+
+  /// No description provided for @testOwnTiesOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo para los grupos de esta prueba; si la categoría tiene los suyos, mandan los de la categoría.'**
+  String get testOwnTiesOn;
+
+  /// No description provided for @errorTestSportLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Con enfrentamientos jugados, la prueba no puede cambiar de deporte. Puedes editarla.'**
+  String get errorTestSportLocked;
 
   /// No description provided for @setupSport.
   ///
@@ -11862,12 +12012,6 @@ abstract class AppLocalizations {
   /// **'Añadir {count} categorías'**
   String categoryAddSeveral(int count);
 
-  /// No description provided for @setupSportHelp.
-  ///
-  /// In es, this message translates to:
-  /// **'¿No está tu deporte? Déjalo sin elegir: las reglas las pones tú en Pruebas.'**
-  String get setupSportHelp;
-
   /// No description provided for @setupSeveralTests.
   ///
   /// In es, this message translates to:
@@ -11927,12 +12071,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Medallas y empates propios'**
   String get categoryMorePodium;
-
-  /// No description provided for @setupSportNone.
-  ///
-  /// In es, this message translates to:
-  /// **'Ninguno de la lista'**
-  String get setupSportNone;
 
   /// No description provided for @settingsMoreHint.
   ///

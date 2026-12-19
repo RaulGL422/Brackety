@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../club/ui/test_from_sport.dart';
 import '../../events/data/event_category.dart';
 import '../../events/data/event_test.dart';
 import '../../events/data/my_event.dart';
@@ -22,18 +23,6 @@ class FromTests extends TestSource {
 }
 
 class CopyFromEvent extends TestSource {}
-
-/// A test with a sport's rules ([Sport.template]), named after it.
-EventTest testFromSport(Sport sport, String language) {
-  final t = sport.template!;
-  return EventTest(
-    name: sport.name(language),
-    matchLength: Duration(seconds: t['matchSeconds'] as int),
-    pointsLimit: t['pointsLimit'] as int,
-    scoring: t['scoring'] as Map<String, dynamic>,
-    minRestSeconds: t['minRestSeconds'] as int?,
-  );
-}
 
 /// «Añadir prueba»: a sport's rules, copied from another event or phase, or blank. One list,
 /// one kind of row (Raul, 2026-12-14: simple). Sports still without rules are not offered.

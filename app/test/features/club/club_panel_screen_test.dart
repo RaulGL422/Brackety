@@ -184,6 +184,7 @@ class FakeClubRepository extends Fake implements ClubRepository {
     required int superiorityGap,
     required String? place,
     PodiumRules? podium,
+    bool? severalSports,
   }) async {
     _refuse();
     savedManagersByMat.add(managersByMat);

@@ -14,6 +14,7 @@ import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.RulebookService;
 import dev.rgal.brackety.event.TestSports;
+import dev.rgal.brackety.event.sport.SportCatalog;
 import dev.rgal.brackety.participant.Participant;
 import dev.rgal.brackety.participant.ParticipantRepository;
 import dev.rgal.brackety.setup.EventSetupApiTest;
@@ -40,6 +41,9 @@ class EventPackageServiceTest extends EventApiTest {
     private static final int[] AGES = {4, 6, 7, 9, 10, 12, 13, 15, 15, 17, 22, 30};
     private static final int PARTICIPANTS = 24;
     private static final int STAFF = 8;
+
+    @Autowired
+    SportCatalog sports;
 
     @Autowired
     EventPackageService packages;
@@ -119,6 +123,31 @@ class EventPackageServiceTest extends EventApiTest {
         // The mat managers on the laptop read the same rulebook.
         assertThat(loaded.rulebook()).isEqualTo(exported.rulebook());
         assertThat(loaded.rulebook().fileName()).isEqualTo("Reglamento F1.pdf");
+    }
+
+    @Test
+    void aClubsOwnSportAndATestsSportAndTiesTravel() {
+        var created = sports.create(accountId("club1"), "Curling");
+        jdbc.sql("update event set sport_version_id = ?")
+                .params(created.getId())
+                .update();
+        jdbc.sql("update modality set sport_code = ?, tie_rules = ?::jsonb")
+                .params(created.code(), "{\"firsts\":1,\"seconds\":1,\"thirds\":2,\"tie\":\"SHARE\",\"criteria\":[]}")
+                .update();
+        var exported = packages.export(eventId, accountId("club1"));
+        var file = json.writeValueAsBytes(exported);
+        emptyDatabase();
+        jdbc.sql("delete from sport_template_version where template_id in"
+                        + " (select id from sport_template where owner_account_id is not null)")
+                .update();
+        jdbc.sql("delete from sport_template where owner_account_id is not null")
+                .update();
+
+        var loaded = packages.export(packages.load(file).eventId(), accountId("club1"));
+
+        assertThat(loaded.event()).isEqualTo(exported.event());
+        assertThat(loaded.event().ownSports()).hasSize(1);
+        assertThat(loaded.league().discipline()).isEqualTo(created.code());
     }
 
     @Test

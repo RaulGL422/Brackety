@@ -96,4 +96,4 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | Ficha del grupo: clasificación y advertencias en Resultados, Directo y encargado | `producto/competicion-2026-12-20.md` | en PR (`feat/group-sheet`) |
 | Quién gana: puntos junto a cada nombre y «Gana» (tablero, cola, ficha, historial, descargas) | `modulos/marcador-tapiz.md` | en PR (`fix/match-winner`) |
 | Últimos resultados con quién gana, cómo acabó y filtro por tapiz | `producto/ajustes-rediseno.md` | hecho (#320) |
-| Rediseño de Ajustes y panel del club (4 sesiones) | `producto/ajustes-rediseno.md` | en curso: Personas hecha (`feat/ajustes-personas`) |
+| Rediseño de Ajustes y panel del club (4 sesiones) | `producto/ajustes-rediseno.md` | en curso: sesiones 1 (#321), 2 (#323), 3 (#322, #326) y 4 (#324) en `feat/ajustes-rediseno` |

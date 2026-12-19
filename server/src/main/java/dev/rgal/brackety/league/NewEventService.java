@@ -65,7 +65,7 @@ public class NewEventService {
 
     @Transactional
     public PhaseResponse create(UUID accountId, NewEventRequest request) {
-        var sport = sports.playable(request.discipline());
+        var sport = sports.playable(request.discipline(), accountId);
         var name = request.name().strip();
         var now = clock.instant();
         var kind = Objects.requireNonNullElse(request.kind(), EventKind.COMPETITION);

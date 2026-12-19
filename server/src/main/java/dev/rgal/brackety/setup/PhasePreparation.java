@@ -79,7 +79,7 @@ public class PhasePreparation {
     public PhaseResponse prepare(UUID eventId, UUID accountId, PrepareRequest request) {
         access.require(eventId, accountId, EventRole.CLUB);
         legal.requirePrivacyContact();
-        var sport = sports.playable(SportCatalog.orOther(request.discipline()));
+        var sport = sports.playable(SportCatalog.orOther(request.discipline()), accountId);
         var source = eventService.get(eventId);
         if (source.getKind() == EventKind.COMPETITION) {
             throw EventException.conflict("COMPETITION_HAS_NO_PHASES", "A competition is a single event.");
