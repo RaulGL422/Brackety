@@ -14,6 +14,7 @@ import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
 import '../../league/ui/phase_switcher.dart';
 import '../../phase/ui/phase_bar.dart';
+import '../../rulebook/documents_ui.dart';
 import 'live_tab.dart';
 import 'mats_tab.dart';
 import 'participants_tab.dart';
@@ -143,7 +144,10 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
       onPressed: () => _leave(() => UpButton.go(context, fallback)),
     );
     final actions = [
-      if (isClub) PhaseSwitcher(eventId: widget.eventId, mayLeave: _mayLeave),
+      if (isClub)
+        PhaseSwitcher(eventId: widget.eventId, mayLeave: _mayLeave)
+      else
+        DocumentsButton(eventId: widget.eventId),
     ];
     final body = Column(
       children: [

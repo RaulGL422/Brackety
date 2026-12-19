@@ -8,34 +8,6 @@ import '../../l10n/gen/app_localizations.dart';
 import 'rulebook.dart';
 import 'rulebook_viewer.dart';
 
-/// On the mat manager's mat: opens the phase's rulebook. Hidden when the phase has none.
-class RulebookButton extends ConsumerWidget {
-  const RulebookButton({
-    super.key,
-    required this.eventId,
-    this.color,
-    this.test,
-  });
-
-  final String eventId;
-  final Color? color;
-
-  /// On the scoreboard, the match's test: its own rulebook opens at once.
-  final String? test;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!hasRulebooks(ref, eventId)) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
-    return IconButton(
-      icon: const Icon(Icons.menu_book_outlined),
-      color: color,
-      tooltip: l10n.rulebookOpen,
-      onPressed: () => openTestRulebook(context, ref, eventId, test),
-    );
-  }
-}
-
 /// The rulebook of [test] when it has its own; else the list, with [test] first.
 void openTestRulebook(
   BuildContext context,
