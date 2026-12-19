@@ -22,7 +22,7 @@ class EventCategory {
     this.testIds = const [],
     this.matMode = MatMode.own,
     this.podium,
-    this.division,
+    this.divisions = const [],
   });
 
   factory EventCategory.fromJson(Map<String, dynamic> json) => EventCategory(
@@ -43,7 +43,7 @@ class EventCategory {
     ],
     matMode: json['matMode'] == 'SHARED' ? MatMode.shared : MatMode.own,
     podium: PodiumRules.maybeFromJson(json['podium']),
-    division: CategoryDivision.maybeFromJson(json['division']),
+    divisions: CategoryDivision.listFromJson(json['divisions']),
   );
 
   /// Null for a category not saved yet.
@@ -70,8 +70,8 @@ class EventCategory {
   /// Its own medals and ties; null follows the event's.
   final PodiumRules? podium;
 
-  /// Its weight or height class inside its ages; null: everyone of those ages.
-  final CategoryDivision? division;
+  /// Its sex, weight or height classes inside its ages, outer first; empty: everyone of those ages.
+  final List<CategoryDivision> divisions;
 
   EventCategory withTests(List<String> testIds) => EventCategory(
     id: id,
@@ -86,7 +86,7 @@ class EventCategory {
     testIds: testIds,
     matMode: matMode,
     podium: podium,
-    division: division,
+    divisions: divisions,
   );
 
   EventCategory withChoices({
@@ -105,7 +105,7 @@ class EventCategory {
     testIds: testIds,
     matMode: matMode,
     podium: podium,
-    division: division,
+    divisions: divisions,
   );
 
   bool get isTeam => teamSize != null;
@@ -124,6 +124,6 @@ class EventCategory {
     'testIds': testIds,
     'matMode': matMode == MatMode.shared ? 'SHARED' : 'OWN',
     'podium': podium?.sendable.toJson(),
-    'division': division?.toJson(),
+    'divisions': [for (final d in divisions) d.toJson()],
   };
 }

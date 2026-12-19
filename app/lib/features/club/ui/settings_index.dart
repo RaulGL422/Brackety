@@ -81,7 +81,6 @@ class SettingsIndex extends ConsumerWidget {
         settings.tests.length,
       ),
       SettingsSection.podiums => podiumSummary(l10n, settings.podium),
-      SettingsSection.measures => l10n.settingsSectionMeasuresHint,
       SettingsSection.warnings => l10n.settingsSectionWarningsHint,
       SettingsSection.organizations => l10n.settingsSectionOrganizationsHint(
         settings.organizations.length,

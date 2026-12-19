@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/more_options.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../club/ui/measures_editor.dart';
 import '../../club/ui/podium_fields.dart';
 import '../../events/data/measure_rules.dart';
 import '../../league/data/league_models.dart';
@@ -336,3 +335,10 @@ class SportAndTests extends StatelessWidget {
     );
   }
 }
+
+String requirementText(AppLocalizations l10n, MeasureRequirement r) =>
+    switch (r) {
+      MeasureRequirement.off => l10n.requirementOff,
+      MeasureRequirement.optional => l10n.requirementOptional,
+      MeasureRequirement.required => l10n.requirementRequired,
+    };

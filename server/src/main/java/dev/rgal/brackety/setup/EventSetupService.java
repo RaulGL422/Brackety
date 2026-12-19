@@ -140,7 +140,7 @@ class EventSetupService {
                         null,
                         null,
                         c.podium(),
-                        c.division()))
+                        c.division() == null ? null : List.of(c.division())))
                 .toList());
     }
 

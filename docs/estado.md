@@ -34,6 +34,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 - Clasificación del encargado: los grupos acabados se despliegan con su tabla y los desempates decididos marcados: en PR (`feat/staff-done-standings`).
 - Pantalla de la liga y premios (`producto/premios.md`): decidido, en curso (`feat/liga`, #296). Ajuste «Premios» (B): propuesta de lo que faltaba en el canvas, esperando a Raul (`feat/premios`).
 - Pantalla de la liga y premios (`producto/premios.md`): bloque A hecho (`feat/liga`, #296); `feat/premios` en curso.
+- Rediseño de Ajustes, sesión 2 (categorías: pantalla, divisiones anidadas, falta el peso): en PR hacia `feat/ajustes-rediseno` (`feat/ajustes-categorias`).
 - Rediseño de Ajustes, sesión 3 (`producto/ajustes-rediseno.md`): en PR hacia `feat/ajustes-rediseno` (`feat/ajustes-evento`), parcial.
 - Esperando a Raul: puntuación de la F2 y las preguntas de `pendientes.md`.
 
