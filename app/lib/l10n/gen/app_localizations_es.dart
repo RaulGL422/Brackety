@@ -6863,10 +6863,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sportPickerChoose => 'Elige un deporte';
 
   @override
-  String get sportPickerSearch => 'Buscar deporte';
+  String get sportPickerSearch => 'Buscar deporte por nombre';
 
   @override
   String get sportPickerFilters => 'Filtros · próximamente';
+
+  @override
+  String sportPickerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count deportes',
+      one: '1 deporte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sportPickerSorted => 'A-Z';
+
+  @override
+  String get sportPickerRules => 'Con sus reglas de partida';
 
   @override
   String get sportPickerEmpty => 'Ningún deporte con ese nombre.';
@@ -6876,7 +6893,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sportPickerMissingBody =>
-      'Créalo con su nombre: solo lo verá tu club y las reglas las pones en Pruebas.';
+      'Créalo con sus reglas y úsalo en tus eventos.';
 
   @override
   String get sportPickerCreate => 'Crear deporte';

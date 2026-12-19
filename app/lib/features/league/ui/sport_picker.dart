@@ -15,24 +15,19 @@ Future<String?> showSportPicker(
   required List<Sport> sports,
   required bool playableOnly,
   VoidCallback? onCreated,
-}) => showDialog<String>(
-  context: context,
-  builder: (_) => _SportPicker(
-    sports: sports,
-    playableOnly: playableOnly,
-    onCreated: onCreated,
+}) => Navigator.of(context).push<String>(
+  MaterialPageRoute(
+    builder: (_) => _SportPicker(sports, playableOnly, onCreated),
   ),
 );
 
 class _SportPicker extends ConsumerStatefulWidget {
-  const _SportPicker({
-    required this.sports,
-    required this.playableOnly,
-    this.onCreated,
-  });
+  const _SportPicker(this.sports, this.playableOnly, this.onCreated);
 
   final List<Sport> sports;
   final bool playableOnly;
+
+  /// Called once a sport of the club's own is created.
   final VoidCallback? onCreated;
 
   @override
@@ -84,66 +79,102 @@ class _SportPickerState extends ConsumerState<_SportPicker> {
       for (final s in widget.sports)
         if (s.name(language).toLowerCase().contains(needle)) s,
     ];
-    return AlertDialog(
-      title: Text(l10n.sportPickerTitle),
-      // One scroll for everything: on a phone, with the keyboard up, the list alone had no room.
-      scrollable: true,
-      content: SizedBox(
-        width: 420,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              controller: _search,
-              decoration: InputDecoration(
-                labelText: l10n.sportPickerSearch,
-                prefixIcon: const Icon(Icons.search),
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.sportPickerTitle)),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.l),
+            children: [
+              TextField(
+                controller: _search,
+                decoration: InputDecoration(
+                  hintText: l10n.sportPickerSearch,
+                  prefixIcon: const Icon(Icons.search),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                ),
+                onChanged: (_) => setState(() {}),
               ),
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: AppSpacing.s),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Chip(
-                avatar: const Icon(Icons.tune, size: 18),
-                label: Text(l10n.sportPickerFilters),
+              const SizedBox(height: AppSpacing.s),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.tune, size: 18),
+                  label: Text(l10n.sportPickerFilters),
+                  onPressed: null,
+                ),
               ),
-            ),
-            _list(l10n, language, shown),
-            const Divider(),
-            ..._createSection(l10n),
-          ],
+              const SizedBox(height: AppSpacing.m),
+              _list(l10n, language, shown),
+              const SizedBox(height: AppSpacing.m),
+              _createBox(l10n),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _list(AppLocalizations l10n, String language, List<Sport> shown) =>
-      shown.isEmpty
-      ? Padding(
+      Card.outlined(
+        child: Padding(
           padding: const EdgeInsets.all(AppSpacing.l),
-          child: Text(l10n.sportPickerEmpty),
-        )
-      // Not a ListView: the dialog scrolls, and it cannot measure one.
-      : Column(
-          children: [
-            for (final s in shown)
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               ListTile(
+                contentPadding: EdgeInsets.zero,
                 title: Text(
-                  s.available || !widget.playableOnly
-                      ? s.name(language)
-                      : l10n.setupSportNoRules(s.name(language)),
+                  l10n.sportPickerCount(shown.length),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                enabled: s.available || !widget.playableOnly,
-                onTap: () => Navigator.of(context).pop(s.code),
+                trailing: Text(l10n.sportPickerSorted),
               ),
-          ],
-        );
+              if (shown.isEmpty) Text(l10n.sportPickerEmpty),
+              for (final s in shown)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    s.available || !widget.playableOnly
+                        ? s.name(language)
+                        : l10n.setupSportNoRules(s.name(language)),
+                  ),
+                  subtitle: s.available || !widget.playableOnly
+                      ? Text(l10n.sportPickerRules)
+                      : null,
+                  trailing: const Icon(Icons.chevron_right),
+                  enabled: s.available || !widget.playableOnly,
+                  onTap: () => Navigator.of(context).pop(s.code),
+                ),
+            ],
+          ),
+        ),
+      );
+
+  Widget _createBox(AppLocalizations l10n) => DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border.all(color: Theme.of(context).colorScheme.outline),
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.s,
+        children: _createSection(l10n),
+      ),
+    ),
+  );
 
   List<Widget> _createSection(AppLocalizations l10n) => [
     if (!_creating) ...[
-      Text(l10n.sportPickerMissingTitle),
+      Text(
+        l10n.sportPickerMissingTitle,
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
       Text(l10n.sportPickerMissingBody),
       const SizedBox(height: AppSpacing.s),
       OutlinedButton(

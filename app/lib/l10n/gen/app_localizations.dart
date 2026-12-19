@@ -10599,7 +10599,7 @@ abstract class AppLocalizations {
   /// No description provided for @sportPickerSearch.
   ///
   /// In es, this message translates to:
-  /// **'Buscar deporte'**
+  /// **'Buscar deporte por nombre'**
   String get sportPickerSearch;
 
   /// No description provided for @sportPickerFilters.
@@ -10607,6 +10607,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Filtros · próximamente'**
   String get sportPickerFilters;
+
+  /// No description provided for @sportPickerCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 deporte} other{{count} deportes}}'**
+  String sportPickerCount(int count);
+
+  /// No description provided for @sportPickerSorted.
+  ///
+  /// In es, this message translates to:
+  /// **'A-Z'**
+  String get sportPickerSorted;
+
+  /// No description provided for @sportPickerRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Con sus reglas de partida'**
+  String get sportPickerRules;
 
   /// No description provided for @sportPickerEmpty.
   ///
@@ -10623,7 +10641,7 @@ abstract class AppLocalizations {
   /// No description provided for @sportPickerMissingBody.
   ///
   /// In es, this message translates to:
-  /// **'Créalo con su nombre: solo lo verá tu club y las reglas las pones en Pruebas.'**
+  /// **'Créalo con sus reglas y úsalo en tus eventos.'**
   String get sportPickerMissingBody;
 
   /// No description provided for @sportPickerCreate.
