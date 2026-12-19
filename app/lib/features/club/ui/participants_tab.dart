@@ -16,7 +16,7 @@ import 'entry_row.dart';
 import 'participant_detail.dart';
 import 'participant_form.dart';
 
-enum _Filter { all, ungrouped, missing }
+enum _Filter { all, ungrouped, missing, unpaid }
 
 /// The people entered in the event (docs/producto/panel-club-rediseno.md, 6): search, filters, and each
 /// one's detail beside the list on wide screens or on its own screen on phones.
@@ -124,11 +124,13 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
       _Filter.all: matching.length,
       _Filter.ungrouped: matching.where(ungrouped).length,
       _Filter.missing: matching.where(missing).length,
+      _Filter.unpaid: matching.where((p) => !p.paid).length,
     };
     final shown = switch (_filter) {
       _Filter.all => matching,
       _Filter.ungrouped => matching.where(ungrouped).toList(),
       _Filter.missing => matching.where(missing).toList(),
+      _Filter.unpaid => matching.where((p) => !p.paid).toList(),
     };
     final list = ListView(
       padding: EdgeInsets.only(bottom: wide ? AppSpacing.xl : 96),
@@ -193,6 +195,7 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
       _Filter.all: l10n.entriesAll,
       _Filter.ungrouped: l10n.entriesUngrouped,
       _Filter.missing: l10n.entriesMissing,
+      _Filter.unpaid: l10n.entriesUnpaid,
     };
     return Padding(
       padding: const EdgeInsets.fromLTRB(

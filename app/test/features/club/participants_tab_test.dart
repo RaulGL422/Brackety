@@ -46,6 +46,7 @@ void main() {
     int? height,
     bool consent = true,
     String? club,
+    bool paid = false,
   }) => Participant(
     id: id,
     firstName: first,
@@ -57,10 +58,11 @@ void main() {
     heightCm: height,
     organizationId: club == null ? null : 'o-$club',
     organizationName: club,
+    paid: paid,
   );
 
   final people = [
-    person('p1', 'Alba', height: 130, club: 'Sur'),
+    person('p1', 'Alba', height: 130, club: 'Sur', paid: true),
     person('p2', 'Bruno', club: 'Norte'),
     person('p3', 'Carla', height: 125, consent: false, club: 'Sur'),
   ];
@@ -118,6 +120,8 @@ void main() {
       expect(find.text('Not in a group 2'), findsOneWidget);
       // Bruno lacks the required height, Carla her guardian.
       expect(find.text('Missing details 2'), findsOneWidget);
+      // Alba paid: the other two are still to pay.
+      expect(find.text('Not paid 2'), findsOneWidget);
       expect(find.text('Height missing'), findsOneWidget);
       expect(find.text('Guardian missing'), findsOneWidget);
       expect(find.text('10 years · 8-10 · Sur'), findsNWidgets(2));

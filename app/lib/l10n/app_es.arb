@@ -3555,5 +3555,6 @@
   "@categoryEnrolled": {"placeholders": {"count": {"type": "int"}}},
   "categoryFewEnrolled": "Pocos para un grupo: junta esta división con otra o crea los grupos a mano.",
   "categoryBandTitle": "{min}-{max} años",
-  "@categoryBandTitle": {"placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}}
+  "@categoryBandTitle": {"placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
+  "entriesUnpaid": "Sin pagar"
 }

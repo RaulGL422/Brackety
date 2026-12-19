@@ -2617,5 +2617,6 @@
   "@categoryEnrolled": {"placeholders": {"count": {"type": "int"}}},
   "categoryFewEnrolled": "Too few for a group: join this division with another or make the groups by hand.",
   "categoryBandTitle": "{min}-{max} years old",
-  "@categoryBandTitle": {"placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}}
+  "@categoryBandTitle": {"placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
+  "entriesUnpaid": "Not paid"
 }

@@ -8925,4 +8925,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String categoryBandTitle(int min, int max) {
     return '$min-$max years old';
   }
+
+  @override
+  String get entriesUnpaid => 'Not paid';
 }

@@ -13865,6 +13865,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{min}-{max} años'**
   String categoryBandTitle(int min, int max);
+
+  /// No description provided for @entriesUnpaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin pagar'**
+  String get entriesUnpaid;
 }
 
 class _AppLocalizationsDelegate
