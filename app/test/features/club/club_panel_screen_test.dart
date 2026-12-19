@@ -1670,8 +1670,8 @@ void main() {
   }
 
   Future<void> tapOk(WidgetTester tester) async {
-    await tester.ensureVisible(find.text('OK'));
-    await tester.tap(find.text('OK'));
+    await tester.ensureVisible(find.text('Save').last);
+    await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();
   }
 
@@ -1780,7 +1780,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.textContaining('4-7 ·'));
+    await tester.tap(find.text('4-7'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Mini');
     await tapOk(tester);
@@ -1886,7 +1886,7 @@ void main() {
       ..refuseCode = 'RETURN_LEG_IN_USE';
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
     await openCategories(tester);
-    await tester.tap(find.textContaining('4-7 ·'));
+    await tester.tap(find.text('4-7'));
     await tester.pumpAndSettle();
     await openFormat(tester);
     await tester.ensureVisible(find.text('Home and away'));
@@ -1906,7 +1906,10 @@ void main() {
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
     await openCategories(tester);
 
-    await tester.tap(find.byTooltip('Remove category').last);
+    await tester.tap(find.text('15-16'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Remove category'));
+    await tester.tap(find.text('Remove category'));
     await tester.pumpAndSettle();
 
     expect(

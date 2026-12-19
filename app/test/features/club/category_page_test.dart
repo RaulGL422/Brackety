@@ -19,7 +19,7 @@ void main() {
   Future<void> open(
     WidgetTester tester,
     Size size, {
-    EventCategory? initial,
+    List<EventCategory> initial = const [],
     List<EventCategory> taken = const [],
     bool format = true,
   }) async {
@@ -72,53 +72,97 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  const women = CategoryDivision(measure: DivisionMeasure.sex, sex: Sex.female);
+  const men = CategoryDivision(measure: DivisionMeasure.sex, sex: Sex.male);
+  const upTo30 = CategoryDivision(measure: DivisionMeasure.weight, upTo: 30);
+  const over30 = CategoryDivision(measure: DivisionMeasure.weight, over: 30);
+  const band = [
+    EventCategory(
+      id: 'a',
+      name: 'Infantil Mujer -30 kg',
+      minAge: 7,
+      maxAge: 9,
+      divisions: [women, upTo30],
+    ),
+    EventCategory(
+      id: 'b',
+      name: 'Infantil Mujer +30 kg',
+      minAge: 7,
+      maxAge: 9,
+      divisions: [women, over30],
+    ),
+    EventCategory(
+      id: 'c',
+      name: 'Infantil Hombre -30 kg',
+      minAge: 7,
+      maxAge: 9,
+      divisions: [men, upTo30],
+    ),
+    EventCategory(
+      id: 'd',
+      name: 'Infantil Hombre +30 kg',
+      minAge: 7,
+      maxAge: 9,
+      divisions: [men, over30],
+    ),
+  ];
+
   for (final MapEntry(:key, :value) in sizes.entries) {
-    testWidgets('$key: a new category split by sex and weight makes six', (
+    testWidgets('$key: a band shows its levels and what they make', (
       tester,
     ) async {
-      await open(tester, value);
-      await type(tester, 'Nombre', 'Infantil');
-      await type(tester, 'Desde', '7');
-      await type(tester, 'Hasta', '9');
-      await tapText(tester, 'Dividir en varias categorías');
-      await tapText(tester, 'Separar mujeres y hombres');
-      await type(tester, 'Límites de peso (kg)', '30, 40');
-      expect(find.textContaining('Se crearán 6 categorías'), findsOneWidget);
-      expect(find.textContaining('Infantil Mujer -30 kg'), findsOneWidget);
-
-      await tapText(tester, 'Aceptar');
-      expect(find.text('abrir'), findsOneWidget);
+      await open(tester, value, initial: band);
+      expect(find.text('Infantil'), findsWidgets);
+      expect(find.text('Por sexo'), findsOneWidget);
+      expect(find.text('Por peso'), findsOneWidget);
+      expect(find.text('Añadir nivel'), findsOneWidget);
+      await tester.ensureVisible(find.text('Así queda'));
+      expect(find.text('Hasta 30 kg'), findsWidgets);
+      expect(find.text('Más de 30 kg'), findsWidgets);
+      expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('a category that clashes cannot be accepted', (tester) async {
+  testWidgets('a new category with no levels is one and accepts', (
+    tester,
+  ) async {
+    await open(tester, sizes['phone']!);
+    await type(tester, 'Nombre', 'Infantil');
+    await type(tester, 'Desde', '7');
+    await type(tester, 'Hasta', '9');
+    expect(find.text('Añadir nivel'), findsOneWidget);
+    expect(find.text('Así queda'), findsNothing);
+    await tapText(tester, 'Guardar');
+    expect(find.text('abrir'), findsOneWidget);
+  });
+
+  testWidgets('a category that clashes cannot be saved', (tester) async {
     const taken = EventCategory(
       id: 'c1',
       name: 'Infantil Mujer',
       minAge: 7,
       maxAge: 9,
-      divisions: [
-        CategoryDivision(measure: DivisionMeasure.sex, sex: Sex.female),
+      divisions: [women],
+    );
+    await open(
+      tester,
+      sizes['phone']!,
+      taken: const [taken],
+      initial: const [
+        EventCategory(id: 'x', name: 'Otra', minAge: 8, maxAge: 10),
       ],
     );
-    await open(tester, sizes['phone']!, taken: const [taken]);
-    await type(tester, 'Nombre', 'Otra');
-    await type(tester, 'Desde', '8');
-    await type(tester, 'Hasta', '10');
     expect(
       find.textContaining('Coincide con «Infantil Mujer»'),
       findsOneWidget,
     );
-    await tester.ensureVisible(find.text('Aceptar'));
+    await tester.ensureVisible(find.text('Guardar'));
     expect(
       tester
-          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Aceptar'))
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Guardar'))
           .onPressed,
       isNull,
     );
-    await tester.tap(find.text('Hombre'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Coincide con'), findsNothing);
   });
 
   testWidgets('with tests, the category says which it plays', (tester) async {

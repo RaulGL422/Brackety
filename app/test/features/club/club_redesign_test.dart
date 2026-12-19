@@ -187,7 +187,10 @@ void main() {
         tester,
         size,
         ListView(
-          children: [PodiumEditor(eventId: 'e1', settings: settings)],
+          children: [
+            PodiumEditor(eventId: 'e1', settings: settings, ties: false),
+            PodiumEditor(eventId: 'e1', settings: settings, ties: true),
+          ],
         ),
       );
       expect(find.text('Medals in each group'), findsOneWidget);
@@ -353,7 +356,10 @@ void main() {
       tester,
       sizes['phone']!,
       ListView(
-        children: [PodiumEditor(eventId: 'e1', settings: settings)],
+        children: [
+          PodiumEditor(eventId: 'e1', settings: settings, ties: false),
+          PodiumEditor(eventId: 'e1', settings: settings, ties: true),
+        ],
       ),
       scale: 2,
     );

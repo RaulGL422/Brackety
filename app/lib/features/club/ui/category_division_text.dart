@@ -1,5 +1,6 @@
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/category_division.dart';
+import '../../events/data/event_category.dart';
 import '../../events/data/sex.dart';
 
 /// A level as the club reads it: «Mujer», «-40 kg», «+150 cm».
@@ -12,15 +13,10 @@ String divisionText(AppLocalizations l10n, CategoryDivision d) =>
 String divisionsText(AppLocalizations l10n, List<CategoryDivision> divisions) =>
     divisions.map((d) => divisionText(l10n, d)).join(' · ');
 
-/// The weight or height limits typed as «30, 40, 50»: sorted, without repeats; null if one is not a
-/// whole number from 1 to 300. Empty text: no limits.
-List<int>? parseLimits(String text) {
-  final limits = <int>{};
-  for (final part in text.split(RegExp(r'[,;\s]+'))) {
-    if (part.isEmpty) continue;
-    final n = int.tryParse(part);
-    if (n == null || n < 1 || n > 300) return null;
-    limits.add(n);
-  }
-  return limits.toList()..sort();
+/// A saved category's own name without the levels saved on its end: «8-10 años» of «8-10 años Mujer».
+String baseNameOf(AppLocalizations l10n, EventCategory c) {
+  final suffix = ' ${divisionsText(l10n, c.divisions)}';
+  return c.divisions.isNotEmpty && c.name.endsWith(suffix)
+      ? c.name.substring(0, c.name.length - suffix.length)
+      : c.name;
 }

@@ -14,6 +14,7 @@ import 'participant_sheet_parts.dart' show SheetCard;
 import 'podium_fields.dart';
 import 'test_action_tile.dart';
 import 'test_plays_section.dart';
+import 'test_reason_fields.dart';
 import 'warning_ladder.dart';
 
 /// One test of the event, full screen: name, length (0: no clock), points limit, the actions
@@ -273,7 +274,12 @@ class _TestPageState extends State<TestPage> {
             onChanged: (points, last) =>
                 setState(() => _ladder = (points, last)),
           ),
-          ..._reasonFields(l10n, text),
+          TestReasonFields(
+            own: _ownReasons,
+            controller: _reasons,
+            eventReasons: widget.eventReasons,
+            onOwn: (on) => setState(() => _ownReasons = on),
+          ),
         ],
       ),
       SheetCard(
@@ -375,37 +381,6 @@ class _TestPageState extends State<TestPage> {
     ),
     if (_tie != null)
       TieFields(value: _tie!, onChanged: (v) => setState(() => _tie = v)),
-  ];
-
-  List<Widget> _reasonFields(AppLocalizations l10n, TextTheme text) => [
-    SwitchListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(l10n.testOwnReasons),
-      subtitle: Text(
-        _ownReasons ? l10n.testOwnReasonsOn : l10n.testOwnReasonsOff,
-      ),
-      value: _ownReasons,
-      onChanged: (on) => setState(() => _ownReasons = on),
-    ),
-    if (_ownReasons)
-      TextFormField(
-        controller: _reasons,
-        decoration: InputDecoration(
-          labelText: l10n.testReasons,
-          helperText: l10n.testReasonsHint,
-          helperMaxLines: 3,
-        ),
-        minLines: 3,
-        maxLines: 10,
-        validator: (v) {
-          final reasons = reasonLines(v ?? '');
-          return reasons.length > 20 || reasons.any((r) => r.length > 60)
-              ? l10n.testReasonsInvalid
-              : null;
-        },
-      )
-    else
-      Text(widget.eventReasons.join(' · '), style: text.bodySmall),
   ];
 
   Widget _tiebreakTile(AppLocalizations l10n) => ListTile(

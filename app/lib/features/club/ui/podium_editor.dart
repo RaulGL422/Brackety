@@ -35,6 +35,15 @@ class _PodiumEditorState extends ConsumerState<PodiumEditor> {
   late var _podium = widget.settings.podium;
   var _saving = false;
 
+  // Medals and ties sit in two pages that save the same rules: follow what the other saved.
+  @override
+  void didUpdateWidget(PodiumEditor old) {
+    super.didUpdateWidget(old);
+    if (old.settings.podium != widget.settings.podium) {
+      _podium = widget.settings.podium;
+    }
+  }
+
   Future<void> _save(PodiumRules podium) async {
     final l10n = AppLocalizations.of(context);
     final toasts = Toasts.of(context);

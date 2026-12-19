@@ -14106,6 +14106,162 @@ abstract class AppLocalizations {
   /// **'Falta sexo'**
   String get entriesNoSex;
 
+  /// No description provided for @levelBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Por {measure}'**
+  String levelBy(String measure);
+
+  /// No description provided for @levelMeasureSex.
+  ///
+  /// In es, this message translates to:
+  /// **'sexo'**
+  String get levelMeasureSex;
+
+  /// No description provided for @levelMeasureWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'peso'**
+  String get levelMeasureWeight;
+
+  /// No description provided for @levelMeasureHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'estatura'**
+  String get levelMeasureHeight;
+
+  /// No description provided for @levelAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir nivel'**
+  String get levelAdd;
+
+  /// No description provided for @levelsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Parte la categoría por niveles. Cada nivel divide lo que sale del anterior.'**
+  String get levelsHint;
+
+  /// No description provided for @levelsTree.
+  ///
+  /// In es, this message translates to:
+  /// **'Así queda'**
+  String get levelsTree;
+
+  /// No description provided for @levelSplitBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Partir por'**
+  String get levelSplitBy;
+
+  /// No description provided for @levelSexChip.
+  ///
+  /// In es, this message translates to:
+  /// **'Sexo'**
+  String get levelSexChip;
+
+  /// No description provided for @levelWeightChip.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso'**
+  String get levelWeightChip;
+
+  /// No description provided for @levelHeightChip.
+  ///
+  /// In es, this message translates to:
+  /// **'Estatura'**
+  String get levelHeightChip;
+
+  /// No description provided for @levelWeightNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El peso lo apunta quien hace Inscripción y pesaje.'**
+  String get levelWeightNote;
+
+  /// No description provided for @levelHeightNote.
+  ///
+  /// In es, this message translates to:
+  /// **'La estatura la apunta quien hace Inscripción y pesaje.'**
+  String get levelHeightNote;
+
+  /// No description provided for @levelBracketsWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Tramos de peso'**
+  String get levelBracketsWeight;
+
+  /// No description provided for @levelBracketsHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Tramos de estatura'**
+  String get levelBracketsHeight;
+
+  /// No description provided for @levelSameBrackets.
+  ///
+  /// In es, this message translates to:
+  /// **'Los mismos tramos para masculino y femenino'**
+  String get levelSameBrackets;
+
+  /// No description provided for @levelBracketAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir tramo'**
+  String get levelBracketAdd;
+
+  /// No description provided for @levelBracketsNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El último tramo siempre es «Más de…». Sin el dato apuntado, el participante queda pendiente y no entra en grupos.'**
+  String get levelBracketsNote;
+
+  /// No description provided for @levelRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar este nivel'**
+  String get levelRemove;
+
+  /// No description provided for @levelInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe solo números del 1 al 300.'**
+  String get levelInvalid;
+
+  /// No description provided for @levelSexBoth.
+  ///
+  /// In es, this message translates to:
+  /// **'Masculino · Femenino'**
+  String get levelSexBoth;
+
+  /// No description provided for @levelClassUpTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta {limit} {unit}'**
+  String levelClassUpTo(int limit, String unit);
+
+  /// No description provided for @levelClassBetween.
+  ///
+  /// In es, this message translates to:
+  /// **'De {over} a {upTo} {unit}'**
+  String levelClassBetween(int over, int upTo, String unit);
+
+  /// No description provided for @levelClassOver.
+  ///
+  /// In es, this message translates to:
+  /// **'Más de {over} {unit}'**
+  String levelClassOver(int over, String unit);
+
+  /// No description provided for @levelTreeTop.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} · {count}'**
+  String levelTreeTop(String name, String count);
+
+  /// No description provided for @categoryAgesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Edades'**
+  String get categoryAgesTitle;
+
   /// No description provided for @categoryWho.
   ///
   /// In es, this message translates to:

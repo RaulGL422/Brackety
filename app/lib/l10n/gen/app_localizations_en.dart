@@ -9062,6 +9062,98 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entriesNoSex => 'Sex missing';
 
   @override
+  String levelBy(String measure) {
+    return 'By $measure';
+  }
+
+  @override
+  String get levelMeasureSex => 'sex';
+
+  @override
+  String get levelMeasureWeight => 'weight';
+
+  @override
+  String get levelMeasureHeight => 'height';
+
+  @override
+  String get levelAdd => 'Add level';
+
+  @override
+  String get levelsHint =>
+      'Split the category in levels. Each level divides what comes out of the previous one.';
+
+  @override
+  String get levelsTree => 'Result';
+
+  @override
+  String get levelSplitBy => 'Split by';
+
+  @override
+  String get levelSexChip => 'Sex';
+
+  @override
+  String get levelWeightChip => 'Weight';
+
+  @override
+  String get levelHeightChip => 'Height';
+
+  @override
+  String get levelWeightNote =>
+      'Weight is noted by whoever does check-in and weigh-in.';
+
+  @override
+  String get levelHeightNote =>
+      'Height is noted by whoever does check-in and weigh-in.';
+
+  @override
+  String get levelBracketsWeight => 'Weight brackets';
+
+  @override
+  String get levelBracketsHeight => 'Height brackets';
+
+  @override
+  String get levelSameBrackets => 'The same brackets for male and female';
+
+  @override
+  String get levelBracketAdd => 'Add bracket';
+
+  @override
+  String get levelBracketsNote =>
+      'The last bracket is always «Over…». Without the figure noted, the participant stays pending and joins no group.';
+
+  @override
+  String get levelRemove => 'Remove this level';
+
+  @override
+  String get levelInvalid => 'Type whole numbers from 1 to 300 only.';
+
+  @override
+  String get levelSexBoth => 'Male · Female';
+
+  @override
+  String levelClassUpTo(int limit, String unit) {
+    return 'Up to $limit $unit';
+  }
+
+  @override
+  String levelClassBetween(int over, int upTo, String unit) {
+    return 'From $over to $upTo $unit';
+  }
+
+  @override
+  String levelClassOver(int over, String unit) {
+    return 'Over $over $unit';
+  }
+
+  @override
+  String levelTreeTop(String name, String count) {
+    return '$name · $count';
+  }
+
+  @override
+  String get categoryAgesTitle => 'Ages';
+
+  @override
   String get categoryWho => 'Who competes';
 
   @override

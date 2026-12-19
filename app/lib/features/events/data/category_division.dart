@@ -101,30 +101,3 @@ bool categoriesClash(
     a.minAge <= b.maxAge &&
     b.minAge <= a.maxAge &&
     !divisionsApart(a.divisions, b.divisions);
-
-/// The levels of every way to split a category: each sex, then each weight class, then each height
-/// class, outer first (sex › weight › height). A measure left empty does not split.
-List<List<CategoryDivision>> divide({
-  List<Sex> sexes = const [],
-  List<int> weightLimits = const [],
-  List<int> heightLimits = const [],
-}) {
-  final levels = [
-    if (sexes.isNotEmpty)
-      [
-        for (final s in sexes)
-          CategoryDivision(measure: DivisionMeasure.sex, sex: s),
-      ],
-    if (weightLimits.isNotEmpty)
-      CategoryDivision.fromLimits(DivisionMeasure.weight, weightLimits),
-    if (heightLimits.isNotEmpty)
-      CategoryDivision.fromLimits(DivisionMeasure.height, heightLimits),
-  ];
-  return levels.fold<List<List<CategoryDivision>>>(
-    [[]],
-    (paths, level) => [
-      for (final path in paths)
-        for (final d in level) [...path, d],
-    ],
-  );
-}
