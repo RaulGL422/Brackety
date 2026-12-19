@@ -21,7 +21,7 @@ Diseño aprobado por Raul el 2026-12-19: canvas «Ajustes y panel del club · de
 - Empates dentro de la prueba: comparten / criterios ordenables (entre ellos, puntos a favor, diferencia, menos advertencias) / si siguen: enfrentamiento de desempate o lo decide el club. Una categoría puede tener los suyos (página «Empates» de la categoría).
 - «Cambiar prueba» con enfrentamientos jugados: bloqueado; «Editar prueba» sí.
 - Nombre del sitio de juego según el deporte (tapiz, pista, campo…), cambiable por el club; los textos lo usan.
-- Quitar el apartado «Empates» y «Advertencias» sueltos si quedan dentro de la prueba.
+- Quitar el apartado «Empates» suelto si queda dentro de la prueba. «Advertencias» (Raul, 2026-12-19): sin apartado propio; los motivos generales van arriba de Pruebas y cada prueba puede tener los suyos.
 
 ## Sesión 2 · Categorías (`feat/ajustes-categorias`)
 - Categorías como pantalla (no diálogo): lista general y página de cada una.

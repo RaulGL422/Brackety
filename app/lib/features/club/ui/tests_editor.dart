@@ -18,6 +18,7 @@ import '../../league/ui/sport_picker.dart';
 import 'ordered_picker.dart';
 import 'test_from_sport.dart';
 import 'test_page.dart';
+import 'warning_reasons_editor.dart';
 
 /// The event's tests (Trofeo de Navidad, docs/producto/competicion-2026-12-20.md) and which
 /// each category plays, in order. Every change is saved at once, as the categories.
@@ -184,6 +185,13 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(l10n.testsGeneralWarnings, style: text.titleSmall),
+        const SizedBox(height: AppSpacing.s),
+        WarningReasonsEditor(
+          eventId: widget.eventId,
+          settings: widget.settings,
+        ),
+        const SizedBox(height: AppSpacing.l),
         Text(l10n.testsHint, style: text.bodySmall),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

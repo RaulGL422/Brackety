@@ -404,12 +404,6 @@ abstract class AppLocalizations {
   /// **'Las pruebas que disputa cada categoría, en orden.'**
   String get settingsAboutTests;
 
-  /// No description provided for @settingsAboutWarnings.
-  ///
-  /// In es, this message translates to:
-  /// **'Los motivos entre los que elige el encargado al advertir.'**
-  String get settingsAboutWarnings;
-
   /// No description provided for @settingsAboutStaff.
   ///
   /// In es, this message translates to:
@@ -6144,12 +6138,6 @@ abstract class AppLocalizations {
   /// **'Casi todas usan el general; elige \"Propio\" solo en las que den otras medallas.'**
   String get leagueCategoryPodiumsHint;
 
-  /// No description provided for @warningReasonsTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Motivos de advertencia'**
-  String get warningReasonsTitle;
-
   /// No description provided for @warningReasonsSportHint.
   ///
   /// In es, this message translates to:
@@ -8736,12 +8724,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Sin pruebas: un combate por pareja} =1{1 prueba} other{{count} pruebas}}'**
   String settingsSectionTestsHint(int count);
 
-  /// No description provided for @settingsSectionWarningsHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Los que elige el encargado al advertir'**
-  String get settingsSectionWarningsHint;
-
   /// No description provided for @settingsSectionOrganizationsHint.
   ///
   /// In es, this message translates to:
@@ -10191,7 +10173,7 @@ abstract class AppLocalizations {
   /// No description provided for @testOwnReasonsOff.
   ///
   /// In es, this message translates to:
-  /// **'Usa la lista global del evento (si la cambias, esta prueba la sigue):'**
+  /// **'Usa las advertencias generales (si las cambias, esta prueba las sigue):'**
   String get testOwnReasonsOff;
 
   /// No description provided for @testReasons.
@@ -10739,6 +10721,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Con enfrentamientos jugados, la prueba no puede cambiar de deporte. Puedes editarla.'**
   String get errorTestSportLocked;
+
+  /// No description provided for @testsGeneralWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencias generales'**
+  String get testsGeneralWarnings;
 
   /// No description provided for @setupSport.
   ///
