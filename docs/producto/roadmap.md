@@ -29,11 +29,10 @@ Línea de infraestructura; puede ir en paralelo con la etapa 2 (otro worktree).
 5. Google OAuth (web y Android) y keystore propio para la APK.
 6. Entorno **debug** en la Pi, con su URL y escenarios en el superadmin (`modulos/entornos.md`).
 7. `DEMO_ACCOUNTS_ENABLED=false` y fuera las cuentas genéricas en producción.
-8. Todos los datos de la F1 a producción, en una cuenta privada de la entidad que lleva Raul y que cederá al club cuando la app esté estable.
-9. Release `vX.Y.Z` con la batería completa.
+8. Release `vX.Y.Z` con la batería completa.
 
 ## Después · Etapa 2: arreglos de la F1 (antes de la F2)
-1. F1-2 Comodín guardado como normal (crítico): arreglado en la app (2026-11-16); falta revisar los datos de la F1 en la Pi.
+1. F1-2 Comodín guardado como normal (crítico): arreglado en la app (2026-11-16).
 2. F1-1 Inhabilitar tapiz visible y con estado.
 3. F1-3 Puntos fuera de tiempo: fusionado (#120, 2026-11-17).
 4. F1-4 Motivos de advertencia predefinidos y "Otro": fusionado (#121, 2026-11-17).
@@ -60,6 +59,7 @@ Línea de infraestructura; puede ir en paralelo con la etapa 2 (otro worktree).
 - Cerrar los módulos que el prototipo adelantó: `eventos`, `inscripciones`, `ayudantes-permisos`, `puntuacion`, `liga-fases`, `marcador-tapiz`, `offline`.
 - Módulos por empezar: `perfiles-menores`, `liga`, `torneo`, `ranking`, `notificaciones`, `superadmin-reportes` (resto).
 - Exportaciones a medida: campos, orden, filtros, formato y plantillas guardadas (`exportaciones.md`); las descargas de hoy pasan a ser plantillas incluidas. Paso 1 junto a L5 de `plan-limpieza.md`.
+- Premio general de la liga: necesita antes una clasificación general ordenada (`premios.md`).
 - Plantillas de deporte y arbitraje creadas en la app, duplicables y compartibles (`plantillas-deporte.md`), sobre el motor de reglas por datos (L7 de `plan-limpieza.md`).
 - **Ojo con el calendario de la liga**: F2 (armas) y sobre todo F3 (expresión técnica, puntuada por jueces con escala aún sin definir) necesitan su plantilla en `puntuacion` antes de su fecha (`reglamentos/yoseikan-2027.md`).
 

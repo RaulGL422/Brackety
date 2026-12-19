@@ -10,10 +10,18 @@ import 'rulebook_viewer.dart';
 
 /// On the mat manager's mat: opens the phase's rulebook. Hidden when the phase has none.
 class RulebookButton extends ConsumerWidget {
-  const RulebookButton({super.key, required this.eventId, this.color});
+  const RulebookButton({
+    super.key,
+    required this.eventId,
+    this.color,
+    this.test,
+  });
 
   final String eventId;
   final Color? color;
+
+  /// On the scoreboard, the match's test: its own rulebook opens at once.
+  final String? test;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,7 +31,32 @@ class RulebookButton extends ConsumerWidget {
       icon: const Icon(Icons.menu_book_outlined),
       color: color,
       tooltip: l10n.rulebookOpen,
-      onPressed: () => openRulebooks(context, ref, eventId),
+      onPressed: () => openTestRulebook(context, ref, eventId, test),
+    );
+  }
+}
+
+/// The rulebook of [test] when it has its own; else the list, with [test] first.
+void openTestRulebook(
+  BuildContext context,
+  WidgetRef ref,
+  String eventId,
+  String? test,
+) {
+  final own = ref
+      .read(testRulebooksProvider(eventId))
+      .value
+      ?.where((t) => t.testName == test)
+      .firstOrNull;
+  if (own == null) {
+    openRulebooks(context, ref, eventId, currentTest: test);
+  } else {
+    openRulebook(
+      context,
+      ref,
+      eventId,
+      testId: own.testId,
+      title: own.testName,
     );
   }
 }

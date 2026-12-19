@@ -430,6 +430,8 @@ class ChristmasTrophyTiesTest extends AuthIntegrationTest {
                         .isNull();
                 List<String> order = JsonPath.read(standings, "$.rows[*].competitorId");
                 assertThat(order.subList(0, tied.size())).containsExactlyElementsOf(tied.reversed());
+                List<String> decided = JsonPath.read(standings, "$.rows[?(@.decided == true)].competitorId");
+                assertThat(decided).as("marked as decided").containsExactlyInAnyOrderElementsOf(tied);
                 checkPlaces(standings, size);
                 // Asked again, the same order: nothing changes.
                 assertThat(call(

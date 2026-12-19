@@ -63,19 +63,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get liveRecentEmpty => 'Aún no ha acabado ningún combate.';
 
   @override
+  String liveRecentMore(int count) {
+    return 'Ver más (quedan $count)';
+  }
+
+  @override
   String matShort(int mat) {
     return 'Tapiz $mat';
   }
 
   @override
-  String liveResultDraw(String red, String blue) {
-    return 'Empate: $red y $blue';
+  String get liveRecentAllMats => 'Todos';
+
+  @override
+  String get liveResultDraw => 'Empate';
+
+  @override
+  String liveResultDisqualified(String name) {
+    return 'Descalificación de $name';
   }
 
   @override
-  String liveResultBeat(String loser) {
-    return 'gana a $loser';
-  }
+  String get liveTagDisqualified => 'Descalificación';
+
+  @override
+  String get liveTagMatManager => 'Decidió el encargado';
 
   @override
   String liveResultLength(String length) {
@@ -2581,7 +2593,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get prefsBellHint => 'Al empezar, a falta de 10 segundos y al acabar.';
 
   @override
-  String get prefsVibrate => 'Vibrar al acabar';
+  String get prefsVibrate => 'Vibrar a 10 s del final y al acabar';
 
   @override
   String get prefsVibrateHint => 'En los móviles que lo permiten.';
@@ -4690,6 +4702,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'El encargado desempata cuando el grupo ha acabado todos sus combates.';
 
   @override
+  String get errorLeagueCategoryNotOver =>
+      'La categoría aún combate en la última fase: sus premios se entregan al acabar.';
+
+  @override
+  String get errorNotInGroup => 'Ese alumno no está en este grupo.';
+
+  @override
   String get errorNotTheTie =>
       'Ordena exactamente a los empatados al primer o segundo puesto.';
 
@@ -5089,6 +5108,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get standingsTied => 'Empatado';
+
+  @override
+  String get standingsDecided => 'desempatado';
 
   @override
   String get standingsTieTitle => 'Empate: el encargado decide el orden';
@@ -6751,11 +6773,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clubMatWatchFull => 'Ver en pantalla completa';
 
   @override
-  String clubMatScore(int red, int blue) {
-    return 'Rojo $red, azul $blue';
-  }
-
-  @override
   String get clubMatWaiting => 'Esperando combate';
 
   @override
@@ -7789,4 +7806,743 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get permissionPersonalDataNote =>
       'Fechas de nacimiento y datos de menores';
+
+  @override
+  String get testChangeTitle => 'Cambia la prueba';
+
+  @override
+  String testChangeWhere(int test, int tests, int group) {
+    return 'Prueba $test de $tests · Grupo $group';
+  }
+
+  @override
+  String get testChangeSamePairs =>
+      'Las parejas se repiten: es otra prueba, con otras reglas.';
+
+  @override
+  String get testChangeTime => 'Tiempo';
+
+  @override
+  String get testChangeNoClock => 'Sin tiempo';
+
+  @override
+  String get testChangeWins => 'Gana';
+
+  @override
+  String testChangeWinsAt(int points) {
+    return 'El primero en llegar a $points';
+  }
+
+  @override
+  String get testChangeScores => 'Puntúa';
+
+  @override
+  String testChangeStart(String test) {
+    return 'Empezar $test';
+  }
+
+  @override
+  String get matTestsNow => 'Se juega ahora';
+
+  @override
+  String get matTestsAllDone => 'Todas las pruebas jugadas';
+
+  @override
+  String matTestStepDone(String test) {
+    return 'Hecha: $test';
+  }
+
+  @override
+  String matTestStepNow(String test) {
+    return 'Ahora: $test';
+  }
+
+  @override
+  String matTestStepLater(String test) {
+    return 'Después: $test';
+  }
+
+  @override
+  String get matTestChanged => 'Ha cambiado la prueba.';
+
+  @override
+  String matTestChangedText(String category, String test) {
+    return '$category: ahora se juega $test. Las parejas se repiten, con otras reglas.';
+  }
+
+  @override
+  String get matTestChangedOk => 'Entendido';
+
+  @override
+  String matNewTestTag(int group) {
+    return 'Prueba nueva para el grupo $group';
+  }
+
+  @override
+  String get standingsTapHint =>
+      'Toca a un alumno para ver o poner advertencias y notas fuera de los combates.';
+
+  @override
+  String get standingsOffMatchLegend => 'incluye advertencias fuera de combate';
+
+  @override
+  String get standingsNoteLegend => 'tiene nota';
+
+  @override
+  String remarksSplit(int inMatch, int offMatch) {
+    return '$inMatch en combate · $offMatch fuera';
+  }
+
+  @override
+  String remarksSplitMatch(int inMatch) {
+    return '$inMatch en combate';
+  }
+
+  @override
+  String get remarksNone => 'ninguna';
+
+  @override
+  String get remarksAddWarning => 'Poner advertencia';
+
+  @override
+  String get remarksAddNote => 'Añadir nota';
+
+  @override
+  String get remarksHistory => 'Advertencias y notas';
+
+  @override
+  String get remarksEmpty =>
+      'Sin advertencias ni notas. Las de sus combates también aparecerán aquí.';
+
+  @override
+  String get remarksKindWarning => 'Advertencia · fuera de combate';
+
+  @override
+  String get remarksKindNote => 'Nota';
+
+  @override
+  String remarksKindMatch(int match, String test) {
+    return 'Advertencia · combate $match · $test';
+  }
+
+  @override
+  String remarksKindMatchNoTest(int match) {
+    return 'Advertencia · combate $match';
+  }
+
+  @override
+  String get remarksOneHand => 'Advertencia por golpear con una mano';
+
+  @override
+  String get remarksFromMatch => 'se quita desde el combate';
+
+  @override
+  String get remarksPending => 'Pendiente de enviar';
+
+  @override
+  String get remarksRemove => 'Quitar';
+
+  @override
+  String get remarksRemoveWarning =>
+      '¿Quitar esta advertencia? Deja de contar en el desempate; queda quién la quitó y cuándo.';
+
+  @override
+  String get remarksRemoveNote =>
+      '¿Quitar esta nota? Queda quién la quitó y cuándo.';
+
+  @override
+  String get remarksRemoved => 'Quitada';
+
+  @override
+  String get remarksWarnTitle => 'Poner advertencia fuera de combate';
+
+  @override
+  String get remarksWarnHint =>
+      'Vale para todo el grupo, no para una prueba. Cuenta en el desempate «menos advertencias».';
+
+  @override
+  String get remarksReason => 'Motivo';
+
+  @override
+  String get remarksOtherReason => 'Otro motivo (opcional)';
+
+  @override
+  String get remarksOtherHint => 'Escribe el motivo';
+
+  @override
+  String get remarksPickReason => 'Elige un motivo o escribe otro.';
+
+  @override
+  String remarksEffect(String name, int from, int to) {
+    return 'Advertencias de $name en el grupo: $from → $to.';
+  }
+
+  @override
+  String get remarksNoteHint =>
+      'No cambia la clasificación. La ven el club y quien tenga acceso a este tapiz.';
+
+  @override
+  String get remarksNoteLabel => 'Nota';
+
+  @override
+  String get remarksNoteEmpty => 'Escribe la nota.';
+
+  @override
+  String get remarksSaveNote => 'Guardar nota';
+
+  @override
+  String remarksWarned(String name) {
+    return 'Advertencia puesta a $name';
+  }
+
+  @override
+  String get remarksNoted => 'Nota guardada';
+
+  @override
+  String get remarksTieTitle => 'Cambia un empate.';
+
+  @override
+  String get remarksTieBody => 'Hay que decidir el orden otra vez.';
+
+  @override
+  String get remarksDecide => 'Decidir el orden';
+
+  @override
+  String get remarksReadOnlyTitle => 'Solo lectura.';
+
+  @override
+  String get remarksReadOnly =>
+      'Ponen advertencias y notas el encargado de este tapiz y el club.';
+
+  @override
+  String get remarksOfflineTitle => 'Sin red.';
+
+  @override
+  String get remarksOffline =>
+      'Está guardada en este dispositivo y se enviará al volver la conexión.';
+
+  @override
+  String get remarksErrorTitle => 'No se ha podido guardar.';
+
+  @override
+  String get remarksError =>
+      'Inténtalo otra vez; no se ha perdido lo que has elegido.';
+
+  @override
+  String remarksMeta(String time, String by) {
+    return '$time · $by';
+  }
+
+  @override
+  String get leagueSettingsTitle => 'Ajustes de la liga';
+
+  @override
+  String get leagueBackToLeague => 'Volver a la liga';
+
+  @override
+  String leagueKindSport(String sport) {
+    return 'Liga por fases · $sport';
+  }
+
+  @override
+  String leagueMeta(int phases, int played, int categories, int people) {
+    String _temp0 = intl.Intl.pluralLogic(
+      phases,
+      locale: localeName,
+      other: '$phases fases',
+      one: '1 fase',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      played,
+      locale: localeName,
+      other: '$played jugadas',
+      one: '1 jugada',
+      zero: 'ninguna jugada',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      categories,
+      locale: localeName,
+      other: '$categories categorías',
+      one: '1 categoría',
+    );
+    String _temp3 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: '$people personas',
+      one: '1 persona',
+    );
+    return '$_temp0 · $_temp1 · $_temp2 · $_temp3';
+  }
+
+  @override
+  String get leagueClosedChip => 'Cerrada · en Finalizados';
+
+  @override
+  String leaguePhaseTileDone(int count) {
+    return 'Acabada · $count';
+  }
+
+  @override
+  String leaguePhaseTileLive(int count) {
+    return 'En curso · $count inscritos';
+  }
+
+  @override
+  String leaguePhaseTileNext(int count) {
+    return 'Siguiente · $count inscritos';
+  }
+
+  @override
+  String get leaguePhaseTilePlanned => 'Prevista';
+
+  @override
+  String get leaguePhaseNoDate => 'Sin fecha';
+
+  @override
+  String leagueStepLiveTitle(int number) {
+    return 'La Fase $number se juega hoy';
+  }
+
+  @override
+  String get leagueStepLiveBody =>
+      'La clasificación suma cada combate al acabar. Sigue el día desde el panel de la fase.';
+
+  @override
+  String leagueStepOpenPanel(int number) {
+    return 'Abrir el panel de la Fase $number';
+  }
+
+  @override
+  String leagueStepOpenPhase(int number) {
+    return 'Abrir la Fase $number';
+  }
+
+  @override
+  String leagueStepComingTitle(int number, String date) {
+    return 'La Fase $number es el $date';
+  }
+
+  @override
+  String leagueStepComingBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hay $count inscritos.',
+      one: 'Hay 1 inscrito.',
+      zero: 'Aún no hay inscritos.',
+    );
+    return '$_temp0 Termina de montar la fase (tapices, equipo, inscripciones) desde su panel.';
+  }
+
+  @override
+  String leagueStepBetweenTitle(int number, String date) {
+    return 'La Fase $number acabó el $date';
+  }
+
+  @override
+  String leagueStepBetweenBody(int next) {
+    return 'Prepara la Fase $next con lo que ya sabe la liga: categorías, equipo, clubes y quién se reinscribe.';
+  }
+
+  @override
+  String leagueStepOverTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Las $count fases han acabado',
+      one: 'La fase ha acabado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leagueStepOverBody(int done, int total) {
+    return 'Entrega los premios de la liga por categoría y después ciérrala. Llevas $done de $total categorías entregadas.';
+  }
+
+  @override
+  String get leagueStepClosedTitle => 'Liga cerrada';
+
+  @override
+  String get leagueStepClosedBody =>
+      'Sigue en Finalizados. Puedes corregir resultados de cualquier fase y la clasificación se recalcula.';
+
+  @override
+  String get leagueDeliverPrizes => 'Entregar los premios';
+
+  @override
+  String get leagueSeePrizes => 'Ver la entrega de premios';
+
+  @override
+  String get leagueStandingsTitle => 'Clasificación';
+
+  @override
+  String leagueStandingsAbout(int points) {
+    return 'Suma de las fases: $points por asistir más los puntos de los combates.';
+  }
+
+  @override
+  String get leagueDownload => 'Descargar';
+
+  @override
+  String leagueMedalsLine(String podium) {
+    return 'Medallas: $podium';
+  }
+
+  @override
+  String get leaguePlace => 'Puesto';
+
+  @override
+  String get leaguePerson => 'Persona';
+
+  @override
+  String get leagueWarningsColumn => 'Avisos';
+
+  @override
+  String get leagueTotal => 'Total';
+
+  @override
+  String leaguePhaseShort(int number) {
+    return 'F$number';
+  }
+
+  @override
+  String get leagueAbsent => 'No vino';
+
+  @override
+  String get leagueNoPointsYet => 'Aún no hay puntos';
+
+  @override
+  String get leagueNoPointsYetBody =>
+      'La clasificación aparece al acabar el primer combate.';
+
+  @override
+  String get leagueStandingsLegend =>
+      'Fila con borde grueso: corte del podio. «–»: no vino; «·»: aún no se ha jugado. Toca una persona para ver su ficha.';
+
+  @override
+  String leagueWarningsShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avisos',
+      one: '1 aviso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leagueDisqualifiedShort(int count) {
+    return '$count descalif.';
+  }
+
+  @override
+  String get leagueSectionName => 'Nombre';
+
+  @override
+  String get leagueSectionPhases => 'Fases';
+
+  @override
+  String get leagueSectionAttendance => 'Puntos por asistir';
+
+  @override
+  String get leagueSectionPodiums => 'Podios y clasificación';
+
+  @override
+  String get leagueSectionDelivery => 'Entrega de premios';
+
+  @override
+  String get leagueSectionClose => 'Cerrar la liga';
+
+  @override
+  String get leagueGroupLeague => 'La liga';
+
+  @override
+  String get leagueGroupStandings => 'Clasificación';
+
+  @override
+  String get leagueGroupPrizes => 'Premios';
+
+  @override
+  String get leagueGroupEnd => 'Final de la liga';
+
+  @override
+  String get leagueAboutName =>
+      'Sale en Mis eventos, en la pantalla de la liga, en la clasificación y en las descargas. Cada fase tiene su nombre en sus propios Ajustes.';
+
+  @override
+  String get leagueAboutPhases =>
+      'Cuántas fases tiene la liga y lo que ya sabes de las que faltan. Cada fase se monta del todo al prepararla.';
+
+  @override
+  String get leagueAboutAttendance =>
+      'Los que suma cada persona por venir a una fase, además de los de sus combates. Cambiarlos recalcula la clasificación.';
+
+  @override
+  String get leagueAboutPodiums =>
+      'Las medallas que da la liga al final, sobre la suma de todas las fases.';
+
+  @override
+  String get leagueAboutDelivery =>
+      'Los podios finales de cada categoría, para marcarlos entregados.';
+
+  @override
+  String get leagueAboutClose =>
+      'La pasa a Finalizados en Mis eventos. Se pueden seguir corrigiendo resultados y se puede volver a abrir.';
+
+  @override
+  String leagueHintPhases(int count, int played) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fases',
+      one: '1 fase',
+    );
+    return '$_temp0: $played jugadas';
+  }
+
+  @override
+  String leagueHintAttendance(int points) {
+    return '$points en cada fase';
+  }
+
+  @override
+  String leagueHintAttendanceOwn(int points, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fases con otros',
+      one: '1 fase con otros',
+    );
+    return '$points en cada fase; $_temp0';
+  }
+
+  @override
+  String leagueHintDelivery(int done, int total) {
+    return '$done de $total categorías entregadas';
+  }
+
+  @override
+  String get leagueHintDeliveryWaits => 'Se abre al acabar la última fase';
+
+  @override
+  String get leagueHintClose => 'La pasa a Finalizados; se puede reabrir';
+
+  @override
+  String get leagueHintClosed => 'Cerrada; se puede reabrir';
+
+  @override
+  String leaguePlayedPhase(int number) {
+    return 'Fase $number · jugada';
+  }
+
+  @override
+  String get leagueOpenItsPanel => 'Abrir su panel';
+
+  @override
+  String get leagueAttendanceAll => 'En todas las fases';
+
+  @override
+  String get leagueAttendanceRange => 'De 0 a 100.';
+
+  @override
+  String get leagueAttendanceOwnTitle => 'Fases con otros puntos';
+
+  @override
+  String leagueAttendanceOwnHint(int points) {
+    return 'Por si una fase cuenta distinto. Las demás, $points.';
+  }
+
+  @override
+  String get leagueAttendanceAsLeague => 'Como la liga';
+
+  @override
+  String leagueAttendanceOwn(int points) {
+    return 'Propios: $points';
+  }
+
+  @override
+  String get leagueChange => 'Cambiar';
+
+  @override
+  String get leagueDeliveryWhoTitle => 'Quién puede entregar';
+
+  @override
+  String get leagueDeliveryWhoClub =>
+      'El club, siempre. Y los ayudantes con el permiso Podios en la última fase (se da en Ajustes de la fase › Equipo).';
+
+  @override
+  String get leagueDeliveryOpens => 'Se abre al acabar la última fase';
+
+  @override
+  String get leagueDeliveryOpensHint =>
+      'Cada categoría se puede entregar en cuanto termina en esa fase, sin esperar a las demás.';
+
+  @override
+  String get leagueOpenDelivery => 'Abrir la entrega';
+
+  @override
+  String get leagueClosePlayed => 'Fases jugadas';
+
+  @override
+  String get leagueCloseDelivered => 'Premios entregados';
+
+  @override
+  String leagueOf(int done, int total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get leagueCloseNow => 'Cerrar la liga ahora';
+
+  @override
+  String leagueCloseUndelivered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltan $count categorías por entregar.',
+      one: 'Falta 1 categoría por entregar.',
+    );
+    return '$_temp0 Puedes cerrarla igual y entregarlas después.';
+  }
+
+  @override
+  String get leaguePrizesTitle => 'Entrega de premios';
+
+  @override
+  String leaguePrizesProgress(int done, int total) {
+    return '$done de $total categorías entregadas';
+  }
+
+  @override
+  String get leaguePrizesSub =>
+      'Clasificación final de la liga. Al entregar, se avisa si luego cambia el podio.';
+
+  @override
+  String get leaguePrizesAllDone => 'Todo entregado';
+
+  @override
+  String get leaguePrizesAllDoneSub =>
+      'Ya puedes cerrar la liga; se puede reabrir.';
+
+  @override
+  String leaguePrizesAll(int count) {
+    return 'Todas ($count)';
+  }
+
+  @override
+  String leaguePrizesTodo(int count) {
+    return 'Por entregar ($count)';
+  }
+
+  @override
+  String leaguePrizesDone(int count) {
+    return 'Entregadas ($count)';
+  }
+
+  @override
+  String get leaguePrizeDelivered => 'Entregado';
+
+  @override
+  String get leaguePrizeTodo => 'Por entregar';
+
+  @override
+  String get leaguePrizeWaits => 'Aún combaten';
+
+  @override
+  String get leaguePrizePending => 'Pendiente de enviar';
+
+  @override
+  String get leaguePrizeMark => 'Marcar entregado';
+
+  @override
+  String get leaguePrizeOpensLater => 'Se abre al acabar la categoría';
+
+  @override
+  String get leaguePrizeNoMedals => 'Sin medallas: nadie tiene puntos.';
+
+  @override
+  String get leaguePrizeOffline => 'Sin red: se enviará al volver la conexión.';
+
+  @override
+  String leaguePrizeChanged(String before) {
+    return 'El podio cambió después de entregar. Entonces era: $before';
+  }
+
+  @override
+  String get leaguePrizeEmpty =>
+      'Aún no hay categorías con personas en la liga.';
+
+  @override
+  String leagueAttendanceInLeague(int points) {
+    return 'Puntos por asistir: $points. Se cambian en Ajustes de la liga.';
+  }
+
+  @override
+  String get leagueCannotOpen => 'No puedes ver esta liga';
+
+  @override
+  String get leagueSeeRecord => 'Ver su ficha';
+
+  @override
+  String remarksKindOut(int match, String test) {
+    return 'Descalificación · combate $match · $test';
+  }
+
+  @override
+  String remarksKindOutNoTest(int match) {
+    return 'Descalificación · combate $match';
+  }
+
+  @override
+  String remarksAgainst(String rival) {
+    return 'contra $rival';
+  }
+
+  @override
+  String remarksClock(String clock) {
+    return 'reloj $clock';
+  }
+
+  @override
+  String get remarksOpenMatch => 'Abre el combate';
+
+  @override
+  String groupRemarksTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Advertencias y notas del grupo · $count advertencias',
+      one: 'Advertencias y notas del grupo · 1 advertencia',
+      zero: 'Advertencias y notas del grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupRemarksEmpty =>
+      'Nadie tiene advertencias, descalificaciones ni notas en este grupo.';
+
+  @override
+  String resultsGroupWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count advertencias',
+      one: '1 advertencia',
+      zero: 'Sin advertencias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get resultsOpenGroup => 'Ver clasificación';
+
+  @override
+  String resultsPoints(int points) {
+    return '$points pts';
+  }
+
+  @override
+  String get resultsCloseGroup => 'Cerrar la clasificación';
 }

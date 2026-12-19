@@ -1,3 +1,6 @@
+import 'package:brackety/features/events/data/my_event.dart';
+import 'package:brackety/features/events/state/events_providers.dart';
+import 'package:brackety/features/group_standings/data/group_remark.dart';
 import 'package:brackety/features/group_standings/data/group_standings.dart';
 import 'package:brackety/features/group_standings/ui/group_standings_screen.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
@@ -12,9 +15,49 @@ class _Repository extends Fake implements GroupStandingsRepository {
 
   GroupStandings current;
   List<String>? decided;
+  var remarksAsked = 0;
 
   @override
   Future<GroupStandings> load(GroupRef group) async => current;
+
+  // Hugo: a warning in match 1 and Lucía's note; Alba out of match 3.
+  @override
+  Future<GroupRemarks> remarks(GroupRef group) async {
+    remarksAsked++;
+    return GroupRemarks(
+      reasons: const [],
+      remarks: [
+        GroupRemark.fromJson(const {
+          'id': 'n1',
+          'competitorId': 'a',
+          'kind': 'NOTE',
+          'text': 'Llega tarde',
+          'by': 'club1',
+          'at': '2026-12-20T10:00:00Z',
+        }),
+        GroupRemark.fromJson(const {
+          'competitorId': 'b',
+          'kind': 'MATCH_WARNING',
+          'text': 'Pasar la línea del kombo con el tronco o la cabeza',
+          'match': 1,
+          'test': 'El duelo (kombo)',
+          'matchId': 'm1',
+          'rival': 'Lucía García',
+          'clockMs': 48000,
+        }),
+        GroupRemark.fromJson(const {
+          'competitorId': 'c',
+          'kind': 'MATCH_DISQUALIFICATION',
+          'text': 'Estrangulación',
+          'match': 3,
+          'test': 'Lucha pie',
+          'matchId': 'm3',
+          'rival': 'Mario Díaz',
+          'clockMs': 65000,
+        }),
+      ],
+    );
+  }
 
   @override
   Future<GroupStandings> decide(GroupRef group, List<String> order) async {
@@ -84,6 +127,7 @@ void main() {
     GroupStandings standings, {
     Size size = const Size(360, 800),
     double scale = 1,
+    Set<EventPermission> permissions = const {},
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -95,6 +139,7 @@ void main() {
       ProviderScope(
         overrides: [
           groupStandingsRepositoryProvider.overrideWithValue(repository),
+          myPermissionsProvider.overrideWith((ref, eventId) => permissions),
         ],
         child: MaterialApp(
           builder: (_, child) => ToastHost(child: child!),
@@ -176,5 +221,65 @@ void main() {
     );
     expect(find.text('Save the order'), findsNothing);
     expect(find.byTooltip('Tied'), findsNWidgets(2));
+  });
+
+  // The group's sheet (Raul, 2026-12-18): why each warning was given, only for the club and the
+  // group's mat manager; the others read the numbers.
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('the club sees every warning of the group, against whom and '
+        'when, on $device', (tester) async {
+      await open(
+        tester,
+        tie(),
+        size: size,
+        permissions: const {EventPermission.control},
+      );
+
+      final list = find.text('Group warnings and notes · 2 warnings');
+      await tester.scrollUntilVisible(
+        list,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(list, findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Estrangulación'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        find.text('Pasar la línea del kombo con el tronco o la cabeza'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('against Lucía García · clock 0:48 · removed from the match'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Disqualification · match 3 · Lucha pie'),
+        findsOneWidget,
+      );
+      expect(find.text('Llega tarde'), findsOneWidget);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('who only views reads the table and opens nobody', (
+    tester,
+  ) async {
+    final repository = await open(
+      tester,
+      tie(),
+      permissions: const {EventPermission.view},
+    );
+
+    await tester.tap(find.text('Lucía García'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.textContaining('Group warnings and notes'), findsNothing);
+    expect(repository.remarksAsked, 0);
   });
 }

@@ -14,6 +14,7 @@ import '../../match/ui/timeline_list.dart';
 import '../../match/ui/undo_text.dart';
 import '../../offline/state/board_providers.dart';
 import '../../offline/ui/sync_status_icon.dart';
+import '../../rulebook/rulebook_ui.dart';
 import '../state/bell.dart';
 import '../state/match_controller.dart';
 import 'board_scale.dart';
@@ -21,6 +22,7 @@ import 'clock_bar.dart';
 import 'live_board.dart';
 import 'match_corrections.dart';
 import 'scoreboard_band.dart';
+import 'test_change_notice.dart';
 import 'warnings_sheet.dart';
 
 /// How long the "undone" message stays.
@@ -66,7 +68,10 @@ class ScoreboardScreen extends ConsumerWidget {
                     child: AsyncView(
                       value: match,
                       onRetry: () => ref.invalidate(provider),
-                      data: (view) => _board(context, ref, view, leave),
+                      data: (view) => TestChangeNotice(
+                        view: view,
+                        child: _board(context, ref, view, leave),
+                      ),
                     ),
                   ),
                 ],
@@ -138,6 +143,8 @@ class ScoreboardScreen extends ConsumerWidget {
       titleSpacing: 0,
       title: view == null ? null : BandTitle(view: view),
       actions: [
+        if (view?.eventId case final eventId?)
+          RulebookButton(eventId: eventId, test: view!.test),
         const SyncStatusIcon(),
         if (view != null)
           IconButton(

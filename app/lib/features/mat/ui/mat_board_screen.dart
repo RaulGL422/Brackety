@@ -14,19 +14,23 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../control/control_ui.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
+import '../../group_standings/state/group_remarks.dart';
 import '../../match/data/mat_board.dart';
 import '../../match/data/match_view.dart';
 import '../../match/ui/fighter_text.dart';
+import '../../match/ui/winner_tag.dart';
 import '../../offline/state/board_providers.dart';
 import '../../offline/ui/sync_status_icon.dart';
 import '../../rulebook/rulebook_ui.dart';
 import '../../scoreboard/ui/match_corrections.dart';
 
+import '../state/mat_tests.dart';
 import 'mat_tie_alerts.dart';
 
 part 'club_mat_board.dart';
 part 'mat_queue.dart';
 part 'mat_queue_row.dart';
+part 'mat_tests_card.dart';
 
 /// A mat's board with its own header: the club watching it (with [readOnly] every match opens
 /// its timeline instead of the scoreboard) and a mat manager who opens it without the event's tabs.
@@ -455,22 +459,17 @@ class _FeaturedMatch extends ConsumerWidget {
                             : match.blueCorner,
                         withPending: readOnly,
                         large: true,
+                        score: readOnly && match.status != MatchStatus.pending
+                            ? (side == Side.red
+                                  ? match.redScore
+                                  : match.blueScore)
+                            : null,
+                        winner:
+                            match.status == MatchStatus.finished &&
+                            match.winner == side,
                       ),
                   ],
                 ),
-                if (readOnly)
-                  Semantics(
-                    label: l10n.clubMatScore(match.redScore, match.blueScore),
-                    child: ExcludeSemantics(
-                      child: Text(
-                        '${match.redScore} – ${match.blueScore}',
-                        textAlign: TextAlign.center,
-                        style: text.displaySmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
                 _Facts(match: match, group: group),
                 if (!inProgress && !readOnly)
                   Text(
@@ -623,7 +622,6 @@ class _MatchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final finished = match.status == MatchStatus.finished;
     final pending = match.status == MatchStatus.pending;
     final waiting = pending && !match.available;
@@ -640,12 +638,16 @@ class _MatchRow extends StatelessWidget {
             here: board.matNumber,
             fighter: match.red,
             corner: pending ? match.redCorner : null,
+            score: finished ? match.redScore : null,
+            winner: finished && match.winner == Side.red,
           ),
           _CornerLine(
             side: Side.blue,
             here: board.matNumber,
             fighter: match.blue,
             corner: pending ? match.blueCorner : null,
+            score: finished ? match.blueScore : null,
+            winner: finished && match.winner == Side.blue,
           ),
         ],
       ),
@@ -664,24 +666,15 @@ class _MatchRow extends StatelessWidget {
               ),
             )
           : null,
-      trailing: _trailing(theme, finished: finished, locked: locked),
+      trailing: _trailing(finished: finished, locked: locked),
       onTap: locked ? null : () => _open(context, match, readOnly),
     );
   }
 
   // On a phone the names and «Le quedan…» need the width: the menu already says the row
   // does something, so no chevron beside it (the rehearsal of the Trofeo cut them off).
-  Widget _trailing(
-    ThemeData theme, {
-    required bool finished,
-    required bool locked,
-  }) {
-    if (finished) {
-      return Text(
-        '${match.redScore} - ${match.blueScore}',
-        style: theme.textTheme.headlineSmall,
-      );
-    }
+  Widget? _trailing({required bool finished, required bool locked}) {
+    if (finished) return null;
     final menu = match.status == MatchStatus.pending && onControl != null
         ? _matchMenu(board, match, readOnly, onControl!)
         : null;
@@ -760,6 +753,8 @@ class _CornerLine extends StatelessWidget {
     this.corner,
     this.withPending = true,
     this.large = false,
+    this.score,
+    this.winner = false,
   });
 
   final Side side;
@@ -770,6 +765,12 @@ class _CornerLine extends StatelessWidget {
   final CornerState? corner;
   final bool withPending;
   final bool large;
+
+  /// A started match: this side's points, beside the name so nobody reads them as the rival's.
+  final int? score;
+
+  /// A finished match this side won: «Gana» and the name in bold.
+  final bool winner;
 
   @override
   Widget build(BuildContext context) {
@@ -803,7 +804,13 @@ class _CornerLine extends StatelessWidget {
         ),
     ];
     return Semantics(
-      label: ['$corner: ${fighter.label(l10n)}', ?members, ?where].join('. '),
+      label: [
+        '$corner: ${fighter.label(l10n)}',
+        if (score != null) '$score',
+        if (winner) l10n.winnerBadge,
+        ?members,
+        ?where,
+      ].join('. '),
       excludeSemantics: true,
       child: large
           ? IntrinsicHeight(
@@ -824,11 +831,33 @@ class _CornerLine extends StatelessWidget {
                                 .onSurfaceVariant,
                           ),
                         ),
-                        Text(fighter.label(l10n), style: text.titleLarge),
+                        Wrap(
+                          spacing: AppSpacing.s,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              fighter.label(l10n),
+                              style: text.titleLarge?.copyWith(
+                                fontWeight: winner ? FontWeight.w800 : null,
+                              ),
+                            ),
+                            if (winner) const WinnerTag(),
+                          ],
+                        ),
                         ...details,
                       ],
                     ),
                   ),
+                  if (score != null)
+                    Center(
+                      child: Text(
+                        '$score',
+                        style: text.displaySmall?.copyWith(
+                          fontWeight: winner ? FontWeight.w800 : null,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
                 ],
               ),
             )
@@ -848,16 +877,33 @@ class _CornerLine extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        fighter.label(l10n),
-                        style: fighter.teamNumber == null
-                            ? null
-                            : const TextStyle(fontWeight: FontWeight.bold),
+                      Wrap(
+                        spacing: AppSpacing.s,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            fighter.label(l10n),
+                            style: winner
+                                ? const TextStyle(fontWeight: FontWeight.w800)
+                                : fighter.teamNumber == null
+                                ? null
+                                : const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          if (winner) const WinnerTag(),
+                        ],
                       ),
                       ...details,
                     ],
                   ),
                 ),
+                if (score != null)
+                  Text(
+                    '$score',
+                    style: text.titleLarge?.copyWith(
+                      fontWeight: winner ? FontWeight.w800 : null,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
               ],
             ),
     );
@@ -882,7 +928,7 @@ class _Mark extends StatelessWidget {
   );
 }
 
-class _GroupCard extends StatelessWidget {
+class _GroupCard extends ConsumerWidget {
   const _GroupCard({required this.group, this.eventId, this.control});
 
   final BoardGroup group;
@@ -894,7 +940,7 @@ class _GroupCard extends StatelessWidget {
   final Widget? control;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return Card(
@@ -924,7 +970,9 @@ class _GroupCard extends StatelessWidget {
                 style: text.bodySmall,
               ),
             const SizedBox(height: AppSpacing.s),
-            if (eventId case final eventId?)
+            // The medal table sees only who gets each medal (Raul, 2026-12-18).
+            if (eventId case final eventId?
+                when !ref.watch(seesOnlyPodiumsProvider(eventId)))
               TextButton.icon(
                 icon: const Icon(Icons.leaderboard_outlined),
                 label: Text(l10n.groupStandingsAction),

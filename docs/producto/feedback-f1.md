@@ -19,7 +19,6 @@ Fuente: Raul, 2026-11-16. Las tareas salen de aquí hacia `roadmap.md`.
 - Gravedad **crítica**: cambia quién puntúa. Hubo que apañarlo in situ.
 - Causa a investigar: el formulario de crear grupo de equipos deduce el rol por el orden o el índice del hueco, no por un dato explícito.
 - Propuesta: cada hueco lleva su tipo (`real` / `comodín`) explícito de punta a punta (UI → API → BD). Test de regresión con el comodín elegido primero y en cada posición.
-- Revisar los datos de la F1 en la Pi tras el apaño: que la clasificación de la liga no arrastre puntos de más o de menos.
 
 ## Peticiones nuevas
 ### F1-3 · Puntos fuera de tiempo

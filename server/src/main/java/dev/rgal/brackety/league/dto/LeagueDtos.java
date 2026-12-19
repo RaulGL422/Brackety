@@ -35,7 +35,8 @@ public final class LeagueDtos {
             List<DisciplineResponse> disciplines,
             Integer plannedPhases,
             boolean closed,
-            List<PlannedPhase> plan) {}
+            List<PlannedPhase> plan,
+            int attendancePoints) {}
 
     /**
      * A phase still to prepare (docs/producto/asistente-eventos.md): what the club knows of it; all but its number and
@@ -61,7 +62,8 @@ public final class LeagueDtos {
             String discipline,
             int participants,
             PhaseState state,
-            String place) {
+            String place,
+            int attendancePoints) {
 
         public static PhaseResponse of(Event e, int participants) {
             return new PhaseResponse(
@@ -72,7 +74,8 @@ public final class LeagueDtos {
                     e.getSport().code(),
                     participants,
                     e.phaseState(),
-                    e.setup().getPlace());
+                    e.setup().getPlace(),
+                    e.getAttendancePoints());
         }
     }
 
@@ -135,18 +138,24 @@ public final class LeagueDtos {
             List<String> warningReasons,
             ScoringRules scoring) {}
 
-    /** {@code plannedPhases} and {@code plan}: null keeps them; the plan holds the phases still to prepare. */
+    /**
+     * {@code plannedPhases} and {@code plan}: null keeps them; the plan holds the phases still to prepare.
+     * {@code attendancePoints}: null keeps them; else every phase gets them but those in {@code phaseAttendance}
+     * (phase number → its own points).
+     */
     public record LeagueRequest(
             @NotBlank @Size(max = 120) String name,
             @NotNull @Valid Podium podium,
             @NotNull @Size(max = 30) List<@NotNull @Valid CategoryPodiumDto> categoryPodiums,
             Boolean globalStandings,
             @Min(1) @Max(20) Integer plannedPhases,
-            @Size(max = 19) List<@NotNull @Valid PlannedPhase> plan) {
+            @Size(max = 19) List<@NotNull @Valid PlannedPhase> plan,
+            @Min(0) @Max(100) Integer attendancePoints,
+            @Size(max = 20) Map<@NotNull Integer, @NotNull @Min(0) @Max(100) Integer> phaseAttendance) {
 
         public LeagueRequest(
                 String name, Podium podium, List<CategoryPodiumDto> categoryPodiums, Boolean globalStandings) {
-            this(name, podium, categoryPodiums, globalStandings, null, null);
+            this(name, podium, categoryPodiums, globalStandings, null, null, null, null);
         }
     }
 

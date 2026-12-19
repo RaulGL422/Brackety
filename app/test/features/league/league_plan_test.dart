@@ -1,4 +1,5 @@
 import 'package:brackety/features/events/data/my_event.dart';
+import 'package:brackety/features/events/state/events_providers.dart';
 import 'package:brackety/features/league/data/league_models.dart';
 import 'package:brackety/features/league/data/league_repository.dart';
 import 'package:brackety/features/league/ui/league_plan.dart';
@@ -14,7 +15,6 @@ class _Repository extends Fake implements LeagueRepository {
 
   final League answer;
   final saved = <(int?, List<PlannedPhase>?)>[];
-  final closed = <bool>[];
 
   @override
   Future<League> save(
@@ -25,20 +25,16 @@ class _Repository extends Fake implements LeagueRepository {
     required bool globalStandings,
     int? plannedPhases,
     List<PlannedPhase>? plan,
+    int? attendancePoints,
+    Map<int, int>? phaseAttendance,
   }) async {
     saved.add((plannedPhases, plan));
-    return answer;
-  }
-
-  @override
-  Future<League> close(String eventId, {required bool closed}) async {
-    this.closed.add(closed);
     return answer;
   }
 }
 
 /// A league of 3 phases with the first played (docs/producto/asistente-eventos.md).
-League _league({bool closed = false}) => League(
+League _league() => League(
   name: 'Liga Escuelas Sur',
   podium: const Podium(firsts: 2, seconds: 2, thirds: 3),
   categoryPodiums: const [],
@@ -61,7 +57,6 @@ League _league({bool closed = false}) => League(
     ),
   ],
   plannedPhases: 3,
-  closed: closed,
   plan: [
     PlannedPhase(
       number: 2,
@@ -91,7 +86,10 @@ void main() {
     final repository = _Repository(league);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [leagueRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          leagueRepositoryProvider.overrideWithValue(repository),
+          clubPhasesProvider.overrideWith((ref, _) async => const []),
+        ],
         child: MaterialApp(
           builder: (_, child) => ToastHost(child: child!),
           theme: lightTheme(),
@@ -102,7 +100,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: ListView(
-              children: [LeaguePlanSection(eventId: 'e1', league: league)],
+              children: [LeaguePhasesPage(eventId: 'e1', league: league)],
             ),
           ),
         ),
@@ -113,9 +111,7 @@ void main() {
   }
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets('the league plans its phases and closes on $device', (
-      tester,
-    ) async {
+    testWidgets('the league plans its phases on $device', (tester) async {
       final repository = await open(tester, size, _league());
 
       // Every phase to come, also the one nothing is known of yet.
@@ -130,26 +126,8 @@ void main() {
       expect(count, 4);
       expect([for (final p in plan!) p.number], [2, 3, 4]);
       expect(plan.first.place, 'Polideportivo Este');
-
-      await tester.tap(find.text(l10n.leagueClose));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, l10n.leagueClose));
-      await tester.pumpAndSettle();
-      expect(repository.closed, [true]);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       expect(tester.takeException(), isNull);
     });
   }
-
-  testWidgets('a closed league opens again without asking', (tester) async {
-    final repository = await open(
-      tester,
-      const Size(360, 800),
-      _league(closed: true),
-    );
-
-    await tester.tap(find.text(l10n.leagueReopen));
-    await tester.pumpAndSettle();
-    expect(repository.closed, [false]);
-  });
 }

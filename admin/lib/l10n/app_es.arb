@@ -473,6 +473,11 @@
   "competitionClearTitle": "¿Vaciar la competición de {name}?",
   "competitionClearBody": "Se borran todos los grupos, combates, puntuaciones y equipos. Se conservan la configuración, los tapices, los encargados y los inscritos. No se puede deshacer.",
   "competitionCleared": "Competición vaciada: {groups, plural, =1{1 grupo} other{{groups} grupos}} y {teams, plural, =1{1 equipo} other{{teams} equipos}} borrados.",
+  "eventForceFinish": "Finalizar a la fuerza",
+  "eventForceFinishTitle": "¿Finalizar {name} a la fuerza?",
+  "eventForceFinishBody": "Se finaliza aunque haya combates en curso o en revisión: quedan como están, sin jugar. Nadie puede puntuar ni cambiar nada hasta que el club lo reabra.",
+  "eventForceFinished": "Finalizado a la fuerza; queda en la auditoría.",
+  "eventFinished": "Evento finalizado",
   "reasonLabel": "Motivo",
   "reasonHelper": "Queda guardado en la auditoría.",
   "typeToConfirm": "Escribe «{name}» para confirmar",
@@ -587,6 +592,13 @@
     "placeholders": {
       "number": {
         "type": "int"
+      }
+    }
+  },
+  "@eventForceFinishTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   },

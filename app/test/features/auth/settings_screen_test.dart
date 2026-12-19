@@ -702,7 +702,7 @@ void main() {
 
       for (final title in [
         'Bell',
-        'Vibrate at the end',
+        'Vibrate 10 s before the end and at the end',
         'Keep the screen on',
       ]) {
         await scrollTo(tester, title);

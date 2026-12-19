@@ -35,8 +35,9 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
     BuildContext context,
     List<ResultsView> views,
     ResultsView view,
-    double pad,
-  ) {
+    double pad, {
+    required bool isClub,
+  }) {
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(pad, AppSpacing.l, pad, 0),
@@ -64,7 +65,7 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
             ),
           ),
           // Downloads are files: the web saves them, as the CSVs (only to measure here).
-          if (kIsWeb)
+          if (kIsWeb && isClub)
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(0, AppSizes.touchTarget),
@@ -82,13 +83,16 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
   @override
   Widget build(BuildContext context) {
     final competition = ref.watch(isCompetitionProvider(widget.eventId));
+    final isClub =
+        ref.watch(myEventProvider(widget.eventId)).value?.isClub ?? false;
     final global =
         ref.watch(leagueProvider(widget.eventId)).value?.globalStandings ??
         false;
+    // A helper reads the groups only: the rankings and downloads are the club's.
     final views = [
       if (competition) ResultsView.groups,
-      ResultsView.categories,
-      if (global) ResultsView.global,
+      if (isClub) ResultsView.categories,
+      if (isClub && global) ResultsView.global,
     ];
     final view = views.contains(_view) ? _view! : views.first;
     return LayoutBuilder(
@@ -97,7 +101,7 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _toolbar(context, views, view, pad),
+            _toolbar(context, views, view, pad, isClub: isClub),
             Expanded(
               child: switch (view) {
                 ResultsView.groups => GroupResultsView(

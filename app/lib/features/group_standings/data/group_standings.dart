@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/state/session_controller.dart';
+import 'group_remark.dart';
 import 'group_result.dart';
 import 'podium.dart';
 
@@ -58,6 +59,8 @@ class GroupStandings {
 
 /// [position]: 1 for the best, shared by those level. [place]: the medal, 1, 2 or 3, or 0 for
 /// none; tied ones share it. [tied]: in a tie for a medal that still waits, once the group is over.
+/// [decided]: placed by the mat manager's order or a tiebreak match. [warnings] counts those away from
+/// any match too ([offMatchWarnings]); [note]: the staff left one.
 class StandingsRow {
   const StandingsRow({
     required this.competitorId,
@@ -67,7 +70,10 @@ class StandingsRow {
     required this.warnings,
     required this.place,
     required this.tied,
+    this.decided = false,
     this.teamNumber,
+    this.offMatchWarnings = 0,
+    this.note = false,
     int? position,
   }) : position = position ?? place;
 
@@ -78,9 +84,12 @@ class StandingsRow {
     wins: json['wins'] as int,
     points: json['points'] as int,
     warnings: json['warnings'] as int,
+    offMatchWarnings: json['offMatchWarnings'] as int? ?? 0,
+    note: json['note'] as bool? ?? false,
     place: json['place'] as int,
     position: json['position'] as int?,
     tied: json['tied'] as bool,
+    decided: json['decided'] as bool? ?? false,
   );
 
   final String competitorId;
@@ -89,9 +98,12 @@ class StandingsRow {
   final int wins;
   final int points;
   final int warnings;
+  final int offMatchWarnings;
+  final bool note;
   final int position;
   final int place;
   final bool tied;
+  final bool decided;
 }
 
 typedef GroupRef = ({String eventId, String groupId});
@@ -152,6 +164,33 @@ class GroupStandingsRepository {
       for (final p in response.data!)
         Podium.fromJson(p as Map<String, dynamic>),
     ];
+  }
+
+  Future<GroupRemarks> remarks(GroupRef group) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '${_path(group)}/remarks',
+    );
+    return GroupRemarks.fromJson(response.data!);
+  }
+
+  Future<GroupRemarks> addRemark(PendingRemark remark) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/events/${remark.eventId}/groups/${remark.groupId}/remarks',
+      data: {
+        'id': remark.id,
+        'competitorId': remark.competitorId,
+        'kind': remark.kind.wire,
+        'text': remark.text,
+      },
+    );
+    return GroupRemarks.fromJson(response.data!);
+  }
+
+  Future<GroupRemarks> removeRemark(GroupRef group, String remarkId) async {
+    final response = await _dio.delete<Map<String, dynamic>>(
+      '${_path(group)}/remarks/$remarkId',
+    );
+    return GroupRemarks.fromJson(response.data!);
   }
 
   /// «Premios entregados», or undone. The same call twice changes nothing.

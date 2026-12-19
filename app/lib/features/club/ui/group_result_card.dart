@@ -5,8 +5,7 @@ import '../../../core/medal.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../group_standings/data/group_result.dart';
 import '../../group_standings/data/group_standings.dart';
-import '../../group_standings/ui/standings_table.dart';
-import '../../group_standings/ui/tie_alert.dart';
+import 'group_result_parts.dart';
 
 class GroupResultCard extends StatelessWidget {
   const GroupResultCard({
@@ -14,6 +13,10 @@ class GroupResultCard extends StatelessWidget {
     required this.eventId,
     required this.group,
     required this.withCategory,
+    this.onOpen,
+    this.selected = false,
+    this.numbers = true,
+    this.manages = true,
   });
 
   final String eventId;
@@ -21,6 +24,18 @@ class GroupResultCard extends StatelessWidget {
 
   /// In a search, whose category it is.
   final bool withCategory;
+
+  /// Opens the group's sheet; null for the medal table, who sees only the medals.
+  final VoidCallback? onOpen;
+
+  /// Its sheet is the one open beside the list.
+  final bool selected;
+
+  /// Each medal's points and warnings, and the group's warnings.
+  final bool numbers;
+
+  /// Settles a tie that waits: the club and the mat managers.
+  final bool manages;
 
   /// The state beside the title, or under it when there is no room.
   Widget _heading(BuildContext context, String title) => Wrap(
@@ -59,10 +74,12 @@ class GroupResultCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.m),
         side: BorderSide(
-          color: pending != null
+          color: selected
+              ? colors.action
+              : pending != null
               ? colors.warning
               : theme.colorScheme.outlineVariant,
-          width: pending != null ? 2 : 1,
+          width: selected || pending != null ? 2 : 1,
         ),
       ),
       child: Padding(
@@ -83,8 +100,43 @@ class GroupResultCard extends StatelessWidget {
               Text(l10n.resultsNotStarted)
             else
               ..._rows(context, medals, pending),
+            if (onOpen != null) _footer(context, l10n),
           ],
         ),
+      ),
+    );
+  }
+
+  /// How many warnings the group has, and the way into its sheet.
+  Widget _footer(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final warnings = group.rows.fold(0, (sum, r) => sum + r.warnings);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.s),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpacing.s,
+        children: [
+          if (numbers && group.state != GroupState.todo)
+            Text(
+              l10n.resultsGroupWarnings(warnings),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: warnings > 0
+                    ? BracketyColors.of(context).warning
+                    : theme.colorScheme.onSurfaceVariant,
+                fontWeight: warnings > 0 ? FontWeight.w700 : null,
+              ),
+            ),
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, AppSizes.touchTarget),
+            ),
+            onPressed: onOpen,
+            icon: const Icon(Icons.leaderboard_outlined),
+            label: Text(l10n.resultsOpenGroup),
+          ),
+        ],
       ),
     );
   }
@@ -99,10 +151,17 @@ class GroupResultCard extends StatelessWidget {
     var boxed = false;
     for (final r in medals) {
       if (pending == null || !r.tied) {
-        rows.add(_MedalRow(row: r));
+        rows.add(_MedalRow(row: r, numbers: numbers));
       } else if (!boxed) {
         boxed = true;
-        rows.add(_TieBox(eventId: eventId, group: group, pending: pending));
+        rows.add(
+          GroupTieBox(
+            eventId: eventId,
+            group: group,
+            pending: pending,
+            manages: manages,
+          ),
+        );
       }
     }
     return rows;
@@ -182,9 +241,10 @@ class _StateChip extends StatelessWidget {
 }
 
 class _MedalRow extends StatelessWidget {
-  const _MedalRow({required this.row});
+  const _MedalRow({required this.row, required this.numbers});
 
   final ResultRow row;
+  final bool numbers;
 
   @override
   Widget build(BuildContext context) {
@@ -223,93 +283,9 @@ class _MedalRow extends StatelessWidget {
               ],
             ),
           ),
+          if (numbers) MedalNumbers(row: row),
         ],
       ),
     );
   }
-}
-
-/// Where the tied ones stand: who they are, what waits and the action that settles it.
-class _TieBox extends StatelessWidget {
-  const _TieBox({
-    required this.eventId,
-    required this.group,
-    required this.pending,
-  });
-
-  final String eventId;
-  final GroupResult group;
-  final PendingTie pending;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = BracketyColors.of(context);
-    final tied = group.tied;
-    final names = [
-      for (final r in tied)
-        r.teamNumber == null ? r.name : l10n.teamName(r.teamNumber!),
-    ];
-    final place = tied.first.position;
-    final ref = (eventId: eventId, groupId: group.groupId);
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: AppSpacing.s),
-      padding: const EdgeInsets.all(AppSpacing.m),
-      decoration: BoxDecoration(
-        color: colors.warningContainer,
-        borderRadius: BorderRadius.circular(AppRadius.s),
-      ),
-      child: DefaultTextStyle.merge(
-        style: TextStyle(color: colors.onWarningContainer),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.s,
-          children: [
-            Text(_text(l10n, names, place)),
-            _action(context, ref, names, tied, place),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _text(AppLocalizations l10n, List<String> names, int place) =>
-      switch (pending) {
-        PendingTie.decide => l10n.resultsTieDecide(
-          tieNames(l10n, names),
-          place,
-        ),
-        PendingTie.match => l10n.resultsTieMatch(tieNames(l10n, names), place),
-        PendingTie.matchRunning => l10n.tiebreakMatchRunning,
-      };
-
-  /// The club orders them by hand, or adds the match; nothing while it is played.
-  Widget _action(
-    BuildContext context,
-    GroupRef ref,
-    List<String> names,
-    List<ResultRow> tied,
-    int place,
-  ) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: switch (pending) {
-      PendingTie.decide => FilledButton(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(0, AppSizes.touchTarget),
-        ),
-        onPressed: () => decideTie(
-          context,
-          group: ref,
-          number: group.groupNumber,
-          tied: [
-            for (final (i, r) in tied.indexed)
-              (id: r.competitorId, name: names[i], place: place),
-          ],
-        ),
-        child: Text(AppLocalizations.of(context).resultsTieDecideAction(place)),
-      ),
-      PendingTie.match => TiebreakMatchButton(group: ref),
-      PendingTie.matchRunning => const SizedBox.shrink(),
-    },
-  );
 }

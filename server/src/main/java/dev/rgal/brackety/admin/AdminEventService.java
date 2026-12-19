@@ -14,6 +14,8 @@ import dev.rgal.brackety.admin.dto.AdminEventDtos.Team;
 import dev.rgal.brackety.admin.dto.AdminEventDtos.TeamPerson;
 import dev.rgal.brackety.auth.admin.AdminAuditLog;
 import dev.rgal.brackety.event.EventException;
+import dev.rgal.brackety.event.EventPhase;
+import dev.rgal.brackety.event.PhaseState;
 import dev.rgal.brackety.event.StaffNames;
 import dev.rgal.brackety.grouping.CompetitionCleanup;
 import dev.rgal.brackety.grouping.MatPlanner;
@@ -88,14 +90,18 @@ class AdminEventService {
     private final MatPlanner planner;
     private final StaffNames staffNames;
 
+    private final EventPhase phase;
+
     AdminEventService(
             JdbcClient jdbc,
             MatchReset matchReset,
             CompetitionCleanup cleanup,
             AdminAuditLog audit,
             MatPlanner planner,
-            StaffNames staffNames) {
+            StaffNames staffNames,
+            EventPhase phase) {
         this.staffNames = staffNames;
+        this.phase = phase;
         this.jdbc = jdbc;
         this.matchReset = matchReset;
         this.cleanup = cleanup;
@@ -144,7 +150,7 @@ class AdminEventService {
     @Transactional(readOnly = true)
     public EventDetail detail(UUID eventId) {
         var head = jdbc.sql("""
-                        select e.id, e.name, e.event_date, a.email,
+                        select e.id, e.name, e.event_date, a.email, e.started_at, e.finished_at,
                                (select count(*) from participant p where p.event_id = e.id) as entry_count
                         from event e join account a on a.id = e.owner_account_id
                         where e.id = :eventId""")
@@ -155,6 +161,9 @@ class AdminEventService {
                         rs.getObject("event_date", LocalDate.class),
                         rs.getString("email"),
                         rs.getInt("entry_count"),
+                        rs.getObject("finished_at") != null
+                                ? PhaseState.FINISHED
+                                : rs.getObject("started_at") == null ? PhaseState.NOT_STARTED : PhaseState.IN_PROGRESS,
                         List.of(),
                         List.of(),
                         List.of()))
@@ -167,6 +176,7 @@ class AdminEventService {
                 head.date(),
                 head.ownerEmail(),
                 head.entries(),
+                head.phaseState(),
                 mats(eventId, groups),
                 groups,
                 teams(eventId));
@@ -336,5 +346,12 @@ class AdminEventService {
         audit.competitionCleared(eventId, reason.strip());
         log.info("Superadmin cleared event {}: {} groups, {} teams", eventId, cleared.groups(), cleared.teams());
         return new Cleared(cleared.groups(), cleared.teams());
+    }
+
+    @Transactional
+    public void forceFinish(UUID eventId, String reason) {
+        phase.forceFinish(eventId);
+        audit.control(eventId, "phase force-finished: " + reason.strip());
+        log.info("Superadmin force-finished event {}", eventId);
     }
 }

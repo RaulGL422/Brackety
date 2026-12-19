@@ -16,3 +16,8 @@ final leagueCandidatesProvider = FutureProvider.autoDispose
     .family<List<LeagueCandidate>, String>(
       (ref, eventId) => ref.watch(leagueRepositoryProvider).candidates(eventId),
     );
+
+final leaguePrizesProvider = FutureProvider.autoDispose
+    .family<List<LeaguePrize>, String>(
+      (ref, eventId) => ref.watch(leagueRepositoryProvider).prizes(eventId),
+    );

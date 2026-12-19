@@ -20,6 +20,8 @@ MatBoard localBoard(
           status: view.status,
           redScore: view.red.points,
           blueScore: view.blue.points,
+          winner: () =>
+              view.status == MatchStatus.finished ? view.winner : null,
         ),
       }.copyWith(inReview: m.inReview || inReview.contains(m.id)),
   ];

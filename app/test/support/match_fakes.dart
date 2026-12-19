@@ -67,7 +67,9 @@ MatchView matchView({
   Duration length = const Duration(minutes: 2),
   int pointsLimit = 15,
   String? test,
+  MatchProgress? progress,
 }) => MatchView(
+  progress: progress,
   warningReasons: warningReasons,
   scoring: scoring,
   needsExtraTime: needsExtraTime,
