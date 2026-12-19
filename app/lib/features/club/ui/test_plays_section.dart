@@ -2,6 +2,7 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/count_stepper.dart';
+import '../../../core/full_screen_form.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_test.dart';
 import '../../events/data/settings_input.dart';
@@ -185,9 +186,9 @@ class TestPlaysSection extends StatelessWidget {
             secondary: byKey.containsKey(c.key)
                 ? TextButton(
                     onPressed: () async {
-                      final edited = await showDialog<TestPlay>(
-                        context: context,
-                        builder: (_) => _VariantDialog(
+                      final edited = await showFullScreen<TestPlay>(
+                        context,
+                        _VariantDialog(
                           label: c.label,
                           play: byKey[c.key]!,
                           baseActions: baseActions,
@@ -272,9 +273,8 @@ class _VariantDialogState extends State<_VariantDialog> {
     final l10n = AppLocalizations.of(context);
     final core = CoreLocalizations.of(context);
     final own = _actions;
-    return AlertDialog(
+    return FullScreenForm(
       title: Text(l10n.testVariantTitle(widget.label)),
-      scrollable: true,
       content: Form(
         key: _form,
         child: Column(

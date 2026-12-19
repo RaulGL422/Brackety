@@ -12,15 +12,15 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/api_error.dart';
 import '../../events/data/club_repository.dart';
 import '../../events/data/event_settings.dart';
-import '../../events/data/my_event.dart';
 import '../../events/data/settings_input.dart';
-import '../../events/data/staff_member.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import '../../league/state/league_providers.dart';
-import '../../staff/ui/qr_access_section.dart';
-import '../../staff/ui/staff_section.dart';
+import '../../staff/state/staff_people.dart';
 import 'club_panel_screen.dart';
+import 'staff_add_page.dart';
+import 'staff_list_page.dart';
+import 'staff_person_page.dart';
 
 /// The event's fields: name, date, match rules and attendance points. They save with a button (an
 /// autosave that silently skipped an invalid field lost a new mat, Raul 2026-11-23). The mats and
@@ -164,6 +164,30 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
           maxLength: 120,
           onChanged: (_) => _change(() {}),
           onFieldSubmitted: (_) => _save(),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        Semantics(
+          header: true,
+          child: Text(l10n.eventFormat, style: text.titleMedium),
+        ),
+        Card(
+          margin: const EdgeInsets.only(top: AppSpacing.s),
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.check_circle),
+                title: Text(l10n.eventFormatGroups),
+                subtitle: Text(l10n.eventFormatGroupsHint),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                enabled: false,
+                leading: const Icon(Icons.lock_outline),
+                title: Text(l10n.eventFormatKnockout),
+                subtitle: Text(l10n.eventFormatKnockoutHint),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.xl),
         Text(l10n.settingsMatchRules, style: text.titleMedium),
@@ -462,133 +486,33 @@ class _SaveBar extends StatelessWidget {
 // No limit is an empty field.
 String _limitText(int limit) => limit == 0 ? '' : '$limit';
 
-/// The person behind one staff account; saved once the club stops typing, like the event's name.
-class _StaffNameField extends ConsumerStatefulWidget {
-  const _StaffNameField({
-    super.key,
-    required this.eventId,
-    required this.member,
-  });
-
-  final String eventId;
-  final StaffMember member;
-
-  @override
-  ConsumerState<_StaffNameField> createState() => _StaffNameFieldState();
-}
-
-class _StaffNameFieldState extends ConsumerState<_StaffNameField> {
-  late final _name = TextEditingController(
-    text: widget.member.personName ?? '',
-  );
-  late var _saved = widget.member.personName ?? '';
-  Timer? _typing;
-
-  @override
-  void dispose() {
-    _typing?.cancel();
-    _name.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    _typing?.cancel();
-    final name = _name.text.trim();
-    if (name == _saved) return;
-    final l10n = AppLocalizations.of(context);
-    final toasts = Toasts.of(context);
-    final savedText = CoreLocalizations.of(context).saved;
-    try {
-      await ref
-          .read(clubRepositoryProvider)
-          .saveStaffName(widget.eventId, widget.member.id, name);
-      _saved = name;
-      ref.invalidate(matsOverviewProvider(widget.eventId));
-      toasts.show(
-        savedText,
-        kind: ToastKind.success,
-        duration: const Duration(seconds: 1),
-      );
-    } on DioException catch (e) {
-      toasts.show(saveErrorMessage(l10n, e), kind: ToastKind.error);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final roles = widget.member.roles
-        .map(
-          (r) => r == 'MAT_MANAGER' ? l10n.staffMatManager : l10n.staffHelper,
-        )
-        .join(', ');
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.s),
-      child: TextField(
-        controller: _name,
-        maxLength: 80,
-        decoration: InputDecoration(
-          labelText: '${widget.member.username} · $roles',
-          hintText: l10n.staffNameHint,
-          counterText: '',
-        ),
-        textCapitalization: TextCapitalization.words,
-        onChanged: (_) {
-          _typing?.cancel();
-          _typing = Timer(const Duration(milliseconds: 800), _save);
-        },
-        onSubmitted: (_) => _save(),
-      ),
-    );
-  }
-}
-
-/// «Personal»: who helps and mat managers with their names and permissions, invitations, QR accesses and
-/// who downloaded personal data.
-class StaffSettings extends StatelessWidget {
+/// «Personal»: the list of people, or the page [item] opens.
+class StaffSettings extends ConsumerWidget {
   const StaffSettings({
     super.key,
     required this.eventId,
     required this.settings,
+    this.item,
   });
 
   final String eventId;
   final EventSettings settings;
 
+  /// A person's page (their account id), `new`, or `qr-<access id>` right after creating it; null, the list.
+  final String? item;
+
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l10n.staffHint, style: text.bodySmall),
-        for (final member in settings.staff)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: _StaffNameField(
-                  key: ValueKey(member.id),
-                  eventId: eventId,
-                  member: member,
-                ),
-              ),
-              StaffPermissionsButton(eventId: eventId, member: member),
-              StaffRemoveButton(eventId: eventId, member: member),
-            ],
-          ),
-        const SizedBox(height: AppSpacing.s),
-        StaffInvitations(eventId: eventId),
-        const SizedBox(height: AppSpacing.xl),
-        QrAccessSection(
-          eventId: eventId,
-          managersByMat: settings.managersByMat,
-          hasGrouper: settings.staff.any(
-            (m) => m.permissions.contains(EventPermission.groups),
-          ),
-        ),
-      ],
-    );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final item = this.item;
+    if (item == 'new') return StaffAddPage(eventId: eventId);
+    if (item != null && item.startsWith('qr-')) {
+      final fresh = ref.watch(freshAccessesProvider)[item.substring(3)];
+      if (fresh != null) return StaffQrPage(eventId: eventId, access: fresh);
+    }
+    if (settings.staff.where((m) => m.id == item).firstOrNull
+        case final member?) {
+      return StaffPersonPage(eventId: eventId, member: member);
+    }
+    return StaffList(eventId: eventId, settings: settings);
   }
 }

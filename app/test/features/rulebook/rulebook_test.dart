@@ -1,4 +1,6 @@
 import 'package:brackety/core/download/file_download.dart';
+import 'package:brackety/features/rulebook/documents.dart';
+import 'package:brackety/features/rulebook/documents_ui.dart';
 import 'package:brackety/features/rulebook/rulebook.dart';
 import 'package:brackety/features/rulebook/rulebook_ui.dart';
 import 'package:brackety/features/rulebook/rulebook_viewer.dart';
@@ -69,6 +71,7 @@ void main() {
   Widget app(Widget child) => ProviderScope(
     overrides: [
       rulebookRepositoryProvider.overrideWithValue(rulebooks),
+      documentsProvider.overrideWith((ref, eventId) async => []),
       pickFilesProvider.overrideWithValue(pick),
       saveFileProvider.overrideWithValue((name, bytes, mimeType) async {
         saved.add(bytes);
@@ -175,13 +178,13 @@ void main() {
   testWidgets('the mat manager sees the button only when the phase has one', (
     tester,
   ) async {
-    await tester.pumpWidget(app(const RulebookButton(eventId: 'e1')));
+    await tester.pumpWidget(app(const DocumentsButton(eventId: 'e1')));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.menu_book_outlined), findsNothing);
 
     rulebooks.bytes = [1, 2, 3];
     await tester.pumpWidget(
-      app(const RulebookButton(key: ValueKey('again'), eventId: 'e2')),
+      app(const DocumentsButton(key: ValueKey('again'), eventId: 'e2')),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.menu_book_outlined));
@@ -201,7 +204,7 @@ void main() {
         (testId: 't2', testName: 'Randori', fileName: 'r.pdf', sizeBytes: 3),
       ];
     await tester.pumpWidget(
-      app(const RulebookButton(eventId: 'e1', test: 'Randori')),
+      app(const DocumentsButton(eventId: 'e1', test: 'Randori')),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.menu_book_outlined));
@@ -215,11 +218,11 @@ void main() {
   testWidgets(
     'a rulebook uploaded or replaced meanwhile shows without a reload',
     (tester) async {
-      await tester.pumpWidget(app(const RulebookButton(eventId: 'e1')));
+      await tester.pumpWidget(app(const DocumentsButton(eventId: 'e1')));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.menu_book_outlined), findsNothing);
       final container = ProviderScope.containerOf(
-        tester.element(find.byType(RulebookButton)),
+        tester.element(find.byType(DocumentsButton)),
       );
 
       // Another device uploads it and the server says the event's settings changed.
@@ -250,7 +253,7 @@ void main() {
     rulebooks.bytes = [1, 2, 3];
     // On opening the mat and again on tapping the button.
     rulebooks.pdfFailures = 2;
-    await tester.pumpWidget(app(const RulebookButton(eventId: 'e1')));
+    await tester.pumpWidget(app(const DocumentsButton(eventId: 'e1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.menu_book_outlined));
     await tester.pumpAndSettle();
@@ -285,7 +288,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       rulebooks.bytes = [1, 2, 3];
-      await tester.pumpWidget(app(const RulebookButton(eventId: 'e1')));
+      await tester.pumpWidget(app(const DocumentsButton(eventId: 'e1')));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.menu_book_outlined));
       await tester.pumpAndSettle();

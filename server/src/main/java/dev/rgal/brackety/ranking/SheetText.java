@@ -1,8 +1,8 @@
 package dev.rgal.brackety.ranking;
 
+import dev.rgal.brackety.event.Sex;
 import dev.rgal.brackety.grouping.Competitor;
 import dev.rgal.brackety.grouping.Match;
-import dev.rgal.brackety.participant.Sex;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;

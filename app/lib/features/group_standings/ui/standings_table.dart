@@ -1,20 +1,25 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/state/events_providers.dart';
 import '../data/group_standings.dart';
 
-/// A group's table: place, name, and the three numbers that decide it in labelled columns
-/// (wins, points, warnings), the tied ones marked. With [onTap] each row opens the student's
+/// A group's table: place, name, and three numbers in labelled columns, the tied ones marked: wins,
+/// points and warnings in a league's phase; wins, losses and warnings in a competition, where the
+/// points add up to nothing (Raul, 2026-12-19). With [onTap] each row opens the student's
 /// warnings and notes; [selectedId] is the one open.
-class StandingsTable extends StatelessWidget {
+class StandingsTable extends ConsumerWidget {
   const StandingsTable({
     super.key,
+    required this.eventId,
     required this.rows,
     this.onTap,
     this.selectedId,
   });
 
+  final String eventId;
   final List<StandingsRow> rows;
   final ValueChanged<StandingsRow>? onTap;
   final String? selectedId;
@@ -24,10 +29,7 @@ class StandingsTable extends StatelessWidget {
   // Room for the flag of a warning away from any match.
   static const _warnings = _number + 16;
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+  Widget _head(AppLocalizations l10n, ThemeData theme, bool points) {
     final head = theme.textTheme.labelMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -43,36 +45,48 @@ class StandingsTable extends StatelessWidget {
             ),
           ),
         );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Row(
+        children: [
+          SizedBox(
+            width: _place,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(l10n.standingsColPlace, style: head),
+            ),
+          ),
+          Expanded(child: Text(l10n.standingsColName, style: head)),
+          column(l10n.standingsColWins, l10n.standingsColWinsFull),
+          if (points)
+            column(l10n.standingsColPoints, l10n.standingsColPointsFull)
+          else
+            column(l10n.standingsColLosses, l10n.standingsColLossesFull),
+          column(
+            l10n.standingsColWarnings,
+            l10n.standingsColWarningsFull,
+            width: _warnings,
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final points = !ref.watch(isCompetitionProvider(eventId));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-          child: Row(
-            children: [
-              SizedBox(
-                width: _place,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(l10n.standingsColPlace, style: head),
-                ),
-              ),
-              Expanded(child: Text(l10n.standingsColName, style: head)),
-              column(l10n.standingsColWins, l10n.standingsColWinsFull),
-              column(l10n.standingsColPoints, l10n.standingsColPointsFull),
-              column(
-                l10n.standingsColWarnings,
-                l10n.standingsColWarningsFull,
-                width: _warnings,
-              ),
-            ],
-          ),
-        ),
+        _head(l10n, theme, points),
         for (final (i, row) in rows.indexed) ...[
           if (i > 0) const Divider(height: 1),
           _Row(
             row: row,
+            points: points,
             onTap: onTap == null ? null : () => onTap!(row),
             selected: row.competitorId == selectedId,
           ),
@@ -83,9 +97,15 @@ class StandingsTable extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.row, this.onTap, this.selected = false});
+  const _Row({
+    required this.row,
+    required this.points,
+    this.onTap,
+    this.selected = false,
+  });
 
   final StandingsRow row;
+  final bool points;
   final VoidCallback? onTap;
   final bool selected;
 
@@ -100,7 +120,10 @@ class _Row extends StatelessWidget {
       label: [
         l10n.standingsPlace(row.position),
         name,
-        l10n.standingsLine(row.wins, row.points, row.warnings),
+        if (points)
+          l10n.standingsLine(row.wins, row.points, row.warnings)
+        else
+          l10n.standingsLineCompetition(row.wins, row.losses, row.warnings),
         if (row.offMatchWarnings > 0) l10n.standingsOffMatchLegend,
         if (row.note) l10n.standingsNoteLegend,
         if (row.tied) l10n.standingsTied,
@@ -143,7 +166,7 @@ class _Row extends StatelessWidget {
           child: _Name(row: row, name: name),
         ),
         _Number(row.wins),
-        _Number(row.points),
+        _Number(points ? row.points : row.losses),
         _Number(
           row.warnings,
           width: StandingsTable._warnings,

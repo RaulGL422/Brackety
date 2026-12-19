@@ -34,6 +34,8 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 - Clasificación del encargado: los grupos acabados se despliegan con su tabla y los desempates decididos marcados: en PR (`feat/staff-done-standings`).
 - Pantalla de la liga y premios (`producto/premios.md`): decidido, en curso (`feat/liga`, #296). Ajuste «Premios» (B): propuesta de lo que faltaba en el canvas, esperando a Raul (`feat/premios`).
 - Pantalla de la liga y premios (`producto/premios.md`): bloque A hecho (`feat/liga`, #296); `feat/premios` en curso.
+- Rediseño de Ajustes, sesión 2 (categorías: pantalla, divisiones anidadas, falta el peso): en PR hacia `feat/ajustes-rediseno` (`feat/ajustes-categorias`).
+- Rediseño de Ajustes, sesión 3 (`producto/ajustes-rediseno.md`): en PR hacia `feat/ajustes-rediseno` (`feat/ajustes-evento`), parcial.
 - Esperando a Raul: puntuación de la F2 y las preguntas de `pendientes.md`.
 
 ## Módulos
@@ -93,4 +95,5 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | Advertencias y notas fuera de combate | `producto/competicion-2026-12-20.md` | en PR (#315) |
 | Ficha del grupo: clasificación y advertencias en Resultados, Directo y encargado | `producto/competicion-2026-12-20.md` | en PR (`feat/group-sheet`) |
 | Quién gana: puntos junto a cada nombre y «Gana» (tablero, cola, ficha, historial, descargas) | `modulos/marcador-tapiz.md` | en PR (`fix/match-winner`) |
-| Últimos resultados con quién gana, cómo acabó y filtro por tapiz | `producto/ajustes-rediseno.md` | en PR (`feat/latest-results`) |
+| Últimos resultados con quién gana, cómo acabó y filtro por tapiz | `producto/ajustes-rediseno.md` | hecho (#320) |
+| Rediseño de Ajustes y panel del club (4 sesiones) | `producto/ajustes-rediseno.md` | en curso: sesiones 1 (#321), 2 (#323), 3 (#322, #326) y 4 (#324) en `feat/ajustes-rediseno` |

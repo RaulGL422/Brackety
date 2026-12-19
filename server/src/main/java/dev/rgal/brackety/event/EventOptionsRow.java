@@ -19,6 +19,7 @@ class EventOptionsRow {
     private boolean teamCategories;
     private boolean wildcards;
     private boolean sharedMats;
+    private boolean severalSports;
 
     /** Null: the default. */
     @JdbcTypeCode(SqlTypes.JSON)
@@ -35,7 +36,7 @@ class EventOptionsRow {
     }
 
     EventOptions options() {
-        return new EventOptions(multipleTests, teamCategories, wildcards, sharedMats, podium);
+        return new EventOptions(multipleTests, teamCategories, wildcards, sharedMats, podium, severalSports);
     }
 
     void set(EventOptions options) {
@@ -43,6 +44,7 @@ class EventOptionsRow {
         teamCategories = options.teamCategories();
         wildcards = options.wildcards();
         sharedMats = options.sharedMats();
+        severalSports = options.severalSports();
         podium = options.podium().equals(PodiumRules.DEFAULT) ? null : options.podium();
     }
 }

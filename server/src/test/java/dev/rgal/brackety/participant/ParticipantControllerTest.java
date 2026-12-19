@@ -99,6 +99,37 @@ class ParticipantControllerTest extends EventApiTest {
         call(get(participants()), outsider(), PASSWORD).andExpect(status().isNotFound());
     }
 
+    @Test
+    void theClubMarksPaidWithWhoAndWhenAndNoOneElseCan() throws Exception {
+        var id = create();
+        call(get(participants()), "club1")
+                .andExpect(jsonPath("$[0].paid").value(false))
+                .andExpect(jsonPath("$[0].paidBy").doesNotExist());
+
+        call(put(participants() + "/" + id + "/paid").content("{\"paid\":true}"), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paid").value(true))
+                .andExpect(jsonPath("$.paidBy").isNotEmpty())
+                .andExpect(jsonPath("$.paidAt").isNotEmpty());
+        assertThat(jdbc.sql("select paid and paid_changed_by is not null and paid_changed_at is not null"
+                                + " from participant where id = ?")
+                        .param(UUID.fromString(id))
+                        .query(Boolean.class)
+                        .single())
+                .isTrue();
+        // What the club sees in the list, and back to not paid.
+        call(get(participants()), "club1").andExpect(jsonPath("$[0].paid").value(true));
+        call(put(participants() + "/" + id + "/paid").content("{\"paid\":false}"), "club1")
+                .andExpect(jsonPath("$.paid").value(false))
+                .andExpect(jsonPath("$.paidBy").isNotEmpty());
+
+        call(put(participants() + "/" + id + "/paid").content("{\"paid\":true}"), "ayudante1")
+                .andExpect(status().isForbidden());
+        call(put(participants() + "/" + id + "/paid").content("{\"paid\":true}"), outsider(), PASSWORD)
+                .andExpect(status().isNotFound());
+        call(get(participants()), "club1").andExpect(jsonPath("$[0].paid").value(false));
+    }
+
     private String create() throws Exception {
         var body = call(post(participants()).content(ADULT), "club1")
                 .andReturn()

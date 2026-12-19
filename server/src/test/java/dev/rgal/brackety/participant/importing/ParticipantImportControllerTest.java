@@ -12,9 +12,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import dev.rgal.brackety.event.EventApiTest;
+import dev.rgal.brackety.event.Sex;
 import dev.rgal.brackety.participant.Participant;
 import dev.rgal.brackety.participant.ParticipantRepository;
-import dev.rgal.brackety.participant.Sex;
 import dev.rgal.brackety.participant.importing.dto.ImportRow;
 import java.time.LocalDate;
 import java.util.List;

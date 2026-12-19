@@ -20,6 +20,27 @@ enum TieRule {
   };
 }
 
+/// Whether medals are given at all (Ajustes, «Premios»).
+enum Prizes {
+  none,
+  byGroup;
+
+  String get json => this == none ? 'NONE' : 'BY_GROUP';
+
+  static Prizes fromJson(Object? value) => value == 'NONE' ? none : byGroup;
+}
+
+/// How the Podios screen lists what is left to hand out.
+enum PodiumOrder {
+  latestFirst,
+  byCategory;
+
+  String get json => this == latestFirst ? 'LATEST_FIRST' : 'BY_CATEGORY';
+
+  static PodiumOrder fromJson(Object? value) =>
+      value == 'BY_CATEGORY' ? byCategory : latestFirst;
+}
+
 enum TieCriterion {
   headToHead('HEAD_TO_HEAD'),
   points('POINTS'),
@@ -44,6 +65,8 @@ class PodiumRules {
     required this.tie,
     this.criteria = const [],
     this.fallback,
+    this.prizes = Prizes.byGroup,
+    this.order = PodiumOrder.latestFirst,
   });
 
   /// The server's own until the club says otherwise.
@@ -66,6 +89,8 @@ class PodiumRules {
         ?TieCriterion.fromJson(c),
     ],
     fallback: TieRule.fromJson(json['fallback']),
+    prizes: Prizes.fromJson(json['prizes']),
+    order: PodiumOrder.fromJson(json['order']),
   );
 
   static PodiumRules? maybeFromJson(Object? json) => switch (json) {
@@ -84,11 +109,15 @@ class PodiumRules {
 
   /// For those still level after [criteria]: share, match or club.
   final TieRule? fallback;
+  final Prizes prizes;
+  final PodiumOrder order;
 
   int get medals => firsts + seconds + thirds;
 
   /// The medal of the [index]-th in a group's order, counted from 0: 1 gold, 2 silver, 3 bronze, 0 none.
-  int medal(int index) => index < firsts
+  int medal(int index) => prizes == Prizes.none
+      ? 0
+      : index < firsts
       ? 1
       : index < firsts + seconds
       ? 2
@@ -106,6 +135,8 @@ class PodiumRules {
     TieRule? tie,
     List<TieCriterion>? criteria,
     TieRule? fallback,
+    Prizes? prizes,
+    PodiumOrder? order,
   }) => PodiumRules(
     firsts: firsts ?? this.firsts,
     seconds: seconds ?? this.seconds,
@@ -113,6 +144,8 @@ class PodiumRules {
     tie: tie ?? this.tie,
     criteria: criteria ?? this.criteria,
     fallback: fallback ?? this.fallback,
+    prizes: prizes ?? this.prizes,
+    order: order ?? this.order,
   );
 
   /// Ready to send: with criteria, at least one and what follows them.
@@ -130,6 +163,8 @@ class PodiumRules {
     'tie': tie.json,
     'criteria': [for (final c in criteria) c.json],
     'fallback': fallback?.json,
+    'prizes': prizes.json,
+    'order': order.json,
   };
 
   @override
@@ -140,6 +175,8 @@ class PodiumRules {
       other.thirds == thirds &&
       other.tie == tie &&
       other.fallback == fallback &&
+      other.prizes == prizes &&
+      other.order == order &&
       other.criteria.length == criteria.length &&
       [
         for (var i = 0; i < criteria.length; i++)
@@ -153,6 +190,8 @@ class PodiumRules {
     thirds,
     tie,
     fallback,
+    prizes,
+    order,
     Object.hashAll(criteria),
   );
 }

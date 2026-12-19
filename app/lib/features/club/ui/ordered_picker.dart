@@ -1,6 +1,7 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/full_screen_form.dart';
 import '../../../l10n/gen/app_localizations.dart';
 
 /// Picks some of [items] and their order: the chosen ones first, in order, dragged or moved
@@ -12,9 +13,9 @@ Future<List<T>?> pickInOrder<T>(
   required List<T> items,
   required List<T> selected,
   required String Function(T item) label,
-}) => showDialog<List<T>>(
-  context: context,
-  builder: (_) => _OrderedPicker<T>(
+}) => showFullScreen<List<T>>(
+  context,
+  _OrderedPicker<T>(
     title: title,
     items: items,
     selected: selected,
@@ -56,7 +57,7 @@ class _OrderedPickerState<T> extends State<_OrderedPicker<T>> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final core = CoreLocalizations.of(context);
-    return AlertDialog(
+    return FullScreenForm(
       title: Text(widget.title),
       content: SizedBox(
         width: 420,

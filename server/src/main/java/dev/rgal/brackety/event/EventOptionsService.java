@@ -5,9 +5,10 @@ import dev.rgal.brackety.event.dto.EventSettingsRequest;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,13 +72,23 @@ public class EventOptionsService {
                 Objects.requireNonNullElse(request.teamCategories(), current.teamCategories()),
                 Objects.requireNonNullElse(request.wildcards(), current.wildcards()),
                 Objects.requireNonNullElse(request.sharedMats(), current.sharedMats()),
-                Objects.requireNonNullElse(podium, current.podium()));
+                Objects.requireNonNullElse(podium, current.podium()),
+                Objects.requireNonNullElse(request.severalSports(), current.severalSports()));
         var all = categories.findByEventIdOrderByMinAge(event.getId());
         if (current.teamCategories()
                 && !wanted.teamCategories()
                 && all.stream().anyMatch(c -> c.getFormat() == Format.TEAM)) {
             throw EventException.conflict(
                     "TEAM_CATEGORIES_EXIST", "Team categories stay on while a category is a team one.");
+        }
+        if (current.severalSports() != wanted.severalSports()) {
+            if (!categories.findInUse(event.getId()).isEmpty()) {
+                throw EventException.conflict(
+                        "SPORTS_MODE_LOCKED", "The sports of the event cannot change once there are groups.");
+            }
+            if (!wanted.severalSports()) {
+                event.tests().forEach(t -> t.setSportCode(null));
+            }
         }
         if (current.multipleTests() && !wanted.multipleTests()) {
             var inUse = new HashSet<>(categories.findInUse(event.getId()));
@@ -90,15 +101,10 @@ public class EventOptionsService {
         set(event.getId(), wanted);
     }
 
-    /** Of these events, those without wildcards; one read for all (an event without a row has them). */
-    Set<UUID> withoutWildcards(Collection<UUID> eventIds) {
-        var off = new HashSet<UUID>();
-        rows.findAllById(eventIds).forEach(row -> {
-            if (!row.options().wildcards()) {
-                off.add(row.eventId());
-            }
-        });
-        return off;
+    /** The saved options of these events, one read for all; an event without a row has the defaults. */
+    Map<UUID, EventOptions> saved(Collection<UUID> eventIds) {
+        return rows.findAllById(eventIds).stream()
+                .collect(Collectors.toMap(EventOptionsRow::eventId, EventOptionsRow::options));
     }
 
     /** Whether a new group of this category goes without a mat, its matches to the first free one. */
@@ -107,9 +113,21 @@ public class EventOptionsService {
                 && of(event).sharedMats();
     }
 
-    /** The medals and ties of this category's groups: its own, else the event's. */
-    public PodiumRules podium(Event event, EventCategory category) {
-        return category.getPodium() != null ? category.getPodium() : of(event).podium();
+    /**
+     * The medals and ties of this category's groups: its own, else the event's medals with the ties of the test the group
+     * plays ({@code modalityId}, may be null) when it has its own.
+     */
+    public PodiumRules podium(Event event, EventCategory category, UUID modalityId) {
+        var events = of(event).podium();
+        // Whether there are prizes is the event's choice until a category can set its own.
+        if (category.getPodium() != null) {
+            return category.getPodium().withPrizes(events.prizes());
+        }
+        return event.modalities().stream()
+                .filter(m -> m.getId().equals(modalityId) && m.getTieRules() != null)
+                .findFirst()
+                .map(m -> events.withTieOf(m.getTieRules()))
+                .orElse(events);
     }
 
     public void requireWildcards(Event event) {

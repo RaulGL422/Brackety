@@ -9,10 +9,12 @@ import '../../../core/error_codes.dart';
 import '../../../core/short_ids.dart';
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../appearance/state/device_prefs_provider.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
 import '../../league/ui/phase_switcher.dart';
 import '../../phase/ui/phase_bar.dart';
+import '../../rulebook/documents_ui.dart';
 import 'live_tab.dart';
 import 'mats_tab.dart';
 import 'participants_tab.dart';
@@ -27,7 +29,9 @@ List<GoRoute> clubPanelRoutes() {
     key: ValueKey(state.pathParameters['eventId']),
     eventId: longId(state.pathParameters['eventId']!),
     tab: state.pathParameters['tab'],
-    section: state.pathParameters['section'],
+    // A participant's id in Inscripciones, a page name in Ajustes.
+    section: longPart(state.pathParameters['section']),
+    item: longPart(state.pathParameters['item']),
   );
   return [
     GoRoute(path: '/events/:eventId/club', builder: (_, state) => panel(state)),
@@ -38,6 +42,11 @@ List<GoRoute> clubPanelRoutes() {
     // A page of Ajustes (TN-2): /events/:eventId/club/settings/mats.
     GoRoute(
       path: '/events/:eventId/club/:tab/:section',
+      builder: (_, state) => panel(state),
+    ),
+    // One thing inside a page of Ajustes: /events/:eventId/club/settings/staff/<accountId>.
+    GoRoute(
+      path: '/events/:eventId/club/:tab/:section/:item',
       builder: (_, state) => panel(state),
     ),
   ];
@@ -52,6 +61,7 @@ class ClubPanelScreen extends ConsumerStatefulWidget {
     required this.eventId,
     this.tab,
     this.section,
+    this.item,
   });
 
   final String eventId;
@@ -61,6 +71,9 @@ class ClubPanelScreen extends ConsumerStatefulWidget {
 
   /// The open page of Ajustes; null on its index.
   final String? section;
+
+  /// One thing inside the page of Ajustes [section]: a person, a club.
+  final String? item;
 
   @override
   ConsumerState<ClubPanelScreen> createState() => _ClubPanelScreenState();
@@ -106,9 +119,10 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
       if ((me?.watchesMats ?? false) &&
           (isClub || me?.phaseState != PhaseState.notStarted))
         _PanelTab.mats,
-      if (isClub ||
-          (me?.can(EventPermission.control) ?? false) ||
-          (kIsWeb && (me?.can(EventPermission.reviews) ?? false)))
+      // The club sets its mats up in Ajustes › Tapices.
+      if (!isClub &&
+          ((me?.can(EventPermission.control) ?? false) ||
+              (kIsWeb && (me?.can(EventPermission.reviews) ?? false))))
         _PanelTab.control,
       if (me?.can(EventPermission.participants) ?? false)
         _PanelTab.participants,
@@ -124,20 +138,47 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
         _PanelTab.standings,
       if (isClub) _PanelTab.settings,
     ];
-    final asked = _PanelTab.values.asNameMap()[widget.tab];
+    // Old links to the club's «Tapices» tab open it where it lives now.
+    final toMats = isClub && widget.tab == _PanelTab.control.name;
+    final asked = toMats
+        ? _PanelTab.settings
+        : _PanelTab.values.asNameMap()[widget.tab];
     final tab = tabs.contains(asked) ? asked : tabs.firstOrNull;
-    final title = me?.name ?? l10n.eventClubPanel;
+    // On a phone an open page of Ajustes has one header: its title and the way back to the index.
+    final page =
+        tab == _PanelTab.settings &&
+            WindowSize.of(context) == WindowSize.compact
+        ? SettingsSection.values.asNameMap()[toMats
+              ? SettingsSection.mats.name
+              : widget.section]
+        : null;
+    final title = page == null
+        ? me?.name ?? l10n.eventClubPanel
+        : sectionTitle(
+            l10n,
+            page,
+            competition: ref.watch(isCompetitionProvider(widget.eventId)),
+          );
     // A phase is entered from its league: back goes there; a competition's or a helper's, to their events.
     final toLeague =
         isClub && !ref.watch(isCompetitionProvider(widget.eventId));
     final fallback = toLeague ? '/leagues/${widget.eventId}' : '/';
-    final leading = UpButton(
-      label: toLeague ? l10n.clubLeague : l10n.eventsTitle,
-      fallback: fallback,
-      onPressed: () => _leave(() => UpButton.go(context, fallback)),
-    );
+    final leading = page == null
+        ? UpButton(
+            label: toLeague ? l10n.clubLeague : l10n.eventsTitle,
+            fallback: fallback,
+            onPressed: () => _leave(() => UpButton.go(context, fallback)),
+          )
+        : BackButton(
+            onPressed: () => _leave(
+              () => context.replace('/events/${widget.eventId}/club/settings'),
+            ),
+          );
     final actions = [
-      if (isClub) PhaseSwitcher(eventId: widget.eventId, mayLeave: _mayLeave),
+      if (isClub)
+        PhaseSwitcher(eventId: widget.eventId, mayLeave: _mayLeave)
+      else
+        DocumentsButton(eventId: widget.eventId),
     ];
     final body = Column(
       children: [
@@ -148,12 +189,16 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
             _PanelTab.standings => ResultsTab(eventId: widget.eventId),
             _PanelTab.mats => LiveTab(eventId: widget.eventId),
             _PanelTab.control => MatsTab(eventId: widget.eventId),
-            _PanelTab.participants => ParticipantsTab(eventId: widget.eventId),
+            _PanelTab.participants => ParticipantsTab(
+              eventId: widget.eventId,
+              participantId: widget.section,
+            ),
             _PanelTab.settings => SettingsTab(
               eventId: widget.eventId,
               unsaved: _settingsUnsaved,
               mayLeave: _mayLeave,
-              section: widget.section,
+              section: toMats ? SettingsSection.mats.name : widget.section,
+              item: toMats ? null : widget.item,
             ),
             // The medal table typing the address: nothing here is theirs.
             null =>
@@ -194,6 +239,11 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
         leadingWidth: UpButton.leadingWidth(context),
         title: title,
         actions: actions,
+        collapsed: ref.watch(devicePrefsProvider).menuCollapsed,
+        toggleLabel: l10n.menuToggle,
+        onToggleCollapsed: () => ref
+            .read(devicePrefsProvider.notifier)
+            .change((p) => p.copyWith(menuCollapsed: !p.menuCollapsed)),
         destinations: [
           for (final t in tabs)
             switch (t) {

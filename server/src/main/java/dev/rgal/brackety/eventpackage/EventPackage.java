@@ -8,8 +8,9 @@ import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.MeasureRequirement;
 import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.ScoringRules;
+import dev.rgal.brackety.event.Sex;
+import dev.rgal.brackety.event.sport.SportRules;
 import dev.rgal.brackety.league.Podium;
-import dev.rgal.brackety.participant.Sex;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -115,7 +116,15 @@ public record EventPackage(
 
             @JsonInclude(JsonInclude.Include.NON_NULL) Boolean sharedMats,
 
-            @JsonInclude(JsonInclude.Include.NON_NULL) PodiumRules podium) {
+            @JsonInclude(JsonInclude.Include.NON_NULL) PodiumRules podium,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean severalSports,
+
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) @Size(max = 21)
+            List<@NotNull @Valid SportEntry> ownSports) {
+
+        public List<SportEntry> ownSportsOrEmpty() {
+            return ownSports == null ? List.of() : ownSports;
+        }
 
         public List<TestEntry> testsOrEmpty() {
             return tests == null ? List.of() : tests;
@@ -134,7 +143,17 @@ public record EventPackage(
             @Min(0) @Max(600) Integer minRestSeconds,
             @Size(max = 20) List<@NotBlank @Size(max = 60) String> warningReasons,
             @Valid RulebookEntry rulebook,
-            @Size(max = 40) String category) {}
+            @Size(max = 40) String category,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Size(max = 40)
+            String sportCode,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Valid
+            PodiumRules tieRules) {}
+
+    /** A club's own sport the event plays («Crear deporte»): the other server does not have it. */
+    public record SportEntry(
+            @NotBlank @Size(max = 40) String code, @NotNull SportRules rules) {}
 
     public record LeagueEntry(
             @NotBlank @Size(max = 120) String name,

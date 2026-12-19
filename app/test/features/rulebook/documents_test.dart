@@ -1,0 +1,90 @@
+import 'package:brackety/features/events/data/my_event.dart';
+import 'package:brackety/features/rulebook/documents.dart';
+import 'package:brackety/features/rulebook/documents_ui.dart';
+import 'package:brackety/l10n/gen/app_localizations.dart';
+import 'package:brackety_core/brackety_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _Repository extends Fake implements DocumentsRepository {
+  Set<EventRole>? audience;
+  String? name;
+
+  @override
+  Future<List<EventDocument>> list(String eventId) async => [
+    (
+      id: 'd1',
+      name: 'Horarios',
+      description: 'Del día',
+      audience: <EventRole>{},
+      fileName: 'horarios.pdf',
+      sizeBytes: 9,
+    ),
+  ];
+
+  @override
+  Future<void> edit(
+    String eventId,
+    String id, {
+    required String name,
+    required String description,
+    required Set<EventRole> audience,
+  }) async {
+    this.name = name;
+    this.audience = audience;
+  }
+}
+
+/// Ajustes › Reglamento y documentos (docs/producto/ajustes-rediseno.md, sesión 3).
+void main() {
+  const sizes = {
+    'phone': Size(360, 800),
+    'tablet': Size(800, 1280),
+    'desktop': Size(1440, 900),
+  };
+
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('the club changes who sees a document on $device', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repository = _Repository();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            documentsRepositoryProvider.overrideWithValue(repository),
+            documentsProvider.overrideWith(
+              (ref, eventId) => repository.list(eventId),
+            ),
+          ],
+          child: MaterialApp(
+            builder: (_, child) => ToastHost(child: child!),
+            theme: lightTheme(),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...coreLocalizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const Scaffold(body: DocumentsSection(eventId: 'e1')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Del día\nAll the staff'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Edit document'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, 'Mat manager'));
+      await tester.ensureVisible(find.text('Save'));
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(repository.name, 'Horarios');
+      expect(repository.audience, {EventRole.matManager});
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

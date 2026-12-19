@@ -120,9 +120,9 @@ public class EventSetupApiTest extends EventApiTest {
 
         call(get("/api/v1/events/" + id + "/settings"), "club1")
                 .andExpect(jsonPath("$.categories", hasSize(2)))
-                .andExpect(jsonPath("$.categories[0].division.measure").value("WEIGHT"))
-                .andExpect(jsonPath("$.categories[0].division.upTo").value(40))
-                .andExpect(jsonPath("$.categories[1].division.over").value(40))
+                .andExpect(jsonPath("$.categories[0].divisions[0].measure").value("WEIGHT"))
+                .andExpect(jsonPath("$.categories[0].divisions[0].upTo").value(40))
+                .andExpect(jsonPath("$.categories[1].divisions[0].over").value(40))
                 .andExpect(jsonPath("$.discipline").value("OTHER"));
     }
 

@@ -180,17 +180,57 @@ class _NameDialogState extends State<_NameDialog> {
   }
 }
 
-class _QrDialog extends ConsumerStatefulWidget {
+class _QrDialog extends StatelessWidget {
   const _QrDialog({required this.eventId, required this.access});
 
   final String eventId;
   final TemporaryAccess access;
 
   @override
-  ConsumerState<_QrDialog> createState() => _QrDialogState();
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      scrollable: true,
+      title: Text(access.name),
+      content: SizedBox(
+        width: 320,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.m,
+          children: [
+            QrCodeImage(
+              link: qrLink(access.link ?? ''),
+              label: l10n.qrAccessCodeLabel(access.name),
+            ),
+            Text(l10n.qrAccessScan, textAlign: TextAlign.center),
+            QrSignInWatch(eventId: eventId, access: access),
+            if (access case TemporaryAccess(:final signIn?, :final password?))
+              QrCredentials(signIn: signIn, password: password),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(CoreLocalizations.of(context).close),
+        ),
+      ],
+    );
+  }
 }
 
-class _QrDialogState extends ConsumerState<_QrDialog> {
+/// «Esperando a que entre…» until the code is used, then who came in: the club's confirmation.
+class QrSignInWatch extends ConsumerStatefulWidget {
+  const QrSignInWatch({super.key, required this.eventId, required this.access});
+
+  final String eventId;
+  final TemporaryAccess access;
+
+  @override
+  ConsumerState<QrSignInWatch> createState() => _QrSignInWatchState();
+}
+
+class _QrSignInWatchState extends ConsumerState<QrSignInWatch> {
   static const _check = Duration(seconds: 3);
   Timer? _timer;
   var _signedIn = false;
@@ -207,7 +247,6 @@ class _QrDialogState extends ConsumerState<_QrDialog> {
     super.dispose();
   }
 
-  // The club's confirmation: as soon as the code is used, say who came in.
   Future<void> _checkSignedIn() async {
     final List<TemporaryAccess> all;
     try {
@@ -222,63 +261,30 @@ class _QrDialogState extends ConsumerState<_QrDialog> {
       return;
     }
     _timer?.cancel();
-    ref.invalidate(temporaryAccessesProvider(widget.eventId));
+    refreshQrAccesses(ref, widget.eventId);
     setState(() => _signedIn = true);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final link = qrLink(widget.access.link ?? '');
-    return AlertDialog(
-      scrollable: true,
-      title: Text(widget.access.name),
-      content: SizedBox(
-        width: 320,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AppSpacing.m,
-          children: [
-            _QrCode(
-              link: link,
-              label: l10n.qrAccessCodeLabel(widget.access.name),
-            ),
-            Text(l10n.qrAccessScan, textAlign: TextAlign.center),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: AppSpacing.s,
-              children: [
-                if (_signedIn)
-                  Icon(
-                    Icons.check_circle,
-                    color: Theme.of(context).colorScheme.primary,
-                  )
-                else
-                  const SizedBox.square(
-                    dimension: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                Flexible(
-                  child: Text(
-                    _signedIn
-                        ? l10n.qrAccessSignedIn(widget.access.name)
-                        : l10n.qrAccessWaiting,
-                  ),
-                ),
-              ],
-            ),
-            if (widget.access case TemporaryAccess(
-              :final signIn?,
-              :final password?,
-            ))
-              _Credentials(signIn: signIn, password: password),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(CoreLocalizations.of(context).close),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: AppSpacing.s,
+      children: [
+        if (_signedIn)
+          Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary)
+        else
+          const SizedBox.square(
+            dimension: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        Flexible(
+          child: Text(
+            _signedIn
+                ? l10n.qrAccessSignedIn(widget.access.name)
+                : l10n.qrAccessWaiting,
+          ),
         ),
       ],
     );
@@ -286,11 +292,17 @@ class _QrDialogState extends ConsumerState<_QrDialog> {
 }
 
 /// White behind the code whatever the theme: phone cameras read dark on light.
-class _QrCode extends StatelessWidget {
-  const _QrCode({required this.link, required this.label});
+class QrCodeImage extends StatelessWidget {
+  const QrCodeImage({
+    super.key,
+    required this.link,
+    required this.label,
+    this.size = 240,
+  });
 
   final String link;
   final String label;
+  final double size;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -298,15 +310,19 @@ class _QrCode extends StatelessWidget {
     padding: const EdgeInsets.all(AppSpacing.m),
     // A fixed size: the dialog measures its content and the QR cannot be measured.
     child: SizedBox.square(
-      dimension: 240,
+      dimension: size,
       child: QrImageView(data: link, semanticsLabel: label),
     ),
   );
 }
 
 /// What to type in "Sign in" if the session closes: big, selectable, no look-alike characters.
-class _Credentials extends StatelessWidget {
-  const _Credentials({required this.signIn, required this.password});
+class QrCredentials extends StatelessWidget {
+  const QrCredentials({
+    super.key,
+    required this.signIn,
+    required this.password,
+  });
 
   final String signIn;
   final String password;

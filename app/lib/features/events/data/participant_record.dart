@@ -8,6 +8,8 @@ class ParticipantRecord {
     required this.standing,
     required this.matches,
     this.offMatch = const [],
+    this.groupId,
+    this.notes = const [],
   });
 
   factory ParticipantRecord.fromJson(Map<String, dynamic> json) =>
@@ -20,11 +22,19 @@ class ParticipantRecord {
             RecordMatch.fromJson(m as Map<String, dynamic>),
         ],
         offMatch: OffMatchWarning.list(json['offMatch']),
+        groupId: json['groupId'] as String?,
+        notes: OffMatchWarning.list(json['notes']),
       );
 
   final StandingRow standing;
   final List<RecordMatch> matches;
   final List<OffMatchWarning> offMatch;
+
+  /// Their group in this event; null before they are in one.
+  final String? groupId;
+
+  /// Notes left on them away from any match: the club's alone.
+  final List<OffMatchWarning> notes;
 }
 
 /// A warning put from «Clasificación», for the whole group: why, when and who.
@@ -33,6 +43,7 @@ class OffMatchWarning {
     required this.groupNumber,
     required this.reason,
     this.by,
+    this.at,
   });
 
   factory OffMatchWarning.fromJson(Map<String, dynamic> json) =>
@@ -40,6 +51,10 @@ class OffMatchWarning {
         groupNumber: json['groupNumber'] as int,
         reason: json['reason'] as String,
         by: json['by'] as String?,
+        at: switch (json['at']) {
+          final String at => DateTime.parse(at),
+          _ => null,
+        },
       );
 
   static List<OffMatchWarning> list(Object? json) => [
@@ -50,6 +65,7 @@ class OffMatchWarning {
   final int groupNumber;
   final String reason;
   final String? by;
+  final DateTime? at;
 }
 
 enum IncidentKind { warning, oneHandWarning, disqualification, overtimePoint }
@@ -85,34 +101,6 @@ class Incident {
   final bool gaveRivalPoint;
 
   bool get isWarning => kind != IncidentKind.disqualification;
-}
-
-/// One person across the league: each phase they entered, with its matches.
-class LeagueRecord {
-  const LeagueRecord(this.phases);
-
-  factory LeagueRecord.fromJson(Map<String, dynamic> json) => LeagueRecord([
-    for (final p in json['phases'] as List)
-      (
-        number: (p as Map<String, dynamic>)['number'] as int,
-        name: p['name'] as String,
-        matches: [
-          for (final m in p['matches'] as List)
-            RecordMatch.fromJson(m as Map<String, dynamic>),
-        ],
-        offMatch: OffMatchWarning.list(p['offMatch']),
-      ),
-  ]);
-
-  final List<
-    ({
-      int number,
-      String name,
-      List<RecordMatch> matches,
-      List<OffMatchWarning> offMatch,
-    })
-  >
-  phases;
 }
 
 /// [red]: they fight in red. [asGhost]: they (or their team) only fill the group in.

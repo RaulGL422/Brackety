@@ -102,7 +102,18 @@ class StandingsControllerTest extends EventApiTest {
                 .andExpect(
                         jsonPath("$.matches[?(@.rival == 'Bea Prueba')].status").value("FINISHED"))
                 .andExpect(jsonPath("$.matches[?(@.rival == 'Bea Prueba')].asGhost")
-                        .value(false));
+                        .value(false))
+                .andExpect(jsonPath("$.groupId").isNotEmpty());
+        // The group's table counts the losses too (a draw is neither): Ana lost to Bea.
+        var group = jdbc.sql("select id from fight_group where event_id = ?")
+                .param(eventId)
+                .query(UUID.class)
+                .single();
+        call(get("/api/v1/events/" + eventId + "/groups/" + group + "/standings"), "club1")
+                .andExpect(jsonPath("$.rows[?(@.name == 'Ana Prueba')].losses").value(1))
+                .andExpect(jsonPath("$.rows[?(@.name == 'Ana Prueba')].wins").value(0))
+                .andExpect(jsonPath("$.rows[?(@.name == 'Bea Prueba')].losses").value(0))
+                .andExpect(jsonPath("$.rows[?(@.name == 'Bea Prueba')].wins").value(1));
         // The ghost's matches say so: they fight there and score nothing.
         call(get("/api/v1/events/" + eventId + "/participants/" + ghost + "/record"), "club1")
                 .andExpect(status().isOk())
