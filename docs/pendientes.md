@@ -96,3 +96,6 @@ En `pendientes-tecnico.md`.
 
 ## 7. Por investigar
 En `pendientes-tecnico.md`.
+
+## 8. Rediseño de Ajustes
+En `pendientes-ajustes.md`.
