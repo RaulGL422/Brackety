@@ -954,6 +954,9 @@ void main() {
           (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
         );
         if (finder.evaluate().isEmpty) {
+          // From the top: it may have been scrolled past.
+          await tester.drag(down.first, const Offset(0, 5000));
+          await tester.pumpAndSettle();
           await tester.scrollUntilVisible(finder, 100, scrollable: down.first);
         }
         await tester.dragUntilVisible(
