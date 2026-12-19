@@ -133,14 +133,16 @@ void main() {
       );
     });
 
-    test(
-      'a sport not listed is no problem: the server takes «Otro deporte»',
-      () {
-        final d = _league()..discipline = null;
-        expect(setupProblems(l10n, d, const []), isEmpty);
-        expect(d.toSetupRequest(null)['discipline'], isNull);
-      },
-    );
+    test('a competition without a sport cannot be created', () {
+      final d = SetupDraft(mode: SetupMode.tournament)
+        ..name = 'Open'
+        ..date = DateTime(2027, 1, 24)
+        ..discipline = null;
+      expect(
+        setupProblems(l10n, d, const []).map((p) => p.text),
+        contains(l10n.setupProblemSport),
+      );
+    });
 
     test('says what is missing before creating', () {
       expect(setupProblems(l10n, _league(), const []), isEmpty);
@@ -210,6 +212,21 @@ void main() {
         await tester.tap(find.text(es.setupNext));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: steps[i].name);
+        if (steps[i] == SetupStep.phases) {
+          // Next waits for a sport, picked from the list with its search box.
+          await tester.ensureVisible(find.text(es.sportPickerChoose));
+          await tester.tap(find.text(es.sportPickerChoose));
+          await tester.pumpAndSettle();
+          expect(find.text(es.sportPickerMissingTitle), findsOneWidget);
+          await tester.enterText(find.byType(TextField).last, 'zzz');
+          await tester.pumpAndSettle();
+          expect(find.text(es.sportPickerEmpty), findsOneWidget);
+          await tester.enterText(find.byType(TextField).last, 'tam');
+          await tester.pumpAndSettle();
+          await tester.ensureVisible(find.text('Tambo'));
+          await tester.tap(find.text('Tambo'));
+          await tester.pumpAndSettle();
+        }
       }
       // The last step creates; with nothing filled in it cannot yet.
       expect(find.text(es.setupProblemTests), findsOneWidget);

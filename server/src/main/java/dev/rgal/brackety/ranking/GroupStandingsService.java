@@ -250,7 +250,18 @@ class GroupStandingsService {
         var results = groupMatches.stream().map(GroupRanking.Result::of).toList();
         var category = categories.findById(group.getCategoryId()).orElseThrow();
         var outcome = GroupRanking.rank(
-                new ArrayList<>(tallies.values()), results, options.podium(event, category), decision, complete);
+                new ArrayList<>(tallies.values()),
+                results,
+                options.podium(
+                        event,
+                        category,
+                        groupMatches.stream()
+                                .map(Match::getModalityId)
+                                .filter(Objects::nonNull)
+                                .findFirst()
+                                .orElse(null)),
+                decision,
+                complete);
         var rows = outcome.rows().stream()
                 .map(r -> r.row(competitors.get(r.tally().id)))
                 .toList();

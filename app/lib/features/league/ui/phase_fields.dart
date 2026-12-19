@@ -6,6 +6,7 @@ import '../../../core/count_stepper.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
 import '../data/league_models.dart';
+import 'sport_picker.dart';
 
 // The fields of a phase, used where a league is made (the assistant) and where it is planned
 // (the league's own screen).
@@ -132,7 +133,7 @@ class DateButton extends StatelessWidget {
   }
 }
 
-/// The sports to choose from; those without a scoreboard yet say so and cannot be played.
+/// The sport: a field that opens [showSportPicker]. Null until one is picked.
 class SportField extends StatelessWidget {
   const SportField({
     super.key,
@@ -141,18 +142,16 @@ class SportField extends StatelessWidget {
     required this.onChanged,
     this.label,
     this.playableOnly = true,
-    this.optional = false,
-    this.helper,
+    this.onCreated,
   });
 
   final List<Sport> sports;
   final String? value;
-  final ValueChanged<String?> onChanged;
-  final String? label;
+  final ValueChanged<String> onChanged;
 
-  /// «Ninguno de la lista»: the event's sport is not listed (the server's «Otro deporte»).
-  final bool optional;
-  final String? helper;
+  /// A sport was created: whoever holds the list reloads it.
+  final VoidCallback? onCreated;
+  final String? label;
 
   /// Off for a phase planned ahead: its sport may get its rules later (Suelo, Derribos…).
   final bool playableOnly;
@@ -161,33 +160,27 @@ class SportField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).languageCode;
-    final listed = [
-      for (final s in sports)
-        if (s.code != otherSport) s,
-    ];
-    return DropdownButtonFormField<String>(
-      initialValue: listed.any((s) => s.code == value) ? value : null,
-      isExpanded: true,
-      decoration: InputDecoration(
-        labelText: label ?? l10n.setupSport,
-        helperText: helper,
-        helperMaxLines: 3,
+    final chosen = sports.where((s) => s.code == value).firstOrNull;
+    return InkWell(
+      onTap: () async {
+        final code = await showSportPicker(
+          context,
+          sports: sports,
+          playableOnly: playableOnly,
+          onCreated: onCreated,
+        );
+        if (code != null) onChanged(code);
+      },
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label ?? l10n.setupSport,
+          suffixIcon: const Icon(Icons.arrow_drop_down),
+        ),
+        child: Text(
+          chosen?.name(language) ?? l10n.sportPickerChoose,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
-      items: [
-        if (optional)
-          DropdownMenuItem(value: null, child: Text(l10n.setupSportNone)),
-        for (final s in listed)
-          DropdownMenuItem(
-            value: s.code,
-            enabled: s.available || !playableOnly,
-            child: Text(
-              s.available
-                  ? s.name(language)
-                  : l10n.setupSportNoRules(s.name(language)),
-            ),
-          ),
-      ],
-      onChanged: onChanged,
     );
   }
 }

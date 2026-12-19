@@ -92,6 +92,11 @@ public record PodiumRules(
         return null;
     }
 
+    /** These medals with the way of breaking ties of {@code other}. */
+    public PodiumRules withTieOf(PodiumRules other) {
+        return new PodiumRules(firsts, seconds, thirds, other.tie, other.criteria, other.fallback, prizes);
+    }
+
     /** What still-level competitors do once the criteria are spent (or none apply). */
     public Tie last() {
         return tie == Tie.CRITERIA ? fallback : tie;
