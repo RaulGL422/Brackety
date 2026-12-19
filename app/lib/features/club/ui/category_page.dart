@@ -24,7 +24,11 @@ class CategoryPage extends StatefulWidget {
     this.format = true,
     this.taken = const [],
     this.testNames = const [],
+    this.onRemove,
   });
+
+  /// Removes the category from its page; null when it is new or the only one.
+  final Future<bool> Function()? onRemove;
 
   final EventCategory? initial;
 
@@ -247,6 +251,17 @@ class _CategoryPageState extends State<CategoryPage> {
                     onPressed: problem == null ? _submit : null,
                     child: Text(l10n.ok),
                   ),
+                  if (widget.onRemove case final remove?) ...[
+                    const SizedBox(height: AppSpacing.m),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.delete_outline),
+                      label: Text(l10n.categoryRemove),
+                      onPressed: () async {
+                        final navigator = Navigator.of(context);
+                        if (await remove() && mounted) navigator.pop();
+                      },
+                    ),
+                  ],
                 ],
               ),
             ),

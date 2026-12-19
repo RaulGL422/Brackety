@@ -15,6 +15,7 @@ import '../../events/state/club_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
 import 'category_division_text.dart';
 import 'category_page.dart';
+import 'participant_sheet_parts.dart' show SheetCard;
 import 'podium_fields.dart';
 
 /// The event's categories (docs/modulos/prototipo-f1-equipos.md): age band and whether they
@@ -63,7 +64,8 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
     if (old.categories != widget.categories) _categories = widget.categories;
   }
 
-  Future<void> _save(List<EventCategory> next) async {
+  /// True when it saved.
+  Future<bool> _save(List<EventCategory> next) async {
     final l10n = AppLocalizations.of(context);
     final toasts = Toasts.of(context);
     final savedText = CoreLocalizations.of(context).saved;
@@ -78,6 +80,7 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
         ..invalidate(participantsProvider(widget.eventId))
         ..invalidate(categoriesProvider(widget.eventId));
       toasts.show(savedText, duration: const Duration(seconds: 1));
+      return true;
     } on DioException catch (e) {
       toasts.show(
         errorMessage(l10n, e, switch (e.response?.statusCode) {
@@ -87,6 +90,7 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
         }),
         kind: ToastKind.error,
       );
+      return false;
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -110,6 +114,9 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
             for (final (i, c) in _categories.indexed)
               if (i != index) c,
           ],
+          onRemove: index == null || _categories.length == 1
+              ? null
+              : () => _remove(index),
         ),
       ),
     );
@@ -120,6 +127,8 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
           : ([..._categories]..replaceRange(index, index + 1, edited)),
     );
   }
+
+  Future<bool> _remove(int index) => _save([..._categories]..removeAt(index));
 
   // A new category has no sizes yet: the server makes it of 4, one leg.
   static String _groups(AppLocalizations l10n, EventCategory c) {
@@ -155,52 +164,42 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
       if (p.categoryId case final id?) enrolled[id] = (enrolled[id] ?? 0) + 1;
     }
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (i, c) in _categories.indexed) ...[
-          // A band's divisions sit under its ages, as the list of the event reads.
-          if (i == 0 || !_sameBand(_categories[i - 1], c))
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.m),
-              child: Text(
-                l10n.categoryBandTitle(c.minAge, c.maxAge),
-                style: theme.textTheme.labelLarge,
+        SheetCard(
+          children: [
+            for (final (i, c) in _categories.indexed)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  c.divisions.isEmpty
+                      ? l10n.categoryRange(c.name, c.minAge, c.maxAge)
+                      : '${c.name} · ${divisionsText(l10n, c.divisions)}',
+                  style: theme.textTheme.titleSmall,
+                ),
+                subtitle: Text(
+                  '${l10n.categoryEnrolled(enrolled[c.id] ?? 0)}'
+                  ' · ${c.isTeam ? l10n.categoryTeams : l10n.categoryIndividual}'
+                  ' · ${_groups(l10n, c)}'
+                  '${c.matchLength == null ? '' : ' · ${l10n.categoryOwnLength(formatMatchLength(c.matchLength!))}'}'
+                  '\n${_matsAndPodium(l10n, c)}'
+                  '${c.divisions.isNotEmpty && (enrolled[c.id] ?? 0) < (c.minGroupSize ?? 3) ? '\n${l10n.categoryFewEnrolled}' : ''}',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _saving ? null : () => _edit(i),
               ),
-            ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              c.divisions.isEmpty
-                  ? l10n.categoryRange(c.name, c.minAge, c.maxAge)
-                  : '${c.name} · ${divisionsText(l10n, c.divisions)}',
-            ),
-            subtitle: Text(
-              '${l10n.categoryEnrolled(enrolled[c.id] ?? 0)}'
-              ' · ${c.isTeam ? l10n.categoryTeams : l10n.categoryIndividual}'
-              ' · ${_groups(l10n, c)}'
-              '${c.matchLength == null ? '' : ' · ${l10n.categoryOwnLength(formatMatchLength(c.matchLength!))}'}'
-              '\n${_matsAndPodium(l10n, c)}'
-              '${c.divisions.isNotEmpty && (enrolled[c.id] ?? 0) < (c.minGroupSize ?? 3) ? '\n${l10n.categoryFewEnrolled}' : ''}',
-            ),
-            onTap: _saving ? null : () => _edit(i),
-            trailing: IconButton(
-              tooltip: l10n.categoryRemove,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _saving || _categories.length == 1
-                  ? null
-                  : () => _save([..._categories]..removeAt(i)),
-            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.m),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FilledButton.icon(
+            icon: const Icon(Icons.add),
+            label: Text(l10n.categoryAdd),
+            onPressed: _saving ? null : () => _edit(null),
           ),
-        ],
-        TextButton.icon(
-          icon: const Icon(Icons.add),
-          label: Text(l10n.categoryAdd),
-          onPressed: _saving ? null : () => _edit(null),
         ),
       ],
     );
   }
-
-  static bool _sameBand(EventCategory a, EventCategory b) =>
-      a.minAge == b.minAge && a.maxAge == b.maxAge;
 }
