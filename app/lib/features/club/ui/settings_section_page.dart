@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/state/events_providers.dart';
+import '../../rulebook/documents_ui.dart';
 import '../../rulebook/rulebook_ui.dart';
 import 'categories_editor.dart';
 import 'downloads_section.dart';
@@ -115,7 +116,14 @@ class SettingsSectionPage extends StatelessWidget {
                   ExportAuditSection(eventId: eventId),
                 ],
               ),
-      _ => RulebookSection(eventId: eventId),
+      _ => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xl,
+        children: [
+          RulebookSection(eventId: eventId),
+          DocumentsSection(eventId: eventId),
+        ],
+      ),
     };
   }
 }

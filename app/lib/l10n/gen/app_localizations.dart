@@ -389,7 +389,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutRulebook.
   ///
   /// In es, this message translates to:
-  /// **'El reglamento que consultan los encargados desde su tapiz.'**
+  /// **'El reglamento que consultan los encargados desde su tapiz y los documentos que compartes con el personal.'**
   String get settingsAboutRulebook;
 
   /// No description provided for @settingsAboutCategories.
@@ -875,19 +875,19 @@ abstract class AppLocalizations {
   /// No description provided for @rulebookTitle.
   ///
   /// In es, this message translates to:
-  /// **'Reglamento de la fase'**
+  /// **'Reglamento y documentos'**
   String get rulebookTitle;
 
   /// No description provided for @rulebookTitleEvent.
   ///
   /// In es, this message translates to:
-  /// **'Reglamento del evento'**
+  /// **'Reglamento y documentos'**
   String get rulebookTitleEvent;
 
   /// No description provided for @rulebookHint.
   ///
   /// In es, this message translates to:
-  /// **'El PDF con el reglamento completo. Los encargados lo abren desde la pantalla de su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).'**
+  /// **'El PDF con el reglamento general. Los encargados lo abren desde «Documentos» en su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).'**
   String get rulebookHint;
 
   /// No description provided for @rulebookNone.
@@ -8769,7 +8769,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionRulebookHint.
   ///
   /// In es, this message translates to:
-  /// **'El PDF que abren los encargados'**
+  /// **'El reglamento y los documentos de interés'**
   String get settingsSectionRulebookHint;
 
   /// No description provided for @settingsBackToIndex.
@@ -13169,6 +13169,108 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cerrar la clasificación'**
   String get resultsCloseGroup;
+
+  /// No description provided for @documentsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Documentos de interés'**
+  String get documentsTitle;
+
+  /// No description provided for @documentsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'PDF que el club comparte con su personal: normas de la sede, horarios, mapas… Eliges quién los ve.'**
+  String get documentsHint;
+
+  /// No description provided for @documentsNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay documentos.'**
+  String get documentsNone;
+
+  /// No description provided for @documentAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir documento'**
+  String get documentAdd;
+
+  /// No description provided for @documentEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar documento'**
+  String get documentEdit;
+
+  /// No description provided for @documentName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get documentName;
+
+  /// No description provided for @documentNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Pon un nombre al documento'**
+  String get documentNameRequired;
+
+  /// No description provided for @documentDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción (opcional)'**
+  String get documentDescription;
+
+  /// No description provided for @documentWho.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién lo ve'**
+  String get documentWho;
+
+  /// No description provided for @documentAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo el personal'**
+  String get documentAll;
+
+  /// No description provided for @documentChooseFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir PDF'**
+  String get documentChooseFile;
+
+  /// No description provided for @documentFileRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el PDF del documento'**
+  String get documentFileRequired;
+
+  /// No description provided for @documentSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get documentSave;
+
+  /// No description provided for @documentSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento guardado'**
+  String get documentSaved;
+
+  /// No description provided for @documentFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el documento. Comprueba la conexión e inténtalo otra vez.'**
+  String get documentFailed;
+
+  /// No description provided for @documentUploadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo subir: tiene que ser un PDF de hasta 10 MB.'**
+  String get documentUploadError;
+
+  /// No description provided for @eventTabDocuments.
+  ///
+  /// In es, this message translates to:
+  /// **'Documentos'**
+  String get eventTabDocuments;
 }
 
 class _AppLocalizationsDelegate
