@@ -8662,9 +8662,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get rulebookByTest => 'Reglamentos de cada prueba';
-
-  @override
   String get documentDescriptionTooLong =>
       'La descripción puede tener hasta 300 caracteres.';
 

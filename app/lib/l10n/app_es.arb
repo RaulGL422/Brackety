@@ -3442,7 +3442,6 @@
   "prizesByStandingHint": "Próximamente: medallas por la clasificación de la categoría.",
   "rulebookOfSport": "Reglamento de {sport}",
   "@rulebookOfSport": {"placeholders": {"sport": {"type": "String"}}},
-  "rulebookByTest": "Reglamentos de cada prueba",
   "documentDescriptionTooLong": "La descripción puede tener hasta 300 caracteres.",
   "measuresTitle": "Peso y estatura",
   "entriesNoSex": "Falta sexo",

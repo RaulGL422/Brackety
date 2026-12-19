@@ -91,6 +91,41 @@ Future<void> openStaffDocuments(
   }
 }
 
+/// The staff's way into the rulebooks and documents, on any of their screens. With documents it
+/// says «Documentos»; with only rulebooks, the rulebook; with neither, nothing.
+class DocumentsButton extends ConsumerWidget {
+  const DocumentsButton({
+    super.key,
+    required this.eventId,
+    this.color,
+    this.test,
+  });
+
+  final String eventId;
+  final Color? color;
+
+  /// On the scoreboard, the match's test: its own rulebook opens at once.
+  final String? test;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final documents =
+        ref.watch(documentsProvider(eventId)).value?.isNotEmpty ?? false;
+    if (!hasRulebooks(ref, eventId) && !documents) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context);
+    return IconButton(
+      icon: const Icon(Icons.menu_book_outlined),
+      color: color,
+      tooltip: documents ? l10n.eventTabDocuments : l10n.rulebookOpen,
+      onPressed: () => documents
+          ? openStaffDocuments(context, ref, eventId, currentTest: test)
+          : openTestRulebook(context, ref, eventId, test),
+    );
+  }
+}
+
 /// In Ajustes › Reglamento y documentos: the documents of interest, who sees each, add and edit.
 class DocumentsSection extends ConsumerWidget {
   const DocumentsSection({super.key, required this.eventId});

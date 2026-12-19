@@ -8,34 +8,6 @@ import '../../l10n/gen/app_localizations.dart';
 import 'rulebook.dart';
 import 'rulebook_viewer.dart';
 
-/// On the mat manager's mat: opens the phase's rulebook. Hidden when the phase has none.
-class RulebookButton extends ConsumerWidget {
-  const RulebookButton({
-    super.key,
-    required this.eventId,
-    this.color,
-    this.test,
-  });
-
-  final String eventId;
-  final Color? color;
-
-  /// On the scoreboard, the match's test: its own rulebook opens at once.
-  final String? test;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!hasRulebooks(ref, eventId)) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
-    return IconButton(
-      icon: const Icon(Icons.menu_book_outlined),
-      color: color,
-      tooltip: l10n.rulebookOpen,
-      onPressed: () => openTestRulebook(context, ref, eventId, test),
-    );
-  }
-}
-
 /// The rulebook of [test] when it has its own; else the list, with [test] first.
 void openTestRulebook(
   BuildContext context,
@@ -244,7 +216,6 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
           style: text.bodyLarge,
         ),
         _actions(l10n, current),
-        if (testId == null) ..._byTest(l10n, text),
       ],
     );
   }
@@ -274,30 +245,6 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
       ],
     ],
   );
-
-  /// The tests with a rulebook of their own; each is uploaded in its test.
-  List<Widget> _byTest(AppLocalizations l10n, TextTheme text) {
-    final tests = ref.watch(testRulebooksProvider(widget.eventId)).value;
-    if (tests == null || tests.isEmpty) return const [];
-    return [
-      const SizedBox(height: AppSpacing.m),
-      Text(l10n.rulebookByTest, style: text.titleSmall),
-      for (final t in tests)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.menu_book_outlined),
-          title: Text(t.testName),
-          subtitle: Text(t.fileName),
-          onTap: () => openRulebook(
-            context,
-            ref,
-            widget.eventId,
-            testId: t.testId,
-            title: t.testName,
-          ),
-        ),
-    ];
-  }
 
   Future<void> _upload() async {
     final l10n = AppLocalizations.of(context);

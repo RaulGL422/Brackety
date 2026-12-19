@@ -14,6 +14,7 @@ import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
 import '../../league/ui/phase_switcher.dart';
 import '../../phase/ui/phase_bar.dart';
+import '../../rulebook/documents_ui.dart';
 import 'live_tab.dart';
 import 'mats_tab.dart';
 import 'participants_tab.dart';
@@ -132,18 +133,41 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
         ? _PanelTab.settings
         : _PanelTab.values.asNameMap()[widget.tab];
     final tab = tabs.contains(asked) ? asked : tabs.firstOrNull;
-    final title = me?.name ?? l10n.eventClubPanel;
+    // On a phone an open page of Ajustes has one header: its title and the way back to the index.
+    final page =
+        tab == _PanelTab.settings &&
+            WindowSize.of(context) == WindowSize.compact
+        ? SettingsSection.values.asNameMap()[toMats
+              ? SettingsSection.mats.name
+              : widget.section]
+        : null;
+    final title = page == null
+        ? me?.name ?? l10n.eventClubPanel
+        : sectionTitle(
+            l10n,
+            page,
+            competition: ref.watch(isCompetitionProvider(widget.eventId)),
+          );
     // A phase is entered from its league: back goes there; a competition's or a helper's, to their events.
     final toLeague =
         isClub && !ref.watch(isCompetitionProvider(widget.eventId));
     final fallback = toLeague ? '/leagues/${widget.eventId}' : '/';
-    final leading = UpButton(
-      label: toLeague ? l10n.clubLeague : l10n.eventsTitle,
-      fallback: fallback,
-      onPressed: () => _leave(() => UpButton.go(context, fallback)),
-    );
+    final leading = page == null
+        ? UpButton(
+            label: toLeague ? l10n.clubLeague : l10n.eventsTitle,
+            fallback: fallback,
+            onPressed: () => _leave(() => UpButton.go(context, fallback)),
+          )
+        : BackButton(
+            onPressed: () => _leave(
+              () => context.replace('/events/${widget.eventId}/club/settings'),
+            ),
+          );
     final actions = [
-      if (isClub) PhaseSwitcher(eventId: widget.eventId, mayLeave: _mayLeave),
+      if (isClub)
+        PhaseSwitcher(eventId: widget.eventId, mayLeave: _mayLeave)
+      else
+        DocumentsButton(eventId: widget.eventId),
     ];
     final body = Column(
       children: [
