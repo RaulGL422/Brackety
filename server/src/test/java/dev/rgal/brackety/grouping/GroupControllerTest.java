@@ -300,6 +300,7 @@ class GroupControllerTest extends EventApiTest {
                 .andExpect(jsonPath("$[0].recent[0].matchId").value(matchId(0, 1)))
                 .andExpect(jsonPath("$[0].recent[0].match.group").value(1))
                 .andExpect(jsonPath("$[0].recent[0].finishedAt").isNotEmpty())
+                .andExpect(jsonPath("$[0].recent[0].disqualified").isEmpty())
                 .andExpect(jsonPath("$[1].recent", hasSize(0)))
                 .andReturn()
                 .getResponse()

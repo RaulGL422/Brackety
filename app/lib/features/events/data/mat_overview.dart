@@ -1,3 +1,5 @@
+import '../../match/data/match_view.dart' show EndReason, endReasonFromJson;
+
 class MatOverview {
   const MatOverview({
     required this.id,
@@ -139,6 +141,8 @@ class MatResult {
     required this.length,
     this.winner,
     this.matchId,
+    this.endReason,
+    this.disqualified,
   });
 
   factory MatResult.fromJson(Map<String, dynamic> json) => MatResult(
@@ -151,6 +155,12 @@ class MatResult {
     },
     finishedAt: DateTime.parse(json['finishedAt'] as String).toLocal(),
     length: Duration(seconds: json['seconds'] as int),
+    endReason: endReasonFromJson(json['endReason']),
+    disqualified: switch (json['disqualified']) {
+      'RED' => CompetitorSide.red,
+      'BLUE' => CompetitorSide.blue,
+      _ => null,
+    },
   );
 
   final String? matchId;
@@ -158,6 +168,10 @@ class MatResult {
   final CompetitorSide? winner;
   final DateTime finishedAt;
   final Duration length;
+
+  /// Null when the mat manager finished it early by hand.
+  final EndReason? endReason;
+  final CompetitorSide? disqualified;
 }
 
 enum CompetitorSide { red, blue }
