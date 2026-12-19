@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../server_info/app_version.dart';
-import '../theme/tokens.dart';
 import 'window_size.dart';
 
 class AdaptiveDestination {
@@ -11,7 +10,7 @@ class AdaptiveDestination {
   final String label;
 }
 
-/// Bottom bar on phones, navigation rail on tablets, extended rail on desktop (docs/07-diseno.md).
+/// Bottom bar on phones, dark side band on tablets and desktop that folds to icons (docs/07-diseno.md).
 class AdaptiveScaffold extends StatelessWidget {
   const AdaptiveScaffold({
     super.key,
@@ -42,7 +41,7 @@ class AdaptiveScaffold extends StatelessWidget {
   final Widget? leading;
   final double? leadingWidth;
 
-  /// On desktop, the side menu shows only icons; [onToggleCollapsed] null leaves it always open.
+  /// The side band shows only icons; [onToggleCollapsed] null leaves it always open.
   final bool collapsed;
   final VoidCallback? onToggleCollapsed;
   final String? toggleLabel;
@@ -102,52 +101,172 @@ class AdaptiveScaffold extends StatelessWidget {
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: leading,
-        leadingWidth: leadingWidth,
-        title: Text(title),
-        actions: actions,
-      ),
-      body: Row(
-        children: [
-          _rail(size),
-          const VerticalDivider(width: 1),
-          Expanded(child: content),
-        ],
-      ),
+    return Row(
+      children: [
+        _band(context),
+        Expanded(
+          child: Scaffold(
+            appBar: AppBar(
+              leading: leading,
+              leadingWidth: leadingWidth,
+              title: Text(title),
+              actions: actions,
+            ),
+            body: content,
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _rail(WindowSize size) => NavigationRail(
-    extended: size == WindowSize.expanded && !collapsed,
-    leading: size == WindowSize.expanded && onToggleCollapsed != null
-        ? IconButton(
-            icon: Icon(collapsed ? Icons.menu : Icons.menu_open),
-            tooltip: toggleLabel,
-            onPressed: onToggleCollapsed,
-          )
-        : null,
-    labelType: size == WindowSize.medium
-        ? NavigationRailLabelType.all
-        : NavigationRailLabelType.none,
-    selectedIndex: selectedIndex,
-    onDestinationSelected: onSelected,
-    // At the foot of the side panel: which version this device runs.
-    trailing: const Expanded(
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.s),
-          child: AppVersionText(textAlign: TextAlign.center),
+  // Dark band at full height, as in the approved design: event name and the fold button on top,
+  // the places below, the app version at the foot.
+  Widget _band(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final bg = dark ? Colors.black : const Color(0xFF1A1A1A);
+    final fg = dark ? const Color(0xFFEDEDED) : Colors.white;
+    final open = !collapsed;
+    return Material(
+      color: bg,
+      child: SafeArea(
+        right: false,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: open ? 232 : 76,
+          padding: EdgeInsets.fromLTRB(open ? 14 : 16, 0, open ? 14 : 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: 72,
+                child: Row(
+                  children: [
+                    if (open)
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color: fg,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ),
+                    if (onToggleCollapsed != null)
+                      IconButton(
+                        icon: Icon(
+                          open
+                              ? Icons.keyboard_double_arrow_left
+                              : Icons.keyboard_double_arrow_right,
+                        ),
+                        tooltip: toggleLabel,
+                        color: fg,
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(44, 44),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          side: BorderSide(color: fg.withValues(alpha: .35)),
+                        ),
+                        onPressed: onToggleCollapsed,
+                      ),
+                  ],
+                ),
+              ),
+              for (var i = 0; i < destinations.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: _BandItem(
+                    destination: destinations[i],
+                    selected: i == selectedIndex,
+                    open: open,
+                    bg: bg,
+                    fg: fg,
+                    onTap: () => onSelected(i),
+                  ),
+                ),
+              const Spacer(),
+              // At the foot of the side panel: which version this device runs.
+              if (open)
+                Theme(
+                  data: Theme.of(context).copyWith(
+                    colorScheme: Theme.of(context).colorScheme
+                        .copyWith(onSurfaceVariant: fg.withValues(alpha: .8)),
+                  ),
+                  child: const AppVersionText(textAlign: TextAlign.center),
+                ),
+            ],
+          ),
         ),
       ),
-    ),
-    destinations: [
-      for (final d in destinations)
-        NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
-    ],
-  );
+    );
+  }
+}
+
+class _BandItem extends StatelessWidget {
+  const _BandItem({
+    required this.destination,
+    required this.selected,
+    required this.open,
+    required this.bg,
+    required this.fg,
+    required this.onTap,
+  });
+
+  final AdaptiveDestination destination;
+  final bool selected;
+  final bool open;
+  final Color bg;
+  final Color fg;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? bg : fg;
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: destination.label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: destination.label,
+        child: Material(
+          color: selected ? fg : Colors.transparent,
+          borderRadius: BorderRadius.circular(24),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(24),
+            onTap: onTap,
+            child: SizedBox(
+              height: 48,
+              child: Row(
+                mainAxisAlignment: open
+                    ? MainAxisAlignment.start
+                    : MainAxisAlignment.center,
+                children: [
+                  if (open) const SizedBox(width: 14),
+                  Icon(destination.icon, color: color),
+                  if (open) ...[
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        destination.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: color,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _ConstrainedBody extends StatelessWidget {
