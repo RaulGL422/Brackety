@@ -158,6 +158,7 @@ PUT /api/v1/events/{eventId}/measures | club | {"weight":"OPTIONAL","height":nul
 PUT /api/v1/events/{eventId}/organizations | club | {"organizations":[]}
 PUT /api/v1/events/{eventId}/participants/{participantId} | club | {"firstName":"Ana","lastName":"Prueba","birthDate":"2021-03-01","sex":"FEMALE","guardianConsent":true,"categoryId":"{categoryId}"}
 PUT /api/v1/events/{eventId}/participants/{participantId}/measures | grouper club | {"heightCm":120,"weightKg":25.5}
+PUT /api/v1/events/{eventId}/participants/{participantId}/paid | club | {"paid":true}
 PUT /api/v1/events/{eventId}/rulebook | club | multipart file
 PUT /api/v1/events/{eventId}/rulebook/tests/{testId} | club | multipart file
 PUT /api/v1/events/{eventId}/settings | club | {"name":"Fase 1","date":"2027-03-10","managersByMat":{managersByMat}}

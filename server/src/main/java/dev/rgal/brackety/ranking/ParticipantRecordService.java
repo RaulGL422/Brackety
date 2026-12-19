@@ -4,6 +4,7 @@ import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventException;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRepository;
+import dev.rgal.brackety.event.EventRole;
 import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.StaffNames;
 import dev.rgal.brackety.grouping.CompetitorDirectory;
@@ -92,7 +93,16 @@ class ParticipantRecordService {
                 .filter(r -> r.participantId().equals(participantId))
                 .findFirst()
                 .orElseThrow(EventException::notFound);
-        return new ParticipantRecord(standing, matchesOf(eventId, participantId), offMatch(eventId, participantId));
+        var matchList = matchesOf(eventId, participantId);
+        var groupId = matchList.isEmpty()
+                ? null
+                : matches.findById(matchList.getFirst().matchId())
+                        .map(Match::getGroupId)
+                        .orElse(null);
+        var notes = access.roles(eventId, accountId).contains(EventRole.CLUB)
+                ? remarksOf(eventId, participantId, false)
+                : List.<OffMatchWarning>of();
+        return new ParticipantRecord(standing, matchList, remarksOf(eventId, participantId, true), groupId, notes);
     }
 
     /** The person's matches in every phase of the event's league they entered, phase by phase. */
@@ -109,7 +119,7 @@ class ParticipantRecordService {
                                 phase.getPhaseNumber(),
                                 phase.getName(),
                                 matchesOf(phase.getId(), p.getId()),
-                                offMatch(phase.getId(), p.getId())))
+                                remarksOf(phase.getId(), p.getId(), true)))
                         .stream())
                 .toList();
         if (phases.isEmpty()) {
@@ -159,13 +169,14 @@ class ParticipantRecordService {
                 .toList();
     }
 
-    private List<OffMatchWarning> offMatch(UUID eventId, UUID participantId) {
+    /** Their warnings away from any match, or with {@code warnings} false their notes. */
+    private List<OffMatchWarning> remarksOf(UUID eventId, UUID participantId, boolean warnings) {
         var competitors = directory.of(eventId);
         var numbers = groups.findByEventId(eventId).stream()
                 .collect(Collectors.toMap(FightGroup::getId, FightGroup::getNumber));
         var names = staffNames.shortLabels(eventId);
         return remarks.ofEvent(eventId).stream()
-                .filter(r -> r.warning()
+                .filter(r -> r.warning() == warnings
                         && competitors.participants(r.competitorId()).contains(participantId))
                 .map(r -> new OffMatchWarning(
                         numbers.get(r.groupId()), r.text(), r.createdAt(), names.get(r.createdBy())))

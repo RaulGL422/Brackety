@@ -91,6 +91,7 @@ PUT /api/v1/events/{eventId}/measures | -
 PUT /api/v1/events/{eventId}/organizations | -
 PUT /api/v1/events/{eventId}/participants/{participantId} | participants
 PUT /api/v1/events/{eventId}/participants/{participantId}/measures | measures
+PUT /api/v1/events/{eventId}/participants/{participantId}/paid | participants
 PUT /api/v1/events/{eventId}/rulebook | -
 PUT /api/v1/events/{eventId}/rulebook/tests/{testId} | -
 PUT /api/v1/events/{eventId}/settings | -

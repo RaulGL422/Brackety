@@ -10,6 +10,7 @@ import dev.rgal.brackety.event.EventOrganizationRepository;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.event.EventService;
+import dev.rgal.brackety.event.StaffNames;
 import dev.rgal.brackety.participant.dto.MeasuresRequest;
 import dev.rgal.brackety.participant.dto.ParticipantRequest;
 import dev.rgal.brackety.participant.dto.ParticipantResponse;
@@ -35,6 +36,7 @@ public class ParticipantService {
     private final EventService events;
     private final EventAccess access;
     private final Clock clock;
+    private final StaffNames staffNames;
 
     ParticipantService(
             ParticipantRepository participants,
@@ -44,8 +46,10 @@ public class ParticipantService {
             EventService events,
             EventAccess access,
             Clock clock,
-            EventPhase phase) {
+            EventPhase phase,
+            StaffNames staffNames) {
         this.phase = phase;
+        this.staffNames = staffNames;
         this.participants = participants;
         this.people = people;
         this.categories = categories;
@@ -61,8 +65,9 @@ public class ParticipantService {
         var event = events.get(eventId);
         var eventCategories = categories.findByEventIdOrderByMinAge(eventId);
         var organizationNames = organizationNames(organizations, eventId);
+        var people = staffNames.shortLabels(eventId);
         return participants.findByEventIdOrderByFirstNameAscLastNameAsc(eventId).stream()
-                .map(p -> toResponse(p, event, eventCategories, organizationNames))
+                .map(p -> toResponse(p, event, eventCategories, organizationNames, people))
                 .toList();
     }
 
@@ -96,6 +101,22 @@ public class ParticipantService {
         access.require(eventId, accountId, EventPermission.MEASURES);
         phase.requireNotFinished(eventId);
         find(eventId, participantId).measure(request.heightCm(), request.weightKg());
+    }
+
+    /** Paid or not: only the mark, with who and when; no payment goes through the app. */
+    @Transactional
+    public ParticipantResponse markPaid(UUID eventId, UUID participantId, UUID accountId, boolean paid) {
+        access.require(eventId, accountId, EventPermission.PARTICIPANTS);
+        var participant = find(eventId, participantId);
+        participant.markPaid(paid, accountId, clock.instant());
+        participants.saveAndFlush(participant);
+        var event = events.get(eventId);
+        return toResponse(
+                participant,
+                event,
+                categories.findByEventIdOrderByMinAge(eventId),
+                organizationNames(organizations, eventId),
+                staffNames.shortLabels(eventId));
     }
 
     @Transactional
@@ -145,7 +166,8 @@ public class ParticipantService {
         participant.measure(request.heightCm(), request.weightKg());
         participant.setOrganizationId(request.organizationId());
         participants.save(participant);
-        return toResponse(participant, event, eventCategories, organizationNames);
+        return toResponse(
+                participant, event, eventCategories, organizationNames, staffNames.shortLabels(event.getId()));
     }
 
     public static Map<UUID, String> organizationNames(EventOrganizationRepository organizations, UUID eventId) {
@@ -154,7 +176,11 @@ public class ParticipantService {
     }
 
     static ParticipantResponse toResponse(
-            Participant p, Event event, List<EventCategory> eventCategories, Map<UUID, String> organizationNames) {
+            Participant p,
+            Event event,
+            List<EventCategory> eventCategories,
+            Map<UUID, String> organizationNames,
+            Map<UUID, String> people) {
         var age = event.ageOf(p.getBirthDate());
         var category = p.categoryIn(event, eventCategories);
         return new ParticipantResponse(
@@ -172,6 +198,9 @@ public class ParticipantService {
                 p.getCategoryId(),
                 p.getOrganizationId(),
                 organizationNames.get(p.getOrganizationId()),
-                p.getPersonId());
+                p.getPersonId(),
+                p.isPaid(),
+                p.getPaidChangedBy() == null ? null : people.get(p.getPaidChangedBy()),
+                p.getPaidChangedAt());
     }
 }

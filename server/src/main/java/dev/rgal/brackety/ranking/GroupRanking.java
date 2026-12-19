@@ -28,6 +28,7 @@ final class GroupRanking {
     static final class Tally {
         final UUID id;
         int wins;
+        int losses;
         int points;
         int against;
         int warnings;
@@ -41,6 +42,7 @@ final class GroupRanking {
         /** Adds one finished match, seen from {@code side}. */
         void add(Match m, Side side, int score, int against, MatchWarnings.Count warned) {
             wins += side.name().equals(m.getWinnerSide()) ? 1 : 0;
+            losses += m.getWinnerSide() != null && !side.name().equals(m.getWinnerSide()) ? 1 : 0;
             points += score;
             this.against += against;
             warnings += warned.of(side);
@@ -90,6 +92,7 @@ final class GroupRanking {
                     who == null ? null : who.name(),
                     who == null ? null : who.teamNumber(),
                     tally.wins,
+                    tally.losses,
                     tally.points,
                     tally.warnings,
                     tally.offMatchWarnings,

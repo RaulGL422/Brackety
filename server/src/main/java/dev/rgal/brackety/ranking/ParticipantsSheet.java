@@ -61,6 +61,7 @@ class ParticipantsSheet implements Sheet<ParticipantsSheet.Row> {
                                     ? (r.person().hasGuardianConsent() ? "Sí" : "Falta")
                                     : "No hace falta (adulto)")
                     .as(Sensitivity.MINORS),
+            text("paid", "Pagado", "Paid", r -> r.person().isPaid() ? "Sí" : "No"),
             text("team", "Equipo", "Team", Row::team),
             number(
                     "group",

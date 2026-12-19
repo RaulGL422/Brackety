@@ -2,6 +2,7 @@ package dev.rgal.brackety.participant.dto;
 
 import dev.rgal.brackety.participant.Sex;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -26,4 +27,7 @@ public record ParticipantResponse(
         UUID chosenCategoryId,
         UUID organizationId,
         String organizationName,
-        UUID personId) {}
+        UUID personId,
+        boolean paid,
+        String paidBy,
+        Instant paidAt) {}

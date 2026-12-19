@@ -37,6 +37,9 @@ public class Participant {
     private BigDecimal weightKg;
 
     private boolean guardianConsent;
+    private boolean paid;
+    private UUID paidChangedBy;
+    private Instant paidChangedAt;
     private UUID categoryId;
     private UUID organizationId;
     private Instant createdAt;
@@ -126,6 +129,25 @@ public class Participant {
 
     public void setGuardianConsent(boolean guardianConsent) {
         this.guardianConsent = guardianConsent;
+    }
+
+    public boolean isPaid() {
+        return paid;
+    }
+
+    public UUID getPaidChangedBy() {
+        return paidChangedBy;
+    }
+
+    public Instant getPaidChangedAt() {
+        return paidChangedAt;
+    }
+
+    /** Marked by {@code accountId}; the app never takes a payment. */
+    public void markPaid(boolean paid, UUID accountId, Instant now) {
+        this.paid = paid;
+        this.paidChangedBy = accountId;
+        this.paidChangedAt = now;
     }
 
     /** The category chosen for them, or null to follow their age. */
