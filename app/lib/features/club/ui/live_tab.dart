@@ -1,7 +1,6 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
@@ -19,6 +18,7 @@ import 'live_day_card.dart';
 import 'live_mat_card.dart';
 import 'live_recent_results.dart';
 import 'live_shared_matches.dart';
+import 'mat_card.dart';
 
 /// «Directo» (docs/producto/panel-club-rediseno.md, 3): only to watch. The day and its state on top
 /// (finishing it at the card's end), when each group plays, what each mat has on now and the last
@@ -198,29 +198,39 @@ class _Grid extends StatelessWidget {
   );
 }
 
-/// Out of use: since when and whose it was; it is put back in «Tapices».
-class _DisabledMatCard extends StatelessWidget {
+/// Out of use: since when; who controls the mats puts it back here.
+class _DisabledMatCard extends ConsumerWidget {
   const _DisabledMatCard({required this.eventId, required this.mat});
 
   final String eventId;
   final MatOverview mat;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final controls = ref
+        .watch(myPermissionsProvider(eventId))
+        .contains(EventPermission.control);
     final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
     final scheme = Theme.of(context).colorScheme;
     return Card(
       margin: EdgeInsets.zero,
       color: scheme.surfaceContainerHighest,
-      child: ListTile(
-        textColor: scheme.onSurfaceVariant,
-        iconColor: scheme.onSurfaceVariant,
-        leading: const Icon(Icons.block),
-        title: Text('${l10n.matTitle(mat.number)}, ${l10n.matDisabled}'),
-        subtitle: Text(l10n.matDisabledSince(time.format(mat.disabledAt!))),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.replace('/events/$eventId/club/control'),
+      child: Column(
+        children: [
+          ListTile(
+            textColor: scheme.onSurfaceVariant,
+            iconColor: scheme.onSurfaceVariant,
+            leading: const Icon(Icons.block),
+            title: Text('${l10n.matTitle(mat.number)}, ${l10n.matDisabled}'),
+            subtitle: Text(l10n.matDisabledSince(time.format(mat.disabledAt!))),
+          ),
+          if (controls)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+              child: MatAvailability(eventId: eventId, mat: mat),
+            ),
+        ],
       ),
     );
   }

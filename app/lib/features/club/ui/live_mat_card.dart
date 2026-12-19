@@ -6,9 +6,11 @@ import 'package:intl/intl.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/mat_overview.dart';
+import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
 import 'day_timeline.dart';
 import 'live_mat_ties.dart';
+import 'mat_card.dart';
 
 part 'live_mat_head.dart';
 
@@ -78,6 +80,13 @@ class LiveMatCard extends ConsumerWidget {
               const Divider(height: 1),
               _matManager(context, name),
             ],
+            if (ref
+                .watch(myPermissionsProvider(eventId))
+                .contains(EventPermission.control))
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+                child: MatAvailability(eventId: eventId, mat: mat),
+              ),
           ],
         ),
       ),

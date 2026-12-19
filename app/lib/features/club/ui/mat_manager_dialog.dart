@@ -1,6 +1,7 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/full_screen_form.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/staff_member.dart';
 import 'choice_tile.dart';
@@ -31,9 +32,9 @@ Future<MatManagerChoice?> chooseMatManager(
   required bool adding,
   required List<StaffMember> matManagers,
   required List<String?> managersByMat,
-}) => showDialog<MatManagerChoice>(
-  context: context,
-  builder: (_) => _MatManagerDialog(
+}) => showFullScreen<MatManagerChoice>(
+  context,
+  _MatManagerDialog(
     mat: mat,
     adding: adding,
     matManagers: matManagers,
@@ -135,8 +136,7 @@ class _MatManagerDialogState extends State<_MatManagerDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      scrollable: true,
+    return FullScreenForm(
       title: Text(
         widget.adding
             ? l10n.addMatTitle(widget.mat)

@@ -88,7 +88,7 @@ class MatCard extends ConsumerWidget {
               ),
             ],
             if (mat != null && (disabled || hasMatManager) && _controls(ref))
-              _Availability(eventId: eventId, mat: mat),
+              MatAvailability(eventId: eventId, mat: mat),
           ],
         ),
       ),
@@ -235,9 +235,9 @@ class _MatHeading extends StatelessWidget {
   }
 }
 
-/// Out of use or back in it, for who controls the mats; apart, under a line.
-class _Availability extends ConsumerWidget {
-  const _Availability({required this.eventId, required this.mat});
+/// Out of use or back in it, for who controls the mats (here and in Directo); apart, under a line.
+class MatAvailability extends ConsumerWidget {
+  const MatAvailability({super.key, required this.eventId, required this.mat});
 
   final String eventId;
   final MatOverview mat;
