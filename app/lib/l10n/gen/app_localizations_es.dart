@@ -6547,10 +6547,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get entriesGroup => 'Grupo';
 
   @override
-  String get entriesEdit => 'Editar';
+  String get entriesEdit => 'Editar datos';
 
   @override
-  String get entriesDelete => 'Borrar inscripción';
+  String get entriesDelete => 'Quitar inscripción';
 
   @override
   String get entriesDeleteBody =>

@@ -6486,10 +6486,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entriesGroup => 'Group';
 
   @override
-  String get entriesEdit => 'Edit';
+  String get entriesEdit => 'Edit details';
 
   @override
-  String get entriesDelete => 'Delete entry';
+  String get entriesDelete => 'Remove entry';
 
   @override
   String get entriesDeleteBody =>

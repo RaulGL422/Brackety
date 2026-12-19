@@ -2124,7 +2124,7 @@ Future<void> editLucia(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text('Lucia Test'));
   await tester.pumpAndSettle();
-  final edit = find.widgetWithText(OutlinedButton, 'Edit');
+  final edit = find.widgetWithText(OutlinedButton, 'Edit details');
   await tester.scrollUntilVisible(
     edit,
     200,

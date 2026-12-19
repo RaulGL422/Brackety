@@ -10101,13 +10101,13 @@ abstract class AppLocalizations {
   /// No description provided for @entriesEdit.
   ///
   /// In es, this message translates to:
-  /// **'Editar'**
+  /// **'Editar datos'**
   String get entriesEdit;
 
   /// No description provided for @entriesDelete.
   ///
   /// In es, this message translates to:
-  /// **'Borrar inscripción'**
+  /// **'Quitar inscripción'**
   String get entriesDelete;
 
   /// No description provided for @entriesDeleteBody.
