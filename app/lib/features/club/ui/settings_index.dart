@@ -7,6 +7,7 @@ import '../../../core/settings_tile.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/data/my_event.dart';
+import '../../events/data/podium_rules.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import 'pending_card.dart';
@@ -86,6 +87,10 @@ class SettingsIndex extends ConsumerWidget {
         settings.organizations.length,
       ),
       SettingsSection.rulebook => l10n.settingsSectionRulebookHint,
+      SettingsSection.prizes =>
+        settings.podium.prizes == Prizes.none
+            ? l10n.prizesNone
+            : l10n.prizesByGroup,
       SettingsSection.mats => l10n.settingsSectionMatsHint(
         settings.managersByMat.length,
       ),

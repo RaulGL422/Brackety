@@ -2497,5 +2497,19 @@
   "menuToggle": "Show or hide the menu",
   "settingsAboutMats": "Who leads each mat, in use or not, and its groups.",
   "settingsSectionMatsHint": "{count, plural, =1{1 mat} other{{count} mats}}",
-  "@settingsSectionMatsHint": {"placeholders": {"count": {"type": "int"}}}
+  "@settingsSectionMatsHint": {"placeholders": {"count": {"type": "int"}}},
+  "eventFormat": "Format",
+  "eventFormatGroups": "Groups",
+  "eventFormatGroupsHint": "Everyone against everyone inside each group.",
+  "eventFormatKnockout": "Knockout",
+  "eventFormatKnockoutHint": "Coming soon: a bracket with direct elimination.",
+  "settingsSectionPrizes": "Prizes",
+  "settingsAboutPrizes": "Whether the event gives medals and how they are handed out.",
+  "prizesHow": "How they are handed out",
+  "prizesNone": "No prizes",
+  "prizesNoneHint": "No medals: they are hidden in the standings.",
+  "prizesByGroup": "By group",
+  "prizesByGroupHint": "Each group gives its medals by its standings.",
+  "prizesByStanding": "By standings",
+  "prizesByStandingHint": "Coming soon: medals by the category's standings."
 }

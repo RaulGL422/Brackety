@@ -8617,4 +8617,52 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get eventFormat => 'Formato';
+
+  @override
+  String get eventFormatGroups => 'Grupos';
+
+  @override
+  String get eventFormatGroupsHint =>
+      'Todos contra todos dentro de cada grupo.';
+
+  @override
+  String get eventFormatKnockout => 'Eliminatoria';
+
+  @override
+  String get eventFormatKnockoutHint =>
+      'Próximamente: cuadro con eliminación directa.';
+
+  @override
+  String get settingsSectionPrizes => 'Premios';
+
+  @override
+  String get settingsAboutPrizes =>
+      'Si el evento da medallas y cómo se entregan.';
+
+  @override
+  String get prizesHow => 'Cómo se entregan';
+
+  @override
+  String get prizesNone => 'Sin premios';
+
+  @override
+  String get prizesNoneHint =>
+      'No hay medallas: se ocultan en las clasificaciones.';
+
+  @override
+  String get prizesByGroup => 'Por grupo';
+
+  @override
+  String get prizesByGroupHint =>
+      'Cada grupo reparte sus medallas según su clasificación.';
+
+  @override
+  String get prizesByStanding => 'Por clasificación';
+
+  @override
+  String get prizesByStandingHint =>
+      'Próximamente: medallas por la clasificación de la categoría.';
 }

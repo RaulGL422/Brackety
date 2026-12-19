@@ -8535,4 +8535,51 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get eventFormat => 'Format';
+
+  @override
+  String get eventFormatGroups => 'Groups';
+
+  @override
+  String get eventFormatGroupsHint =>
+      'Everyone against everyone inside each group.';
+
+  @override
+  String get eventFormatKnockout => 'Knockout';
+
+  @override
+  String get eventFormatKnockoutHint =>
+      'Coming soon: a bracket with direct elimination.';
+
+  @override
+  String get settingsSectionPrizes => 'Prizes';
+
+  @override
+  String get settingsAboutPrizes =>
+      'Whether the event gives medals and how they are handed out.';
+
+  @override
+  String get prizesHow => 'How they are handed out';
+
+  @override
+  String get prizesNone => 'No prizes';
+
+  @override
+  String get prizesNoneHint => 'No medals: they are hidden in the standings.';
+
+  @override
+  String get prizesByGroup => 'By group';
+
+  @override
+  String get prizesByGroupHint =>
+      'Each group gives its medals by its standings.';
+
+  @override
+  String get prizesByStanding => 'By standings';
+
+  @override
+  String get prizesByStandingHint =>
+      'Coming soon: medals by the category\'s standings.';
 }

@@ -15,6 +15,7 @@ import 'mats_tab.dart';
 import 'measures_editor.dart';
 import 'organizations_editor.dart';
 import 'podium_editor.dart';
+import 'prizes_editor.dart';
 import 'settings_area.dart';
 import 'settings_tab.dart';
 import 'tests_editor.dart';
@@ -98,6 +99,10 @@ class SettingsSectionPage extends StatelessWidget {
         settings: settings,
       ),
       SettingsSection.warnings => WarningReasonsEditor(
+        eventId: eventId,
+        settings: settings,
+      ),
+      SettingsSection.prizes => PrizesEditor(
         eventId: eventId,
         settings: settings,
       ),
@@ -198,6 +203,7 @@ class _Title extends ConsumerWidget {
     SettingsSection.event => l10n.settingsAboutEvent,
     SettingsSection.rulebook => l10n.settingsAboutRulebook,
     SettingsSection.mats => l10n.settingsAboutMats,
+    SettingsSection.prizes => l10n.settingsAboutPrizes,
     SettingsSection.categories => l10n.settingsAboutCategories,
     SettingsSection.tests => l10n.settingsAboutTests,
     SettingsSection.podiums => l10n.settingsAboutPodiums,

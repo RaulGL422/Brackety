@@ -3428,5 +3428,19 @@
   "menuToggle": "Mostrar u ocultar el menú",
   "settingsAboutMats": "Encargado, en uso y grupos de cada tapiz.",
   "settingsSectionMatsHint": "{count, plural, =1{1 tapiz} other{{count} tapices}}",
-  "@settingsSectionMatsHint": {"placeholders": {"count": {"type": "int"}}}
+  "@settingsSectionMatsHint": {"placeholders": {"count": {"type": "int"}}},
+  "eventFormat": "Formato",
+  "eventFormatGroups": "Grupos",
+  "eventFormatGroupsHint": "Todos contra todos dentro de cada grupo.",
+  "eventFormatKnockout": "Eliminatoria",
+  "eventFormatKnockoutHint": "Próximamente: cuadro con eliminación directa.",
+  "settingsSectionPrizes": "Premios",
+  "settingsAboutPrizes": "Si el evento da medallas y cómo se entregan.",
+  "prizesHow": "Cómo se entregan",
+  "prizesNone": "Sin premios",
+  "prizesNoneHint": "No hay medallas: se ocultan en las clasificaciones.",
+  "prizesByGroup": "Por grupo",
+  "prizesByGroupHint": "Cada grupo reparte sus medallas según su clasificación.",
+  "prizesByStanding": "Por clasificación",
+  "prizesByStandingHint": "Próximamente: medallas por la clasificación de la categoría."
 }

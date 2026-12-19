@@ -15,6 +15,7 @@ enum SettingsSection {
   event,
   rulebook,
   mats,
+  prizes,
   categories,
   tests,
   podiums,
@@ -31,6 +32,7 @@ enum SettingsGroup {
     SettingsSection.event,
     SettingsSection.rulebook,
     SettingsSection.mats,
+    SettingsSection.prizes,
   ]),
   competition([
     SettingsSection.categories,
@@ -51,6 +53,7 @@ IconData sectionIcon(SettingsSection s) => switch (s) {
   SettingsSection.event => Icons.event_note_outlined,
   SettingsSection.rulebook => Icons.menu_book_outlined,
   SettingsSection.mats => Icons.grid_view_outlined,
+  SettingsSection.prizes => Icons.workspace_premium_outlined,
   SettingsSection.categories => Icons.category_outlined,
   SettingsSection.tests => Icons.format_list_numbered,
   SettingsSection.podiums => Icons.emoji_events_outlined,
@@ -174,6 +177,7 @@ String sectionTitle(
   SettingsSection.rulebook =>
     competition ? l10n.rulebookTitleEvent : l10n.rulebookTitle,
   SettingsSection.mats => l10n.clubMats,
+  SettingsSection.prizes => l10n.settingsSectionPrizes,
   SettingsSection.downloads => l10n.settingsSectionDownloads,
 };
 

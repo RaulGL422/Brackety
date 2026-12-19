@@ -13289,6 +13289,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{1 tapiz} other{{count} tapices}}'**
   String settingsSectionMatsHint(int count);
+
+  /// No description provided for @eventFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'Formato'**
+  String get eventFormat;
+
+  /// No description provided for @eventFormatGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos'**
+  String get eventFormatGroups;
+
+  /// No description provided for @eventFormatGroupsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos contra todos dentro de cada grupo.'**
+  String get eventFormatGroupsHint;
+
+  /// No description provided for @eventFormatKnockout.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminatoria'**
+  String get eventFormatKnockout;
+
+  /// No description provided for @eventFormatKnockoutHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximamente: cuadro con eliminación directa.'**
+  String get eventFormatKnockoutHint;
+
+  /// No description provided for @settingsSectionPrizes.
+  ///
+  /// In es, this message translates to:
+  /// **'Premios'**
+  String get settingsSectionPrizes;
+
+  /// No description provided for @settingsAboutPrizes.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el evento da medallas y cómo se entregan.'**
+  String get settingsAboutPrizes;
+
+  /// No description provided for @prizesHow.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se entregan'**
+  String get prizesHow;
+
+  /// No description provided for @prizesNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin premios'**
+  String get prizesNone;
+
+  /// No description provided for @prizesNoneHint.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay medallas: se ocultan en las clasificaciones.'**
+  String get prizesNoneHint;
+
+  /// No description provided for @prizesByGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Por grupo'**
+  String get prizesByGroup;
+
+  /// No description provided for @prizesByGroupHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada grupo reparte sus medallas según su clasificación.'**
+  String get prizesByGroupHint;
+
+  /// No description provided for @prizesByStanding.
+  ///
+  /// In es, this message translates to:
+  /// **'Por clasificación'**
+  String get prizesByStanding;
+
+  /// No description provided for @prizesByStandingHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximamente: medallas por la clasificación de la categoría.'**
+  String get prizesByStandingHint;
 }
 
 class _AppLocalizationsDelegate
