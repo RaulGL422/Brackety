@@ -966,7 +966,7 @@ void main() {
         // Its own list, or the page's when the text also shows outside one.
         final within = find.ancestor(of: finder, matching: down);
         await tester.dragUntilVisible(
-          finder.hitTestable().first,
+          finder.hitTestable(),
           within.evaluate().isEmpty ? down.first : within.first,
           const Offset(0, -100),
         );
