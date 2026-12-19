@@ -12,6 +12,10 @@ import '../../events/data/event_test.dart';
 import '../../events/data/test_plays.dart';
 import '../../events/state/club_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
+import '../../league/data/league_models.dart';
+import '../../league/ui/sport_picker.dart';
+import '../../setup/data/setup_repository.dart';
+import '../../setup/ui/test_sources.dart';
 import 'ordered_picker.dart';
 import 'test_page.dart';
 
@@ -66,10 +70,31 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
         .saveTests(widget.eventId, next, wildcards: wildcards),
   );
 
+  Future<void> _severalSports(bool on) => _save(
+    () => ref
+        .read(clubRepositoryProvider)
+        .saveOptions(widget.eventId, widget.settings, severalSports: on),
+  );
+
   Future<void> _edit(int? index) async {
-    final initial = index == null
+    var initial = index == null
         ? EventTest.blank(widget.settings.scoring)
         : _tests[index];
+    if (index == null && widget.settings.severalSports) {
+      final sports = await ref.read(setupSportsProvider.future);
+      if (!mounted) return;
+      final code = await showSportPicker(
+        context,
+        sports: sports,
+        playableOnly: true,
+      );
+      final sport = sports.where((s) => s.code == code).firstOrNull;
+      if (sport == null || !mounted) return;
+      initial = testFromSport(
+        sport,
+        Localizations.localeOf(context).languageCode,
+      );
+    }
     final edited = await Navigator.of(context).push<EventTest>(
       MaterialPageRoute(
         fullscreenDialog: true,
@@ -135,7 +160,13 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
     );
   }
 
-  String _summary(AppLocalizations l10n, EventTest t) => [
+  String _summary(AppLocalizations l10n, EventTest t, List<Sport> sports) => [
+    if (t.sportCode != null)
+      sportName(
+        sports,
+        t.sportCode!,
+        Localizations.localeOf(context).toString(),
+      ),
     if (t.matchLength == Duration.zero)
       l10n.clockUntimed
     else
@@ -148,15 +179,23 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final sports = ref.watch(setupSportsProvider).value ?? const <Sport>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.testsHint, style: text.bodySmall),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: widget.settings.severalSports,
+          title: Text(l10n.eventSeveralSports),
+          subtitle: Text(l10n.eventSeveralSportsHint),
+          onChanged: _saving ? null : _severalSports,
+        ),
         for (final (i, t) in _tests.indexed)
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(t.name),
-            subtitle: Text(_summary(l10n, t)),
+            subtitle: Text(_summary(l10n, t, sports)),
             onTap: _saving ? null : () => _edit(i),
             trailing: IconButton(
               tooltip: l10n.testRemove,

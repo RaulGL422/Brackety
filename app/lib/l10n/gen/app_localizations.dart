@@ -10680,6 +10680,30 @@ abstract class AppLocalizations {
   /// **'Has llegado al máximo de deportes propios.'**
   String get errorSportLimit;
 
+  /// No description provided for @eventSeveralSports.
+  ///
+  /// In es, this message translates to:
+  /// **'Varios deportes dentro del mismo evento'**
+  String get eventSeveralSports;
+
+  /// No description provided for @eventSeveralSportsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Apagado: el mismo deporte para todo el evento. Se puede cambiar mientras no haya grupos.'**
+  String get eventSeveralSportsHint;
+
+  /// No description provided for @errorSportsModeLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Con grupos hechos ya no se puede cambiar si el evento tiene uno o varios deportes.'**
+  String get errorSportsModeLocked;
+
+  /// No description provided for @errorSportsModeOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa «Varios deportes dentro del mismo evento» para elegir un deporte en cada prueba.'**
+  String get errorSportsModeOff;
+
   /// No description provided for @setupSport.
   ///
   /// In es, this message translates to:

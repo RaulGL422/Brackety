@@ -32,6 +32,7 @@ EventTest testFromSport(Sport sport, String language) {
     pointsLimit: t['pointsLimit'] as int,
     scoring: t['scoring'] as Map<String, dynamic>,
     minRestSeconds: t['minRestSeconds'] as int?,
+    sportCode: sport.code,
   );
 }
 

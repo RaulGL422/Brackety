@@ -3,6 +3,7 @@ package dev.rgal.brackety.event;
 import dev.rgal.brackety.event.Modality.FormatRules;
 import dev.rgal.brackety.event.dto.EventSettingsResponse.TestResponse;
 import dev.rgal.brackety.event.dto.TestsRequest;
+import dev.rgal.brackety.event.sport.SportCatalog;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -25,13 +26,16 @@ public class EventTestService {
     private final EventCategoryRepository categories;
     private final EventAccess access;
     private final EventOptionsService options;
+    private final SportCatalog sports;
 
     EventTestService(
             EventService events,
             EventRepository eventRepository,
             EventCategoryRepository categories,
             EventAccess access,
-            EventOptionsService options) {
+            EventOptionsService options,
+            SportCatalog sports) {
+        this.sports = sports;
         this.options = options;
         this.events = events;
         this.eventRepository = eventRepository;
@@ -46,6 +50,7 @@ public class EventTestService {
         var event = events.lock(eventId);
         var requested = request.tests();
         checkNames(requested);
+        checkSports(event, accountId, requested);
         var current = event.tests().stream().collect(Collectors.toMap(Modality::getId, m -> m));
         var kept = requested.stream()
                 .map(TestsRequest.Test::id)
@@ -96,6 +101,7 @@ public class EventTestService {
         if (t.id() == null) {
             var test = Modality.addTest(event, t.name().strip(), individual, t.scoring(), t.minRestSeconds());
             test.setWarningReasons(t.warningReasons());
+            test.setSportCode(blankToNull(t.sportCode()));
             return test;
         }
         var test = current.get(t.id());
@@ -108,7 +114,27 @@ public class EventTestService {
         test.updateTest(t.name().strip(), individual, t.scoring(), t.minRestSeconds());
         // Only names: changing them never touches a score.
         test.setWarningReasons(t.warningReasons());
+        test.setSportCode(blankToNull(t.sportCode()));
         return test;
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.strip();
+    }
+
+    /** A test of its own sport needs the option on and a sport the club may use. */
+    private void checkSports(Event event, UUID accountId, List<TestsRequest.Test> requested) {
+        var several = options.of(event).severalSports();
+        for (var t : requested) {
+            var code = blankToNull(t.sportCode());
+            if (code == null) {
+                continue;
+            }
+            if (!several) {
+                throw EventException.conflict("SPORTS_MODE_OFF", "The event has a single sport.");
+            }
+            sports.playable(code, accountId);
+        }
     }
 
     // Teams, shared mats and wildcards show where the tests use them.

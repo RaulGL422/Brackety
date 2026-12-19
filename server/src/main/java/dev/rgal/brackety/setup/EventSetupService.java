@@ -120,7 +120,8 @@ class EventSetupService {
                         current.teamCategories(),
                         current.wildcards(),
                         current.sharedMats(),
-                        podium));
+                        podium,
+                        current.severalSports()));
     }
 
     /** Only names and ages: how they compete is each test's (docs/producto/asistente-eventos.md). */

@@ -517,7 +517,8 @@ public class EventPackageService {
                             unset.teamCategories(),
                             unset.wildcards(),
                             Boolean.TRUE.equals(settings.sharedMats()),
-                            settings.podium()));
+                            settings.podium(),
+                            unset.severalSports()));
         }
         var organizationIds = new HashMap<String, UUID>();
         for (var o : p.organizationsOrEmpty()) {

@@ -79,7 +79,8 @@ public record EventSettingsResponse(
             int minRestSeconds,
             List<String> warningReasons,
             UUID variantOf,
-            UUID categoryId) {
+            UUID categoryId,
+            String sportCode) {
 
         public static TestResponse of(Modality m) {
             return new TestResponse(
@@ -91,7 +92,8 @@ public record EventSettingsResponse(
                     m.getMinRestSeconds(),
                     m.getOwnWarningReasons(),
                     m.getVariantOf(),
-                    m.getCategoryId());
+                    m.getCategoryId(),
+                    m.getSportCode());
         }
     }
 

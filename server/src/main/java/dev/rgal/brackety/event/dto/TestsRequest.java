@@ -35,7 +35,21 @@ public record TestsRequest(@NotNull @Size(max = 20) List<@NotNull @Valid Test> t
             @Min(0) @Max(600) Integer minRestSeconds,
             @Size(max = 20) List<@NotBlank @Size(max = 60) String> warningReasons,
             @Valid Format format,
-            @Size(max = 30) List<@NotNull @Valid Play> plays) {
+            @Size(max = 30) List<@NotNull @Valid Play> plays,
+            @Size(max = 40) String sportCode) {
+
+        public Test(
+                UUID id,
+                String name,
+                int matchSeconds,
+                int pointsLimit,
+                ScoringRules scoring,
+                Integer minRestSeconds,
+                List<String> warningReasons,
+                Format format,
+                List<Play> plays) {
+            this(id, name, matchSeconds, pointsLimit, scoring, minRestSeconds, warningReasons, format, plays, null);
+        }
 
         public Test(
                 UUID id,
@@ -45,7 +59,7 @@ public record TestsRequest(@NotNull @Size(max = 20) List<@NotNull @Valid Test> t
                 ScoringRules scoring,
                 Integer minRestSeconds,
                 List<String> warningReasons) {
-            this(id, name, matchSeconds, pointsLimit, scoring, minRestSeconds, warningReasons, null, null);
+            this(id, name, matchSeconds, pointsLimit, scoring, minRestSeconds, warningReasons, null, null, null);
         }
     }
 

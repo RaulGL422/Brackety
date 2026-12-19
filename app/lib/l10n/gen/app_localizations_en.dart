@@ -6848,6 +6848,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorSportLimit => 'You reached the limit of sports of your own.';
 
   @override
+  String get eventSeveralSports => 'Several sports in the same event';
+
+  @override
+  String get eventSeveralSportsHint =>
+      'Off: the same sport for the whole event. It can be changed while there are no groups.';
+
+  @override
+  String get errorSportsModeLocked =>
+      'With groups made you can no longer change whether the event has one sport or several.';
+
+  @override
+  String get errorSportsModeOff =>
+      'Turn on «Several sports in the same event» to pick a sport in each test.';
+
+  @override
   String get setupSport => 'Sport';
 
   @override

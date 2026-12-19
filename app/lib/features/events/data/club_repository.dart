@@ -64,6 +64,7 @@ class ClubRepository {
     String eventId,
     EventSettings current, {
     PodiumRules? podium,
+    bool? severalSports,
   }) => saveSettings(
     eventId,
     name: current.name,
@@ -78,6 +79,7 @@ class ClubRepository {
     superiorityGap: current.superiorityGap,
     place: current.place,
     podium: podium,
+    severalSports: severalSports,
   );
 
   Future<EventSettings> saveSettings(
@@ -94,6 +96,7 @@ class ClubRepository {
     required int superiorityGap,
     required String? place,
     PodiumRules? podium,
+    bool? severalSports,
   }) async {
     final response = await _dio.put<Map<String, dynamic>>(
       '/api/v1/events/$eventId/settings',
@@ -111,6 +114,7 @@ class ClubRepository {
         'place': place,
         // Null keeps what the event has.
         'podium': ?podium?.sendable.toJson(),
+        'severalSports': ?severalSports,
       },
     );
     return EventSettings.fromJson(response.data!);

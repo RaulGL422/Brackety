@@ -71,13 +71,23 @@ public class EventOptionsService {
                 Objects.requireNonNullElse(request.teamCategories(), current.teamCategories()),
                 Objects.requireNonNullElse(request.wildcards(), current.wildcards()),
                 Objects.requireNonNullElse(request.sharedMats(), current.sharedMats()),
-                Objects.requireNonNullElse(podium, current.podium()));
+                Objects.requireNonNullElse(podium, current.podium()),
+                Objects.requireNonNullElse(request.severalSports(), current.severalSports()));
         var all = categories.findByEventIdOrderByMinAge(event.getId());
         if (current.teamCategories()
                 && !wanted.teamCategories()
                 && all.stream().anyMatch(c -> c.getFormat() == Format.TEAM)) {
             throw EventException.conflict(
                     "TEAM_CATEGORIES_EXIST", "Team categories stay on while a category is a team one.");
+        }
+        if (current.severalSports() != wanted.severalSports()) {
+            if (!categories.findInUse(event.getId()).isEmpty()) {
+                throw EventException.conflict(
+                        "SPORTS_MODE_LOCKED", "The sports of the event cannot change once there are groups.");
+            }
+            if (!wanted.severalSports()) {
+                event.tests().forEach(t -> t.setSportCode(null));
+            }
         }
         if (current.multipleTests() && !wanted.multipleTests()) {
             var inUse = new HashSet<>(categories.findInUse(event.getId()));

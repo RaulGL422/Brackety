@@ -10,10 +10,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import dev.rgal.brackety.event.EventApiTest;
 import dev.rgal.brackety.event.EventException;
+import dev.rgal.brackety.event.EventOptionsService;
 import dev.rgal.brackety.event.EventRepository;
+import dev.rgal.brackety.event.EventTestService;
 import dev.rgal.brackety.event.MeasureRequirement;
 import dev.rgal.brackety.event.Modality.FormatRules;
 import dev.rgal.brackety.event.TestSports;
+import dev.rgal.brackety.event.dto.TestsRequest;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -30,6 +34,12 @@ class SportTemplatesTest extends EventApiTest {
 
     @Autowired
     EventRepository events;
+
+    @Autowired
+    EventTestService eventTests;
+
+    @Autowired
+    EventOptionsService options;
 
     @Test
     void tamboStartsWithTheRulesItAlwaysHad() {
@@ -112,6 +122,20 @@ class SportTemplatesTest extends EventApiTest {
         assertThat(sports.playable(code, accountId("club1")).rules().scoring().actions())
                 .isNotEmpty();
         assertThatThrownBy(() -> sports.playable(code, accountId(other))).isInstanceOf(EventException.class);
+    }
+
+    @Test
+    void aTestHasItsOwnSportOnlyWhenTheEventHasSeveral() {
+        var club = accountId("club1");
+        var scoring = sports.latest("GRAPPLING").rules().scoring();
+        var request = new TestsRequest(
+                List.of(new TestsRequest.Test(null, "Suelo", 300, 0, scoring, null, null, null, null, "GRAPPLING")));
+
+        assertThatThrownBy(() -> eventTests.update(eventId, club, request)).isInstanceOf(EventException.class);
+
+        options.set(eventId, options.of(events.findById(eventId).orElseThrow()).withSeveralSports());
+        var saved = eventTests.update(eventId, club, request);
+        assertThat(saved.getLast().sportCode()).isEqualTo("GRAPPLING");
     }
 
     @Test

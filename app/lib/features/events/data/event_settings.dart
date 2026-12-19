@@ -35,6 +35,7 @@ class EventSettings {
     this.teamCategories = false,
     this.wildcards = true,
     this.sharedMats = false,
+    this.severalSports = false,
     this.podium = PodiumRules.standard,
   });
 
@@ -105,6 +106,7 @@ class EventSettings {
       teamCategories: json['teamCategories'] as bool? ?? false,
       wildcards: json['wildcards'] as bool? ?? true,
       sharedMats: json['sharedMats'] as bool? ?? false,
+      severalSports: json['severalSports'] as bool? ?? false,
       podium: PodiumRules.maybeFromJson(json['podium']) ?? PodiumRules.standard,
     );
   }
@@ -179,6 +181,9 @@ class EventSettings {
 
   /// Each category chooses whether its matches go to the free mats; off, every group gets a mat.
   final bool sharedMats;
+
+  /// Each test may be of its own sport; off, all are of the event's.
+  final bool severalSports;
 
   /// The event's medals and ties; a category may have its own.
   final PodiumRules podium;

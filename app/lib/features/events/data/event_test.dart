@@ -17,6 +17,7 @@ class EventTest {
     this.categoryId,
     this.format,
     this.plays,
+    this.sportCode,
   });
 
   factory EventTest.fromJson(Map<String, dynamic> json) => EventTest(
@@ -32,6 +33,7 @@ class EventTest {
       ],
       _ => null,
     },
+    sportCode: json['sportCode'] as String?,
     id: json['id'] as String?,
     name: json['name'] as String,
     matchLength: Duration(seconds: json['matchSeconds'] as int),
@@ -76,6 +78,9 @@ class EventTest {
   /// The categories that play it, each with what it changes; null leaves who plays it alone.
   final List<TestPlay>? plays;
 
+  /// Its sport when the event has several; null: the event's.
+  final String? sportCode;
+
   EventTest withPlays(TestFormat? format, List<TestPlay>? plays) => EventTest(
     id: id,
     name: name,
@@ -86,6 +91,7 @@ class EventTest {
     warningReasons: warningReasons,
     format: format,
     plays: plays,
+    sportCode: sportCode,
   );
 
   List<int> get warningPoints => [
@@ -121,6 +127,7 @@ class EventTest {
     id: id,
     format: format,
     plays: plays,
+    sportCode: sportCode,
     name: name,
     matchLength: matchLength,
     pointsLimit: pointsLimit,
@@ -145,6 +152,7 @@ class EventTest {
     'scoring': scoring,
     'minRestSeconds': minRestSeconds,
     'warningReasons': warningReasons,
+    'sportCode': sportCode,
     if (format != null) 'format': format!.toJson(),
     if (plays != null)
       'plays': [for (final p in plays!) p.toJson(scoring, byName: byName)],

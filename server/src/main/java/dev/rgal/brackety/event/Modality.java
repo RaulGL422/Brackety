@@ -66,6 +66,9 @@ public class Modality {
      */
     private UUID variantOf;
 
+    /** The sport this test is played in when the event has several; null: the event's. */
+    private String sportCode;
+
     private UUID categoryId;
 
     protected Modality() {}
@@ -142,6 +145,14 @@ public class Modality {
         this.scoring = scoring;
     }
 
+    public String getSportCode() {
+        return sportCode;
+    }
+
+    void setSportCode(String sportCode) {
+        this.sportCode = sportCode;
+    }
+
     public List<String> getOwnWarningReasons() {
         return warningReasons == null ? null : List.copyOf(warningReasons);
     }
@@ -182,6 +193,7 @@ public class Modality {
         name = base.name;
         minRestSeconds = base.minRestSeconds;
         warningReasons = base.warningReasons;
+        sportCode = base.sportCode;
     }
 
     /** One length and limit for the test, whatever the format: a category that differs has its variant. */
