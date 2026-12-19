@@ -30,6 +30,17 @@ enum Prizes {
   static Prizes fromJson(Object? value) => value == 'NONE' ? none : byGroup;
 }
 
+/// How the Podios screen lists what is left to hand out.
+enum PodiumOrder {
+  latestFirst,
+  byCategory;
+
+  String get json => this == latestFirst ? 'LATEST_FIRST' : 'BY_CATEGORY';
+
+  static PodiumOrder fromJson(Object? value) =>
+      value == 'BY_CATEGORY' ? byCategory : latestFirst;
+}
+
 enum TieCriterion {
   headToHead('HEAD_TO_HEAD'),
   points('POINTS'),
@@ -55,6 +66,7 @@ class PodiumRules {
     this.criteria = const [],
     this.fallback,
     this.prizes = Prizes.byGroup,
+    this.order = PodiumOrder.latestFirst,
   });
 
   /// The server's own until the club says otherwise.
@@ -78,6 +90,7 @@ class PodiumRules {
     ],
     fallback: TieRule.fromJson(json['fallback']),
     prizes: Prizes.fromJson(json['prizes']),
+    order: PodiumOrder.fromJson(json['order']),
   );
 
   static PodiumRules? maybeFromJson(Object? json) => switch (json) {
@@ -97,6 +110,7 @@ class PodiumRules {
   /// For those still level after [criteria]: share, match or club.
   final TieRule? fallback;
   final Prizes prizes;
+  final PodiumOrder order;
 
   int get medals => firsts + seconds + thirds;
 
@@ -122,6 +136,7 @@ class PodiumRules {
     List<TieCriterion>? criteria,
     TieRule? fallback,
     Prizes? prizes,
+    PodiumOrder? order,
   }) => PodiumRules(
     firsts: firsts ?? this.firsts,
     seconds: seconds ?? this.seconds,
@@ -130,6 +145,7 @@ class PodiumRules {
     criteria: criteria ?? this.criteria,
     fallback: fallback ?? this.fallback,
     prizes: prizes ?? this.prizes,
+    order: order ?? this.order,
   );
 
   /// Ready to send: with criteria, at least one and what follows them.
@@ -148,6 +164,7 @@ class PodiumRules {
     'criteria': [for (final c in criteria) c.json],
     'fallback': fallback?.json,
     'prizes': prizes.json,
+    'order': order.json,
   };
 
   @override
@@ -159,6 +176,7 @@ class PodiumRules {
       other.tie == tie &&
       other.fallback == fallback &&
       other.prizes == prizes &&
+      other.order == order &&
       other.criteria.length == criteria.length &&
       [
         for (var i = 0; i < criteria.length; i++)
@@ -173,6 +191,7 @@ class PodiumRules {
     tie,
     fallback,
     prizes,
+    order,
     Object.hashAll(criteria),
   );
 }

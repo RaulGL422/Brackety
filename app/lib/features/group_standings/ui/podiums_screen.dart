@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/state/events_providers.dart';
 import '../data/podium.dart';
 import '../state/group_standings_providers.dart';
 import '../state/podium_deliveries.dart';
@@ -94,6 +95,18 @@ class _Podiums extends ConsumerWidget {
 
   bool _delivered(Podium p) => isDelivered(p, marks);
 
+  /// The club chose how the list goes: latest finished first, or by category and group.
+  List<Podium> _sorted(Iterable<Podium> list, bool byCategory) => list.toList()
+    ..sort((a, b) {
+      if (!byCategory) {
+        return (b.finishedAt ?? DateTime(0)).compareTo(
+          a.finishedAt ?? DateTime(0),
+        );
+      }
+      final category = '${a.categoryName}'.compareTo('${b.categoryName}');
+      return category != 0 ? category : a.groupNumber.compareTo(b.groupNumber);
+    });
+
   Widget _sized(BuildContext context, WidgetRef ref, double width, Podium p) =>
       SizedBox(
         width: width,
@@ -107,7 +120,9 @@ class _Podiums extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final pending = podiums.where((p) => !_delivered(p)).toList();
+    final byCategory =
+        ref.watch(myEventProvider(eventId)).value?.podiumsByCategory ?? false;
+    final pending = _sorted(podiums.where((p) => !_delivered(p)), byCategory);
     final done = podiums.where(_delivered).toList();
     return LayoutBuilder(
       builder: (context, constraints) {

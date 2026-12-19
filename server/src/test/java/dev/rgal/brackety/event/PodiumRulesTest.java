@@ -24,4 +24,24 @@ class PodiumRulesTest {
         assertEquals(1, PodiumRules.DEFAULT.medal(0));
         assertEquals(0, PodiumRules.DEFAULT.withPrizes(PodiumRules.Prizes.NONE).medal(0));
     }
+
+    @Test
+    void theOrderOfThePodiosListSurvivesTheOtherChanges() {
+        var rules = new PodiumRules(
+                1,
+                1,
+                2,
+                PodiumRules.Tie.SHARE,
+                java.util.List.of(),
+                null,
+                PodiumRules.Prizes.BY_GROUP,
+                PodiumRules.Order.BY_CATEGORY);
+        assertEquals(PodiumRules.Order.LATEST_FIRST, PodiumRules.DEFAULT.order());
+        assertEquals(
+                PodiumRules.Order.BY_CATEGORY,
+                rules.withPrizes(PodiumRules.Prizes.NONE).order());
+        assertEquals(
+                PodiumRules.Order.BY_CATEGORY,
+                rules.withTieOf(PodiumRules.DEFAULT).order());
+    }
 }

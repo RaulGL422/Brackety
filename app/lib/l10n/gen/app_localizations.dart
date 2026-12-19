@@ -14213,6 +14213,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin pagar'**
   String get entriesUnpaid;
+
+  /// No description provided for @prizesOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden en Podios'**
+  String get prizesOrder;
+
+  /// No description provided for @prizesOrderHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo ve la lista quien entrega las medallas. No lo cambia el ayudante.'**
+  String get prizesOrderHint;
+
+  /// No description provided for @prizesOrderLatest.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo último primero'**
+  String get prizesOrderLatest;
+
+  /// No description provided for @prizesOrderCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Por categoría'**
+  String get prizesOrderCategory;
 }
 
 class _AppLocalizationsDelegate

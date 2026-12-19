@@ -9135,4 +9135,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entriesUnpaid => 'Not paid';
+
+  @override
+  String get prizesOrder => 'Order in Podiums';
+
+  @override
+  String get prizesOrderHint =>
+      'How whoever hands out the medals sees the list. Helpers cannot change it.';
+
+  @override
+  String get prizesOrderLatest => 'Latest first';
+
+  @override
+  String get prizesOrderCategory => 'By category';
 }

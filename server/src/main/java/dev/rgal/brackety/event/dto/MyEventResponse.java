@@ -41,7 +41,8 @@ public record MyEventResponse(
         Integer plannedPhases,
         boolean leagueClosed,
         List<PlannedPhase> phasesAhead,
-        boolean givesMedals) {
+        boolean givesMedals,
+        boolean podiumsByCategory) {
 
     /** A phase of the league still to prepare; shown to the club only. */
     public record PlannedPhase(int number, String name, LocalDate date, String place, String discipline) {}

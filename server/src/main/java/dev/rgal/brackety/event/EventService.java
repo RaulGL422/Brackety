@@ -110,7 +110,10 @@ public class EventService {
                                             .toList()
                                     : List.of(),
                             !savedOptions.containsKey(event.getId())
-                                    || savedOptions.get(event.getId()).podium().givesMedals());
+                                    || savedOptions.get(event.getId()).podium().givesMedals(),
+                            savedOptions.containsKey(event.getId())
+                                    && savedOptions.get(event.getId()).podium().order()
+                                            == PodiumRules.Order.BY_CATEGORY);
                 })
                 .toList();
     }

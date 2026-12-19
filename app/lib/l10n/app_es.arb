@@ -3621,5 +3621,9 @@
   "categoryFewEnrolled": "Pocos para un grupo: junta esta división con otra o crea los grupos a mano.",
   "categoryBandTitle": "{min}-{max} años",
   "@categoryBandTitle": {"placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
-  "entriesUnpaid": "Sin pagar"
+  "entriesUnpaid": "Sin pagar",
+  "prizesOrder": "Orden en Podios",
+  "prizesOrderHint": "Cómo ve la lista quien entrega las medallas. No lo cambia el ayudante.",
+  "prizesOrderLatest": "Lo último primero",
+  "prizesOrderCategory": "Por categoría"
 }

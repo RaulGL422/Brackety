@@ -11,11 +11,24 @@ import java.util.List;
  * «Premios»); null is BY_GROUP.
  */
 public record PodiumRules(
-        int firsts, int seconds, int thirds, Tie tie, List<Criterion> criteria, Tie fallback, Prizes prizes) {
+        int firsts,
+        int seconds,
+        int thirds,
+        Tie tie,
+        List<Criterion> criteria,
+        Tie fallback,
+        Prizes prizes,
+        Order order) {
 
     /** Until the club says otherwise: what the Trofeo de Navidad always did, with two bronzes. */
     public static final PodiumRules DEFAULT =
             new PodiumRules(1, 1, 2, Tie.CRITERIA, List.of(Criterion.POINTS, Criterion.FEWER_WARNINGS), Tie.CLUB);
+
+    /** How the Podios screen lists what is left to hand out. */
+    public enum Order {
+        LATEST_FIRST,
+        BY_CATEGORY
+    }
 
     public enum Prizes {
         /** No medals: nothing to hand out, no medal table. */
@@ -45,14 +58,20 @@ public record PodiumRules(
     public PodiumRules {
         criteria = criteria == null ? List.of() : List.copyOf(criteria);
         prizes = prizes == null ? Prizes.BY_GROUP : prizes;
+        order = order == null ? Order.LATEST_FIRST : order;
     }
 
     public PodiumRules(int firsts, int seconds, int thirds, Tie tie, List<Criterion> criteria, Tie fallback) {
         this(firsts, seconds, thirds, tie, criteria, fallback, Prizes.BY_GROUP);
     }
 
+    public PodiumRules(
+            int firsts, int seconds, int thirds, Tie tie, List<Criterion> criteria, Tie fallback, Prizes prizes) {
+        this(firsts, seconds, thirds, tie, criteria, fallback, prizes, Order.LATEST_FIRST);
+    }
+
     public PodiumRules withPrizes(Prizes other) {
-        return new PodiumRules(firsts, seconds, thirds, tie, criteria, fallback, other);
+        return new PodiumRules(firsts, seconds, thirds, tie, criteria, fallback, other, order);
     }
 
     public boolean givesMedals() {
@@ -94,7 +113,7 @@ public record PodiumRules(
 
     /** These medals with the way of breaking ties of {@code other}. */
     public PodiumRules withTieOf(PodiumRules other) {
-        return new PodiumRules(firsts, seconds, thirds, other.tie, other.criteria, other.fallback, prizes);
+        return new PodiumRules(firsts, seconds, thirds, other.tie, other.criteria, other.fallback, prizes, order);
     }
 
     /** What still-level competitors do once the criteria are spent (or none apply). */

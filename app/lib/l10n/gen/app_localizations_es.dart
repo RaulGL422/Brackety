@@ -9221,4 +9221,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get entriesUnpaid => 'Sin pagar';
+
+  @override
+  String get prizesOrder => 'Orden en Podios';
+
+  @override
+  String get prizesOrderHint =>
+      'Cómo ve la lista quien entrega las medallas. No lo cambia el ayudante.';
+
+  @override
+  String get prizesOrderLatest => 'Lo último primero';
+
+  @override
+  String get prizesOrderCategory => 'Por categoría';
 }
