@@ -120,7 +120,7 @@ public class RulebookService {
         rulebooks.save(new Rulebook(eventId, name(fileName), content, clock.instant()));
     }
 
-    private static void check(byte[] content) {
+    static void check(byte[] content) {
         if (content.length > MAX_BYTES) {
             throw EventException.invalid("RULEBOOK_TOO_LARGE", "The rulebook can be up to 10 MB.");
         }
