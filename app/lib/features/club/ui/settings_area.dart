@@ -112,6 +112,10 @@ class SettingsTab extends ConsumerWidget {
             );
           }
           if (open == null) return index;
+          // A phone's app bar already has the title and the way back.
+          if (WindowSize.of(context) == WindowSize.compact) {
+            return _page(open, settings);
+          }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
