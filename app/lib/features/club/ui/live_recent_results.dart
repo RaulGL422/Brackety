@@ -33,7 +33,6 @@ class _RecentResultsState extends State<RecentResults> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final all = [
       for (final m in widget.mats)
         for (final r in m.recent) (mat: m.number, result: r),
@@ -54,55 +53,11 @@ class _RecentResultsState extends State<RecentResults> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-              child: Semantics(
-                header: true,
-                child: Text(
-                  l10n.liveRecentTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
+            _title(context),
             if (mats.length > 1)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.l,
-                  AppSpacing.s,
-                  AppSpacing.l,
-                  0,
-                ),
-                child: Wrap(
-                  spacing: AppSpacing.s,
-                  runSpacing: AppSpacing.s,
-                  children: [
-                    ChoiceChip(
-                      label: Text(l10n.liveRecentAllMats),
-                      selected: _mat == null,
-                      onSelected: (_) => pick(null),
-                    ),
-                    for (final mat in mats)
-                      ChoiceChip(
-                        label: Text(l10n.matShort(mat)),
-                        selected: _mat == mat,
-                        onSelected: (_) => pick(mat),
-                      ),
-                  ],
-                ),
-              ),
+              _MatFilter(mats: mats, selected: _mat, onPick: pick),
             const SizedBox(height: AppSpacing.s),
-            if (results.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-                child: Text(
-                  l10n.liveRecentEmpty,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
+            if (results.isEmpty) _empty(context),
             for (final (i, r) in results.take(_shown).indexed) ...[
               if (i > 0) const Divider(height: 1),
               _ResultRow(mat: r.mat, result: r.result),
@@ -121,6 +76,27 @@ class _RecentResultsState extends State<RecentResults> {
       ),
     );
   }
+
+  Widget _title(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+    child: Semantics(
+      header: true,
+      child: Text(
+        AppLocalizations.of(context).liveRecentTitle,
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(fontWeight: FontWeight.w700),
+      ),
+    ),
+  );
+
+  Widget _empty(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+    child: Text(
+      AppLocalizations.of(context).liveRecentEmpty,
+      style: Theme.of(context).textTheme.bodyMedium
+          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    ),
+  );
 }
 
 class _ResultRow extends StatelessWidget {
@@ -134,42 +110,17 @@ class _ResultRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
     final m = result.match;
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: scheme.onSurfaceVariant,
     );
-    final length =
-        '${result.length.inMinutes}:${(result.length.inSeconds % 60).toString().padLeft(2, '0')}';
     final disqualified = switch (result.disqualified) {
       CompetitorSide.red => m.red,
       CompetitorSide.blue => m.blue,
       null => null,
     };
-    final tag = switch (result.endReason) {
-      _ when disqualified != null => StatusTag(
-        icon: Icons.block,
-        label: l10n.liveTagDisqualified,
-        fill: scheme.errorContainer,
-        ink: scheme.onErrorContainer,
-      ),
-      EndReason.matManager => StatusTag(
-        icon: Icons.gavel,
-        label: l10n.liveTagMatManager,
-        fill: scheme.secondaryContainer,
-        ink: scheme.onSecondaryContainer,
-      ),
-      _ => null,
-    };
-    final how = [
-      if (disqualified != null)
-        l10n.liveResultDisqualified(disqualified)
-      else if (result.winner == null)
-        l10n.liveResultDraw
-      else if (result.endReason != null)
-        endLabel(l10n, result.endReason),
-      l10n.liveResultLength(length),
-    ].join(' · ');
+    final tag = _tag(l10n, scheme, disqualified);
+    final how = _how(l10n, disqualified);
     return MergeSemantics(
       child: InkWell(
         onTap: result.matchId == null
@@ -184,22 +135,7 @@ class _ResultRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.xs,
             children: [
-              Wrap(
-                spacing: AppSpacing.s,
-                runSpacing: AppSpacing.xs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    time.format(result.finishedAt),
-                    style: theme.textTheme.labelLarge,
-                  ),
-                  Text(l10n.matShort(mat), style: muted),
-                  Text(matchGroupName(l10n, m), style: muted),
-                  if (matchTestName(l10n, m) case final test?)
-                    Text(test, style: muted),
-                  ?tag,
-                ],
-              ),
+              _meta(context, muted, tag),
               ResultLine(
                 color: CompetitorColor.red.color,
                 name: m.red,
@@ -216,6 +152,103 @@ class _ResultRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _meta(BuildContext context, TextStyle? muted, Widget? tag) {
+    final l10n = AppLocalizations.of(context);
+    final m = result.match;
+    final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
+    return Wrap(
+      spacing: AppSpacing.s,
+      runSpacing: AppSpacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          time.format(result.finishedAt),
+          style: Theme.of(context).textTheme.labelLarge,
+        ),
+        Text(l10n.matShort(mat), style: muted),
+        Text(matchGroupName(l10n, m), style: muted),
+        if (matchTestName(l10n, m) case final test?) Text(test, style: muted),
+        ?tag,
+      ],
+    );
+  }
+
+  Widget? _tag(
+    AppLocalizations l10n,
+    ColorScheme scheme,
+    String? disqualified,
+  ) => switch (result.endReason) {
+    _ when disqualified != null => StatusTag(
+      icon: Icons.block,
+      label: l10n.liveTagDisqualified,
+      fill: scheme.errorContainer,
+      ink: scheme.onErrorContainer,
+    ),
+    EndReason.matManager => StatusTag(
+      icon: Icons.gavel,
+      label: l10n.liveTagMatManager,
+      fill: scheme.secondaryContainer,
+      ink: scheme.onSecondaryContainer,
+    ),
+    _ => null,
+  };
+
+  String _how(AppLocalizations l10n, String? disqualified) {
+    final length =
+        '${result.length.inMinutes}:${(result.length.inSeconds % 60).toString().padLeft(2, '0')}';
+    return [
+      if (disqualified != null)
+        l10n.liveResultDisqualified(disqualified)
+      else if (result.winner == null)
+        l10n.liveResultDraw
+      else if (result.endReason != null)
+        endLabel(l10n, result.endReason),
+      l10n.liveResultLength(length),
+    ].join(' · ');
+  }
+}
+
+class _MatFilter extends StatelessWidget {
+  const _MatFilter({
+    required this.mats,
+    required this.selected,
+    required this.onPick,
+  });
+
+  final List<int> mats;
+  final int? selected;
+  final ValueChanged<int?> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.l,
+        AppSpacing.s,
+        AppSpacing.l,
+        0,
+      ),
+      child: Wrap(
+        spacing: AppSpacing.s,
+        runSpacing: AppSpacing.s,
+        children: [
+          ChoiceChip(
+            label: Text(l10n.liveRecentAllMats),
+            selected: selected == null,
+            onSelected: (_) => onPick(null),
+          ),
+          for (final mat in mats)
+            ChoiceChip(
+              label: Text(l10n.matShort(mat)),
+              selected: selected == mat,
+              onSelected: (_) => onPick(mat),
+            ),
+        ],
       ),
     );
   }
