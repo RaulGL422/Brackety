@@ -213,49 +213,12 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppSpacing.m,
                   children: [
-                    TextFormField(
-                      controller: _name,
-                      maxLength: 120,
-                      decoration: InputDecoration(labelText: l10n.documentName),
-                      validator: (v) => v == null || v.trim().isEmpty
-                          ? l10n.documentNameRequired
-                          : null,
-                    ),
-                    TextFormField(
-                      controller: _description,
-                      maxLength: 300,
-                      maxLines: 3,
-                      decoration: InputDecoration(
-                        labelText: l10n.documentDescription,
-                      ),
-                    ),
+                    ..._textFields(l10n),
                     Text(
                       l10n.documentWho,
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
-                    Wrap(
-                      spacing: AppSpacing.s,
-                      children: [
-                        ChoiceChip(
-                          label: Text(l10n.documentAll),
-                          selected: _audience.isEmpty,
-                          onSelected: (_) => setState(() => _audience = {}),
-                        ),
-                        for (final r in [
-                          EventRole.grouper,
-                          EventRole.matManager,
-                        ])
-                          FilterChip(
-                            label: Text(_roleName(l10n, r)),
-                            selected: _audience.contains(r),
-                            onSelected: (on) => setState(
-                              () => _audience = on
-                                  ? {..._audience, r}
-                                  : ({..._audience}..remove(r)),
-                            ),
-                          ),
-                      ],
-                    ),
+                    _audienceChips(l10n),
                     if (adding)
                       OutlinedButton.icon(
                         icon: const Icon(Icons.upload_file_outlined),
@@ -284,6 +247,43 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
       ),
     );
   }
+
+  List<Widget> _textFields(AppLocalizations l10n) => [
+    TextFormField(
+      controller: _name,
+      maxLength: 120,
+      decoration: InputDecoration(labelText: l10n.documentName),
+      validator: (v) =>
+          v == null || v.trim().isEmpty ? l10n.documentNameRequired : null,
+    ),
+    TextFormField(
+      controller: _description,
+      maxLength: 300,
+      maxLines: 3,
+      decoration: InputDecoration(labelText: l10n.documentDescription),
+    ),
+  ];
+
+  Widget _audienceChips(AppLocalizations l10n) => Wrap(
+    spacing: AppSpacing.s,
+    children: [
+      ChoiceChip(
+        label: Text(l10n.documentAll),
+        selected: _audience.isEmpty,
+        onSelected: (_) => setState(() => _audience = {}),
+      ),
+      for (final r in [EventRole.grouper, EventRole.matManager])
+        FilterChip(
+          label: Text(_roleName(l10n, r)),
+          selected: _audience.contains(r),
+          onSelected: (on) => setState(
+            () => _audience = on
+                ? {..._audience, r}
+                : ({..._audience}..remove(r)),
+          ),
+        ),
+    ],
+  );
 
   Future<void> _pick() async {
     final l10n = AppLocalizations.of(context);

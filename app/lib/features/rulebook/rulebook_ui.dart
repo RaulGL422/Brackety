@@ -243,39 +243,37 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
           name.isLoading ? '…' : (current ?? l10n.rulebookNone),
           style: text.bodyLarge,
         ),
-        Wrap(
-          spacing: AppSpacing.s,
-          children: [
-            TextButton.icon(
-              icon: const Icon(Icons.upload_file_outlined),
-              label: Text(
-                current == null ? l10n.rulebookUpload : l10n.rulebookReplace,
-              ),
-              onPressed: _busy ? null : _upload,
-            ),
-            if (current != null) ...[
-              TextButton.icon(
-                icon: const Icon(Icons.menu_book_outlined),
-                label: Text(l10n.rulebookOpen),
-                onPressed: () => openRulebook(
-                  context,
-                  ref,
-                  widget.eventId,
-                  testId: widget.testId,
-                ),
-              ),
-              TextButton.icon(
-                icon: const Icon(Icons.delete_outline),
-                label: Text(l10n.rulebookRemove),
-                onPressed: _busy ? null : _remove,
-              ),
-            ],
-          ],
-        ),
+        _actions(l10n, current),
         if (testId == null) ..._byTest(l10n, text),
       ],
     );
   }
+
+  Widget _actions(AppLocalizations l10n, String? current) => Wrap(
+    spacing: AppSpacing.s,
+    children: [
+      TextButton.icon(
+        icon: const Icon(Icons.upload_file_outlined),
+        label: Text(
+          current == null ? l10n.rulebookUpload : l10n.rulebookReplace,
+        ),
+        onPressed: _busy ? null : _upload,
+      ),
+      if (current != null) ...[
+        TextButton.icon(
+          icon: const Icon(Icons.menu_book_outlined),
+          label: Text(l10n.rulebookOpen),
+          onPressed: () =>
+              openRulebook(context, ref, widget.eventId, testId: widget.testId),
+        ),
+        TextButton.icon(
+          icon: const Icon(Icons.delete_outline),
+          label: Text(l10n.rulebookRemove),
+          onPressed: _busy ? null : _remove,
+        ),
+      ],
+    ],
+  );
 
   /// The tests with a rulebook of their own; each is uploaded in its test.
   List<Widget> _byTest(AppLocalizations l10n, TextTheme text) {

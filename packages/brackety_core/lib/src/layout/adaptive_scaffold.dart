@@ -111,44 +111,43 @@ class AdaptiveScaffold extends StatelessWidget {
       ),
       body: Row(
         children: [
-          NavigationRail(
-            extended: size == WindowSize.expanded && !collapsed,
-            leading: size == WindowSize.expanded && onToggleCollapsed != null
-                ? IconButton(
-                    icon: Icon(collapsed ? Icons.menu : Icons.menu_open),
-                    tooltip: toggleLabel,
-                    onPressed: onToggleCollapsed,
-                  )
-                : null,
-            labelType: size == WindowSize.medium
-                ? NavigationRailLabelType.all
-                : NavigationRailLabelType.none,
-            selectedIndex: selectedIndex,
-            onDestinationSelected: onSelected,
-            // At the foot of the side panel: which version this device runs.
-            trailing: const Expanded(
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.s),
-                  child: AppVersionText(textAlign: TextAlign.center),
-                ),
-              ),
-            ),
-            destinations: [
-              for (final d in destinations)
-                NavigationRailDestination(
-                  icon: Icon(d.icon),
-                  label: Text(d.label),
-                ),
-            ],
-          ),
+          _rail(size),
           const VerticalDivider(width: 1),
           Expanded(child: content),
         ],
       ),
     );
   }
+
+  Widget _rail(WindowSize size) => NavigationRail(
+    extended: size == WindowSize.expanded && !collapsed,
+    leading: size == WindowSize.expanded && onToggleCollapsed != null
+        ? IconButton(
+            icon: Icon(collapsed ? Icons.menu : Icons.menu_open),
+            tooltip: toggleLabel,
+            onPressed: onToggleCollapsed,
+          )
+        : null,
+    labelType: size == WindowSize.medium
+        ? NavigationRailLabelType.all
+        : NavigationRailLabelType.none,
+    selectedIndex: selectedIndex,
+    onDestinationSelected: onSelected,
+    // At the foot of the side panel: which version this device runs.
+    trailing: const Expanded(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.s),
+          child: AppVersionText(textAlign: TextAlign.center),
+        ),
+      ),
+    ),
+    destinations: [
+      for (final d in destinations)
+        NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
+    ],
+  );
 }
 
 class _ConstrainedBody extends StatelessWidget {
