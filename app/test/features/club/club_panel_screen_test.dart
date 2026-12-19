@@ -204,6 +204,9 @@ Future<Finder> scrolledTo(WidgetTester tester, String text) async {
         )
         .first,
   );
+  // A page built whole (Tapices) has it already, maybe below the screen.
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
   return finder;
 }
 
@@ -821,7 +824,7 @@ void main() {
 
       router.go('/events/e1/club/settings');
       await tester.pumpAndSettle();
-      await scrolledTo(tester, 'The PDF mat managers open');
+      await scrolledTo(tester, 'The rulebook and documents of interest');
       expect(tester.takeException(), isNull);
     });
 
@@ -1502,7 +1505,16 @@ void main() {
     await openSettings(tester, 'event');
 
     expect(find.text('Individual: match length (min:s)'), findsNothing);
-    expect(find.textContaining('Settings › Tests'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Settings › Tests'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(tester.takeException(), isNull);
   });
 

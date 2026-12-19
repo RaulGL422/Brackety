@@ -13385,6 +13385,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Reglamentos de cada prueba'**
   String get rulebookByTest;
+
+  /// No description provided for @documentDescriptionTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'La descripción puede tener hasta 300 caracteres.'**
+  String get documentDescriptionTooLong;
 }
 
 class _AppLocalizationsDelegate

@@ -8590,4 +8590,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rulebookByTest => 'Rulebooks of each test';
+
+  @override
+  String get documentDescriptionTooLong =>
+      'The description can be up to 300 characters.';
 }

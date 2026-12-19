@@ -2514,5 +2514,6 @@
   "prizesByStandingHint": "Coming soon: medals by the category's standings.",
   "rulebookOfSport": "Rulebook of {sport}",
   "@rulebookOfSport": {"placeholders": {"sport": {"type": "String"}}},
-  "rulebookByTest": "Rulebooks of each test"
+  "rulebookByTest": "Rulebooks of each test",
+  "documentDescriptionTooLong": "The description can be up to 300 characters."
 }

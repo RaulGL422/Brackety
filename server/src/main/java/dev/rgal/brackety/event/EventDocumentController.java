@@ -83,7 +83,7 @@ class EventDocumentController {
     UUID add(
             @PathVariable UUID eventId,
             @RequestParam("file") MultipartFile file,
-            @RequestParam("name") String name,
+            @RequestParam(value = "name", defaultValue = "") String name,
             @RequestParam(value = "description", defaultValue = "") String description,
             @RequestParam(value = "audience", defaultValue = "") Set<EventRole> audience,
             @AuthenticationPrincipal Jwt jwt) {
