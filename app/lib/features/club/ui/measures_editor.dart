@@ -104,6 +104,7 @@ class _Choice extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return DropdownButtonFormField<MeasureRequirement?>(
+      menuMaxHeight: 320,
       initialValue: value,
       isExpanded: true,
       decoration: InputDecoration(labelText: label),

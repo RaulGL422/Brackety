@@ -51,6 +51,7 @@ class TieCriteria extends StatelessWidget {
           ),
         const SizedBox(height: AppSpacing.s),
         DropdownButtonFormField<TieRule>(
+          menuMaxHeight: 320,
           initialValue: rules.fallback ?? TieRule.club,
           isExpanded: true,
           decoration: InputDecoration(labelText: l10n.tieStillTied),

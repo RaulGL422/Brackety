@@ -23,6 +23,7 @@ class CategoryChoice extends ConsumerWidget {
     final categories =
         ref.watch(eventSettingsProvider(eventId)).value?.categories ?? [];
     return DropdownButtonFormField<String?>(
+      menuMaxHeight: 320,
       initialValue: categories.any((c) => c.id == value) ? value : null,
       decoration: InputDecoration(labelText: l10n.categoryLabel),
       items: [

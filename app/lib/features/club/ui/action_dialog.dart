@@ -77,6 +77,7 @@ class _ActionDialogState extends State<_ActionDialog> {
             children: [
               ..._textFields(l10n),
               DropdownButtonFormField<Repeat>(
+                menuMaxHeight: 320,
                 initialValue: _repeat,
                 isExpanded: true,
                 decoration: InputDecoration(labelText: l10n.actionRepeat),
