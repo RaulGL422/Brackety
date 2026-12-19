@@ -1,6 +1,6 @@
 # Rediseño de Ajustes y panel del club
 
-Diseño aprobado por Raul el 2026-12-19: canvas «Ajustes y panel del club · desenredo» (https://claude.ai/artifact/Dqoi5oU1bRdA4VvrNVXLaF). Lo que queda para más adelante, en `pendientes-ajustes.md`.
+Diseño aprobado por Raul el 2026-12-19: canvas «Ajustes y panel del club · desenredo» (https://claude.ai/artifact/Dqoi5oU1bRdA4VvrNVXLaF). Lo que queda para más adelante, en `docs/pendientes-ajustes.md`.
 
 ## Ramas
 - Todo va en `feat/ajustes-rediseno` (desde `development`): migración grande; se fusiona a `development` cuando esté entero.
@@ -53,6 +53,15 @@ Diseño aprobado por Raul el 2026-12-19: canvas «Ajustes y panel del club · de
 
 ## Datos
 Cada sesión escribe aquí su parte del modelo (tablas, relaciones, migración de los datos de hoy).
+
+### Categorías (sesión 2)
+- `event_category.divisions` (jsonb, lista, de fuera adentro) sustituye a `division`: cada nivel es `SEX` (con `sex`), `WEIGHT` o `HEIGHT` (con `over`/`upTo`). Migración `V20261220_1100`: la clase de hoy pasa a lista de uno.
+- Una categoría = una hoja que compite (los grupos, podios y participantes siguen apuntando a su id). «Dividir» crea una hoja por combinación sexo › peso › estatura.
+- Encaje: edad y todos los niveles. Dos categorías de las mismas edades solo conviven si algún par de niveles es disjunto.
+- Sin el dato que pide un nivel: `missingMeasure` en el participante y sin categoría hasta apuntarlo. Dividir por peso o estatura sube a «obligatorio» lo que estuviera en «No se pide».
+- Fuera «Peso y estatura» de Ajustes.
+- Grado o nivel: no hecho (el deportista no tiene ese dato aún), en `docs/pendientes-ajustes.md`.
+- «Cómo compite» va como secciones plegables de la página de la categoría (Formato, Tapices, Pruebas, Premios), no como subpáginas; la elección de pruebas sigue en Ajustes › Pruebas.
 
 ### Personas (sesión 4, `V20261220_1300__participant_paid.sql`)
 - `participant` + `paid` (no nulo, `false`), `paid_changed_by` → `account` (al borrar la cuenta, nulo) y `paid_changed_at`. Sin historial: la última vez. Los inscritos de hoy quedan «no pagado».

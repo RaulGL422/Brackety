@@ -199,6 +199,7 @@ public class ParticipantService {
                 p.getOrganizationId(),
                 organizationNames.get(p.getOrganizationId()),
                 p.getPersonId(),
+                p.missingMeasure(event, eventCategories).orElse(null),
                 p.isPaid(),
                 p.getPaidChangedBy() == null ? null : people.get(p.getPaidChangedBy()),
                 p.getPaidChangedAt());

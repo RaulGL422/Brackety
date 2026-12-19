@@ -7,11 +7,14 @@ import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/club_repository.dart';
 import '../../events/data/event_category.dart';
+import '../../events/data/event_test.dart';
+import '../../events/data/participant.dart';
 import '../../events/data/podium_rules.dart';
 import '../../events/data/settings_input.dart';
 import '../../events/state/club_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
-import 'category_dialog.dart';
+import 'category_division_text.dart';
+import 'category_page.dart';
 import 'podium_fields.dart';
 
 /// The event's categories (docs/modulos/prototipo-f1-equipos.md): age band and whether they
@@ -25,6 +28,7 @@ class CategoriesEditor extends ConsumerStatefulWidget {
     this.sharedMats = false,
     this.eventPodium = PodiumRules.standard,
     this.format = true,
+    this.tests = const [],
   });
 
   final String eventId;
@@ -39,8 +43,11 @@ class CategoriesEditor extends ConsumerStatefulWidget {
   /// What a category without its own follows, and where its own starts from.
   final PodiumRules eventPodium;
 
-  /// See [CategoryDialog.format].
+  /// See [CategoryPage.format].
   final bool format;
+
+  /// The event's tests: a category lists the ones it plays.
+  final List<EventTest> tests;
 
   @override
   ConsumerState<CategoriesEditor> createState() => _CategoriesEditorState();
@@ -86,24 +93,31 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
   }
 
   Future<void> _edit(int? index) async {
-    final edited = await showDialog<EventCategory>(
-      context: context,
-      builder: (_) => CategoryDialog(
-        initial: index == null ? null : _categories[index],
-        teams: widget.teams,
-        eventPodium: widget.eventPodium,
-        format: widget.format,
-        taken: [
-          for (final (i, c) in _categories.indexed)
-            if (i != index) c,
-        ],
+    final edited = await Navigator.of(context).push<List<EventCategory>>(
+      MaterialPageRoute(
+        builder: (_) => CategoryPage(
+          initial: index == null ? null : _categories[index],
+          teams: widget.teams,
+          eventPodium: widget.eventPodium,
+          format: widget.format,
+          testNames: index == null
+              ? const []
+              : [
+                  for (final t in widget.tests)
+                    if (_categories[index].testIds.contains(t.id)) t.name,
+                ],
+          taken: [
+            for (final (i, c) in _categories.indexed)
+              if (i != index) c,
+          ],
+        ),
       ),
     );
     if (edited == null) return;
     await _save(
       index == null
-          ? [..._categories, edited]
-          : ([..._categories]..[index] = edited),
+          ? [..._categories, ...edited]
+          : ([..._categories]..replaceRange(index, index + 1, edited)),
     );
   }
 
@@ -133,18 +147,40 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final enrolled = <String, int>{};
+    for (final p
+        in ref.watch(participantsProvider(widget.eventId)).value ??
+            const <Participant>[]) {
+      if (p.categoryId case final id?) enrolled[id] = (enrolled[id] ?? 0) + 1;
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final (i, c) in _categories.indexed)
+        for (final (i, c) in _categories.indexed) ...[
+          // A band's divisions sit under its ages, as the list of the event reads.
+          if (i == 0 || !_sameBand(_categories[i - 1], c))
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.m),
+              child: Text(
+                l10n.categoryBandTitle(c.minAge, c.maxAge),
+                style: theme.textTheme.labelLarge,
+              ),
+            ),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(l10n.categoryRange(c.name, c.minAge, c.maxAge)),
+            title: Text(
+              c.divisions.isEmpty
+                  ? l10n.categoryRange(c.name, c.minAge, c.maxAge)
+                  : '${c.name} · ${divisionsText(l10n, c.divisions)}',
+            ),
             subtitle: Text(
-              '${c.isTeam ? l10n.categoryTeams : l10n.categoryIndividual}'
+              '${l10n.categoryEnrolled(enrolled[c.id] ?? 0)}'
+              ' · ${c.isTeam ? l10n.categoryTeams : l10n.categoryIndividual}'
               ' · ${_groups(l10n, c)}'
               '${c.matchLength == null ? '' : ' · ${l10n.categoryOwnLength(formatMatchLength(c.matchLength!))}'}'
-              '\n${_matsAndPodium(l10n, c)}',
+              '\n${_matsAndPodium(l10n, c)}'
+              '${c.divisions.isNotEmpty && (enrolled[c.id] ?? 0) < (c.minGroupSize ?? 3) ? '\n${l10n.categoryFewEnrolled}' : ''}',
             ),
             onTap: _saving ? null : () => _edit(i),
             trailing: IconButton(
@@ -155,6 +191,7 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
                   : () => _save([..._categories]..removeAt(i)),
             ),
           ),
+        ],
         TextButton.icon(
           icon: const Icon(Icons.add),
           label: Text(l10n.categoryAdd),
@@ -163,4 +200,7 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
       ],
     );
   }
+
+  static bool _sameBand(EventCategory a, EventCategory b) =>
+      a.minAge == b.minAge && a.maxAge == b.maxAge;
 }

@@ -13,10 +13,15 @@ List<String> entryWarnings(
   MeasureRules measures,
 ) => [
   if (p.needsGuardian) l10n.needsGuardian,
-  if (measures.height == MeasureRequirement.required && p.heightCm == null)
+  if ((measures.height == MeasureRequirement.required ||
+          p.missingMeasure == 'HEIGHT') &&
+      p.heightCm == null)
     l10n.entriesNoHeight,
-  if (measures.weight == MeasureRequirement.required && p.weightKg == null)
+  if ((measures.weight == MeasureRequirement.required ||
+          p.missingMeasure == 'WEIGHT') &&
+      p.weightKg == null)
     l10n.entriesNoWeight,
+  if (p.missingMeasure == 'SEX') l10n.entriesNoSex,
 ];
 
 /// One amber chip: a detail to fill in.

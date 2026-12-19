@@ -136,7 +136,7 @@ public record EventSettingsResponse(
             boolean allAges,
             MatMode matMode,
             PodiumRules podium,
-            CategoryDivision division) {
+            List<CategoryDivision> divisions) {
 
         public static CategoryResponse of(EventCategory c) {
             return of(c, c.getTestIds());
@@ -159,7 +159,7 @@ public record EventSettingsResponse(
                     c.isAllAges(),
                     c.getMatMode(),
                     c.getPodium(),
-                    c.getDivision());
+                    c.getDivisions());
         }
     }
 }
