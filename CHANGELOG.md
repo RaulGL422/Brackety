@@ -6,6 +6,8 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+## 0.12.0 (2026-12-19)
+
 - Directo › «Últimos resultados»: cada lado con su color, «Gana» junto al ganador y sus puntos; categoría, grupo y prueba; etiqueta en descalificaciones y empates que decidió el encargado; cómo acabó; filtro por tapiz.
 - Resultados: cada grupo con puntos y advertencias y «Ver clasificación», que abre la ficha del grupo (a la derecha en escritorio) con todas sus advertencias, descalificaciones y notas, contra quién y con qué reloj. Los ayudantes que ven el evento ya tienen Resultados (solo lectura); la mesa de medallas solo ve las medallas, y el motivo de las advertencias solo lo ven el club y el encargado.
 - Cambio de prueba bien visible: el marcador tapa el primer combate de una prueba nueva de cada grupo con su nombre y reglas hasta pulsar «Empezar» (vibra); Mi tapiz enseña la prueba de ahora de cada categoría, avisa «Ha cambiado la prueba» y, con varias categorías, la cola va en orden de juego con la prueba en cada fila y «Prueba nueva para el grupo N».
