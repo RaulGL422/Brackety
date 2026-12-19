@@ -1,5 +1,6 @@
 package dev.rgal.brackety.event;
 
+import dev.rgal.brackety.participant.Participant;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -13,6 +14,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -88,9 +90,9 @@ public class EventCategory {
     @JdbcTypeCode(SqlTypes.JSON)
     private PodiumRules podium;
 
-    /** Its weight or height class inside its ages; null: everyone of those ages. */
+    /** Its sex, weight or height classes inside its ages, outer first; empty: everyone of those ages. */
     @JdbcTypeCode(SqlTypes.JSON)
-    private CategoryDivision division;
+    private List<CategoryDivision> divisions = new ArrayList<>();
 
     protected EventCategory() {}
 
@@ -136,7 +138,7 @@ public class EventCategory {
         copy.setGroups(minGroupSize, maxGroupSize, returnLeg);
         copy.matMode = matMode;
         copy.podium = podium;
-        copy.division = division;
+        copy.divisions = new ArrayList<>(divisions);
         return copy;
     }
 
@@ -222,12 +224,26 @@ public class EventCategory {
         return returnLeg;
     }
 
-    public CategoryDivision getDivision() {
-        return division;
+    public List<CategoryDivision> getDivisions() {
+        return List.copyOf(divisions);
     }
 
-    public void setDivision(CategoryDivision division) {
-        this.division = division;
+    public void setDivisions(List<CategoryDivision> divisions) {
+        this.divisions = new ArrayList<>(divisions);
+    }
+
+    /** Fits every level; with none, everyone of its ages does. */
+    public boolean fits(Participant participant) {
+        return divisions.stream()
+                .allMatch(d -> d.fits(participant.getHeightCm(), participant.getWeightKg(), participant.getSex()));
+    }
+
+    /** The first level that cannot say yet whether the participant fits, for «falta el peso». */
+    public Optional<CategoryDivision.Measure> missing(Participant participant) {
+        return divisions.stream()
+                .filter(d -> !d.known(participant.getHeightCm(), participant.getWeightKg(), participant.getSex()))
+                .map(CategoryDivision::measure)
+                .findFirst();
     }
 
     public boolean contains(int age) {
