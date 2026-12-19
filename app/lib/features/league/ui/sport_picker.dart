@@ -86,6 +86,8 @@ class _SportPickerState extends ConsumerState<_SportPicker> {
     ];
     return AlertDialog(
       title: Text(l10n.sportPickerTitle),
+      // One scroll for everything: on a phone, with the keyboard up, the list alone had no room.
+      scrollable: true,
       content: SizedBox(
         width: 420,
         child: Column(
@@ -108,7 +110,7 @@ class _SportPickerState extends ConsumerState<_SportPicker> {
                 label: Text(l10n.sportPickerFilters),
               ),
             ),
-            Flexible(child: _list(l10n, language, shown)),
+            _list(l10n, language, shown),
             const Divider(),
             ..._createSection(l10n),
           ],
@@ -123,8 +125,8 @@ class _SportPickerState extends ConsumerState<_SportPicker> {
           padding: const EdgeInsets.all(AppSpacing.l),
           child: Text(l10n.sportPickerEmpty),
         )
-      : ListView(
-          shrinkWrap: true,
+      // Not a ListView: the dialog scrolls, and it cannot measure one.
+      : Column(
           children: [
             for (final s in shown)
               ListTile(
@@ -140,17 +142,15 @@ class _SportPickerState extends ConsumerState<_SportPicker> {
         );
 
   List<Widget> _createSection(AppLocalizations l10n) => [
-    if (!_creating)
-      ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(l10n.sportPickerMissingTitle),
-        subtitle: Text(l10n.sportPickerMissingBody),
-        trailing: OutlinedButton(
-          onPressed: () => setState(() => _creating = true),
-          child: Text(l10n.sportPickerCreate),
-        ),
-      )
-    else ...[
+    if (!_creating) ...[
+      Text(l10n.sportPickerMissingTitle),
+      Text(l10n.sportPickerMissingBody),
+      const SizedBox(height: AppSpacing.s),
+      OutlinedButton(
+        onPressed: () => setState(() => _creating = true),
+        child: Text(l10n.sportPickerCreate),
+      ),
+    ] else ...[
       TextField(
         controller: _name,
         autofocus: true,

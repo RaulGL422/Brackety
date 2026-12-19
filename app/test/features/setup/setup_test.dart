@@ -223,6 +223,7 @@ void main() {
           expect(find.text(es.sportPickerEmpty), findsOneWidget);
           await tester.enterText(find.byType(TextField).last, 'tam');
           await tester.pumpAndSettle();
+          await tester.ensureVisible(find.text('Tambo'));
           await tester.tap(find.text('Tambo'));
           await tester.pumpAndSettle();
         }
