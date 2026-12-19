@@ -10,7 +10,6 @@ import '../../rulebook/rulebook_ui.dart';
 import 'categories_editor.dart';
 import 'downloads_section.dart';
 import 'export_audit_section.dart';
-import 'measures_editor.dart';
 import 'organizations_editor.dart';
 import 'podium_editor.dart';
 import 'settings_area.dart';
@@ -82,16 +81,13 @@ class SettingsSectionPage extends StatelessWidget {
         sharedMats: settings.sharedMats,
         eventPodium: settings.podium,
         format: settings.tests.isEmpty,
+        tests: settings.tests,
       ),
       SettingsSection.tests => TestsEditor(
         eventId: eventId,
         settings: settings,
       ),
       SettingsSection.podiums => PodiumEditor(
-        eventId: eventId,
-        settings: settings,
-      ),
-      SettingsSection.measures => MeasuresEditor(
         eventId: eventId,
         settings: settings,
       ),
@@ -190,7 +186,6 @@ class _Title extends ConsumerWidget {
     SettingsSection.categories => l10n.settingsAboutCategories,
     SettingsSection.tests => l10n.settingsAboutTests,
     SettingsSection.podiums => l10n.settingsAboutPodiums,
-    SettingsSection.measures => l10n.settingsAboutMeasures,
     SettingsSection.warnings => l10n.settingsAboutWarnings,
     SettingsSection.staff => l10n.settingsAboutStaff,
     SettingsSection.organizations => l10n.settingsAboutOrganizations,

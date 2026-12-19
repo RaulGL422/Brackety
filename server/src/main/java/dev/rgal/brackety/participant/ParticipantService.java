@@ -172,6 +172,7 @@ public class ParticipantService {
                 p.getCategoryId(),
                 p.getOrganizationId(),
                 organizationNames.get(p.getOrganizationId()),
-                p.getPersonId());
+                p.getPersonId(),
+                p.missingMeasure(event, eventCategories).orElse(null));
     }
 }

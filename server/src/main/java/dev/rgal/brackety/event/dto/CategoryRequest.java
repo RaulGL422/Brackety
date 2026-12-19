@@ -19,8 +19,8 @@ import java.util.UUID;
  * {@code minGroupSize} to {@code maxGroupSize} members and {@code returnLeg} makes them fight everyone twice; null
  * keeps what the category had (a new one: groups of 4, one leg). {@code testIds}: its tests in order, of the event's
  * (Trofeo de Navidad); null keeps them, empty fights on the event's own rules. {@code matMode}: null keeps it (a new
- * one: OWN). {@code podium}: its own medals and ties; null follows the event's. {@code division}: its weight or height
- * class inside its ages; null, none.
+ * one: OWN). {@code podium}: its own medals and ties; null follows the event's. {@code divisions}: its sex, weight or
+ * height classes inside its ages, outer first; null or empty, none.
  */
 public record CategoryRequest(
         UUID id,
@@ -36,4 +36,4 @@ public record CategoryRequest(
         @Size(max = 10) List<@NotNull UUID> testIds,
         MatMode matMode,
         PodiumRules podium,
-        @Valid CategoryDivision division) {}
+        @Size(max = 4) List<@Valid @NotNull CategoryDivision> divisions) {}

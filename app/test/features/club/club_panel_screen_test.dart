@@ -1691,6 +1691,19 @@ void main() {
     expect(formatMatchLength(const Duration(minutes: 2, seconds: 5)), '2:05');
   });
 
+  // «Cómo compite» folds its parts away: the format holds the groups and the length.
+  Future<void> openFormat(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('Format'));
+    await tester.tap(find.text('Format'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapOk(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('OK'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+  }
+
   Future<void> openCategories(WidgetTester tester) async {
     await openSettings(tester, 'categories');
     await tester.scrollUntilVisible(
@@ -1714,16 +1727,20 @@ void main() {
       await openCategories(tester);
 
       expect(
-        find.text('Teams of 2 or 3 · Groups of 4\nEvent\'s podium'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Individual · Groups of 4\nEvent\'s podium'),
+        find.text(
+          'No one enrolled · Teams of 2 or 3 · Groups of 4\nEvent\'s podium',
+        ),
         findsOneWidget,
       );
       expect(
         find.text(
-          'Individual · Groups of 3 to 5 · Home and away\nEvent\'s podium',
+          'No one enrolled · Individual · Groups of 4\nEvent\'s podium',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'No one enrolled · Individual · Groups of 3 to 5 · Home and away\nEvent\'s podium',
         ),
         findsOneWidget,
       );
@@ -1735,13 +1752,12 @@ void main() {
       );
       await tester.enterText(find.widgetWithText(TextFormField, 'From'), '17');
       await tester.enterText(find.widgetWithText(TextFormField, 'To'), '19');
-      await openMore(tester, dialog: true);
+      await openFormat(tester);
       await tester.ensureVisible(find.text('By teams'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('By teams'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
+      await tapOk(tester);
 
       final saved = repository.savedCategories.single;
       expect(saved, hasLength(4));
@@ -1763,19 +1779,17 @@ void main() {
     // 15 is the next category's: a clash would keep «OK» off.
     await tester.enterText(find.widgetWithText(TextFormField, 'From'), '13');
     await tester.enterText(find.widgetWithText(TextFormField, 'To'), '14');
-    await openMore(tester, dialog: true);
+    await openFormat(tester);
     final length = find.widgetWithText(
       TextFormField,
       'Own match length (min:s)',
     );
     await tester.enterText(length, '9:99');
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    await tapOk(tester);
     expect(repository.savedCategories, isEmpty);
 
     await tester.enterText(length, '4:00');
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    await tapOk(tester);
 
     final saved = repository.savedCategories.single;
     expect(saved.last.matchLength, const Duration(minutes: 4));
@@ -1795,11 +1809,10 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.textContaining('4-7'));
+    await tester.tap(find.textContaining('4-7 ·'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Mini');
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    await tapOk(tester);
 
     final json = repository.savedCategories.single.first.toJson();
     expect(json['name'], 'Mini');
@@ -1819,8 +1832,7 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'X');
     await tester.enterText(find.widgetWithText(TextFormField, 'From'), '12');
     await tester.enterText(find.widgetWithText(TextFormField, 'To'), '10');
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    await tapOk(tester);
 
     expect(
       find.text('The minimum age cannot be above the maximum.'),
@@ -1842,7 +1854,7 @@ void main() {
       await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'U9');
       await tester.enterText(find.widgetWithText(TextFormField, 'From'), '12');
       await tester.enterText(find.widgetWithText(TextFormField, 'To'), '13');
-      await openMore(tester, dialog: true);
+      await openFormat(tester);
 
       Future<void> tap(String tooltip) async {
         await tester.ensureVisible(find.byTooltip(tooltip));
@@ -1870,8 +1882,7 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
+      await tapOk(tester);
       final json = repository.savedCategories.single.last.toJson();
       expect(json['minGroupSize'], 3);
       expect(json['maxGroupSize'], 5);
@@ -1889,7 +1900,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.tap(find.text('Add category'));
     await tester.pumpAndSettle();
-    await openMore(tester, dialog: true);
+    await openFormat(tester);
     await tester.ensureVisible(find.byTooltip('To: one more'));
     await tester.pumpAndSettle();
 
@@ -1904,13 +1915,12 @@ void main() {
       ..refuseCode = 'RETURN_LEG_IN_USE';
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
     await openCategories(tester);
-    await tester.tap(find.textContaining('4-7'));
+    await tester.tap(find.textContaining('4-7 ·'));
     await tester.pumpAndSettle();
-    await openMore(tester, dialog: true);
+    await openFormat(tester);
     await tester.ensureVisible(find.text('Home and away'));
     await tester.tap(find.text('Home and away'));
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    await tapOk(tester);
 
     expect(
       find.text(
@@ -1933,7 +1943,9 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('Teams of 2 or 3 · Groups of 4\nEvent\'s podium'),
+      find.text(
+        'No one enrolled · Teams of 2 or 3 · Groups of 4\nEvent\'s podium',
+      ),
       findsOneWidget,
     );
   });

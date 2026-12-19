@@ -35,8 +35,10 @@ class Participant {
     this.sex,
     this.heightCm,
     this.weightKg,
+    this.categoryId,
     this.categoryName,
     this.chosenCategoryId,
+    this.missingMeasure,
     this.organizationId,
     this.organizationName,
   });
@@ -51,8 +53,10 @@ class Participant {
     sex: Sex.fromJson(json['sex']),
     heightCm: json['heightCm'] as int?,
     weightKg: (json['weightKg'] as num?)?.toDouble(),
+    categoryId: json['categoryId'] as String?,
     categoryName: json['categoryName'] as String?,
     chosenCategoryId: json['chosenCategoryId'] as String?,
+    missingMeasure: json['missingMeasure'] as String?,
     organizationId: json['organizationId'] as String?,
     organizationName: json['organizationName'] as String?,
   );
@@ -73,11 +77,16 @@ class Participant {
   final int? heightCm;
   final double? weightKg;
 
-  /// Null when no category of the event covers the age.
+  /// Null when no category of the event covers them: by age, or by a measure still to write down.
+  final String? categoryId;
   final String? categoryName;
 
   /// Set when a category was chosen for them instead of following their age.
   final String? chosenCategoryId;
+
+  /// WEIGHT, HEIGHT or SEX: what the classes of their ages ask and is not written down, so they
+  /// are in no category yet.
+  final String? missingMeasure;
 
   /// Their club, if the event lists clubs.
   final String? organizationId;

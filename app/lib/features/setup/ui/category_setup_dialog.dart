@@ -104,9 +104,9 @@ class _CategorySetupDialogState extends State<CategorySetupDialog> {
           division: d,
         ),
     ];
-    ({int minAge, int maxAge, CategoryDivision? division}) key(
+    ({int minAge, int maxAge, List<CategoryDivision> divisions}) key(
       SetupCategory c,
-    ) => (minAge: c.minAge, maxAge: c.maxAge, division: c.division);
+    ) => (minAge: c.minAge, maxAge: c.maxAge, divisions: [?c.division]);
     for (final m in made) {
       for (final c in widget.taken) {
         if (c.name.toLowerCase() == m.name.toLowerCase()) {
