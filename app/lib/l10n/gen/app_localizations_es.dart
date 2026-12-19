@@ -4955,6 +4955,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Vale el punto de la última acción al llegar a 0:00';
 
   @override
+  String get testTimeTitle => 'Tiempo y puntos';
+
+  @override
   String get testActions => 'Acciones que puntúan';
 
   @override

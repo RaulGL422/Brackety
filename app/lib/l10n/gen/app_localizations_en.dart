@@ -4907,6 +4907,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testPointsAfterTime => 'The last action\'s point counts at 0:00';
 
   @override
+  String get testTimeTitle => 'Time and points';
+
+  @override
   String get testActions => 'Scoring actions';
 
   @override

@@ -100,9 +100,9 @@ class SheetNow extends StatelessWidget {
 
 /// A titled card of the sheet.
 class SheetCard extends StatelessWidget {
-  const SheetCard({super.key, required this.title, required this.children});
+  const SheetCard({super.key, this.title, required this.children});
 
-  final String title;
+  final String? title;
   final List<Widget> children;
 
   @override
@@ -114,10 +114,11 @@ class SheetCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.s,
         children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-          ),
+          if (title case final title?)
+            Semantics(
+              header: true,
+              child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+            ),
           ...children,
         ],
       ),

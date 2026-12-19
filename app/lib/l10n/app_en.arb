@@ -1489,6 +1489,7 @@
   "testLimit": "First to reach",
   "testLimitHint": "Points. Empty or 0: no limit.",
   "testPointsAfterTime": "The last action's point counts at 0:00",
+  "testTimeTitle": "Time and points",
   "testActions": "Scoring actions",
   "testActionsHint": "Each with its value. If several are worth the same, the mat manager picks which it was.",
   "testAddAction": "Add action",

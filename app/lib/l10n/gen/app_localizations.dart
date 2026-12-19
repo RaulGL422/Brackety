@@ -7800,6 +7800,12 @@ abstract class AppLocalizations {
   /// **'Vale el punto de la última acción al llegar a 0:00'**
   String get testPointsAfterTime;
 
+  /// No description provided for @testTimeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo y puntos'**
+  String get testTimeTitle;
+
   /// No description provided for @testActions.
   ///
   /// In es, this message translates to:

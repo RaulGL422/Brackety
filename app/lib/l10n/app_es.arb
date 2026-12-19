@@ -2276,6 +2276,7 @@
   "testLimit": "Gana quien llega a",
   "testLimitHint": "Puntos. Vacío o 0: sin límite.",
   "testPointsAfterTime": "Vale el punto de la última acción al llegar a 0:00",
+  "testTimeTitle": "Tiempo y puntos",
   "testActions": "Acciones que puntúan",
   "testActionsHint": "Cada una con su valor. Si varias valen lo mismo, el encargado elige cuál fue.",
   "testAddAction": "Añadir acción",
