@@ -6873,6 +6873,43 @@ class AppLocalizationsEs extends AppLocalizations {
   String get setupClearDate => 'Quitar la fecha';
 
   @override
+  String get sportPickerTitle => 'Elige el deporte';
+
+  @override
+  String get sportPickerChoose => 'Elige un deporte';
+
+  @override
+  String get sportPickerSearch => 'Buscar deporte';
+
+  @override
+  String get sportPickerFilters => 'Filtros · próximamente';
+
+  @override
+  String get sportPickerEmpty => 'Ningún deporte con ese nombre.';
+
+  @override
+  String get sportPickerMissingTitle => '¿No está tu deporte?';
+
+  @override
+  String get sportPickerMissingBody =>
+      'Créalo con su nombre: solo lo verá tu club y las reglas las pones en Pruebas.';
+
+  @override
+  String get sportPickerCreate => 'Crear deporte';
+
+  @override
+  String get sportPickerName => 'Nombre del deporte';
+
+  @override
+  String get setupProblemSport => 'Falta el deporte.';
+
+  @override
+  String get errorSportNameTaken => 'Ya hay un deporte con ese nombre.';
+
+  @override
+  String get errorSportLimit => 'Has llegado al máximo de deportes propios.';
+
+  @override
   String get setupSport => 'Deporte';
 
   @override
@@ -7416,9 +7453,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get setupProblemDate => 'Falta la fecha.';
 
   @override
-  String get setupProblemSport => 'Falta el deporte.';
-
-  @override
   String get setupProblemCategories => 'Falta al menos una categoría.';
 
   @override
@@ -7678,10 +7712,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get setupSportHelp =>
-      '¿No está tu deporte? Déjalo sin elegir: las reglas las pones tú en Pruebas.';
-
-  @override
   String get setupSeveralTests => 'Varias pruebas en el evento';
 
   @override
@@ -7717,9 +7747,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get categoryMorePodium => 'Medallas y empates propios';
-
-  @override
-  String get setupSportNone => 'Ninguno de la lista';
 
   @override
   String get settingsMoreHint =>

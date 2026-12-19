@@ -74,13 +74,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   List<Sport> _sports = const [];
 
-  /// The rules of the event's sport, when it is listed with them («Otro deporte» has none).
-  Map<String, dynamic>? get _sportRules => switch (_sports
-      .where((s) => s.code == _draft!.discipline && s.code != otherSport)
-      .firstOrNull) {
-    final sport? => sport.template,
-    null => null,
-  };
+  /// The rules of the event's sport, when it is listed with them.
+  Map<String, dynamic>? get _sportRules =>
+      switch (_sports.where((s) => s.code == _draft!.discipline).firstOrNull) {
+        final sport? => sport.template,
+        null => null,
+      };
 
   List<SetupStep> get _steps =>
       SetupStep.of(_draft!.mode, withTests: !_draft!.oneSportTest(_sportRules));
@@ -303,7 +302,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     List<String> phaseCategories,
   ) {
     final last = d.step >= _steps.length - 1;
-    final blocked = last && setupProblems(l10n, d, phaseCategories).isNotEmpty;
+    final blocked =
+        (last && setupProblems(l10n, d, phaseCategories).isNotEmpty) ||
+        (_step == SetupStep.event && d.discipline == null);
     final next = FilledButton(
       onPressed: _busy || blocked
           ? null

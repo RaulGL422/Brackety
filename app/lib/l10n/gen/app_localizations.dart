@@ -10608,6 +10608,78 @@ abstract class AppLocalizations {
   /// **'Quitar la fecha'**
   String get setupClearDate;
 
+  /// No description provided for @sportPickerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el deporte'**
+  String get sportPickerTitle;
+
+  /// No description provided for @sportPickerChoose.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un deporte'**
+  String get sportPickerChoose;
+
+  /// No description provided for @sportPickerSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar deporte'**
+  String get sportPickerSearch;
+
+  /// No description provided for @sportPickerFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros · próximamente'**
+  String get sportPickerFilters;
+
+  /// No description provided for @sportPickerEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún deporte con ese nombre.'**
+  String get sportPickerEmpty;
+
+  /// No description provided for @sportPickerMissingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No está tu deporte?'**
+  String get sportPickerMissingTitle;
+
+  /// No description provided for @sportPickerMissingBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Créalo con su nombre: solo lo verá tu club y las reglas las pones en Pruebas.'**
+  String get sportPickerMissingBody;
+
+  /// No description provided for @sportPickerCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear deporte'**
+  String get sportPickerCreate;
+
+  /// No description provided for @sportPickerName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del deporte'**
+  String get sportPickerName;
+
+  /// No description provided for @setupProblemSport.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el deporte.'**
+  String get setupProblemSport;
+
+  /// No description provided for @errorSportNameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay un deporte con ese nombre.'**
+  String get errorSportNameTaken;
+
+  /// No description provided for @errorSportLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'Has llegado al máximo de deportes propios.'**
+  String get errorSportLimit;
+
   /// No description provided for @setupSport.
   ///
   /// In es, this message translates to:
@@ -11472,12 +11544,6 @@ abstract class AppLocalizations {
   /// **'Falta la fecha.'**
   String get setupProblemDate;
 
-  /// No description provided for @setupProblemSport.
-  ///
-  /// In es, this message translates to:
-  /// **'Falta el deporte.'**
-  String get setupProblemSport;
-
   /// No description provided for @setupProblemCategories.
   ///
   /// In es, this message translates to:
@@ -11892,12 +11958,6 @@ abstract class AppLocalizations {
   /// **'Añadir {count} categorías'**
   String categoryAddSeveral(int count);
 
-  /// No description provided for @setupSportHelp.
-  ///
-  /// In es, this message translates to:
-  /// **'¿No está tu deporte? Déjalo sin elegir: las reglas las pones tú en Pruebas.'**
-  String get setupSportHelp;
-
   /// No description provided for @setupSeveralTests.
   ///
   /// In es, this message translates to:
@@ -11957,12 +12017,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Medallas y empates propios'**
   String get categoryMorePodium;
-
-  /// No description provided for @setupSportNone.
-  ///
-  /// In es, this message translates to:
-  /// **'Ninguno de la lista'**
-  String get setupSportNone;
 
   /// No description provided for @settingsMoreHint.
   ///

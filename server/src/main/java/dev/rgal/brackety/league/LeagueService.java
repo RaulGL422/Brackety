@@ -277,7 +277,9 @@ public class LeagueService {
                                 e, counts.getOrDefault(e.getId(), 0L).intValue()))
                         .toList(),
                 categoryNames,
-                sports.latest().stream().map(DisciplineResponse::of).toList(),
+                sports.visibleTo(league.getOwnerAccountId(), null).stream()
+                        .map(DisciplineResponse::of)
+                        .toList(),
                 league.getPlannedPhases(),
                 league.getClosedAt() != null,
                 planner.ahead(league),

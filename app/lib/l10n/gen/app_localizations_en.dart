@@ -6811,6 +6811,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupClearDate => 'Clear the date';
 
   @override
+  String get sportPickerTitle => 'Choose the sport';
+
+  @override
+  String get sportPickerChoose => 'Choose a sport';
+
+  @override
+  String get sportPickerSearch => 'Search sports';
+
+  @override
+  String get sportPickerFilters => 'Filters · coming soon';
+
+  @override
+  String get sportPickerEmpty => 'No sport with that name.';
+
+  @override
+  String get sportPickerMissingTitle => 'Your sport isn\'t listed?';
+
+  @override
+  String get sportPickerMissingBody =>
+      'Create it with its name: only your club sees it, and you set its rules in Tests.';
+
+  @override
+  String get sportPickerCreate => 'Create sport';
+
+  @override
+  String get sportPickerName => 'Sport name';
+
+  @override
+  String get setupProblemSport => 'The sport is missing.';
+
+  @override
+  String get errorSportNameTaken => 'There is already a sport with that name.';
+
+  @override
+  String get errorSportLimit => 'You reached the limit of sports of your own.';
+
+  @override
   String get setupSport => 'Sport';
 
   @override
@@ -7351,9 +7388,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupProblemDate => 'The date is missing.';
 
   @override
-  String get setupProblemSport => 'The sport is missing.';
-
-  @override
   String get setupProblemCategories => 'At least one category is missing.';
 
   @override
@@ -7610,10 +7644,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get setupSportHelp =>
-      'Your sport isn\'t listed? Leave it empty: you set the rules in Tests.';
-
-  @override
   String get setupSeveralTests => 'Several tests in the event';
 
   @override
@@ -7648,9 +7678,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryMorePodium => 'Own medals and ties';
-
-  @override
-  String get setupSportNone => 'None from the list';
 
   @override
   String get settingsMoreHint =>

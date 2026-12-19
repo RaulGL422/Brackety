@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import dev.rgal.brackety.event.EventApiTest;
 import dev.rgal.brackety.event.EventException;
@@ -20,6 +22,8 @@ import org.springframework.beans.factory.annotation.Autowired;
  * had, and the list to choose from comes from them.
  */
 class SportTemplatesTest extends EventApiTest {
+
+    private static final String PASSWORD = "correct-horse-battery";
 
     @Autowired
     SportCatalog sports;
@@ -79,7 +83,7 @@ class SportTemplatesTest extends EventApiTest {
                 .containsExactly("TAMBO", "GRAPPLING", "GROUND", "THROWS", "TECHNICAL_EXPRESSION", "OTHER");
 
         call(get("/api/v1/events/disciplines"), "club1")
-                .andExpect(jsonPath("$", hasSize(6)))
+                .andExpect(jsonPath("$", hasSize(5)))
                 .andExpect(jsonPath("$[0].discipline").value("TAMBO"))
                 .andExpect(jsonPath("$[0].available").value(true))
                 .andExpect(jsonPath("$[2].names.es").value("Suelo"))
@@ -88,9 +92,32 @@ class SportTemplatesTest extends EventApiTest {
     }
 
     @Test
+    void aClubCreatesItsOwnSportAndOnlyItSeesIt() throws Exception {
+        call(post("/api/v1/events/disciplines").content("{\"name\": \"Curling\"}"), "club1")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.names.es").value("Curling"))
+                .andExpect(jsonPath("$.available").value(true));
+
+        call(get("/api/v1/events/disciplines").param("q", "curl"), "club1")
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].names.es").value("Curling"));
+        var other = outsider();
+        call(get("/api/v1/events/disciplines").param("q", "curl"), other, PASSWORD)
+                .andExpect(jsonPath("$", hasSize(0)));
+        call(post("/api/v1/events/disciplines").content("{\"name\": \" curling \"}"), "club1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("SPORT_NAME_TAKEN"));
+
+        var code = sports.visibleTo(accountId("club1"), "curling").getFirst().code();
+        assertThat(sports.playable(code, accountId("club1")).rules().scoring().actions())
+                .isNotEmpty();
+        assertThatThrownBy(() -> sports.playable(code, accountId(other))).isInstanceOf(EventException.class);
+    }
+
+    @Test
     void anUnknownSportOrOneWithoutScoreboardIsNotPlayed() {
-        assertThatThrownBy(() -> sports.playable("CURLING")).isInstanceOf(EventException.class);
-        assertThatThrownBy(() -> sports.playable("GROUND")).isInstanceOf(EventException.class);
+        assertThatThrownBy(() -> sports.playable("CURLING", accountId("club1"))).isInstanceOf(EventException.class);
+        assertThatThrownBy(() -> sports.playable("GROUND", accountId("club1"))).isInstanceOf(EventException.class);
     }
 
     @Test

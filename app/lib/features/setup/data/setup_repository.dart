@@ -110,6 +110,15 @@ class SetupRepository {
     return response.data!['eventId'] as String;
   }
 
+  /// «Crear deporte»: a sport only this club sees.
+  Future<Sport> createSport(String name) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/events/disciplines',
+      data: {'name': name},
+    );
+    return Sport.fromJson(response.data!);
+  }
+
   Future<List<Sport>> sports() async {
     final response = await _dio.get<List<dynamic>>(
       '/api/v1/events/disciplines',

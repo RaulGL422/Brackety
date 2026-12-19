@@ -427,7 +427,7 @@ public class EventPackageService {
         var ownerId = accountIds.get(EventPackageRules.username(p.owner().username()));
         var leagueEntry = p.league();
         // Packages from before the leagues are all tambo.
-        var sport = sports.playable(leagueEntry != null ? leagueEntry.discipline() : "TAMBO");
+        var sport = sports.playable(leagueEntry != null ? leagueEntry.discipline() : "TAMBO", ownerId);
         var league = new League(
                 ownerId,
                 leagueEntry != null

@@ -54,9 +54,15 @@ Diseño aprobado por Raul el 2026-12-19: canvas «Ajustes y panel del club · de
 ## Datos
 Cada sesión escribe aquí su parte del modelo (tablas, relaciones, migración de los datos de hoy).
 
+### Sesión 1 · Deporte (en curso)
+- `sport_template.owner_account_id` (uuid, sin FK; `V20261220_1000`): null = deporte oficial; con valor, solo lo ve esa cuenta. Los datos de hoy no cambian.
+- «Crear deporte» copia las reglas de `OTHER` con el nombre dado (`CUSTOM_xxxxxxxx`, v1). Máx. 30 por cuenta; nombre único entre los visibles.
+- `GET /events/disciplines?q=` devuelve oficiales + propios sin `OTHER`; `POST /events/disciplines` crea. Los eventos que ya tienen `OTHER` lo conservan.
+
 ## Tests
 - Servidor: servicio y controller de cada regla nueva, migración probada con datos de escenario (`docs/08-ejecucion-local.md`), matriz de permisos de los endpoints nuevos.
 - Front: widget test de cada pantalla nueva en 3 tamaños.
 
 ## Estado
-- 2026-12-19: diseño aprobado y dudas contestadas. Sin programar.
+- 2026-12-19: diseño aprobado y dudas contestadas.
+- Sesión 1: hecho el selector con buscador, «Crear deporte» (propio del club) y fuera «Otro deporte». Falta: modo del evento (un deporte / varios), prueba como página con modalidad, escalera de advertencias, empates dentro de la prueba y nombre del sitio de juego.

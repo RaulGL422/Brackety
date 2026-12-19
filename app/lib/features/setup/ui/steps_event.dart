@@ -304,9 +304,7 @@ class SportAndTests extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).languageCode;
-    final sport = sports
-        .where((s) => s.code == draft.discipline && s.code != otherSport)
-        .firstOrNull;
+    final sport = sports.where((s) => s.code == draft.discipline).firstOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -314,8 +312,6 @@ class SportAndTests extends StatelessWidget {
           sports: sports,
           value: draft.discipline,
           label: label,
-          optional: true,
-          helper: l10n.setupSportHelp,
           onChanged: (v) {
             draft.discipline = v;
             changed();

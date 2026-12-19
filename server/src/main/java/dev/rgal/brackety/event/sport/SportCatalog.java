@@ -2,6 +2,9 @@ package dev.rgal.brackety.event.sport;
 
 import dev.rgal.brackety.event.EventException;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,34 +15,95 @@ public class SportCatalog {
     /** The sport of an event whose own is not listed: each test brings its rules. */
     public static final String OTHER = "OTHER";
 
-    private final SportVersionRepository versions;
+    static final int MAX_OWN_SPORTS = 30;
 
-    SportCatalog(SportVersionRepository versions) {
+    private final SportVersionRepository versions;
+    private final SportTemplateRepository templates;
+
+    SportCatalog(SportVersionRepository versions, SportTemplateRepository templates) {
         this.versions = versions;
+        this.templates = templates;
     }
 
     public static String orOther(String code) {
         return code == null || code.isBlank() ? OTHER : code;
     }
 
+    /** The official sports. */
     @Transactional(readOnly = true)
     public List<SportVersion> latest() {
-        return versions.findLatest();
+        return versions.findLatest().stream()
+                .filter(v -> v.getTemplate().getOwnerAccountId() == null)
+                .toList();
+    }
+
+    /**
+     * What an account picks from: the official sports and its own, whose name contains {@code search} (case aside; null
+     * or blank: all). «Otro deporte» is not offered, though events that have it keep it.
+     */
+    @Transactional(readOnly = true)
+    public List<SportVersion> visibleTo(UUID accountId, String search) {
+        var needle = search == null ? "" : search.strip().toLowerCase(Locale.ROOT);
+        return versions.findLatest().stream()
+                .filter(v -> isVisibleTo(v, accountId))
+                .filter(v -> !v.code().equals(OTHER))
+                .filter(v -> v.rules().names().values().stream()
+                        .anyMatch(n -> n.toLowerCase(Locale.ROOT).contains(needle)))
+                .toList();
+    }
+
+    /** A sport of the club's own, made from the starting rules of «Otro deporte»; the club edits its tests after. */
+    @Transactional
+    public SportVersion create(UUID accountId, String name) {
+        var clean = name.strip();
+        if (templates.countByOwnerAccountId(accountId) >= MAX_OWN_SPORTS) {
+            throw EventException.conflict("SPORT_LIMIT", "Too many sports of your own.");
+        }
+        var taken = versions.findLatest().stream()
+                .filter(v -> isVisibleTo(v, accountId))
+                .anyMatch(v -> v.rules().names().values().stream().anyMatch(n -> n.equalsIgnoreCase(clean)));
+        if (taken) {
+            throw EventException.conflict("SPORT_NAME_TAKEN", "A sport with that name already exists.");
+        }
+        var base = latest(OTHER).rules();
+        var id = UUID.randomUUID();
+        var template = templates.save(new SportTemplate(
+                id, "CUSTOM_" + id.toString().substring(0, 8).toUpperCase(Locale.ROOT), 100, accountId));
+        var rules = new SportRules(
+                Map.of("es", clean, "en", clean),
+                true,
+                base.weight(),
+                base.height(),
+                base.warningReasons(),
+                base.individual(),
+                base.team(),
+                base.minRestSeconds(),
+                base.changeoverSeconds(),
+                base.scoring());
+        return versions.save(new SportVersion(UUID.randomUUID(), template, 1, rules));
+    }
+
+    private static boolean isVisibleTo(SportVersion sport, UUID accountId) {
+        var owner = sport.getTemplate().getOwnerAccountId();
+        return owner == null || owner.equals(accountId);
     }
 
     /** The latest version of the sport named {@code code}; refused when there is none. */
     @Transactional(readOnly = true)
     public SportVersion latest(String code) {
-        return latest().stream()
+        return versions.findLatest().stream()
                 .filter(v -> v.code().equals(code))
                 .findFirst()
                 .orElseThrow(() -> EventException.invalid("Unknown sport: " + code));
     }
 
-    /** As {@link #latest(String)}, and it must have a scoreboard to be played. */
+    /** As {@link #latest(String)}, and it must be an official sport or the account's own, with a scoreboard. */
     @Transactional(readOnly = true)
-    public SportVersion playable(String code) {
+    public SportVersion playable(String code, UUID accountId) {
         var sport = latest(code);
+        if (!isVisibleTo(sport, accountId)) {
+            throw EventException.invalid("Unknown sport: " + code);
+        }
         if (!sport.rules().scoreboard()) {
             throw EventException.invalid("That discipline has no scoreboard yet.");
         }
