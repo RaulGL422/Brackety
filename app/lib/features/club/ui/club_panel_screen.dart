@@ -27,8 +27,9 @@ List<GoRoute> clubPanelRoutes() {
     key: ValueKey(state.pathParameters['eventId']),
     eventId: longId(state.pathParameters['eventId']!),
     tab: state.pathParameters['tab'],
-    section: state.pathParameters['section'],
-    item: state.pathParameters['item'],
+    // A participant's id in Inscripciones, a page name in Ajustes.
+    section: longPart(state.pathParameters['section']),
+    item: longPart(state.pathParameters['item']),
   );
   return [
     GoRoute(path: '/events/:eventId/club', builder: (_, state) => panel(state)),
