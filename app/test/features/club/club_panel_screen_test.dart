@@ -949,8 +949,20 @@ void main() {
       );
       await openSettings(tester, 'staff');
       Future<void> tap(Finder finder) async {
-        // Centred, so the phone's bottom bar does not cover it.
-        await Scrollable.ensureVisible(tester.element(finder), alignment: .5);
+        // Dragged until really on screen: built below the fold is not enough on a phone.
+        await tester.dragUntilVisible(
+          finder.hitTestable(),
+          find
+              .ancestor(
+                of: finder,
+                matching: find.byWidgetPredicate(
+                  (w) =>
+                      w is Scrollable && w.axisDirection == AxisDirection.down,
+                ),
+              )
+              .first,
+          const Offset(0, -100),
+        );
         await tester.pumpAndSettle();
         await tester.tap(finder);
         await tester.pumpAndSettle();
