@@ -7,13 +7,21 @@ import java.util.List;
  * Who gets a medal in a group and what a tie does (Ajustes, «Podios y empates»): the event's, and a category's own when
  * it has one. The group's order is by wins; {@code firsts}, {@code seconds} and {@code thirds} hand out gold, silver
  * and bronze down that order. {@code tie}: what equal wins do; with CRITERIA, {@code criteria} in order and then
- * {@code fallback} (SHARE, MATCH or CLUB) for those still level.
+ * {@code fallback} (SHARE, MATCH or CLUB) for those still level. {@code prizes}: whether medals are given at all (Ajustes,
+ * «Premios»); null is BY_GROUP.
  */
-public record PodiumRules(int firsts, int seconds, int thirds, Tie tie, List<Criterion> criteria, Tie fallback) {
+public record PodiumRules(
+        int firsts, int seconds, int thirds, Tie tie, List<Criterion> criteria, Tie fallback, Prizes prizes) {
 
     /** Until the club says otherwise: what the Trofeo de Navidad always did, with two bronzes. */
     public static final PodiumRules DEFAULT =
             new PodiumRules(1, 1, 2, Tie.CRITERIA, List.of(Criterion.POINTS, Criterion.FEWER_WARNINGS), Tie.CLUB);
+
+    public enum Prizes {
+        /** No medals: nothing to hand out, no medal table. */
+        NONE,
+        BY_GROUP
+    }
 
     public enum Tie {
         /** They share the place; the next one takes the next medal. */
@@ -36,10 +44,26 @@ public record PodiumRules(int firsts, int seconds, int thirds, Tie tie, List<Cri
 
     public PodiumRules {
         criteria = criteria == null ? List.of() : List.copyOf(criteria);
+        prizes = prizes == null ? Prizes.BY_GROUP : prizes;
+    }
+
+    public PodiumRules(int firsts, int seconds, int thirds, Tie tie, List<Criterion> criteria, Tie fallback) {
+        this(firsts, seconds, thirds, tie, criteria, fallback, Prizes.BY_GROUP);
+    }
+
+    public PodiumRules withPrizes(Prizes other) {
+        return new PodiumRules(firsts, seconds, thirds, tie, criteria, fallback, other);
+    }
+
+    public boolean givesMedals() {
+        return prizes != Prizes.NONE;
     }
 
     /** The medal of the {@code index}-th competitor (from 0) down the order: 1, 2, 3, or 0 for none. */
     public int medal(int index) {
+        if (!givesMedals()) {
+            return 0;
+        }
         if (index < firsts) {
             return 1;
         }

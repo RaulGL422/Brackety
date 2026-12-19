@@ -112,7 +112,8 @@ List<EventTask> _tasks(MyEvent event) => [
       (event.roles.contains(EventRole.grouper) || !event.isClub))
     EventTask.groups,
   if (event.opensPanel && !event.isClub) EventTask.panel,
-  if (event.can(EventPermission.podiums) && !event.isClub) EventTask.podiums,
+  if (event.givesMedals && event.can(EventPermission.podiums) && !event.isClub)
+    EventTask.podiums,
   if (event.can(EventPermission.ownMat) &&
       event.matNumber != null &&
       event.phaseState == PhaseState.inProgress)

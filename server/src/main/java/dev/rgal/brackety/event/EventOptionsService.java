@@ -5,9 +5,10 @@ import dev.rgal.brackety.event.dto.EventSettingsRequest;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -90,15 +91,10 @@ public class EventOptionsService {
         set(event.getId(), wanted);
     }
 
-    /** Of these events, those without wildcards; one read for all (an event without a row has them). */
-    Set<UUID> withoutWildcards(Collection<UUID> eventIds) {
-        var off = new HashSet<UUID>();
-        rows.findAllById(eventIds).forEach(row -> {
-            if (!row.options().wildcards()) {
-                off.add(row.eventId());
-            }
-        });
-        return off;
+    /** The saved options of these events, one read for all; an event without a row has the defaults. */
+    Map<UUID, EventOptions> saved(Collection<UUID> eventIds) {
+        return rows.findAllById(eventIds).stream()
+                .collect(Collectors.toMap(EventOptionsRow::eventId, EventOptionsRow::options));
     }
 
     /** Whether a new group of this category goes without a mat, its matches to the first free one. */
@@ -109,7 +105,9 @@ public class EventOptionsService {
 
     /** The medals and ties of this category's groups: its own, else the event's. */
     public PodiumRules podium(Event event, EventCategory category) {
-        return category.getPodium() != null ? category.getPodium() : of(event).podium();
+        var events = of(event).podium();
+        // Whether there are prizes is the event's choice until a category can set its own.
+        return category.getPodium() == null ? events : category.getPodium().withPrizes(events.prizes());
     }
 
     public void requireWildcards(Event event) {

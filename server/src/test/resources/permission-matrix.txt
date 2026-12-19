@@ -3,6 +3,7 @@
 # outsider anonymous superadmin. Rewrite the roles from what happens: -Dmatrix.update=true, then review.
 DELETE /api/v1/admin/auth/locks/{lockId} | -
 DELETE /api/v1/drafts/{id} | -
+DELETE /api/v1/events/{eventId}/documents/{documentId} | club
 DELETE /api/v1/events/{eventId}/groups/{groupId} | grouper club
 DELETE /api/v1/events/{eventId}/groups/{groupId}/remarks/{remarkId} | mat_manager club
 DELETE /api/v1/events/{eventId}/invitations/{invitationId} | club
@@ -31,6 +32,8 @@ GET /api/v1/events/disciplines | outsider temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/categories | grouper club
 GET /api/v1/events/{eventId}/categories/{categoryId}/participants | grouper club
 GET /api/v1/events/{eventId}/categories/{categoryId}/teams | grouper club
+GET /api/v1/events/{eventId}/documents | temporary mat_manager grouper club
+GET /api/v1/events/{eventId}/documents/{documentId} | temporary mat_manager grouper club
 GET /api/v1/events/{eventId}/export/full | club
 GET /api/v1/events/{eventId}/export/league-standings-by-category.zip | club
 GET /api/v1/events/{eventId}/export/league-standings.csv | club
@@ -74,6 +77,7 @@ GET /api/v1/mats/{matId}/board | mat_manager club
 GET /api/v1/me | outsider temporary mat_manager grouper club
 GET /api/v1/me/export | -
 GET /api/v1/me/identities | outsider mat_manager grouper club
+PATCH /api/v1/events/{eventId}/documents/{documentId} | club | {"name":"Plano","description":"","audience":[]}
 PATCH /api/v1/me | outsider mat_manager grouper club
 POST /api/v1/admin/auth/login | superadmin
 POST /api/v1/admin/event-reset | superadmin
@@ -111,6 +115,7 @@ POST /api/v1/events/{eventId}/control/matches/{matchId}/waive-rest | club
 POST /api/v1/events/{eventId}/control/mats/{matId}/disable | club | {"groupMats":{}}
 POST /api/v1/events/{eventId}/control/mats/{matId}/enable | club
 POST /api/v1/events/{eventId}/control/team-members | club | {"participantId":"{teamMember}","fromTeamId":"{teamId}","toTeamId":"{team2Id}"}
+POST /api/v1/events/{eventId}/documents | club | multipart file
 POST /api/v1/events/{eventId}/exports | club | {"sheet":"participants","columns":["firstName"]}
 POST /api/v1/events/{eventId}/exports/preview | club | {"sheet":"participants","columns":["firstName"]}
 POST /api/v1/events/{eventId}/groups | grouper club | {"categoryId":"{categoryId}","groups":[{"participantIds":["{free1}","{free2}","{free3}","{free4}"]}]}
