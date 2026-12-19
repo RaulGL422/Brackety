@@ -953,7 +953,6 @@ void main() {
       );
       await openSettings(tester, 'staff');
       Future<void> tap(Finder finder) async {
-        // Dragged until really on screen: built below the fold is not enough on a phone.
         final down = find.byWidgetPredicate(
           (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
         );
@@ -963,15 +962,13 @@ void main() {
           await tester.pumpAndSettle();
           await tester.scrollUntilVisible(finder, 100, scrollable: down.first);
         }
-        // Its own list, or the page's when the text also shows outside one.
-        final within = find.ancestor(of: finder, matching: down);
-        await tester.dragUntilVisible(
-          finder.hitTestable(),
-          within.evaluate().isEmpty ? down.first : within.first,
-          const Offset(0, -100),
+        // Centred: the page has room below its last button for that.
+        await Scrollable.ensureVisible(
+          tester.element(finder.first),
+          alignment: .5,
         );
         await tester.pumpAndSettle();
-        await tester.tap(finder.hitTestable().first);
+        await tester.tap(finder.first);
         await tester.pumpAndSettle();
       }
 
