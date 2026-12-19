@@ -174,7 +174,12 @@ class SheetGroup extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Text(l10n.sheetWinsLosses(r.wins, r.losses)),
+                Flexible(
+                  child: Text(
+                    l10n.sheetWinsLosses(r.wins, r.losses),
+                    textAlign: TextAlign.end,
+                  ),
+                ),
               ],
             ),
           ),

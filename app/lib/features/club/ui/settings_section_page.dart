@@ -58,7 +58,8 @@ class SettingsSectionPage extends StatelessWidget {
       );
     }
     return ListView(
-      padding: EdgeInsets.zero,
+      // Room under the last button, so a toast never covers it.
+      padding: const EdgeInsets.only(bottom: 96),
       children: [
         title,
         _Readable(
