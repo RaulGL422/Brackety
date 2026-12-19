@@ -204,7 +204,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutEvent =>
-      'Its name, its date and the rules of each match.';
+      'Its name, when and where it is, and how it is played.';
 
   @override
   String get settingsAboutRulebook =>
@@ -562,6 +562,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'The PDF with the general rulebook. Mat managers open it from «Documents» on their mat, also on the sports hall laptop (it travels in the event package).';
 
   @override
+  String get rulebookGeneralNone => 'There is no general rulebook yet.';
+
+  @override
+  String get rulebookPerTest => 'Rulebook of each test';
+
+  @override
+  String get rulebookPerTestHint =>
+      'Each test\'s own rules. Whoever runs it opens it from there during the event. Without its own PDF, they see the general one.';
+
+  @override
   String get rulebookNone => 'No rulebook';
 
   @override
@@ -575,6 +585,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rulebookRemove => 'Remove';
+
+  @override
+  String get rulebookChange => 'Change';
 
   @override
   String get rulebookUploaded => 'Rulebook uploaded';
@@ -8901,7 +8914,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentsHint =>
-      'PDFs the club shares with its staff: venue rules, timetables, maps… You choose who sees each.';
+      'Other files useful for the event. Each with its name, what it is for and who can see it.';
 
   @override
   String get documentsNone => 'No documents yet.';

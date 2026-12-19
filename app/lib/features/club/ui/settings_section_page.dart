@@ -13,6 +13,7 @@ import 'downloads_section.dart';
 import 'export_audit_section.dart';
 import 'mats_tab.dart';
 import 'organizations_editor.dart';
+import 'participant_sheet_parts.dart' show SheetCard;
 import 'podium_editor.dart';
 import 'prizes_editor.dart';
 import 'settings_area.dart';
@@ -121,28 +122,56 @@ class SettingsSectionPage extends StatelessWidget {
                   ExportAuditSection(eventId: eventId),
                 ],
               ),
-      _ => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.xl,
-        children: [
-          RulebookSection(eventId: eventId, sport: settings.discipline),
-          for (final test in settings.tests)
-            if (test.id case final id?)
-              Column(
-                key: ValueKey(id),
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    test.name,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  RulebookSection(eventId: eventId, testId: id),
-                ],
-              ),
-          DocumentsSection(eventId: eventId),
-        ],
-      ),
+      _ => _rulebookCards(context, settings),
     };
+  }
+
+  // The general rulebook, each test's own, and the documents of interest: one card each.
+  Widget _rulebookCards(BuildContext context, EventSettings settings) {
+    final l10n = AppLocalizations.of(context);
+    final tests = [
+      for (final t in settings.tests)
+        if (t.id != null) t,
+    ];
+    final several = tests.length > 1;
+    final sport = settings.discipline;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.l,
+      children: [
+        SheetCard(
+          title: several || sport == null
+              ? l10n.rulebookGeneral
+              : l10n.rulebookOfSport(sport),
+          children: [
+            Text(l10n.rulebookHint),
+            RulebookSection(eventId: eventId, row: true),
+          ],
+        ),
+        if (several)
+          SheetCard(
+            title: l10n.rulebookPerTest,
+            children: [
+              Text(l10n.rulebookPerTestHint),
+              for (final test in tests)
+                RulebookSection(
+                  key: ValueKey(test.id),
+                  eventId: eventId,
+                  testId: test.id,
+                  label: test.name,
+                  row: true,
+                ),
+            ],
+          ),
+        SheetCard(
+          title: l10n.documentsTitle,
+          children: [
+            Text(l10n.documentsHint),
+            DocumentsSection(eventId: eventId),
+          ],
+        ),
+      ],
+    );
   }
 }
 

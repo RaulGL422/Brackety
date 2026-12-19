@@ -383,7 +383,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutEvent.
   ///
   /// In es, this message translates to:
-  /// **'Cómo se llama, cuándo es y las reglas de cada combate.'**
+  /// **'Cómo se llama, cuándo y dónde es, y cómo se compite.'**
   String get settingsAboutEvent;
 
   /// No description provided for @settingsAboutRulebook.
@@ -878,6 +878,24 @@ abstract class AppLocalizations {
   /// **'El PDF con el reglamento general. Los encargados lo abren desde «Documentos» en su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).'**
   String get rulebookHint;
 
+  /// No description provided for @rulebookGeneralNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay reglamento general.'**
+  String get rulebookGeneralNone;
+
+  /// No description provided for @rulebookPerTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamento de cada prueba'**
+  String get rulebookPerTest;
+
+  /// No description provided for @rulebookPerTestHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Las normas propias de cada prueba. Quien la lleva lo abre desde ella durante el evento. Sin PDF propio, ve el general.'**
+  String get rulebookPerTestHint;
+
   /// No description provided for @rulebookNone.
   ///
   /// In es, this message translates to:
@@ -907,6 +925,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Quitar'**
   String get rulebookRemove;
+
+  /// No description provided for @rulebookChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get rulebookChange;
 
   /// No description provided for @rulebookUploaded.
   ///
@@ -13827,7 +13851,7 @@ abstract class AppLocalizations {
   /// No description provided for @documentsHint.
   ///
   /// In es, this message translates to:
-  /// **'PDF que el club comparte con su personal: normas de la sede, horarios, mapas… Eliges quién los ve.'**
+  /// **'Otros archivos útiles para el evento. Cada uno con su nombre, para qué sirve y quién puede verlo.'**
   String get documentsHint;
 
   /// No description provided for @documentsNone.

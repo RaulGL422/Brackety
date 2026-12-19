@@ -190,12 +190,10 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
-        Text(l10n.settingsMatchRules, style: text.titleMedium),
-        const SizedBox(height: AppSpacing.s),
-        // With tests, each test has its own rules (Raul, 2026-12-12): only the rest stays here.
-        if (settings.tests.isNotEmpty)
-          Text(l10n.settingsRulesInTests, style: text.bodySmall)
-        else ...[
+        // With tests, each test has its own rules and Combates is not here (Raul, 2026-12-19).
+        if (settings.tests.isEmpty) ...[
+          Text(l10n.settingsMatchRules, style: text.titleMedium),
+          const SizedBox(height: AppSpacing.s),
           TextFormField(
             controller: _length,
             decoration: InputDecoration(

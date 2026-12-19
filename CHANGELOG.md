@@ -6,6 +6,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+- Ajustes › Reglamento y documentos en tarjetas, como en la propuesta (reglamento general, el de cada prueba y documentos de interés). Ajustes › Evento ya no trae el bloque «Combates» cuando el evento tiene pruebas.
 - Menú lateral como en la propuesta: banda oscura a toda la altura con el nombre del evento, botón para encogerla a iconos y el sitio actual en píldora clara (escritorio y tableta).
 - Ajustes rediseñado: índice en grupos (El evento, Deporte, Personas, Datos), menú lateral que se encoge a iconos, Tapices dentro de Ajustes con «En uso» también desde Directo, formularios a pantalla completa en vez de diálogos y una sola cabecera por página en el móvil.
 - Ajustes › Reglamento y documentos: documentos de interés en PDF con quién los ve (por tipo de ayudante o todo el personal); el tapiz ofrece «Documentos». Reglamento de cada prueba en la misma página.

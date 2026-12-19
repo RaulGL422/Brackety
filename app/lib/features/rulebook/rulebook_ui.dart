@@ -160,9 +160,15 @@ class RulebookSection extends ConsumerStatefulWidget {
     required this.eventId,
     this.testId,
     this.sport,
+    this.label,
+    this.row = false,
   });
 
   final String eventId;
+
+  /// A row for a card of Ajustes (icon, [label] and the file, actions), with no heading or hint.
+  final bool row;
+  final String? label;
 
   /// The event's sport, for the heading.
   final String? sport;
@@ -193,6 +199,9 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
                     all.where((t) => t.testId == testId).firstOrNull?.fileName,
               );
     final current = name.value;
+    if (widget.row) {
+      return _row(l10n, text, current, loading: name.isLoading);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -220,31 +229,102 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
     );
   }
 
-  Widget _actions(AppLocalizations l10n, String? current) => Wrap(
-    spacing: AppSpacing.s,
-    children: [
-      TextButton.icon(
-        icon: const Icon(Icons.upload_file_outlined),
-        label: Text(
-          current == null ? l10n.rulebookUpload : l10n.rulebookReplace,
+  Widget _row(
+    AppLocalizations l10n,
+    TextTheme text,
+    String? current, {
+    required bool loading,
+  }) {
+    final none = widget.testId == null
+        ? l10n.rulebookGeneralNone
+        : l10n.rulebookNone;
+    return Wrap(
+      spacing: AppSpacing.m,
+      runSpacing: AppSpacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.m,
+          children: [
+            const Icon(Icons.picture_as_pdf_outlined),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 220),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (widget.label case final label?)
+                    Text(
+                      label,
+                      style: text.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  Text(
+                    loading ? '…' : (current ?? none),
+                    style: widget.label == null
+                        ? text.bodyLarge?.copyWith(fontWeight: FontWeight.w700)
+                        : text.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        onPressed: _busy ? null : _upload,
-      ),
-      if (current != null) ...[
-        TextButton.icon(
-          icon: const Icon(Icons.menu_book_outlined),
-          label: Text(l10n.rulebookOpen),
-          onPressed: () =>
-              openRulebook(context, ref, widget.eventId, testId: widget.testId),
-        ),
-        TextButton.icon(
-          icon: const Icon(Icons.delete_outline),
-          label: Text(l10n.rulebookRemove),
-          onPressed: _busy ? null : _remove,
-        ),
+        _actions(l10n, current),
       ],
-    ],
-  );
+    );
+  }
+
+  Widget _actions(AppLocalizations l10n, String? current) {
+    final short = widget.row;
+    return Wrap(
+      spacing: AppSpacing.s,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        TextButton.icon(
+          icon: const Icon(Icons.upload_file_outlined),
+          label: Text(
+            current == null
+                ? l10n.rulebookUpload
+                : short
+                ? l10n.rulebookChange
+                : l10n.rulebookReplace,
+          ),
+          onPressed: _busy ? null : _upload,
+        ),
+        if (current != null) ...[
+          if (short)
+            IconButton(
+              icon: const Icon(Icons.menu_book_outlined),
+              tooltip: l10n.rulebookOpen,
+              onPressed: () => openRulebook(
+                context,
+                ref,
+                widget.eventId,
+                testId: widget.testId,
+              ),
+            )
+          else
+            TextButton.icon(
+              icon: const Icon(Icons.menu_book_outlined),
+              label: Text(l10n.rulebookOpen),
+              onPressed: () => openRulebook(
+                context,
+                ref,
+                widget.eventId,
+                testId: widget.testId,
+              ),
+            ),
+          TextButton.icon(
+            icon: const Icon(Icons.delete_outline),
+            label: Text(l10n.rulebookRemove),
+            onPressed: _busy ? null : _remove,
+          ),
+        ],
+      ],
+    );
+  }
 
   Future<void> _upload() async {
     final l10n = AppLocalizations.of(context);

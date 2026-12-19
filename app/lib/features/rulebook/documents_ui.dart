@@ -135,17 +135,10 @@ class DocumentsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final docs = ref.watch(documentsProvider(eventId));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          header: true,
-          child: Text(l10n.documentsTitle, style: text.titleMedium),
-        ),
-        Text(l10n.documentsHint, style: text.bodySmall),
-        const SizedBox(height: AppSpacing.s),
         AsyncView(
           value: docs,
           onRetry: () => ref.invalidate(documentsProvider(eventId)),
@@ -154,7 +147,8 @@ class DocumentsSection extends ConsumerWidget {
             children: [
               if (list.isEmpty) Text(l10n.documentsNone),
               for (final d in list)
-                Card(
+                Card.outlined(
+                  margin: const EdgeInsets.only(bottom: AppSpacing.s),
                   child: ListTile(
                     leading: const Icon(Icons.description_outlined),
                     title: Text(d.name),
@@ -175,7 +169,7 @@ class DocumentsSection extends ConsumerWidget {
                 ),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
+                child: FilledButton.icon(
                   icon: const Icon(Icons.add),
                   label: Text(l10n.documentAdd),
                   onPressed: () => _open(context, null),

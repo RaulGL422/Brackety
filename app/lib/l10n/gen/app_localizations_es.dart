@@ -204,7 +204,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAboutEvent =>
-      'Cómo se llama, cuándo es y las reglas de cada combate.';
+      'Cómo se llama, cuándo y dónde es, y cómo se compite.';
 
   @override
   String get settingsAboutRulebook =>
@@ -564,6 +564,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'El PDF con el reglamento general. Los encargados lo abren desde «Documentos» en su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).';
 
   @override
+  String get rulebookGeneralNone => 'Todavía no hay reglamento general.';
+
+  @override
+  String get rulebookPerTest => 'Reglamento de cada prueba';
+
+  @override
+  String get rulebookPerTestHint =>
+      'Las normas propias de cada prueba. Quien la lleva lo abre desde ella durante el evento. Sin PDF propio, ve el general.';
+
+  @override
   String get rulebookNone => 'Sin reglamento';
 
   @override
@@ -577,6 +587,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rulebookRemove => 'Quitar';
+
+  @override
+  String get rulebookChange => 'Cambiar';
 
   @override
   String get rulebookUploaded => 'Reglamento subido';
@@ -8987,7 +9000,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get documentsHint =>
-      'PDF que el club comparte con su personal: normas de la sede, horarios, mapas… Eliges quién los ve.';
+      'Otros archivos útiles para el evento. Cada uno con su nombre, para qué sirve y quién puede verlo.';
 
   @override
   String get documentsNone => 'Aún no hay documentos.';
