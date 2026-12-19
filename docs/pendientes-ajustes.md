@@ -10,3 +10,5 @@ Decisiones y reparto en `producto/ajustes-rediseno.md`. Propuesta en el canvas �
 ## Lo que conlleva el rediseño
 - [ ] Rehacer el modelo de datos (entidad-relación desde cero) y su migración: sin datos duplicados, inútiles ni en sitios equivocados.
 - [ ] Ampliar los tests para cubrir cada detalle del cambio (servidor, pantallas y migración con datos de escenario).
+
+- Categorías (sesión 2): grado o nivel como división; hace falta el dato en el deportista (campo, importación, formulario). Subpáginas reales de «Cómo compite» y elegir las pruebas desde la categoría.

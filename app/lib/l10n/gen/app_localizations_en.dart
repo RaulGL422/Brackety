@@ -219,10 +219,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The tests each category disputes, in order.';
 
   @override
-  String get settingsAboutMeasures =>
-      'What is asked when entering someone: weight, height or nothing.';
-
-  @override
   String get settingsAboutWarnings =>
       'The reasons the mat manager picks from when warning.';
 
@@ -2120,9 +2116,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get heightMissing => 'height missing';
-
-  @override
-  String get measuresTitle => 'Weight and height';
 
   @override
   String get measuresHint =>
@@ -5562,9 +5555,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsSectionMeasuresHint => 'Which measures entries ask for';
-
-  @override
   String get settingsSectionWarningsHint =>
       'What the mat manager picks when warning';
 
@@ -8548,4 +8538,113 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultsCloseGroup => 'Close the standings';
+
+  @override
+  String get measuresTitle => 'Weight and height';
+
+  @override
+  String get entriesNoSex => 'Sex missing';
+
+  @override
+  String get categoryWho => 'Who competes';
+
+  @override
+  String get categoryHow => 'How it competes';
+
+  @override
+  String get categoryDivisionsTitle => 'Divisions';
+
+  @override
+  String get categoryDivisionsHint =>
+      'Inside these ages, outer first: sex, weight and height.';
+
+  @override
+  String get categorySexLevel => 'Sex';
+
+  @override
+  String get categorySexAll => 'Everyone';
+
+  @override
+  String get categorySplit => 'Split into several categories';
+
+  @override
+  String get categorySplitHint =>
+      'Makes one category per combination: sex › weight › height.';
+
+  @override
+  String get categorySplitSex => 'Separate women and men';
+
+  @override
+  String get categorySplitWeight => 'Weight limits (kg)';
+
+  @override
+  String get categorySplitHeight => 'Height limits (cm)';
+
+  @override
+  String get categorySplitLimitsHint =>
+      'Separated by commas: 30, 40 makes -30, -40 and +40.';
+
+  @override
+  String categorySplitCount(int count) {
+    return '$count categories will be created';
+  }
+
+  @override
+  String categorySplitNames(String first) {
+    return 'They will be named «$first»…';
+  }
+
+  @override
+  String get categoryDivisionWeightClass => 'Weight';
+
+  @override
+  String get categoryDivisionHeightClass => 'Height';
+
+  @override
+  String get categoryFormatTitle => 'Format';
+
+  @override
+  String get categoryFormatGroupsTitle => 'Groups';
+
+  @override
+  String get categoryFormatElimination => 'Knockout';
+
+  @override
+  String get categoryFormatEliminationSoon => 'Coming soon';
+
+  @override
+  String get categoryTestsTitle => 'Tests';
+
+  @override
+  String get categoryTestsNone =>
+      'Competes on the event\'s own rules. Tests are chosen in Settings › Tests.';
+
+  @override
+  String categoryTestsPlays(String names) {
+    return 'Plays: $names. Changed in Settings › Tests.';
+  }
+
+  @override
+  String get categoryMatsTitle => 'Mats';
+
+  @override
+  String categoryEnrolled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enrolled',
+      one: '1 enrolled',
+      zero: 'No one enrolled',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categoryFewEnrolled =>
+      'Too few for a group: join this division with another or make the groups by hand.';
+
+  @override
+  String categoryBandTitle(int min, int max) {
+    return '$min-$max years old';
+  }
 }

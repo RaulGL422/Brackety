@@ -1,6 +1,6 @@
 package dev.rgal.brackety.participant.importing.dto;
 
-import dev.rgal.brackety.participant.Sex;
+import dev.rgal.brackety.event.Sex;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;

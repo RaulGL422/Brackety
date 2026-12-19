@@ -404,12 +404,6 @@ abstract class AppLocalizations {
   /// **'Las pruebas que disputa cada categoría, en orden.'**
   String get settingsAboutTests;
 
-  /// No description provided for @settingsAboutMeasures.
-  ///
-  /// In es, this message translates to:
-  /// **'Qué se pide al inscribir: peso, estatura o nada.'**
-  String get settingsAboutMeasures;
-
   /// No description provided for @settingsAboutWarnings.
   ///
   /// In es, this message translates to:
@@ -3349,12 +3343,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'falta la estatura'**
   String get heightMissing;
-
-  /// No description provided for @measuresTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Peso y estatura'**
-  String get measuresTitle;
 
   /// No description provided for @measuresHint.
   ///
@@ -8748,12 +8736,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Sin pruebas: un combate por pareja} =1{1 prueba} other{{count} pruebas}}'**
   String settingsSectionTestsHint(int count);
 
-  /// No description provided for @settingsSectionMeasuresHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Qué medidas se piden al inscribir'**
-  String get settingsSectionMeasuresHint;
-
   /// No description provided for @settingsSectionWarningsHint.
   ///
   /// In es, this message translates to:
@@ -13307,6 +13289,180 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cerrar la clasificación'**
   String get resultsCloseGroup;
+
+  /// No description provided for @measuresTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso y estatura'**
+  String get measuresTitle;
+
+  /// No description provided for @entriesNoSex.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta sexo'**
+  String get entriesNoSex;
+
+  /// No description provided for @categoryWho.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién compite'**
+  String get categoryWho;
+
+  /// No description provided for @categoryHow.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo compite'**
+  String get categoryHow;
+
+  /// No description provided for @categoryDivisionsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Divisiones'**
+  String get categoryDivisionsTitle;
+
+  /// No description provided for @categoryDivisionsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Dentro de estas edades, de fuera adentro: sexo, peso y estatura.'**
+  String get categoryDivisionsHint;
+
+  /// No description provided for @categorySexLevel.
+  ///
+  /// In es, this message translates to:
+  /// **'Sexo'**
+  String get categorySexLevel;
+
+  /// No description provided for @categorySexAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get categorySexAll;
+
+  /// No description provided for @categorySplit.
+  ///
+  /// In es, this message translates to:
+  /// **'Dividir en varias categorías'**
+  String get categorySplit;
+
+  /// No description provided for @categorySplitHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea una categoría por cada combinación: sexo › peso › estatura.'**
+  String get categorySplitHint;
+
+  /// No description provided for @categorySplitSex.
+  ///
+  /// In es, this message translates to:
+  /// **'Separar mujeres y hombres'**
+  String get categorySplitSex;
+
+  /// No description provided for @categorySplitWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Límites de peso (kg)'**
+  String get categorySplitWeight;
+
+  /// No description provided for @categorySplitHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Límites de estatura (cm)'**
+  String get categorySplitHeight;
+
+  /// No description provided for @categorySplitLimitsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Separados por comas: 30, 40 crea -30, -40 y +40.'**
+  String get categorySplitLimitsHint;
+
+  /// No description provided for @categorySplitCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Se crearán {count} categorías'**
+  String categorySplitCount(int count);
+
+  /// No description provided for @categorySplitNames.
+  ///
+  /// In es, this message translates to:
+  /// **'Se llamarán «{first}»…'**
+  String categorySplitNames(String first);
+
+  /// No description provided for @categoryDivisionWeightClass.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso'**
+  String get categoryDivisionWeightClass;
+
+  /// No description provided for @categoryDivisionHeightClass.
+  ///
+  /// In es, this message translates to:
+  /// **'Estatura'**
+  String get categoryDivisionHeightClass;
+
+  /// No description provided for @categoryFormatTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Formato'**
+  String get categoryFormatTitle;
+
+  /// No description provided for @categoryFormatGroupsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos'**
+  String get categoryFormatGroupsTitle;
+
+  /// No description provided for @categoryFormatElimination.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminatoria'**
+  String get categoryFormatElimination;
+
+  /// No description provided for @categoryFormatEliminationSoon.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximamente'**
+  String get categoryFormatEliminationSoon;
+
+  /// No description provided for @categoryTestsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas'**
+  String get categoryTestsTitle;
+
+  /// No description provided for @categoryTestsNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Compite con las reglas del evento. Las pruebas se eligen en Ajustes › Pruebas.'**
+  String get categoryTestsNone;
+
+  /// No description provided for @categoryTestsPlays.
+  ///
+  /// In es, this message translates to:
+  /// **'Juega: {names}. Se cambian en Ajustes › Pruebas.'**
+  String categoryTestsPlays(String names);
+
+  /// No description provided for @categoryMatsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapices'**
+  String get categoryMatsTitle;
+
+  /// No description provided for @categoryEnrolled.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin inscritos} =1{1 inscrito} other{{count} inscritos}}'**
+  String categoryEnrolled(int count);
+
+  /// No description provided for @categoryFewEnrolled.
+  ///
+  /// In es, this message translates to:
+  /// **'Pocos para un grupo: junta esta división con otra o crea los grupos a mano.'**
+  String get categoryFewEnrolled;
+
+  /// No description provided for @categoryBandTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{min}-{max} años'**
+  String categoryBandTitle(int min, int max);
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,6 @@
 package dev.rgal.brackety.participant;
 
+import dev.rgal.brackety.event.Sex;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
