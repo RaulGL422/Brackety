@@ -6809,9 +6809,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sportPickerName => 'Sport name';
 
   @override
-  String get setupProblemSport => 'The sport is missing.';
-
-  @override
   String get errorSportNameTaken => 'There is already a sport with that name.';
 
   @override
@@ -7435,6 +7432,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupProblemDate => 'The date is missing.';
+
+  @override
+  String get setupProblemSport => 'The sport is missing.';
 
   @override
   String get setupProblemCategories => 'At least one category is missing.';

@@ -295,8 +295,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       };
 
   bool _needsSport(SetupDraft d) =>
-      _step == SetupStep.event &&
-      d.mode != SetupMode.league &&
+      _step ==
+          (d.mode == SetupMode.league ? SetupStep.phases : SetupStep.event) &&
       d.discipline == null;
 
   /// «Atrás» and «Siguiente» right after the step, where the eye ends (Raul, 2026-12-14: not in

@@ -10608,12 +10608,6 @@ abstract class AppLocalizations {
   /// **'Nombre del deporte'**
   String get sportPickerName;
 
-  /// No description provided for @setupProblemSport.
-  ///
-  /// In es, this message translates to:
-  /// **'Falta el deporte.'**
-  String get setupProblemSport;
-
   /// No description provided for @errorSportNameTaken.
   ///
   /// In es, this message translates to:
@@ -11609,6 +11603,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Falta la fecha.'**
   String get setupProblemDate;
+
+  /// No description provided for @setupProblemSport.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el deporte.'**
+  String get setupProblemSport;
 
   /// No description provided for @setupProblemCategories.
   ///

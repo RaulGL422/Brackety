@@ -12,3 +12,4 @@ Decisiones y reparto en `producto/ajustes-rediseno.md`. Propuesta en el canvas �
 - [ ] Ampliar los tests para cubrir cada detalle del cambio (servidor, pantallas y migración con datos de escenario).
 
 - Categorías (sesión 2): grado o nivel como división; hace falta el dato en el deportista (campo, importación, formulario). Subpáginas reales de «Cómo compite» y elegir las pruebas desde la categoría.
+- Nombre del sitio de juego según el deporte (tapiz, pista, campo…), cambiable por el club: unos 140 textos dicen «tapiz», con género. Hacerlo en una rama propia cuando las cuatro sesiones estén fusionadas.

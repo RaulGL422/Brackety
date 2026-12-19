@@ -4,6 +4,7 @@ import dev.rgal.brackety.event.EventException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -81,6 +82,25 @@ public class SportCatalog {
                 base.changeoverSeconds(),
                 base.scoring());
         return versions.save(new SportVersion(UUID.randomUUID(), template, 1, rules));
+    }
+
+    /** The rules of {@code code} when it is a club's own sport, to travel with its event. */
+    @Transactional(readOnly = true)
+    public Optional<SportRules> ownRules(String code) {
+        return versions.findLatest().stream()
+                .filter(v -> v.code().equals(code) && v.getTemplate().getOwnerAccountId() != null)
+                .map(SportVersion::rules)
+                .findFirst();
+    }
+
+    /** A club's own sport arriving with its event: made again unless that code is already here. */
+    @Transactional
+    public void restore(UUID ownerId, String code, SportRules rules) {
+        if (versions.findLatest().stream().anyMatch(v -> v.code().equals(code))) {
+            return;
+        }
+        var template = templates.save(new SportTemplate(UUID.randomUUID(), code, 100, ownerId));
+        versions.save(new SportVersion(UUID.randomUUID(), template, 1, rules));
     }
 
     private static boolean isVisibleTo(SportVersion sport, UUID accountId) {

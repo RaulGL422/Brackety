@@ -153,7 +153,7 @@ public class Modality {
         return tieRules;
     }
 
-    void setTieRules(PodiumRules tieRules) {
+    public void setTieRules(PodiumRules tieRules) {
         this.tieRules = tieRules;
     }
 
@@ -161,7 +161,7 @@ public class Modality {
         return sportCode;
     }
 
-    void setSportCode(String sportCode) {
+    public void setSportCode(String sportCode) {
         this.sportCode = sportCode;
     }
 
