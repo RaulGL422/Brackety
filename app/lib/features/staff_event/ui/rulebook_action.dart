@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../match/data/mat_board.dart';
 import '../../offline/state/board_providers.dart';
+import '../../rulebook/documents.dart';
+import '../../rulebook/documents_ui.dart';
 import '../../rulebook/rulebook_ui.dart';
 
 /// The rulebook, where the mat manager looks first: with its word on wider windows, its icon on a
@@ -24,7 +26,11 @@ class RulebookAction extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = BracketyColors.of(context);
-    if (!hasRulebooks(ref, eventId)) return const SizedBox.shrink();
+    final hasDocuments =
+        ref.watch(documentsProvider(eventId)).value?.isNotEmpty ?? false;
+    if (!hasRulebooks(ref, eventId) && !hasDocuments) {
+      return const SizedBox.shrink();
+    }
     // The test played now on the mat: its rulebook goes first.
     final matches = ref.watch(localBoardProvider(matId)).value?.matches;
     final current =
@@ -35,7 +41,8 @@ class RulebookAction extends ConsumerWidget {
                     ?.where((m) => m.status == MatchStatus.pending)
                     .firstOrNull)
             ?.test;
-    void open() => openRulebooks(context, ref, eventId, currentTest: current);
+    void open() =>
+        openStaffDocuments(context, ref, eventId, currentTest: current);
     if (!labelled) {
       return IconButton(
         icon: const Icon(Icons.menu_book_outlined),
@@ -50,7 +57,7 @@ class RulebookAction extends ConsumerWidget {
         minimumSize: const Size(0, AppSizes.touchTarget),
       ),
       icon: const Icon(Icons.menu_book_outlined),
-      label: Text(AppLocalizations.of(context).eventTabRulebook),
+      label: Text(AppLocalizations.of(context).eventTabDocuments),
       onPressed: open,
     );
   }

@@ -54,6 +54,10 @@ Diseño aprobado por Raul el 2026-12-19: canvas «Ajustes y panel del club · de
 ## Datos
 Cada sesión escribe aquí su parte del modelo (tablas, relaciones, migración de los datos de hoy).
 
+### Sesión 3 · Evento
+- `event_document` (`V20261220_1200`): id, `event_id` → `event` (borrado en cascada), nombre, descripción, `audience` (`ALL` o roles separados por coma), archivo, PDF, fecha. Sin datos de hoy que migrar.
+- `PodiumRules.prizes` (`NONE` / `BY_GROUP`, por defecto `BY_GROUP`) va dentro del JSON de premios del evento y de la categoría: sin migración.
+
 ### Categorías (sesión 2)
 - `event_category.divisions` (jsonb, lista, de fuera adentro) sustituye a `division`: cada nivel es `SEX` (con `sex`), `WEIGHT` o `HEIGHT` (con `over`/`upTo`). Migración `V20261220_1100`: la clase de hoy pasa a lista de uno.
 - Una categoría = una hoja que compite (los grupos, podios y participantes siguen apuntando a su id). «Dividir» crea una hoja por combinación sexo › peso › estatura.
@@ -68,4 +72,5 @@ Cada sesión escribe aquí su parte del modelo (tablas, relaciones, migración d
 - Front: widget test de cada pantalla nueva en 3 tamaños.
 
 ## Estado
-- 2026-12-19: diseño aprobado y dudas contestadas. Sin programar.
+- 2026-12-19: diseño aprobado y dudas contestadas.
+- Sesión 3 (`feat/ajustes-evento`): hecho menú encogible, Tapices dentro de Ajustes (sin «Recuperar un dispositivo»), grupos del índice, Reglamento y documentos (servidor y pantalla), «Documentos» del personal, Formato con Eliminatoria bloqueada y Premios (sin premios / por grupo). Falta: Premios por clasificación, categoría, orden de Podios, Mejor club y puestos asegurados; permiso y ayuda de Podios mirando el ajuste (Directo y la tarea de Podios ya lo miran); subir el reglamento de cada prueba desde «Reglamento y documentos» (hoy se ven ahí y se suben en la prueba); tapices en Directo para ayudantes; cabecera única.

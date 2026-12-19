@@ -191,10 +191,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Archivos del evento y copia completa';
 
   @override
-  String get settingsGroupEvent => 'Evento';
+  String get settingsGroupEvent => 'El evento';
 
   @override
-  String get settingsGroupCompetition => 'Competición';
+  String get settingsGroupCompetition => 'Deporte';
 
   @override
   String get settingsGroupPeople => 'Personas';
@@ -208,7 +208,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAboutRulebook =>
-      'El reglamento que consultan los encargados desde su tapiz.';
+      'El reglamento que consultan los encargados desde su tapiz y los documentos que compartes con el personal.';
 
   @override
   String get settingsAboutCategories =>
@@ -558,14 +558,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get rulebookTitle => 'Reglamento de la fase';
+  String get rulebookTitle => 'Reglamento y documentos';
 
   @override
-  String get rulebookTitleEvent => 'Reglamento del evento';
+  String get rulebookTitleEvent => 'Reglamento y documentos';
 
   @override
   String get rulebookHint =>
-      'El PDF con el reglamento completo. Los encargados lo abren desde la pantalla de su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).';
+      'El PDF con el reglamento general. Los encargados lo abren desde «Documentos» en su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).';
 
   @override
   String get rulebookNone => 'Sin reglamento';
@@ -5619,7 +5619,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get settingsSectionRulebookHint => 'El PDF que abren los encargados';
+  String get settingsSectionRulebookHint =>
+      'El reglamento y los documentos de interés';
 
   @override
   String get settingsBackToIndex => 'Ajustes';
@@ -8535,6 +8536,137 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get resultsCloseGroup => 'Cerrar la clasificación';
+
+  @override
+  String get documentsTitle => 'Documentos de interés';
+
+  @override
+  String get documentsHint =>
+      'PDF que el club comparte con su personal: normas de la sede, horarios, mapas… Eliges quién los ve.';
+
+  @override
+  String get documentsNone => 'Aún no hay documentos.';
+
+  @override
+  String get documentAdd => 'Añadir documento';
+
+  @override
+  String get documentEdit => 'Editar documento';
+
+  @override
+  String get documentName => 'Nombre';
+
+  @override
+  String get documentNameRequired => 'Pon un nombre al documento';
+
+  @override
+  String get documentDescription => 'Descripción (opcional)';
+
+  @override
+  String get documentWho => 'Quién lo ve';
+
+  @override
+  String get documentAll => 'Todo el personal';
+
+  @override
+  String get documentChooseFile => 'Elegir PDF';
+
+  @override
+  String get documentFileRequired => 'Elige el PDF del documento';
+
+  @override
+  String get documentSave => 'Guardar';
+
+  @override
+  String get documentSaved => 'Documento guardado';
+
+  @override
+  String get documentFailed =>
+      'No se pudo guardar el documento. Comprueba la conexión e inténtalo otra vez.';
+
+  @override
+  String get documentUploadError =>
+      'No se pudo subir: tiene que ser un PDF de hasta 10 MB.';
+
+  @override
+  String get eventTabDocuments => 'Documentos';
+
+  @override
+  String get menuToggle => 'Mostrar u ocultar el menú';
+
+  @override
+  String get settingsAboutMats => 'Encargado, en uso y grupos de cada tapiz.';
+
+  @override
+  String settingsSectionMatsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tapices',
+      one: '1 tapiz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventFormat => 'Formato';
+
+  @override
+  String get eventFormatGroups => 'Grupos';
+
+  @override
+  String get eventFormatGroupsHint =>
+      'Todos contra todos dentro de cada grupo.';
+
+  @override
+  String get eventFormatKnockout => 'Eliminatoria';
+
+  @override
+  String get eventFormatKnockoutHint =>
+      'Próximamente: cuadro con eliminación directa.';
+
+  @override
+  String get settingsSectionPrizes => 'Premios';
+
+  @override
+  String get settingsAboutPrizes =>
+      'Si el evento da medallas y cómo se entregan.';
+
+  @override
+  String get prizesHow => 'Cómo se entregan';
+
+  @override
+  String get prizesNone => 'Sin premios';
+
+  @override
+  String get prizesNoneHint =>
+      'No hay medallas: se ocultan en las clasificaciones.';
+
+  @override
+  String get prizesByGroup => 'Por grupo';
+
+  @override
+  String get prizesByGroupHint =>
+      'Cada grupo reparte sus medallas según su clasificación.';
+
+  @override
+  String get prizesByStanding => 'Por clasificación';
+
+  @override
+  String get prizesByStandingHint =>
+      'Próximamente: medallas por la clasificación de la categoría.';
+
+  @override
+  String rulebookOfSport(String sport) {
+    return 'Reglamento de $sport';
+  }
+
+  @override
+  String get rulebookByTest => 'Reglamentos de cada prueba';
+
+  @override
+  String get documentDescriptionTooLong =>
+      'La descripción puede tener hasta 300 caracteres.';
 
   @override
   String get measuresTitle => 'Peso y estatura';

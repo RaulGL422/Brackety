@@ -96,7 +96,9 @@ class _LiveState extends ConsumerState<_Live> {
   /// hands out its medals when it ends, not in each phase (Raul, 2026-12-15).
   Widget _aside(Widget results) => Column(
     children: [
-      if (ref.watch(isCompetitionProvider(widget.eventId)))
+      if (ref.watch(isCompetitionProvider(widget.eventId)) &&
+          (ref.watch(myEventProvider(widget.eventId)).value?.givesMedals ??
+              true))
         LiveMedals(eventId: widget.eventId),
       results,
     ],

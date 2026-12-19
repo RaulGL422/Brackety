@@ -225,6 +225,7 @@ class OrganizationChoice extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.s),
       child: DropdownButtonFormField<String?>(
+        menuMaxHeight: 320,
         initialValue: organizations.any((o) => o.id == value) ? value : null,
         // Club names can be long: they shrink with an ellipsis instead of overflowing.
         isExpanded: true,
