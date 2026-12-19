@@ -22,5 +22,6 @@ class PodiumRulesTest {
             assertEquals(0, none.medal(i));
         }
         assertEquals(1, PodiumRules.DEFAULT.medal(0));
+        assertEquals(0, PodiumRules.DEFAULT.withPrizes(PodiumRules.Prizes.NONE).medal(0));
     }
 }

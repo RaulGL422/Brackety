@@ -51,6 +51,10 @@ public record PodiumRules(
         this(firsts, seconds, thirds, tie, criteria, fallback, Prizes.BY_GROUP);
     }
 
+    public PodiumRules withPrizes(Prizes other) {
+        return new PodiumRules(firsts, seconds, thirds, tie, criteria, fallback, other);
+    }
+
     public boolean givesMedals() {
         return prizes != Prizes.NONE;
     }

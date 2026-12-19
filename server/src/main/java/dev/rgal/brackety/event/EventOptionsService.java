@@ -105,7 +105,9 @@ public class EventOptionsService {
 
     /** The medals and ties of this category's groups: its own, else the event's. */
     public PodiumRules podium(Event event, EventCategory category) {
-        return category.getPodium() != null ? category.getPodium() : of(event).podium();
+        var events = of(event).podium();
+        // Whether there are prizes is the event's choice until a category can set its own.
+        return category.getPodium() == null ? events : category.getPodium().withPrizes(events.prizes());
     }
 
     public void requireWildcards(Event event) {
