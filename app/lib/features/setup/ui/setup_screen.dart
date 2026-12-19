@@ -304,7 +304,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     final last = d.step >= _steps.length - 1;
     final blocked =
         (last && setupProblems(l10n, d, phaseCategories).isNotEmpty) ||
-        (_step == SetupStep.event && d.discipline == null);
+        (_step == SetupStep.event &&
+            d.mode != SetupMode.league &&
+            d.discipline == null);
     final next = FilledButton(
       onPressed: _busy || blocked
           ? null

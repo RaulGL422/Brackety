@@ -17,7 +17,7 @@ List<({SetupStep step, String text})> setupProblems(
 ) => [
   if (d.name.trim().isEmpty)
     (step: SetupStep.event, text: l10n.setupProblemName),
-  if (d.discipline == null)
+  if (d.mode != SetupMode.league && d.discipline == null)
     (step: SetupStep.event, text: l10n.setupProblemSport),
   if (d.date == null)
     (
