@@ -79,6 +79,7 @@ void main() {
     expect(find.text('Rojo 6'), findsOneWidget);
     expect(find.text('Rojo 1'), findsNothing);
 
+    await tester.ensureVisible(find.text('Ver más (quedan 2)'));
     await tester.tap(find.text('Ver más (quedan 2)'));
     await tester.pump();
     expect(find.byType(ResultLine, skipOffstage: false), findsNWidgets(14));
