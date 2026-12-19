@@ -1,6 +1,6 @@
 # Pendientes del rediseño de Ajustes
 
-Propuesta en el canvas «Ajustes y panel del club · desenredo» (https://claude.ai/artifact/Dqoi5oU1bRdA4VvrNVXLaF). Nada se programa sin el «sí» de Raul.
+Decisiones y reparto en `producto/ajustes-rediseno.md`. Propuesta en el canvas «Ajustes y panel del club · desenredo» (https://claude.ai/artifact/Dqoi5oU1bRdA4VvrNVXLaF). Nada se programa sin el «sí» de Raul.
 
 ## Más adelante (Raul, 2026-12-19)
 - [ ] Catálogo de deportes compartido: cualquiera podrá crear un deporte para los demás (pueden ser cientos). «Elegir deporte» ya lleva buscador por nombre, lista con scroll y «Crear deporte»; falta el botón Filtros (sale bloqueado, «Próximamente»).
@@ -11,5 +11,5 @@ Propuesta en el canvas «Ajustes y panel del club · desenredo» (https://claude
 - [ ] Rehacer el modelo de datos (entidad-relación desde cero) y su migración: sin datos duplicados, inútiles ni en sitios equivocados.
 - [ ] Ampliar los tests para cubrir cada detalle del cambio (servidor, pantallas y migración con datos de escenario).
 
-## Dudas
-En las notas naranjas del canvas. Se preguntan a Raul cuando dé el visto bueno a la propuesta.
+- Categorías (sesión 2): grado o nivel como división; hace falta el dato en el deportista (campo, importación, formulario). Subpáginas reales de «Cómo compite» y elegir las pruebas desde la categoría.
+- Nombre del sitio de juego según el deporte (tapiz, pista, campo…), cambiable por el club: unos 140 textos dicen «tapiz», con género. Hacerlo en una rama propia cuando las cuatro sesiones estén fusionadas.

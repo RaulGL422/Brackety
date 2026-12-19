@@ -185,6 +185,7 @@ class _ManagerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return DropdownButtonFormField<String?>(
+      menuMaxHeight: 320,
       key: ValueKey('mat-$mat-$id'),
       initialValue: id,
       isExpanded: true,

@@ -498,6 +498,12 @@ class PermissionMatrixTest extends EventApiTest {
                         .file(new MockMultipartFile("file", "prueba.pdf", "application/pdf", PDF))
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + login("club1", "club1")))
                 .andExpect(status().is2xxSuccessful());
+        mvc.perform(multipart("/api/v1/events/" + eventId + "/documents")
+                        .file(new MockMultipartFile("file", "normas.pdf", "application/pdf", PDF))
+                        .param("name", "Normas")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + login("club1", "club1")))
+                .andExpect(status().isCreated());
+        ids.put("documentId", one("select id from event_document where event_id = ?", eventId));
         return new Fixture(ids, tokens(ids));
     }
 

@@ -21,7 +21,7 @@ import '../../match/ui/fighter_text.dart';
 import '../../match/ui/winner_tag.dart';
 import '../../offline/state/board_providers.dart';
 import '../../offline/ui/sync_status_icon.dart';
-import '../../rulebook/rulebook_ui.dart';
+import '../../rulebook/documents_ui.dart';
 import '../../scoreboard/ui/match_corrections.dart';
 
 import '../state/mat_tests.dart';
@@ -81,7 +81,7 @@ class MatBoardScreen extends ConsumerWidget {
           ),
           actions: [
             if (eventId != null)
-              RulebookButton(eventId: eventId, color: colors.onBand),
+              DocumentsButton(eventId: eventId, color: colors.onBand),
             if (!readOnly) const SyncStatusIcon(),
             // GR-4: a mat manager the club lets move groups sees every mat's.
             if (eventId != null &&

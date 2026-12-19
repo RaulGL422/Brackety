@@ -79,7 +79,9 @@ public record EventSettingsResponse(
             int minRestSeconds,
             List<String> warningReasons,
             UUID variantOf,
-            UUID categoryId) {
+            UUID categoryId,
+            String sportCode,
+            PodiumRules tieRules) {
 
         public static TestResponse of(Modality m) {
             return new TestResponse(
@@ -91,7 +93,9 @@ public record EventSettingsResponse(
                     m.getMinRestSeconds(),
                     m.getOwnWarningReasons(),
                     m.getVariantOf(),
-                    m.getCategoryId());
+                    m.getCategoryId(),
+                    m.getSportCode(),
+                    m.getTieRules());
         }
     }
 
@@ -136,7 +140,7 @@ public record EventSettingsResponse(
             boolean allAges,
             MatMode matMode,
             PodiumRules podium,
-            CategoryDivision division) {
+            List<CategoryDivision> divisions) {
 
         public static CategoryResponse of(EventCategory c) {
             return of(c, c.getTestIds());
@@ -159,7 +163,7 @@ public record EventSettingsResponse(
                     c.isAllAges(),
                     c.getMatMode(),
                     c.getPodium(),
-                    c.getDivision());
+                    c.getDivisions());
         }
     }
 }

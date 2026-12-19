@@ -7,6 +7,7 @@ import '../../../core/settings_tile.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/data/my_event.dart';
+import '../../events/data/podium_rules.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import 'pending_card.dart';
@@ -80,12 +81,17 @@ class SettingsIndex extends ConsumerWidget {
         settings.tests.length,
       ),
       SettingsSection.podiums => podiumSummary(l10n, settings.podium),
-      SettingsSection.measures => l10n.settingsSectionMeasuresHint,
-      SettingsSection.warnings => l10n.settingsSectionWarningsHint,
       SettingsSection.organizations => l10n.settingsSectionOrganizationsHint(
         settings.organizations.length,
       ),
       SettingsSection.rulebook => l10n.settingsSectionRulebookHint,
+      SettingsSection.prizes =>
+        settings.podium.prizes == Prizes.none
+            ? l10n.prizesNone
+            : l10n.prizesByGroup,
+      SettingsSection.mats => l10n.settingsSectionMatsHint(
+        settings.managersByMat.length,
+      ),
       SettingsSection.downloads => l10n.settingsSectionDownloadsHint,
     };
   }
@@ -125,7 +131,7 @@ class SettingsIndex extends ConsumerWidget {
           title: l10n.settingsMissingMatManagers,
           hint: l10n.liveOf(withMatManager, settings.managersByMat.length),
           action: l10n.liveAssign,
-          go: () => context.replace('/events/$eventId/club/control'),
+          go: () => onOpen(SettingsSection.mats),
         ),
       if (participants != null && participants.isEmpty)
         (

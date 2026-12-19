@@ -10,16 +10,15 @@ import '../../events/state/club_providers.dart';
 import 'settings_index.dart';
 import 'settings_section_page.dart';
 
-/// The pages of Ajustes, each at `/events/:eventId/club/settings/<name>`. The mats are in their own
-/// tab, «Tapices» (docs/producto/panel-club-rediseno.md, 9).
+/// The pages of Ajustes, each at `/events/:eventId/club/settings/<name>`.
 enum SettingsSection {
   event,
   rulebook,
+  mats,
+  prizes,
   categories,
   tests,
   podiums,
-  measures,
-  warnings,
   staff,
   organizations,
   downloads,
@@ -27,13 +26,16 @@ enum SettingsSection {
 
 /// The index's themes, in order, each with its pages.
 enum SettingsGroup {
-  event([SettingsSection.event, SettingsSection.rulebook]),
+  event([
+    SettingsSection.event,
+    SettingsSection.rulebook,
+    SettingsSection.mats,
+    SettingsSection.prizes,
+  ]),
   competition([
     SettingsSection.categories,
     SettingsSection.tests,
     SettingsSection.podiums,
-    SettingsSection.measures,
-    SettingsSection.warnings,
   ]),
   people([SettingsSection.staff, SettingsSection.organizations]),
   data([SettingsSection.downloads]);
@@ -46,11 +48,11 @@ enum SettingsGroup {
 IconData sectionIcon(SettingsSection s) => switch (s) {
   SettingsSection.event => Icons.event_note_outlined,
   SettingsSection.rulebook => Icons.menu_book_outlined,
+  SettingsSection.mats => Icons.grid_view_outlined,
+  SettingsSection.prizes => Icons.workspace_premium_outlined,
   SettingsSection.categories => Icons.category_outlined,
   SettingsSection.tests => Icons.format_list_numbered,
   SettingsSection.podiums => Icons.emoji_events_outlined,
-  SettingsSection.measures => Icons.straighten,
-  SettingsSection.warnings => Icons.flag_outlined,
   SettingsSection.staff => Icons.badge_outlined,
   SettingsSection.organizations => Icons.groups_outlined,
   SettingsSection.downloads => Icons.download_outlined,
@@ -107,6 +109,10 @@ class SettingsTab extends ConsumerWidget {
             );
           }
           if (open == null) return index;
+          // A phone's app bar already has the title and the way back.
+          if (WindowSize.of(context) == WindowSize.compact) {
+            return _page(open, settings);
+          }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -163,11 +169,11 @@ String sectionTitle(
   SettingsSection.categories => l10n.categoriesTitle,
   SettingsSection.tests => l10n.testsTitle,
   SettingsSection.podiums => l10n.settingsSectionPodiums,
-  SettingsSection.measures => l10n.measuresTitle,
-  SettingsSection.warnings => l10n.warningReasonsTitle,
   SettingsSection.organizations => l10n.organizationsTitle,
   SettingsSection.rulebook =>
     competition ? l10n.rulebookTitleEvent : l10n.rulebookTitle,
+  SettingsSection.mats => l10n.clubMats,
+  SettingsSection.prizes => l10n.settingsSectionPrizes,
   SettingsSection.downloads => l10n.settingsSectionDownloads,
 };
 

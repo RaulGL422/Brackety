@@ -1,5 +1,6 @@
 package dev.rgal.brackety.event;
 
+import dev.rgal.brackety.event.CategoryDivision.Measure;
 import dev.rgal.brackety.event.EventCategory.Format;
 import dev.rgal.brackety.event.dto.CategoriesRequest;
 import dev.rgal.brackety.event.dto.CategoryRequest;
@@ -50,6 +51,8 @@ public class EventCategoryService {
             options.set(eventId, options.of(event).withTeamCategories());
         }
 
+        askForWhatDivisionsNeed(event, requested);
+
         var kept = requested.stream()
                 .map(CategoryRequest::id)
                 .filter(Objects::nonNull)
@@ -79,6 +82,19 @@ public class EventCategoryService {
         return categories.findByEventIdOrderByMinAge(eventId).stream()
                 .map(CategoryResponse::of)
                 .toList();
+    }
+
+    // «Peso y estatura» are not set apart: a division by them makes the event ask for them.
+    private static void askForWhatDivisionsNeed(Event event, List<CategoryRequest> requested) {
+        var divided = requested.stream()
+                .flatMap(c -> divisionsOf(c).stream())
+                .map(CategoryDivision::measure)
+                .toList();
+        var weight = divided.contains(Measure.WEIGHT) && event.weightRequirement() == MeasureRequirement.OFF;
+        var height = divided.contains(Measure.HEIGHT) && event.heightRequirement() == MeasureRequirement.OFF;
+        event.setMeasureRequirements(
+                weight ? MeasureRequirement.REQUIRED : event.getOwnWeightRequirement(),
+                height ? MeasureRequirement.REQUIRED : event.getOwnHeightRequirement());
     }
 
     /**
@@ -114,9 +130,8 @@ public class EventCategoryService {
         if (c.format() == Format.TEAM && c.teamSize() == null) {
             throw EventException.invalid("A team category needs a team size.");
         }
-        if (c.division() != null && c.division().empty()) {
-            throw EventException.invalid(
-                    "CATEGORY_DIVISION_EMPTY", "The class's lower limit is not below its upper one.");
+        if (divisionsOf(c).stream().anyMatch(CategoryDivision::empty)) {
+            throw EventException.invalid("CATEGORY_DIVISION_EMPTY", "A division has no limit or no one fits it.");
         }
         if (c.podium() != null && c.podium().problem() != null) {
             throw EventException.invalid("PODIUM_INVALID", c.podium().problem());
@@ -148,11 +163,15 @@ public class EventCategoryService {
 
     // Both only apply from now on: groups already made keep their mat, and finished ones are ranked again.
     private static void setMatsAndPodium(EventCategory category, CategoryRequest c) {
-        category.setDivision(c.division());
+        category.setDivisions(divisionsOf(c));
         if (c.matMode() != null) {
             category.setMatMode(c.matMode());
         }
         category.setPodium(c.podium());
+    }
+
+    private static List<CategoryDivision> divisionsOf(CategoryRequest c) {
+        return c.divisions() == null ? List.of() : c.divisions();
     }
 
     private static void checkTests(CategoryRequest c, List<UUID> eventTests) {
@@ -180,7 +199,7 @@ public class EventCategoryService {
                 var b = requested.get(j);
                 if (a.minAge() <= b.maxAge()
                         && b.minAge() <= a.maxAge()
-                        && !CategoryDivision.apart(a.division(), b.division())) {
+                        && !CategoryDivision.apart(divisionsOf(a), divisionsOf(b))) {
                     throw EventException.invalid("CATEGORY_AGES_OVERLAP", "Two categories share ages.");
                 }
             }
@@ -190,7 +209,7 @@ public class EventCategoryService {
     private static boolean changesWhoFights(EventCategory category, CategoryRequest c, Integer teamSize) {
         return category.getMinAge() != c.minAge()
                 || category.getMaxAge() != c.maxAge()
-                || !Objects.equals(category.getDivision(), c.division())
+                || !category.getDivisions().equals(divisionsOf(c))
                 || !Objects.equals(category.getTeamSize(), teamSize);
     }
 }

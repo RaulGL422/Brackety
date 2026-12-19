@@ -187,7 +187,7 @@ void main() {
     );
 
     expect(find.byType(TabBar), findsNothing);
-    expect(find.text('Rulebook'), findsOneWidget);
+    expect(find.text('Documents'), findsOneWidget);
     expect(find.text('Group 3'), findsNothing);
 
     await tester.tap(find.text('Standings'));
@@ -215,7 +215,7 @@ void main() {
       matManager({EventPermission.ownMat}, {EventRole.matManager}),
     );
 
-    await tester.tap(find.text('Rulebook'));
+    await tester.tap(find.text('Documents'));
     await tester.pumpAndSettle();
     expect(find.text('PDF of 3 bytes'), findsOneWidget);
     expect(find.text('Start this match').hitTestable(), findsOneWidget);
@@ -227,7 +227,7 @@ void main() {
     expect(find.text('PDF of 3 bytes'), findsNothing);
     expect(find.text('Group 3'), findsOneWidget);
 
-    await tester.tap(find.text('Rulebook'));
+    await tester.tap(find.text('Documents'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Close the rulebook'));
     await tester.pumpAndSettle();

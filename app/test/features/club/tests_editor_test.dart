@@ -3,6 +3,7 @@ import 'package:brackety/features/events/data/club_repository.dart';
 import 'package:brackety/features/events/data/event_category.dart';
 import 'package:brackety/features/events/data/event_settings.dart';
 import 'package:brackety/features/events/data/event_test.dart';
+import 'package:brackety/features/league/data/league_repository.dart';
 import 'package:brackety/features/match/data/scoring.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
@@ -88,7 +89,10 @@ void main() {
     final repository = _Repository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [clubRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          clubRepositoryProvider.overrideWithValue(repository),
+          sportsProvider.overrideWith((_) async => const []),
+        ],
         child: MaterialApp(
           builder: (_, child) => ToastHost(child: child!),
           theme: lightTheme(),

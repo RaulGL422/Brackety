@@ -166,6 +166,30 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
           onFieldSubmitted: (_) => _save(),
         ),
         const SizedBox(height: AppSpacing.xl),
+        Semantics(
+          header: true,
+          child: Text(l10n.eventFormat, style: text.titleMedium),
+        ),
+        Card(
+          margin: const EdgeInsets.only(top: AppSpacing.s),
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.check_circle),
+                title: Text(l10n.eventFormatGroups),
+                subtitle: Text(l10n.eventFormatGroupsHint),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                enabled: false,
+                leading: const Icon(Icons.lock_outline),
+                title: Text(l10n.eventFormatKnockout),
+                subtitle: Text(l10n.eventFormatKnockoutHint),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
         Text(l10n.settingsMatchRules, style: text.titleMedium),
         const SizedBox(height: AppSpacing.s),
         // With tests, each test has its own rules (Raul, 2026-12-12): only the rest stays here.

@@ -1,7 +1,9 @@
 package dev.rgal.brackety.participant;
 
+import dev.rgal.brackety.event.CategoryDivision;
 import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventCategory;
+import dev.rgal.brackety.event.Sex;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -134,20 +136,32 @@ public class Participant {
     }
 
     /**
-     * The one place that says which category a participant competes in: the chosen one, or the
-     * one their age on the event day falls in and, among classes of the same ages, their weight or height.
+     * The one place that says which category a participant competes in: the chosen one, or the one their age on the
+     * event day falls in and, among those of the same ages, the one whose sex, weight or height classes they fit.
+     * Without a measure a class asks for, none: see {@link #missingMeasure}.
      */
     public Optional<EventCategory> categoryIn(Event event, List<EventCategory> categories) {
         if (categoryId != null) {
             return categories.stream().filter(c -> c.getId().equals(categoryId)).findFirst();
         }
+        return byAge(event, categories).stream()
+                .filter(c -> c.fits(heightCm, weightKg, getSex()))
+                .findFirst();
+    }
+
+    /** What is still to write down for them to fit a class of their ages; empty when they compete or no class asks. */
+    public Optional<CategoryDivision.Measure> missingMeasure(Event event, List<EventCategory> categories) {
+        if (categoryIn(event, categories).isPresent()) {
+            return Optional.empty();
+        }
+        return byAge(event, categories).stream()
+                .flatMap(c -> c.missing(heightCm, weightKg, getSex()).stream())
+                .findFirst();
+    }
+
+    private List<EventCategory> byAge(Event event, List<EventCategory> categories) {
         var age = event.ageOf(getBirthDate());
-        var byAge = categories.stream().filter(c -> c.contains(age)).toList();
-        // shortcut: not measured yet, the first class of their ages; the club moves them after the weigh-in.
-        return byAge.stream()
-                .filter(c -> c.getDivision() == null || c.getDivision().fits(heightCm, weightKg))
-                .findFirst()
-                .or(() -> byAge.stream().findFirst());
+        return categories.stream().filter(c -> c.contains(age)).toList();
     }
 
     public void update(
