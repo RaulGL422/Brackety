@@ -133,7 +133,7 @@ class AdaptiveScaffold extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           width: open ? 232 : 76,
-          padding: EdgeInsets.fromLTRB(open ? 14 : 16, 0, open ? 14 : 16, 16),
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -195,7 +195,7 @@ class AdaptiveScaffold extends StatelessWidget {
             tooltip: toggleLabel,
             color: fg,
             style: IconButton.styleFrom(
-              minimumSize: const Size(44, 44),
+              minimumSize: const Size(48, 48),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               side: BorderSide(color: fg.withValues(alpha: .35)),
             ),
