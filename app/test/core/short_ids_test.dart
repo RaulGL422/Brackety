@@ -22,4 +22,12 @@ void main() {
     expect(longId('mat2'), 'mat2');
     expect(longId('participants-and-teams'), 'participants-and-teams');
   });
+
+  test('a page part keeps its word and lengthens its id', () {
+    expect(longPart('edit-${shortId(id)}'), 'edit-$id');
+    expect(longPart('qr-${shortId(id)}'), 'qr-$id');
+    expect(longPart(shortId(id)), id);
+    expect(longPart('organizations'), 'organizations');
+    expect(longPart(null), isNull);
+  });
 }

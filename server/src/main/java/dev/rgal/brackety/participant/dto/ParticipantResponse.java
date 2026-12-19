@@ -3,6 +3,7 @@ package dev.rgal.brackety.participant.dto;
 import dev.rgal.brackety.event.CategoryDivision.Measure;
 import dev.rgal.brackety.event.Sex;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -28,4 +29,7 @@ public record ParticipantResponse(
         UUID organizationId,
         String organizationName,
         UUID personId,
-        Measure missingMeasure) {}
+        Measure missingMeasure,
+        boolean paid,
+        String paidBy,
+        Instant paidAt) {}

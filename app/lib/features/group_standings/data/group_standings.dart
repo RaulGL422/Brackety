@@ -66,6 +66,7 @@ class StandingsRow {
     required this.competitorId,
     required this.name,
     required this.wins,
+    this.losses = 0,
     required this.points,
     required this.warnings,
     required this.place,
@@ -82,6 +83,7 @@ class StandingsRow {
     name: json['name'] as String,
     teamNumber: json['teamNumber'] as int?,
     wins: json['wins'] as int,
+    losses: json['losses'] as int? ?? 0,
     points: json['points'] as int,
     warnings: json['warnings'] as int,
     offMatchWarnings: json['offMatchWarnings'] as int? ?? 0,
@@ -96,6 +98,7 @@ class StandingsRow {
   final String name;
   final int? teamNumber;
   final int wins;
+  final int losses;
   final int points;
   final int warnings;
   final int offMatchWarnings;

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -84,7 +85,22 @@ class GroupRemarksTest extends EventApiTest {
                 .andExpect(jsonPath("$.offMatch.length()").value(1))
                 .andExpect(jsonPath("$.offMatch[0].reason").value("Actitud violenta"));
         call(get("/api/v1/events/" + eventId + "/participants/" + people.get(1) + "/record"), "club1")
-                .andExpect(jsonPath("$.offMatch.length()").value(0));
+                .andExpect(jsonPath("$.offMatch.length()").value(0))
+                .andExpect(jsonPath("$.groupId").value(groupId.toString()))
+                .andExpect(jsonPath("$.notes.length()").value(1))
+                .andExpect(jsonPath("$.notes[0].reason").value("Se va al baño"))
+                .andExpect(jsonPath("$.notes[0].by").isNotEmpty());
+        call(get("/api/v1/events/" + eventId + "/participants/" + free + "/record"), "club1")
+                .andExpect(jsonPath("$.groupId").doesNotExist());
+        // Notes are private: a helper who may open entries sees the warnings, never the notes.
+        call(
+                        put("/api/v1/events/" + eventId + "/staff/" + accountId("ayudante2") + "/permissions")
+                                .content("{\"permissions\":[\"PARTICIPANTS\"]}"),
+                        "club1")
+                .andExpect(status().is2xxSuccessful());
+        call(get("/api/v1/events/" + eventId + "/participants/" + people.get(1) + "/record"), "ayudante2")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.notes.length()").value(0));
     }
 
     @Test

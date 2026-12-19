@@ -80,6 +80,12 @@ event 1─n modality (sport_code, tie_rules jsonb) ; category.podium › modalit
 - Grado o nivel: no hecho (el deportista no tiene ese dato aún), en `docs/pendientes-ajustes.md`.
 - «Cómo compite» va como secciones plegables de la página de la categoría (Formato, Tapices, Pruebas, Premios), no como subpáginas; la elección de pruebas sigue en Ajustes › Pruebas.
 
+### Personas (sesión 4, `V20261220_1300__participant_paid.sql`)
+- `participant` + `paid` (no nulo, `false`), `paid_changed_by` → `account` (al borrar la cuenta, nulo) y `paid_changed_at`. Sin historial: la última vez. Los inscritos de hoy quedan «no pagado».
+- `PUT /events/{id}/participants/{pid}/paid` con permiso Inscripciones; la respuesta del inscrito lleva `paid`, `paidBy` y `paidAt`. Columna «Pagado» en la descarga de inscritos.
+- Expediente del deportista: + `groupId` y `notes` (notas fuera de combate, solo para el club). Clasificación del grupo: + `losses`.
+- Personal, Clubes y ficha no cambian tablas: personal (`event_staff`, permisos, QR) y clubes (`organization`, `event_organization`) siguen igual.
+
 ## Tests
 - Servidor: servicio y controller de cada regla nueva, migración probada con datos de escenario (`docs/08-ejecucion-local.md`), matriz de permisos de los endpoints nuevos.
 - Front: widget test de cada pantalla nueva en 3 tamaños.
@@ -89,3 +95,4 @@ event 1─n modality (sport_code, tie_rules jsonb) ; category.podium › modalit
 - Sesión 1: hecho selector con buscador, «Crear deporte» y sin «Otro deporte» (deporte obligatorio, ligas incluidas), modo un deporte / varios, escalera de advertencias, empates en la prueba (los de la categoría, en «Podio y empates») y bloqueo del cambio de deporte con enfrentamientos jugados. El paquete del servidor local lleva todo ello. Falta: nombre del sitio de juego (ver `pendientes-ajustes.md`).
 
 - Sesión 3 (#322 y #326): hecho menú encogible, Tapices dentro de Ajustes (sin «Recuperar un dispositivo»), grupos del índice, Reglamento y documentos (con reglamento por prueba), «Documentos» para todo el personal, una cabecera por apartado en móvil, Formato con Eliminatoria bloqueada y Premios (sin premios / por grupo). Falta: Premios por clasificación, por categoría, orden de Podios, Mejor club, puestos asegurados y ocultar el permiso de Podios; encargado y «En uso» desde Directo para ayudantes (cambiar encargado pide servidor); diálogos de Ajustes a pantalla.
+- 2026-12-19: sesión 4 (Personas) programada en `feat/ajustes-personas`.
