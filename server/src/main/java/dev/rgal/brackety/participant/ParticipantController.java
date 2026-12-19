@@ -66,6 +66,17 @@ class ParticipantController {
         participants.measure(eventId, participantId, CurrentAccount.id(jwt), request);
     }
 
+    record PaidRequest(boolean paid) {}
+
+    @PutMapping("/{participantId}/paid")
+    ParticipantResponse paid(
+            @PathVariable UUID eventId,
+            @PathVariable UUID participantId,
+            @RequestBody PaidRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return participants.markPaid(eventId, participantId, CurrentAccount.id(jwt), request.paid());
+    }
+
     @DeleteMapping("/{participantId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@PathVariable UUID eventId, @PathVariable UUID participantId, @AuthenticationPrincipal Jwt jwt) {

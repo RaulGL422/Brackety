@@ -25,12 +25,16 @@ class SettingsSectionPage extends StatelessWidget {
     super.key,
     required this.eventId,
     required this.section,
+    this.item,
     required this.settings,
     required this.unsaved,
   });
 
   final String eventId;
   final SettingsSection section;
+
+  /// One thing inside the page: a person of Personal, a club of Clubes.
+  final String? item;
   final EventSettings settings;
   final ValueNotifier<bool> unsaved;
 
@@ -55,7 +59,8 @@ class SettingsSectionPage extends StatelessWidget {
       );
     }
     return ListView(
-      padding: EdgeInsets.zero,
+      // Room under the last button, so a toast never covers it.
+      padding: const EdgeInsets.only(bottom: 96),
       children: [
         title,
         _Readable(
@@ -74,6 +79,7 @@ class SettingsSectionPage extends StatelessWidget {
       SettingsSection.staff => StaffSettings(
         eventId: eventId,
         settings: settings,
+        item: item,
       ),
       SettingsSection.categories => CategoriesEditor(
         eventId: eventId,
@@ -101,6 +107,7 @@ class SettingsSectionPage extends StatelessWidget {
       SettingsSection.organizations => OrganizationsEditor(
         eventId: eventId,
         organizations: settings.organizations,
+        item: item,
       ),
       // Files are saved from the web, on a computer; who downloaded shows everywhere.
       SettingsSection.downloads =>

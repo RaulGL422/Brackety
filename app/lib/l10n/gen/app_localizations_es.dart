@@ -3697,10 +3697,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get staffTitle => 'Personal';
 
   @override
-  String get staffHint =>
-      'Quién está detrás de cada cuenta: se verá en los tapices y en quién ha hecho cada grupo.';
-
-  @override
   String get staffNameHint => 'Nombre de la persona';
 
   @override
@@ -3886,9 +3882,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recordRivalDisqualified => 'Rival descalificado';
-
-  @override
-  String get recordOpen => 'Ver sus combates';
 
   @override
   String podiumPreset(int gold, int silver, int bronze) {
@@ -8616,6 +8609,380 @@ class AppLocalizationsEs extends AppLocalizations {
   String get resultsCloseGroup => 'Cerrar la clasificación';
 
   @override
+  String get standingsColLosses => 'D';
+
+  @override
+  String get standingsColLossesFull => 'Derrotas';
+
+  @override
+  String standingsLineCompetition(int wins, int losses, int warnings) {
+    String _temp0 = intl.Intl.pluralLogic(
+      wins,
+      locale: localeName,
+      other: '$wins victorias',
+      one: '1 victoria',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      losses,
+      locale: localeName,
+      other: '$losses derrotas',
+      one: '1 derrota',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      warnings,
+      locale: localeName,
+      other: '$warnings advertencias',
+      one: '1 advertencia',
+    );
+    return '$_temp0, $_temp1, $_temp2';
+  }
+
+  @override
+  String get sheetNowNotStarted => 'Inscrito';
+
+  @override
+  String get sheetNowNotStartedHint => 'El evento aún no ha comenzado.';
+
+  @override
+  String get sheetNowWaitingGroup => 'Esperando grupo';
+
+  @override
+  String get sheetNowWaitingGroupHint => 'Aún no está en ningún grupo.';
+
+  @override
+  String get sheetNowLive => 'En juego ahora';
+
+  @override
+  String sheetNowLiveHint(String rival, String mat) {
+    return 'Contra $rival · $mat';
+  }
+
+  @override
+  String get sheetNowQueued => 'En cola';
+
+  @override
+  String sheetNowQueuedHint(String rival, String mat) {
+    return 'Lo siguiente: contra $rival · $mat';
+  }
+
+  @override
+  String sheetNowFinished(int place) {
+    return 'Ha acabado: $place.º del grupo';
+  }
+
+  @override
+  String get sheetNowFinishedHint => 'Todos sus enfrentamientos están jugados.';
+
+  @override
+  String sheetGroupTitle(int group, int place, int count) {
+    return 'Grupo $group · va $place.º de $count';
+  }
+
+  @override
+  String sheetGroupTitleDone(int group, int place, int count) {
+    return 'Grupo $group · acabó $place.º de $count';
+  }
+
+  @override
+  String sheetWinsLosses(int wins, int losses) {
+    return '$wins ganados · $losses perdidos';
+  }
+
+  @override
+  String get sheetOpenGroup => 'Abrir la ficha del grupo';
+
+  @override
+  String get sheetNoGroupTitle => 'Aún sin grupo';
+
+  @override
+  String get sheetNoGroupBody =>
+      'Al meterlo en un grupo, aquí saldrán su grupo, sus enfrentamientos, sus advertencias y su puesto.';
+
+  @override
+  String get sheetRemarksTitle => 'Advertencias y notas';
+
+  @override
+  String get sheetRemarksNone => 'Ninguna.';
+
+  @override
+  String sheetRemarkWarning(String reason) {
+    return 'Advertencia fuera de enfrentamiento · $reason';
+  }
+
+  @override
+  String sheetRemarkNote(String text) {
+    return 'Nota · $text';
+  }
+
+  @override
+  String sheetPrize(String medal, int group) {
+    return '$medal del grupo $group';
+  }
+
+  @override
+  String sheetPrizeDelivered(String time, String who) {
+    return 'Entregada a las $time por $who';
+  }
+
+  @override
+  String sheetPrizeDeliveredAt(String time) {
+    return 'Entregada a las $time';
+  }
+
+  @override
+  String get sheetPrizeWaiting => 'Aún sin entregar';
+
+  @override
+  String sheetMatchesTitle(int count) {
+    return 'Enfrentamientos ($count)';
+  }
+
+  @override
+  String sheetMatchPending(String mat) {
+    return 'Pendiente · $mat';
+  }
+
+  @override
+  String sheetMatchLive(String mat) {
+    return 'En juego · $mat';
+  }
+
+  @override
+  String get sheetPaid => 'Pagado';
+
+  @override
+  String get sheetPaidHint => 'Solo la marca: la app no cobra.';
+
+  @override
+  String sheetPaidBy(String who, String when) {
+    return 'Lo cambió $who el $when';
+  }
+
+  @override
+  String get sheetConsent => 'Consentimiento del tutor';
+
+  @override
+  String get sheetConsentYes => 'Sí';
+
+  @override
+  String get sheetConsentMissing => 'Falta';
+
+  @override
+  String get sheetConsentAdult => 'No hace falta (adulto)';
+
+  @override
+  String get sheetLeagueTitle => 'En la liga';
+
+  @override
+  String sheetLeaguePlace(int place, int total) {
+    return '$place.º en la clasificación general · $total puntos';
+  }
+
+  @override
+  String sheetLeaguePhases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fases jugadas',
+      one: '1 fase jugada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clubsEntered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inscritos',
+      one: '1 inscrito',
+      zero: 'Sin inscritos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clubsStatEntered => 'inscritos';
+
+  @override
+  String get clubsStatCategories => 'categorías';
+
+  @override
+  String get clubsStatWarned => 'con aviso';
+
+  @override
+  String get clubsDownload => 'Descargar listado';
+
+  @override
+  String get clubsDownloadAll => 'Descargar todos los listados';
+
+  @override
+  String get clubsDownloadPdf => 'PDF';
+
+  @override
+  String get clubsDownloadSheet => 'Hoja de cálculo';
+
+  @override
+  String clubsDownloadTitle(String club) {
+    return 'Listado de $club';
+  }
+
+  @override
+  String get clubsDownloadAllTitle => 'Listados por club';
+
+  @override
+  String get clubsAthletes => 'Sus inscritos';
+
+  @override
+  String get clubsAthletesHint =>
+      'Cada nombre abre su ficha, la misma que en Inscripciones.';
+
+  @override
+  String get clubsNoAthletes => 'Este club aún no tiene inscritos.';
+
+  @override
+  String get clubsGone => 'Este club ya no está en el evento.';
+
+  @override
+  String get clubsSaveNew => 'Añadir club';
+
+  @override
+  String get staffPageEmpty =>
+      'Aún no hay nadie en el personal. Añade a quien te ayuda.';
+
+  @override
+  String get staffPageMatManagers => 'Encargados de tapiz';
+
+  @override
+  String get staffPageMatManagersHint => 'Llevan lo que se juega en su tapiz';
+
+  @override
+  String get staffPageHelpers => 'Ayudantes';
+
+  @override
+  String get staffPageHelpersHint =>
+      'Hacen grupos, entregan premios, controlan…';
+
+  @override
+  String get staffPagePending => 'Pendientes de entrar';
+
+  @override
+  String get staffPagePendingHint => 'Aún no han entrado';
+
+  @override
+  String staffPageMat(int mat) {
+    return 'Tapiz $mat';
+  }
+
+  @override
+  String get staffPageNothingYet => 'Aún no puede hacer nada';
+
+  @override
+  String staffPageByEmail(String state) {
+    return 'Invitación por email · $state';
+  }
+
+  @override
+  String get staffPageQrNotYet => 'Acceso por QR · aún no ha entrado';
+
+  @override
+  String get staffPageAdd => 'Añadir persona';
+
+  @override
+  String staffPageEntersAccount(String username) {
+    return 'Entra con su cuenta · $username';
+  }
+
+  @override
+  String staffPageEntersQr(String signIn) {
+    return 'Entra con el QR del club · $signIn';
+  }
+
+  @override
+  String get staffPageNameHelp =>
+      'Para reconocerle en Personal y en los tapices.';
+
+  @override
+  String staffPageSignedInAt(String time) {
+    return 'Entró a las $time.';
+  }
+
+  @override
+  String get staffPageNotYet => 'Aún no ha entrado.';
+
+  @override
+  String get staffPageQrEnded => 'Ya no puede entrar.';
+
+  @override
+  String get staffPageRenewTitle => 'Nuevo QR y contraseña';
+
+  @override
+  String get staffPageRenewHint =>
+      'Si ha perdido el móvil o la contraseña. Cierra su sesión y enseña un QR, un usuario y una contraseña nuevos.';
+
+  @override
+  String get staffPageRenew => 'Crear nuevo QR';
+
+  @override
+  String get staffPageEndHint =>
+      'Dejará de poder entrar y se cerrará su sesión.';
+
+  @override
+  String get staffPageWhatTheyDo => 'Qué hace';
+
+  @override
+  String get staffPageWhatTheyDoHint =>
+      'Elige su papel: cada uno trae sus permisos.';
+
+  @override
+  String get staffPageNewKindHint =>
+      'Elígelo ahora o cámbialo luego en Personal.';
+
+  @override
+  String get staffPageCan => 'Qué puede hacer';
+
+  @override
+  String staffPageCanHint(String kind) {
+    return 'Lo que trae «$kind». Puedes ajustarlo a mano.';
+  }
+
+  @override
+  String get staffPageCanCustom =>
+      'Ajustado a mano: no coincide con ningún papel.';
+
+  @override
+  String get staffPageCanNone =>
+      'Elige qué hace o marca a mano lo que puede hacer.';
+
+  @override
+  String get staffPageRemove => 'Quitar del personal';
+
+  @override
+  String staffPageRemoveConfirm(String name) {
+    return '$name deja el personal de este evento. Puedes añadirle de nuevo.';
+  }
+
+  @override
+  String get staffPageHow => 'Cómo entra';
+
+  @override
+  String get staffPageQrHint =>
+      'Para quien no tiene cuenta: escanea el QR y entra solo en este evento.';
+
+  @override
+  String get staffPageCredentialsTitle => 'Si se le cierra la sesión';
+
+  @override
+  String get staffPageCredentialsEnd =>
+      'Entra solo en este evento y mientras dure. Al terminar, el acceso deja de funcionar.';
+
+  @override
+  String get staffPageDone => 'Listo';
+
+  @override
+  String get sheetBackToEntries => 'Volver a Inscripciones';
+
+  @override
   String get documentsTitle => 'Documentos de interés';
 
   @override
@@ -8851,4 +9218,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String categoryBandTitle(int min, int max) {
     return '$min-$max años';
   }
+
+  @override
+  String get entriesUnpaid => 'Sin pagar';
 }

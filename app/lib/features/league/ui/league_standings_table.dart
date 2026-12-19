@@ -1,9 +1,9 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
-import '../../events/ui/participant_record_sheet.dart';
 import '../data/league_models.dart';
 import 'league_standings_cells.dart';
 
@@ -284,12 +284,9 @@ class _Row extends StatelessWidget {
   VoidCallback? _record(BuildContext context) =>
       row.eventId == null || row.participantId == null
       ? null
-      : () => showParticipantRecord(
-          context,
-          eventId: row.eventId!,
-          participantId: row.participantId!,
-          personId: row.personId,
-          name: _name,
+      // The athlete's sheet lives in the club's panel: by its address, not an import.
+      : () => context.push(
+          '/events/${row.eventId}/club/participants/${row.participantId}',
         );
 
   /// Narrow: the points of each phase in words, and their record from there.

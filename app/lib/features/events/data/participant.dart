@@ -41,6 +41,10 @@ class Participant {
     this.missingMeasure,
     this.organizationId,
     this.organizationName,
+    this.personId,
+    this.paid = false,
+    this.paidBy,
+    this.paidAt,
   });
 
   factory Participant.fromJson(Map<String, dynamic> json) => Participant(
@@ -59,6 +63,13 @@ class Participant {
     missingMeasure: json['missingMeasure'] as String?,
     organizationId: json['organizationId'] as String?,
     organizationName: json['organizationName'] as String?,
+    personId: json['personId'] as String?,
+    paid: json['paid'] as bool? ?? false,
+    paidBy: json['paidBy'] as String?,
+    paidAt: switch (json['paidAt']) {
+      final String at => DateTime.parse(at),
+      _ => null,
+    },
   );
 
   final String id;
@@ -91,6 +102,14 @@ class Participant {
   /// Their club, if the event lists clubs.
   final String? organizationId;
   final String? organizationName;
+
+  /// The same person in every phase of a league.
+  final String? personId;
+
+  /// Marked by the club (no payment goes through the app); who and when it last changed.
+  final bool paid;
+  final String? paidBy;
+  final DateTime? paidAt;
 
   /// A minor on the day of the event whose guardian's agreement is not ticked.
   bool get needsGuardian => age < adultAge && !guardianConsent;

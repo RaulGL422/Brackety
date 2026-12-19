@@ -8,7 +8,7 @@ import '../../events/data/event_category.dart';
 import '../../events/data/standing_row.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
-import '../../events/ui/participant_record_sheet.dart';
+import 'participant_detail.dart';
 
 /// Cards side by side as many as fit, one column on a phone.
 class _Cards extends StatelessWidget {
@@ -313,12 +313,8 @@ class _Row extends ConsumerWidget {
           fontWeight: FontWeight.w700,
         ),
       ),
-      onTap: () => showParticipantRecord(
-        context,
-        eventId: eventId,
-        participantId: row.participantId,
-        name: name,
-      ),
+      onTap: () =>
+          showEntryDetail(context, eventId, row.participantId, name: name),
     );
   }
 }

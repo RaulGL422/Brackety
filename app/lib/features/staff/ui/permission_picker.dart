@@ -62,7 +62,7 @@ String presetName(AppLocalizations l10n, PermissionPreset p) => switch (p) {
   PermissionPreset.custom => l10n.presetCustom,
 };
 
-String _presetHint(AppLocalizations l10n, PermissionPreset p) => switch (p) {
+String presetHint(AppLocalizations l10n, PermissionPreset p) => switch (p) {
   PermissionPreset.admin => l10n.presetAdminHint,
   PermissionPreset.mat => l10n.presetMatHint,
   PermissionPreset.groups => l10n.presetGroupsHint,
@@ -149,7 +149,7 @@ class _PermissionPickerState extends State<PermissionPicker> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(presetName(l10n, p), style: text.titleSmall),
-                      Text(_presetHint(l10n, p), style: text.bodySmall),
+                      Text(presetHint(l10n, p), style: text.bodySmall),
                     ],
                   ),
                 ),

@@ -1,7 +1,5 @@
 import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/events/data/participant.dart';
-import 'package:brackety/features/events/data/participant_record.dart';
-import 'package:brackety/features/events/data/standing_row.dart';
 import 'package:brackety/features/events/state/club_providers.dart';
 import 'package:brackety/features/events/state/events_providers.dart';
 import 'package:brackety/features/home/ui/events_screen.dart';
@@ -12,7 +10,6 @@ import 'package:brackety/features/league/ui/league_podiums_page.dart';
 import 'package:brackety/features/league/ui/league_screen.dart';
 import 'package:brackety/features/league/ui/phase_switcher.dart';
 import 'package:brackety/features/league/ui/reenrol_dialog.dart';
-import 'package:brackety/features/match/data/mat_board.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
@@ -189,7 +186,16 @@ void main() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: GoRouter(
-            routes: [GoRoute(path: '/', builder: (_, _) => screen)],
+            routes: [
+              GoRoute(path: '/', builder: (_, _) => screen),
+              GoRoute(
+                path: '/events/:eventId/club/participants/:id',
+                builder: (_, state) => Text(
+                  'sheet ${state.pathParameters['eventId']} '
+                  '${state.pathParameters['id']}',
+                ),
+              ),
+            ],
           ),
         ),
       );
@@ -376,123 +382,35 @@ void main() {
     );
   }
 
-  testWidgets(
-    'a person opened from the league shows the warnings of every phase',
-    (tester) async {
-      setSize(tester, sizes['phone']!);
-      RecordMatch fought(String id, String rival, List<Incident> incidents) =>
-          RecordMatch(
-            matchId: id,
-            matNumber: 1,
-            groupNumber: 2,
-            status: MatchStatus.finished,
-            red: true,
-            asGhost: false,
-            rival: rival,
-            points: 5,
-            rivalPoints: 15,
-            warnings: 1,
-            oneHandWarnings: 0,
-            disqualified: false,
-            rivalDisqualified: false,
-            incidents: incidents,
-          );
-      String? opened;
-      await tester.pumpWidget(
-        routed(
-          const LeagueScreen(eventId: 'e2'),
-          overrides: [
-            leagueProvider.overrideWith((ref, _) async => league),
-            leagueStandingsProvider.overrideWith((ref, _) async => standings),
-            participantRecordProvider.overrideWith(
-              (ref, key) async => const ParticipantRecord(
-                standing: StandingRow(
-                  position: 1,
-                  participantId: 'pz',
-                  firstName: 'Zoe',
-                  lastName: 'Test',
-                  age: 9,
-                  categoryName: '8-11',
-                  attendancePoints: 10,
-                  matchPoints: 5,
-                  total: 15,
-                  matches: 1,
-                ),
-                matches: [],
-              ),
-            ),
-            leagueRecordProvider.overrideWith((ref, key) async {
-              opened = key.personId;
-              return LeagueRecord([
-                (
-                  number: 1,
-                  name: 'Fase 1',
-                  matches: [
-                    fought('m1', 'Ana Test', const [
-                      Incident(
-                        kind: IncidentKind.warning,
-                        reason: 'Agarre',
-                        clock: Duration(seconds: 35),
-                      ),
-                    ]),
-                  ],
-                  offMatch: const [],
-                ),
-                (
-                  number: 2,
-                  name: 'Fase 2',
-                  matches: [
-                    fought('m2', 'Eva Test', const [
-                      Incident(
-                        kind: IncidentKind.disqualification,
-                        reason: 'Mordisco',
-                        clock: Duration(seconds: 70),
-                      ),
-                    ]),
-                  ],
-                  offMatch: const [
-                    OffMatchWarning(
-                      groupNumber: 3,
-                      reason: 'Actitud violenta',
-                      by: 'arbitro1',
-                    ),
-                  ],
-                ),
-              ]);
-            }),
-          ],
-        ),
-      );
-      await tester.pumpAndSettle();
+  testWidgets('a person opened from the league opens their athlete sheet', (
+    tester,
+  ) async {
+    setSize(tester, sizes['phone']!);
+    await tester.pumpWidget(
+      routed(
+        const LeagueScreen(eventId: 'e2'),
+        overrides: [
+          leagueProvider.overrideWith((ref, _) async => league),
+          leagueStandingsProvider.overrideWith((ref, _) async => standings),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Zoe Test'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Zoe Test'));
-      await tester.pumpAndSettle();
-      // On a phone, first each phase's points in words; their record from there.
-      expect(
-        find.text('Phase 1: 30 (10 for attending + 20 in matches)'),
-        findsOneWidget,
-      );
-      await tester.tap(find.text('See their record'));
-      await tester.pumpAndSettle();
-      expect(opened, 'a');
-      await tester.tap(
-        find.text('2 warnings in the league · 1 disqualification'),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Phase 1 · Fase 1'), findsOneWidget);
-      expect(find.text('Warning · 0:35 · Agarre'), findsOneWidget);
-      expect(find.text('Phase 2 · Fase 2'), findsOneWidget);
-      expect(find.text('Disqualified · 1:10 · Mordisco'), findsOneWidget);
-      expect(
-        find.text('Warning · away from matches · Actitud violenta'),
-        findsOneWidget,
-      );
-      expect(tester.takeException(), isNull);
-    },
-  );
+    await tester.ensureVisible(find.text('Zoe Test'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zoe Test'));
+    await tester.pumpAndSettle();
+    // On a phone, first each phase's points in words; their sheet from there.
+    expect(
+      find.text('Phase 1: 30 (10 for attending + 20 in matches)'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('See their record'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('sheet '), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'podiums are set with one tap, and a category only when it differs',
