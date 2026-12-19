@@ -12,10 +12,10 @@ import '../../events/data/event_test.dart';
 import '../../events/data/test_plays.dart';
 import '../../events/state/club_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
-import '../../league/data/league_models.dart';
 import '../../league/data/league_repository.dart';
 import '../../league/ui/sport_picker.dart';
 import 'ordered_picker.dart';
+import 'participant_sheet_parts.dart' show SheetCard;
 import 'test_from_sport.dart';
 import 'test_page.dart';
 import 'warning_reasons_editor.dart';
@@ -115,6 +115,7 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
             for (final (i, t) in _tests.indexed)
               if (i != index) t.name,
           ],
+          onRemove: index == null ? null : () => _remove(index),
         ),
       ),
     );
@@ -125,7 +126,8 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
     ]);
   }
 
-  Future<void> _remove(int index) async {
+  /// True when it was removed.
+  Future<bool> _remove(int index) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await confirmAction(
       context,
@@ -133,11 +135,12 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
       confirmLabel: l10n.testRemove,
       destructive: true,
     );
-    if (!confirmed) return;
+    if (!confirmed) return false;
     await _saveTests([
       for (final (i, t) in _tests.indexed)
         if (i != index) t,
     ]);
+    return true;
   }
 
   /// Which tests a category plays is said in each test; here only their order.
@@ -162,26 +165,10 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
     );
   }
 
-  String _summary(AppLocalizations l10n, EventTest t, List<Sport> sports) => [
-    if (t.sportCode != null)
-      sportName(
-        sports,
-        t.sportCode!,
-        Localizations.localeOf(context).toString(),
-      ),
-    if (t.matchLength == Duration.zero)
-      l10n.clockUntimed
-    else
-      '${t.matchLength.inMinutes}:${(t.matchLength.inSeconds % 60).toString().padLeft(2, '0')}',
-    if (t.pointsLimit > 0) l10n.testSummaryLimit(t.pointsLimit),
-    l10n.testSummaryActions(t.actions.length),
-  ].join(', ');
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final sports = ref.watch(sportsProvider).value ?? const <Sport>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -193,28 +180,54 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
         ),
         const SizedBox(height: AppSpacing.l),
         Text(l10n.testsHint, style: text.bodySmall),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          value: widget.settings.severalSports,
-          title: Text(l10n.eventSeveralSports),
-          subtitle: Text(l10n.eventSeveralSportsHint),
-          onChanged: _saving ? null : _severalSports,
-        ),
-        for (final (i, t) in _tests.indexed)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(t.name),
-            subtitle: Text(_summary(l10n, t, sports)),
-            onTap: _saving ? null : () => _edit(i),
-            trailing: IconButton(
-              tooltip: l10n.testRemove,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _saving ? null : () => _remove(i),
+        const SizedBox(height: AppSpacing.s),
+        RadioGroup<bool>(
+          groupValue: widget.settings.severalSports,
+          onChanged: (on) {
+            if (on != null && !_saving && on != widget.settings.severalSports) {
+              _severalSports(on);
+            }
+          },
+          child: Card(
+            margin: EdgeInsets.zero,
+            child: Column(
+              children: [
+                RadioListTile<bool>(
+                  value: false,
+                  title: Text(l10n.eventModeOne),
+                  subtitle: Text(l10n.eventModeOneHint),
+                ),
+                const Divider(height: 1),
+                RadioListTile<bool>(
+                  value: true,
+                  title: Text(l10n.eventModeSeveral),
+                  subtitle: Text(l10n.eventModeSeveralHint),
+                ),
+              ],
             ),
           ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.xs),
+          child: Text(l10n.eventSeveralSportsHint, style: text.bodySmall),
+        ),
+        const SizedBox(height: AppSpacing.l),
+        SheetCard(
+          title: l10n.testsCardTitle,
+          children: [
+            for (final (i, t) in _tests.indexed)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(t.name),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _saving ? null : () => _edit(i),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.m),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
+          child: FilledButton.icon(
             icon: const Icon(Icons.add),
             label: Text(l10n.testsAdd),
             onPressed: _saving || _tests.length >= _maxTests

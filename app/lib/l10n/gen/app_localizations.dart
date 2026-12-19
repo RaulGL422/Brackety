@@ -7704,6 +7704,36 @@ abstract class AppLocalizations {
   /// **'Cada prueba tiene su tiempo, su límite y sus acciones. Cada categoría elige cuáles juega y en qué orden; sin pruebas, juega con las reglas del evento.'**
   String get testsHint;
 
+  /// No description provided for @eventModeOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Un solo deporte'**
+  String get eventModeOne;
+
+  /// No description provided for @eventModeOneHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El mismo deporte para todo el evento.'**
+  String get eventModeOneHint;
+
+  /// No description provided for @eventModeSeveral.
+  ///
+  /// In es, this message translates to:
+  /// **'Varias pruebas'**
+  String get eventModeSeveral;
+
+  /// No description provided for @eventModeSeveralHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Varios deportes dentro del mismo evento.'**
+  String get eventModeSeveralHint;
+
+  /// No description provided for @testsCardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas del evento'**
+  String get testsCardTitle;
+
   /// No description provided for @testsAdd.
   ///
   /// In es, this message translates to:
@@ -10623,7 +10653,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventSeveralSportsHint.
   ///
   /// In es, this message translates to:
-  /// **'Apagado: el mismo deporte para todo el evento. Se puede cambiar mientras no haya grupos.'**
+  /// **'Se puede cambiar mientras no haya grupos.'**
   String get eventSeveralSportsHint;
 
   /// No description provided for @errorSportsModeLocked.

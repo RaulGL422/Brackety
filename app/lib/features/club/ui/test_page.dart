@@ -29,7 +29,11 @@ class TestPage extends StatefulWidget {
     required this.eventRest,
     required this.eventReasons,
     this.categories,
+    this.onRemove,
   });
+
+  /// Removes the test (asks first); true when it did. Null for a new one.
+  final Future<bool> Function()? onRemove;
 
   final EventTest initial;
   final List<String> otherNames;
@@ -212,6 +216,17 @@ class _TestPageState extends State<TestPage> {
                 ],
                 const SizedBox(height: AppSpacing.xl),
                 _more(l10n, text),
+                if (widget.onRemove case final remove?) ...[
+                  const SizedBox(height: AppSpacing.xl),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(l10n.testRemove),
+                    onPressed: () async {
+                      final navigator = Navigator.of(context);
+                      if (await remove() && mounted) navigator.pop();
+                    },
+                  ),
+                ],
               ],
             ),
           ),

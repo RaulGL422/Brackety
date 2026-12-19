@@ -4858,6 +4858,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Each test has its own time, limit and actions. Each category picks which it plays and in what order; with none, it plays on the event\'s rules.';
 
   @override
+  String get eventModeOne => 'One sport';
+
+  @override
+  String get eventModeOneHint => 'The same sport for the whole event.';
+
+  @override
+  String get eventModeSeveral => 'Several tests';
+
+  @override
+  String get eventModeSeveralHint => 'Several sports within the same event.';
+
+  @override
+  String get testsCardTitle => 'Tests of the event';
+
+  @override
   String get testsAdd => 'Add test';
 
   @override
@@ -6815,7 +6830,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventSeveralSportsHint =>
-      'Off: the same sport for the whole event. It can be changed while there are no groups.';
+      'It can be changed while there are no groups.';
 
   @override
   String get errorSportsModeLocked =>

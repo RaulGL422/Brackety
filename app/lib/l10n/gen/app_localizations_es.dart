@@ -4904,6 +4904,21 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cada prueba tiene su tiempo, su límite y sus acciones. Cada categoría elige cuáles juega y en qué orden; sin pruebas, juega con las reglas del evento.';
 
   @override
+  String get eventModeOne => 'Un solo deporte';
+
+  @override
+  String get eventModeOneHint => 'El mismo deporte para todo el evento.';
+
+  @override
+  String get eventModeSeveral => 'Varias pruebas';
+
+  @override
+  String get eventModeSeveralHint => 'Varios deportes dentro del mismo evento.';
+
+  @override
+  String get testsCardTitle => 'Pruebas del evento';
+
+  @override
   String get testsAdd => 'Añadir prueba';
 
   @override
@@ -6877,7 +6892,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get eventSeveralSportsHint =>
-      'Apagado: el mismo deporte para todo el evento. Se puede cambiar mientras no haya grupos.';
+      'Se puede cambiar mientras no haya grupos.';
 
   @override
   String get errorSportsModeLocked =>
