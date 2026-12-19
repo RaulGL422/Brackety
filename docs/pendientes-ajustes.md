@@ -17,3 +17,13 @@ Decisiones y reparto en `producto/ajustes-rediseno.md`. Propuesta en el canvas �
 
 - Categorías (sesión 2): grado o nivel como división; hace falta el dato en el deportista (campo, importación, formulario). Subpáginas reales de «Cómo compite» y elegir las pruebas desde la categoría.
 - Nombre del sitio de juego según el deporte (tapiz, pista, campo…), cambiable por el club: unos 140 textos dicen «tapiz», con género. Hacerlo en una rama propia cuando las cuatro sesiones estén fusionadas.
+
+## Premios (sesión 3, lo que falta)
+- [ ] Por clasificación: medallas según la clasificación de la categoría, empates con las reglas de Empates.
+- [ ] Premios propios por categoría y fase de liga («Como la liga» / «Propio de esta fase»).
+- [ ] Mejor club (por medallero o suma de puntos), «Asistencia completa» en ligas, marcado como entregado en Podios.
+- [ ] Puestos asegurados: «Avisar y dejar entregar» y «Entregar igualmente» con confirmación; máximo por combate en cada prueba.
+- [ ] Ocultar el permiso de Podios con «Sin premios» (los diálogos de personal no reciben el evento hoy).
+- [ ] Cambiar el encargado de un tapiz desde Directo para ayudantes con Panel de control: el servidor no les deja leer la lista de personal.
+- [ ] Revisión visual con Playwright de lo de las sesiones 1 a 4.
+
