@@ -3565,6 +3565,7 @@
   "sheetBackToEntries": "Volver a Inscripciones",
   "documentsTitle": "Documentos de interés",
   "documentsHint": "Otros archivos útiles para el evento. Cada uno con su nombre, para qué sirve y quién puede verlo.",
+  "documentsRulebooks": "Reglamentos",
   "documentsNone": "Aún no hay documentos.",
   "documentAdd": "Añadir documento",
   "documentEdit": "Editar documento",

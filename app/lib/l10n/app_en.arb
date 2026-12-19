@@ -2627,6 +2627,7 @@
   "sheetBackToEntries": "Back to Entries",
   "documentsTitle": "Documents of interest",
   "documentsHint": "Other files useful for the event. Each with its name, what it is for and who can see it.",
+  "documentsRulebooks": "Rulebooks",
   "documentsNone": "No documents yet.",
   "documentAdd": "Add document",
   "documentEdit": "Edit document",

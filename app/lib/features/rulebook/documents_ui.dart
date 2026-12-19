@@ -7,6 +7,7 @@ import '../../core/error_codes.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../events/data/my_event.dart';
 import 'documents.dart';
+import 'rulebook_sheet.dart';
 import 'rulebook_ui.dart';
 import 'rulebook_viewer.dart';
 
@@ -42,54 +43,13 @@ Future<void> openStaffDocuments(
   WidgetRef ref,
   String eventId, {
   String? currentTest,
-}) async {
-  final docs = ref.read(documentsProvider(eventId)).value ?? const [];
-  if (docs.isEmpty) {
-    return openRulebooks(context, ref, eventId, currentTest: currentTest);
-  }
-  final l10n = AppLocalizations.of(context);
-  final rulebooks = hasRulebooks(ref, eventId);
-  final picked = await showModalBottomSheet<Object>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (sheet) => SafeArea(
-      child: ListView(
-        shrinkWrap: true,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-            child: Text(
-              l10n.documentsTitle,
-              style: Theme.of(sheet).textTheme.titleLarge,
-            ),
-          ),
-          if (rulebooks)
-            ListTile(
-              leading: const Icon(Icons.menu_book_outlined),
-              title: Text(l10n.eventTabRulebook),
-              onTap: () => Navigator.of(sheet).pop(true),
-            ),
-          for (final d in docs)
-            ListTile(
-              leading: const Icon(Icons.description_outlined),
-              title: Text(d.name),
-              subtitle: d.description.isEmpty ? null : Text(d.description),
-              onTap: () => Navigator.of(sheet).pop(d),
-            ),
-        ],
-      ),
-    ),
-  );
-  if (!context.mounted) return;
-  if (picked is EventDocument) {
-    openDocument(context, ref, eventId, picked);
-    return;
-  }
-  if (picked == true) {
-    await openRulebooks(context, ref, eventId, currentTest: currentTest);
-  }
-}
+}) => openRulebooks(
+  context,
+  ref,
+  eventId,
+  currentTest: currentTest,
+  docs: ref.read(documentsProvider(eventId)).value ?? const [],
+);
 
 /// The staff's way into the rulebooks and documents, on any of their screens. With documents it
 /// says «Documentos»; with only rulebooks, the rulebook; with neither, nothing.

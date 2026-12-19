@@ -47,7 +47,7 @@ class RulebookAction extends ConsumerWidget {
       return IconButton(
         icon: const Icon(Icons.menu_book_outlined),
         color: colors.onBand,
-        tooltip: AppLocalizations.of(context).rulebookOpen,
+        tooltip: AppLocalizations.of(context).eventTabDocuments,
         onPressed: open,
       );
     }

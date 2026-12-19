@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/error_codes.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'rulebook.dart';
+import 'rulebook_sheet.dart';
 import 'rulebook_viewer.dart';
 
 /// The rulebook of [test] when it has its own; else the list, with [test] first.
@@ -59,78 +60,6 @@ bool hasRulebooks(WidgetRef ref, String eventId) {
   final tests = ref.watch(testRulebooksProvider(eventId));
   final noGeneral = general is AsyncData && general.value == null;
   return !noGeneral || (tests.value?.isNotEmpty ?? false);
-}
-
-/// The mat manager's «Reglamento» (Raul, 2026-12-10): with no test of its own, the event's PDF
-/// at once; else a list with the test played now on [currentTest] first, the other tests and the
-/// general one.
-Future<void> openRulebooks(
-  BuildContext context,
-  WidgetRef ref,
-  String eventId, {
-  String? currentTest,
-}) async {
-  final List<TestRulebook> tests;
-  try {
-    tests = await ref.read(testRulebooksProvider(eventId).future);
-  } catch (_) {
-    if (context.mounted) openRulebook(context, ref, eventId);
-    return;
-  }
-  if (!context.mounted) return;
-  if (tests.isEmpty) return openRulebook(context, ref, eventId);
-  final general = ref.read(rulebookPdfProvider(eventId)).value != null;
-  final ordered = [
-    ...tests.where((t) => t.testName == currentTest),
-    ...tests.where((t) => t.testName != currentTest),
-  ];
-  final l10n = AppLocalizations.of(context);
-  final picked = await showModalBottomSheet<String?>(
-    context: context,
-    showDragHandle: true,
-    builder: (sheet) => SafeArea(
-      child: ListView(
-        shrinkWrap: true,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-            child: Text(
-              l10n.eventTabRulebook,
-              style: Theme.of(sheet).textTheme.titleLarge,
-            ),
-          ),
-          for (final t in ordered)
-            ListTile(
-              leading: const Icon(Icons.menu_book_outlined),
-              title: Text(t.testName),
-              subtitle: Text(
-                t.testName == currentTest
-                    ? '${l10n.rulebookNow} · ${t.fileName}'
-                    : t.fileName,
-              ),
-              onTap: () => Navigator.of(sheet).pop(t.testId),
-            ),
-          if (general)
-            ListTile(
-              leading: const Icon(Icons.library_books_outlined),
-              title: Text(l10n.rulebookGeneral),
-              subtitle: Text(l10n.rulebookGeneralHint),
-              onTap: () => Navigator.of(sheet).pop(''),
-            ),
-        ],
-      ),
-    ),
-  );
-  if (picked == null || !context.mounted) return;
-  openRulebook(
-    context,
-    ref,
-    eventId,
-    testId: picked.isEmpty ? null : picked,
-    title: picked.isEmpty
-        ? l10n.rulebookGeneral
-        : tests.firstWhere((t) => t.testId == picked).testName,
-  );
 }
 
 /// The event's rulebook or, with [testId], that test's own, in the app's viewer.

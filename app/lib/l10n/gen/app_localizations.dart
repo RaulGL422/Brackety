@@ -13908,6 +13908,12 @@ abstract class AppLocalizations {
   /// **'Otros archivos útiles para el evento. Cada uno con su nombre, para qué sirve y quién puede verlo.'**
   String get documentsHint;
 
+  /// No description provided for @documentsRulebooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamentos'**
+  String get documentsRulebooks;
+
   /// No description provided for @documentsNone.
   ///
   /// In es, this message translates to:

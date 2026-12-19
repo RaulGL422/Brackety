@@ -9038,6 +9038,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Otros archivos útiles para el evento. Cada uno con su nombre, para qué sirve y quién puede verlo.';
 
   @override
+  String get documentsRulebooks => 'Reglamentos';
+
+  @override
   String get documentsNone => 'Aún no hay documentos.';
 
   @override

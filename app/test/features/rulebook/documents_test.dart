@@ -1,6 +1,7 @@
 import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/rulebook/documents.dart';
 import 'package:brackety/features/rulebook/documents_ui.dart';
+import 'package:brackety/features/rulebook/rulebook.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
@@ -87,4 +88,64 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('the staff sees the rulebooks and the documents in one sheet', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          documentsProvider.overrideWith(
+            (ref, eventId) => repository.list(eventId),
+          ),
+          rulebookPdfProvider.overrideWith((ref, eventId) async => [1]),
+          testRulebooksProvider.overrideWith(
+            (ref, eventId) async => [
+              (
+                testId: 't1',
+                testName: 'Suelo',
+                fileName: 'suelo.pdf',
+                sizeBytes: 9,
+              ),
+              (
+                testId: 't2',
+                testName: 'Lucha',
+                fileName: 'lucha.pdf',
+                sizeBytes: 9,
+              ),
+            ],
+          ),
+        ],
+        child: MaterialApp(
+          theme: lightTheme(),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...coreLocalizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Consumer(
+            builder: (context, ref, _) => TextButton(
+              onPressed: () =>
+                  openStaffDocuments(context, ref, 'e1', currentTest: 'Lucha'),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.text('open'));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rulebooks'), findsOneWidget);
+    expect(find.text('Documents of interest'), findsOneWidget);
+    expect(find.text('Now on your mat · lucha.pdf'), findsOneWidget);
+    expect(find.text('Horarios'), findsOneWidget);
+    final lucha = tester.getTopLeft(find.text('Lucha')).dy;
+    expect(lucha, lessThan(tester.getTopLeft(find.text('Suelo')).dy));
+  });
 }
