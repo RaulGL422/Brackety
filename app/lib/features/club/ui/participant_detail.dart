@@ -31,11 +31,15 @@ class ParticipantDetail extends ConsumerWidget {
     required this.eventId,
     required this.participantId,
     this.onDeleted,
+    this.showName = true,
   });
 
   final String eventId;
   final String participantId;
   final VoidCallback? onDeleted;
+
+  /// Off where the screen's own title already is the name.
+  final bool showName;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -93,7 +97,6 @@ class ParticipantDetail extends ConsumerWidget {
           const SizedBox(height: AppSpacing.l),
           SheetLeague(eventId: eventId, personId: p.personId!),
         ],
-        ..._remove(context, ref, p),
       ],
     );
   }
@@ -122,22 +125,6 @@ class ParticipantDetail extends ConsumerWidget {
     ],
   ];
 
-  List<Widget> _remove(BuildContext context, WidgetRef ref, Participant p) => [
-    const SizedBox(height: AppSpacing.xxl),
-    const Divider(),
-    Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: TextButton.icon(
-        style: TextButton.styleFrom(
-          foregroundColor: Theme.of(context).colorScheme.error,
-        ),
-        icon: const Icon(Icons.delete_outline),
-        label: Text(AppLocalizations.of(context).entriesDelete),
-        onPressed: () => _delete(context, ref, p),
-      ),
-    ),
-  ];
-
   List<Widget> _header(
     BuildContext context,
     WidgetRef ref,
@@ -157,7 +144,17 @@ class ParticipantDetail extends ConsumerWidget {
     );
     final group = ref.watch(groupNumbersProvider(eventId)).value?[p.id];
     return [
-      Text('${p.firstName} ${p.lastName}', style: text.headlineSmall),
+      if (showName)
+        Text('${p.firstName} ${p.lastName}', style: text.headlineSmall),
+      Text(
+        [
+          p.categoryName ?? l10n.noCategory,
+          group == null ? l10n.entriesUngrouped : l10n.draftGroup(group),
+        ].join(' · '),
+        style: text.bodyMedium?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
       if (warnings.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.s),
         Wrap(
@@ -169,58 +166,57 @@ class ParticipantDetail extends ConsumerWidget {
       const SizedBox(height: AppSpacing.m),
       SheetNow(started: started, record: record, row: row),
       const SizedBox(height: AppSpacing.l),
-      _fields(l10n, locale, p, group),
+      _fields(l10n, locale, p),
       const SizedBox(height: AppSpacing.m),
       _PaidTile(eventId: eventId, participant: p),
       const SizedBox(height: AppSpacing.m),
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: OutlinedButton.icon(
-          icon: const Icon(Icons.edit_outlined),
-          label: Text(l10n.entriesEdit),
-          onPressed: () =>
-              showParticipantForm(context, eventId, participant: p),
-        ),
+      Wrap(
+        spacing: AppSpacing.s,
+        runSpacing: AppSpacing.s,
+        children: [
+          OutlinedButton.icon(
+            icon: const Icon(Icons.edit_outlined),
+            label: Text(l10n.entriesEdit),
+            onPressed: () =>
+                showParticipantForm(context, eventId, participant: p),
+          ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.delete_outline),
+            label: Text(l10n.entriesDelete),
+            onPressed: () => _delete(context, ref, p),
+          ),
+        ],
       ),
     ];
   }
 
-  static Widget _fields(
-    AppLocalizations l10n,
-    String locale,
-    Participant p,
-    int? group,
-  ) => Wrap(
-    spacing: AppSpacing.xl,
-    runSpacing: AppSpacing.l,
-    children: [
-      _Field(l10n.columnAge, l10n.entriesAge(p.age)),
-      _Field(l10n.entriesBirth, DateFormat.yMd(locale).format(p.birthDate)),
-      _Field(l10n.sexLabel, sexText(l10n, p.sex)),
-      _Field(
-        l10n.entriesHeight,
-        p.heightCm == null ? '—' : l10n.heightCm(p.heightCm!),
-      ),
-      _Field(
-        l10n.measureWeight,
-        p.weightKg == null ? '—' : weightText(l10n, locale, p.weightKg!),
-      ),
-      _Field(l10n.organizationLabel, p.organizationName ?? '—'),
-      _Field(
-        l10n.sheetConsent,
-        p.age >= adultAge
-            ? l10n.sheetConsentAdult
-            : p.guardianConsent
-            ? l10n.sheetConsentYes
-            : l10n.sheetConsentMissing,
-      ),
-      _Field(l10n.categoryLabel, p.categoryName ?? l10n.noCategory),
-      _Field(
-        l10n.entriesGroup,
-        group == null ? l10n.entriesUngrouped : l10n.draftGroup(group),
-      ),
-    ],
-  );
+  static Widget _fields(AppLocalizations l10n, String locale, Participant p) =>
+      Wrap(
+        spacing: AppSpacing.xl,
+        runSpacing: AppSpacing.l,
+        children: [
+          _Field(l10n.columnAge, l10n.entriesAge(p.age)),
+          _Field(l10n.entriesBirth, DateFormat.yMd(locale).format(p.birthDate)),
+          _Field(l10n.sexLabel, sexText(l10n, p.sex)),
+          _Field(
+            l10n.measureWeight,
+            p.weightKg == null ? '—' : weightText(l10n, locale, p.weightKg!),
+          ),
+          _Field(
+            l10n.entriesHeight,
+            p.heightCm == null ? '—' : l10n.heightCm(p.heightCm!),
+          ),
+          _Field(l10n.organizationLabel, p.organizationName ?? '—'),
+          _Field(
+            l10n.sheetConsent,
+            p.age >= adultAge
+                ? l10n.sheetConsentAdult
+                : p.guardianConsent
+                ? l10n.sheetConsentYes
+                : l10n.sheetConsentMissing,
+          ),
+        ],
+      );
 
   Future<void> _delete(
     BuildContext context,
@@ -281,6 +277,7 @@ Future<void> showEntryDetail(
         eventId: eventId,
         participantId: participantId,
         onDeleted: () => Navigator.of(context).pop(),
+        showName: false,
       ),
     ),
   ),

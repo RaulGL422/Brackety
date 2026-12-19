@@ -11,7 +11,6 @@ import '../../events/data/podium_rules.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import 'pending_card.dart';
-import 'podium_fields.dart';
 import 'settings_area.dart';
 
 class SettingsIndex extends ConsumerWidget {
@@ -80,7 +79,6 @@ class SettingsIndex extends ConsumerWidget {
       SettingsSection.tests => l10n.settingsSectionTestsHint(
         settings.tests.length,
       ),
-      SettingsSection.podiums => podiumSummary(l10n, settings.podium),
       SettingsSection.organizations => l10n.settingsSectionOrganizationsHint(
         settings.organizations.length,
       ),

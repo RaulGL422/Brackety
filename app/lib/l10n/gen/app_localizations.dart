@@ -383,7 +383,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutEvent.
   ///
   /// In es, this message translates to:
-  /// **'Cómo se llama, cuándo es y las reglas de cada combate.'**
+  /// **'Cómo se llama, cuándo y dónde es, y cómo se compite.'**
   String get settingsAboutEvent;
 
   /// No description provided for @settingsAboutRulebook.
@@ -878,6 +878,24 @@ abstract class AppLocalizations {
   /// **'El PDF con el reglamento general. Los encargados lo abren desde «Documentos» en su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).'**
   String get rulebookHint;
 
+  /// No description provided for @rulebookGeneralNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay reglamento general.'**
+  String get rulebookGeneralNone;
+
+  /// No description provided for @rulebookPerTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamento de cada prueba'**
+  String get rulebookPerTest;
+
+  /// No description provided for @rulebookPerTestHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Las normas propias de cada prueba. Quien la lleva lo abre desde ella durante el evento. Sin PDF propio, ve el general.'**
+  String get rulebookPerTestHint;
+
   /// No description provided for @rulebookNone.
   ///
   /// In es, this message translates to:
@@ -907,6 +925,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Quitar'**
   String get rulebookRemove;
+
+  /// No description provided for @rulebookChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get rulebookChange;
 
   /// No description provided for @rulebookUploaded.
   ///
@@ -7680,6 +7704,36 @@ abstract class AppLocalizations {
   /// **'Cada prueba tiene su tiempo, su límite y sus acciones. Cada categoría elige cuáles juega y en qué orden; sin pruebas, juega con las reglas del evento.'**
   String get testsHint;
 
+  /// No description provided for @eventModeOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Un solo deporte'**
+  String get eventModeOne;
+
+  /// No description provided for @eventModeOneHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El mismo deporte para todo el evento.'**
+  String get eventModeOneHint;
+
+  /// No description provided for @eventModeSeveral.
+  ///
+  /// In es, this message translates to:
+  /// **'Varias pruebas'**
+  String get eventModeSeveral;
+
+  /// No description provided for @eventModeSeveralHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Varios deportes dentro del mismo evento.'**
+  String get eventModeSeveralHint;
+
+  /// No description provided for @testsCardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas del evento'**
+  String get testsCardTitle;
+
   /// No description provided for @testsAdd.
   ///
   /// In es, this message translates to:
@@ -7745,6 +7799,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Vale el punto de la última acción al llegar a 0:00'**
   String get testPointsAfterTime;
+
+  /// No description provided for @testTimeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo y puntos'**
+  String get testTimeTitle;
 
   /// No description provided for @testActions.
   ///
@@ -10041,13 +10101,13 @@ abstract class AppLocalizations {
   /// No description provided for @entriesEdit.
   ///
   /// In es, this message translates to:
-  /// **'Editar'**
+  /// **'Editar datos'**
   String get entriesEdit;
 
   /// No description provided for @entriesDelete.
   ///
   /// In es, this message translates to:
-  /// **'Borrar inscripción'**
+  /// **'Quitar inscripción'**
   String get entriesDelete;
 
   /// No description provided for @entriesDeleteBody.
@@ -10539,7 +10599,7 @@ abstract class AppLocalizations {
   /// No description provided for @sportPickerSearch.
   ///
   /// In es, this message translates to:
-  /// **'Buscar deporte'**
+  /// **'Buscar deporte por nombre'**
   String get sportPickerSearch;
 
   /// No description provided for @sportPickerFilters.
@@ -10547,6 +10607,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Filtros · próximamente'**
   String get sportPickerFilters;
+
+  /// No description provided for @sportPickerCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 deporte} other{{count} deportes}}'**
+  String sportPickerCount(int count);
+
+  /// No description provided for @sportPickerSorted.
+  ///
+  /// In es, this message translates to:
+  /// **'A-Z'**
+  String get sportPickerSorted;
+
+  /// No description provided for @sportPickerRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Con sus reglas de partida'**
+  String get sportPickerRules;
 
   /// No description provided for @sportPickerEmpty.
   ///
@@ -10563,7 +10641,7 @@ abstract class AppLocalizations {
   /// No description provided for @sportPickerMissingBody.
   ///
   /// In es, this message translates to:
-  /// **'Créalo con su nombre: solo lo verá tu club y las reglas las pones en Pruebas.'**
+  /// **'Créalo con sus reglas y úsalo en tus eventos.'**
   String get sportPickerMissingBody;
 
   /// No description provided for @sportPickerCreate.
@@ -10599,7 +10677,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventSeveralSportsHint.
   ///
   /// In es, this message translates to:
-  /// **'Apagado: el mismo deporte para todo el evento. Se puede cambiar mientras no haya grupos.'**
+  /// **'Se puede cambiar mientras no haya grupos.'**
   String get eventSeveralSportsHint;
 
   /// No description provided for @errorSportsModeLocked.
@@ -13827,8 +13905,14 @@ abstract class AppLocalizations {
   /// No description provided for @documentsHint.
   ///
   /// In es, this message translates to:
-  /// **'PDF que el club comparte con su personal: normas de la sede, horarios, mapas… Eliges quién los ve.'**
+  /// **'Otros archivos útiles para el evento. Cada uno con su nombre, para qué sirve y quién puede verlo.'**
   String get documentsHint;
+
+  /// No description provided for @documentsRulebooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamentos'**
+  String get documentsRulebooks;
 
   /// No description provided for @documentsNone.
   ///
@@ -14045,6 +14129,162 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Falta sexo'**
   String get entriesNoSex;
+
+  /// No description provided for @levelBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Por {measure}'**
+  String levelBy(String measure);
+
+  /// No description provided for @levelMeasureSex.
+  ///
+  /// In es, this message translates to:
+  /// **'sexo'**
+  String get levelMeasureSex;
+
+  /// No description provided for @levelMeasureWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'peso'**
+  String get levelMeasureWeight;
+
+  /// No description provided for @levelMeasureHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'estatura'**
+  String get levelMeasureHeight;
+
+  /// No description provided for @levelAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir nivel'**
+  String get levelAdd;
+
+  /// No description provided for @levelsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Parte la categoría por niveles. Cada nivel divide lo que sale del anterior.'**
+  String get levelsHint;
+
+  /// No description provided for @levelsTree.
+  ///
+  /// In es, this message translates to:
+  /// **'Así queda'**
+  String get levelsTree;
+
+  /// No description provided for @levelSplitBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Partir por'**
+  String get levelSplitBy;
+
+  /// No description provided for @levelSexChip.
+  ///
+  /// In es, this message translates to:
+  /// **'Sexo'**
+  String get levelSexChip;
+
+  /// No description provided for @levelWeightChip.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso'**
+  String get levelWeightChip;
+
+  /// No description provided for @levelHeightChip.
+  ///
+  /// In es, this message translates to:
+  /// **'Estatura'**
+  String get levelHeightChip;
+
+  /// No description provided for @levelWeightNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El peso lo apunta quien hace Inscripción y pesaje.'**
+  String get levelWeightNote;
+
+  /// No description provided for @levelHeightNote.
+  ///
+  /// In es, this message translates to:
+  /// **'La estatura la apunta quien hace Inscripción y pesaje.'**
+  String get levelHeightNote;
+
+  /// No description provided for @levelBracketsWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Tramos de peso'**
+  String get levelBracketsWeight;
+
+  /// No description provided for @levelBracketsHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Tramos de estatura'**
+  String get levelBracketsHeight;
+
+  /// No description provided for @levelSameBrackets.
+  ///
+  /// In es, this message translates to:
+  /// **'Los mismos tramos para masculino y femenino'**
+  String get levelSameBrackets;
+
+  /// No description provided for @levelBracketAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir tramo'**
+  String get levelBracketAdd;
+
+  /// No description provided for @levelBracketsNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El último tramo siempre es «Más de…». Sin el dato apuntado, el participante queda pendiente y no entra en grupos.'**
+  String get levelBracketsNote;
+
+  /// No description provided for @levelRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar este nivel'**
+  String get levelRemove;
+
+  /// No description provided for @levelInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe solo números del 1 al 300.'**
+  String get levelInvalid;
+
+  /// No description provided for @levelSexBoth.
+  ///
+  /// In es, this message translates to:
+  /// **'Masculino · Femenino'**
+  String get levelSexBoth;
+
+  /// No description provided for @levelClassUpTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta {limit} {unit}'**
+  String levelClassUpTo(int limit, String unit);
+
+  /// No description provided for @levelClassBetween.
+  ///
+  /// In es, this message translates to:
+  /// **'De {over} a {upTo} {unit}'**
+  String levelClassBetween(int over, int upTo, String unit);
+
+  /// No description provided for @levelClassOver.
+  ///
+  /// In es, this message translates to:
+  /// **'Más de {over} {unit}'**
+  String levelClassOver(int over, String unit);
+
+  /// No description provided for @levelTreeTop.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} · {count}'**
+  String levelTreeTop(String name, String count);
+
+  /// No description provided for @categoryAgesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Edades'**
+  String get categoryAgesTitle;
 
   /// No description provided for @categoryWho.
   ///

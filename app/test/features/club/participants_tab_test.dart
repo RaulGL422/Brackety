@@ -136,8 +136,8 @@ void main() {
 
       await tester.tap(find.text('Alba Prueba'));
       await tester.pumpAndSettle();
-      expect(find.text('Group 2'), findsOneWidget);
-      final delete = find.text('Delete entry');
+      expect(find.textContaining('· Group 2'), findsOneWidget);
+      final delete = find.text('Remove entry');
       await tester.scrollUntilVisible(
         delete,
         200,
@@ -146,7 +146,7 @@ void main() {
       await tester.tap(delete);
       await tester.pumpAndSettle();
       expect(find.text('Delete Alba Prueba?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete entry'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Remove entry'));
       await tester.pumpAndSettle();
 
       expect(repository.deleted, ['p1']);

@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/data/category_division.dart';
 import '../../events/data/club_repository.dart';
+import '../../events/data/division_levels.dart';
 import '../../events/data/event_category.dart';
 import '../../events/data/event_test.dart';
 import '../../events/data/participant.dart';
@@ -15,6 +17,7 @@ import '../../events/state/club_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
 import 'category_division_text.dart';
 import 'category_page.dart';
+import 'participant_sheet_parts.dart' show SheetCard;
 import 'podium_fields.dart';
 
 /// The event's categories (docs/modulos/prototipo-f1-equipos.md): age band and whether they
@@ -63,7 +66,8 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
     if (old.categories != widget.categories) _categories = widget.categories;
   }
 
-  Future<void> _save(List<EventCategory> next) async {
+  /// True when it saved.
+  Future<bool> _save(List<EventCategory> next) async {
     final l10n = AppLocalizations.of(context);
     final toasts = Toasts.of(context);
     final savedText = CoreLocalizations.of(context).saved;
@@ -78,6 +82,7 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
         ..invalidate(participantsProvider(widget.eventId))
         ..invalidate(categoriesProvider(widget.eventId));
       toasts.show(savedText, duration: const Duration(seconds: 1));
+      return true;
     } on DioException catch (e) {
       toasts.show(
         errorMessage(l10n, e, switch (e.response?.statusCode) {
@@ -87,38 +92,75 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
         }),
         kind: ToastKind.error,
       );
+      return false;
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
-  Future<void> _edit(int? index) async {
+  /// The categories of the same ages, in the order they were saved: one band.
+  List<List<EventCategory>> get _bands {
+    final bands = <List<EventCategory>>[];
+    for (final c in _categories) {
+      final band = bands
+          .where(
+            (b) => b.first.minAge == c.minAge && b.first.maxAge == c.maxAge,
+          )
+          .firstOrNull;
+      band == null ? bands.add([c]) : band.add(c);
+    }
+    return bands;
+  }
+
+  Future<void> _edit(List<EventCategory>? band) async {
+    final old = band ?? const <EventCategory>[];
+    final enrolled = _enrolled();
     final edited = await Navigator.of(context).push<List<EventCategory>>(
       MaterialPageRoute(
         builder: (_) => CategoryPage(
-          initial: index == null ? null : _categories[index],
+          initial: old,
           teams: widget.teams,
           eventPodium: widget.eventPodium,
           format: widget.format,
-          testNames: index == null
-              ? const []
-              : [
-                  for (final t in widget.tests)
-                    if (_categories[index].testIds.contains(t.id)) t.name,
-                ],
-          taken: [
-            for (final (i, c) in _categories.indexed)
-              if (i != index) c,
+          enrolled: enrolled,
+          testNames: [
+            for (final t in widget.tests)
+              if (old.firstOrNull?.testIds.contains(t.id) ?? false) t.name,
           ],
+          taken: [
+            for (final c in _categories)
+              if (!old.contains(c)) c,
+          ],
+          onRemove: band == null || band.length == _categories.length
+              ? null
+              : () => _remove(band),
         ),
       ),
     );
     if (edited == null) return;
-    await _save(
-      index == null
-          ? [..._categories, ...edited]
-          : ([..._categories]..replaceRange(index, index + 1, edited)),
-    );
+    final at = old.isEmpty
+        ? _categories.length
+        : _categories.indexOf(old.first);
+    final rest = [
+      for (final c in _categories)
+        if (!old.contains(c)) c,
+    ];
+    await _save([...rest.take(at), ...edited, ...rest.skip(at)]);
+  }
+
+  Future<bool> _remove(List<EventCategory> band) => _save([
+    for (final c in _categories)
+      if (!band.contains(c)) c,
+  ]);
+
+  Map<String, int> _enrolled() {
+    final enrolled = <String, int>{};
+    for (final p
+        in ref.read(participantsProvider(widget.eventId)).value ??
+            const <Participant>[]) {
+      if (p.categoryId case final id?) enrolled[id] = (enrolled[id] ?? 0) + 1;
+    }
+    return enrolled;
   }
 
   // A new category has no sizes yet: the server makes it of 4, one leg.
@@ -144,63 +186,70 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
     return '$mats · $podium';
   }
 
+  String _hint(
+    AppLocalizations l10n,
+    List<EventCategory> band,
+    Map<String, int> enrolled,
+  ) {
+    final c = band.first;
+    final total = band.fold(0, (n, b) => n + (enrolled[b.id] ?? 0));
+    final levels = levelsOf(band);
+    return [
+      '${l10n.categoryEnrolled(total)}'
+          ' · ${c.isTeam ? l10n.categoryTeams : l10n.categoryIndividual}'
+          ' · ${_groups(l10n, c)}'
+          '${c.matchLength == null ? '' : ' · ${l10n.categoryOwnLength(formatMatchLength(c.matchLength!))}'}',
+      if (levels.isNotEmpty)
+        levels
+            .map(
+              (l) => switch (l.measure) {
+                DivisionMeasure.sex => l10n.levelSexChip,
+                DivisionMeasure.weight => l10n.levelWeightChip,
+                DivisionMeasure.height => l10n.levelHeightChip,
+              },
+            )
+            .join(' › '),
+      _matsAndPodium(l10n, c),
+      if (levels.isNotEmpty &&
+          band.any((b) => (enrolled[b.id] ?? 0) < (b.minGroupSize ?? 3)))
+        l10n.categoryFewEnrolled,
+    ].join('\n');
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final enrolled = <String, int>{};
-    for (final p
-        in ref.watch(participantsProvider(widget.eventId)).value ??
-            const <Participant>[]) {
-      if (p.categoryId case final id?) enrolled[id] = (enrolled[id] ?? 0) + 1;
-    }
+    ref.watch(participantsProvider(widget.eventId));
+    final enrolled = _enrolled();
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (i, c) in _categories.indexed) ...[
-          // A band's divisions sit under its ages, as the list of the event reads.
-          if (i == 0 || !_sameBand(_categories[i - 1], c))
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.m),
-              child: Text(
-                l10n.categoryBandTitle(c.minAge, c.maxAge),
-                style: theme.textTheme.labelLarge,
+        SheetCard(
+          children: [
+            for (final band in _bands)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  baseNameOf(l10n, band.first),
+                  style: theme.textTheme.titleSmall,
+                ),
+                subtitle: Text(_hint(l10n, band, enrolled)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _saving ? null : () => _edit(band),
               ),
-            ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              c.divisions.isEmpty
-                  ? l10n.categoryRange(c.name, c.minAge, c.maxAge)
-                  : '${c.name} · ${divisionsText(l10n, c.divisions)}',
-            ),
-            subtitle: Text(
-              '${l10n.categoryEnrolled(enrolled[c.id] ?? 0)}'
-              ' · ${c.isTeam ? l10n.categoryTeams : l10n.categoryIndividual}'
-              ' · ${_groups(l10n, c)}'
-              '${c.matchLength == null ? '' : ' · ${l10n.categoryOwnLength(formatMatchLength(c.matchLength!))}'}'
-              '\n${_matsAndPodium(l10n, c)}'
-              '${c.divisions.isNotEmpty && (enrolled[c.id] ?? 0) < (c.minGroupSize ?? 3) ? '\n${l10n.categoryFewEnrolled}' : ''}',
-            ),
-            onTap: _saving ? null : () => _edit(i),
-            trailing: IconButton(
-              tooltip: l10n.categoryRemove,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _saving || _categories.length == 1
-                  ? null
-                  : () => _save([..._categories]..removeAt(i)),
-            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.m),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FilledButton.icon(
+            icon: const Icon(Icons.add),
+            label: Text(l10n.categoryAdd),
+            onPressed: _saving ? null : () => _edit(null),
           ),
-        ],
-        TextButton.icon(
-          icon: const Icon(Icons.add),
-          label: Text(l10n.categoryAdd),
-          onPressed: _saving ? null : () => _edit(null),
         ),
       ],
     );
   }
-
-  static bool _sameBand(EventCategory a, EventCategory b) =>
-      a.minAge == b.minAge && a.maxAge == b.maxAge;
 }

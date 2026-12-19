@@ -1472,16 +1472,7 @@ void main() {
     await openSettings(tester, 'event');
 
     expect(find.text('Individual: match length (min:s)'), findsNothing);
-    await tester.scrollUntilVisible(
-      find.textContaining('Settings › Tests'),
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView).last,
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
+    expect(find.text('More options'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -1662,16 +1653,32 @@ void main() {
     expect(formatMatchLength(const Duration(minutes: 2, seconds: 5)), '2:05');
   });
 
-  // «Cómo compite» folds its parts away: the format holds the groups and the length.
+  // «Cómo compite» lists its parts, each a page: the format holds the groups and the length.
   Future<void> openFormat(WidgetTester tester) async {
+    await tester.scrollUntilVisible(
+      find.text('Format'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.ensureVisible(find.text('Format'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Format'));
     await tester.pumpAndSettle();
   }
 
   Future<void> tapOk(WidgetTester tester) async {
-    await tester.ensureVisible(find.text('OK'));
-    await tester.tap(find.text('OK'));
+    // «Format» is a page of its own: back to the category first.
+    if (find.widgetWithText(AppBar, 'Format').evaluate().isNotEmpty) {
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(find.text('Save').last);
+    await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();
   }
 
@@ -1758,6 +1765,7 @@ void main() {
     await tester.enterText(length, '9:99');
     await tapOk(tester);
     expect(repository.savedCategories, isEmpty);
+    await openFormat(tester);
 
     await tester.enterText(length, '4:00');
     await tapOk(tester);
@@ -1780,7 +1788,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.textContaining('4-7 ·'));
+    await tester.tap(find.text('4-7'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Mini');
     await tapOk(tester);
@@ -1886,7 +1894,7 @@ void main() {
       ..refuseCode = 'RETURN_LEG_IN_USE';
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
     await openCategories(tester);
-    await tester.tap(find.textContaining('4-7 ·'));
+    await tester.tap(find.text('4-7'));
     await tester.pumpAndSettle();
     await openFormat(tester);
     await tester.ensureVisible(find.text('Home and away'));
@@ -1906,13 +1914,19 @@ void main() {
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
     await openCategories(tester);
 
-    await tester.tap(find.byTooltip('Remove category').last);
+    await tester.tap(find.text('15-16'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Remove category'));
+    await tester.tap(find.text('Remove category'));
     await tester.pumpAndSettle();
 
     expect(
       find.text('A category with groups or teams can only change its name.'),
       findsOneWidget,
     );
+    // Still on the category: back on the list it is there.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     expect(
       find.text(
         'No one enrolled · Teams of 2 or 3 · Groups of 4\nEvent\'s podium',
@@ -2116,7 +2130,7 @@ Future<void> editLucia(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text('Lucia Test'));
   await tester.pumpAndSettle();
-  final edit = find.widgetWithText(OutlinedButton, 'Edit');
+  final edit = find.widgetWithText(OutlinedButton, 'Edit details');
   await tester.scrollUntilVisible(
     edit,
     200,

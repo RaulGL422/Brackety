@@ -204,7 +204,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutEvent =>
-      'Its name, its date and the rules of each match.';
+      'Its name, when and where it is, and how it is played.';
 
   @override
   String get settingsAboutRulebook =>
@@ -562,6 +562,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'The PDF with the general rulebook. Mat managers open it from «Documents» on their mat, also on the sports hall laptop (it travels in the event package).';
 
   @override
+  String get rulebookGeneralNone => 'There is no general rulebook yet.';
+
+  @override
+  String get rulebookPerTest => 'Rulebook of each test';
+
+  @override
+  String get rulebookPerTestHint =>
+      'Each test\'s own rules. Whoever runs it opens it from there during the event. Without its own PDF, they see the general one.';
+
+  @override
   String get rulebookNone => 'No rulebook';
 
   @override
@@ -575,6 +585,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rulebookRemove => 'Remove';
+
+  @override
+  String get rulebookChange => 'Change';
 
   @override
   String get rulebookUploaded => 'Rulebook uploaded';
@@ -4845,6 +4858,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Each test has its own time, limit and actions. Each category picks which it plays and in what order; with none, it plays on the event\'s rules.';
 
   @override
+  String get eventModeOne => 'One sport';
+
+  @override
+  String get eventModeOneHint => 'The same sport for the whole event.';
+
+  @override
+  String get eventModeSeveral => 'Several tests';
+
+  @override
+  String get eventModeSeveralHint => 'Several sports within the same event.';
+
+  @override
+  String get testsCardTitle => 'Tests of the event';
+
+  @override
   String get testsAdd => 'Add test';
 
   @override
@@ -4877,6 +4905,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testPointsAfterTime => 'The last action\'s point counts at 0:00';
+
+  @override
+  String get testTimeTitle => 'Time and points';
 
   @override
   String get testActions => 'Scoring actions';
@@ -6455,10 +6486,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entriesGroup => 'Group';
 
   @override
-  String get entriesEdit => 'Edit';
+  String get entriesEdit => 'Edit details';
 
   @override
-  String get entriesDelete => 'Delete entry';
+  String get entriesDelete => 'Remove entry';
 
   @override
   String get entriesDeleteBody =>
@@ -6770,10 +6801,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sportPickerChoose => 'Choose a sport';
 
   @override
-  String get sportPickerSearch => 'Search sports';
+  String get sportPickerSearch => 'Search sport by name';
 
   @override
   String get sportPickerFilters => 'Filters · coming soon';
+
+  @override
+  String sportPickerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sports',
+      one: '1 sport',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sportPickerSorted => 'A-Z';
+
+  @override
+  String get sportPickerRules => 'With its match rules';
 
   @override
   String get sportPickerEmpty => 'No sport with that name.';
@@ -6783,7 +6831,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sportPickerMissingBody =>
-      'Create it with its name: only your club sees it, and you set its rules in Tests.';
+      'Create it with its rules and use it in your events.';
 
   @override
   String get sportPickerCreate => 'Create sport';
@@ -6802,7 +6850,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventSeveralSportsHint =>
-      'Off: the same sport for the whole event. It can be changed while there are no groups.';
+      'It can be changed while there are no groups.';
 
   @override
   String get errorSportsModeLocked =>
@@ -8901,7 +8949,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentsHint =>
-      'PDFs the club shares with its staff: venue rules, timetables, maps… You choose who sees each.';
+      'Other files useful for the event. Each with its name, what it is for and who can see it.';
+
+  @override
+  String get documentsRulebooks => 'Rulebooks';
 
   @override
   String get documentsNone => 'No documents yet.';
@@ -9029,6 +9080,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entriesNoSex => 'Sex missing';
+
+  @override
+  String levelBy(String measure) {
+    return 'By $measure';
+  }
+
+  @override
+  String get levelMeasureSex => 'sex';
+
+  @override
+  String get levelMeasureWeight => 'weight';
+
+  @override
+  String get levelMeasureHeight => 'height';
+
+  @override
+  String get levelAdd => 'Add level';
+
+  @override
+  String get levelsHint =>
+      'Split the category in levels. Each level divides what comes out of the previous one.';
+
+  @override
+  String get levelsTree => 'Result';
+
+  @override
+  String get levelSplitBy => 'Split by';
+
+  @override
+  String get levelSexChip => 'Sex';
+
+  @override
+  String get levelWeightChip => 'Weight';
+
+  @override
+  String get levelHeightChip => 'Height';
+
+  @override
+  String get levelWeightNote =>
+      'Weight is noted by whoever does check-in and weigh-in.';
+
+  @override
+  String get levelHeightNote =>
+      'Height is noted by whoever does check-in and weigh-in.';
+
+  @override
+  String get levelBracketsWeight => 'Weight brackets';
+
+  @override
+  String get levelBracketsHeight => 'Height brackets';
+
+  @override
+  String get levelSameBrackets => 'The same brackets for male and female';
+
+  @override
+  String get levelBracketAdd => 'Add bracket';
+
+  @override
+  String get levelBracketsNote =>
+      'The last bracket is always «Over…». Without the figure noted, the participant stays pending and joins no group.';
+
+  @override
+  String get levelRemove => 'Remove this level';
+
+  @override
+  String get levelInvalid => 'Type whole numbers from 1 to 300 only.';
+
+  @override
+  String get levelSexBoth => 'Male · Female';
+
+  @override
+  String levelClassUpTo(int limit, String unit) {
+    return 'Up to $limit $unit';
+  }
+
+  @override
+  String levelClassBetween(int over, int upTo, String unit) {
+    return 'From $over to $upTo $unit';
+  }
+
+  @override
+  String levelClassOver(int over, String unit) {
+    return 'Over $over $unit';
+  }
+
+  @override
+  String levelTreeTop(String name, String count) {
+    return '$name · $count';
+  }
+
+  @override
+  String get categoryAgesTitle => 'Ages';
 
   @override
   String get categoryWho => 'Who competes';

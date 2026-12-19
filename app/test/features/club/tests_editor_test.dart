@@ -237,7 +237,9 @@ void main() {
       ),
     );
     await tapText(tester, 'Suelo');
-    await reveal(tester, find.byTooltip('Remove action'));
+    await reveal(tester, find.text('Add action'));
+    await tester.ensureVisible(find.byTooltip('Remove action').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Remove action').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save').first);

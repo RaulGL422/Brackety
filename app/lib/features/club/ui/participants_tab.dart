@@ -105,6 +105,7 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
             eventId: eventId,
             participantId: participantId,
             onDeleted: back,
+            showName: false,
           ),
         ),
       ],
