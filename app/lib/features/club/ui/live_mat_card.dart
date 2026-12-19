@@ -153,8 +153,8 @@ class _Now extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Lines(
-            bold: _groupName(l10n, current),
-            muted: _testName(l10n, current),
+            bold: matchGroupName(l10n, current),
+            muted: matchTestName(l10n, current),
           ),
           const SizedBox(height: AppSpacing.s),
           _Score(match: current),
@@ -197,11 +197,11 @@ class _Now extends ConsumerWidget {
   }
 }
 
-String _groupName(AppLocalizations l10n, MatMatch m) => m.category == null
+String matchGroupName(AppLocalizations l10n, MatMatch m) => m.category == null
     ? l10n.liveGroupNumber(m.group)
     : l10n.liveGroupValue(m.group, m.category!);
 
-String? _testName(AppLocalizations l10n, MatMatch m) => m.test == null
+String? matchTestName(AppLocalizations l10n, MatMatch m) => m.test == null
     ? null
     : l10n.liveTestValue(m.test!, m.testNumber ?? 1, m.tests ?? 1);
 
@@ -239,7 +239,7 @@ class _Review extends StatelessWidget {
             ),
             if (match != null)
               Text(
-                '${l10n.liveVs(match.red, match.blue)}, ${_groupName(l10n, match)}',
+                '${l10n.liveVs(match.red, match.blue)}, ${matchGroupName(l10n, match)}',
                 style: theme.textTheme.bodySmall?.copyWith(color: ink),
               ),
             _Filled(label: l10n.liveReview, onPressed: onReview),
@@ -281,7 +281,10 @@ class _Next extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.xs,
       children: [
-        _Lines(bold: _groupName(l10n, match), muted: _testName(l10n, match)),
+        _Lines(
+          bold: matchGroupName(l10n, match),
+          muted: matchTestName(l10n, match),
+        ),
         side(CompetitorColor.red, match.red, l10n.cornerRed),
         side(CompetitorColor.blue, match.blue, l10n.cornerBlue),
       ],
