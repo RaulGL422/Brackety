@@ -1,0 +1,61 @@
+# Rediseño de Ajustes y panel del club
+
+Diseño aprobado por Raul el 2026-12-19: canvas «Ajustes y panel del club · desenredo» (https://claude.ai/artifact/Dqoi5oU1bRdA4VvrNVXLaF). Lo que queda para más adelante, en `pendientes-ajustes.md`.
+
+## Ramas
+- Todo va en `feat/ajustes-rediseno` (desde `development`): migración grande; se fusiona a `development` cuando esté entero.
+- Excepción: «Últimos resultados» va directo a `development` (`feat/latest-results`).
+- Cuatro sesiones en paralelo, una rama cada una desde `feat/ajustes-rediseno` y PR hacia ella: `feat/ajustes-deporte`, `feat/ajustes-categorias`, `feat/ajustes-evento`, `feat/ajustes-personas`.
+- Ninguna sesión necesita lo de otra. Cada una hace su parte del modelo de datos, su migración y sus tests.
+- Migraciones: cada sesión usa su hora para no chocar: deporte `V20261220_1000`, categorías `V20261220_1100`, evento `V20261220_1200`, personas `V20261220_1300` (sufijos `_01`, `_02`… si necesita varias).
+- Navegación: la sesión Evento monta el menú lateral y el índice agrupado; las demás añaden su página a la navegación que haya hoy. Al fusionar, la entrada se coloca en su grupo (choque de texto, no de lógica).
+- Al cerrar cada sesión: modelo entidad-relación de su parte en este doc (sección Datos), tests ampliados y una línea en `estado.md`.
+
+## Sesión 1 · Deporte y pruebas (`feat/ajustes-deporte`)
+- Modo: «El mismo deporte para todo el evento» / «Varios deportes dentro del mismo evento». Se puede cambiar mientras no haya grupos; con grupos se bloquea y explica por qué.
+- Elegir deporte: buscador por nombre, lista con scroll, Filtros bloqueado («Próximamente»), sin «Otro deporte»; caja «¿No está tu deporte?» con «Crear deporte». Lo creado es solo del club que lo crea.
+- Prueba como página: nombre, duración, gana quien llega a, descanso, modalidad Individual / Por equipos (personas por equipo), acciones que puntúan, reglamento.
+- Advertencias en escalera (1.ª, 2.ª, 3.ª… con lo que suma el rival), «La última descalifica», resumen en palabras, motivos del deporte o propios.
+- «Quién la juega» sale de la prueba (se elige en Categorías).
+- Empates dentro de la prueba: comparten / criterios ordenables (entre ellos, puntos a favor, diferencia, menos advertencias) / si siguen: enfrentamiento de desempate o lo decide el club. Una categoría puede tener los suyos (página «Empates» de la categoría).
+- «Cambiar prueba» con enfrentamientos jugados: bloqueado; «Editar prueba» sí.
+- Nombre del sitio de juego según el deporte (tapiz, pista, campo…), cambiable por el club; los textos lo usan.
+- Quitar el apartado «Empates» y «Advertencias» sueltos si quedan dentro de la prueba.
+
+## Sesión 2 · Categorías (`feat/ajustes-categorias`)
+- Categorías como pantalla (no diálogo): lista general y página de cada una.
+- Nombre organizado y edad con sus campos (la edad cuenta el día del evento).
+- Divisiones anidadas (p. ej. sexo › peso): sexo, peso, estatura y grado o nivel.
+- Juntar divisiones con pocos inscritos: la app avisa y quien crea grupos decide a mano.
+- Sin peso (o estatura) apuntado en una división que lo pide: «Falta el peso», fuera de grupos hasta que se apunte.
+- Fuera el apartado «Peso y estatura»: se piden solos si una categoría se divide por ellos.
+- «Cómo compite» con sus páginas: Pruebas (qué pruebas juega la categoría, antes en la prueba), Formato (Grupos; Eliminatoria bloqueada), Tapices.
+
+## Sesión 3 · Evento, documentos, tapices y premios (`feat/ajustes-evento`)
+- Menú lateral en escritorio (Directo, Inscripciones, Resultados, Ajustes), encogible a iconos; recuerda el estado en el dispositivo. Barra inferior en móvil.
+- Índice de Ajustes en grupos: El evento, Deporte, Personas, Datos. Una sola cabecera por apartado; diálogos de Ajustes pasan a pantalla.
+- Evento: datos del evento y formato con Eliminatoria bloqueada.
+- Reglamento y documentos: «Reglamento de {deporte}» / «Reglamento general», reglamento por prueba; documentos de interés con nombre, descripción y quién los ve (por tipo de ayudante o «Todo el personal»). Solo PDF. Solo club y personal, nada público.
+- Personal: el botón «Reglamento» del tapiz pasa a «Documentos» para todo el personal (reglamentos con el de la prueba actual primero y documentos de interés).
+- Tapices dentro de Ajustes con «En uso». Dejar uno fuera de uso con un grupo a medias pide a qué tapiz moverlo. Los ayudantes con «Panel de control» cambian encargado y «En uso» desde Directo.
+- Premios: Cómo se entregan (Sin / Por grupo / Por clasificación), medallas, orden en Podios, Mejor club (se marca entregado en Podios), por categoría. Fase de liga: «Como la liga» o «Propio de esta fase». Empates de la clasificación con las reglas de Empates. Al pasar a «Sin premios» se guardan las entregas. Puesto no asegurado: «Entregar igualmente» pide confirmación.
+- Borrar pantallas sin uso y «Recuperar un dispositivo sin conexión». Desplegables con scroll en móvil.
+
+## Sesión 4 · Personal, clubes y ficha (`feat/ajustes-personas`)
+- Personal agrupado (encargados, ayudantes, pendientes de entrar) y página de cada persona: Qué hace (7 papeles) y Qué puede hacer (permisos).
+- Añadir persona: Por email o Por QR, nombre y papel. QR: código, «Esperando a que entre…», usuario y contraseña de reserva. En su página: «Nuevo QR y contraseña» y «Quitar acceso».
+- Clubes: lista y página del club con cifras, inscritos y su ficha; «Descargar listado» en PDF y hoja de cálculo, y «Descargar todos los listados».
+- Ficha del deportista (sustituye la actual): grupo con «N ganados · N perdidos», enfrentamientos, advertencias, puesto; en ligas, bloque «En la liga» con puesto general y fases jugadas. Añade pagado / no pagado, consentimientos y foto (nunca pública).
+- Quitar la hoja «Ver sus combates».
+- Cada club inscrito ve las fichas de sus propios deportistas desde su cuenta.
+- Puntos en la tabla del grupo: fuera en torneos, se quedan en fases de liga.
+
+## Datos
+Cada sesión escribe aquí su parte del modelo (tablas, relaciones, migración de los datos de hoy).
+
+## Tests
+- Servidor: servicio y controller de cada regla nueva, migración probada con datos de escenario (`docs/08-ejecucion-local.md`), matriz de permisos de los endpoints nuevos.
+- Front: widget test de cada pantalla nueva en 3 tamaños.
+
+## Estado
+- 2026-12-19: diseño aprobado y dudas contestadas. Sin programar.
