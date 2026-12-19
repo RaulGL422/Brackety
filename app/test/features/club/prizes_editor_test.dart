@@ -14,9 +14,9 @@ class _Repository extends Fake implements ClubRepository {
   @override
   Future<EventSettings> saveOptions(
     String eventId,
+    EventSettings current, {
     PodiumRules? podium,
     bool? severalSports,
-    PodiumRules? podium,
   }) async {
     saved = podium;
     return current;
