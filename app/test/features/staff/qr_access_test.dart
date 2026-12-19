@@ -2,7 +2,6 @@ import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/staff/data/staff_repository.dart';
 import 'package:brackety/features/staff/data/temporary_access.dart';
 import 'package:brackety/features/staff/ui/qr_access.dart';
-import 'package:brackety/features/staff/ui/qr_access_section.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
@@ -250,32 +249,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(accesses.permissions, isNull);
-  });
-
-  testWidgets('the section warns of mats without mat manager and no helper', (
-    tester,
-  ) async {
-    await open(
-      tester,
-      sizes['phone']!,
-      const SingleChildScrollView(
-        child: QrAccessSection(
-          eventId: 'e1',
-          managersByMat: [null, 'r2', null],
-          hasGrouper: false,
-        ),
-      ),
-    );
-
-    expect(
-      find.text(
-        'Mats without a mat manager: 1, 3. Use the QR next to each mat.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Nobody but the club can create groups.'), findsOneWidget);
-    expect(find.text('Helper by QR'), findsOneWidget);
-    expect(tester.takeException(), isNull);
   });
 
   test('a full link stays as the server gave it', () {

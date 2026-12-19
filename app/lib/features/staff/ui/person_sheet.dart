@@ -46,8 +46,6 @@ class _PersonSheetState extends State<_PersonSheet> {
   // Nothing chosen until the club picks a kind (Raul, 2026-12-14).
   final _permissions = <EventPermission>{};
 
-  static final _emailShape = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-
   @override
   void dispose() {
     _email.dispose();
@@ -125,16 +123,7 @@ class _PersonSheetState extends State<_PersonSheet> {
   }
 
   List<Widget> _who(AppLocalizations l10n) => [
-    if (!_qr)
-      TextFormField(
-        controller: _email,
-        keyboardType: TextInputType.emailAddress,
-        autofillHints: const [AutofillHints.email],
-        decoration: InputDecoration(labelText: l10n.personEmail),
-        validator: (v) => _emailShape.hasMatch(v?.trim() ?? '')
-            ? null
-            : l10n.personEmailInvalid,
-      ),
+    if (!_qr) PersonEmailField(controller: _email),
     TextFormField(
       controller: _name,
       maxLength: 80,
@@ -188,6 +177,28 @@ class PhaseScopeField extends StatelessWidget {
       ],
       selected: {value},
       onSelectionChanged: (s) => onChanged(s.first),
+    );
+  }
+}
+
+/// The email of someone invited: checked before anything is sent.
+class PersonEmailField extends StatelessWidget {
+  const PersonEmailField({super.key, required this.controller});
+
+  final TextEditingController controller;
+
+  static final _shape = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return TextFormField(
+      controller: controller,
+      keyboardType: TextInputType.emailAddress,
+      autofillHints: const [AutofillHints.email],
+      decoration: InputDecoration(labelText: l10n.personEmail),
+      validator: (v) =>
+          _shape.hasMatch(v?.trim() ?? '') ? null : l10n.personEmailInvalid,
     );
   }
 }

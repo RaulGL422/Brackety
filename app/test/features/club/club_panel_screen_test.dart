@@ -962,83 +962,58 @@ void main() {
         staff: staff,
       );
       await openSettings(tester, 'staff');
-      final list = find
-          .descendant(
-            of: find.byType(ListView).last,
-            matching: find.byType(Scrollable),
-          )
-          .first;
-      await tester.scrollUntilVisible(
-        find.text('Invite'),
-        200,
-        scrollable: list,
-      );
+      Future<void> tap(Finder finder) async {
+        await tester.ensureVisible(finder);
+        await tester.pumpAndSettle();
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
       expect(find.textContaining('expired'), findsOneWidget);
 
-      final invite = find.widgetWithText(OutlinedButton, 'Invite');
-      await tester.ensureVisible(invite);
-      await tester.pumpAndSettle();
-      await tester.tap(invite);
-      await tester.pumpAndSettle();
+      // «Añadir persona» is its own page: by email, nothing ticked until a kind is picked.
+      await tap(find.text('Add person'));
+      expect(location(), '/events/e1/club/settings/staff/new');
+      await tap(find.text('By email'));
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Email'),
         'ana@example.test',
       );
-      // Nothing is ticked for them (Raul, 2026-12-14): no invitation until a kind is picked.
-      final send = find.widgetWithText(FilledButton, 'Send invitation');
+      final send = find.ancestor(
+        of: find.text('Send invitation'),
+        matching: find.bySubtype<FilledButton>(),
+      );
       expect(tester.widget<FilledButton>(send).onPressed, isNull);
-      await tester.tap(find.text('Choose what they will do'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Group maker').last);
-      await tester.pumpAndSettle();
-      await tester.tap(send);
-      await tester.pumpAndSettle();
+      await tap(find.text('Group maker'));
+      await tap(send);
       expect(staff.calls, ['invite ana@example.test GROUPER']);
+      expect(location(), '/events/e1/club/settings/staff');
       expect(find.text('ana@example.test'), findsOneWidget);
 
-      // Centred in the list: at its edges the bottom navigation covers them.
-      Future<void> centre(Finder finder) async {
-        await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
-        await tester.pumpAndSettle();
-      }
-
-      final cancel = find.byTooltip('Cancel invitation').first;
-      await centre(cancel);
-      await tester.tap(cancel);
-      await tester.pumpAndSettle();
+      await tap(find.byTooltip('Cancel invitation').first);
       expect(staff.calls.last, 'cancel old');
 
-      // The helper no longer groups but starts and finishes the event: no kind fits theirs, so the boxes show.
-      final permissions = find.byTooltip('Permissions of ayudante1');
-      await tester.scrollUntilVisible(permissions, -200, scrollable: list);
-      await centre(permissions);
-      await tester.tap(permissions);
-      await tester.pumpAndSettle();
+      // Their page: no longer groups but starts and finishes the event, ticked by hand.
+      await tap(find.text('ayudante1'));
+      expect(location(), '/events/e1/club/settings/staff/h1');
       for (final name in [
         'Create and undo groups',
         'Start and finish the event',
       ]) {
-        final box = find.descendant(
-          of: find.widgetWithText(CheckboxListTile, name),
-          matching: find.byType(Checkbox),
+        await tap(
+          find.descendant(
+            of: find.widgetWithText(CheckboxListTile, name),
+            matching: find.byType(Checkbox),
+          ),
         );
-        // Centred: at the top the toast of the cancel above still covers it.
-        await centre(box);
-        await tester.tap(box);
-        await tester.pump();
       }
-      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
-      await tester.pumpAndSettle();
+      await tap(find.widgetWithText(FilledButton, 'Save'));
       expect(staff.calls.last, 'permissions h1 MEASURES,PHASE,TEAMS');
+      expect(location(), '/events/e1/club/settings/staff');
 
-      final remove = find.byTooltip('Remove ayudante1');
-      await tester.scrollUntilVisible(remove, -200, scrollable: list);
-      await centre(remove);
-      await tester.tap(remove);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Remove as helper').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
+      await tap(find.text('ayudante1'));
+      await tap(find.text('Remove from staff'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Remove from staff'));
       await tester.pumpAndSettle();
       expect(staff.calls.last, 'remove h1 GROUPER');
       expect(tester.takeException(), isNull);
@@ -1166,7 +1141,8 @@ void main() {
       find.widgetWithText(TextFormField, 'Short name (optional)'),
       'YSE',
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    // The club's form is a page of its own (no dialog); its button says what it does.
+    await tester.tap(find.widgetWithText(FilledButton, 'Add club'));
     await tester.pumpAndSettle();
 
     final saved = repository.savedOrganizations.single.single;
@@ -1345,27 +1321,15 @@ void main() {
     // The mat's lead shows with their name, the account under it.
     expect(await scrolledTo(tester, 'Juan Pérez'), findsWidgets);
     expect(find.text('arbitro1'), findsWidgets);
-    await openSettings(tester, 'staff');
-    final helper = find.widgetWithText(TextField, 'ayudante1 · helper');
-    await tester.scrollUntilVisible(
-      helper,
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView).last,
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
+    router.go('/events/e1/club/settings/staff/h1');
+    await tester.pumpAndSettle();
+    final helper = find.widgetWithText(TextField, 'Name');
+    await tester.ensureVisible(helper);
     await tester.enterText(helper, 'Ana López');
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
 
     expect(repository.savedStaffNames, [('h1', 'Ana López')]);
-    expect(
-      find.widgetWithText(TextField, 'arbitro1 · mat manager'),
-      findsOneWidget,
-    );
     expect(tester.takeException(), isNull);
   });
 
@@ -1552,8 +1516,10 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     await openSettings(tester, 'staff');
-    await scrolledTo(tester, 'Helper by QR');
-    expect(find.text('Helper by QR'), findsOneWidget);
+    await scrolledTo(tester, 'Add person');
+    await tester.tap(find.text('Add person'));
+    await tester.pumpAndSettle();
+    expect(find.text('By QR'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1639,22 +1605,6 @@ void main() {
     await openMore(tester);
     await scrolledTo(tester, 'Least rest between matches (seconds)');
     expect(find.text('Attendance points', skipOffstage: false), findsNothing);
-    await openSettings(tester, 'staff');
-    // QR accesses last the event, with no next phase to keep them.
-    final qrHint = find.textContaining(
-      'They stop working when the event ends.',
-    );
-    await tester.scrollUntilVisible(
-      qrHint,
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView).last,
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    expect(qrHint, findsOneWidget);
   });
 
   testWidgets('a match length refused by a started match says why', (
