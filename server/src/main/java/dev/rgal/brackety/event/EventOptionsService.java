@@ -117,9 +117,19 @@ public class EventOptionsService {
                 && of(event).sharedMats();
     }
 
-    /** The medals and ties of this category's groups: its own, else the event's. */
-    public PodiumRules podium(Event event, EventCategory category) {
-        return category.getPodium() != null ? category.getPodium() : of(event).podium();
+    /**
+     * The medals and ties of this category's groups: its own, else the event's medals with the ties of the test the group
+     * plays ({@code modalityId}, may be null) when it has its own.
+     */
+    public PodiumRules podium(Event event, EventCategory category, UUID modalityId) {
+        if (category.getPodium() != null) {
+            return category.getPodium();
+        }
+        var podium = of(event).podium();
+        var own = event.modalities().stream()
+                .filter(m -> m.getId().equals(modalityId) && m.getTieRules() != null)
+                .findFirst();
+        return own.map(m -> podium.withTieOf(m.getTieRules())).orElse(podium);
     }
 
     public void requireWildcards(Event event) {

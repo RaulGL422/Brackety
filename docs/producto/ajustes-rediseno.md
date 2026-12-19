@@ -58,6 +58,7 @@ Cada sesión escribe aquí su parte del modelo (tablas, relaciones, migración d
 - `sport_template.owner_account_id` (uuid, sin FK; `V20261220_1000`): null = deporte oficial; con valor, solo lo ve esa cuenta. Los datos de hoy no cambian.
 - «Crear deporte» copia las reglas de `OTHER` con el nombre dado (`CUSTOM_xxxxxxxx`, v1). Máx. 30 por cuenta; nombre único entre los visibles.
 - `event_options.several_sports` y `modality.sport_code` (`V20261220_1000_01`): modo «varios deportes»; solo se cambia sin grupos y cada prueba lleva su deporte.
+- `modality.tie_rules` (`V20261220_1000_02`): empates propios de la prueba; orden: categoría › prueba › evento (medallas siempre las de la categoría o del evento).
 - `GET /events/disciplines?q=` devuelve oficiales + propios sin `OTHER`; `POST /events/disciplines` crea. Los eventos que ya tienen `OTHER` lo conservan.
 
 ## Tests
@@ -66,4 +67,4 @@ Cada sesión escribe aquí su parte del modelo (tablas, relaciones, migración d
 
 ## Estado
 - 2026-12-19: diseño aprobado y dudas contestadas.
-- Sesión 1: hecho el selector con buscador, «Crear deporte» (propio del club) y fuera «Otro deporte». Hecho también: modo un deporte / varios (interruptor en Pruebas, deporte por prueba). Falta: prueba como página con modalidad, escalera de advertencias, empates dentro de la prueba y nombre del sitio de juego.
+- Sesión 1: hecho el selector con buscador, «Crear deporte» (propio del club) y fuera «Otro deporte». Hecho también: modo un deporte / varios (interruptor en Pruebas, deporte por prueba). Hecho también: escalera de advertencias con resumen y empates dentro de la prueba (página de la prueba). Falta: nombre del sitio de juego según el deporte (los textos fijos de «tapiz» aún no lo leen), página «Empates» de la categoría y bloquear «Cambiar prueba» con enfrentamientos jugados.

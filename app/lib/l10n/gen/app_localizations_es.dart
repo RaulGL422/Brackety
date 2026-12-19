@@ -6951,6 +6951,20 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get testTiesTitle => 'Empates';
+
+  @override
+  String get testOwnTies => 'Esta prueba desempata a su manera';
+
+  @override
+  String get testOwnTiesOff =>
+      'Como el evento. Una categoría puede tener los suyos.';
+
+  @override
+  String get testOwnTiesOn =>
+      'Solo para los grupos de esta prueba; si la categoría tiene los suyos, mandan los de la categoría.';
+
+  @override
   String get setupSport => 'Deporte';
 
   @override

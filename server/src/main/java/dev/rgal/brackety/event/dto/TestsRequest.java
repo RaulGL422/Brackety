@@ -1,6 +1,7 @@
 package dev.rgal.brackety.event.dto;
 
 import dev.rgal.brackety.event.EventCategory.MatMode;
+import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.ScoringRules;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -36,7 +37,8 @@ public record TestsRequest(@NotNull @Size(max = 20) List<@NotNull @Valid Test> t
             @Size(max = 20) List<@NotBlank @Size(max = 60) String> warningReasons,
             @Valid Format format,
             @Size(max = 30) List<@NotNull @Valid Play> plays,
-            @Size(max = 40) String sportCode) {
+            @Size(max = 40) String sportCode,
+            @Valid PodiumRules tieRules) {
 
         public Test(
                 UUID id,
@@ -48,7 +50,18 @@ public record TestsRequest(@NotNull @Size(max = 20) List<@NotNull @Valid Test> t
                 List<String> warningReasons,
                 Format format,
                 List<Play> plays) {
-            this(id, name, matchSeconds, pointsLimit, scoring, minRestSeconds, warningReasons, format, plays, null);
+            this(
+                    id,
+                    name,
+                    matchSeconds,
+                    pointsLimit,
+                    scoring,
+                    minRestSeconds,
+                    warningReasons,
+                    format,
+                    plays,
+                    null,
+                    null);
         }
 
         public Test(
@@ -59,7 +72,7 @@ public record TestsRequest(@NotNull @Size(max = 20) List<@NotNull @Valid Test> t
                 ScoringRules scoring,
                 Integer minRestSeconds,
                 List<String> warningReasons) {
-            this(id, name, matchSeconds, pointsLimit, scoring, minRestSeconds, warningReasons, null, null, null);
+            this(id, name, matchSeconds, pointsLimit, scoring, minRestSeconds, warningReasons, null, null, null, null);
         }
     }
 

@@ -1,4 +1,5 @@
 import '../../match/data/scoring.dart';
+import 'podium_rules.dart';
 
 /// A test of the event (Trofeo de Navidad, docs/producto/competicion-2026-12-20.md): its own
 /// length, points limit and scoring. [matchLength] zero: no clock. [scoring] is kept as the
@@ -18,6 +19,7 @@ class EventTest {
     this.format,
     this.plays,
     this.sportCode,
+    this.tieRules,
   });
 
   factory EventTest.fromJson(Map<String, dynamic> json) => EventTest(
@@ -34,6 +36,7 @@ class EventTest {
       _ => null,
     },
     sportCode: json['sportCode'] as String?,
+    tieRules: PodiumRules.maybeFromJson(json['tieRules']),
     id: json['id'] as String?,
     name: json['name'] as String,
     matchLength: Duration(seconds: json['matchSeconds'] as int),
@@ -81,6 +84,9 @@ class EventTest {
   /// Its sport when the event has several; null: the event's.
   final String? sportCode;
 
+  /// How a tie in a group of this test is broken; null follows the event's.
+  final PodiumRules? tieRules;
+
   EventTest withPlays(TestFormat? format, List<TestPlay>? plays) => EventTest(
     id: id,
     name: name,
@@ -92,6 +98,7 @@ class EventTest {
     format: format,
     plays: plays,
     sportCode: sportCode,
+    tieRules: tieRules,
   );
 
   List<int> get warningPoints => [
@@ -123,11 +130,13 @@ class EventTest {
     required List<String>? warningReasons,
     required List<int> warningPoints,
     required int warningsToDisqualify,
+    required PodiumRules? tieRules,
   }) => EventTest(
     id: id,
     format: format,
     plays: plays,
     sportCode: sportCode,
+    tieRules: tieRules,
     name: name,
     matchLength: matchLength,
     pointsLimit: pointsLimit,
@@ -153,6 +162,7 @@ class EventTest {
     'minRestSeconds': minRestSeconds,
     'warningReasons': warningReasons,
     'sportCode': sportCode,
+    'tieRules': tieRules?.sendable.toJson(),
     if (format != null) 'format': format!.toJson(),
     if (plays != null)
       'plays': [for (final p in plays!) p.toJson(scoring, byName: byName)],

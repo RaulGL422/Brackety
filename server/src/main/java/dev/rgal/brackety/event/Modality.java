@@ -69,6 +69,10 @@ public class Modality {
     /** The sport this test is played in when the event has several; null: the event's. */
     private String sportCode;
 
+    /** How a tie in a group of this test is broken; null follows the event's. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    private PodiumRules tieRules;
+
     private UUID categoryId;
 
     protected Modality() {}
@@ -145,6 +149,14 @@ public class Modality {
         this.scoring = scoring;
     }
 
+    public PodiumRules getTieRules() {
+        return tieRules;
+    }
+
+    void setTieRules(PodiumRules tieRules) {
+        this.tieRules = tieRules;
+    }
+
     public String getSportCode() {
         return sportCode;
     }
@@ -194,6 +206,7 @@ public class Modality {
         minRestSeconds = base.minRestSeconds;
         warningReasons = base.warningReasons;
         sportCode = base.sportCode;
+        tieRules = base.tieRules;
     }
 
     /** One length and limit for the test, whatever the format: a category that differs has its variant. */

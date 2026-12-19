@@ -10734,6 +10734,30 @@ abstract class AppLocalizations {
   /// **'Resumen: {text}.'**
   String testLadderSummary(String text);
 
+  /// No description provided for @testTiesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Empates'**
+  String get testTiesTitle;
+
+  /// No description provided for @testOwnTies.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta prueba desempata a su manera'**
+  String get testOwnTies;
+
+  /// No description provided for @testOwnTiesOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Como el evento. Una categoría puede tener los suyos.'**
+  String get testOwnTiesOff;
+
+  /// No description provided for @testOwnTiesOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo para los grupos de esta prueba; si la categoría tiene los suyos, mandan los de la categoría.'**
+  String get testOwnTiesOn;
+
   /// No description provided for @setupSport.
   ///
   /// In es, this message translates to:

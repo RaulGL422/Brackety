@@ -80,7 +80,8 @@ public record EventSettingsResponse(
             List<String> warningReasons,
             UUID variantOf,
             UUID categoryId,
-            String sportCode) {
+            String sportCode,
+            PodiumRules tieRules) {
 
         public static TestResponse of(Modality m) {
             return new TestResponse(
@@ -93,7 +94,8 @@ public record EventSettingsResponse(
                     m.getOwnWarningReasons(),
                     m.getVariantOf(),
                     m.getCategoryId(),
-                    m.getSportCode());
+                    m.getSportCode(),
+                    m.getTieRules());
         }
     }
 

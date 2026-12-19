@@ -9,12 +9,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import dev.rgal.brackety.event.EventApiTest;
+import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
 import dev.rgal.brackety.event.EventOptionsService;
 import dev.rgal.brackety.event.EventRepository;
 import dev.rgal.brackety.event.EventTestService;
 import dev.rgal.brackety.event.MeasureRequirement;
 import dev.rgal.brackety.event.Modality.FormatRules;
+import dev.rgal.brackety.event.PodiumRules;
 import dev.rgal.brackety.event.TestSports;
 import dev.rgal.brackety.event.dto.TestsRequest;
 import java.util.List;
@@ -37,6 +39,9 @@ class SportTemplatesTest extends EventApiTest {
 
     @Autowired
     EventTestService eventTests;
+
+    @Autowired
+    EventCategoryRepository categoryRepository;
 
     @Autowired
     EventOptionsService options;
@@ -128,14 +133,31 @@ class SportTemplatesTest extends EventApiTest {
     void aTestHasItsOwnSportOnlyWhenTheEventHasSeveral() {
         var club = accountId("club1");
         var scoring = sports.latest("GRAPPLING").rules().scoring();
-        var request = new TestsRequest(
-                List.of(new TestsRequest.Test(null, "Suelo", 300, 0, scoring, null, null, null, null, "GRAPPLING")));
+        var request = new TestsRequest(List.of(
+                new TestsRequest.Test(null, "Suelo", 300, 0, scoring, null, null, null, null, "GRAPPLING", null)));
 
         assertThatThrownBy(() -> eventTests.update(eventId, club, request)).isInstanceOf(EventException.class);
 
         options.set(eventId, options.of(events.findById(eventId).orElseThrow()).withSeveralSports());
         var saved = eventTests.update(eventId, club, request);
         assertThat(saved.getLast().sportCode()).isEqualTo("GRAPPLING");
+    }
+
+    @Test
+    void aTestBreaksItsTiesItsOwnWayUnlessTheCategoryHasItsOwn() {
+        var club = accountId("club1");
+        var scoring = sports.latest("TAMBO").rules().scoring();
+        var share = new PodiumRules(1, 1, 2, PodiumRules.Tie.SHARE, List.of(), null);
+        var saved = eventTests.update(
+                eventId,
+                club,
+                new TestsRequest(List.of(
+                        new TestsRequest.Test(null, "Combate", 60, 15, scoring, null, null, null, null, null, share))));
+        var event = events.findById(eventId).orElseThrow();
+        var category = categoryRepository.findByEventIdOrderByMinAge(eventId).getFirst();
+
+        assertThat(options.podium(event, category, saved.getLast().id()).tie()).isEqualTo(PodiumRules.Tie.SHARE);
+        assertThat(options.podium(event, category, null).tie()).isEqualTo(PodiumRules.DEFAULT.tie());
     }
 
     @Test

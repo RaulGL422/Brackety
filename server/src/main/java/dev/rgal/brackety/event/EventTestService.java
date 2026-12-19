@@ -51,6 +51,15 @@ public class EventTestService {
         var requested = request.tests();
         checkNames(requested);
         checkSports(event, accountId, requested);
+        requested.stream()
+                .map(TestsRequest.Test::tieRules)
+                .filter(Objects::nonNull)
+                .map(PodiumRules::problem)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .ifPresent(problem -> {
+                    throw EventException.invalid("PODIUM_INVALID", problem);
+                });
         var current = event.tests().stream().collect(Collectors.toMap(Modality::getId, m -> m));
         var kept = requested.stream()
                 .map(TestsRequest.Test::id)
@@ -102,6 +111,7 @@ public class EventTestService {
             var test = Modality.addTest(event, t.name().strip(), individual, t.scoring(), t.minRestSeconds());
             test.setWarningReasons(t.warningReasons());
             test.setSportCode(blankToNull(t.sportCode()));
+            test.setTieRules(t.tieRules());
             return test;
         }
         var test = current.get(t.id());
@@ -115,6 +125,7 @@ public class EventTestService {
         // Only names: changing them never touches a score.
         test.setWarningReasons(t.warningReasons());
         test.setSportCode(blankToNull(t.sportCode()));
+        test.setTieRules(t.tieRules());
         return test;
     }
 

@@ -68,6 +68,11 @@ public record PodiumRules(int firsts, int seconds, int thirds, Tie tie, List<Cri
         return null;
     }
 
+    /** These medals with the way of breaking ties of {@code other}. */
+    public PodiumRules withTieOf(PodiumRules other) {
+        return new PodiumRules(firsts, seconds, thirds, other.tie, other.criteria, other.fallback);
+    }
+
     /** What still-level competitors do once the criteria are spent (or none apply). */
     public Tie last() {
         return tie == Tie.CRITERIA ? fallback : tie;

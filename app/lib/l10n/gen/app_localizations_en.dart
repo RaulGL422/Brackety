@@ -6889,6 +6889,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get testTiesTitle => 'Ties';
+
+  @override
+  String get testOwnTies => 'This test breaks ties its own way';
+
+  @override
+  String get testOwnTiesOff =>
+      'As the event does. A category may have its own.';
+
+  @override
+  String get testOwnTiesOn =>
+      'Only for the groups of this test; if the category has its own, the category rules.';
+
+  @override
   String get setupSport => 'Sport';
 
   @override

@@ -5,11 +5,13 @@ import 'package:flutter/services.dart';
 import '../../../core/more_options.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_test.dart';
+import '../../events/data/podium_rules.dart';
 import '../../events/data/settings_input.dart';
 import '../../match/data/scoring.dart';
 import '../../rulebook/rulebook_ui.dart';
 import 'action_dialog.dart';
 import 'ordered_picker.dart';
+import 'podium_fields.dart';
 import 'test_action_tile.dart';
 import 'test_plays_section.dart';
 import 'warning_ladder.dart';
@@ -66,6 +68,7 @@ class _TestPageState extends State<TestPage> {
     widget.initial.warningPoints,
     widget.initial.warningsToDisqualify,
   );
+  late var _tie = widget.initial.tieRules;
   late var _ownReasons = widget.initial.warningReasons != null;
   late var _format = widget.initial.format ?? const TestFormat();
   late var _plays = widget.initial.plays ?? const <TestPlay>[];
@@ -149,6 +152,7 @@ class _TestPageState extends State<TestPage> {
       warningPoints: _ladder.$1,
       warningsToDisqualify: _ladder.$2 ? _ladder.$1.length : 0,
       warningReasons: _ownReasons ? reasonLines(_reasons.text) : null,
+      tieRules: _tie,
     );
     Navigator.of(context).pop(
       widget.categories == null ? edited : edited.withPlays(_format, _plays),
@@ -305,6 +309,18 @@ class _TestPageState extends State<TestPage> {
       lastDisqualifies: _ladder.$2,
       onChanged: (points, last) => setState(() => _ladder = (points, last)),
     ),
+    const SizedBox(height: AppSpacing.l),
+    Text(l10n.testTiesTitle, style: text.titleSmall),
+    SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(l10n.testOwnTies),
+      subtitle: Text(_tie == null ? l10n.testOwnTiesOff : l10n.testOwnTiesOn),
+      value: _tie != null,
+      onChanged: (on) =>
+          setState(() => _tie = on ? PodiumRules.standard : null),
+    ),
+    if (_tie != null)
+      TieFields(value: _tie!, onChanged: (v) => setState(() => _tie = v)),
     SwitchListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(l10n.testOwnReasons),
