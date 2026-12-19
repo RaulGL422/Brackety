@@ -9,6 +9,7 @@ Diseño aprobado por Raul el 2026-12-19: canvas «Ajustes y panel del club · de
 - Ninguna sesión necesita lo de otra. Cada una hace su parte del modelo de datos, su migración y sus tests.
 - Migraciones: cada sesión usa su hora para no chocar: deporte `V20261220_1000`, categorías `V20261220_1100`, evento `V20261220_1200`, personas `V20261220_1300` (sufijos `_01`, `_02`… si necesita varias).
 - Navegación: la sesión Evento monta el menú lateral y el índice agrupado; las demás añaden su página a la navegación que haya hoy. Al fusionar, la entrada se coloca en su grupo (choque de texto, no de lógica).
+- Orden en cada sesión (Raul, 2026-12-19): primero el desarrollo completo, después los tests; los ejecuta el CI de la PR, no la sesión en local.
 - Al cerrar cada sesión: modelo entidad-relación de su parte en este doc (sección Datos), tests ampliados y una línea en `estado.md`.
 
 ## Sesión 1 · Deporte y pruebas (`feat/ajustes-deporte`)
