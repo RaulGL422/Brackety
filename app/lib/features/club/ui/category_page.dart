@@ -207,44 +207,48 @@ class _CategoryPageState extends State<CategoryPage> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.l),
-              children: [
-                Text(l10n.categoryWho, style: theme.textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.m),
-                TextFormField(
-                  controller: _name,
-                  // No counter: it would sit on the age labels just below.
-                  decoration: InputDecoration(
-                    labelText: l10n.categoryNameLabel,
-                    counterText: '',
-                  ),
-                  maxLength: 40,
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
-                  onChanged: (_) => setState(() {}),
-                ),
-                const SizedBox(height: AppSpacing.m),
-                _ageFields(l10n),
-                const SizedBox(height: AppSpacing.l),
-                ..._divisionsFields(l10n, theme),
-                if (problem != null) ...[
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l10n.categoryWho, style: theme.textTheme.titleMedium),
                   const SizedBox(height: AppSpacing.m),
-                  Text(
-                    problem,
-                    style: TextStyle(color: theme.colorScheme.error),
+                  TextFormField(
+                    controller: _name,
+                    // No counter: it would sit on the age labels just below.
+                    decoration: InputDecoration(
+                      labelText: l10n.categoryNameLabel,
+                      counterText: '',
+                    ),
+                    maxLength: 40,
+                    validator: (v) => v == null || v.trim().isEmpty
+                        ? l10n.fieldRequired
+                        : null,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: AppSpacing.m),
+                  _ageFields(l10n),
+                  const SizedBox(height: AppSpacing.l),
+                  ..._divisionsFields(l10n, theme),
+                  if (problem != null) ...[
+                    const SizedBox(height: AppSpacing.m),
+                    Text(
+                      problem,
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(l10n.categoryHow, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: AppSpacing.s),
+                  _how(),
+                  const SizedBox(height: AppSpacing.xl),
+                  FilledButton(
+                    onPressed: problem == null ? _submit : null,
+                    child: Text(l10n.ok),
                   ),
                 ],
-                const SizedBox(height: AppSpacing.xl),
-                Text(l10n.categoryHow, style: theme.textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.s),
-                _how(),
-                const SizedBox(height: AppSpacing.xl),
-                FilledButton(
-                  onPressed: problem == null ? _submit : null,
-                  child: Text(l10n.ok),
-                ),
-              ],
+              ),
             ),
           ),
         ),
