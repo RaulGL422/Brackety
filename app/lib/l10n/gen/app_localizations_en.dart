@@ -191,10 +191,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The event\'s files and a full copy';
 
   @override
-  String get settingsGroupEvent => 'Event';
+  String get settingsGroupEvent => 'The event';
 
   @override
-  String get settingsGroupCompetition => 'Competition';
+  String get settingsGroupCompetition => 'Sport';
 
   @override
   String get settingsGroupPeople => 'People';
@@ -208,7 +208,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutRulebook =>
-      'The rulebook mat managers look up from their mat.';
+      'The rulebook mat managers look up from their mat and the documents you share with the staff.';
 
   @override
   String get settingsAboutCategories =>
@@ -556,14 +556,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rulebookTitle => 'Phase rulebook';
+  String get rulebookTitle => 'Rulebook and documents';
 
   @override
-  String get rulebookTitleEvent => 'Event rulebook';
+  String get rulebookTitleEvent => 'Rulebook and documents';
 
   @override
   String get rulebookHint =>
-      'The PDF with the full rulebook. Mat managers open it from their mat screen, also on the sports hall laptop (it travels in the event package).';
+      'The PDF with the general rulebook. Mat managers open it from «Documents» on their mat, also on the sports hall laptop (it travels in the event package).';
 
   @override
   String get rulebookNone => 'No rulebook';
@@ -5571,7 +5571,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsSectionRulebookHint => 'The PDF mat managers open';
+  String get settingsSectionRulebookHint =>
+      'The rulebook and documents of interest';
 
   @override
   String get settingsBackToIndex => 'Settings';
@@ -8538,6 +8539,134 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultsCloseGroup => 'Close the standings';
+
+  @override
+  String get documentsTitle => 'Documents of interest';
+
+  @override
+  String get documentsHint =>
+      'PDFs the club shares with its staff: venue rules, timetables, maps… You choose who sees each.';
+
+  @override
+  String get documentsNone => 'No documents yet.';
+
+  @override
+  String get documentAdd => 'Add document';
+
+  @override
+  String get documentEdit => 'Edit document';
+
+  @override
+  String get documentName => 'Name';
+
+  @override
+  String get documentNameRequired => 'Give the document a name';
+
+  @override
+  String get documentDescription => 'Description (optional)';
+
+  @override
+  String get documentWho => 'Who sees it';
+
+  @override
+  String get documentAll => 'All the staff';
+
+  @override
+  String get documentChooseFile => 'Choose PDF';
+
+  @override
+  String get documentFileRequired => 'Choose the document\'s PDF';
+
+  @override
+  String get documentSave => 'Save';
+
+  @override
+  String get documentSaved => 'Document saved';
+
+  @override
+  String get documentFailed =>
+      'The document could not be saved. Check the connection and try again.';
+
+  @override
+  String get documentUploadError =>
+      'Could not upload: it must be a PDF of up to 10 MB.';
+
+  @override
+  String get eventTabDocuments => 'Documents';
+
+  @override
+  String get menuToggle => 'Show or hide the menu';
+
+  @override
+  String get settingsAboutMats =>
+      'Who leads each mat, in use or not, and its groups.';
+
+  @override
+  String settingsSectionMatsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mats',
+      one: '1 mat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventFormat => 'Format';
+
+  @override
+  String get eventFormatGroups => 'Groups';
+
+  @override
+  String get eventFormatGroupsHint =>
+      'Everyone against everyone inside each group.';
+
+  @override
+  String get eventFormatKnockout => 'Knockout';
+
+  @override
+  String get eventFormatKnockoutHint =>
+      'Coming soon: a bracket with direct elimination.';
+
+  @override
+  String get settingsSectionPrizes => 'Prizes';
+
+  @override
+  String get settingsAboutPrizes =>
+      'Whether the event gives medals and how they are handed out.';
+
+  @override
+  String get prizesHow => 'How they are handed out';
+
+  @override
+  String get prizesNone => 'No prizes';
+
+  @override
+  String get prizesNoneHint => 'No medals: they are hidden in the standings.';
+
+  @override
+  String get prizesByGroup => 'By group';
+
+  @override
+  String get prizesByGroupHint =>
+      'Each group gives its medals by its standings.';
+
+  @override
+  String get prizesByStanding => 'By standings';
+
+  @override
+  String get prizesByStandingHint =>
+      'Coming soon: medals by the category\'s standings.';
+
+  @override
+  String rulebookOfSport(String sport) {
+    return 'Rulebook of $sport';
+  }
+
+  @override
+  String get documentDescriptionTooLong =>
+      'The description can be up to 300 characters.';
 
   @override
   String get measuresTitle => 'Weight and height';

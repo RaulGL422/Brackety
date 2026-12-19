@@ -222,6 +222,7 @@ class _CategoryPodium extends StatelessWidget {
         const SizedBox(height: AppSpacing.s),
         Text(category, style: Theme.of(context).textTheme.titleSmall),
         DropdownButton<bool>(
+          menuMaxHeight: 320,
           isExpanded: true,
           value: own != null,
           items: [

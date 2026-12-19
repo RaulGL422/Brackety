@@ -359,13 +359,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsGroupEvent.
   ///
   /// In es, this message translates to:
-  /// **'Evento'**
+  /// **'El evento'**
   String get settingsGroupEvent;
 
   /// No description provided for @settingsGroupCompetition.
   ///
   /// In es, this message translates to:
-  /// **'Competición'**
+  /// **'Deporte'**
   String get settingsGroupCompetition;
 
   /// No description provided for @settingsGroupPeople.
@@ -389,7 +389,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutRulebook.
   ///
   /// In es, this message translates to:
-  /// **'El reglamento que consultan los encargados desde su tapiz.'**
+  /// **'El reglamento que consultan los encargados desde su tapiz y los documentos que compartes con el personal.'**
   String get settingsAboutRulebook;
 
   /// No description provided for @settingsAboutCategories.
@@ -869,19 +869,19 @@ abstract class AppLocalizations {
   /// No description provided for @rulebookTitle.
   ///
   /// In es, this message translates to:
-  /// **'Reglamento de la fase'**
+  /// **'Reglamento y documentos'**
   String get rulebookTitle;
 
   /// No description provided for @rulebookTitleEvent.
   ///
   /// In es, this message translates to:
-  /// **'Reglamento del evento'**
+  /// **'Reglamento y documentos'**
   String get rulebookTitleEvent;
 
   /// No description provided for @rulebookHint.
   ///
   /// In es, this message translates to:
-  /// **'El PDF con el reglamento completo. Los encargados lo abren desde la pantalla de su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).'**
+  /// **'El PDF con el reglamento general. Los encargados lo abren desde «Documentos» en su tapiz, también en el portátil del pabellón (va dentro del paquete del evento).'**
   String get rulebookHint;
 
   /// No description provided for @rulebookNone.
@@ -8751,7 +8751,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionRulebookHint.
   ///
   /// In es, this message translates to:
-  /// **'El PDF que abren los encargados'**
+  /// **'El reglamento y los documentos de interés'**
   String get settingsSectionRulebookHint;
 
   /// No description provided for @settingsBackToIndex.
@@ -13289,6 +13289,222 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cerrar la clasificación'**
   String get resultsCloseGroup;
+
+  /// No description provided for @documentsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Documentos de interés'**
+  String get documentsTitle;
+
+  /// No description provided for @documentsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'PDF que el club comparte con su personal: normas de la sede, horarios, mapas… Eliges quién los ve.'**
+  String get documentsHint;
+
+  /// No description provided for @documentsNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay documentos.'**
+  String get documentsNone;
+
+  /// No description provided for @documentAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir documento'**
+  String get documentAdd;
+
+  /// No description provided for @documentEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar documento'**
+  String get documentEdit;
+
+  /// No description provided for @documentName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get documentName;
+
+  /// No description provided for @documentNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Pon un nombre al documento'**
+  String get documentNameRequired;
+
+  /// No description provided for @documentDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción (opcional)'**
+  String get documentDescription;
+
+  /// No description provided for @documentWho.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién lo ve'**
+  String get documentWho;
+
+  /// No description provided for @documentAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo el personal'**
+  String get documentAll;
+
+  /// No description provided for @documentChooseFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir PDF'**
+  String get documentChooseFile;
+
+  /// No description provided for @documentFileRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el PDF del documento'**
+  String get documentFileRequired;
+
+  /// No description provided for @documentSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get documentSave;
+
+  /// No description provided for @documentSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento guardado'**
+  String get documentSaved;
+
+  /// No description provided for @documentFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el documento. Comprueba la conexión e inténtalo otra vez.'**
+  String get documentFailed;
+
+  /// No description provided for @documentUploadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo subir: tiene que ser un PDF de hasta 10 MB.'**
+  String get documentUploadError;
+
+  /// No description provided for @eventTabDocuments.
+  ///
+  /// In es, this message translates to:
+  /// **'Documentos'**
+  String get eventTabDocuments;
+
+  /// No description provided for @menuToggle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar u ocultar el menú'**
+  String get menuToggle;
+
+  /// No description provided for @settingsAboutMats.
+  ///
+  /// In es, this message translates to:
+  /// **'Encargado, en uso y grupos de cada tapiz.'**
+  String get settingsAboutMats;
+
+  /// No description provided for @settingsSectionMatsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 tapiz} other{{count} tapices}}'**
+  String settingsSectionMatsHint(int count);
+
+  /// No description provided for @eventFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'Formato'**
+  String get eventFormat;
+
+  /// No description provided for @eventFormatGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos'**
+  String get eventFormatGroups;
+
+  /// No description provided for @eventFormatGroupsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos contra todos dentro de cada grupo.'**
+  String get eventFormatGroupsHint;
+
+  /// No description provided for @eventFormatKnockout.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminatoria'**
+  String get eventFormatKnockout;
+
+  /// No description provided for @eventFormatKnockoutHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximamente: cuadro con eliminación directa.'**
+  String get eventFormatKnockoutHint;
+
+  /// No description provided for @settingsSectionPrizes.
+  ///
+  /// In es, this message translates to:
+  /// **'Premios'**
+  String get settingsSectionPrizes;
+
+  /// No description provided for @settingsAboutPrizes.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el evento da medallas y cómo se entregan.'**
+  String get settingsAboutPrizes;
+
+  /// No description provided for @prizesHow.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se entregan'**
+  String get prizesHow;
+
+  /// No description provided for @prizesNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin premios'**
+  String get prizesNone;
+
+  /// No description provided for @prizesNoneHint.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay medallas: se ocultan en las clasificaciones.'**
+  String get prizesNoneHint;
+
+  /// No description provided for @prizesByGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Por grupo'**
+  String get prizesByGroup;
+
+  /// No description provided for @prizesByGroupHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada grupo reparte sus medallas según su clasificación.'**
+  String get prizesByGroupHint;
+
+  /// No description provided for @prizesByStanding.
+  ///
+  /// In es, this message translates to:
+  /// **'Por clasificación'**
+  String get prizesByStanding;
+
+  /// No description provided for @prizesByStandingHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximamente: medallas por la clasificación de la categoría.'**
+  String get prizesByStandingHint;
+
+  /// No description provided for @rulebookOfSport.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamento de {sport}'**
+  String rulebookOfSport(String sport);
+
+  /// No description provided for @documentDescriptionTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'La descripción puede tener hasta 300 caracteres.'**
+  String get documentDescriptionTooLong;
 
   /// No description provided for @measuresTitle.
   ///

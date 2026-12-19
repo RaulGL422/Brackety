@@ -30,6 +30,7 @@ class EventSettings {
     this.tests = const [],
     this.variants = const [],
     this.place,
+    this.discipline,
     this.scoring = const {},
     this.multipleTests = false,
     this.teamCategories = false,
@@ -46,6 +47,7 @@ class EventSettings {
     final measures = json['measures'] as Map<String, dynamic>?;
     final reasons = json['warningReasons'] as Map<String, dynamic>?;
     return EventSettings(
+      discipline: json['discipline'] as String?,
       name: json['name'] as String,
       date: DateTime.parse(json['date'] as String),
       managersByMat: [for (final m in mats) m['matManagerId'] as String?],
@@ -117,6 +119,9 @@ class EventSettings {
   ];
 
   final String name;
+
+  /// The sport's name, when the event has one.
+  final String? discipline;
   final DateTime date;
 
   /// One entry per mat, mat 1 first: the mat manager's account id, or null.

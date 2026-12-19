@@ -6,12 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/state/events_providers.dart';
+import '../../rulebook/documents_ui.dart';
 import '../../rulebook/rulebook_ui.dart';
 import 'categories_editor.dart';
 import 'downloads_section.dart';
 import 'export_audit_section.dart';
+import 'mats_tab.dart';
 import 'organizations_editor.dart';
 import 'podium_editor.dart';
+import 'prizes_editor.dart';
 import 'settings_area.dart';
 import 'settings_tab.dart';
 import 'tests_editor.dart';
@@ -95,6 +98,11 @@ class SettingsSectionPage extends StatelessWidget {
         eventId: eventId,
         settings: settings,
       ),
+      SettingsSection.prizes => PrizesEditor(
+        eventId: eventId,
+        settings: settings,
+      ),
+      SettingsSection.mats => MatsTab(eventId: eventId, embedded: true),
       SettingsSection.organizations => OrganizationsEditor(
         eventId: eventId,
         organizations: settings.organizations,
@@ -111,7 +119,27 @@ class SettingsSectionPage extends StatelessWidget {
                   ExportAuditSection(eventId: eventId),
                 ],
               ),
-      _ => RulebookSection(eventId: eventId),
+      _ => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xl,
+        children: [
+          RulebookSection(eventId: eventId, sport: settings.discipline),
+          for (final test in settings.tests)
+            if (test.id case final id?)
+              Column(
+                key: ValueKey(id),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    test.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  RulebookSection(eventId: eventId, testId: id),
+                ],
+              ),
+          DocumentsSection(eventId: eventId),
+        ],
+      ),
     };
   }
 }
@@ -127,62 +155,71 @@ class _Title extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final about = Text(
+      _about(l10n, section),
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+    // On a phone the app bar names the page: only what it is for.
+    final compact = WindowSize.of(context) == WindowSize.compact;
     return Padding(
       padding: const EdgeInsetsDirectional.only(
         start: AppSpacing.l,
         top: AppSpacing.l,
         end: AppSpacing.l,
       ),
-      child: _Readable(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: BracketyColors.of(context).actionContainer,
-                borderRadius: BorderRadius.circular(AppRadius.l),
-              ),
-              child: Icon(
-                sectionIcon(section),
-                color: BracketyColors.of(context).onActionContainer,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.m),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      sectionTitle(
-                        l10n,
-                        section,
-                        competition: ref.watch(isCompetitionProvider(eventId)),
-                      ),
-                      style: theme.textTheme.headlineSmall,
-                    ),
-                  ),
-                  Text(
-                    _about(l10n, section),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+      child: _Readable(child: compact ? about : _header(context, ref, about)),
+    );
+  }
+
+  Widget _header(BuildContext context, WidgetRef ref, Widget about) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: BracketyColors.of(context).actionContainer,
+            borderRadius: BorderRadius.circular(AppRadius.l),
+          ),
+          child: Icon(
+            sectionIcon(section),
+            color: BracketyColors.of(context).onActionContainer,
+          ),
         ),
-      ),
+        const SizedBox(width: AppSpacing.m),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  sectionTitle(
+                    l10n,
+                    section,
+                    competition: ref.watch(isCompetitionProvider(eventId)),
+                  ),
+                  style: theme.textTheme.headlineSmall,
+                ),
+              ),
+              about,
+            ],
+          ),
+        ),
+      ],
     );
   }
 
   static String _about(AppLocalizations l10n, SettingsSection s) => switch (s) {
     SettingsSection.event => l10n.settingsAboutEvent,
     SettingsSection.rulebook => l10n.settingsAboutRulebook,
+    SettingsSection.mats => l10n.settingsAboutMats,
+    SettingsSection.prizes => l10n.settingsAboutPrizes,
     SettingsSection.categories => l10n.settingsAboutCategories,
     SettingsSection.tests => l10n.settingsAboutTests,
     SettingsSection.podiums => l10n.settingsAboutPodiums,

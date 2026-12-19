@@ -67,6 +67,10 @@ event 1─n modality (sport_code, tie_rules jsonb) ; category.podium › modalit
 - `modality.tie_rules` (`V20261220_1000_02`): empates propios de la prueba; orden: categoría › prueba › evento (medallas siempre las de la categoría o del evento).
 - `GET /events/disciplines?q=` devuelve oficiales + propios sin `OTHER`; `POST /events/disciplines` crea. Los eventos que ya tienen `OTHER` lo conservan.
 
+### Sesión 3 · Evento
+- `event_document` (`V20261220_1200`): id, `event_id` → `event` (borrado en cascada), nombre, descripción, `audience` (`ALL` o roles separados por coma), archivo, PDF, fecha. Sin datos de hoy que migrar.
+- `PodiumRules.prizes` (`NONE` / `BY_GROUP`, por defecto `BY_GROUP`) va dentro del JSON de premios del evento y de la categoría: sin migración.
+
 ### Categorías (sesión 2)
 - `event_category.divisions` (jsonb, lista, de fuera adentro) sustituye a `division`: cada nivel es `SEX` (con `sex`), `WEIGHT` o `HEIGHT` (con `over`/`upTo`). Migración `V20261220_1100`: la clase de hoy pasa a lista de uno.
 - Una categoría = una hoja que compite (los grupos, podios y participantes siguen apuntando a su id). «Dividir» crea una hoja por combinación sexo › peso › estatura.
@@ -83,3 +87,5 @@ event 1─n modality (sport_code, tie_rules jsonb) ; category.podium › modalit
 ## Estado
 - 2026-12-19: diseño aprobado y dudas contestadas.
 - Sesión 1: hecho selector con buscador, «Crear deporte» y sin «Otro deporte» (deporte obligatorio, ligas incluidas), modo un deporte / varios, escalera de advertencias, empates en la prueba (los de la categoría, en «Podio y empates») y bloqueo del cambio de deporte con enfrentamientos jugados. El paquete del servidor local lleva todo ello. Falta: nombre del sitio de juego (ver `pendientes-ajustes.md`).
+
+- Sesión 3 (#322 y #326): hecho menú encogible, Tapices dentro de Ajustes (sin «Recuperar un dispositivo»), grupos del índice, Reglamento y documentos (con reglamento por prueba), «Documentos» para todo el personal, una cabecera por apartado en móvil, Formato con Eliminatoria bloqueada y Premios (sin premios / por grupo). Falta: Premios por clasificación, por categoría, orden de Podios, Mejor club, puestos asegurados y ocultar el permiso de Podios; encargado y «En uso» desde Directo para ayudantes (cambiar encargado pide servidor); diálogos de Ajustes a pantalla.
