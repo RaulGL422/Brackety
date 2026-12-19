@@ -10,11 +10,11 @@ import '../../events/state/club_providers.dart';
 import 'settings_index.dart';
 import 'settings_section_page.dart';
 
-/// The pages of Ajustes, each at `/events/:eventId/club/settings/<name>`. The mats are in their own
-/// tab, «Tapices» (docs/producto/panel-club-rediseno.md, 9).
+/// The pages of Ajustes, each at `/events/:eventId/club/settings/<name>`.
 enum SettingsSection {
   event,
   rulebook,
+  mats,
   categories,
   tests,
   podiums,
@@ -27,7 +27,11 @@ enum SettingsSection {
 
 /// The index's themes, in order, each with its pages.
 enum SettingsGroup {
-  event([SettingsSection.event, SettingsSection.rulebook]),
+  event([
+    SettingsSection.event,
+    SettingsSection.rulebook,
+    SettingsSection.mats,
+  ]),
   competition([
     SettingsSection.categories,
     SettingsSection.tests,
@@ -46,6 +50,7 @@ enum SettingsGroup {
 IconData sectionIcon(SettingsSection s) => switch (s) {
   SettingsSection.event => Icons.event_note_outlined,
   SettingsSection.rulebook => Icons.menu_book_outlined,
+  SettingsSection.mats => Icons.grid_view_outlined,
   SettingsSection.categories => Icons.category_outlined,
   SettingsSection.tests => Icons.format_list_numbered,
   SettingsSection.podiums => Icons.emoji_events_outlined,
@@ -168,6 +173,7 @@ String sectionTitle(
   SettingsSection.organizations => l10n.organizationsTitle,
   SettingsSection.rulebook =>
     competition ? l10n.rulebookTitleEvent : l10n.rulebookTitle,
+  SettingsSection.mats => l10n.clubMats,
   SettingsSection.downloads => l10n.settingsSectionDownloads,
 };
 

@@ -14,6 +14,7 @@ class DevicePrefs {
     this.bell = true,
     this.vibrate = true,
     this.keepScreenOn = true,
+    this.menuCollapsed = false,
   });
 
   factory DevicePrefs.fromJson(Map<String, dynamic> json) => DevicePrefs(
@@ -27,6 +28,7 @@ class DevicePrefs {
     bell: json['bell'] != false,
     vibrate: json['vibrate'] != false,
     keepScreenOn: json['keepScreenOn'] != false,
+    menuCollapsed: json['menuCollapsed'] == true,
   );
 
   /// The sizes on offer; null follows the device's own setting.
@@ -47,12 +49,16 @@ class DevicePrefs {
   /// The scoreboard and the mat board keep the screen on while open.
   final bool keepScreenOn;
 
+  /// The side menu of wide windows shows only its icons.
+  final bool menuCollapsed;
+
   DevicePrefs copyWith({
     bool? moreContrast,
     FinishedShown? finished,
     bool? bell,
     bool? vibrate,
     bool? keepScreenOn,
+    bool? menuCollapsed,
   }) => DevicePrefs(
     textScale: textScale,
     moreContrast: moreContrast ?? this.moreContrast,
@@ -60,6 +66,7 @@ class DevicePrefs {
     bell: bell ?? this.bell,
     vibrate: vibrate ?? this.vibrate,
     keepScreenOn: keepScreenOn ?? this.keepScreenOn,
+    menuCollapsed: menuCollapsed ?? this.menuCollapsed,
   );
 
   /// Null goes back to the device's size.
@@ -70,6 +77,7 @@ class DevicePrefs {
     bell: bell,
     vibrate: vibrate,
     keepScreenOn: keepScreenOn,
+    menuCollapsed: menuCollapsed,
   );
 
   Map<String, dynamic> toJson() => {
@@ -79,6 +87,7 @@ class DevicePrefs {
     'bell': bell,
     'vibrate': vibrate,
     'keepScreenOn': keepScreenOn,
+    'menuCollapsed': menuCollapsed,
   };
 }
 

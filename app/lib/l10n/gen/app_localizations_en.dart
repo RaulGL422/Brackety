@@ -191,10 +191,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The event\'s files and a full copy';
 
   @override
-  String get settingsGroupEvent => 'Event';
+  String get settingsGroupEvent => 'The event';
 
   @override
-  String get settingsGroupCompetition => 'Competition';
+  String get settingsGroupCompetition => 'Sport';
 
   @override
   String get settingsGroupPeople => 'People';
@@ -8517,4 +8517,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventTabDocuments => 'Documents';
+
+  @override
+  String get menuToggle => 'Show or hide the menu';
+
+  @override
+  String get settingsAboutMats =>
+      'Who leads each mat, in use or not, and its groups.';
+
+  @override
+  String settingsSectionMatsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mats',
+      one: '1 mat',
+    );
+    return '$_temp0';
+  }
 }

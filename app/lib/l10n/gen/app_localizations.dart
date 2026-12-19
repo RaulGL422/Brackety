@@ -359,13 +359,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsGroupEvent.
   ///
   /// In es, this message translates to:
-  /// **'Evento'**
+  /// **'El evento'**
   String get settingsGroupEvent;
 
   /// No description provided for @settingsGroupCompetition.
   ///
   /// In es, this message translates to:
-  /// **'Competición'**
+  /// **'Deporte'**
   String get settingsGroupCompetition;
 
   /// No description provided for @settingsGroupPeople.
@@ -13271,6 +13271,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Documentos'**
   String get eventTabDocuments;
+
+  /// No description provided for @menuToggle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar u ocultar el menú'**
+  String get menuToggle;
+
+  /// No description provided for @settingsAboutMats.
+  ///
+  /// In es, this message translates to:
+  /// **'Encargado, en uso y grupos de cada tapiz.'**
+  String get settingsAboutMats;
+
+  /// No description provided for @settingsSectionMatsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 tapiz} other{{count} tapices}}'**
+  String settingsSectionMatsHint(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -55,8 +55,8 @@
   "@resultsShowAll": {"placeholders": {"count": {"type": "int"}}},
   "settingsSectionDownloads": "Descargas y copias",
   "settingsSectionDownloadsHint": "Archivos del evento y copia completa",
-  "settingsGroupEvent": "Evento",
-  "settingsGroupCompetition": "Competición",
+  "settingsGroupEvent": "El evento",
+  "settingsGroupCompetition": "Deporte",
   "settingsGroupPeople": "Personas",
   "settingsGroupData": "Datos",
   "settingsAboutEvent": "Cómo se llama, cuándo es y las reglas de cada combate.",
@@ -3424,5 +3424,9 @@
   "documentSaved": "Documento guardado",
   "documentFailed": "No se pudo guardar el documento. Comprueba la conexión e inténtalo otra vez.",
   "documentUploadError": "No se pudo subir: tiene que ser un PDF de hasta 10 MB.",
-  "eventTabDocuments": "Documentos"
+  "eventTabDocuments": "Documentos",
+  "menuToggle": "Mostrar u ocultar el menú",
+  "settingsAboutMats": "Encargado, en uso y grupos de cada tapiz.",
+  "settingsSectionMatsHint": "{count, plural, =1{1 tapiz} other{{count} tapices}}",
+  "@settingsSectionMatsHint": {"placeholders": {"count": {"type": "int"}}}
 }

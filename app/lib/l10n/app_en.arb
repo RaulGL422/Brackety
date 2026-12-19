@@ -43,8 +43,8 @@
   "resultsShowAll": "Show all {count}",
   "settingsSectionDownloads": "Downloads and copies",
   "settingsSectionDownloadsHint": "The event's files and a full copy",
-  "settingsGroupEvent": "Event",
-  "settingsGroupCompetition": "Competition",
+  "settingsGroupEvent": "The event",
+  "settingsGroupCompetition": "Sport",
   "settingsGroupPeople": "People",
   "settingsGroupData": "Data",
   "settingsAboutEvent": "Its name, its date and the rules of each match.",
@@ -2493,5 +2493,9 @@
   "documentSaved": "Document saved",
   "documentFailed": "The document could not be saved. Check the connection and try again.",
   "documentUploadError": "Could not upload: it must be a PDF of up to 10 MB.",
-  "eventTabDocuments": "Documents"
+  "eventTabDocuments": "Documents",
+  "menuToggle": "Show or hide the menu",
+  "settingsAboutMats": "Who leads each mat, in use or not, and its groups.",
+  "settingsSectionMatsHint": "{count, plural, =1{1 mat} other{{count} mats}}",
+  "@settingsSectionMatsHint": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -191,10 +191,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Archivos del evento y copia completa';
 
   @override
-  String get settingsGroupEvent => 'Evento';
+  String get settingsGroupEvent => 'El evento';
 
   @override
-  String get settingsGroupCompetition => 'Competición';
+  String get settingsGroupCompetition => 'Deporte';
 
   @override
   String get settingsGroupPeople => 'Personas';
@@ -8600,4 +8600,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get eventTabDocuments => 'Documentos';
+
+  @override
+  String get menuToggle => 'Mostrar u ocultar el menú';
+
+  @override
+  String get settingsAboutMats => 'Encargado, en uso y grupos de cada tapiz.';
+
+  @override
+  String settingsSectionMatsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tapices',
+      one: '1 tapiz',
+    );
+    return '$_temp0';
+  }
 }

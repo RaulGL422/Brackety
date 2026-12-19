@@ -11,6 +11,7 @@ import '../../rulebook/rulebook_ui.dart';
 import 'categories_editor.dart';
 import 'downloads_section.dart';
 import 'export_audit_section.dart';
+import 'mats_tab.dart';
 import 'measures_editor.dart';
 import 'organizations_editor.dart';
 import 'podium_editor.dart';
@@ -100,6 +101,7 @@ class SettingsSectionPage extends StatelessWidget {
         eventId: eventId,
         settings: settings,
       ),
+      SettingsSection.mats => MatsTab(eventId: eventId, embedded: true),
       SettingsSection.organizations => OrganizationsEditor(
         eventId: eventId,
         organizations: settings.organizations,
@@ -195,6 +197,7 @@ class _Title extends ConsumerWidget {
   static String _about(AppLocalizations l10n, SettingsSection s) => switch (s) {
     SettingsSection.event => l10n.settingsAboutEvent,
     SettingsSection.rulebook => l10n.settingsAboutRulebook,
+    SettingsSection.mats => l10n.settingsAboutMats,
     SettingsSection.categories => l10n.settingsAboutCategories,
     SettingsSection.tests => l10n.settingsAboutTests,
     SettingsSection.podiums => l10n.settingsAboutPodiums,

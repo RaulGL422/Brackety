@@ -9,6 +9,7 @@ import '../../../core/error_codes.dart';
 import '../../../core/short_ids.dart';
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../appearance/state/device_prefs_provider.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
 import '../../league/ui/phase_switcher.dart';
@@ -106,9 +107,10 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
       if ((me?.watchesMats ?? false) &&
           (isClub || me?.phaseState != PhaseState.notStarted))
         _PanelTab.mats,
-      if (isClub ||
-          (me?.can(EventPermission.control) ?? false) ||
-          (kIsWeb && (me?.can(EventPermission.reviews) ?? false)))
+      // The club sets its mats up in Ajustes › Tapices.
+      if (!isClub &&
+          ((me?.can(EventPermission.control) ?? false) ||
+              (kIsWeb && (me?.can(EventPermission.reviews) ?? false))))
         _PanelTab.control,
       if (me?.can(EventPermission.participants) ?? false)
         _PanelTab.participants,
@@ -124,7 +126,11 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
         _PanelTab.standings,
       if (isClub) _PanelTab.settings,
     ];
-    final asked = _PanelTab.values.asNameMap()[widget.tab];
+    // Old links to the club's «Tapices» tab open it where it lives now.
+    final toMats = isClub && widget.tab == _PanelTab.control.name;
+    final asked = toMats
+        ? _PanelTab.settings
+        : _PanelTab.values.asNameMap()[widget.tab];
     final tab = tabs.contains(asked) ? asked : tabs.firstOrNull;
     final title = me?.name ?? l10n.eventClubPanel;
     // A phase is entered from its league: back goes there; a competition's or a helper's, to their events.
@@ -153,7 +159,7 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
               eventId: widget.eventId,
               unsaved: _settingsUnsaved,
               mayLeave: _mayLeave,
-              section: widget.section,
+              section: toMats ? SettingsSection.mats.name : widget.section,
             ),
             // The medal table typing the address: nothing here is theirs.
             null =>
@@ -194,6 +200,11 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
         leadingWidth: UpButton.leadingWidth(context),
         title: title,
         actions: actions,
+        collapsed: ref.watch(devicePrefsProvider).menuCollapsed,
+        toggleLabel: l10n.menuToggle,
+        onToggleCollapsed: () => ref
+            .read(devicePrefsProvider.notifier)
+            .change((p) => p.copyWith(menuCollapsed: !p.menuCollapsed)),
         destinations: [
           for (final t in tabs)
             switch (t) {

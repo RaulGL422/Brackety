@@ -86,6 +86,9 @@ class SettingsIndex extends ConsumerWidget {
         settings.organizations.length,
       ),
       SettingsSection.rulebook => l10n.settingsSectionRulebookHint,
+      SettingsSection.mats => l10n.settingsSectionMatsHint(
+        settings.managersByMat.length,
+      ),
       SettingsSection.downloads => l10n.settingsSectionDownloadsHint,
     };
   }
@@ -125,7 +128,7 @@ class SettingsIndex extends ConsumerWidget {
           title: l10n.settingsMissingMatManagers,
           hint: l10n.liveOf(withMatManager, settings.managersByMat.length),
           action: l10n.liveAssign,
-          go: () => context.replace('/events/$eventId/club/control'),
+          go: () => onOpen(SettingsSection.mats),
         ),
       if (participants != null && participants.isEmpty)
         (
