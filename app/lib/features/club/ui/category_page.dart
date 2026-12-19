@@ -9,9 +9,8 @@ import '../../events/data/podium_rules.dart';
 import '../../events/data/settings_input.dart';
 import '../../events/data/sex.dart';
 import 'category_division_text.dart';
-import 'category_groups_field.dart';
+import 'category_page_parts.dart';
 import 'division_fields.dart';
-import 'podium_fields.dart';
 
 /// One category as a page (docs/producto/ajustes-rediseno.md, sesión 2): who competes (name, ages,
 /// divisions) and how it competes (format, tests, mats, medals). Pops the categories to save: one,
@@ -196,15 +195,7 @@ class _CategoryPageState extends State<CategoryPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    String? required(String? v) =>
-        v == null || v.trim().isEmpty ? l10n.fieldRequired : null;
-    String? age(String? v) {
-      final n = int.tryParse(v ?? '');
-      return n == null || n > 120 ? l10n.fieldRequired : null;
-    }
-
     final problem = _problem(l10n);
-    final made = _made;
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -229,81 +220,14 @@ class _CategoryPageState extends State<CategoryPage> {
                     counterText: '',
                   ),
                   maxLength: 40,
-                  validator: required,
+                  validator: (v) =>
+                      v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: AppSpacing.m),
-                Row(
-                  spacing: AppSpacing.m,
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: _min,
-                        decoration: InputDecoration(
-                          labelText: l10n.categoryMinAge,
-                          suffixText: l10n.categoryAgeSuffix,
-                        ),
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        validator: age,
-                        onChanged: (_) => setState(() {}),
-                      ),
-                    ),
-                    Expanded(
-                      child: TextFormField(
-                        controller: _max,
-                        decoration: InputDecoration(
-                          labelText: l10n.categoryMaxAge,
-                          suffixText: l10n.categoryAgeSuffix,
-                        ),
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        validator: (v) {
-                          final error = age(v);
-                          if (error != null) return error;
-                          final min = int.tryParse(_min.text);
-                          return min != null && min > int.parse(v!)
-                              ? l10n.categoryAgesInvalid
-                              : null;
-                        },
-                        onChanged: (_) => setState(() {}),
-                      ),
-                    ),
-                  ],
-                ),
+                _ageFields(l10n),
                 const SizedBox(height: AppSpacing.l),
-                Text(
-                  l10n.categoryDivisionsTitle,
-                  style: theme.textTheme.titleSmall,
-                ),
-                Text(
-                  l10n.categoryDivisionsHint,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s),
-                if (widget.initial == null)
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.categorySplit),
-                    subtitle: Text(l10n.categorySplitHint),
-                    value: _split,
-                    onChanged: (on) => setState(() => _split = on),
-                  ),
-                if (_split) ..._splitFields(l10n) else ..._levelFields(l10n),
-                if (_split && made != null && made.length > 1)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.s),
-                    child: Text(
-                      '${l10n.categorySplitCount(made.length)}. '
-                      '${l10n.categorySplitNames(_nameOf(l10n, made.first))}',
-                    ),
-                  ),
+                ..._divisionsFields(l10n, theme),
                 if (problem != null) ...[
                   const SizedBox(height: AppSpacing.m),
                   Text(
@@ -314,7 +238,7 @@ class _CategoryPageState extends State<CategoryPage> {
                 const SizedBox(height: AppSpacing.xl),
                 Text(l10n.categoryHow, style: theme.textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.s),
-                ..._how(l10n),
+                _how(),
                 const SizedBox(height: AppSpacing.xl),
                 FilledButton(
                   onPressed: problem == null ? _submit : null,
@@ -328,8 +252,116 @@ class _CategoryPageState extends State<CategoryPage> {
     );
   }
 
+  Widget _ageFields(AppLocalizations l10n) {
+    String? age(String? v) {
+      final n = int.tryParse(v ?? '');
+      return n == null || n > 120 ? l10n.fieldRequired : null;
+    }
+
+    return Row(
+      spacing: AppSpacing.m,
+      children: [
+        Expanded(
+          child: TextFormField(
+            controller: _min,
+            decoration: InputDecoration(
+              labelText: l10n.categoryMinAge,
+              suffixText: l10n.categoryAgeSuffix,
+            ),
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            validator: age,
+            onChanged: (_) => setState(() {}),
+          ),
+        ),
+        Expanded(
+          child: TextFormField(
+            controller: _max,
+            decoration: InputDecoration(
+              labelText: l10n.categoryMaxAge,
+              suffixText: l10n.categoryAgeSuffix,
+            ),
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            validator: (v) {
+              final error = age(v);
+              if (error != null) return error;
+              final min = int.tryParse(_min.text);
+              return min != null && min > int.parse(v!)
+                  ? l10n.categoryAgesInvalid
+                  : null;
+            },
+            onChanged: (_) => setState(() {}),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _divisionsFields(AppLocalizations l10n, ThemeData theme) {
+    final made = _made;
+    return [
+      Text(l10n.categoryDivisionsTitle, style: theme.textTheme.titleSmall),
+      Text(
+        l10n.categoryDivisionsHint,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+      const SizedBox(height: AppSpacing.s),
+      if (widget.initial == null)
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.categorySplit),
+          subtitle: Text(l10n.categorySplitHint),
+          value: _split,
+          onChanged: (on) => setState(() => _split = on),
+        ),
+      if (_split)
+        CategorySplitFields(
+          splitSex: _splitSex,
+          weight: _weightLimits,
+          height: _heightLimits,
+          onSex: (on) => setState(() => _splitSex = on),
+          onChanged: () => setState(() {}),
+        )
+      else
+        ..._levelFields(l10n),
+      if (_split && made != null && made.length > 1)
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.s),
+          child: Text(
+            '${l10n.categorySplitCount(made.length)}. '
+            '${l10n.categorySplitNames(_nameOf(l10n, made.first))}',
+          ),
+        ),
+    ];
+  }
+
+  Widget _how() => CategoryHow(
+    format: widget.format,
+    teams: widget.teams,
+    teamSize: _teamSize,
+    length: _length,
+    minGroup: _minGroup,
+    maxGroup: _maxGroup,
+    returnLeg: _returnLeg,
+    matMode: _matMode,
+    podium: _podium,
+    eventPodium: widget.eventPodium,
+    testNames: widget.testNames,
+    onTeams: (on) => setState(() => _teamSize = on ? 3 : null),
+    onGroups: (min, max, leg) => setState(() {
+      _minGroup = min;
+      _maxGroup = max;
+      _returnLeg = leg;
+    }),
+    onMats: (m) => setState(() => _matMode = m),
+    onPodium: (p) => setState(() => _podium = p),
+  );
+
   List<Widget> _levelFields(AppLocalizations l10n) => [
-    _Choice<Sex?>(
+    ChoiceOf<Sex?>(
       label: l10n.categorySexLevel,
       value: _sex,
       options: {
@@ -356,206 +388,4 @@ class _CategoryPageState extends State<CategoryPage> {
       onChanged: () => setState(() {}),
     ),
   ];
-
-  List<Widget> _splitFields(AppLocalizations l10n) => [
-    SwitchListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(l10n.categorySplitSex),
-      value: _splitSex,
-      onChanged: (on) => setState(() => _splitSex = on),
-    ),
-    TextFormField(
-      controller: _weightLimits,
-      decoration: InputDecoration(
-        labelText: l10n.categorySplitWeight,
-        helperText: l10n.categorySplitLimitsHint,
-      ),
-      onChanged: (_) => setState(() {}),
-    ),
-    const SizedBox(height: AppSpacing.m),
-    TextFormField(
-      controller: _heightLimits,
-      decoration: InputDecoration(
-        labelText: l10n.categorySplitHeight,
-        helperText: l10n.categorySplitLimitsHint,
-      ),
-      onChanged: (_) => setState(() {}),
-    ),
-  ];
-
-  /// «Cómo compite»: with tests, those and the medals; without them, the format and the mats too.
-  List<Widget> _how(AppLocalizations l10n) => [
-    if (widget.format) ...[
-      _Section(
-        title: l10n.categoryFormatTitle,
-        children: [
-          TextFormField(
-            controller: _length,
-            decoration: InputDecoration(
-              labelText: l10n.categoryMatchLength,
-              helperText: l10n.categoryMatchLengthHint,
-              helperMaxLines: 3,
-            ),
-            keyboardType: TextInputType.datetime,
-            validator: (v) =>
-                v == null || v.trim().isEmpty || parseMatchLength(v) != null
-                ? null
-                : l10n.settingsMatchLengthInvalid,
-          ),
-          // A team category stays editable as one even if the option went off.
-          if (widget.teams || _teamSize != null)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.categoryByTeams),
-              value: _teamSize != null,
-              onChanged: (on) => setState(() => _teamSize = on ? 3 : null),
-            ),
-          // Teams are always of 2 or 3 (Raul, 2026-11-13): nothing to choose.
-          Text(
-            l10n.categoryFormatGroupsTitle,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          CategoryGroupsField(
-            min: _minGroup,
-            max: _maxGroup,
-            returnLeg: _returnLeg,
-            onChanged: (min, max, returnLeg) => setState(() {
-              _minGroup = min;
-              _maxGroup = max;
-              _returnLeg = returnLeg;
-            }),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            enabled: false,
-            title: Text(l10n.categoryFormatElimination),
-            trailing: Text(l10n.categoryFormatEliminationSoon),
-          ),
-        ],
-      ),
-      _Section(
-        title: l10n.categoryMatsTitle,
-        children: [
-          _Choice<MatMode>(
-            label: l10n.categoryMats,
-            value: _matMode,
-            options: {
-              MatMode.own: l10n.categoryMatsOwn,
-              MatMode.shared: l10n.categoryMatsShared,
-            },
-            hint:
-                '${_matMode == MatMode.shared ? l10n.categoryMatsSharedHint : l10n.categoryMatsOwnHint} '
-                '${l10n.categoryMatsLater}',
-            onChanged: (m) => setState(() => _matMode = m),
-          ),
-        ],
-      ),
-    ] else
-      _Section(
-        title: l10n.categoryTestsTitle,
-        children: [
-          Text(
-            widget.testNames.isEmpty
-                ? l10n.categoryTestsNone
-                : l10n.categoryTestsPlays(widget.testNames.join(', ')),
-          ),
-        ],
-      ),
-    _Section(
-      title: l10n.categoryPodium,
-      initiallyExpanded: _podium != null,
-      children: [
-        _Choice<bool>(
-          label: l10n.categoryPodium,
-          value: _podium != null,
-          options: {
-            false: l10n.categoryPodiumEvent,
-            true: l10n.categoryPodiumOwn,
-          },
-          onChanged: (own) =>
-              setState(() => _podium = own ? widget.eventPodium : null),
-        ),
-        if (_podium case final podium?) ...[
-          const SizedBox(height: AppSpacing.m),
-          PodiumFields(
-            framed: false,
-            value: podium,
-            onChanged: (p) => setState(() => _podium = p),
-          ),
-        ],
-      ],
-    ),
-  ];
-}
-
-/// A part of «Cómo compite», folded away until it is needed.
-class _Section extends StatelessWidget {
-  const _Section({
-    required this.title,
-    required this.children,
-    this.initiallyExpanded = false,
-  });
-
-  final String title;
-  final List<Widget> children;
-  final bool initiallyExpanded;
-
-  @override
-  Widget build(BuildContext context) => ExpansionTile(
-    tilePadding: EdgeInsets.zero,
-    childrenPadding: const EdgeInsets.only(bottom: AppSpacing.m),
-    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-    initiallyExpanded: initiallyExpanded,
-    title: Text(title),
-    children: children,
-  );
-}
-
-/// A titled choice of two, as segments; [hint] says what the chosen one does.
-class _Choice<T> extends StatelessWidget {
-  const _Choice({
-    required this.label,
-    required this.value,
-    required this.options,
-    required this.onChanged,
-    this.hint,
-  });
-
-  final String label;
-  final T value;
-  final Map<T, String> options;
-  final ValueChanged<T> onChanged;
-  final String? hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.s,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        SegmentedButton<T>(
-          segments: [
-            for (final MapEntry(:key, :value) in options.entries)
-              ButtonSegment(value: key, label: Text(value)),
-          ],
-          selected: {value},
-          onSelectionChanged: (s) => onChanged(s.single),
-        ),
-        if (hint case final hint?)
-          Text(
-            hint,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-      ],
-    );
-  }
 }
