@@ -54,7 +54,13 @@ Diseño aprobado por Raul el 2026-12-19: canvas «Ajustes y panel del club · de
 ## Datos
 Cada sesión escribe aquí su parte del modelo (tablas, relaciones, migración de los datos de hoy).
 
-### Sesión 1 · Deporte (en curso)
+### Sesión 1 · Deporte
+```
+account 1─n sport_template (owner_account_id, null = oficial) 1─n sport_template_version
+event ─ sport_version_id → sport_template_version
+event 1─1 event_options (several_sports)
+event 1─n modality (sport_code, tie_rules jsonb) ; category.podium › modality.tie_rules › event_options.podium
+```
 - `sport_template.owner_account_id` (uuid, sin FK; `V20261220_1000`): null = deporte oficial; con valor, solo lo ve esa cuenta. Los datos de hoy no cambian.
 - «Crear deporte» copia las reglas de `OTHER` con el nombre dado (`CUSTOM_xxxxxxxx`, v1). Máx. 30 por cuenta; nombre único entre los visibles.
 - `event_options.several_sports` y `modality.sport_code` (`V20261220_1000_01`): modo «varios deportes»; solo se cambia sin grupos y cada prueba lleva su deporte.
@@ -67,4 +73,4 @@ Cada sesión escribe aquí su parte del modelo (tablas, relaciones, migración d
 
 ## Estado
 - 2026-12-19: diseño aprobado y dudas contestadas.
-- Sesión 1: hecho el selector con buscador, «Crear deporte» (propio del club) y fuera «Otro deporte». Hecho también: modo un deporte / varios (interruptor en Pruebas, deporte por prueba). Hecho también: escalera de advertencias con resumen y empates dentro de la prueba (página de la prueba). Falta: nombre del sitio de juego según el deporte (los textos fijos de «tapiz» aún no lo leen), página «Empates» de la categoría y bloquear «Cambiar prueba» con enfrentamientos jugados.
+- Sesión 1: hecho el selector con buscador, «Crear deporte» (propio del club) y fuera «Otro deporte». Hecho también: modo un deporte / varios (interruptor en Pruebas, deporte por prueba). Hecho también: escalera de advertencias con resumen y empates dentro de la prueba (página de la prueba). Falta: nombre del sitio de juego según el deporte (los textos fijos de «tapiz» aún no lo leen), página «Empates» de la categoría y que los textos lean el nombre del sitio de juego. «Cambiar deporte» de una prueba con enfrentamientos jugados ya se bloquea (`TEST_SPORT_LOCKED`).

@@ -6965,6 +6965,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo para los grupos de esta prueba; si la categoría tiene los suyos, mandan los de la categoría.';
 
   @override
+  String get errorTestSportLocked =>
+      'Con enfrentamientos jugados, la prueba no puede cambiar de deporte. Puedes editarla.';
+
+  @override
   String get setupSport => 'Deporte';
 
   @override

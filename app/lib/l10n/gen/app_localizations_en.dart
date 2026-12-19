@@ -6903,6 +6903,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only for the groups of this test; if the category has its own, the category rules.';
 
   @override
+  String get errorTestSportLocked =>
+      'With matches already played, the test cannot change sport. You can still edit it.';
+
+  @override
   String get setupSport => 'Sport';
 
   @override

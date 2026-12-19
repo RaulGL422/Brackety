@@ -10758,6 +10758,12 @@ abstract class AppLocalizations {
   /// **'Solo para los grupos de esta prueba; si la categoría tiene los suyos, mandan los de la categoría.'**
   String get testOwnTiesOn;
 
+  /// No description provided for @errorTestSportLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Con enfrentamientos jugados, la prueba no puede cambiar de deporte. Puedes editarla.'**
+  String get errorTestSportLocked;
+
   /// No description provided for @setupSport.
   ///
   /// In es, this message translates to:

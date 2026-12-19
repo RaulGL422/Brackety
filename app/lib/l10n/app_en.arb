@@ -2072,6 +2072,7 @@
   "testOwnTies": "This test breaks ties its own way",
   "testOwnTiesOff": "As the event does. A category may have its own.",
   "testOwnTiesOn": "Only for the groups of this test; if the category has its own, the category rules.",
+  "errorTestSportLocked": "With matches already played, the test cannot change sport. You can still edit it.",
   "setupSport": "Sport",
   "setupSportNoRules": "{name} (no rules yet)",
   "setupKindTitle": "What are you organising?",

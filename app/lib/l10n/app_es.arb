@@ -2920,6 +2920,7 @@
   "testOwnTies": "Esta prueba desempata a su manera",
   "testOwnTiesOff": "Como el evento. Una categoría puede tener los suyos.",
   "testOwnTiesOn": "Solo para los grupos de esta prueba; si la categoría tiene los suyos, mandan los de la categoría.",
+  "errorTestSportLocked": "Con enfrentamientos jugados, la prueba no puede cambiar de deporte. Puedes editarla.",
   "setupSport": "Deporte",
   "setupSportNoRules": "{name} (sin reglas todavía)",
   "@setupSportNoRules": {"placeholders": {"name": {"type": "String"}}},

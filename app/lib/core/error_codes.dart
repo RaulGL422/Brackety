@@ -84,6 +84,7 @@ String? errorCodeMessage(AppLocalizations l10n, String? code) => switch (code) {
   'PODIUM_INVALID' => l10n.podiumInvalid,
   'PODIUM_TWICE' => l10n.errorPodiumTwice,
   'POINTS_LIMIT_LOCKED' => l10n.errorPointsLimitLocked,
+  'TEST_SPORT_LOCKED' => l10n.errorTestSportLocked,
   'SPORTS_MODE_LOCKED' => l10n.errorSportsModeLocked,
   'SPORTS_MODE_OFF' => l10n.errorSportsModeOff,
   'SPORT_LIMIT' => l10n.errorSportLimit,

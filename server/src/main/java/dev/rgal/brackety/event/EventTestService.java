@@ -121,6 +121,10 @@ public class EventTestService {
             throw EventException.conflict(
                     "TEST_RULES_LOCKED", "A test with matches already started only changes its name.");
         }
+        if (!Objects.equals(blankToNull(t.sportCode()), test.getSportCode())
+                && eventRepository.hasStartedMatchesOf(test.getId())) {
+            throw EventException.conflict("TEST_SPORT_LOCKED", "A test with matches already started keeps its sport.");
+        }
         test.updateTest(t.name().strip(), individual, t.scoring(), t.minRestSeconds());
         // Only names: changing them never touches a score.
         test.setWarningReasons(t.warningReasons());
