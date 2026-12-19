@@ -75,6 +75,8 @@ class _CategoryPageState extends State<CategoryPage> {
     },
   );
   var _howChanged = false;
+  // The pages of «Cómo compite» redraw with what changes in them.
+  final _tick = ValueNotifier(0);
   var _nameReady = false;
 
   @override
@@ -98,6 +100,7 @@ class _CategoryPageState extends State<CategoryPage> {
     for (final c in [_name, _min, _max, _length]) {
       c.dispose();
     }
+    _tick.dispose();
     super.dispose();
   }
 
@@ -352,7 +355,21 @@ class _CategoryPageState extends State<CategoryPage> {
     );
   }
 
-  Widget _how() => CategoryHow(
+  void _change(VoidCallback f) {
+    setState(() {
+      _howChanged = true;
+      f();
+    });
+    _tick.value++;
+  }
+
+  void _openPart(HowPart part) => Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (_) => HowPartPage(part: part, tick: _tick, how: _how),
+    ),
+  );
+
+  CategoryHow _how() => CategoryHow(
     format: widget.format,
     teams: widget.teams,
     teamSize: _teamSize,
@@ -364,23 +381,14 @@ class _CategoryPageState extends State<CategoryPage> {
     podium: _podium,
     eventPodium: widget.eventPodium,
     testNames: widget.testNames,
-    onTeams: (on) => setState(() {
-      _howChanged = true;
-      _teamSize = on ? 3 : null;
-    }),
-    onGroups: (min, max, leg) => setState(() {
-      _howChanged = true;
+    onTeams: (on) => _change(() => _teamSize = on ? 3 : null),
+    onGroups: (min, max, leg) => _change(() {
       _minGroup = min;
       _maxGroup = max;
       _returnLeg = leg;
     }),
-    onMats: (m) => setState(() {
-      _howChanged = true;
-      _matMode = m;
-    }),
-    onPodium: (p) => setState(() {
-      _howChanged = true;
-      _podium = p;
-    }),
+    onMats: (m) => _change(() => _matMode = m),
+    onPodium: (p) => _change(() => _podium = p),
+    onOpen: _openPart,
   );
 }

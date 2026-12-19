@@ -6,7 +6,10 @@ import '../../events/data/event_category.dart';
 import '../../events/data/podium_rules.dart';
 import '../../events/data/settings_input.dart';
 import 'category_groups_field.dart';
+import 'participant_sheet_parts.dart' show SheetCard;
 import 'podium_fields.dart';
+
+enum HowPart { tests, format, mats, podium }
 
 /// «Cómo compite»: with tests, those and the medals; without them, the format and the mats too.
 class CategoryHow extends StatelessWidget {
@@ -27,6 +30,7 @@ class CategoryHow extends StatelessWidget {
     required this.onGroups,
     required this.onMats,
     required this.onPodium,
+    required this.onOpen,
   });
 
   final bool format;
@@ -44,134 +48,177 @@ class CategoryHow extends StatelessWidget {
   final void Function(int min, int max, bool returnLeg) onGroups;
   final ValueChanged<MatMode> onMats;
   final ValueChanged<PodiumRules?> onPodium;
+  final ValueChanged<HowPart> onOpen;
+
+  /// What «Cómo compite» offers: the format and the mats only without tests.
+  List<HowPart> get parts => [
+    if (format) ...[HowPart.format, HowPart.mats] else HowPart.tests,
+    HowPart.podium,
+  ];
+
+  String titleOf(AppLocalizations l10n, HowPart part) => switch (part) {
+    HowPart.tests => l10n.categoryTestsTitle,
+    HowPart.format => l10n.categoryFormatTitle,
+    HowPart.mats => l10n.categoryMatsTitle,
+    HowPart.podium => l10n.categoryPodium,
+  };
+
+  String _summary(AppLocalizations l10n, HowPart part) => switch (part) {
+    HowPart.tests =>
+      testNames.isEmpty ? l10n.categoryTestsNone : testNames.join(', '),
+    HowPart.format =>
+      minGroup == maxGroup
+          ? l10n.categoryGroupSize(maxGroup)
+          : l10n.categoryGroupSizes(minGroup, maxGroup),
+    HowPart.mats =>
+      matMode == MatMode.shared
+          ? l10n.categoryMatsShared
+          : l10n.categoryMatsOwn,
+    HowPart.podium =>
+      podium != null ? l10n.categoryPodiumOwn : l10n.categoryPodiumEvent,
+  };
+
+  /// The inside of one part, for its own page.
+  List<Widget> childrenOf(
+    BuildContext context,
+    AppLocalizations l10n,
+    HowPart part,
+  ) => switch (part) {
+    HowPart.tests => _tests(l10n),
+    HowPart.format => _format(context, l10n),
+    HowPart.mats => _mats(l10n),
+    HowPart.podium => _medals(l10n),
+  };
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Column(
       children: [
-        if (format) ...[_format(context, l10n), _mats(l10n)] else _tests(l10n),
-        _medals(l10n),
+        for (final part in parts)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(titleOf(l10n, part)),
+            subtitle: Text(_summary(l10n, part)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => onOpen(part),
+          ),
       ],
     );
   }
 
-  Widget _format(BuildContext context, AppLocalizations l10n) =>
-      CategorySection(
-        title: l10n.categoryFormatTitle,
-        children: [
-          TextFormField(
-            controller: length,
-            decoration: InputDecoration(
-              labelText: l10n.categoryMatchLength,
-              helperText: l10n.categoryMatchLengthHint,
-              helperMaxLines: 3,
-            ),
-            keyboardType: TextInputType.datetime,
-            validator: (v) =>
-                v == null || v.trim().isEmpty || parseMatchLength(v) != null
-                ? null
-                : l10n.settingsMatchLengthInvalid,
-          ),
-          // A team category stays editable as one even if the option went off.
-          if (teams || teamSize != null)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.categoryByTeams),
-              value: teamSize != null,
-              onChanged: onTeams,
-            ),
-          // Teams are always of 2 or 3 (Raul, 2026-11-13): nothing to choose.
-          Text(
-            l10n.categoryFormatGroupsTitle,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          CategoryGroupsField(
-            min: minGroup,
-            max: maxGroup,
-            returnLeg: returnLeg,
-            onChanged: onGroups,
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            enabled: false,
-            title: Text(l10n.categoryFormatElimination),
-            trailing: Text(l10n.categoryFormatEliminationSoon),
-          ),
-        ],
-      );
-
-  Widget _mats(AppLocalizations l10n) => CategorySection(
-    title: l10n.categoryMatsTitle,
-    children: [
-      ChoiceOf<MatMode>(
-        label: l10n.categoryMats,
-        value: matMode,
-        options: {
-          MatMode.own: l10n.categoryMatsOwn,
-          MatMode.shared: l10n.categoryMatsShared,
-        },
-        hint:
-            '${matMode == MatMode.shared ? l10n.categoryMatsSharedHint : l10n.categoryMatsOwnHint} '
-            '${l10n.categoryMatsLater}',
-        onChanged: onMats,
+  List<Widget> _format(BuildContext context, AppLocalizations l10n) => [
+    TextFormField(
+      controller: length,
+      decoration: InputDecoration(
+        labelText: l10n.categoryMatchLength,
+        helperText: l10n.categoryMatchLengthHint,
+        helperMaxLines: 3,
       ),
-    ],
-  );
-
-  Widget _tests(AppLocalizations l10n) => CategorySection(
-    title: l10n.categoryTestsTitle,
-    children: [
-      Text(
-        testNames.isEmpty
-            ? l10n.categoryTestsNone
-            : l10n.categoryTestsPlays(testNames.join(', ')),
+      keyboardType: TextInputType.datetime,
+      validator: (v) =>
+          v == null || v.trim().isEmpty || parseMatchLength(v) != null
+          ? null
+          : l10n.settingsMatchLengthInvalid,
+    ),
+    // A team category stays editable as one even if the option went off.
+    if (teams || teamSize != null)
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.categoryByTeams),
+        value: teamSize != null,
+        onChanged: onTeams,
       ),
-    ],
-  );
+    // Teams are always of 2 or 3 (Raul, 2026-11-13): nothing to choose.
+    Text(
+      l10n.categoryFormatGroupsTitle,
+      style: Theme.of(context).textTheme.titleSmall,
+    ),
+    CategoryGroupsField(
+      min: minGroup,
+      max: maxGroup,
+      returnLeg: returnLeg,
+      onChanged: onGroups,
+    ),
+    ListTile(
+      contentPadding: EdgeInsets.zero,
+      enabled: false,
+      title: Text(l10n.categoryFormatElimination),
+      trailing: Text(l10n.categoryFormatEliminationSoon),
+    ),
+  ];
 
-  Widget _medals(AppLocalizations l10n) => CategorySection(
-    title: l10n.categoryPodium,
-    initiallyExpanded: podium != null,
-    children: [
-      ChoiceOf<bool>(
-        label: l10n.categoryPodium,
-        value: podium != null,
-        options: {
-          false: l10n.categoryPodiumEvent,
-          true: l10n.categoryPodiumOwn,
-        },
-        onChanged: (own) => onPodium(own ? eventPodium : null),
-      ),
-      if (podium case final podium?) ...[
-        const SizedBox(height: AppSpacing.m),
-        PodiumFields(framed: false, value: podium, onChanged: onPodium),
-      ],
+  List<Widget> _mats(AppLocalizations l10n) => [
+    ChoiceOf<MatMode>(
+      label: l10n.categoryMats,
+      value: matMode,
+      options: {
+        MatMode.own: l10n.categoryMatsOwn,
+        MatMode.shared: l10n.categoryMatsShared,
+      },
+      hint:
+          '${matMode == MatMode.shared ? l10n.categoryMatsSharedHint : l10n.categoryMatsOwnHint} '
+          '${l10n.categoryMatsLater}',
+      onChanged: onMats,
+    ),
+  ];
+
+  List<Widget> _tests(AppLocalizations l10n) => [
+    Text(
+      testNames.isEmpty
+          ? l10n.categoryTestsNone
+          : l10n.categoryTestsPlays(testNames.join(', ')),
+    ),
+  ];
+
+  List<Widget> _medals(AppLocalizations l10n) => [
+    ChoiceOf<bool>(
+      label: l10n.categoryPodium,
+      value: podium != null,
+      options: {false: l10n.categoryPodiumEvent, true: l10n.categoryPodiumOwn},
+      onChanged: (own) => onPodium(own ? eventPodium : null),
+    ),
+    if (podium case final podium?) ...[
+      const SizedBox(height: AppSpacing.m),
+      PodiumFields(framed: false, value: podium, onChanged: onPodium),
     ],
-  );
+  ];
 }
 
-/// A part of «Cómo compite», folded away until it is needed.
-class CategorySection extends StatelessWidget {
-  const CategorySection({
+/// One part of «Cómo compite» as a page; it redraws when [tick] changes what [how] reads.
+class HowPartPage extends StatelessWidget {
+  const HowPartPage({
     super.key,
-    required this.title,
-    required this.children,
-    this.initiallyExpanded = false,
+    required this.part,
+    required this.tick,
+    required this.how,
   });
 
-  final String title;
-  final List<Widget> children;
-  final bool initiallyExpanded;
+  final HowPart part;
+  final Listenable tick;
+  final CategoryHow Function() how;
 
   @override
-  Widget build(BuildContext context) => ExpansionTile(
-    tilePadding: EdgeInsets.zero,
-    childrenPadding: const EdgeInsets.only(bottom: AppSpacing.m),
-    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-    initiallyExpanded: initiallyExpanded,
-    title: Text(title),
-    children: children,
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: tick,
+    builder: (context, _) {
+      final l10n = AppLocalizations.of(context);
+      final current = how();
+      return Scaffold(
+        appBar: AppBar(title: Text(current.titleOf(l10n, part))),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.l),
+              children: [
+                SheetCard(children: current.childrenOf(context, l10n, part)),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
   );
 }
 

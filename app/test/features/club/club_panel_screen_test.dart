@@ -1662,7 +1662,7 @@ void main() {
     expect(formatMatchLength(const Duration(minutes: 2, seconds: 5)), '2:05');
   });
 
-  // «Cómo compite» folds its parts away: the format holds the groups and the length.
+  // «Cómo compite» lists its parts, each a page: the format holds the groups and the length.
   Future<void> openFormat(WidgetTester tester) async {
     await tester.ensureVisible(find.text('Format'));
     await tester.tap(find.text('Format'));
@@ -1670,6 +1670,11 @@ void main() {
   }
 
   Future<void> tapOk(WidgetTester tester) async {
+    // «Format» is a page of its own: back to the category first.
+    if (find.widgetWithText(AppBar, 'Format').evaluate().isNotEmpty) {
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(find.text('Save').last);
     await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();
