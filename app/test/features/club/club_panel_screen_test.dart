@@ -29,7 +29,6 @@ import 'package:brackety/features/league/data/league_models.dart';
 import 'package:brackety/features/league/state/league_providers.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
 import 'package:brackety/features/match/data/scoring.dart';
-import 'package:brackety/features/match/ui/winner_tag.dart';
 import 'package:brackety/features/offline/state/offline_sync.dart';
 import 'package:brackety/features/staff/data/staff_repository.dart';
 import 'package:brackety/features/staff/data/temporary_access.dart';
@@ -107,10 +106,34 @@ class FakeClubRepository extends Fake implements ClubRepository {
   ) async {
     _refuse();
     savedOrganizations.add(organizations);
-    return [
+    final saved = [
       for (final (i, o) in organizations.indexed)
         Organization(id: o.id ?? 'o$i', name: o.name, shortName: o.shortName),
     ];
+    // Kept, as the server does: each club page reads the settings again.
+    final c = current;
+    current = EventSettings(
+      name: c.name,
+      date: c.date,
+      managersByMat: c.managersByMat,
+      matManagers: c.matManagers,
+      categories: c.categories,
+      matchLength: c.matchLength,
+      pointsLimit: c.pointsLimit,
+      attendancePoints: c.attendancePoints,
+      organizations: saved,
+      teamMatchLength: c.teamMatchLength,
+      teamPointsLimit: c.teamPointsLimit,
+      minRest: c.minRest,
+      superiorityGap: c.superiorityGap,
+      tests: c.tests,
+      teamCategories: c.teamCategories,
+      wildcards: c.wildcards,
+      sharedMats: c.sharedMats,
+      place: c.place,
+      podium: c.podium,
+    );
+    return saved;
   }
 
   @override
@@ -653,59 +676,22 @@ void main() {
       },
     );
 
-    testWidgets('the club opens a participant and sees each match on $device', (
-      tester,
-    ) async {
-      await pumpPanel(tester, size);
-      await tester.tap(find.text('Results').last);
-      await tester.pumpAndSettle();
+    // The sheet itself is tested in athlete_sheet_test.dart.
+    testWidgets(
+      'the club opens a participant\'s sheet from the results on $device',
+      (tester) async {
+        await pumpPanel(tester, size);
+        await tester.tap(find.text('Results').last);
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Zoe Test'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Zoe Test'));
+        await tester.pumpAndSettle();
 
-      expect(
-        find.text('Attendance 10 + matches 30 = 40 points'),
-        findsOneWidget,
-      );
-      // Red over blue, each with its points; «Wins» on Bea's line, though Zoe's is the record.
-      Finder line(String text) => find.descendant(
-        of: find.byType(ResultLine),
-        matching: find.text(text),
-      );
-      expect(
-        tester.getCenter(line('Wins')).dy,
-        moreOrLessEquals(tester.getCenter(line('15')).dy, epsilon: 2),
-      );
-      expect(
-        tester.getTopLeft(line('3')).dy,
-        lessThan(tester.getTopLeft(line('15')).dy),
-      );
-      expect(
-        find.textContaining('Lost · Mat 2 · Group 3 · 1 warning'),
-        findsOneWidget,
-      );
-      await tester.scrollUntilVisible(
-        find.textContaining('as a wildcard (no score)'),
-        100,
-        scrollable: find.byType(Scrollable).last,
-      );
-      expect(find.textContaining('as a wildcard (no score)'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('1 warning'),
-        -100,
-        scrollable: find.byType(Scrollable).last,
-      );
-
-      // Next to the points, how many warnings; unfolded, where, when and why.
-      await tester.tap(find.text('1 warning'));
-      await tester.pumpAndSettle();
-      expect(find.text('Warning · 0:35 · Agarre'), findsOneWidget);
-      expect(
-        find.text('Against Bea Test · Mat 2 · Group 3 · given by arbitro1'),
-        findsOneWidget,
-      );
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.widgetWithText(AppBar, 'Zoe Test'), findsOneWidget);
+        expect(find.text('See their matches'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('a league phase hands out no medals in live on $device', (
       tester,
@@ -963,7 +949,8 @@ void main() {
       );
       await openSettings(tester, 'staff');
       Future<void> tap(Finder finder) async {
-        await tester.ensureVisible(finder);
+        // Centred, so the phone's bottom bar does not cover it.
+        await Scrollable.ensureVisible(tester.element(finder), alignment: .5);
         await tester.pumpAndSettle();
         await tester.tap(finder);
         await tester.pumpAndSettle();
@@ -1517,6 +1504,11 @@ void main() {
     await tester.pumpAndSettle();
     await openSettings(tester, 'staff');
     await scrolledTo(tester, 'Add person');
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Add person')),
+      alignment: .5,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add person'));
     await tester.pumpAndSettle();
     expect(find.text('By QR'), findsOneWidget);
@@ -1597,8 +1589,9 @@ void main() {
     expect(find.textContaining('Attendance'), findsNothing);
     await tester.tap(find.text('Zoe Test'));
     await tester.pumpAndSettle();
-    expect(find.text('40 points'), findsOneWidget);
-    Navigator.of(tester.element(find.text('40 points'))).pop();
+    expect(find.widgetWithText(AppBar, 'Zoe Test'), findsOneWidget);
+    expect(find.textContaining('Attendance'), findsNothing);
+    Navigator.of(tester.element(find.byType(AppBar).last)).pop();
     await tester.pumpAndSettle();
 
     await openSettings(tester, 'event');
@@ -2084,7 +2077,11 @@ Future<void> editLucia(WidgetTester tester) async {
   await tester.tap(find.text('Lucia Test'));
   await tester.pumpAndSettle();
   final edit = find.widgetWithText(OutlinedButton, 'Edit');
-  await tester.ensureVisible(edit);
+  await tester.scrollUntilVisible(
+    edit,
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
   await tester.tap(edit);
   await tester.pumpAndSettle();
 }

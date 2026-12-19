@@ -134,7 +134,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Group 2'), findsOneWidget);
       final delete = find.text('Delete entry');
-      await tester.ensureVisible(delete);
+      await tester.scrollUntilVisible(
+        delete,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.tap(delete);
       await tester.pumpAndSettle();
       expect(find.text('Delete Alba Prueba?'), findsOneWidget);

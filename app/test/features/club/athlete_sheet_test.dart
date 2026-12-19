@@ -209,20 +209,41 @@ void main() {
         size,
         const ParticipantDetail(eventId: 'e1', participantId: 'p1'),
       );
+      final sheet = find.byType(Scrollable).first;
 
       expect(find.text('Finished: 2 in the group'), findsOneWidget);
-      expect(find.text('Group 2 · finished 2 of 2'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Group 2 · finished 2 of 2'),
+        200,
+        scrollable: sheet,
+      );
       // Wins and losses only: in a competition the points decide nothing.
       expect(find.text('2 won · 1 lost'), findsOneWidget);
       expect(find.text('Not needed (adult)'), findsNothing);
-      await tester.scrollUntilVisible(find.text('Silver of group 2'), 200);
+      await tester.scrollUntilVisible(
+        find.text('Silver of group 2'),
+        200,
+        scrollable: sheet,
+      );
       expect(find.text('Handed out at 11:52 by ayudante2'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Note · Se va al baño'), 200);
+      await tester.scrollUntilVisible(
+        find.text('Note · Se va al baño'),
+        200,
+        scrollable: sheet,
+      );
       expect(find.textContaining('Estrangulación'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Matches (1)'), 200);
+      await tester.scrollUntilVisible(
+        find.text('Matches (1)'),
+        200,
+        scrollable: sheet,
+      );
       expect(find.text('See their matches'), findsNothing);
 
-      await tester.scrollUntilVisible(find.text('Paid'), -200);
+      await tester.scrollUntilVisible(
+        find.text('Paid'),
+        -200,
+        scrollable: sheet,
+      );
       await tester.tap(find.text('Paid'));
       await tester.pumpAndSettle();
       expect(repository.marked, [('p1', true)]);

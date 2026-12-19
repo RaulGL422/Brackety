@@ -293,29 +293,22 @@ class _Header extends ConsumerWidget {
     );
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.l),
-      child: wide
-          ? Row(
-              spacing: AppSpacing.m,
-              children: [
-                title,
-                Expanded(child: search),
-                _RegisterButton(eventId: eventId),
-                menu,
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.s,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: title),
-                    menu,
-                  ],
-                ),
-                search,
-              ],
-            ),
+      // The list is narrow beside the sheet too: search goes under the title.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.s,
+        children: [
+          Row(
+            spacing: AppSpacing.s,
+            children: [
+              Expanded(child: title),
+              if (wide) _RegisterButton(eventId: eventId),
+              menu,
+            ],
+          ),
+          search,
+        ],
+      ),
     );
   }
 
