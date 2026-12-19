@@ -13362,12 +13362,6 @@ abstract class AppLocalizations {
   /// **'Reglamento de {sport}'**
   String rulebookOfSport(String sport);
 
-  /// No description provided for @rulebookByTest.
-  ///
-  /// In es, this message translates to:
-  /// **'Reglamentos de cada prueba'**
-  String get rulebookByTest;
-
   /// No description provided for @documentDescriptionTooLong.
   ///
   /// In es, this message translates to:

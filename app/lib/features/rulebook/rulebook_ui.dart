@@ -216,7 +216,6 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
           style: text.bodyLarge,
         ),
         _actions(l10n, current),
-        if (testId == null) ..._byTest(l10n, text),
       ],
     );
   }
@@ -246,30 +245,6 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
       ],
     ],
   );
-
-  /// The tests with a rulebook of their own; each is uploaded in its test.
-  List<Widget> _byTest(AppLocalizations l10n, TextTheme text) {
-    final tests = ref.watch(testRulebooksProvider(widget.eventId)).value;
-    if (tests == null || tests.isEmpty) return const [];
-    return [
-      const SizedBox(height: AppSpacing.m),
-      Text(l10n.rulebookByTest, style: text.titleSmall),
-      for (final t in tests)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.menu_book_outlined),
-          title: Text(t.testName),
-          subtitle: Text(t.fileName),
-          onTap: () => openRulebook(
-            context,
-            ref,
-            widget.eventId,
-            testId: t.testId,
-            title: t.testName,
-          ),
-        ),
-    ];
-  }
 
   Future<void> _upload() async {
     final l10n = AppLocalizations.of(context);

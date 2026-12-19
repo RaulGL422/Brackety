@@ -124,6 +124,19 @@ class SettingsSectionPage extends StatelessWidget {
         spacing: AppSpacing.xl,
         children: [
           RulebookSection(eventId: eventId, sport: settings.discipline),
+          for (final test in settings.tests)
+            if (test.id case final id?)
+              Column(
+                key: ValueKey(id),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    test.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  RulebookSection(eventId: eventId, testId: id),
+                ],
+              ),
           DocumentsSection(eventId: eventId),
         ],
       ),
