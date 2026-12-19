@@ -2683,5 +2683,9 @@
   "categoryFewEnrolled": "Too few for a group: join this division with another or make the groups by hand.",
   "categoryBandTitle": "{min}-{max} years old",
   "@categoryBandTitle": {"placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
-  "entriesUnpaid": "Not paid"
+  "entriesUnpaid": "Not paid",
+  "prizesOrder": "Order in Podiums",
+  "prizesOrderHint": "How whoever hands out the medals sees the list. Helpers cannot change it.",
+  "prizesOrderLatest": "Latest first",
+  "prizesOrderCategory": "By category"
 }

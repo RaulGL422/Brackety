@@ -79,6 +79,7 @@ class MyEvent {
     this.leagueClosed = false,
     this.phasesAhead = const [],
     this.givesMedals = true,
+    this.podiumsByCategory = false,
   }) : leagueId = leagueId ?? id,
        leagueName = leagueName ?? name;
 
@@ -115,6 +116,7 @@ class MyEvent {
         PlannedPhase.fromJson(p as Map<String, dynamic>),
     ],
     givesMedals: json['givesMedals'] as bool? ?? true,
+    podiumsByCategory: json['podiumsByCategory'] as bool? ?? false,
   );
 
   final String id;
@@ -165,6 +167,9 @@ class MyEvent {
 
   /// False with «Sin premios»: no medals to hand out, no Podios.
   final bool givesMedals;
+
+  /// The club lists the Podios by category instead of the latest first.
+  final bool podiumsByCategory;
 
   /// Where it is held; null: not said.
   final String? place;
