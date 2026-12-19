@@ -78,6 +78,7 @@ class MyEvent {
     this.plannedPhases,
     this.leagueClosed = false,
     this.phasesAhead = const [],
+    this.givesMedals = true,
   }) : leagueId = leagueId ?? id,
        leagueName = leagueName ?? name;
 
@@ -113,6 +114,7 @@ class MyEvent {
       for (final p in json['phasesAhead'] as List? ?? const [])
         PlannedPhase.fromJson(p as Map<String, dynamic>),
     ],
+    givesMedals: json['givesMedals'] as bool? ?? true,
   );
 
   final String id;
@@ -160,6 +162,9 @@ class MyEvent {
 
   /// Whether a group or a team may be filled in with wildcards; an older server always allowed them.
   final bool wildcards;
+
+  /// False with «Sin premios»: no medals to hand out, no Podios.
+  final bool givesMedals;
 
   /// Where it is held; null: not said.
   final String? place;

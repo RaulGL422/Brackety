@@ -8665,4 +8665,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get prizesByStandingHint =>
       'Próximamente: medallas por la clasificación de la categoría.';
+
+  @override
+  String rulebookOfSport(String sport) {
+    return 'Reglamento de $sport';
+  }
+
+  @override
+  String get rulebookByTest => 'Reglamentos de cada prueba';
 }

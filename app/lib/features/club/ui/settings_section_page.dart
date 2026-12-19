@@ -127,7 +127,7 @@ class SettingsSectionPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.xl,
         children: [
-          RulebookSection(eventId: eventId),
+          RulebookSection(eventId: eventId, sport: settings.discipline),
           DocumentsSection(eventId: eventId),
         ],
       ),

@@ -2511,5 +2511,8 @@
   "prizesByGroup": "By group",
   "prizesByGroupHint": "Each group gives its medals by its standings.",
   "prizesByStanding": "By standings",
-  "prizesByStandingHint": "Coming soon: medals by the category's standings."
+  "prizesByStandingHint": "Coming soon: medals by the category's standings.",
+  "rulebookOfSport": "Rulebook of {sport}",
+  "@rulebookOfSport": {"placeholders": {"sport": {"type": "String"}}},
+  "rulebookByTest": "Rulebooks of each test"
 }

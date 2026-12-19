@@ -107,7 +107,8 @@ public class EventService {
                                             .map(p -> new MyEventResponse.PlannedPhase(
                                                     p.number(), p.name(), p.date(), p.place(), p.discipline()))
                                             .toList()
-                                    : List.of());
+                                    : List.of(),
+                            options.of(event).podium().givesMedals());
                 })
                 .toList();
     }

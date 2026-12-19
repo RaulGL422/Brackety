@@ -3442,5 +3442,8 @@
   "prizesByGroup": "Por grupo",
   "prizesByGroupHint": "Cada grupo reparte sus medallas según su clasificación.",
   "prizesByStanding": "Por clasificación",
-  "prizesByStandingHint": "Próximamente: medallas por la clasificación de la categoría."
+  "prizesByStandingHint": "Próximamente: medallas por la clasificación de la categoría.",
+  "rulebookOfSport": "Reglamento de {sport}",
+  "@rulebookOfSport": {"placeholders": {"sport": {"type": "String"}}},
+  "rulebookByTest": "Reglamentos de cada prueba"
 }

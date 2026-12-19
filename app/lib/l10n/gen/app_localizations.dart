@@ -13373,6 +13373,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Próximamente: medallas por la clasificación de la categoría.'**
   String get prizesByStandingHint;
+
+  /// No description provided for @rulebookOfSport.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamento de {sport}'**
+  String rulebookOfSport(String sport);
+
+  /// No description provided for @rulebookByTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamentos de cada prueba'**
+  String get rulebookByTest;
 }
 
 class _AppLocalizationsDelegate
