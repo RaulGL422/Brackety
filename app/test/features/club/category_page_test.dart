@@ -59,7 +59,7 @@ void main() {
   }
 
   Future<void> type(WidgetTester tester, String label, String text) async {
-    final field = find.widgetWithText(TextFormField, label);
+    final field = find.widgetWithText(TextFormField, label).first;
     await tester.ensureVisible(field);
     await tester.enterText(field, text);
     await tester.pumpAndSettle();

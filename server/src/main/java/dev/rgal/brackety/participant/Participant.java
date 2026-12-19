@@ -3,6 +3,7 @@ package dev.rgal.brackety.participant;
 import dev.rgal.brackety.event.CategoryDivision;
 import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventCategory;
+import dev.rgal.brackety.event.Sex;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -143,7 +144,9 @@ public class Participant {
         if (categoryId != null) {
             return categories.stream().filter(c -> c.getId().equals(categoryId)).findFirst();
         }
-        return byAge(event, categories).stream().filter(c -> c.fits(this)).findFirst();
+        return byAge(event, categories).stream()
+                .filter(c -> c.fits(heightCm, weightKg, getSex()))
+                .findFirst();
     }
 
     /** What is still to write down for them to fit a class of their ages; empty when they compete or no class asks. */
@@ -152,7 +155,7 @@ public class Participant {
             return Optional.empty();
         }
         return byAge(event, categories).stream()
-                .flatMap(c -> c.missing(this).stream())
+                .flatMap(c -> c.missing(heightCm, weightKg, getSex()).stream())
                 .findFirst();
     }
 

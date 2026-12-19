@@ -1,6 +1,5 @@
 package dev.rgal.brackety.event;
 
-import dev.rgal.brackety.participant.Participant;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -12,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -233,15 +233,14 @@ public class EventCategory {
     }
 
     /** Fits every level; with none, everyone of its ages does. */
-    public boolean fits(Participant participant) {
-        return divisions.stream()
-                .allMatch(d -> d.fits(participant.getHeightCm(), participant.getWeightKg(), participant.getSex()));
+    public boolean fits(Integer heightCm, BigDecimal weightKg, Sex sex) {
+        return divisions.stream().allMatch(d -> d.fits(heightCm, weightKg, sex));
     }
 
-    /** The first level that cannot say yet whether the participant fits, for «falta el peso». */
-    public Optional<CategoryDivision.Measure> missing(Participant participant) {
+    /** The first level that cannot say yet whether someone fits, for «falta el peso». */
+    public Optional<CategoryDivision.Measure> missing(Integer heightCm, BigDecimal weightKg, Sex sex) {
         return divisions.stream()
-                .filter(d -> !d.known(participant.getHeightCm(), participant.getWeightKg(), participant.getSex()))
+                .filter(d -> !d.known(heightCm, weightKg, sex))
                 .map(CategoryDivision::measure)
                 .findFirst();
     }

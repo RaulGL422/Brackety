@@ -1,6 +1,6 @@
 package dev.rgal.brackety.participant.dto;
 
-import dev.rgal.brackety.participant.Sex;
+import dev.rgal.brackety.event.Sex;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;

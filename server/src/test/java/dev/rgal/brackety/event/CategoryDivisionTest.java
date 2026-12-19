@@ -3,7 +3,6 @@ package dev.rgal.brackety.event;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.rgal.brackety.event.CategoryDivision.Measure;
-import dev.rgal.brackety.participant.Sex;
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;

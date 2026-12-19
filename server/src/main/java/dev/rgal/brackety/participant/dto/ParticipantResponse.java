@@ -1,7 +1,7 @@
 package dev.rgal.brackety.participant.dto;
 
 import dev.rgal.brackety.event.CategoryDivision.Measure;
-import dev.rgal.brackety.participant.Sex;
+import dev.rgal.brackety.event.Sex;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
