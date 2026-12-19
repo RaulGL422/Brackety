@@ -6,6 +6,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+- Ajustes › Evento: con pruebas ya no sale «Más opciones» (descanso mínimo y demás): cada prueba lleva lo suyo.
 - Personal del tapiz: «Documentos» abre una sola hoja con los reglamentos (el de la prueba actual primero) y los documentos de interés, como en la propuesta. El selector de deporte es una página con buscador, contador y «Crear deporte». «Cómo compite» de una categoría son filas que abren su página.
 - Ajustes › Categorías: una fila por categoría y, dentro, Divisiones por niveles (sexo, peso, estatura) con los tramos de cada sexo y el resultado con inscritos, como en la propuesta.
 - Ajustes › Reglamento y documentos en tarjetas, como en la propuesta (reglamento general, el de cada prueba y documentos de interés). Ajustes › Evento ya no trae el bloque «Combates» cuando el evento tiene pruebas.
