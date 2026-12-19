@@ -959,13 +959,15 @@ void main() {
           await tester.pumpAndSettle();
           await tester.scrollUntilVisible(finder, 100, scrollable: down.first);
         }
+        // Its own list, or the page's when the text also shows outside one.
+        final within = find.ancestor(of: finder, matching: down);
         await tester.dragUntilVisible(
-          finder.hitTestable(),
-          find.ancestor(of: finder, matching: down).first,
+          finder.hitTestable().first,
+          within.evaluate().isEmpty ? down.first : within.first,
           const Offset(0, -100),
         );
         await tester.pumpAndSettle();
-        await tester.tap(finder);
+        await tester.tap(finder.hitTestable().first);
         await tester.pumpAndSettle();
       }
 
