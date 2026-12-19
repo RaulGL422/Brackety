@@ -16,6 +16,8 @@ void main() {
     'desktop': Size(1440, 900),
   };
 
+  List<EventCategory>? popped;
+
   Future<void> open(
     WidgetTester tester,
     Size size, {
@@ -37,18 +39,19 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(
-            onPressed: () => Navigator.of(context).push<List<EventCategory>>(
-              MaterialPageRoute(
-                builder: (_) => CategoryPage(
-                  initial: initial,
-                  taken: taken,
-                  format: format,
-                  testNames: const ['Katas', 'Combate'],
-                  teams: true,
-                  eventPodium: PodiumRules.standard,
+            onPressed: () async =>
+                popped = await Navigator.of(context).push<List<EventCategory>>(
+                  MaterialPageRoute(
+                    builder: (_) => CategoryPage(
+                      initial: initial,
+                      taken: taken,
+                      format: format,
+                      testNames: const ['Katas', 'Combate'],
+                      teams: true,
+                      eventPodium: PodiumRules.standard,
+                    ),
+                  ),
                 ),
-              ),
-            ),
             child: const Text('abrir'),
           ),
         ),
@@ -123,6 +126,36 @@ void main() {
     });
   }
 
+  testWidgets('saving a band keeps each category as it was', (tester) async {
+    final own = [
+      for (final c in band)
+        EventCategory(
+          id: c.id,
+          name: c.name,
+          minAge: c.minAge,
+          maxAge: c.maxAge,
+          matMode: c.id == 'b' ? MatMode.shared : MatMode.own,
+          divisions: c.divisions,
+        ),
+    ];
+    await open(tester, sizes['desktop']!, initial: own);
+    await tester.scrollUntilVisible(
+      find.text('Guardar'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tapText(tester, 'Guardar');
+    expect(popped!.map((c) => c.id), ['a', 'b', 'c', 'd']);
+    expect(popped!.map((c) => c.name), band.map((c) => c.name));
+    expect(popped![1].matMode, MatMode.shared);
+    expect(popped![0].matMode, MatMode.own);
+  });
+
   testWidgets('a new category with no levels is one and accepts', (
     tester,
   ) async {
@@ -156,7 +189,16 @@ void main() {
       find.textContaining('Coincide con «Infantil Mujer»'),
       findsOneWidget,
     );
-    await tester.ensureVisible(find.text('Guardar'));
+    await tester.scrollUntilVisible(
+      find.text('Guardar'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(
       tester
           .widget<FilledButton>(find.widgetWithText(FilledButton, 'Guardar'))

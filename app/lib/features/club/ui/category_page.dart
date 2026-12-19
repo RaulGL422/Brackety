@@ -74,7 +74,6 @@ class _CategoryPageState extends State<CategoryPage> {
       null => '',
     },
   );
-  var _howChanged = false;
   // The pages of «Cómo compite» redraw with what changes in them.
   final _tick = ValueNotifier(0);
   var _nameReady = false;
@@ -82,7 +81,7 @@ class _CategoryPageState extends State<CategoryPage> {
   @override
   void initState() {
     super.initState();
-    _length.addListener(() => _howChanged = true);
+    _length.addListener(() => _change(() {}));
   }
 
   @override
@@ -125,10 +124,15 @@ class _CategoryPageState extends State<CategoryPage> {
   String _nameOf(AppLocalizations l10n, List<CategoryDivision> path) =>
       path.isEmpty
       ? _name.text.trim()
-      : '${_name.text.trim()} ${divisionsText(l10n, path)}';
+      : '${_name.text.trim()} ${nameSuffix(l10n, path)}';
 
   /// Why it cannot be saved as it is: a clash with another category.
   String? _problem(AppLocalizations l10n) {
+    // Its field is on another page: said here, or it would be saved as none.
+    if (_length.text.trim().isNotEmpty &&
+        parseMatchLength(_length.text) == null) {
+      return l10n.settingsMatchLengthInvalid;
+    }
     final min = int.tryParse(_min.text);
     final max = int.tryParse(_max.text);
     if (min == null || max == null) return null;
@@ -149,44 +153,33 @@ class _CategoryPageState extends State<CategoryPage> {
     if (!_form.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context);
     if (_problem(l10n) != null) return;
-    T pick<T>(T mine, EventCategory? from, T Function(EventCategory) of) =>
-        _howChanged || from == null ? mine : of(from);
-    Navigator.of(context).pop([
-      for (final path in _made)
-        () {
-          final saved = _saved(path);
-          final from = saved ?? _first;
-          return EventCategory(
-            id: saved?.id,
-            name: _nameOf(l10n, path),
-            minAge: int.parse(_min.text),
-            maxAge: int.parse(_max.text),
-            teamSize: pick(_teamSize, from, (c) => c.teamSize),
-            minGroupSize: pick(
-              _minGroup,
-              from,
-              (c) => c.minGroupSize ?? _minGroup,
-            ),
-            maxGroupSize: pick(
-              _maxGroup,
-              from,
-              (c) => c.maxGroupSize ?? _maxGroup,
-            ),
-            returnLeg: pick(_returnLeg, from, (c) => c.returnLeg ?? _returnLeg),
-            matchLength: pick(
-              _length.text.trim().isEmpty
-                  ? null
-                  : parseMatchLength(_length.text),
-              from,
-              (c) => c.matchLength,
-            ),
-            testIds: saved?.testIds ?? from?.testIds ?? const [],
-            matMode: pick(_matMode, from, (c) => c.matMode),
-            podium: pick(_podium, from, (c) => c.podium),
-            divisions: path,
-          );
-        }(),
-    ]);
+    Navigator.of(context).pop([for (final path in _made) _leaf(l10n, path)]);
+  }
+
+  /// A way of competing left as the band showed it stays each category's own.
+  EventCategory _leaf(AppLocalizations l10n, List<CategoryDivision> path) {
+    final saved = _saved(path);
+    final first = _first;
+    T pick<T>(T mine, T Function(EventCategory) of) =>
+        saved == null || first == null || mine != of(first) ? mine : of(saved);
+    return EventCategory(
+      id: saved?.id,
+      name: _nameOf(l10n, path),
+      minAge: int.parse(_min.text),
+      maxAge: int.parse(_max.text),
+      teamSize: pick(_teamSize, (c) => c.teamSize),
+      minGroupSize: pick(_minGroup, (c) => c.minGroupSize ?? 3),
+      maxGroupSize: pick(_maxGroup, (c) => c.maxGroupSize ?? 5),
+      returnLeg: pick(_returnLeg, (c) => c.returnLeg ?? false),
+      matchLength: pick(
+        _length.text.trim().isEmpty ? null : parseMatchLength(_length.text),
+        (c) => c.matchLength,
+      ),
+      testIds: (saved ?? first)?.testIds ?? const [],
+      matMode: pick(_matMode, (c) => c.matMode),
+      podium: pick(_podium, (c) => c.podium),
+      divisions: path,
+    );
   }
 
   Future<void> _editLevel(int? index) async {
@@ -357,7 +350,6 @@ class _CategoryPageState extends State<CategoryPage> {
 
   void _change(VoidCallback f) {
     setState(() {
-      _howChanged = true;
       f();
     });
     _tick.value++;

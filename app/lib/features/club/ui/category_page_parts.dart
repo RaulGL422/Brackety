@@ -116,6 +116,7 @@ class CategoryHow extends StatelessWidget {
         helperMaxLines: 3,
       ),
       keyboardType: TextInputType.datetime,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
       validator: (v) =>
           v == null || v.trim().isEmpty || parseMatchLength(v) != null
           ? null

@@ -125,20 +125,25 @@ void main() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Consumer(
-            builder: (context, ref, _) => TextButton(
-              onPressed: () =>
-                  openStaffDocuments(context, ref, 'e1', currentTest: 'Lucha'),
-              child: const Text('open'),
-            ),
+            builder: (context, ref, _) {
+              // The screen that offers the sheet has the documents loaded.
+              ref.watch(documentsProvider('e1'));
+              return TextButton(
+                onPressed: () => openStaffDocuments(
+                  context,
+                  ref,
+                  'e1',
+                  currentTest: 'Lucha',
+                ),
+                child: const Text('open'),
+              );
+            },
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.runAsync(() async {
-      await tester.tap(find.text('open'));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
+    await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
     expect(find.text('Rulebooks'), findsOneWidget);

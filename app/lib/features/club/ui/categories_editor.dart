@@ -12,6 +12,7 @@ import '../../events/data/event_category.dart';
 import '../../events/data/event_test.dart';
 import '../../events/data/participant.dart';
 import '../../events/data/podium_rules.dart';
+import '../../events/data/settings_input.dart';
 import '../../events/state/club_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
 import 'category_division_text.dart';
@@ -196,7 +197,8 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
     return [
       '${l10n.categoryEnrolled(total)}'
           ' · ${c.isTeam ? l10n.categoryTeams : l10n.categoryIndividual}'
-          ' · ${_groups(l10n, c)}',
+          ' · ${_groups(l10n, c)}'
+          '${c.matchLength == null ? '' : ' · ${l10n.categoryOwnLength(formatMatchLength(c.matchLength!))}'}',
       if (levels.isNotEmpty)
         levels
             .map(
@@ -208,6 +210,9 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
             )
             .join(' › '),
       _matsAndPodium(l10n, c),
+      if (levels.isNotEmpty &&
+          band.any((b) => (enrolled[b.id] ?? 0) < (b.minGroupSize ?? 3)))
+        l10n.categoryFewEnrolled,
     ].join('\n');
   }
 

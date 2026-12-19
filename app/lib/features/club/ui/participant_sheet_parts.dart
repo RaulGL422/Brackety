@@ -108,6 +108,8 @@ class SheetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card.outlined(
     margin: EdgeInsets.zero,
+    // It holds several controls: each is read on its own.
+    semanticContainer: false,
     child: Padding(
       padding: const EdgeInsets.all(AppSpacing.l),
       child: Column(
