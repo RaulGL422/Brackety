@@ -26,6 +26,7 @@ import 'package:brackety/features/group_standings/state/podium_deliveries.dart';
 import 'package:brackety/features/grouping/data/grouping_models.dart';
 import 'package:brackety/features/grouping/state/grouping_providers.dart';
 import 'package:brackety/features/league/data/league_models.dart';
+import 'package:brackety/features/league/data/league_repository.dart';
 import 'package:brackety/features/league/state/league_providers.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
 import 'package:brackety/features/match/data/scoring.dart';
@@ -375,6 +376,7 @@ void main() {
             staff ?? FakeStaffRepository(),
           ),
           myEventsProvider.overrideWith((ref) async => [me ?? event]),
+          sportsProvider.overrideWith((ref) async => const []),
           temporaryAccessesProvider.overrideWith((ref, _) async => []),
           exportAuditProvider.overrideWith((ref, _) async => audit),
           leagueProvider.overrideWith(
@@ -906,7 +908,7 @@ void main() {
     ) async {
       final repository = FakeClubRepository(settings);
       await pumpPanel(tester, size, repository: repository);
-      await openSettings(tester, 'warnings');
+      await openSettings(tester, 'tests');
       await tester.scrollUntilVisible(
         find.text('New reason'),
         200,

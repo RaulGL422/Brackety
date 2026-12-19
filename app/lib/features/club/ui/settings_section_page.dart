@@ -18,7 +18,6 @@ import 'prizes_editor.dart';
 import 'settings_area.dart';
 import 'settings_tab.dart';
 import 'tests_editor.dart';
-import 'warning_reasons_editor.dart';
 
 /// One page of Ajustes: its title and what it edits.
 class SettingsSectionPage extends StatelessWidget {
@@ -91,10 +90,6 @@ class SettingsSectionPage extends StatelessWidget {
         settings: settings,
       ),
       SettingsSection.podiums => PodiumEditor(
-        eventId: eventId,
-        settings: settings,
-      ),
-      SettingsSection.warnings => WarningReasonsEditor(
         eventId: eventId,
         settings: settings,
       ),
@@ -223,7 +218,6 @@ class _Title extends ConsumerWidget {
     SettingsSection.categories => l10n.settingsAboutCategories,
     SettingsSection.tests => l10n.settingsAboutTests,
     SettingsSection.podiums => l10n.settingsAboutPodiums,
-    SettingsSection.warnings => l10n.settingsAboutWarnings,
     SettingsSection.staff => l10n.settingsAboutStaff,
     SettingsSection.organizations => l10n.settingsAboutOrganizations,
     SettingsSection.downloads => l10n.settingsAboutDownloads,

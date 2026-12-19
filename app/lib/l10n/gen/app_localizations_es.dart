@@ -219,10 +219,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las pruebas que disputa cada categoría, en orden.';
 
   @override
-  String get settingsAboutWarnings =>
-      'Los motivos entre los que elige el encargado al advertir.';
-
-  @override
   String get settingsAboutStaff => 'Quién te ayuda y qué puede hacer cada uno.';
 
   @override
@@ -3943,9 +3939,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Casi todas usan el general; elige \"Propio\" solo en las que den otras medallas.';
 
   @override
-  String get warningReasonsTitle => 'Motivos de advertencia';
-
-  @override
   String get warningReasonsSportHint =>
       'Los del deporte. El encargado los elige con un toque; para otro, escribe el suyo. Cambia la lista para este evento.';
 
@@ -5603,10 +5596,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get settingsSectionWarningsHint =>
-      'Los que elige el encargado al advertir';
-
-  @override
   String settingsSectionOrganizationsHint(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6604,7 +6593,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get testOwnReasonsOff =>
-      'Usa la lista global del evento (si la cambias, esta prueba la sigue):';
+      'Usa las advertencias generales (si las cambias, esta prueba las sigue):';
 
   @override
   String get testReasons => 'Motivos';
@@ -6955,6 +6944,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errorTestSportLocked =>
       'Con enfrentamientos jugados, la prueba no puede cambiar de deporte. Puedes editarla.';
+
+  @override
+  String get testsGeneralWarnings => 'Advertencias generales';
 
   @override
   String get setupSport => 'Deporte';

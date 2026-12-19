@@ -219,10 +219,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The tests each category disputes, in order.';
 
   @override
-  String get settingsAboutWarnings =>
-      'The reasons the mat manager picks from when warning.';
-
-  @override
   String get settingsAboutStaff => 'Who helps you and what each one may do.';
 
   @override
@@ -3902,9 +3898,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Most use the general one; pick \"Its own\" only where other medals are given.';
 
   @override
-  String get warningReasonsTitle => 'Warning reasons';
-
-  @override
   String get warningReasonsSportHint =>
       'The sport\'s. The mat manager picks one with a tap, or types another. Change the list for this event.';
 
@@ -5555,10 +5548,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsSectionWarningsHint =>
-      'What the mat manager picks when warning';
-
-  @override
   String settingsSectionOrganizationsHint(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6543,7 +6532,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testOwnReasonsOff =>
-      'Uses the event\'s global list (if you change it, this test follows it):';
+      'Uses the general warnings (if you change them, this test follows them):';
 
   @override
   String get testReasons => 'Reasons';
@@ -6893,6 +6882,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorTestSportLocked =>
       'With matches already played, the test cannot change sport. You can still edit it.';
+
+  @override
+  String get testsGeneralWarnings => 'General warnings';
 
   @override
   String get setupSport => 'Sport';
