@@ -931,7 +931,8 @@ void main() {
     });
   }
 
-  for (final MapEntry(key: device, value: size) in sizes.entries) {
+  // The whole round on wide screens; each staff page on a phone is in staff_pages_test.dart.
+  for (final MapEntry(key: device, value: size) in sizes.entries.skip(1)) {
     testWidgets('the club invites, cancels and removes staff on $device', (
       tester,
     ) async {
