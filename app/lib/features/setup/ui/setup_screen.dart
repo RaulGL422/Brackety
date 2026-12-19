@@ -294,6 +294,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         SetupMode.phase => l10n.setupPrepare,
       };
 
+  bool _needsSport(SetupDraft d) =>
+      _step == SetupStep.event &&
+      d.mode != SetupMode.league &&
+      d.discipline == null;
+
   /// «Atrás» and «Siguiente» right after the step, where the eye ends (Raul, 2026-12-14: not in
   /// a bar at the bottom of the window).
   Widget _nav(
@@ -304,9 +309,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     final last = d.step >= _steps.length - 1;
     final blocked =
         (last && setupProblems(l10n, d, phaseCategories).isNotEmpty) ||
-        (_step == SetupStep.event &&
-            d.mode != SetupMode.league &&
-            d.discipline == null);
+        _needsSport(d);
     final next = FilledButton(
       onPressed: _busy || blocked
           ? null
