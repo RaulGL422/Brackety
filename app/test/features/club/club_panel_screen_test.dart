@@ -1737,6 +1737,8 @@ void main() {
       expect(find.textContaining('· teams'), findsNothing);
       expect(find.textContaining('· Teams of 2 or 3'), findsOneWidget);
       expect(find.textContaining('· groups'), findsNWidgets(2));
+      // Where their groups are, from «Tapices».
+      expect(find.textContaining('· groups · Mat 1'), findsNWidgets(2));
       await tester.tap(find.text('Add category'));
       await tester.pumpAndSettle();
       await tester.enterText(

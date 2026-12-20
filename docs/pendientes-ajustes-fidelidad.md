@@ -8,12 +8,9 @@ de abajo salvo lo que sigue. Visto en móvil oscuro; claro y escritorio, solo un
 
 ## Falta: necesita servidor (otra PR)
 - [ ] Premios «Por clasificación» y «Premios especiales: Mejor club».
-- [ ] Nuevo documento: visible para los 7 papeles (hoy Ayudante y Encargado).
-- [ ] Club: en cada inscrito, «acabó 1.º», «Descalificado» o «en cola».
 - [ ] Clubes: «El club organizador» primero (no hay dato que lo marque).
 
 ## Falta: solo app
-- [ ] Categorías: el tapiz en cada fila.
 - [ ] «Guardar» en Premios (hoy guarda al cambiar, como el resto de Ajustes).
 - [ ] Sin comparar con capturas: un solo deporte (Config. Deporte, «Reglamento de {deporte}»), «Elegir deporte», nivel, ficha del deportista, acceso por QR y tableta.
 

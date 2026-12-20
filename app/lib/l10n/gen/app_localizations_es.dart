@@ -9686,4 +9686,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rulebookGeneralAbout => 'Las normas comunes a todo el evento.';
+
+  @override
+  String get clubsEntrantWaiting => 'en cola';
+
+  @override
+  String clubsEntrantPlaying(int position) {
+    return 'va $position.º';
+  }
+
+  @override
+  String clubsEntrantFinished(int position) {
+    return 'acabó $position.º';
+  }
+
+  @override
+  String get clubsEntrantDisqualified => 'Descalificado en un enfrentamiento';
+
+  @override
+  String categoryRowMats(int count, String mats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tapices $mats',
+      one: 'Tapiz $mats',
+    );
+    return '$_temp0';
+  }
 }

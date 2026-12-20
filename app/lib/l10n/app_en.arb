@@ -2836,5 +2836,13 @@
   "tieCriteriaTitle": "Criteria, in order",
   "criterionDown": "Move “{name}” down",
   "@criterionDown": {"placeholders": {"name": {"type": "String"}}},
-  "rulebookGeneralAbout": "The rules common to the whole event."
+  "rulebookGeneralAbout": "The rules common to the whole event.",
+  "clubsEntrantWaiting": "waiting",
+  "clubsEntrantPlaying": "in place {position}",
+  "@clubsEntrantPlaying": {"placeholders": {"position": {"type": "int"}}},
+  "clubsEntrantFinished": "finished in place {position}",
+  "@clubsEntrantFinished": {"placeholders": {"position": {"type": "int"}}},
+  "clubsEntrantDisqualified": "Disqualified in a match",
+  "categoryRowMats": "{count, plural, =1{Mat {mats}} other{Mats {mats}}}",
+  "@categoryRowMats": {"placeholders": {"count": {"type": "int"}, "mats": {"type": "String"}}}
 }

@@ -3764,5 +3764,13 @@
   "tieCriteriaTitle": "Criterios, en orden",
   "criterionDown": "Bajar «{name}»",
   "@criterionDown": {"placeholders": {"name": {"type": "String"}}},
-  "rulebookGeneralAbout": "Las normas comunes a todo el evento."
+  "rulebookGeneralAbout": "Las normas comunes a todo el evento.",
+  "clubsEntrantWaiting": "en cola",
+  "clubsEntrantPlaying": "va {position}.º",
+  "@clubsEntrantPlaying": {"placeholders": {"position": {"type": "int"}}},
+  "clubsEntrantFinished": "acabó {position}.º",
+  "@clubsEntrantFinished": {"placeholders": {"position": {"type": "int"}}},
+  "clubsEntrantDisqualified": "Descalificado en un enfrentamiento",
+  "categoryRowMats": "{count, plural, =1{Tapiz {mats}} other{Tapices {mats}}}",
+  "@categoryRowMats": {"placeholders": {"count": {"type": "int"}, "mats": {"type": "String"}}}
 }

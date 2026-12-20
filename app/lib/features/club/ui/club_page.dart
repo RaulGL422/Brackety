@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/download/file_download.dart';
 import '../../../core/status_tag.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/data/entrant_state.dart';
 import '../../events/data/measure_rules.dart';
 import '../../events/data/participant.dart';
 import '../../events/state/club_providers.dart';
@@ -38,6 +39,7 @@ class ClubPage extends ConsumerWidget {
         ref.watch(myEventProvider(eventId)).value?.measures ??
         const MeasureRules();
     final groups = ref.watch(groupNumbersProvider(eventId)).value ?? const {};
+    final states = ref.watch(entrantStatesProvider(eventId)).value ?? const {};
     final athletes = [
       for (final p
           in ref.watch(participantsProvider(eventId)).value ??
@@ -81,7 +83,7 @@ class ClubPage extends ConsumerWidget {
             ),
           ),
         ),
-        _athletes(l10n, text, athletes, groups, measures),
+        _athletes(l10n, text, athletes, groups, states, measures),
         Text(l10n.clubsAthletesHint, style: text.bodySmall),
       ],
     );
@@ -121,6 +123,7 @@ class ClubPage extends ConsumerWidget {
     TextTheme text,
     List<Participant> athletes,
     Map<String, int> groups,
+    Map<String, EntrantState> states,
     MeasureRules measures,
   ) => Card.outlined(
     margin: EdgeInsets.zero,
@@ -151,6 +154,7 @@ class ClubPage extends ConsumerWidget {
             eventId: eventId,
             participant: p,
             group: groups[p.id],
+            state: states[p.id],
             warnings: entryWarnings(l10n, p, measures),
           ),
         ],
@@ -164,13 +168,25 @@ class _AthleteTile extends StatelessWidget {
     required this.eventId,
     required this.participant,
     required this.group,
+    required this.state,
     required this.warnings,
   });
 
   final String eventId;
   final Participant participant;
   final int? group;
+  final EntrantState? state;
   final List<String> warnings;
+
+  String? _stageText(AppLocalizations l10n) => switch (state) {
+    null => null,
+    (stage: EntrantStage.waiting, position: _, disqualified: _) =>
+      l10n.clubsEntrantWaiting,
+    (stage: EntrantStage.playing, :final position, disqualified: _) =>
+      l10n.clubsEntrantPlaying(position),
+    (stage: EntrantStage.finished, :final position, disqualified: _) =>
+      l10n.clubsEntrantFinished(position),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -180,18 +196,34 @@ class _AthleteTile extends StatelessWidget {
     return ListTile(
       minTileHeight: 64,
       title: Text(name),
-      subtitle: Text(
-        [
-          p.categoryName ?? l10n.noCategory,
-          group == null ? l10n.entriesUngrouped : l10n.draftGroup(group!),
-        ].join(' · '),
+      // The long tag goes under the line: beside the name it does not fit on a phone.
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.xs,
+        children: [
+          Text(
+            [
+              p.categoryName ?? l10n.noCategory,
+              group == null ? l10n.entriesUngrouped : l10n.draftGroup(group!),
+              ?_stageText(l10n),
+            ].join(' · '),
+          ),
+          if (state?.disqualified ?? false)
+            StatusTag(
+              icon: Icons.block,
+              label: l10n.clubsEntrantDisqualified,
+              fill: BracketyColors.of(context).warningContainer,
+              ink: BracketyColors.of(context).onWarningContainer,
+            ),
+        ],
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.s,
         children: [
-          if (warnings.isNotEmpty) EntryWarningChip(warnings.first),
-          if (warnings.isEmpty && group == null)
+          if (warnings.isNotEmpty)
+            EntryWarningChip(warnings.first)
+          else if (group == null)
             StatusTag(
               icon: Icons.group_off_outlined,
               label: l10n.entriesUngrouped,

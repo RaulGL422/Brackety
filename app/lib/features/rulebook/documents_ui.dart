@@ -3,17 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/gen/app_localizations.dart';
-import '../events/data/my_event.dart';
+import '../staff/ui/permission_picker.dart';
 import 'document_page.dart';
 import 'documents.dart';
 import 'rulebook_sheet.dart';
 import 'rulebook_ui.dart';
 import 'rulebook_viewer.dart';
 
-String _audienceText(AppLocalizations l10n, Set<EventRole> audience) =>
+String _audienceText(AppLocalizations l10n, Set<PermissionPreset> audience) =>
     audience.isEmpty
     ? l10n.documentAll
-    : audience.map((r) => roleName(l10n, r)).join(' · ');
+    : audience.map((kind) => presetName(l10n, kind)).join(' · ');
 
 void openDocument(
   BuildContext context,

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/polling.dart';
 import '../data/club_repository.dart';
+import '../data/entrant_state.dart';
 import '../data/event_settings.dart';
 import '../data/export_audit_entry.dart';
 import '../data/mat_overview.dart';
@@ -42,6 +43,15 @@ final groupNumbersProvider = FutureProvider.autoDispose
         ref,
         configTopics(eventId),
         () => ref.watch(clubRepositoryProvider).groupNumbers(eventId),
+      ),
+    );
+
+final entrantStatesProvider = FutureProvider.autoDispose
+    .family<Map<String, EntrantState>, String>(
+      (ref, eventId) => liveReload(
+        ref,
+        eventTopics(eventId),
+        () => ref.watch(clubRepositoryProvider).entrantStates(eventId),
       ),
     );
 

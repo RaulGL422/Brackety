@@ -68,7 +68,7 @@ event 1─n modality (sport_code, tie_rules jsonb) ; category.podium › modalit
 - `GET /events/disciplines?q=` devuelve oficiales + propios sin `OTHER`; `POST /events/disciplines` crea. Los eventos que ya tienen `OTHER` lo conservan.
 
 ### Sesión 3 · Evento
-- `event_document` (`V20261220_1200`): id, `event_id` → `event` (borrado en cascada), nombre, descripción, `audience` (`ALL` o roles separados por coma), archivo, PDF, fecha. Sin datos de hoy que migrar.
+- `event_document` (`V20261220_1200`): id, `event_id` → `event` (borrado en cascada), nombre, descripción, `audience` (`ALL` o tipos de ayudante separados por coma, `StaffKind`; `V20261220_1400` pasa los antiguos roles), archivo, PDF, fecha.
 - `PodiumRules.prizes` (`NONE` / `BY_GROUP`, por defecto `BY_GROUP`) va dentro del JSON de premios del evento y de la categoría: sin migración.
 
 ### Categorías (sesión 2)

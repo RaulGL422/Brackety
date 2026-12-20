@@ -33,7 +33,7 @@ class StandingsController {
     private static final MediaType PDF = MediaType.APPLICATION_PDF;
 
     private final StandingsService standings;
-    private final GroupStandingsService groupStandings;
+    private final EntrantStatesService entrants;
     private final LeagueStandingsService leagueStandings;
     private final Exports exports;
     private final FullExportService fullExport;
@@ -42,7 +42,7 @@ class StandingsController {
 
     StandingsController(
             StandingsService standings,
-            GroupStandingsService groupStandings,
+            EntrantStatesService entrants,
             LeagueStandingsService leagueStandings,
             Exports exports,
             FullExportService fullExport,
@@ -51,7 +51,7 @@ class StandingsController {
         this.records = records;
         this.names = names;
         this.standings = standings;
-        this.groupStandings = groupStandings;
+        this.entrants = entrants;
         this.leagueStandings = leagueStandings;
         this.exports = exports;
         this.fullExport = fullExport;
@@ -74,7 +74,7 @@ class StandingsController {
     /** Where each grouped participant stands, by participant, for the club's page. */
     @GetMapping("/participants/states")
     Map<UUID, EntrantState> entrants(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
-        return groupStandings.entrants(eventId, CurrentAccount.id(jwt));
+        return entrants.entrants(eventId, CurrentAccount.id(jwt));
     }
 
     @GetMapping("/standings")
