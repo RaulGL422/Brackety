@@ -9613,4 +9613,37 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get matsRowsNote =>
       'Un tapiz fuera de uso no recibe grupos nuevos ni enfrentamientos repartidos. «Mover grupos de tapiz» sigue en Directo.';
+
+  @override
+  String get documentNew => 'Nuevo documento';
+
+  @override
+  String get documentsTrail => 'Reglamento y documentos';
+
+  @override
+  String get documentPageAbout =>
+      'Un archivo con su nombre, para qué sirve y quién puede verlo.';
+
+  @override
+  String get documentFileCard => 'Archivo';
+
+  @override
+  String get documentFileHint => 'PDF de hasta 10 MB';
+
+  @override
+  String get documentChangeFile => 'Cambiar archivo';
+
+  @override
+  String get documentNameCard => 'Nombre y para qué sirve';
+
+  @override
+  String get documentNameHint =>
+      'El que verá el personal en su lista de documentos.';
+
+  @override
+  String get documentDescriptionHint => 'Opcional. Una frase basta.';
+
+  @override
+  String get documentWhoHint =>
+      'El club lo ve siempre. Marca el resto del personal que lo necesita.';
 }

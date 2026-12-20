@@ -1,8 +1,8 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/settings_style.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import 'settings_style.dart';
 
 /// What a test's warnings do, as a ladder: the 1.ª, the 2.ª… each with what it gives the rival,
 /// and whether the last one disqualifies. The same data as `warningPoints` and

@@ -9526,4 +9526,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get matsRowsNote =>
       'A mat out of use gets no new groups or shared matches. “Move groups between mats” stays in Live.';
+
+  @override
+  String get documentNew => 'New document';
+
+  @override
+  String get documentsTrail => 'Rulebook and documents';
+
+  @override
+  String get documentPageAbout =>
+      'A file with its name, what it is for and who can see it.';
+
+  @override
+  String get documentFileCard => 'File';
+
+  @override
+  String get documentFileHint => 'PDF up to 10 MB';
+
+  @override
+  String get documentChangeFile => 'Change file';
+
+  @override
+  String get documentNameCard => 'Name and purpose';
+
+  @override
+  String get documentNameHint =>
+      'The one the staff sees in their list of documents.';
+
+  @override
+  String get documentDescriptionHint => 'Optional. One sentence is enough.';
+
+  @override
+  String get documentWhoHint =>
+      'The club always sees it. Tick the rest of the staff who need it.';
 }

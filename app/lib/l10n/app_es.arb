@@ -3740,5 +3740,15 @@
   "matsRowLive": "en juego",
   "matsRowOff": "Fuera de uso",
   "matsRowByQr": "Nueva persona por QR…",
-  "matsRowsNote": "Un tapiz fuera de uso no recibe grupos nuevos ni enfrentamientos repartidos. «Mover grupos de tapiz» sigue en Directo."
+  "matsRowsNote": "Un tapiz fuera de uso no recibe grupos nuevos ni enfrentamientos repartidos. «Mover grupos de tapiz» sigue en Directo.",
+  "documentNew": "Nuevo documento",
+  "documentsTrail": "Reglamento y documentos",
+  "documentPageAbout": "Un archivo con su nombre, para qué sirve y quién puede verlo.",
+  "documentFileCard": "Archivo",
+  "documentFileHint": "PDF de hasta 10 MB",
+  "documentChangeFile": "Cambiar archivo",
+  "documentNameCard": "Nombre y para qué sirve",
+  "documentNameHint": "El que verá el personal en su lista de documentos.",
+  "documentDescriptionHint": "Opcional. Una frase basta.",
+  "documentWhoHint": "El club lo ve siempre. Marca el resto del personal que lo necesita."
 }

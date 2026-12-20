@@ -2,6 +2,8 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/settings_style.dart';
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/category_division.dart';
 import '../../events/data/division_levels.dart';
@@ -14,8 +16,6 @@ import 'category_division_text.dart';
 import 'category_levels_card.dart';
 import 'category_page_parts.dart';
 import 'level_page.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
-import 'settings_style.dart';
 
 /// One band of categories as a page (docs/producto/ajustes-rediseno.md, sesión 2): the name and
 /// ages, the levels it is divided in (each making its categories) and how it competes. [initial]

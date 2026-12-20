@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/error_codes.dart';
+import '../../../core/settings_style.dart';
 import '../../../core/short_ids.dart';
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -21,7 +22,6 @@ import 'mats_tab.dart';
 import 'participants_tab.dart';
 import 'results_tab.dart';
 import 'settings_area.dart';
-import 'settings_style.dart';
 
 /// The panel's addresses: the tab goes in the path, so a reload or a shared link opens it again
 /// (`/events/:eventId/club/mats`). Without one, the first tab the user has.

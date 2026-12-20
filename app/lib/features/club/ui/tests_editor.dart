@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error_codes.dart';
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/club_repository.dart';
 import '../../events/data/event_settings.dart';
@@ -14,7 +15,6 @@ import '../../grouping/state/grouping_providers.dart';
 import '../../league/data/league_repository.dart';
 import '../../league/ui/sport_picker.dart';
 import 'choice_tile.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
 import 'test_from_sport.dart';
 import 'test_page.dart';
 import 'warning_reasons_editor.dart';

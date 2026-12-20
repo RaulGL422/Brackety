@@ -2,9 +2,9 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/settings_style.dart';
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
-import 'settings_style.dart';
 
 /// «Edades» of a category, and who that lets in on the day of the event.
 class CategoryAgesCard extends StatelessWidget {

@@ -2,10 +2,10 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/count_stepper.dart';
+import '../../../core/settings_style.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_test.dart';
 import 'choice_tile.dart';
-import 'settings_style.dart';
 
 /// «Cómo se compite» (docs/producto/asistente-eventos.md): alone or in teams. With [groups], what
 /// most leave as it is: group sizes, a return leg, a mat per group or the free mats.

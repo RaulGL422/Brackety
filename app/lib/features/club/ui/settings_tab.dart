@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/more_options.dart';
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/api_error.dart';
 import '../../events/data/club_repository.dart';
@@ -19,7 +20,6 @@ import '../../league/state/league_providers.dart';
 import '../../staff/state/staff_people.dart';
 import 'choice_tile.dart';
 import 'club_panel_screen.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
 import 'staff_add_page.dart';
 import 'staff_list_page.dart';
 import 'staff_person_page.dart';

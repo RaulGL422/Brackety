@@ -1,15 +1,15 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/settings_style.dart';
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_category.dart';
 import '../../events/data/event_test.dart';
 import '../../events/data/settings_input.dart';
 import 'category_page_parts.dart';
 import 'choice_tile.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
 import 'podium_fields.dart';
-import 'settings_style.dart';
 
 /// The sizes the server accepts for a group.
 const _smallestGroup = 2;

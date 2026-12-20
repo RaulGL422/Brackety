@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/participant_record.dart';
 import '../../league/state/league_providers.dart';
 import '../../match/data/mat_board.dart';
 import '../../match/ui/mat_label.dart';
 import '../../match/ui/winner_tag.dart';
-import 'participant_sheet_parts.dart';
 
 /// Each of their matches: both sides with their colour and points, who won and how it ended.
 class SheetMatches extends StatelessWidget {

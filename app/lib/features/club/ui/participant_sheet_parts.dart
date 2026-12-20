@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/medal.dart';
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/participant_record.dart';
 import '../../group_standings/data/group_standings.dart';
@@ -96,36 +97,6 @@ class SheetNow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A titled card of the sheet.
-class SheetCard extends StatelessWidget {
-  const SheetCard({super.key, this.title, required this.children});
-
-  final String? title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Card.outlined(
-    margin: EdgeInsets.zero,
-    // It holds several controls: each is read on its own.
-    semanticContainer: false,
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.s,
-        children: [
-          if (title case final title?)
-            Semantics(
-              header: true,
-              child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-            ),
-          ...children,
-        ],
-      ),
-    ),
-  );
 }
 
 /// Their group's table, wins and losses only, their own row marked; opens the group's sheet.

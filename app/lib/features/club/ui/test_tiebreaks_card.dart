@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/podium_rules.dart';
 import '../../match/data/scoring.dart';
 import 'action_dialog.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
 import 'podium_fields.dart';
 
 /// A test's tiebreakers, in order, and its own ties rules if it has them.

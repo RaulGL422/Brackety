@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/state/events_providers.dart';
@@ -13,7 +14,6 @@ import 'downloads_section.dart';
 import 'export_audit_section.dart';
 import 'mats_tab.dart';
 import 'organizations_editor.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
 import 'podium_editor.dart';
 import 'prizes_editor.dart';
 import 'settings_area.dart';

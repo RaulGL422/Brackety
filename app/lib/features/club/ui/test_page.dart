@@ -2,6 +2,8 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/settings_style.dart';
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_test.dart';
 import '../../events/data/settings_input.dart';
@@ -9,8 +11,6 @@ import '../../match/data/scoring.dart';
 import '../../rulebook/rulebook_ui.dart';
 import 'action_dialog.dart';
 import 'ordered_picker.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
-import 'settings_style.dart';
 import 'test_action_tile.dart';
 import 'test_format_section.dart';
 import 'test_plays_section.dart';

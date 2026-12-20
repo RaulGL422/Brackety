@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/settings_style.dart';
 import '../../../core/settings_tile.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/state/club_providers.dart';
 import 'settings_index.dart';
 import 'settings_section_page.dart';
-import 'settings_style.dart';
 
 /// The pages of Ajustes, each at `/events/:eventId/club/settings/<name>`.
 enum SettingsSection {

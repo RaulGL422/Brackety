@@ -1,12 +1,12 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/settings_style.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_category.dart';
 import '../../events/data/event_test.dart';
 import '../../events/data/podium_rules.dart';
 import 'category_how_pages.dart';
-import 'settings_style.dart';
 
 export 'category_how_pages.dart';
 

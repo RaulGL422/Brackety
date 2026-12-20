@@ -2,11 +2,11 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/category_division.dart';
 import '../../events/data/division_levels.dart';
 import '../../events/data/sex.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
 
 /// One level of a category's divisions (docs/producto/ajustes-rediseno.md, sesión 2): what it
 /// splits by and, for weight and height, the brackets. Pops the level; [onRemove] drops it.

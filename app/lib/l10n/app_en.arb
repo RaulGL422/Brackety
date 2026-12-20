@@ -2812,5 +2812,15 @@
   "matsRowLive": "playing",
   "matsRowOff": "Out of use",
   "matsRowByQr": "New person by QR…",
-  "matsRowsNote": "A mat out of use gets no new groups or shared matches. “Move groups between mats” stays in Live."
+  "matsRowsNote": "A mat out of use gets no new groups or shared matches. “Move groups between mats” stays in Live.",
+  "documentNew": "New document",
+  "documentsTrail": "Rulebook and documents",
+  "documentPageAbout": "A file with its name, what it is for and who can see it.",
+  "documentFileCard": "File",
+  "documentFileHint": "PDF up to 10 MB",
+  "documentChangeFile": "Change file",
+  "documentNameCard": "Name and purpose",
+  "documentNameHint": "The one the staff sees in their list of documents.",
+  "documentDescriptionHint": "Optional. One sentence is enough.",
+  "documentWhoHint": "The club always sees it. Tick the rest of the staff who need it."
 }

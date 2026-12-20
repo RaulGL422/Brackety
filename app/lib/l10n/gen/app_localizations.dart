@@ -14825,6 +14825,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Un tapiz fuera de uso no recibe grupos nuevos ni enfrentamientos repartidos. «Mover grupos de tapiz» sigue en Directo.'**
   String get matsRowsNote;
+
+  /// No description provided for @documentNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo documento'**
+  String get documentNew;
+
+  /// No description provided for @documentsTrail.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamento y documentos'**
+  String get documentsTrail;
+
+  /// No description provided for @documentPageAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Un archivo con su nombre, para qué sirve y quién puede verlo.'**
+  String get documentPageAbout;
+
+  /// No description provided for @documentFileCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo'**
+  String get documentFileCard;
+
+  /// No description provided for @documentFileHint.
+  ///
+  /// In es, this message translates to:
+  /// **'PDF de hasta 10 MB'**
+  String get documentFileHint;
+
+  /// No description provided for @documentChangeFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar archivo'**
+  String get documentChangeFile;
+
+  /// No description provided for @documentNameCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre y para qué sirve'**
+  String get documentNameCard;
+
+  /// No description provided for @documentNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El que verá el personal en su lista de documentos.'**
+  String get documentNameHint;
+
+  /// No description provided for @documentDescriptionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional. Una frase basta.'**
+  String get documentDescriptionHint;
+
+  /// No description provided for @documentWhoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El club lo ve siempre. Marca el resto del personal que lo necesita.'**
+  String get documentWhoHint;
 }
 
 class _AppLocalizationsDelegate

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/category_division.dart';
 import '../../events/data/division_levels.dart';
 import '../../events/data/sex.dart';
 import 'category_division_text.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
 
 /// «Divisiones» of a category: its levels, each a link to its page, and the categories they make
 /// with who is enrolled in each. [onEdit] gets the level's index, or null to add one.
