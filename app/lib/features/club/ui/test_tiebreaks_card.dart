@@ -46,7 +46,9 @@ class TestTiebreaksCard extends StatelessWidget {
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(l10n.testOwnTies),
-          subtitle: Text(tie == null ? l10n.testOwnTiesOff : l10n.testOwnTiesOn),
+          subtitle: Text(
+            tie == null ? l10n.testOwnTiesOff : l10n.testOwnTiesOn,
+          ),
           value: tie != null,
           onChanged: (on) => onTie(on ? PodiumRules.standard : null),
         ),

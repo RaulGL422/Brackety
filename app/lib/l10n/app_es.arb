@@ -3732,5 +3732,13 @@
   "testPageAbout": "Todo lo de esta prueba en una sola página.",
   "testPlaysElsewhere": "Qué categorías la juegan se elige en cada categoría (Categorías › Cómo compite › Pruebas).",
   "testWarningsAbout": "Qué pasa con cada advertencia que recibe un participante en esta prueba.",
-  "testTiebreakAdd": "Añadir desempate"
+  "testTiebreakAdd": "Añadir desempate",
+  "matsRowEmpty": "Sin grupos",
+  "matsRowDisabled": "Sin grupos nuevos mientras esté fuera de uso",
+  "matsRowGroups": "{count, plural, =1{1 grupo} other{{count} grupos}}",
+  "@matsRowGroups": {"placeholders": {"count": {"type": "int"}}},
+  "matsRowLive": "en juego",
+  "matsRowOff": "Fuera de uso",
+  "matsRowByQr": "Nueva persona por QR…",
+  "matsRowsNote": "Un tapiz fuera de uso no recibe grupos nuevos ni enfrentamientos repartidos. «Mover grupos de tapiz» sigue en Directo."
 }

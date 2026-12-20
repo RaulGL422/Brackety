@@ -63,16 +63,16 @@ class MatAddRemove extends ConsumerWidget {
       spacing: AppSpacing.s,
       runSpacing: AppSpacing.s,
       children: [
-        TextButton.icon(
-          style: TextButton.styleFrom(
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, AppSizes.touchTarget),
           ),
           icon: const Icon(Icons.add),
           label: Text(l10n.settingsAddMat),
           onPressed: count >= maxMats ? null : () => _add(context, ref, count),
         ),
-        TextButton.icon(
-          style: TextButton.styleFrom(
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, AppSizes.touchTarget),
           ),
           icon: const Icon(Icons.remove),

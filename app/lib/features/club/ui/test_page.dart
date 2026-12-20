@@ -381,5 +381,4 @@ class _TestPageState extends State<TestPage> {
     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
     validator: (v) => _intIn(v, 600, l10n.testRestInvalid),
   );
-
 }

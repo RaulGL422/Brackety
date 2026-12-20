@@ -9496,4 +9496,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testTiebreakAdd => 'Add tiebreaker';
+
+  @override
+  String get matsRowEmpty => 'No groups';
+
+  @override
+  String get matsRowDisabled => 'No new groups while out of use';
+
+  @override
+  String matsRowGroups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups',
+      one: '1 group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get matsRowLive => 'playing';
+
+  @override
+  String get matsRowOff => 'Out of use';
+
+  @override
+  String get matsRowByQr => 'New person by QR…';
+
+  @override
+  String get matsRowsNote =>
+      'A mat out of use gets no new groups or shared matches. “Move groups between mats” stays in Live.';
 }

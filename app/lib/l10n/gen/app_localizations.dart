@@ -14783,6 +14783,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Añadir desempate'**
   String get testTiebreakAdd;
+
+  /// No description provided for @matsRowEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin grupos'**
+  String get matsRowEmpty;
+
+  /// No description provided for @matsRowDisabled.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin grupos nuevos mientras esté fuera de uso'**
+  String get matsRowDisabled;
+
+  /// No description provided for @matsRowGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 grupo} other{{count} grupos}}'**
+  String matsRowGroups(int count);
+
+  /// No description provided for @matsRowLive.
+  ///
+  /// In es, this message translates to:
+  /// **'en juego'**
+  String get matsRowLive;
+
+  /// No description provided for @matsRowOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuera de uso'**
+  String get matsRowOff;
+
+  /// No description provided for @matsRowByQr.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva persona por QR…'**
+  String get matsRowByQr;
+
+  /// No description provided for @matsRowsNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Un tapiz fuera de uso no recibe grupos nuevos ni enfrentamientos repartidos. «Mover grupos de tapiz» sigue en Directo.'**
+  String get matsRowsNote;
 }
 
 class _AppLocalizationsDelegate

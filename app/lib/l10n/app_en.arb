@@ -2804,5 +2804,13 @@
   "testPageAbout": "Everything about this test on one page.",
   "testPlaysElsewhere": "Which categories play it is chosen in each category (Categories › How it competes › Tests).",
   "testWarningsAbout": "What each warning a participant gets means in this test.",
-  "testTiebreakAdd": "Add tiebreaker"
+  "testTiebreakAdd": "Add tiebreaker",
+  "matsRowEmpty": "No groups",
+  "matsRowDisabled": "No new groups while out of use",
+  "matsRowGroups": "{count, plural, =1{1 group} other{{count} groups}}",
+  "@matsRowGroups": {"placeholders": {"count": {"type": "int"}}},
+  "matsRowLive": "playing",
+  "matsRowOff": "Out of use",
+  "matsRowByQr": "New person by QR…",
+  "matsRowsNote": "A mat out of use gets no new groups or shared matches. “Move groups between mats” stays in Live."
 }

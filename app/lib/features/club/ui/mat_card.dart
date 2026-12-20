@@ -108,7 +108,7 @@ class MatCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     const size = Size(0, AppSizes.touchTarget);
     return [
-      if (_qr(ref, matManagerId) case final qr?)
+      if (matManagerQr(ref, eventId, matManagerId) case final qr?)
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(minimumSize: size),
           icon: const Icon(Icons.qr_code_2),
@@ -123,52 +123,67 @@ class MatCard extends ConsumerWidget {
     ];
   }
 
-  /// The QR access of who leads it, if they came in by one and it still works.
-  TemporaryAccess? _qr(WidgetRef ref, String? matManagerId) =>
-      matManagerId == null
-      ? null
-      : ref
-            .watch(temporaryAccessesProvider(eventId))
-            .value
-            ?.where((a) => a.accountId == matManagerId && !a.ended)
-            .firstOrNull;
-
   Future<void> _chooseMatManager(
     BuildContext context,
     WidgetRef ref,
     String? current,
   ) async {
-    final settings = this.settings!;
     final choice = await chooseMatManager(
       context,
       mat: number,
       adding: false,
-      matManagers: settings.matManagers,
-      managersByMat: settings.managersByMat,
+      matManagers: settings!.matManagers,
+      managersByMat: settings!.managersByMat,
     );
     if (choice == null || !context.mounted) return;
-    switch (choice) {
-      case MatManagerByQr(:final name):
-        await createQrAccess(
-          context,
-          ref,
-          eventId,
-          StaffRole.matManager,
-          number,
-          name: name,
-        );
-      case MatManagerPicked(:final id) when id != current:
-        // A mat manager leads one mat: taking this one leaves their other one free.
-        await saveManagersByMat(context, ref, eventId, settings, [
-          for (final (i, r) in settings.managersByMat.indexed)
-            i == number - 1
-                ? id
-                : r == id
-                ? null
-                : r,
-        ]);
-      case MatManagerPicked():
-    }
+    await applyMatManager(context, ref, eventId, settings!, number, choice);
+  }
+}
+
+/// The QR access of who leads a mat, if they came in by one and it still works.
+TemporaryAccess? matManagerQr(
+  WidgetRef ref,
+  String eventId,
+  String? matManagerId,
+) => matManagerId == null
+    ? null
+    : ref
+          .watch(temporaryAccessesProvider(eventId))
+          .value
+          ?.where((a) => a.accountId == matManagerId && !a.ended)
+          .firstOrNull;
+
+/// Gives mat [number] the mat manager chosen: one of the staff, a new one by QR or none.
+Future<void> applyMatManager(
+  BuildContext context,
+  WidgetRef ref,
+  String eventId,
+  EventSettings settings,
+  int number,
+  MatManagerChoice choice,
+) async {
+  final current = settings.managersByMat.elementAtOrNull(number - 1);
+  switch (choice) {
+    case MatManagerByQr(:final name):
+      await createQrAccess(
+        context,
+        ref,
+        eventId,
+        StaffRole.matManager,
+        number,
+        name: name,
+      );
+    case MatManagerPicked(:final id) when id != current:
+      // A mat manager leads one mat: taking this one leaves their other one free.
+      await saveManagersByMat(context, ref, eventId, settings, [
+        for (final (i, r) in settings.managersByMat.indexed)
+          i == number - 1
+              ? id
+              : r == id
+              ? null
+              : r,
+      ]);
+    case MatManagerPicked():
   }
 }
 
@@ -235,24 +250,24 @@ class _MatHeading extends StatelessWidget {
   }
 }
 
+/// Puts a mat out of use, asking what to do with its matches.
+Future<void> disableOverviewMat(
+  BuildContext context,
+  WidgetRef ref,
+  String eventId,
+  MatOverview mat,
+) async {
+  final board = await ref.read(matBoardProvider(mat.id).future);
+  if (!context.mounted) return;
+  await disableMat(context, ref, eventId: eventId, matId: mat.id, board: board);
+}
+
 /// Out of use or back in it, for who controls the mats (here and in Directo); apart, under a line.
 class MatAvailability extends ConsumerWidget {
   const MatAvailability({super.key, required this.eventId, required this.mat});
 
   final String eventId;
   final MatOverview mat;
-
-  Future<void> _disable(BuildContext context, WidgetRef ref) async {
-    final board = await ref.read(matBoardProvider(mat.id).future);
-    if (!context.mounted) return;
-    await disableMat(
-      context,
-      ref,
-      eventId: eventId,
-      matId: mat.id,
-      board: board,
-    );
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -282,7 +297,8 @@ class MatAvailability extends ConsumerWidget {
                     ),
                     icon: const Icon(Icons.block),
                     label: Text(l10n.controlDisableMat),
-                    onPressed: () => _disable(context, ref),
+                    onPressed: () =>
+                        disableOverviewMat(context, ref, eventId, mat),
                   ),
           ),
         ],

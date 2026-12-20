@@ -9583,4 +9583,34 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get testTiebreakAdd => 'Añadir desempate';
+
+  @override
+  String get matsRowEmpty => 'Sin grupos';
+
+  @override
+  String get matsRowDisabled => 'Sin grupos nuevos mientras esté fuera de uso';
+
+  @override
+  String matsRowGroups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grupos',
+      one: '1 grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get matsRowLive => 'en juego';
+
+  @override
+  String get matsRowOff => 'Fuera de uso';
+
+  @override
+  String get matsRowByQr => 'Nueva persona por QR…';
+
+  @override
+  String get matsRowsNote =>
+      'Un tapiz fuera de uso no recibe grupos nuevos ni enfrentamientos repartidos. «Mover grupos de tapiz» sigue en Directo.';
 }
