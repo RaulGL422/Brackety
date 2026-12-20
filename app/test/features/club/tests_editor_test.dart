@@ -1,3 +1,4 @@
+import 'package:brackety/core/settings_style.dart';
 import 'package:brackety/features/club/ui/tests_editor.dart';
 import 'package:brackety/features/events/data/club_repository.dart';
 import 'package:brackety/features/events/data/event_category.dart';
@@ -140,7 +141,12 @@ void main() {
   Future<void> type(WidgetTester tester, String label, String text) async {
     final field = await reveal(
       tester,
-      find.widgetWithText(TextFormField, label),
+      find.ancestor(
+        of: find.text(label),
+        matching: find.byWidgetPredicate(
+          (w) => w is LabeledField || w is TextFormField,
+        ),
+      ),
     );
     await tester.enterText(field, text);
     // The focused field scrolls itself back into view: let it, before going elsewhere.

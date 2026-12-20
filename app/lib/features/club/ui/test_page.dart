@@ -331,54 +331,63 @@ class _TestPageState extends State<TestPage> {
     ],
   );
 
-  Widget _nameField(AppLocalizations l10n) => TextFormField(
-    controller: _name,
-    decoration: InputDecoration(labelText: l10n.testName),
-    maxLength: 60,
-    validator: (v) {
-      final name = v?.trim() ?? '';
-      if (name.isEmpty) return l10n.fieldRequired;
-      final lower = name.toLowerCase();
-      return widget.otherNames.any((o) => o.toLowerCase() == lower)
-          ? l10n.testNameRepeated
-          : null;
-    },
+  Widget _nameField(AppLocalizations l10n) => LabeledField(
+    label: l10n.testName,
+    child: TextFormField(
+      controller: _name,
+      decoration: const InputDecoration(counterText: ''),
+      maxLength: 60,
+      validator: (v) {
+        final name = v?.trim() ?? '';
+        if (name.isEmpty) return l10n.fieldRequired;
+        final lower = name.toLowerCase();
+        return widget.otherNames.any((o) => o.toLowerCase() == lower)
+            ? l10n.testNameRepeated
+            : null;
+      },
+    ),
   );
 
-  Widget _lengthField(AppLocalizations l10n) => TextFormField(
-    controller: _length,
-    decoration: InputDecoration(
-      labelText: l10n.testLength,
-      helperText: l10n.testLengthHint,
-      helperMaxLines: 3,
+  Widget _lengthField(AppLocalizations l10n) => LabeledField(
+    label: l10n.testLength,
+    child: TextFormField(
+      controller: _length,
+      decoration: InputDecoration(
+        helperText: l10n.testLengthHint,
+        helperMaxLines: 3,
+      ),
+      keyboardType: TextInputType.datetime,
+      validator: (v) =>
+          parseTestLength(v ?? '') == null ? l10n.testLengthInvalid : null,
     ),
-    keyboardType: TextInputType.datetime,
-    validator: (v) =>
-        parseTestLength(v ?? '') == null ? l10n.testLengthInvalid : null,
   );
 
-  Widget _limitField(AppLocalizations l10n) => TextFormField(
-    controller: _limit,
-    decoration: InputDecoration(
-      labelText: l10n.testLimit,
-      helperText: l10n.testLimitHint,
-      helperMaxLines: 3,
+  Widget _limitField(AppLocalizations l10n) => LabeledField(
+    label: l10n.testLimit,
+    child: TextFormField(
+      controller: _limit,
+      decoration: InputDecoration(
+        helperText: l10n.testLimitHint,
+        helperMaxLines: 3,
+      ),
+      keyboardType: TextInputType.number,
+      validator: (v) => parsePointsLimit(v ?? '', max: 100) == null
+          ? l10n.settingsPointsLimitInvalid
+          : null,
     ),
-    keyboardType: TextInputType.number,
-    validator: (v) => parsePointsLimit(v ?? '', max: 100) == null
-        ? l10n.settingsPointsLimitInvalid
-        : null,
   );
 
-  Widget _restField(AppLocalizations l10n) => TextFormField(
-    controller: _rest,
-    decoration: InputDecoration(
-      labelText: l10n.testRest,
-      helperText: l10n.testRestHint(widget.eventRest.inSeconds),
-      helperMaxLines: 3,
+  Widget _restField(AppLocalizations l10n) => LabeledField(
+    label: l10n.testRest,
+    child: TextFormField(
+      controller: _rest,
+      decoration: InputDecoration(
+        helperText: l10n.testRestHint(widget.eventRest.inSeconds),
+        helperMaxLines: 3,
+      ),
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      validator: (v) => _intIn(v, 600, l10n.testRestInvalid),
     ),
-    keyboardType: TextInputType.number,
-    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-    validator: (v) => _intIn(v, 600, l10n.testRestInvalid),
   );
 }

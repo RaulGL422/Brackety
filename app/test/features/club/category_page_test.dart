@@ -1,3 +1,4 @@
+import 'package:brackety/core/settings_style.dart';
 import 'package:brackety/features/club/ui/category_page.dart';
 import 'package:brackety/features/events/data/category_division.dart';
 import 'package:brackety/features/events/data/event_category.dart';
@@ -72,7 +73,14 @@ void main() {
   }
 
   Future<void> type(WidgetTester tester, String label, String text) async {
-    final field = find.widgetWithText(TextFormField, label).first;
+    final field = find
+        .ancestor(
+          of: find.text(label),
+          matching: find.byWidgetPredicate(
+            (w) => w is LabeledField || w is TextFormField,
+          ),
+        )
+        .first;
     await tester.ensureVisible(field);
     await tester.enterText(field, text);
     await tester.pumpAndSettle();

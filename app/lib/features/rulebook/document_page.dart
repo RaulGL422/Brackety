@@ -102,24 +102,30 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
   );
 
   List<Widget> _textFields(AppLocalizations l10n) => [
-    TextFormField(
-      controller: _name,
-      maxLength: 120,
-      decoration: InputDecoration(
-        labelText: l10n.documentName,
-        helperText: l10n.documentNameHint,
-        helperMaxLines: 2,
+    LabeledField(
+      label: l10n.documentName,
+      child: TextFormField(
+        controller: _name,
+        maxLength: 120,
+        decoration: InputDecoration(
+          counterText: '',
+          helperText: l10n.documentNameHint,
+          helperMaxLines: 2,
+        ),
+        validator: (v) =>
+            v == null || v.trim().isEmpty ? l10n.documentNameRequired : null,
       ),
-      validator: (v) =>
-          v == null || v.trim().isEmpty ? l10n.documentNameRequired : null,
     ),
-    TextFormField(
-      controller: _description,
-      maxLength: 300,
-      maxLines: 3,
-      decoration: InputDecoration(
-        labelText: l10n.documentDescription,
-        helperText: l10n.documentDescriptionHint,
+    LabeledField(
+      label: l10n.documentDescription,
+      child: TextFormField(
+        controller: _description,
+        maxLength: 300,
+        maxLines: 3,
+        decoration: InputDecoration(
+          counterText: '',
+          helperText: l10n.documentDescriptionHint,
+        ),
       ),
     ),
   ];

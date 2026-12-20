@@ -87,16 +87,16 @@ class CategoryNameCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return SheetCard(
       children: [
-        TextFormField(
-          controller: controller,
-          decoration: InputDecoration(
-            labelText: l10n.categoryNameLabel,
-            counterText: '',
+        LabeledField(
+          label: l10n.categoryNameLabel,
+          child: TextFormField(
+            controller: controller,
+            decoration: const InputDecoration(counterText: ''),
+            maxLength: 40,
+            validator: (v) =>
+                v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
+            onChanged: (_) => onChanged(),
           ),
-          maxLength: 40,
-          validator: (v) =>
-              v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
-          onChanged: (_) => onChanged(),
         ),
       ],
     );

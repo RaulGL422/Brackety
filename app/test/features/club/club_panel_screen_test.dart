@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:brackety/core/download/file_download.dart';
+import 'package:brackety/core/settings_style.dart';
 import 'package:brackety/features/club/ui/club_panel_screen.dart';
 import 'package:brackety/features/club/ui/downloads_section.dart';
 import 'package:brackety/features/club/ui/participant_form.dart';
@@ -982,7 +983,7 @@ void main() {
       expect(location(), '/events/e1/club/settings/staff/new');
       await tap(find.text('By email'));
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Email'),
+        find.widgetWithText(LabeledField, 'Email'),
         'ana@example.test',
       );
       final send = find.ancestor(
@@ -1140,11 +1141,11 @@ void main() {
     await tester.tap(find.text('Add club'));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Club name'),
+      find.widgetWithText(LabeledField, 'Club name'),
       'Club Yoseikan Sevilla',
     );
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Short name (optional)'),
+      find.widgetWithText(LabeledField, 'Short name (optional)'),
       'YSE',
     );
     // The club's form is a page of its own (no dialog); its button says what it does.
@@ -1329,7 +1330,7 @@ void main() {
     expect(find.text('arbitro1'), findsWidgets);
     router.go('/events/e1/club/settings/staff/h1');
     await tester.pumpAndSettle();
-    final helper = find.widgetWithText(TextField, 'Name');
+    final helper = find.widgetWithText(LabeledField, 'Name');
     await tester.ensureVisible(helper);
     await tester.enterText(helper, 'Ana López');
     await tester.pump(const Duration(seconds: 1));
@@ -1494,7 +1495,7 @@ void main() {
       await pumpPanel(tester, size, repository: repository);
       await openSettings(tester, 'event');
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Place'),
+        find.widgetWithText(LabeledField, 'Place'),
         '  Sports hall  ',
       );
       await tester.pumpAndSettle();
@@ -1739,7 +1740,7 @@ void main() {
       await tester.tap(find.text('Add category'));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Name'),
+        find.widgetWithText(LabeledField, 'Name'),
         '17-19',
       );
       await olderAges(tester);
@@ -1777,7 +1778,7 @@ void main() {
     await openCategories(tester);
     await tester.tap(find.text('Add category'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'U15');
+    await tester.enterText(find.widgetWithText(LabeledField, 'Name'), 'U15');
     await olderAges(tester);
     await openFormat(tester);
     final length = find.widgetWithText(
@@ -1820,7 +1821,7 @@ void main() {
 
     await tester.tap(find.text('4-7'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Mini');
+    await tester.enterText(find.widgetWithText(LabeledField, 'Name'), 'Mini');
     await tapOk(tester);
 
     final json = repository.savedCategories.single.first.toJson();
@@ -1836,7 +1837,7 @@ void main() {
     await openCategories(tester);
     await tester.tap(find.text('Add category'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'X');
+    await tester.enterText(find.widgetWithText(LabeledField, 'Name'), 'X');
     await olderAges(tester);
     await tapOk(tester);
 
@@ -1854,7 +1855,7 @@ void main() {
       await openCategories(tester);
       await tester.tap(find.text('Add category'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'U9');
+      await tester.enterText(find.widgetWithText(LabeledField, 'Name'), 'U9');
       await olderAges(tester);
       await openFormat(tester);
 

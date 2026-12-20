@@ -200,3 +200,27 @@ class SettingsPage extends StatelessWidget {
     );
   }
 }
+
+/// A field with its name above it, in bold, as the design; the two are read as one.
+class LabeledField extends StatelessWidget {
+  const LabeledField({super.key, required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        child,
+      ],
+    ),
+  );
+}

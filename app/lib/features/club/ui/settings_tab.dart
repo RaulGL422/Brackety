@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/more_options.dart';
+import '../../../core/settings_style.dart';
 import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/api_error.dart';
@@ -141,14 +142,20 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
       children: [
         SheetCard(
           children: [
-            TextFormField(
-              controller: _name,
-              decoration: InputDecoration(labelText: l10n.settingsName),
-              maxLength: 120,
-              validator: (v) =>
-                  v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
-              onChanged: (_) => _change(() {}),
-              onFieldSubmitted: (_) => _save(),
+            LabeledField(
+              label: l10n.settingsName,
+              child: LabeledField(
+                label: l10n.settingsDate,
+                child: TextFormField(
+                  controller: _name,
+                  decoration: const InputDecoration(counterText: ''),
+                  maxLength: 120,
+                  validator: (v) =>
+                      v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
+                  onChanged: (_) => _change(() {}),
+                  onFieldSubmitted: (_) => _save(),
+                ),
+              ),
             ),
             const SizedBox(height: AppSpacing.s),
             InkWell(
@@ -162,12 +169,15 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
               ),
             ),
             const SizedBox(height: AppSpacing.m),
-            TextFormField(
-              controller: _place,
-              decoration: InputDecoration(labelText: l10n.setupPlace),
-              maxLength: 120,
-              onChanged: (_) => _change(() {}),
-              onFieldSubmitted: (_) => _save(),
+            LabeledField(
+              label: l10n.setupPlace,
+              child: TextFormField(
+                controller: _place,
+                decoration: const InputDecoration(counterText: ''),
+                maxLength: 120,
+                onChanged: (_) => _change(() {}),
+                onFieldSubmitted: (_) => _save(),
+              ),
             ),
           ],
         ),
