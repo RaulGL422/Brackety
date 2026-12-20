@@ -13,6 +13,7 @@ import dev.rgal.brackety.event.EventRepository;
 import dev.rgal.brackety.event.TestSports;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -47,6 +48,53 @@ class WarningReasonsTest extends ScoreboardApiTest {
                 .andExpect(jsonPath("$.own").doesNotExist());
         call(get(path(match)), "arbitro2")
                 .andExpect(jsonPath("$.warningReasons[0]").value(TestSports.TAMBO_WARNINGS.getFirst()));
+    }
+
+    @Test
+    void aTestMayShowItsOwnAndTheEventsTogether() throws Exception {
+        call(put(reasons()).content("{\"reasons\":[\"Agarre\",\"Salida\"]}"), "club1")
+                .andExpect(status().isOk());
+        var match = match(older, 0, 1);
+
+        saveTest(match, "[\"Pisotón\",\"agarre\"]", true);
+        call(get(path(match)), "arbitro2")
+                .andExpect(jsonPath("$.warningReasons", contains("Pisotón", "agarre", "Salida")));
+        call(get("/api/v1/events/" + eventId + "/settings"), "club1")
+                .andExpect(jsonPath("$.tests[0].includeGeneralReasons").value(true));
+        call(get("/api/v1/events/" + eventId + "/export/package"), "club1")
+                .andExpect(jsonPath("$.event.tests[0].includeGeneralReasons").value(true));
+
+        saveTest(match, "[\"Pisotón\"]", false);
+        call(get(path(match)), "arbitro2").andExpect(jsonPath("$.warningReasons", contains("Pisotón")));
+
+        // Without a list of its own there is nothing to add the event's to.
+        saveTest(match, "null", true);
+        call(get(path(match)), "arbitro2").andExpect(jsonPath("$.warningReasons", contains("Agarre", "Salida")));
+        call(get("/api/v1/events/" + eventId + "/settings"), "club1")
+                .andExpect(jsonPath("$.tests[0].includeGeneralReasons").value(false));
+    }
+
+    /** Creates the event's one test, or saves it again, and puts {@code match} in it. */
+    private void saveTest(UUID match, String own, boolean general) throws Exception {
+        var saved = jdbc.sql("select id from modality where event_id = ? and position > 1")
+                .param(eventId)
+                .query(UUID.class)
+                .optional();
+        call(
+                        put("/api/v1/events/" + eventId + "/tests").content("""
+                                {"tests":[{"id":%s,"name":"El duelo","matchSeconds":60,"pointsLimit":0,
+                                 "warningReasons":%s,"includeGeneralReasons":%s,"scoring":{
+                                 "actions":[{"value":1,"label":"Punto"}],"warningPoints":[0],
+                                 "warningsToDisqualify":0,"superiorityGap":0,"pointsAfterTime":false,
+                                 "disqualificationScores":false,"oneHandWarnings":false,"finishes":[],
+                                 "tiebreaks":["MAT_MANAGER"],"classification":[]}}]}""".formatted(
+                                        saved.map(id -> "\"" + id + "\"").orElse("null"), own, general)),
+                        "club1")
+                .andExpect(status().isOk());
+        jdbc.sql("update fight_match set modality_id = (select id from modality where event_id = ? and position > 1)"
+                        + " where id = ?")
+                .params(eventId, match)
+                .update();
     }
 
     @Test

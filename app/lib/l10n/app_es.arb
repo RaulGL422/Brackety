@@ -2795,8 +2795,6 @@
   "testOwnReasonsOn": "Una lista solo para esta prueba.",
   "testOwnReasonsOff": "Los del evento, arriba en Pruebas.",
   "testReasons": "Motivos",
-  "testReasonsHint": "Uno por línea. «Otro» siempre se puede escribir a mano.",
-  "testReasonsInvalid": "Hasta 20 motivos de 60 letras como mucho",
   "testRulebookTitle": "Reglamento de la prueba",
   "testRulebookAfterSave": "Guarda la prueba para poder subir su reglamento.",
   "rulebookNow": "Ahora en tu tapiz",
@@ -3772,5 +3770,6 @@
   "@clubsEntrantFinished": {"placeholders": {"position": {"type": "int"}}},
   "clubsEntrantDisqualified": "Descalificado en un enfrentamiento",
   "categoryRowMats": "{count, plural, =1{Tapiz {mats}} other{Tapices {mats}}}",
-  "@categoryRowMats": {"placeholders": {"count": {"type": "int"}, "mats": {"type": "String"}}}
+  "@categoryRowMats": {"placeholders": {"count": {"type": "int"}, "mats": {"type": "String"}}},
+  "testReasonsAlsoGeneral": "Ver también las generales"
 }

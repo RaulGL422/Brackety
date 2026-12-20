@@ -109,7 +109,7 @@ public class EventTestService {
         var individual = new FormatRules(t.matchSeconds(), t.pointsLimit());
         if (t.id() == null) {
             var test = Modality.addTest(event, t.name().strip(), individual, t.scoring(), t.minRestSeconds());
-            test.setWarningReasons(t.warningReasons());
+            test.setWarningReasons(t.warningReasons(), Boolean.TRUE.equals(t.includeGeneralReasons()));
             test.setSportCode(blankToNull(t.sportCode()));
             test.setTieRules(t.tieRules());
             return test;
@@ -127,7 +127,7 @@ public class EventTestService {
         }
         test.updateTest(t.name().strip(), individual, t.scoring(), t.minRestSeconds());
         // Only names: changing them never touches a score.
-        test.setWarningReasons(t.warningReasons());
+        test.setWarningReasons(t.warningReasons(), Boolean.TRUE.equals(t.includeGeneralReasons()));
         test.setSportCode(blankToNull(t.sportCode()));
         test.setTieRules(t.tieRules());
         return test;

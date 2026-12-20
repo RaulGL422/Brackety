@@ -144,7 +144,7 @@ void main() {
       find.ancestor(
         of: find.text(label),
         matching: find.byWidgetPredicate(
-          (w) => w is LabeledField || w is TextFormField,
+          (w) => w is LabeledField || w is TextFormField || w is TextField,
         ),
       ),
     );
@@ -281,4 +281,67 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('a test\'s own warnings are tags, with the general ones '
+        'beside them on $device', (tester) async {
+      final repository = await open(
+        tester,
+        settings(
+          tests: [
+            test('t1', 'Suelo', const [ScoringAction(value: 1, label: 'Uno')]),
+          ],
+        ),
+        size: size,
+      );
+      await tapText(tester, 'Suelo');
+      await tapText(tester, "This test's own");
+
+      // What it had as general is what its own list starts from: here, none.
+      expect(find.byType(InputChip), findsNothing);
+      for (final reason in ['Pisotón', 'Agarre', 'agarre']) {
+        await type(tester, 'New reason', reason);
+        await tapText(tester, 'Add');
+      }
+      expect(find.byType(InputChip), findsNWidgets(2));
+      await tester.tap(await reveal(tester, find.byTooltip('Remove “Agarre”')));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Also show the general ones');
+      expect(tester.takeException(), isNull);
+      await tapText(tester, 'Save');
+
+      final saved = repository.tests!.single;
+      expect(saved.warningReasons, ['Pisotón']);
+      expect(saved.includeGeneralReasons, isTrue);
+      expect(saved.toJson()['includeGeneralReasons'], isTrue);
+    });
+  }
+
+  testWidgets('back to the event\'s warnings, nothing of its own is sent', (
+    tester,
+  ) async {
+    final own = EventTest.fromJson({
+      ...test('t1', 'Suelo', const [
+        ScoringAction(value: 1, label: 'Uno'),
+      ]).toJson(),
+      'warningReasons': ['Pisotón'],
+      'includeGeneralReasons': true,
+    });
+    expect(own.includeGeneralReasons, isTrue);
+    // Tall: the radios above the tags stay built.
+    final repository = await open(
+      tester,
+      settings(tests: [own]),
+      size: const Size(360, 3000),
+    );
+    await tapText(tester, 'Suelo');
+    await reveal(tester, find.widgetWithText(InputChip, 'Pisotón'));
+
+    await tapText(tester, "The sport's");
+    await tapText(tester, 'Save');
+
+    final saved = repository.tests!.single;
+    expect(saved.warningReasons, isNull);
+    expect(saved.includeGeneralReasons, isFalse);
+  });
 }

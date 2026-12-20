@@ -81,7 +81,8 @@ public record EventSettingsResponse(
             UUID variantOf,
             UUID categoryId,
             String sportCode,
-            PodiumRules tieRules) {
+            PodiumRules tieRules,
+            boolean includeGeneralReasons) {
 
         public static TestResponse of(Modality m) {
             return new TestResponse(
@@ -95,7 +96,8 @@ public record EventSettingsResponse(
                     m.getVariantOf(),
                     m.getCategoryId(),
                     m.getSportCode(),
-                    m.getTieRules());
+                    m.getTieRules(),
+                    m.isIncludeGeneralReasons());
         }
     }
 

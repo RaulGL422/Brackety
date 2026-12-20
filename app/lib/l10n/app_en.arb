@@ -1976,8 +1976,6 @@
   "testOwnReasonsOn": "A list only for this test.",
   "testOwnReasonsOff": "The event's, at the top of Tests.",
   "testReasons": "Reasons",
-  "testReasonsHint": "One per line. «Other» can always be typed by hand.",
-  "testReasonsInvalid": "Up to 20 reasons of at most 60 letters",
   "testRulebookTitle": "Rulebook of the test",
   "testRulebookAfterSave": "Save the test to upload its rulebook.",
   "rulebookNow": "Now on your mat",
@@ -2844,5 +2842,6 @@
   "@clubsEntrantFinished": {"placeholders": {"position": {"type": "int"}}},
   "clubsEntrantDisqualified": "Disqualified in a match",
   "categoryRowMats": "{count, plural, =1{Mat {mats}} other{Mats {mats}}}",
-  "@categoryRowMats": {"placeholders": {"count": {"type": "int"}, "mats": {"type": "String"}}}
+  "@categoryRowMats": {"placeholders": {"count": {"type": "int"}, "mats": {"type": "String"}}},
+  "testReasonsAlsoGeneral": "Also show the general ones"
 }

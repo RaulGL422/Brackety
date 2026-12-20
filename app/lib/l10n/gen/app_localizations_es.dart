@@ -6613,13 +6613,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get testReasons => 'Motivos';
 
   @override
-  String get testReasonsHint =>
-      'Uno por línea. «Otro» siempre se puede escribir a mano.';
-
-  @override
-  String get testReasonsInvalid => 'Hasta 20 motivos de 60 letras como mucho';
-
-  @override
   String get testRulebookTitle => 'Reglamento de la prueba';
 
   @override
@@ -9713,4 +9706,7 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get testReasonsAlsoGeneral => 'Ver también las generales';
 }

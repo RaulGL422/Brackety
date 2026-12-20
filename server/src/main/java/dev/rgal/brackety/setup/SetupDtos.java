@@ -50,7 +50,8 @@ public final class SetupDtos {
             @Min(0) @Max(600) Integer minRestSeconds,
             @Size(max = 20) List<@NotBlank @Size(max = 60) String> warningReasons,
             @Valid TestsRequest.Format format,
-            @NotNull @Size(max = 30) List<@NotNull @Valid SetupPlay> plays) {}
+            @NotNull @Size(max = 30) List<@NotNull @Valid SetupPlay> plays,
+            Boolean includeGeneralReasons) {}
 
     /** A category that plays a test, by name, with its variant (TestsRequest.Play). */
     public record SetupPlay(
