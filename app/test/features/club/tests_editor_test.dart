@@ -143,6 +143,8 @@ void main() {
       find.widgetWithText(TextFormField, label),
     );
     await tester.enterText(field, text);
+    // The focused field scrolls itself back into view: let it, before going elsewhere.
+    await tester.pumpAndSettle();
   }
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
@@ -163,14 +165,13 @@ void main() {
         await tapText(tester, 'Add action');
         await type(tester, 'What it is, for example Takedown', 'Captura');
         await tapText(tester, 'Save');
-        expect(find.text('+1 Captura'), findsOneWidget);
+        expect(find.text('Captura'), findsOneWidget);
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
         expect(tester.takeException(), isNull);
 
-        await tester.tap(find.text('Save').first);
-        await tester.pumpAndSettle();
+        await tapText(tester, 'Save');
 
         final saved = repository.tests!.single;
         expect(saved.id, isNull);
@@ -200,7 +201,7 @@ void main() {
     );
     await tapText(tester, 'Grappling');
 
-    await tapText(tester, '+3 Montada lateral');
+    await tapText(tester, 'Montada lateral');
     await tester.tap(find.text('No limit'));
     await tester.pumpAndSettle();
     await tapText(tester, 'Not again until another action or a reset');
@@ -210,13 +211,12 @@ void main() {
     await tapText(tester, 'Save');
     expect(find.text('Until Montada or a reset'), findsOneWidget);
 
-    await tapText(tester, '+4 Montada');
+    await tapText(tester, 'Montada');
     await type(tester, 'What it is, for example Takedown', 'Montada o espalda');
     await tapText(tester, 'Save');
     expect(find.text('Until Montada o espalda or a reset'), findsOneWidget);
 
-    await tester.tap(find.text('Save').first);
-    await tester.pumpAndSettle();
+    await tapText(tester, 'Save');
     final lateral = repository.tests!.single.actions.first;
     expect(lateral.repeat, Repeat.until);
     expect(lateral.unlockedBy, ['Montada o espalda']);
@@ -242,17 +242,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Remove action').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save').first);
-    await tester.pumpAndSettle();
+    await tapText(tester, 'Save');
 
     final juji = repository.tests!.single.actions.single;
     expect(juji.label, 'Juji');
     expect(juji.requires, isEmpty);
   });
 
-  // docs/producto/asistente-eventos.md: the test says who plays it (the order is the category's).
+  // docs/producto/ajustes-rediseno.md: in Ajustes the categories are chosen in each category.
   for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets('a test picks its categories on $device', (tester) async {
+    testWidgets('saving a test keeps who plays it on $device', (tester) async {
       final repository = await open(
         tester,
         settings(
@@ -265,17 +264,14 @@ void main() {
         size: size,
       );
       await tapText(tester, 'El duelo');
-      await tapText(tester, '8-10 años');
+      expect(find.text('8-10 años'), findsNothing);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await tapText(tester, 'Save');
-      final duel = repository.tests!.firstWhere((t) => t.id == 't2');
-      expect([for (final p in duel.plays!) p.category], ['c1', 'c2']);
       expect(
         [for (final p in repository.tests!.first.plays!) p.category],
         ['c1'],
       );
-
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       expect(tester.takeException(), isNull);
     });
   }

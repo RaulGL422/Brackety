@@ -164,7 +164,8 @@ class SettingsSectionPage extends StatelessWidget {
             title: l10n.rulebookPerTest,
             children: [
               Text(l10n.rulebookPerTestHint),
-              for (final test in tests)
+              for (final test in tests) ...[
+                const Divider(height: 1),
                 RulebookSection(
                   key: ValueKey(test.id),
                   eventId: eventId,
@@ -172,6 +173,12 @@ class SettingsSectionPage extends StatelessWidget {
                   label: test.name,
                   row: true,
                 ),
+              ],
+              const Divider(height: 1),
+              Text(
+                l10n.rulebookPerTestLater,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ),
         SheetCard(

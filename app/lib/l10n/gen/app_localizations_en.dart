@@ -569,7 +569,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rulebookPerTestHint =>
-      'Each test\'s own rules. Whoever runs it opens it from there during the event. Without its own PDF, they see the general one.';
+      'Each test\'s own rules. Whoever runs it opens them from there during the event.';
 
   @override
   String get rulebookNone => 'No rulebook';
@@ -6524,7 +6524,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testRestTitle => 'Rest';
 
   @override
-  String get testRest => 'Least rest between matches (seconds)';
+  String get testRest => 'Least rest (seconds)';
 
   @override
   String testRestHint(int seconds) {
@@ -6538,14 +6538,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testWarningsTitle => 'Warnings';
 
   @override
-  String get testOwnReasons => 'Reasons of this test';
+  String get testOwnReasons => 'This test\'s own';
 
   @override
-  String get testOwnReasonsOn => 'The referee picks from the ones below.';
+  String get testOwnReasonsOn => 'A list only for this test.';
 
   @override
-  String get testOwnReasonsOff =>
-      'Uses the general warnings (if you change them, this test follows them):';
+  String get testOwnReasonsOff => 'The event\'s, at the top of Tests.';
 
   @override
   String get testReasons => 'Reasons';
@@ -6860,13 +6859,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get testLadderGives => 'Points the rival gets';
+  String get testLadderGives => 'The opponent gets';
 
   @override
   String get testLadderAdd => 'Add warning';
 
   @override
-  String get testLadderRemove => 'Remove warning';
+  String get testLadderRemove => 'Remove the last one';
 
   @override
   String get testLadderLastDisqualifies => 'The last one disqualifies';
@@ -9446,4 +9445,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get eventFormatAbout =>
       'How participants face each other. Each category can have its own.';
+
+  @override
+  String get rulebookPerTestLater =>
+      'When you add a test, it shows here to upload its rulebook.';
+
+  @override
+  String documentSeenBy(String who) {
+    return 'Seen by: $who';
+  }
+
+  @override
+  String get documentEditShort => 'Edit';
+
+  @override
+  String get testLadderDisqualification => 'Disqualification';
+
+  @override
+  String testLadderLess(int n) {
+    return 'Warning $n: one point less';
+  }
+
+  @override
+  String testLadderMore(int n) {
+    return 'Warning $n: one point more';
+  }
+
+  @override
+  String get testReasonsEvent => 'The sport\'s';
+
+  @override
+  String get testIndividualHint => 'Each participant on their own.';
+
+  @override
+  String get testTeamsHint => 'Teams of a fixed number of people.';
+
+  @override
+  String get testTeamsOnly => 'Only with “Teams”.';
+
+  @override
+  String get testPageAbout => 'Everything about this test on one page.';
+
+  @override
+  String get testPlaysElsewhere =>
+      'Which categories play it is chosen in each category (Categories › How it competes › Tests).';
+
+  @override
+  String get testWarningsAbout =>
+      'What each warning a participant gets means in this test.';
+
+  @override
+  String get testTiebreakAdd => 'Add tiebreaker';
 }

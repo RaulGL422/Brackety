@@ -572,7 +572,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rulebookPerTestHint =>
-      'Las normas propias de cada prueba. Quien la lleva lo abre desde ella durante el evento. Sin PDF propio, ve el general.';
+      'Las normas propias de cada prueba. Quien la lleva lo abre desde ella durante el evento.';
 
   @override
   String get rulebookNone => 'Sin reglamento';
@@ -6586,7 +6586,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get testRestTitle => 'Descanso';
 
   @override
-  String get testRest => 'Descanso mínimo entre combates (segundos)';
+  String get testRest => 'Descanso mínimo (segundos)';
 
   @override
   String testRestHint(int seconds) {
@@ -6600,14 +6600,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get testWarningsTitle => 'Advertencias';
 
   @override
-  String get testOwnReasons => 'Motivos propios de esta prueba';
+  String get testOwnReasons => 'Propios de esta prueba';
 
   @override
-  String get testOwnReasonsOn => 'El árbitro elige entre los de abajo.';
+  String get testOwnReasonsOn => 'Una lista solo para esta prueba.';
 
   @override
-  String get testOwnReasonsOff =>
-      'Usa las advertencias generales (si las cambias, esta prueba las sigue):';
+  String get testOwnReasonsOff => 'Los del evento, arriba en Pruebas.';
 
   @override
   String get testReasons => 'Motivos';
@@ -6923,13 +6922,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get testLadderGives => 'Puntos que suma el rival';
+  String get testLadderGives => 'El rival suma';
 
   @override
   String get testLadderAdd => 'Añadir advertencia';
 
   @override
-  String get testLadderRemove => 'Quitar advertencia';
+  String get testLadderRemove => 'Quitar la última';
 
   @override
   String get testLadderLastDisqualifies => 'La última descalifica';
@@ -9533,4 +9532,55 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get eventFormatAbout =>
       'Cómo se enfrentan los participantes. Cada categoría puede tener el suyo.';
+
+  @override
+  String get rulebookPerTestLater =>
+      'Cuando añadas una prueba, aparecerá aquí para subir su reglamento.';
+
+  @override
+  String documentSeenBy(String who) {
+    return 'Lo ven: $who';
+  }
+
+  @override
+  String get documentEditShort => 'Editar';
+
+  @override
+  String get testLadderDisqualification => 'Descalificación';
+
+  @override
+  String testLadderLess(int n) {
+    return '$n.ª advertencia: un punto menos';
+  }
+
+  @override
+  String testLadderMore(int n) {
+    return '$n.ª advertencia: un punto más';
+  }
+
+  @override
+  String get testReasonsEvent => 'Los del deporte';
+
+  @override
+  String get testIndividualHint => 'Cada participante por su cuenta.';
+
+  @override
+  String get testTeamsHint => 'Equipos con un número fijo de personas.';
+
+  @override
+  String get testTeamsOnly => 'Solo con «Por equipos».';
+
+  @override
+  String get testPageAbout => 'Todo lo de esta prueba en una sola página.';
+
+  @override
+  String get testPlaysElsewhere =>
+      'Qué categorías la juegan se elige en cada categoría (Categorías › Cómo compite › Pruebas).';
+
+  @override
+  String get testWarningsAbout =>
+      'Qué pasa con cada advertencia que recibe un participante en esta prueba.';
+
+  @override
+  String get testTiebreakAdd => 'Añadir desempate';
 }

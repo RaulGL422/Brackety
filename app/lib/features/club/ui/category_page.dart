@@ -51,9 +51,9 @@ class CategoryPage extends StatefulWidget {
   final List<EventTest> tests;
   final List<EventTest> variants;
 
-  /// Edits the saved category's own variant of a test and returns the tests it now plays; null
-  /// if nothing changed. Only for a saved category without divisions.
-  final Future<List<String>?> Function(String testId)? onVariant;
+  /// Edits the band's own variant of a test and returns the tests each category now plays; null
+  /// if nothing changed. Only for a saved band.
+  final Future<Map<String, List<String>>?> Function(String testId)? onVariant;
 
   /// For who enters by age.
   final DateTime? eventDate;
@@ -79,7 +79,7 @@ class _CategoryPageState extends State<CategoryPage> {
   late var _testIds = _first?.testIds ?? const <String>[];
 
   /// The tests as the server left them after a variant: saved over the leaf's old ones.
-  List<String>? _variantIds;
+  Map<String, List<String>>? _variantIds;
   // A new category: groups of 3 to 5, always, in case some are left over (Raul, 2026-11-30).
   late var _minGroup = _first?.minGroupSize ?? 3;
   late var _maxGroup = _first?.maxGroupSize ?? 5;
@@ -207,7 +207,7 @@ class _CategoryPageState extends State<CategoryPage> {
   /// The page's tests for one leaf: each with that leaf's own variant, never another's.
   List<String> _testsOf(EventCategory? leaf, List<String> ids) => [
     for (final id in ids)
-      (_variantIds ?? leaf?.testIds)
+      (_variantIds?[leaf?.id] ?? leaf?.testIds)
               ?.where(
                 (mine) =>
                     baseTestId(mine, widget.variants) ==
@@ -221,7 +221,7 @@ class _CategoryPageState extends State<CategoryPage> {
     final ids = await widget.onVariant!(testId);
     if (ids == null || !mounted) return;
     _change(() {
-      _testIds = ids;
+      _testIds = ids[widget.initial.first.id] ?? _testIds;
       _variantIds = ids;
     });
   }
@@ -333,11 +333,7 @@ class _CategoryPageState extends State<CategoryPage> {
     tests: widget.tests,
     variants: widget.variants,
     testIds: _testIds,
-    onVariant:
-        widget.onVariant != null &&
-            widget.initial.length == 1 &&
-            _made.length == 1 &&
-            _made.single.isEmpty
+    onVariant: widget.onVariant != null && widget.initial.isNotEmpty
         ? _editVariant
         : null,
     ownFormat: _ownFormat,

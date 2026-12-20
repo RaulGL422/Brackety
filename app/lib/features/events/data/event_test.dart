@@ -229,6 +229,15 @@ class TestPlay {
     this.actions,
   });
 
+  /// The same variant, for another category.
+  TestPlay forCategory(String category) => TestPlay(
+    category: category,
+    teamSize: teamSize,
+    matchLength: matchLength,
+    pointsLimit: pointsLimit,
+    actions: actions,
+  );
+
   factory TestPlay.fromJson(Map<String, dynamic> json) => TestPlay(
     category: (json['categoryId'] ?? json['category']) as String,
     teamSize: json['teamSize'] as int?,

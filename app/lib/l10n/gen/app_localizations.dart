@@ -893,7 +893,7 @@ abstract class AppLocalizations {
   /// No description provided for @rulebookPerTestHint.
   ///
   /// In es, this message translates to:
-  /// **'Las normas propias de cada prueba. Quien la lleva lo abre desde ella durante el evento. Sin PDF propio, ve el general.'**
+  /// **'Las normas propias de cada prueba. Quien la lleva lo abre desde ella durante el evento.'**
   String get rulebookPerTestHint;
 
   /// No description provided for @rulebookNone.
@@ -10179,7 +10179,7 @@ abstract class AppLocalizations {
   /// No description provided for @testRest.
   ///
   /// In es, this message translates to:
-  /// **'Descanso mínimo entre combates (segundos)'**
+  /// **'Descanso mínimo (segundos)'**
   String get testRest;
 
   /// No description provided for @testRestHint.
@@ -10203,19 +10203,19 @@ abstract class AppLocalizations {
   /// No description provided for @testOwnReasons.
   ///
   /// In es, this message translates to:
-  /// **'Motivos propios de esta prueba'**
+  /// **'Propios de esta prueba'**
   String get testOwnReasons;
 
   /// No description provided for @testOwnReasonsOn.
   ///
   /// In es, this message translates to:
-  /// **'El árbitro elige entre los de abajo.'**
+  /// **'Una lista solo para esta prueba.'**
   String get testOwnReasonsOn;
 
   /// No description provided for @testOwnReasonsOff.
   ///
   /// In es, this message translates to:
-  /// **'Usa las advertencias generales (si las cambias, esta prueba las sigue):'**
+  /// **'Los del evento, arriba en Pruebas.'**
   String get testOwnReasonsOff;
 
   /// No description provided for @testReasons.
@@ -10701,7 +10701,7 @@ abstract class AppLocalizations {
   /// No description provided for @testLadderGives.
   ///
   /// In es, this message translates to:
-  /// **'Puntos que suma el rival'**
+  /// **'El rival suma'**
   String get testLadderGives;
 
   /// No description provided for @testLadderAdd.
@@ -10713,7 +10713,7 @@ abstract class AppLocalizations {
   /// No description provided for @testLadderRemove.
   ///
   /// In es, this message translates to:
-  /// **'Quitar advertencia'**
+  /// **'Quitar la última'**
   String get testLadderRemove;
 
   /// No description provided for @testLadderLastDisqualifies.
@@ -14699,6 +14699,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cómo se enfrentan los participantes. Cada categoría puede tener el suyo.'**
   String get eventFormatAbout;
+
+  /// No description provided for @rulebookPerTestLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando añadas una prueba, aparecerá aquí para subir su reglamento.'**
+  String get rulebookPerTestLater;
+
+  /// No description provided for @documentSeenBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo ven: {who}'**
+  String documentSeenBy(String who);
+
+  /// No description provided for @documentEditShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get documentEditShort;
+
+  /// No description provided for @testLadderDisqualification.
+  ///
+  /// In es, this message translates to:
+  /// **'Descalificación'**
+  String get testLadderDisqualification;
+
+  /// No description provided for @testLadderLess.
+  ///
+  /// In es, this message translates to:
+  /// **'{n}.ª advertencia: un punto menos'**
+  String testLadderLess(int n);
+
+  /// No description provided for @testLadderMore.
+  ///
+  /// In es, this message translates to:
+  /// **'{n}.ª advertencia: un punto más'**
+  String testLadderMore(int n);
+
+  /// No description provided for @testReasonsEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Los del deporte'**
+  String get testReasonsEvent;
+
+  /// No description provided for @testIndividualHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada participante por su cuenta.'**
+  String get testIndividualHint;
+
+  /// No description provided for @testTeamsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipos con un número fijo de personas.'**
+  String get testTeamsHint;
+
+  /// No description provided for @testTeamsOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo con «Por equipos».'**
+  String get testTeamsOnly;
+
+  /// No description provided for @testPageAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo lo de esta prueba en una sola página.'**
+  String get testPageAbout;
+
+  /// No description provided for @testPlaysElsewhere.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué categorías la juegan se elige en cada categoría (Categorías › Cómo compite › Pruebas).'**
+  String get testPlaysElsewhere;
+
+  /// No description provided for @testWarningsAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué pasa con cada advertencia que recibe un participante en esta prueba.'**
+  String get testWarningsAbout;
+
+  /// No description provided for @testTiebreakAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir desempate'**
+  String get testTiebreakAdd;
 }
 
 class _AppLocalizationsDelegate

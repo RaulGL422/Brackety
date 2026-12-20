@@ -2,7 +2,7 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
-import '../../league/ui/phase_fields.dart';
+import 'settings_style.dart';
 
 /// What a test's warnings do, as a ladder: the 1.ª, the 2.ª… each with what it gives the rival,
 /// and whether the last one disqualifies. The same data as `warningPoints` and
@@ -56,52 +56,100 @@ class WarningLadder extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.s,
       children: [
-        for (final (i, p) in points.indexed)
-          if (lastDisqualifies && i == points.length - 1)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.testLadderRowDisqualifies(i + 1)),
-              trailing: _remove(l10n, i),
-            )
-          else
-            Row(
-              children: [
-                Expanded(
-                  child: numberStepper(
-                    context,
-                    label: l10n.testLadderRow(i + 1),
-                    hint: l10n.testLadderGives,
-                    value: p,
-                    max: 20,
-                    onChanged: (v) => onChanged([
-                      for (final (j, q) in points.indexed) j == i ? v : q,
-                    ], lastDisqualifies),
-                  ),
-                ),
-                _remove(l10n, i),
-              ],
+        for (final (i, p) in points.indexed) ...[
+          const Divider(height: 1),
+          _step(context, l10n, i, p),
+        ],
+        const Divider(height: 1),
+        Wrap(
+          spacing: AppSpacing.s,
+          runSpacing: AppSpacing.s,
+          children: [
+            OutlinedButton(
+              onPressed: points.length >= maxSteps
+                  ? null
+                  : () => onChanged(_withNewStep(), lastDisqualifies),
+              child: Text(l10n.testLadderAdd),
             ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            icon: const Icon(Icons.add),
-            label: Text(l10n.testLadderAdd),
-            onPressed: points.length >= maxSteps
-                ? null
-                : () => onChanged(_withNewStep(), lastDisqualifies),
-          ),
+            OutlinedButton(
+              onPressed: points.length <= 1
+                  ? null
+                  : () => onChanged(
+                      points.sublist(0, points.length - 1),
+                      lastDisqualifies,
+                    ),
+              child: Text(l10n.testLadderRemove),
+            ),
+          ],
         ),
-        SwitchListTile(
+        CheckboxListTile(
           contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
           title: Text(l10n.testLadderLastDisqualifies),
           value: lastDisqualifies,
-          onChanged: (on) => onChanged(points, on),
+          onChanged: (on) => onChanged(points, on!),
         ),
         if (!lastDisqualifies)
           Text(l10n.testLadderRepeats, style: text.bodySmall),
-        const SizedBox(height: AppSpacing.s),
-        Text(summary(l10n, points, lastDisqualifies), style: text.bodyMedium),
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.m),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+          ),
+          child: Text(
+            summary(l10n, points, lastDisqualifies),
+            style: text.bodyMedium,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// «1.ª advertencia · El rival suma − 1 +», or the chip of the one that disqualifies.
+  Widget _step(BuildContext context, AppLocalizations l10n, int i, int p) {
+    final colors = BracketyColors.of(context);
+    final disqualifies = lastDisqualifies && i == points.length - 1;
+    return Wrap(
+      spacing: AppSpacing.l,
+      runSpacing: AppSpacing.s,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        SizedBox(
+          width: 130,
+          child: Text(
+            l10n.testLadderRow(i + 1),
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        if (disqualifies)
+          Chip(
+            backgroundColor: colors.warningContainer,
+            side: BorderSide.none,
+            shape: const StadiumBorder(),
+            label: Text(
+              l10n.testLadderDisqualification,
+              style: TextStyle(
+                color: colors.onWarningContainer,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          )
+        else
+          PillStepper(
+            label: l10n.testLadderGives,
+            value: p,
+            text: '$p',
+            min: 0,
+            max: 20,
+            lessTooltip: l10n.testLadderLess(i + 1),
+            moreTooltip: l10n.testLadderMore(i + 1),
+            onChanged: (v) => onChanged([
+              for (final (j, q) in points.indexed) j == i ? v : q,
+            ], lastDisqualifies),
+          ),
       ],
     );
   }
@@ -115,15 +163,4 @@ class WarningLadder extends StatelessWidget {
       ...points.skip(at),
     ];
   }
-
-  Widget _remove(AppLocalizations l10n, int i) => IconButton(
-    tooltip: l10n.testLadderRemove,
-    icon: const Icon(Icons.delete_outline),
-    onPressed: points.length <= 1
-        ? null
-        : () => onChanged([
-            for (final (j, q) in points.indexed)
-              if (j != i) q,
-          ], lastDisqualifies),
-  );
 }

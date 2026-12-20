@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/settings_input.dart';
+import 'choice_tile.dart';
 
 /// A test's warning reasons: the event's, or its own list typed one per line.
 class TestReasonFields extends StatelessWidget {
@@ -24,11 +25,13 @@ class TestReasonFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.testOwnReasons),
-          subtitle: Text(own ? l10n.testOwnReasonsOn : l10n.testOwnReasonsOff),
-          value: own,
+        Text(l10n.testReasons, style: Theme.of(context).textTheme.titleMedium),
+        TwoChoices(
+          first: l10n.testReasonsEvent,
+          firstHint: l10n.testOwnReasonsOff,
+          other: l10n.testOwnReasons,
+          otherHint: l10n.testOwnReasonsOn,
+          second: own,
           onChanged: onOwn,
         ),
         if (own)

@@ -148,26 +148,13 @@ extension CategoryHowPages on CategoryHow {
   ) => [
     SheetCard(
       children: [
-        RadioGroup<bool>(
-          groupValue: own,
-          onChanged: (v) => onOwn(v!),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ChoiceTile<bool>(
-                value: false,
-                title: events,
-                hint: eventsHint,
-                selected: !own,
-              ),
-              ChoiceTile<bool>(
-                value: true,
-                title: mine,
-                hint: mineHint,
-                selected: own,
-              ),
-            ],
-          ),
+        TwoChoices(
+          first: events,
+          firstHint: eventsHint,
+          other: mine,
+          otherHint: mineHint,
+          second: own,
+          onChanged: onOwn,
         ),
       ],
     ),

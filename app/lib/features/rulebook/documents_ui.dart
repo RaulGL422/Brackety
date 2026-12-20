@@ -106,27 +106,14 @@ class DocumentsSection extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (list.isEmpty) Text(l10n.documentsNone),
-              for (final d in list)
-                Card.outlined(
-                  margin: const EdgeInsets.only(bottom: AppSpacing.s),
-                  child: ListTile(
-                    leading: const Icon(Icons.description_outlined),
-                    title: Text(d.name),
-                    subtitle: Text(
-                      [
-                        if (d.description.isNotEmpty) d.description,
-                        _audienceText(l10n, d.audience),
-                      ].join('\n'),
-                    ),
-                    isThreeLine: d.description.isNotEmpty,
-                    onTap: () => openDocument(context, ref, eventId, d),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.edit_outlined),
-                      tooltip: l10n.documentEdit,
-                      onPressed: () => _open(context, d),
-                    ),
-                  ),
+              for (final d in list) ...[
+                const Divider(height: 1),
+                _DocumentRow(
+                  document: d,
+                  onOpen: () => openDocument(context, ref, eventId, d),
+                  onEdit: () => _open(context, d),
                 ),
+              ],
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: FilledButton.icon(
@@ -148,6 +135,63 @@ class DocumentsSection extends ConsumerWidget {
           builder: (_) => DocumentPage(eventId: eventId, document: doc),
         ),
       );
+}
+
+/// Its name, what it is for, who sees it and «Editar».
+class _DocumentRow extends StatelessWidget {
+  const _DocumentRow({
+    required this.document,
+    required this.onOpen,
+    required this.onEdit,
+  });
+
+  final EventDocument document;
+  final VoidCallback onOpen;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.s,
+        children: [
+          InkWell(
+            onTap: onOpen,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: AppSizes.touchTarget,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    document.name,
+                    style: text.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (document.description.isNotEmpty)
+                    Text(document.description, style: text.bodyMedium),
+                  Text(
+                    l10n.documentSeenBy(_audienceText(l10n, document.audience)),
+                    style: text.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          OutlinedButton(
+            onPressed: onEdit,
+            child: Text(l10n.documentEditShort),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// A document, full screen: its name, description, who sees it and, a new one, its PDF.

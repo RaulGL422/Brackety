@@ -74,9 +74,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Del día\nAll the staff'), findsOneWidget);
+      expect(find.text('Del día'), findsOneWidget);
+      expect(find.text('Seen by: All the staff'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Edit document'));
+      await tester.tap(find.text('Edit'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilterChip, 'Mat manager'));
       await tester.ensureVisible(find.text('Save'));

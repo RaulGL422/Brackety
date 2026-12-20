@@ -120,20 +120,22 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
     return bands;
   }
 
-  /// The category's own version of a test: saved at once, as the test page does.
-  Future<List<String>?> _editVariant(
-    EventCategory category,
+  /// The band's own version of a test, the same for each of its categories: saved at once, as
+  /// the test page does.
+  Future<Map<String, List<String>>?> _editVariant(
+    List<EventCategory> band,
     String testId,
   ) async {
     final tests = testsWithPlays(widget.settings!);
     final test = tests.firstWhere((t) => t.id == testId);
     final plays = test.plays!;
+    final ids = {for (final c in band) c.id!};
     final edited = await editVariant(
       context,
-      label: category.name,
+      label: baseNameOf(AppLocalizations.of(context), band.first),
       play:
-          plays.where((p) => p.category == category.id).firstOrNull ??
-          TestPlay(category: category.id!),
+          plays.where((p) => ids.contains(p.category)).firstOrNull ??
+          TestPlay(category: band.first.id!),
       baseActions: test.actions,
     );
     if (edited == null || !mounted) return null;
@@ -146,8 +148,8 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
           t.id == testId
               ? t.withPlays(t.format, [
                   for (final p in plays)
-                    if (p.category != category.id) p,
-                  edited,
+                    if (!ids.contains(p.category)) p,
+                  for (final id in ids) edited.forCategory(id),
                 ])
               : t,
       ]);
@@ -155,7 +157,10 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
       final saved = await ref.read(
         eventSettingsProvider(widget.eventId).future,
       );
-      return saved.categories.firstWhere((c) => c.id == category.id).testIds;
+      return {
+        for (final c in saved.categories)
+          if (ids.contains(c.id)) c.id!: c.testIds,
+      };
     } on DioException catch (e) {
       toasts.show(errorMessage(l10n, e, l10n.saveError), kind: ToastKind.error);
       return null;
@@ -175,8 +180,8 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
           enrolled: enrolled,
           tests: widget.tests,
           variants: widget.variants,
-          onVariant: old.length == 1 && widget.settings != null
-              ? (testId) => _editVariant(old.single, testId)
+          onVariant: old.isNotEmpty && widget.settings != null
+              ? (testId) => _editVariant(old, testId)
               : null,
           eventDate: widget.eventDate,
           taken: [
