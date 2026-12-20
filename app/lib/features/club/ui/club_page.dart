@@ -183,7 +183,7 @@ class _AthleteTile extends StatelessWidget {
       subtitle: Text(
         [
           p.categoryName ?? l10n.noCategory,
-          if (group case final group?) l10n.draftGroup(group),
+          group == null ? l10n.entriesUngrouped : l10n.draftGroup(group!),
         ].join(' · '),
       ),
       trailing: Row(

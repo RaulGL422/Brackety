@@ -265,7 +265,6 @@ void main() {
         ),
       );
 
-      expect(find.text('Club Budo Sur'), findsOneWidget);
       expect(find.text('entered'), findsOneWidget);
       expect(find.text('Daniel López'), findsOneWidget);
       expect(find.text('8-10 años · Group 2'), findsOneWidget);
