@@ -1,2 +1,2 @@
-id,owner_account_id,name,podium_firsts,podium_seconds,podium_thirds,created_at,global_standings
-b56cbd79-49fd-4a8d-b7a6-8eac87658f01,967d2e4a-62a0-4bf0-9f2a-0b98425edc46,Liga Yoseikan 2027,2,2,3,2026-12-04 11:14:27.580695+01,f
+id,owner_account_id,name,podium_firsts,podium_seconds,podium_thirds,created_at,global_standings,planned_phases,closed_at,attendance_points
+1b56be4e-93aa-4e3c-b2ca-a84438c44572,fe2bc917-8e26-4a36-927e-0f37642aa408,Liga Yoseikan 2027,2,2,3,2026-12-20 09:22:16.413223+01,f,,,10
