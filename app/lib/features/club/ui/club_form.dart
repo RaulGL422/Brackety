@@ -1,5 +1,4 @@
 import 'package:brackety_core/brackety_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/settings_style.dart';
