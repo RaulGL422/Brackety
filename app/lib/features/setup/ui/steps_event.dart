@@ -1,14 +1,15 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/more_options.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../club/ui/measures_editor.dart';
 import '../../club/ui/podium_fields.dart';
 import '../../events/data/measure_rules.dart';
 import '../../league/data/league_models.dart';
 import '../../league/ui/phase_fields.dart';
 import '../data/setup_draft.dart';
+import '../data/setup_repository.dart';
 import 'podium_sheet.dart';
 import 'setup_widgets.dart';
 
@@ -304,18 +305,17 @@ class SportAndTests extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).languageCode;
-    final sport = sports
-        .where((s) => s.code == draft.discipline && s.code != otherSport)
-        .firstOrNull;
+    final sport = sports.where((s) => s.code == draft.discipline).firstOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SportField(
           sports: sports,
+          onCreated: () =>
+              ProviderScope.containerOf(context)
+                  .invalidate(setupSportsProvider),
           value: draft.discipline,
           label: label,
-          optional: true,
-          helper: l10n.setupSportHelp,
           onChanged: (v) {
             draft.discipline = v;
             changed();
@@ -336,3 +336,10 @@ class SportAndTests extends StatelessWidget {
     );
   }
 }
+
+String requirementText(AppLocalizations l10n, MeasureRequirement r) =>
+    switch (r) {
+      MeasureRequirement.off => l10n.requirementOff,
+      MeasureRequirement.optional => l10n.requirementOptional,
+      MeasureRequirement.required => l10n.requirementRequired,
+    };

@@ -75,22 +75,44 @@ void main() {
     );
   });
 
-  testWidgets('tablet uses a navigation rail with labels', (tester) async {
-    await pumpAt(tester, const Size(800, 1280));
+  testWidgets('tablet and desktop use the side band with labels', (
+    tester,
+  ) async {
+    for (final size in const [Size(800, 1280), Size(1440, 900)]) {
+      await pumpAt(tester, size);
 
-    final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-    expect(rail.extended, isFalse);
-    expect(rail.labelType, NavigationRailLabelType.all);
-    expect(find.byType(NavigationBar), findsNothing);
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(NavigationRail), findsNothing);
+    }
   });
 
-  testWidgets('desktop uses an extended rail', (tester) async {
-    await pumpAt(tester, const Size(1440, 900));
-
-    expect(
-      tester.widget<NavigationRail>(find.byType(NavigationRail)).extended,
-      isTrue,
+  testWidgets('the side band folds to icons and keeps the names as tooltips', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AdaptiveScaffold(
+          title: 'Brackety',
+          destinations: const [
+            AdaptiveDestination(icon: Icons.home, label: 'Home'),
+            AdaptiveDestination(icon: Icons.dns, label: 'Server'),
+          ],
+          selectedIndex: 0,
+          onSelected: (_) {},
+          collapsed: true,
+          onToggleCollapsed: () {},
+          body: const Text('body'),
+        ),
+      ),
     );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsNothing);
+    expect(find.byTooltip('Server'), findsOneWidget);
   });
 
   testWidgets('desktop content never grows past the reading width', (

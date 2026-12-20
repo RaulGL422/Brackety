@@ -26,11 +26,11 @@ import dev.rgal.brackety.event.ScoringRules;
 import dev.rgal.brackety.event.ScoringRules.Action;
 import dev.rgal.brackety.event.ScoringRules.Repeat;
 import dev.rgal.brackety.event.ScoringRules.Tiebreak;
+import dev.rgal.brackety.event.Sex;
 import dev.rgal.brackety.league.NewEventService;
 import dev.rgal.brackety.league.dto.LeagueDtos.NewEventRequest;
 import dev.rgal.brackety.participant.Participant;
 import dev.rgal.brackety.participant.ParticipantRepository;
-import dev.rgal.brackety.participant.Sex;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
@@ -299,7 +299,7 @@ final class ChristmasTrophy {
                     event, test.name(), new FormatRules(test.seconds(), test.limit()), test.scoring(), null);
             var reasons = new ArrayList<>(test.forbidden());
             reasons.addAll(ALWAYS_FORBIDDEN);
-            added.setWarningReasons(reasons);
+            added.setWarningReasons(reasons, false);
         }
         var saved = eventRepository.saveAndFlush(event);
         var ids = new HashMap<String, UUID>();

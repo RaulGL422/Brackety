@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../auth/state/session_controller.dart';
+import 'entrant_state.dart';
 import 'event_category.dart';
 import 'event_settings.dart';
 import 'event_test.dart';
@@ -64,6 +65,7 @@ class ClubRepository {
     String eventId,
     EventSettings current, {
     PodiumRules? podium,
+    bool? severalSports,
   }) => saveSettings(
     eventId,
     name: current.name,
@@ -78,6 +80,7 @@ class ClubRepository {
     superiorityGap: current.superiorityGap,
     place: current.place,
     podium: podium,
+    severalSports: severalSports,
   );
 
   Future<EventSettings> saveSettings(
@@ -94,6 +97,7 @@ class ClubRepository {
     required int superiorityGap,
     required String? place,
     PodiumRules? podium,
+    bool? severalSports,
   }) async {
     final response = await _dio.put<Map<String, dynamic>>(
       '/api/v1/events/$eventId/settings',
@@ -111,6 +115,7 @@ class ClubRepository {
         'place': place,
         // Null keeps what the event has.
         'podium': ?podium?.sendable.toJson(),
+        'severalSports': ?severalSports,
       },
     );
     return EventSettings.fromJson(response.data!);
@@ -245,6 +250,12 @@ class ClubRepository {
         data: {'reasons': reasons},
       );
 
+  Future<void> markPaid(String eventId, String participantId, bool paid) =>
+      _dio.put<void>(
+        '/api/v1/events/$eventId/participants/$participantId/paid',
+        data: {'paid': paid},
+      );
+
   Future<void> deleteParticipant(String eventId, String participantId) =>
       _dio.delete<void>('/api/v1/events/$eventId/participants/$participantId');
 
@@ -255,12 +266,15 @@ class ClubRepository {
     return ParticipantRecord.fromJson(response.data!);
   }
 
-  /// The person's matches in every phase of the event's league.
-  Future<LeagueRecord> leagueRecord(String eventId, String personId) async {
+  /// By participant; only the grouped ones.
+  Future<Map<String, EntrantState>> entrantStates(String eventId) async {
     final response = await _dio.get<Map<String, dynamic>>(
-      '/api/v1/events/$eventId/league/people/$personId/record',
+      '/api/v1/events/$eventId/participants/states',
     );
-    return LeagueRecord.fromJson(response.data!);
+    return {
+      for (final MapEntry(:key, :value) in response.data!.entries)
+        key: entrantStateFromJson(value as Map<String, dynamic>),
+    };
   }
 
   Future<List<StandingRow>> standings(String eventId) async {

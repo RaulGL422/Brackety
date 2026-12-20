@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/polling.dart';
 import '../data/club_repository.dart';
+import '../data/entrant_state.dart';
 import '../data/event_settings.dart';
 import '../data/export_audit_entry.dart';
 import '../data/mat_overview.dart';
@@ -45,6 +46,15 @@ final groupNumbersProvider = FutureProvider.autoDispose
       ),
     );
 
+final entrantStatesProvider = FutureProvider.autoDispose
+    .family<Map<String, EntrantState>, String>(
+      (ref, eventId) => liveReload(
+        ref,
+        eventTopics(eventId),
+        () => ref.watch(clubRepositoryProvider).entrantStates(eventId),
+      ),
+    );
+
 final standingsProvider = FutureProvider.autoDispose
     .family<List<StandingRow>, String>(
       (ref, eventId) => liveReload(
@@ -65,20 +75,6 @@ final participantRecordProvider = FutureProvider.autoDispose
         () => ref
             .watch(clubRepositoryProvider)
             .record(key.eventId, key.participantId),
-      ),
-    );
-
-typedef LeaguePersonKey = ({String eventId, String personId});
-
-/// Live like the record: a warning in the current phase shows at once.
-final leagueRecordProvider = FutureProvider.autoDispose
-    .family<LeagueRecord, LeaguePersonKey>(
-      (ref, key) => liveReload(
-        ref,
-        eventTopics(key.eventId),
-        () => ref
-            .watch(clubRepositoryProvider)
-            .leagueRecord(key.eventId, key.personId),
       ),
     );
 

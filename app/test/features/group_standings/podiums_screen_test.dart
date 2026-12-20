@@ -1,3 +1,5 @@
+import 'package:brackety/features/events/data/my_event.dart';
+import 'package:brackety/features/events/state/events_providers.dart';
 import 'package:brackety/features/group_standings/data/podium.dart';
 import 'package:brackety/features/group_standings/state/group_standings_providers.dart';
 import 'package:brackety/features/group_standings/state/podium_deliveries.dart';
@@ -97,6 +99,14 @@ void main() {
       ProviderScope(
         overrides: [
           podiumsProvider.overrideWith((ref, _) async => shown),
+          myEventProvider.overrideWith(
+            (ref, _) async => MyEvent(
+              id: 'e1',
+              name: 'Trofeo',
+              date: DateTime(2026, 12, 20),
+              roles: const {EventRole.club},
+            ),
+          ),
           podiumDeliveriesProvider.overrideWith(
             () => deliveries ?? _FakeDeliveries(),
           ),

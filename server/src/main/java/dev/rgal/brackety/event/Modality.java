@@ -60,11 +60,21 @@ public class Modality {
     @JdbcTypeCode(SqlTypes.JSON)
     private List<String> warningReasons;
 
+    /** With its own reasons, whether the referee gets the event's too. */
+    private boolean includeGeneralReasons;
+
     /**
      * A category's own version of a test (docs/producto/asistente-eventos.md): the test it varies and the category
      * that plays it so. Same name, rest and reasons as its test; its own length, limit and actions.
      */
     private UUID variantOf;
+
+    /** The sport this test is played in when the event has several; null: the event's. */
+    private String sportCode;
+
+    /** How a tie in a group of this test is broken; null follows the event's. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    private PodiumRules tieRules;
 
     private UUID categoryId;
 
@@ -142,23 +152,34 @@ public class Modality {
         this.scoring = scoring;
     }
 
+    public PodiumRules getTieRules() {
+        return tieRules;
+    }
+
+    public void setTieRules(PodiumRules tieRules) {
+        this.tieRules = tieRules;
+    }
+
+    public String getSportCode() {
+        return sportCode;
+    }
+
+    public void setSportCode(String sportCode) {
+        this.sportCode = sportCode;
+    }
+
     public List<String> getOwnWarningReasons() {
         return warningReasons == null ? null : List.copyOf(warningReasons);
     }
 
-    /** Null: the event's list again. */
-    public void setWarningReasons(List<String> reasons) {
-        warningReasons = reasons == null ? null : ReasonList.clean(reasons);
+    public boolean isIncludeGeneralReasons() {
+        return includeGeneralReasons;
     }
 
-    /** The reasons a referee picks from in a match of {@code modalityId}: its test's own, else the event's. */
-    public static List<String> warningReasons(Event event, UUID modalityId) {
-        return event.modalities().stream()
-                .skip(1)
-                .filter(m -> m.getId().equals(modalityId) && m.warningReasons != null)
-                .findFirst()
-                .map(Modality::getOwnWarningReasons)
-                .orElseGet(event::warningReasons);
+    /** {@code reasons} null: the event's list again, and {@code general} says nothing. */
+    public void setWarningReasons(List<String> reasons, boolean general) {
+        warningReasons = reasons == null ? null : ReasonList.clean(reasons);
+        includeGeneralReasons = reasons != null && general;
     }
 
     /** {@code base}'s version for one category, after the event's other modalities. */
@@ -182,6 +203,9 @@ public class Modality {
         name = base.name;
         minRestSeconds = base.minRestSeconds;
         warningReasons = base.warningReasons;
+        includeGeneralReasons = base.includeGeneralReasons;
+        sportCode = base.sportCode;
+        tieRules = base.tieRules;
     }
 
     /** One length and limit for the test, whatever the format: a category that differs has its variant. */

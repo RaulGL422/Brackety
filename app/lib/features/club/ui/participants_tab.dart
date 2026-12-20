@@ -16,14 +16,17 @@ import 'entry_row.dart';
 import 'participant_detail.dart';
 import 'participant_form.dart';
 
-enum _Filter { all, ungrouped, missing }
+enum _Filter { all, ungrouped, missing, unpaid }
 
 /// The people entered in the event (docs/producto/panel-club-rediseno.md, 6): search, filters, and each
 /// one's detail beside the list on wide screens or on its own screen on phones.
 class ParticipantsTab extends ConsumerStatefulWidget {
-  const ParticipantsTab({super.key, required this.eventId});
+  const ParticipantsTab({super.key, required this.eventId, this.participantId});
 
   final String eventId;
+
+  /// The athlete whose sheet opens, from its address (`/events/:eventId/club/participants/:id`).
+  final String? participantId;
 
   @override
   ConsumerState<ParticipantsTab> createState() => _ParticipantsTabState();
@@ -34,7 +37,7 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
   var _filter = _Filter.all;
   String? _category;
   String? _club;
-  String? _selected;
+  late String? _selected = widget.participantId;
 
   String get eventId => widget.eventId;
 
@@ -47,15 +50,18 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
       data: (participants) => LayoutBuilder(
         builder: (context, box) {
           final wide = box.maxWidth >= 900;
+          if (!wide && widget.participantId != null) {
+            return _alone(context, widget.participantId!);
+          }
           final list = _list(context, participants, wide);
           if (!wide) return list;
           return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: list),
+              // The list narrow at the left, the sheet with room at the right (Raul, 2026-12-19).
+              SizedBox(width: 400, child: list),
               const VerticalDivider(width: 1),
-              SizedBox(
-                width: 400,
+              Expanded(
                 child: _selected == null
                     ? Center(
                         child: Padding(
@@ -80,6 +86,32 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
     );
   }
 
+  /// On a phone, the sheet opened by its address takes the tab, with the way back to the list.
+  Widget _alone(BuildContext context, String participantId) {
+    void back() => context.replace('/events/$eventId/club/participants');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            icon: const Icon(Icons.arrow_back),
+            label: Text(AppLocalizations.of(context).sheetBackToEntries),
+            onPressed: back,
+          ),
+        ),
+        Expanded(
+          child: ParticipantDetail(
+            eventId: eventId,
+            participantId: participantId,
+            onDeleted: back,
+            showName: false,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _list(BuildContext context, List<Participant> all, bool wide) {
     final l10n = AppLocalizations.of(context);
     final measures =
@@ -93,11 +125,13 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
       _Filter.all: matching.length,
       _Filter.ungrouped: matching.where(ungrouped).length,
       _Filter.missing: matching.where(missing).length,
+      _Filter.unpaid: matching.where((p) => !p.paid).length,
     };
     final shown = switch (_filter) {
       _Filter.all => matching,
       _Filter.ungrouped => matching.where(ungrouped).toList(),
       _Filter.missing => matching.where(missing).toList(),
+      _Filter.unpaid => matching.where((p) => !p.paid).toList(),
     };
     final list = ListView(
       padding: EdgeInsets.only(bottom: wide ? AppSpacing.xl : 96),
@@ -124,7 +158,12 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
             selected: wide && p.id == _selected,
             onTap: () => wide
                 ? setState(() => _selected = p.id)
-                : showEntryDetail(context, eventId, p),
+                : showEntryDetail(
+                    context,
+                    eventId,
+                    p.id,
+                    name: '${p.firstName} ${p.lastName}',
+                  ),
           ),
       ],
     );
@@ -157,6 +196,7 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
       _Filter.all: l10n.entriesAll,
       _Filter.ungrouped: l10n.entriesUngrouped,
       _Filter.missing: l10n.entriesMissing,
+      _Filter.unpaid: l10n.entriesUnpaid,
     };
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -257,29 +297,22 @@ class _Header extends ConsumerWidget {
     );
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.l),
-      child: wide
-          ? Row(
-              spacing: AppSpacing.m,
-              children: [
-                title,
-                Expanded(child: search),
-                _RegisterButton(eventId: eventId),
-                menu,
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.s,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: title),
-                    menu,
-                  ],
-                ),
-                search,
-              ],
-            ),
+      // The list is narrow beside the sheet too: search goes under the title.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.s,
+        children: [
+          Row(
+            spacing: AppSpacing.s,
+            children: [
+              Expanded(child: title),
+              if (wide) _RegisterButton(eventId: eventId),
+              menu,
+            ],
+          ),
+          search,
+        ],
+      ),
     );
   }
 

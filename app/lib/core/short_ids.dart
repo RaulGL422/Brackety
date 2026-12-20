@@ -32,3 +32,10 @@ String longId(String value) {
   return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-'
       '${hex.substring(16, 20)}-${hex.substring(20)}';
 }
+
+/// [longId] for an address part that may carry a word first, like `edit-` or `qr-`.
+String? longPart(String? part) {
+  if (part == null) return null;
+  final prefixed = RegExp(r'^([a-z]+-)(.{22})$').firstMatch(part);
+  return prefixed == null ? longId(part) : prefixed[1]! + longId(prefixed[2]!);
+}

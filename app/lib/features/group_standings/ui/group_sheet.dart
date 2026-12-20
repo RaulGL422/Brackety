@@ -42,6 +42,7 @@ class GroupSheet extends ConsumerWidget {
           if (canEdit) const RemarksHint() else const RemarksLegend(),
           if (!canEdit) const SizedBox(height: AppSpacing.m),
           StandingsTable(
+            eventId: group.eventId,
             rows: s.rows,
             onTap: canEdit
                 ? (row) => showStudentRemarks(

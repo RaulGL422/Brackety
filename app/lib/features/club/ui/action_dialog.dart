@@ -2,6 +2,7 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/full_screen_form.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../match/data/scoring.dart';
 
@@ -11,9 +12,9 @@ Future<ScoringAction?> editAction(
   BuildContext context, {
   ScoringAction? initial,
   required List<String> others,
-}) => showDialog<ScoringAction>(
-  context: context,
-  builder: (_) => _ActionDialog(initial: initial, others: others),
+}) => showFullScreen<ScoringAction>(
+  context,
+  _ActionDialog(initial: initial, others: others),
 );
 
 class _ActionDialog extends StatefulWidget {
@@ -66,7 +67,7 @@ class _ActionDialogState extends State<_ActionDialog> {
     final l10n = AppLocalizations.of(context);
     final core = CoreLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    return AlertDialog(
+    return FullScreenForm(
       title: Text(widget.initial == null ? l10n.actionNew : l10n.actionEdit),
       content: SizedBox(
         width: 420,
@@ -77,6 +78,7 @@ class _ActionDialogState extends State<_ActionDialog> {
             children: [
               ..._textFields(l10n),
               DropdownButtonFormField<Repeat>(
+                menuMaxHeight: 320,
                 initialValue: _repeat,
                 isExpanded: true,
                 decoration: InputDecoration(labelText: l10n.actionRepeat),

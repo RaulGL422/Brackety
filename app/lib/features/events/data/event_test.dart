@@ -1,4 +1,5 @@
 import '../../match/data/scoring.dart';
+import 'podium_rules.dart';
 
 /// A test of the event (Trofeo de Navidad, docs/producto/competicion-2026-12-20.md): its own
 /// length, points limit and scoring. [matchLength] zero: no clock. [scoring] is kept as the
@@ -13,10 +14,13 @@ class EventTest {
     required this.scoring,
     this.minRestSeconds,
     this.warningReasons,
+    this.includeGeneralReasons = false,
     this.variantOf,
     this.categoryId,
     this.format,
     this.plays,
+    this.sportCode,
+    this.tieRules,
   });
 
   factory EventTest.fromJson(Map<String, dynamic> json) => EventTest(
@@ -32,6 +36,8 @@ class EventTest {
       ],
       _ => null,
     },
+    sportCode: json['sportCode'] as String?,
+    tieRules: PodiumRules.maybeFromJson(json['tieRules']),
     id: json['id'] as String?,
     name: json['name'] as String,
     matchLength: Duration(seconds: json['matchSeconds'] as int),
@@ -39,6 +45,7 @@ class EventTest {
     scoring: json['scoring'] as Map<String, dynamic>,
     minRestSeconds: json['minRestSeconds'] as int?,
     warningReasons: (json['warningReasons'] as List?)?.cast<String>(),
+    includeGeneralReasons: json['includeGeneralReasons'] as bool? ?? false,
   );
 
   /// A new test on the event's own rules, with a single +1.
@@ -65,6 +72,9 @@ class EventTest {
   /// Its own warning reasons; null follows the event's list.
   final List<String>? warningReasons;
 
+  /// With its own list, whether the referee gets the event's too.
+  final bool includeGeneralReasons;
+
   /// A category's variant (docs/producto/asistente-eventos.md): the test it varies and the
   /// category that plays it so. Null on a test itself.
   final String? variantOf;
@@ -76,6 +86,12 @@ class EventTest {
   /// The categories that play it, each with what it changes; null leaves who plays it alone.
   final List<TestPlay>? plays;
 
+  /// Its sport when the event has several; null: the event's.
+  final String? sportCode;
+
+  /// How a tie in a group of this test is broken; null follows the event's.
+  final PodiumRules? tieRules;
+
   EventTest withPlays(TestFormat? format, List<TestPlay>? plays) => EventTest(
     id: id,
     name: name,
@@ -84,8 +100,11 @@ class EventTest {
     scoring: scoring,
     minRestSeconds: minRestSeconds,
     warningReasons: warningReasons,
+    includeGeneralReasons: includeGeneralReasons,
     format: format,
     plays: plays,
+    sportCode: sportCode,
+    tieRules: tieRules,
   );
 
   List<int> get warningPoints => [
@@ -115,17 +134,22 @@ class EventTest {
     required bool pointsAfterTime,
     required int? minRestSeconds,
     required List<String>? warningReasons,
+    required bool includeGeneralReasons,
     required List<int> warningPoints,
     required int warningsToDisqualify,
+    required PodiumRules? tieRules,
   }) => EventTest(
     id: id,
     format: format,
     plays: plays,
+    sportCode: sportCode,
+    tieRules: tieRules,
     name: name,
     matchLength: matchLength,
     pointsLimit: pointsLimit,
     minRestSeconds: minRestSeconds,
     warningReasons: warningReasons,
+    includeGeneralReasons: includeGeneralReasons,
     scoring: {
       ...scoring,
       'warningPoints': warningPoints,
@@ -145,6 +169,9 @@ class EventTest {
     'scoring': scoring,
     'minRestSeconds': minRestSeconds,
     'warningReasons': warningReasons,
+    'includeGeneralReasons': includeGeneralReasons,
+    'sportCode': sportCode,
+    'tieRules': tieRules?.sendable.toJson(),
     if (format != null) 'format': format!.toJson(),
     if (plays != null)
       'plays': [for (final p in plays!) p.toJson(scoring, byName: byName)],
@@ -210,6 +237,15 @@ class TestPlay {
     this.pointsLimit,
     this.actions,
   });
+
+  /// The same variant, for another category.
+  TestPlay forCategory(String category) => TestPlay(
+    category: category,
+    teamSize: teamSize,
+    matchLength: matchLength,
+    pointsLimit: pointsLimit,
+    actions: actions,
+  );
 
   factory TestPlay.fromJson(Map<String, dynamic> json) => TestPlay(
     category: (json['categoryId'] ?? json['category']) as String,

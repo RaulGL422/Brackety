@@ -42,6 +42,7 @@ import dev.rgal.brackety.eventpackage.EventPackage.OrganizationEntry;
 import dev.rgal.brackety.eventpackage.EventPackage.Owner;
 import dev.rgal.brackety.eventpackage.EventPackage.ParticipantEntry;
 import dev.rgal.brackety.eventpackage.EventPackage.Settings;
+import dev.rgal.brackety.eventpackage.EventPackage.SportEntry;
 import dev.rgal.brackety.eventpackage.EventPackage.StaffMember;
 import dev.rgal.brackety.eventpackage.EventPackage.TestEntry;
 import dev.rgal.brackety.eventpackage.LoadedPackage.NewAccount;
@@ -71,6 +72,7 @@ import java.util.Optional;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.zip.ZipInputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -199,7 +201,7 @@ public class EventPackageService {
                 .collect(Collectors.toMap(EventOrganization::getId, EventOrganization::getName));
         var testBooks =
                 rulebooks.findTests(eventId).stream().collect(Collectors.toMap(TestRulebook::getModalityId, r -> r));
-        var settings = settings(event, options.of(event, eventCategories), testBooks, categoryNames);
+        var settings = settings(event, options.of(event, eventCategories), testBooks, categoryNames, ownSports(event));
         var testNames = Modality.names(event);
         var result = new EventPackage(
                 EventPackage.versionFor(settings),
@@ -389,7 +391,9 @@ public class EventPackageService {
                 s.scoring(),
                 s.tests(),
                 s.sharedMats(),
-                s.podium());
+                s.podium(),
+                s.severalSports(),
+                s.ownSports());
         var l = p.league();
         var league = l == null || l.kind() != EventKind.COMPETITION
                 ? l
@@ -426,8 +430,9 @@ public class EventPackageService {
         var settings = p.event();
         var ownerId = accountIds.get(EventPackageRules.username(p.owner().username()));
         var leagueEntry = p.league();
+        settings.ownSportsOrEmpty().forEach(s -> sports.restore(ownerId, s.code(), s.rules()));
         // Packages from before the leagues are all tambo.
-        var sport = sports.playable(leagueEntry != null ? leagueEntry.discipline() : "TAMBO");
+        var sport = sports.playable(leagueEntry != null ? leagueEntry.discipline() : "TAMBO", ownerId);
         var league = new League(
                 ownerId,
                 leagueEntry != null
@@ -464,13 +469,15 @@ public class EventPackageService {
             if (t.category() != null) {
                 continue;
             }
-            Modality.addTest(
-                            event,
-                            t.name().strip(),
-                            new FormatRules(t.matchSeconds(), t.pointsLimit()),
-                            t.scoring(),
-                            t.minRestSeconds())
-                    .setWarningReasons(t.warningReasons());
+            var test = Modality.addTest(
+                    event,
+                    t.name().strip(),
+                    new FormatRules(t.matchSeconds(), t.pointsLimit()),
+                    t.scoring(),
+                    t.minRestSeconds());
+            test.setWarningReasons(t.warningReasons(), Boolean.TRUE.equals(t.includeGeneralReasons()));
+            test.setSportCode(t.sportCode());
+            test.setTieRules(t.tieRules());
         }
         event = events.saveAndFlush(event);
         for (var t : settings.testsOrEmpty()) {
@@ -508,7 +515,7 @@ public class EventPackageService {
             categoryIds.put(category.getName(), category.getId());
         }
         addVariants(event, settings.testsOrEmpty(), categoryIds);
-        if (settings.sharedMats() != null || settings.podium() != null) {
+        if (settings.sharedMats() != null || settings.podium() != null || settings.severalSports() != null) {
             var unset = options.of(event);
             options.set(
                     event.getId(),
@@ -517,7 +524,8 @@ public class EventPackageService {
                             unset.teamCategories(),
                             unset.wildcards(),
                             Boolean.TRUE.equals(settings.sharedMats()),
-                            settings.podium()));
+                            settings.podium(),
+                            Boolean.TRUE.equals(settings.severalSports())));
         }
         var organizationIds = new HashMap<String, UUID>();
         for (var o : p.organizationsOrEmpty()) {
@@ -872,7 +880,8 @@ public class EventPackageService {
             Event event,
             EventOptions eventOptions,
             Map<UUID, TestRulebook> testBooks,
-            Map<UUID, String> categoryNames) {
+            Map<UUID, String> categoryNames,
+            List<SportEntry> ownSports) {
         return new Settings(
                 event.getName(),
                 event.getEventDate(),
@@ -899,10 +908,24 @@ public class EventPackageService {
                                 t.getMinRestSeconds(),
                                 t.getOwnWarningReasons(),
                                 t.isVariant() ? null : rulebookEntry(testBooks.get(t.getId())),
-                                t.isVariant() ? categoryNames.get(t.getCategoryId()) : null))
+                                t.isVariant() ? categoryNames.get(t.getCategoryId()) : null,
+                                t.getSportCode(),
+                                t.getTieRules(),
+                                t.isIncludeGeneralReasons() ? Boolean.TRUE : null))
                         .toList(),
                 eventOptions.sharedMats() ? Boolean.TRUE : null,
-                eventOptions.podium().equals(PodiumRules.DEFAULT) ? null : eventOptions.podium());
+                eventOptions.podium().equals(PodiumRules.DEFAULT) ? null : eventOptions.podium(),
+                eventOptions.severalSports() ? Boolean.TRUE : null,
+                ownSports);
+    }
+
+    private List<SportEntry> ownSports(Event event) {
+        return Stream.concat(
+                        Stream.of(event.getSport().code()),
+                        event.tests().stream().map(Modality::getSportCode).filter(Objects::nonNull))
+                .distinct()
+                .flatMap(code -> sports.ownRules(code).stream().map(rules -> new SportEntry(code, rules)))
+                .toList();
     }
 
     /** Each category's variant goes in its test's place in that category's order. */

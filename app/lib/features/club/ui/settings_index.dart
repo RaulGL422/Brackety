@@ -7,10 +7,10 @@ import '../../../core/settings_tile.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/data/my_event.dart';
+import '../../events/data/podium_rules.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import 'pending_card.dart';
-import 'podium_fields.dart';
 import 'settings_area.dart';
 
 class SettingsIndex extends ConsumerWidget {
@@ -50,10 +50,14 @@ class SettingsIndex extends ConsumerWidget {
               children: [
                 // Tests only with «Varias pruebas por categoría» (docs/producto/montar-evento.md).
                 for (final (i, s) in g.sections.indexed) ...[
-                  if (i > 0) const Divider(height: 1, indent: 72),
+                  if (i > 0) const Divider(height: 1),
                   SettingsTile(
-                    icon: sectionIcon(s),
-                    title: sectionTitle(l10n, s, competition: competition),
+                    title: sectionTitle(
+                      l10n,
+                      s,
+                      competition: competition,
+                      oneSport: settings.tests.length == 1,
+                    ),
                     hint: _hint(l10n, s),
                     selected: s == selected,
                     onTap: () => onOpen(s),
@@ -76,16 +80,22 @@ class SettingsIndex extends ConsumerWidget {
       SettingsSection.categories => l10n.settingsSectionCategoriesHint(
         settings.categories.length,
       ),
-      SettingsSection.tests => l10n.settingsSectionTestsHint(
-        settings.tests.length,
-      ),
-      SettingsSection.podiums => podiumSummary(l10n, settings.podium),
-      SettingsSection.measures => l10n.settingsSectionMeasuresHint,
-      SettingsSection.warnings => l10n.settingsSectionWarningsHint,
+      SettingsSection.tests =>
+        settings.tests.length == 1
+            ? l10n.settingsSectionTestsHintOne(settings.tests.single.name)
+            : l10n.settingsSectionTestsHint(settings.tests.length),
       SettingsSection.organizations => l10n.settingsSectionOrganizationsHint(
         settings.organizations.length,
       ),
       SettingsSection.rulebook => l10n.settingsSectionRulebookHint,
+      SettingsSection.prizes =>
+        settings.podium.prizes == Prizes.none
+            ? l10n.prizesNone
+            : '${l10n.prizesByGroup} · ${l10n.podiumPreset(settings.podium.firsts, settings.podium.seconds, settings.podium.thirds)}',
+      SettingsSection.mats => l10n.settingsSectionMatsHint(
+        settings.managersByMat.length,
+        settings.managersByMat.whereType<String>().length,
+      ),
       SettingsSection.downloads => l10n.settingsSectionDownloadsHint,
     };
   }
@@ -125,7 +135,7 @@ class SettingsIndex extends ConsumerWidget {
           title: l10n.settingsMissingMatManagers,
           hint: l10n.liveOf(withMatManager, settings.managersByMat.length),
           action: l10n.liveAssign,
-          go: () => context.replace('/events/$eventId/club/control'),
+          go: () => onOpen(SettingsSection.mats),
         ),
       if (participants != null && participants.isEmpty)
         (

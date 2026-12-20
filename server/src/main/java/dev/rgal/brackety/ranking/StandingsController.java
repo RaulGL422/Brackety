@@ -2,6 +2,7 @@ package dev.rgal.brackety.ranking;
 
 import dev.rgal.brackety.auth.RequiresVerifiedEmail;
 import dev.rgal.brackety.common.CurrentAccount;
+import dev.rgal.brackety.ranking.dto.EntrantState;
 import dev.rgal.brackety.ranking.dto.LeagueRecord;
 import dev.rgal.brackety.ranking.dto.LeagueStandings;
 import dev.rgal.brackety.ranking.dto.ParticipantRecord;
@@ -9,6 +10,7 @@ import dev.rgal.brackety.ranking.dto.StandingRow;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -31,6 +33,7 @@ class StandingsController {
     private static final MediaType PDF = MediaType.APPLICATION_PDF;
 
     private final StandingsService standings;
+    private final EntrantStatesService entrants;
     private final LeagueStandingsService leagueStandings;
     private final Exports exports;
     private final FullExportService fullExport;
@@ -39,6 +42,7 @@ class StandingsController {
 
     StandingsController(
             StandingsService standings,
+            EntrantStatesService entrants,
             LeagueStandingsService leagueStandings,
             Exports exports,
             FullExportService fullExport,
@@ -47,6 +51,7 @@ class StandingsController {
         this.records = records;
         this.names = names;
         this.standings = standings;
+        this.entrants = entrants;
         this.leagueStandings = leagueStandings;
         this.exports = exports;
         this.fullExport = fullExport;
@@ -64,6 +69,12 @@ class StandingsController {
     LeagueRecord leagueRecord(
             @PathVariable UUID eventId, @PathVariable UUID personId, @AuthenticationPrincipal Jwt jwt) {
         return records.leagueRecord(eventId, personId, CurrentAccount.id(jwt));
+    }
+
+    /** Where each grouped participant stands, by participant, for the club's page. */
+    @GetMapping("/participants/states")
+    Map<UUID, EntrantState> entrants(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
+        return entrants.entrants(eventId, CurrentAccount.id(jwt));
     }
 
     @GetMapping("/standings")

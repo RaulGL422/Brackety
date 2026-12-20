@@ -6,9 +6,16 @@ import java.util.UUID;
 
 /**
  * One participant's day for the club: their row of the phase standings and every match they fight, directly, with
- * their team or as a ghost, in the order they come on each mat; then the warnings away from any match.
+ * their team or as a ghost, in the order they come on each mat; then the warnings away from any match. {@code groupId}:
+ * their group in this event, null before they are in one. {@code notes}: the notes left on them away from any match,
+ * only for the club (private, as in the group's sheet).
  */
-public record ParticipantRecord(StandingRow standing, List<RecordMatch> matches, List<OffMatchWarning> offMatch) {
+public record ParticipantRecord(
+        StandingRow standing,
+        List<RecordMatch> matches,
+        List<OffMatchWarning> offMatch,
+        UUID groupId,
+        List<OffMatchWarning> notes) {
 
     /** A warning put from «Clasificación», on them or their team, for the whole group. {@code by}: who put it. */
     public record OffMatchWarning(int groupNumber, String reason, Instant at, String by) {}

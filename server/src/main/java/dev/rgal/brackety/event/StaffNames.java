@@ -66,6 +66,7 @@ public class StaffNames {
                         left join event_staff_name n on n.account_id = a.id and n.event_id = :eventId
                         where a.id in (select account_id from event_staff where event_id = :eventId)
                            or a.id in (select created_by from fight_group where event_id = :eventId)
+                           or a.id in (select paid_changed_by from participant where event_id = :eventId)
                            or a.id in (select r.created_by from group_remark r
                                        join fight_group g on g.id = r.group_id where g.event_id = :eventId)""").param("eventId", eventId);
     }

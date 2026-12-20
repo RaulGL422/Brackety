@@ -35,7 +35,6 @@ class StatusTag extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelMedium
                   ?.copyWith(color: ink, fontWeight: FontWeight.w700),
             ),

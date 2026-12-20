@@ -31,6 +31,13 @@ public class SportVersion {
 
     protected SportVersion() {}
 
+    public SportVersion(UUID id, SportTemplate template, int version, SportRules rules) {
+        this.id = id;
+        this.template = template;
+        this.version = version;
+        this.rules = rules;
+    }
+
     public UUID getId() {
         return id;
     }

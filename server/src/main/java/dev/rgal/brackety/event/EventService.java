@@ -73,7 +73,7 @@ public class EventService {
         // Their first mat in each event, by number.
         var matByEvent = new HashMap<UUID, Mat>();
         mats.findByMatManagerAccountIdOrderByNumber(accountId).forEach(m -> matByEvent.putIfAbsent(m.getEventId(), m));
-        var noWildcards = options.withoutWildcards(rolesByEvent.keySet());
+        var savedOptions = options.saved(rolesByEvent.keySet());
         var mine = events.findAllById(rolesByEvent.keySet());
         var outlines = leagueOutline.of(
                 mine.stream().map(Event::getLeagueId).distinct().toList());
@@ -98,7 +98,8 @@ public class EventService {
                             event.weightRequirement(),
                             event.heightRequirement(),
                             event.phaseState(),
-                            !noWildcards.contains(event.getId()),
+                            !savedOptions.containsKey(event.getId())
+                                    || savedOptions.get(event.getId()).wildcards(),
                             event.setup().getPlace(),
                             outline.plannedPhases(),
                             outline.closed(),
@@ -107,7 +108,12 @@ public class EventService {
                                             .map(p -> new MyEventResponse.PlannedPhase(
                                                     p.number(), p.name(), p.date(), p.place(), p.discipline()))
                                             .toList()
-                                    : List.of());
+                                    : List.of(),
+                            !savedOptions.containsKey(event.getId())
+                                    || savedOptions.get(event.getId()).podium().givesMedals(),
+                            savedOptions.containsKey(event.getId())
+                                    && savedOptions.get(event.getId()).podium().order()
+                                            == PodiumRules.Order.BY_CATEGORY);
                 })
                 .toList();
     }

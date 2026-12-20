@@ -118,6 +118,7 @@ class _DoneGroup extends StatelessWidget {
       subtitle: Text(_podium(l10n, standings.rows)),
       children: [
         StandingsTable(
+          eventId: eventId,
           rows: standings.rows,
           onTap: onTap,
           selectedId: selected,

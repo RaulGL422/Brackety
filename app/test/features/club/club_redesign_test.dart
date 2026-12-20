@@ -54,6 +54,7 @@ class _Repository extends Fake implements ClubRepository {
     String eventId,
     EventSettings current, {
     PodiumRules? podium,
+    bool? severalSports,
   }) async {
     savedPodiums.add(podium);
     return current;
@@ -185,19 +186,33 @@ void main() {
       final repository = await open(
         tester,
         size,
-        ListView(
-          children: [PodiumEditor(eventId: 'e1', settings: settings)],
+        SingleChildScrollView(
+          child: Column(
+            children: [
+              PodiumEditor(eventId: 'e1', settings: settings, ties: false),
+              PodiumEditor(eventId: 'e1', settings: settings, ties: true),
+            ],
+          ),
         ),
       );
       expect(find.text('Medals in each group'), findsOneWidget);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 
+      await tester.tap(find.text('Other'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byTooltip('One more: Thirds'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('One more: Thirds'));
       await tester.pumpAndSettle();
       expect(repository.savedPodiums.single?.thirds, 3);
 
-      await tester.ensureVisible(find.text('They share the place'));
+      // Mid-screen: at the top the «Saved» toast would take the tap.
+      await Scrollable.ensureVisible(
+        tester.element(find.text('They share the place')),
+        alignment: 0.5,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('They share the place'));
       await tester.pumpAndSettle();
       expect(repository.savedPodiums.last?.tie, TieRule.share);
@@ -351,8 +366,13 @@ void main() {
     await open(
       tester,
       sizes['phone']!,
-      ListView(
-        children: [PodiumEditor(eventId: 'e1', settings: settings)],
+      SingleChildScrollView(
+        child: Column(
+          children: [
+            PodiumEditor(eventId: 'e1', settings: settings, ties: false),
+            PodiumEditor(eventId: 'e1', settings: settings, ties: true),
+          ],
+        ),
       ),
       scale: 2,
     );

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/error_codes.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../club/ui/test_from_sport.dart';
 import '../../events/data/event_category.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
@@ -18,7 +19,6 @@ import 'setup_steps.dart';
 import 'step_review.dart';
 import 'steps_mats.dart';
 import 'steps_prepare.dart';
-import 'test_sources.dart';
 
 /// The creation assistant (docs/producto/asistente-eventos.md): a new league or tournament, or
 /// [fromEventId]'s league's next phase. [draftId]: goes on with a saved draft.
@@ -74,13 +74,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   List<Sport> _sports = const [];
 
-  /// The rules of the event's sport, when it is listed with them («Otro deporte» has none).
-  Map<String, dynamic>? get _sportRules => switch (_sports
-      .where((s) => s.code == _draft!.discipline && s.code != otherSport)
-      .firstOrNull) {
-    final sport? => sport.template,
-    null => null,
-  };
+  /// The rules of the event's sport, when it is listed with them.
+  Map<String, dynamic>? get _sportRules =>
+      switch (_sports.where((s) => s.code == _draft!.discipline).firstOrNull) {
+        final sport? => sport.template,
+        null => null,
+      };
 
   List<SetupStep> get _steps =>
       SetupStep.of(_draft!.mode, withTests: !_draft!.oneSportTest(_sportRules));
@@ -295,6 +294,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         SetupMode.phase => l10n.setupPrepare,
       };
 
+  bool _needsSport(SetupDraft d) =>
+      _step ==
+          (d.mode == SetupMode.league ? SetupStep.phases : SetupStep.event) &&
+      d.discipline == null;
+
   /// «Atrás» and «Siguiente» right after the step, where the eye ends (Raul, 2026-12-14: not in
   /// a bar at the bottom of the window).
   Widget _nav(
@@ -303,7 +307,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     List<String> phaseCategories,
   ) {
     final last = d.step >= _steps.length - 1;
-    final blocked = last && setupProblems(l10n, d, phaseCategories).isNotEmpty;
+    final blocked =
+        (last && setupProblems(l10n, d, phaseCategories).isNotEmpty) ||
+        _needsSport(d);
     final next = FilledButton(
       onPressed: _busy || blocked
           ? null

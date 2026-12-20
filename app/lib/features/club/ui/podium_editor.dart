@@ -11,17 +11,21 @@ import '../../events/data/podium_rules.dart';
 import '../../events/state/club_providers.dart';
 import 'podium_fields.dart';
 
-/// «Podios y empates»: the event's medals and ties, for every category without its own. Saved at
-/// once, as the rest of the settings.
+/// The event's medals (in «Premios») or its ties (in «Pruebas»), for every category without its own.
+/// Saved at once, as the rest of the settings.
 class PodiumEditor extends ConsumerStatefulWidget {
   const PodiumEditor({
     super.key,
     required this.eventId,
     required this.settings,
+    required this.ties,
   });
 
   final String eventId;
   final EventSettings settings;
+
+  /// The ties; otherwise the medals.
+  final bool ties;
 
   @override
   ConsumerState<PodiumEditor> createState() => _PodiumEditorState();
@@ -30,6 +34,15 @@ class PodiumEditor extends ConsumerStatefulWidget {
 class _PodiumEditorState extends ConsumerState<PodiumEditor> {
   late var _podium = widget.settings.podium;
   var _saving = false;
+
+  // Medals and ties sit in two pages that save the same rules: follow what the other saved.
+  @override
+  void didUpdateWidget(PodiumEditor old) {
+    super.didUpdateWidget(old);
+    if (old.settings.podium != widget.settings.podium) {
+      _podium = widget.settings.podium;
+    }
+  }
 
   Future<void> _save(PodiumRules podium) async {
     final l10n = AppLocalizations.of(context);
@@ -65,36 +78,13 @@ class _PodiumEditorState extends ConsumerState<PodiumEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.l,
-      children: [
-        PodiumFields(value: _podium, onChanged: _saving ? null : _save),
-        Card(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.l),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.xs,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.podiumPerCategoryTitle,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                Text(l10n.podiumPerCategoryBody),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
+    if (widget.ties) {
+      return TieFields(
+        value: _podium,
+        onChanged: _saving ? null : _save,
+        framed: true,
+      );
+    }
+    return MedalFields(value: _podium, onChanged: _saving ? null : _save);
   }
 }

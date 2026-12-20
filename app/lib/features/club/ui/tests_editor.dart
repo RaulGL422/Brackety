@@ -4,16 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error_codes.dart';
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/club_repository.dart';
-import '../../events/data/event_category.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/data/event_test.dart';
 import '../../events/data/test_plays.dart';
 import '../../events/state/club_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
-import 'ordered_picker.dart';
+import '../../league/data/league_repository.dart';
+import '../../league/ui/sport_picker.dart';
+import 'choice_tile.dart';
+import 'test_from_sport.dart';
 import 'test_page.dart';
+import 'warning_reasons_editor.dart';
 
 /// The event's tests (Trofeo de Navidad, docs/producto/competicion-2026-12-20.md) and which
 /// each category plays, in order. Every change is saved at once, as the categories.
@@ -66,13 +70,34 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
         .saveTests(widget.eventId, next, wildcards: wildcards),
   );
 
+  Future<void> _severalSports(bool on) => _save(
+    () => ref
+        .read(clubRepositoryProvider)
+        .saveOptions(widget.eventId, widget.settings, severalSports: on),
+  );
+
   Future<void> _edit(int? index) async {
-    final initial = index == null
+    var initial = index == null
         ? EventTest.blank(widget.settings.scoring)
         : _tests[index];
+    if (index == null && widget.settings.severalSports) {
+      final sports = await ref.read(sportsProvider.future);
+      if (!mounted) return;
+      final code = await showSportPicker(
+        context,
+        sports: sports,
+        playableOnly: true,
+        onCreated: () => ref.invalidate(sportsProvider),
+      );
+      final sport = sports.where((s) => s.code == code).firstOrNull;
+      if (sport == null || !mounted) return;
+      initial = testFromSport(
+        sport,
+        Localizations.localeOf(context).languageCode,
+      );
+    }
     final edited = await Navigator.of(context).push<EventTest>(
       MaterialPageRoute(
-        fullscreenDialog: true,
         builder: (_) => TestPage(
           initial: initial,
           eventId: widget.eventId,
@@ -88,6 +113,7 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
             for (final (i, t) in _tests.indexed)
               if (i != index) t.name,
           ],
+          onRemove: index == null ? null : () => _remove(index),
         ),
       ),
     );
@@ -98,7 +124,8 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
     ]);
   }
 
-  Future<void> _remove(int index) async {
+  /// True when it was removed.
+  Future<bool> _remove(int index) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await confirmAction(
       context,
@@ -106,43 +133,13 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
       confirmLabel: l10n.testRemove,
       destructive: true,
     );
-    if (!confirmed) return;
+    if (!confirmed) return false;
     await _saveTests([
       for (final (i, t) in _tests.indexed)
         if (i != index) t,
     ]);
+    return true;
   }
-
-  /// Which tests a category plays is said in each test; here only their order.
-  Future<void> _order(
-    EventCategory category,
-    Map<String?, String> names,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final picked = await pickInOrder<String>(
-      context,
-      title: l10n.testsPickTitle(category.name),
-      items: category.testIds,
-      selected: category.testIds,
-      label: (id) => names[id] ?? '',
-    );
-    if (picked == null || picked.length != category.testIds.length) return;
-    await _save(
-      () => ref.read(clubRepositoryProvider).saveCategories(widget.eventId, [
-        for (final c in widget.settings.categories)
-          c.id == category.id ? c.withTests(picked) : c,
-      ]),
-    );
-  }
-
-  String _summary(AppLocalizations l10n, EventTest t) => [
-    if (t.matchLength == Duration.zero)
-      l10n.clockUntimed
-    else
-      '${t.matchLength.inMinutes}:${(t.matchLength.inSeconds % 60).toString().padLeft(2, '0')}',
-    if (t.pointsLimit > 0) l10n.testSummaryLimit(t.pointsLimit),
-    l10n.testSummaryActions(t.actions.length),
-  ].join(', ');
 
   @override
   Widget build(BuildContext context) {
@@ -151,22 +148,69 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.testsHint, style: text.bodySmall),
-        for (final (i, t) in _tests.indexed)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(t.name),
-            subtitle: Text(_summary(l10n, t)),
-            onTap: _saving ? null : () => _edit(i),
-            trailing: IconButton(
-              tooltip: l10n.testRemove,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _saving ? null : () => _remove(i),
+        SheetCard(
+          title: l10n.testsGeneralWarnings,
+          children: [
+            WarningReasonsEditor(
+              eventId: widget.eventId,
+              settings: widget.settings,
             ),
-          ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.l),
+        SheetCard(
+          title: l10n.eventModeTitle,
+          children: [
+            RadioGroup<bool>(
+              groupValue: widget.settings.severalSports,
+              onChanged: (on) {
+                if (on != null &&
+                    !_saving &&
+                    on != widget.settings.severalSports) {
+                  _severalSports(on);
+                }
+              },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (on, title, hint) in [
+                    (false, l10n.eventModeOne, l10n.eventModeOneHint),
+                    (true, l10n.eventModeSeveral, l10n.eventModeSeveralHint),
+                  ])
+                    ChoiceTile<bool>(
+                      value: on,
+                      title: title,
+                      hint: hint,
+                      selected: widget.settings.severalSports == on,
+                    ),
+                ],
+              ),
+            ),
+            Text(l10n.eventSeveralSportsHint, style: text.bodySmall),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.l),
+        SheetCard(
+          title: l10n.testsCardTitle,
+          children: [
+            for (final (i, t) in _tests.indexed) ...[
+              if (i > 0) const Divider(height: 1),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  t.name,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _saving ? null : () => _edit(i),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: AppSpacing.m),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
+          child: FilledButton.icon(
             icon: const Icon(Icons.add),
             label: Text(l10n.testsAdd),
             onPressed: _saving || _tests.length >= _maxTests
@@ -174,49 +218,23 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
                 : () => _edit(null),
           ),
         ),
-        if (_tests.isNotEmpty)
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: widget.settings.wildcards,
-            title: Text(l10n.testWildcards),
-            subtitle: Text(l10n.testWildcardsHint),
-            onChanged: _saving
-                ? null
-                : (on) => _saveTests(_tests, wildcards: on),
-          ),
-        if (_tests.isNotEmpty && widget.settings.categories.isNotEmpty)
-          ..._byCategory(l10n, text),
+        if (_tests.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.l),
+          _wildcards(l10n),
+        ],
       ],
     );
   }
 
-  List<Widget> _byCategory(AppLocalizations l10n, TextTheme text) {
-    // A category's own variant plays under its test's name.
-    final names = {
-      for (final t in [...widget.settings.tests, ...widget.settings.variants])
-        t.id: t.name,
-    };
-    return [
-      const SizedBox(height: AppSpacing.m),
-      Text(l10n.testsByCategory, style: text.titleSmall),
-      Text(l10n.testsByCategoryHint, style: text.bodySmall),
-      for (final c in widget.settings.categories)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(c.name),
-          subtitle: Text(
-            c.testIds.isEmpty
-                ? l10n.testsNone
-                : [
-                    for (final (i, id) in c.testIds.indexed)
-                      '${i + 1}. ${names[id] ?? ''}',
-                  ].join('  '),
-          ),
-          trailing: c.testIds.length < 2 ? null : const Icon(Icons.swap_vert),
-          onTap: _saving || c.testIds.length < 2
-              ? null
-              : () => _order(c, names),
-        ),
-    ];
-  }
+  Widget _wildcards(AppLocalizations l10n) => SheetCard(
+    children: [
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        value: widget.settings.wildcards,
+        title: Text(l10n.testWildcards),
+        subtitle: Text(l10n.testWildcardsHint),
+        onChanged: _saving ? null : (on) => _saveTests(_tests, wildcards: on),
+      ),
+    ],
+  );
 }

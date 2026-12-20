@@ -3,38 +3,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/dashed_box.dart';
 import '../../core/error_codes.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'rulebook.dart';
+import 'rulebook_sheet.dart';
 import 'rulebook_viewer.dart';
-
-/// On the mat manager's mat: opens the phase's rulebook. Hidden when the phase has none.
-class RulebookButton extends ConsumerWidget {
-  const RulebookButton({
-    super.key,
-    required this.eventId,
-    this.color,
-    this.test,
-  });
-
-  final String eventId;
-  final Color? color;
-
-  /// On the scoreboard, the match's test: its own rulebook opens at once.
-  final String? test;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!hasRulebooks(ref, eventId)) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
-    return IconButton(
-      icon: const Icon(Icons.menu_book_outlined),
-      color: color,
-      tooltip: l10n.rulebookOpen,
-      onPressed: () => openTestRulebook(context, ref, eventId, test),
-    );
-  }
-}
 
 /// The rulebook of [test] when it has its own; else the list, with [test] first.
 void openTestRulebook(
@@ -89,78 +63,6 @@ bool hasRulebooks(WidgetRef ref, String eventId) {
   return !noGeneral || (tests.value?.isNotEmpty ?? false);
 }
 
-/// The mat manager's «Reglamento» (Raul, 2026-12-10): with no test of its own, the event's PDF
-/// at once; else a list with the test played now on [currentTest] first, the other tests and the
-/// general one.
-Future<void> openRulebooks(
-  BuildContext context,
-  WidgetRef ref,
-  String eventId, {
-  String? currentTest,
-}) async {
-  final List<TestRulebook> tests;
-  try {
-    tests = await ref.read(testRulebooksProvider(eventId).future);
-  } catch (_) {
-    if (context.mounted) openRulebook(context, ref, eventId);
-    return;
-  }
-  if (!context.mounted) return;
-  if (tests.isEmpty) return openRulebook(context, ref, eventId);
-  final general = ref.read(rulebookPdfProvider(eventId)).value != null;
-  final ordered = [
-    ...tests.where((t) => t.testName == currentTest),
-    ...tests.where((t) => t.testName != currentTest),
-  ];
-  final l10n = AppLocalizations.of(context);
-  final picked = await showModalBottomSheet<String?>(
-    context: context,
-    showDragHandle: true,
-    builder: (sheet) => SafeArea(
-      child: ListView(
-        shrinkWrap: true,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-            child: Text(
-              l10n.eventTabRulebook,
-              style: Theme.of(sheet).textTheme.titleLarge,
-            ),
-          ),
-          for (final t in ordered)
-            ListTile(
-              leading: const Icon(Icons.menu_book_outlined),
-              title: Text(t.testName),
-              subtitle: Text(
-                t.testName == currentTest
-                    ? '${l10n.rulebookNow} · ${t.fileName}'
-                    : t.fileName,
-              ),
-              onTap: () => Navigator.of(sheet).pop(t.testId),
-            ),
-          if (general)
-            ListTile(
-              leading: const Icon(Icons.library_books_outlined),
-              title: Text(l10n.rulebookGeneral),
-              subtitle: Text(l10n.rulebookGeneralHint),
-              onTap: () => Navigator.of(sheet).pop(''),
-            ),
-        ],
-      ),
-    ),
-  );
-  if (picked == null || !context.mounted) return;
-  openRulebook(
-    context,
-    ref,
-    eventId,
-    testId: picked.isEmpty ? null : picked,
-    title: picked.isEmpty
-        ? l10n.rulebookGeneral
-        : tests.firstWhere((t) => t.testId == picked).testName,
-  );
-}
-
 /// The event's rulebook or, with [testId], that test's own, in the app's viewer.
 void openRulebook(
   BuildContext context,
@@ -183,9 +85,23 @@ void openRulebook(
 
 /// In the club's settings, under the page's title: upload, see, replace or remove the rulebook.
 class RulebookSection extends ConsumerStatefulWidget {
-  const RulebookSection({super.key, required this.eventId, this.testId});
+  const RulebookSection({
+    super.key,
+    required this.eventId,
+    this.testId,
+    this.sport,
+    this.label,
+    this.row = false,
+  });
 
   final String eventId;
+
+  /// A row for a card of Ajustes (icon, [label] and the file, actions), with no heading or hint.
+  final bool row;
+  final String? label;
+
+  /// The event's sport, for the heading.
+  final String? sport;
 
   /// A test's own rulebook instead of the event's.
   final String? testId;
@@ -213,9 +129,22 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
                     all.where((t) => t.testId == testId).firstOrNull?.fileName,
               );
     final current = name.value;
+    if (widget.row) {
+      return _row(l10n, text, current, loading: name.isLoading);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (testId == null)
+          Semantics(
+            header: true,
+            child: Text(
+              widget.sport == null
+                  ? l10n.rulebookGeneral
+                  : l10n.rulebookOfSport(widget.sport!),
+              style: text.titleMedium,
+            ),
+          ),
         Text(
           testId == null ? l10n.rulebookHint : l10n.testRulebookHint,
           style: text.bodySmall,
@@ -225,35 +154,117 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
           name.isLoading ? '…' : (current ?? l10n.rulebookNone),
           style: text.bodyLarge,
         ),
-        Wrap(
-          spacing: AppSpacing.s,
-          children: [
-            TextButton.icon(
-              icon: const Icon(Icons.upload_file_outlined),
-              label: Text(
-                current == null ? l10n.rulebookUpload : l10n.rulebookReplace,
-              ),
-              onPressed: _busy ? null : _upload,
+        _actions(l10n, current),
+      ],
+    );
+  }
+
+  Widget _row(
+    AppLocalizations l10n,
+    TextTheme text,
+    String? current, {
+    required bool loading,
+  }) {
+    final general = widget.testId == null;
+    final none = general ? l10n.rulebookGeneralNone : l10n.rulebookNone;
+    final label = widget.label;
+    final name = InkWell(
+      onTap: current == null
+          ? null
+          : () => openRulebook(
+              context,
+              ref,
+              widget.eventId,
+              testId: widget.testId,
             ),
-            if (current != null) ...[
-              TextButton.icon(
-                icon: const Icon(Icons.menu_book_outlined),
-                label: Text(l10n.rulebookOpen),
-                onPressed: () => openRulebook(
-                  context,
-                  ref,
-                  widget.eventId,
-                  testId: widget.testId,
-                ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSizes.touchTarget),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (label != null)
+              Text(
+                label,
+                style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
-              TextButton.icon(
-                icon: const Icon(Icons.delete_outline),
-                label: Text(l10n.rulebookRemove),
-                onPressed: _busy ? null : _remove,
-              ),
-            ],
+            Text(
+              loading ? '…' : (current ?? none),
+              style: label == null
+                  ? text.bodyLarge?.copyWith(
+                      fontWeight: current == null ? null : FontWeight.w700,
+                    )
+                  : text.bodySmall,
+            ),
           ],
         ),
+      ),
+    );
+    final row = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.s,
+      children: [
+        Row(
+          spacing: AppSpacing.m,
+          children: [
+            const Icon(Icons.insert_drive_file_outlined),
+            Expanded(child: name),
+          ],
+        ),
+        Wrap(
+          spacing: AppSpacing.s,
+          runSpacing: AppSpacing.s,
+          children: [
+            OutlinedButton(
+              onPressed: _busy ? null : _upload,
+              child: Text(
+                current == null ? l10n.rulebookUpload : l10n.rulebookChange,
+              ),
+            ),
+            if (current != null)
+              OutlinedButton(
+                onPressed: _busy ? null : _remove,
+                child: Text(l10n.rulebookRemove),
+              ),
+          ],
+        ),
+      ],
+    );
+    if (!general) return row;
+    return current == null
+        ? DashedBox(child: row)
+        : Padding(padding: const EdgeInsets.all(AppSpacing.m), child: row);
+  }
+
+  Widget _actions(AppLocalizations l10n, String? current) {
+    return Wrap(
+      spacing: AppSpacing.s,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        TextButton.icon(
+          icon: const Icon(Icons.upload_file_outlined),
+          label: Text(
+            current == null ? l10n.rulebookUpload : l10n.rulebookReplace,
+          ),
+          onPressed: _busy ? null : _upload,
+        ),
+        if (current != null) ...[
+          TextButton.icon(
+            icon: const Icon(Icons.menu_book_outlined),
+            label: Text(l10n.rulebookOpen),
+            onPressed: () => openRulebook(
+              context,
+              ref,
+              widget.eventId,
+              testId: widget.testId,
+            ),
+          ),
+          TextButton.icon(
+            icon: const Icon(Icons.delete_outline),
+            label: Text(l10n.rulebookRemove),
+            onPressed: _busy ? null : _remove,
+          ),
+        ],
       ],
     );
   }

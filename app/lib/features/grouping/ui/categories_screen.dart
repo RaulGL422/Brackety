@@ -7,6 +7,7 @@ import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/state/events_providers.dart';
 import '../../phase/ui/phase_bar.dart';
+import '../../rulebook/documents_ui.dart';
 import '../state/grouping_providers.dart';
 
 /// Categories with participants, youngest first (the server sends them in that order).
@@ -31,6 +32,7 @@ class CategoriesScreen extends ConsumerWidget {
             : UpButton(label: l10n.eventsTitle, fallback: '/'),
         leadingWidth: UpButton.leadingWidth(context),
         title: Text(l10n.categoriesTitle),
+        actions: [if (!isClub) DocumentsButton(eventId: eventId)],
       ),
       body: Column(
         children: [

@@ -1,4 +1,4 @@
-package dev.rgal.brackety.participant;
+package dev.rgal.brackety.event;
 
 /** Required for new people; empty only for those entered before it was asked (F1). */
 public enum Sex {

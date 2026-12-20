@@ -16,8 +16,16 @@ public class SportTemplate {
 
     private String code;
     private int position;
+    private UUID ownerAccountId;
 
     protected SportTemplate() {}
+
+    public SportTemplate(UUID id, String code, int position, UUID ownerAccountId) {
+        this.id = id;
+        this.code = code;
+        this.position = position;
+        this.ownerAccountId = ownerAccountId;
+    }
 
     public UUID getId() {
         return id;
@@ -29,5 +37,10 @@ public class SportTemplate {
 
     public int getPosition() {
         return position;
+    }
+
+    /** Null: an official sport, for everyone. */
+    public UUID getOwnerAccountId() {
+        return ownerAccountId;
     }
 }

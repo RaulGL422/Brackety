@@ -5,6 +5,11 @@ import '../../auth/state/session_controller.dart';
 import '../../events/data/my_event.dart';
 import 'league_models.dart';
 
+/// The sports a club may pick from.
+final sportsProvider = FutureProvider.autoDispose<List<Sport>>(
+  (ref) => ref.watch(leagueRepositoryProvider).sports(),
+);
+
 final leagueRepositoryProvider = Provider<LeagueRepository>(
   (ref) => LeagueRepository(ref.watch(apiProvider)),
 );
@@ -60,6 +65,15 @@ class LeagueRepository {
       data: {'closed': closed},
     );
     return League.fromJson(response.data!);
+  }
+
+  /// «Crear deporte»: a sport only this club sees.
+  Future<Sport> createSport(String name) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/events/disciplines',
+      data: {'name': name},
+    );
+    return Sport.fromJson(response.data!);
   }
 
   /// Every sport, with or without a scoreboard yet.
