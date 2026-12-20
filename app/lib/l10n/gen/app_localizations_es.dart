@@ -2270,7 +2270,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get organizationAdd => 'Añadir club';
 
   @override
-  String get organizationEdit => 'Editar club';
+  String get organizationEdit => 'Editar el club';
 
   @override
   String get organizationRemove => 'Quitar club';
@@ -4196,11 +4196,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permissionControl =>
-      'Panel de control: mover grupos y combates, reordenar, saltar el descanso, inhabilitar tapices';
+      'Panel de control: mover grupos y enfrentamientos, reordenar, saltar el descanso, inhabilitar tapices';
 
   @override
   String get permissionReviews =>
-      'Resolver combates en revisión e importar las acciones de un dispositivo (CSV)';
+      'Resolver enfrentamientos en revisión e importar las acciones de un dispositivo (CSV)';
 
   @override
   String get permissionParticipants => 'Dar de alta y editar alumnos';
@@ -4213,7 +4213,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Con tus permisos no hay nada que ver en este panel.';
 
   @override
-  String get permissionView => 'Ver grupos, tapices y combates (solo lectura)';
+  String get permissionView =>
+      'Ver grupos, tapices y enfrentamientos (solo lectura)';
 
   @override
   String get permissionsReadOnly =>
@@ -6590,7 +6591,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String testRestHint(int seconds) {
-    return 'El del evento son $seconds s. Se puede cambiar aunque ya haya combates jugados.';
+    return 'El del evento son $seconds s. Se puede cambiar aunque ya haya enfrentamientos jugados.';
   }
 
   @override

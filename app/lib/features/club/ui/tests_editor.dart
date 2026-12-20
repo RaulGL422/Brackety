@@ -148,11 +148,14 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.testsGeneralWarnings, style: text.titleSmall),
-        const SizedBox(height: AppSpacing.s),
-        WarningReasonsEditor(
-          eventId: widget.eventId,
-          settings: widget.settings,
+        SheetCard(
+          title: l10n.testsGeneralWarnings,
+          children: [
+            WarningReasonsEditor(
+              eventId: widget.eventId,
+              settings: widget.settings,
+            ),
+          ],
         ),
         const SizedBox(height: AppSpacing.l),
         SheetCard(
@@ -215,17 +218,23 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
                 : () => _edit(null),
           ),
         ),
-        if (_tests.isNotEmpty)
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: widget.settings.wildcards,
-            title: Text(l10n.testWildcards),
-            subtitle: Text(l10n.testWildcardsHint),
-            onChanged: _saving
-                ? null
-                : (on) => _saveTests(_tests, wildcards: on),
-          ),
+        if (_tests.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.l),
+          _wildcards(l10n),
+        ],
       ],
     );
   }
+
+  Widget _wildcards(AppLocalizations l10n) => SheetCard(
+    children: [
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        value: widget.settings.wildcards,
+        title: Text(l10n.testWildcards),
+        subtitle: Text(l10n.testWildcardsHint),
+        onChanged: _saving ? null : (on) => _saveTests(_tests, wildcards: on),
+      ),
+    ],
+  );
 }

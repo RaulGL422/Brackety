@@ -18,6 +18,12 @@ enum PermissionPreset {
     EventPermission.moveGroups,
     EventPermission.podiums,
   }),
+  control({
+    EventPermission.view,
+    EventPermission.control,
+    EventPermission.reviews,
+    EventPermission.moveGroups,
+  }),
   mat({EventPermission.ownMat}),
   groups({
     EventPermission.view,
@@ -25,14 +31,8 @@ enum PermissionPreset {
     EventPermission.teams,
     EventPermission.measures,
   }),
-  podiums({EventPermission.view, EventPermission.podiums}),
-  control({
-    EventPermission.view,
-    EventPermission.control,
-    EventPermission.reviews,
-    EventPermission.moveGroups,
-  }),
   entries({EventPermission.participants, EventPermission.measures}),
+  podiums({EventPermission.view, EventPermission.podiums}),
   view({EventPermission.view}),
   custom({});
 

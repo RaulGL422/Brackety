@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/download/file_download.dart';
+import '../../../core/status_tag.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/measure_rules.dart';
 import '../../events/data/participant.dart';
@@ -182,7 +183,7 @@ class _AthleteTile extends StatelessWidget {
       subtitle: Text(
         [
           p.categoryName ?? l10n.noCategory,
-          group == null ? l10n.entriesUngrouped : l10n.draftGroup(group!),
+          if (group case final group?) l10n.draftGroup(group),
         ].join(' · '),
       ),
       trailing: Row(
@@ -190,6 +191,13 @@ class _AthleteTile extends StatelessWidget {
         spacing: AppSpacing.s,
         children: [
           if (warnings.isNotEmpty) EntryWarningChip(warnings.first),
+          if (warnings.isEmpty && group == null)
+            StatusTag(
+              icon: Icons.group_off_outlined,
+              label: l10n.entriesUngrouped,
+              fill: BracketyColors.of(context).warningContainer,
+              ink: BracketyColors.of(context).onWarningContainer,
+            ),
           const Icon(Icons.chevron_right),
         ],
       ),

@@ -3587,7 +3587,7 @@ abstract class AppLocalizations {
   /// No description provided for @organizationEdit.
   ///
   /// In es, this message translates to:
-  /// **'Editar club'**
+  /// **'Editar el club'**
   String get organizationEdit;
 
   /// No description provided for @organizationRemove.
@@ -6585,13 +6585,13 @@ abstract class AppLocalizations {
   /// No description provided for @permissionControl.
   ///
   /// In es, this message translates to:
-  /// **'Panel de control: mover grupos y combates, reordenar, saltar el descanso, inhabilitar tapices'**
+  /// **'Panel de control: mover grupos y enfrentamientos, reordenar, saltar el descanso, inhabilitar tapices'**
   String get permissionControl;
 
   /// No description provided for @permissionReviews.
   ///
   /// In es, this message translates to:
-  /// **'Resolver combates en revisión e importar las acciones de un dispositivo (CSV)'**
+  /// **'Resolver enfrentamientos en revisión e importar las acciones de un dispositivo (CSV)'**
   String get permissionReviews;
 
   /// No description provided for @permissionParticipants.
@@ -6615,7 +6615,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionView.
   ///
   /// In es, this message translates to:
-  /// **'Ver grupos, tapices y combates (solo lectura)'**
+  /// **'Ver grupos, tapices y enfrentamientos (solo lectura)'**
   String get permissionView;
 
   /// No description provided for @permissionsReadOnly.
@@ -10185,7 +10185,7 @@ abstract class AppLocalizations {
   /// No description provided for @testRestHint.
   ///
   /// In es, this message translates to:
-  /// **'El del evento son {seconds} s. Se puede cambiar aunque ya haya combates jugados.'**
+  /// **'El del evento son {seconds} s. Se puede cambiar aunque ya haya enfrentamientos jugados.'**
   String testRestHint(int seconds);
 
   /// No description provided for @testRestInvalid.
