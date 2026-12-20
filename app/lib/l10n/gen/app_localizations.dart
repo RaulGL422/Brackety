@@ -14885,6 +14885,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El club lo ve siempre. Marca el resto del personal que lo necesita.'**
   String get documentWhoHint;
+
+  /// No description provided for @prizesOrderLatestHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El grupo que acaba sube arriba.'**
+  String get prizesOrderLatestHint;
+
+  /// No description provided for @prizesOrderCategoryHint.
+  ///
+  /// In es, this message translates to:
+  /// **'En el orden de las categorías.'**
+  String get prizesOrderCategoryHint;
+
+  /// No description provided for @prizesPerCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Por categoría'**
+  String get prizesPerCategory;
+
+  /// No description provided for @prizesPerCategoryHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas siguen al evento salvo las que cambies.'**
+  String get prizesPerCategoryHint;
+
+  /// No description provided for @prizesCategoryOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'Propios'**
+  String get prizesCategoryOwn;
+
+  /// No description provided for @prizesCategoryAsEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Como el evento'**
+  String get prizesCategoryAsEvent;
 }
 
 class _AppLocalizationsDelegate

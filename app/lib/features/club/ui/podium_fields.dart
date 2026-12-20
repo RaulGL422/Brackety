@@ -65,8 +65,9 @@ class MedalFields extends StatelessWidget {
       _Medals(value: value, onChanged: onChanged, framed: true);
 }
 
-/// How many of each medal, with the places each one takes.
-class _Medals extends StatelessWidget {
+/// How many of each medal: the two usual ways as chips, any other with the steppers; under them,
+/// the places each medal takes.
+class _Medals extends StatefulWidget {
   const _Medals({
     required this.value,
     required this.onChanged,
@@ -77,6 +78,15 @@ class _Medals extends StatelessWidget {
   final ValueChanged<PodiumRules>? onChanged;
   final bool framed;
 
+  @override
+  State<_Medals> createState() => _MedalsState();
+}
+
+class _MedalsState extends State<_Medals> {
+  static const _usual = [(1, 1, 1), (1, 1, 2)];
+
+  var _other = false;
+
   Widget _stepper(
     AppLocalizations l10n,
     int place,
@@ -84,7 +94,7 @@ class _Medals extends StatelessWidget {
     int count,
     PodiumRules Function(int) next,
   ) {
-    final v = value;
+    final v = widget.value;
     final before = switch (place) {
       1 => 0,
       2 => v.firsts,
@@ -100,44 +110,100 @@ class _Medals extends StatelessWidget {
       max: count + PodiumRules.maxMedals - v.medals,
       lessTooltip: l10n.podiumLess(label),
       moreTooltip: l10n.podiumMore(label),
-      onChanged: (n) => onChanged?.call(next(n)),
+      onChanged: (n) => widget.onChanged?.call(next(n)),
+    );
+  }
+
+  Widget _chips(AppLocalizations l10n, bool custom) {
+    final v = widget.value;
+    final current = (v.firsts, v.seconds, v.thirds);
+    return Wrap(
+      spacing: AppSpacing.s,
+      runSpacing: AppSpacing.s,
+      children: [
+        for (final (firsts, seconds, thirds) in _usual)
+          ChoiceChip(
+            label: Text(l10n.podiumPreset(firsts, seconds, thirds)),
+            selected: !custom && current == (firsts, seconds, thirds),
+            onSelected: widget.onChanged == null
+                ? null
+                : (_) {
+                    setState(() => _other = false);
+                    widget.onChanged!(
+                      v.copyWith(
+                        firsts: firsts,
+                        seconds: seconds,
+                        thirds: thirds,
+                      ),
+                    );
+                  },
+          ),
+        ChoiceChip(
+          label: Text(l10n.podiumOther),
+          selected: custom,
+          onSelected: widget.onChanged == null
+              ? null
+              : (_) => setState(() => _other = true),
+        ),
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final v = value;
+    final v = widget.value;
+    final current = (v.firsts, v.seconds, v.thirds);
+    final custom = _other || !_usual.contains(current);
     return _Panel(
-      framed: framed,
+      framed: widget.framed,
       title: l10n.podiumMedalsTitle,
       hint: l10n.podiumMedalsHint,
       children: [
-        _stepper(
-          l10n,
-          1,
-          l10n.podiumFirstsLabel,
-          v.firsts,
-          (n) => v.copyWith(firsts: n),
-        ),
-        const Divider(height: 1),
-        _stepper(
-          l10n,
-          2,
-          l10n.podiumSecondsLabel,
-          v.seconds,
-          (n) => v.copyWith(seconds: n),
-        ),
-        const Divider(height: 1),
-        _stepper(
-          l10n,
-          3,
-          l10n.podiumThirdsLabel,
-          v.thirds,
-          (n) => v.copyWith(thirds: n),
-        ),
-        const SizedBox(height: AppSpacing.s),
-        _Example(rules: v),
+        _chips(l10n, custom),
+        if (custom) ...[
+          _stepper(
+            l10n,
+            1,
+            l10n.podiumFirstsLabel,
+            v.firsts,
+            (n) => v.copyWith(firsts: n),
+          ),
+          const Divider(height: 1),
+          _stepper(
+            l10n,
+            2,
+            l10n.podiumSecondsLabel,
+            v.seconds,
+            (n) => v.copyWith(seconds: n),
+          ),
+          const Divider(height: 1),
+          _stepper(
+            l10n,
+            3,
+            l10n.podiumThirdsLabel,
+            v.thirds,
+            (n) => v.copyWith(thirds: n),
+          ),
+        ] else ...[
+          const SizedBox(height: AppSpacing.s),
+          for (final (place, before, count) in [
+            (1, 0, v.firsts),
+            (2, v.firsts, v.seconds),
+            (3, v.firsts + v.seconds, v.thirds),
+          ])
+            Row(
+              spacing: AppSpacing.s,
+              children: [
+                PlaceBadge(place: place),
+                Expanded(
+                  child: Text(
+                    _places(l10n, medalName(l10n, place), before, count),
+                  ),
+                ),
+              ],
+            ),
+        ],
       ],
     );
   }
@@ -283,38 +349,6 @@ class _Panel extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.l),
         child: content,
       ),
-    );
-  }
-}
-
-/// How a group of 4 and one of 3 end with these medals, ties aside.
-class _Example extends StatelessWidget {
-  const _Example({required this.rules});
-
-  final PodiumRules rules;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    String group(int size) {
-      final medals = [
-        for (var i = 0; i < size; i++)
-          switch (rules.medal(i)) {
-            0 => l10n.podiumNoMedal,
-            final m => l10n.standingsPlace(m),
-          },
-      ];
-      return l10n.listTwo(medals.sublist(0, size - 1).join(', '), medals.last);
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.m),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.s),
-      ),
-      child: Text(l10n.podiumExample(group(4), group(3))),
     );
   }
 }

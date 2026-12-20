@@ -199,6 +199,10 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 
+      await tester.tap(find.text('Other'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byTooltip('One more: Thirds'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('One more: Thirds'));
       await tester.pumpAndSettle();
       expect(repository.savedPodiums.single?.thirds, 3);

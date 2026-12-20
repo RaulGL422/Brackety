@@ -2822,5 +2822,11 @@
   "documentNameCard": "Name and purpose",
   "documentNameHint": "The one the staff sees in their list of documents.",
   "documentDescriptionHint": "Optional. One sentence is enough.",
-  "documentWhoHint": "The club always sees it. Tick the rest of the staff who need it."
+  "documentWhoHint": "The club always sees it. Tick the rest of the staff who need it.",
+  "prizesOrderLatestHint": "The group that finishes goes to the top.",
+  "prizesOrderCategoryHint": "In the categories' order.",
+  "prizesPerCategory": "By category",
+  "prizesPerCategoryHint": "All follow the event unless you change them.",
+  "prizesCategoryOwn": "Its own",
+  "prizesCategoryAsEvent": "As the event"
 }

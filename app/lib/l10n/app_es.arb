@@ -3750,5 +3750,11 @@
   "documentNameCard": "Nombre y para qué sirve",
   "documentNameHint": "El que verá el personal en su lista de documentos.",
   "documentDescriptionHint": "Opcional. Una frase basta.",
-  "documentWhoHint": "El club lo ve siempre. Marca el resto del personal que lo necesita."
+  "documentWhoHint": "El club lo ve siempre. Marca el resto del personal que lo necesita.",
+  "prizesOrderLatestHint": "El grupo que acaba sube arriba.",
+  "prizesOrderCategoryHint": "En el orden de las categorías.",
+  "prizesPerCategory": "Por categoría",
+  "prizesPerCategoryHint": "Todas siguen al evento salvo las que cambies.",
+  "prizesCategoryOwn": "Propios",
+  "prizesCategoryAsEvent": "Como el evento"
 }

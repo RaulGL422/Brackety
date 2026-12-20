@@ -9559,4 +9559,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get documentWhoHint =>
       'The club always sees it. Tick the rest of the staff who need it.';
+
+  @override
+  String get prizesOrderLatestHint =>
+      'The group that finishes goes to the top.';
+
+  @override
+  String get prizesOrderCategoryHint => 'In the categories\' order.';
+
+  @override
+  String get prizesPerCategory => 'By category';
+
+  @override
+  String get prizesPerCategoryHint =>
+      'All follow the event unless you change them.';
+
+  @override
+  String get prizesCategoryOwn => 'Its own';
+
+  @override
+  String get prizesCategoryAsEvent => 'As the event';
 }

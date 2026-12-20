@@ -107,13 +107,9 @@ class SettingsSectionPage extends StatelessWidget {
           PodiumEditor(eventId: eventId, settings: settings, ties: true),
         ],
       ),
-      SettingsSection.prizes => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.l,
-        children: [
-          PrizesEditor(eventId: eventId, settings: settings),
-          PodiumEditor(eventId: eventId, settings: settings, ties: false),
-        ],
+      SettingsSection.prizes => PrizesEditor(
+        eventId: eventId,
+        settings: settings,
       ),
       SettingsSection.mats => MatsTab(eventId: eventId, embedded: true),
       SettingsSection.organizations => OrganizationsEditor(

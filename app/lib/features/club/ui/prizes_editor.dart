@@ -3,11 +3,15 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/club_repository.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/data/podium_rules.dart';
 import '../../events/state/club_providers.dart';
+import 'choice_tile.dart';
+import 'podium_editor.dart';
+import 'prizes_by_category.dart';
 
 /// «Premios»: whether the event gives medals. The event's choice; a category with its own podium
 /// rules keeps theirs. Saved at once, as the rest of the settings.
@@ -70,70 +74,82 @@ class _PrizesEditorState extends ConsumerState<PrizesEditor> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    return RadioGroup<Prizes>(
-      groupValue: _prizes,
-      onChanged: (p) {
-        if (p != null && !_saving && p != _prizes) _save(p);
-      },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(l10n.prizesHow, style: text.titleMedium),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.l,
+      children: [
+        _howCard(l10n),
+        if (_prizes != Prizes.none) ...[
+          PodiumEditor(
+            eventId: widget.eventId,
+            settings: widget.settings,
+            ties: false,
           ),
-          Card(
-            margin: const EdgeInsets.only(top: AppSpacing.s),
-            child: Column(
-              children: [
-                RadioListTile<Prizes>(
-                  value: Prizes.none,
-                  title: Text(l10n.prizesNone),
-                  subtitle: Text(l10n.prizesNoneHint),
-                ),
-                const Divider(height: 1),
-                RadioListTile<Prizes>(
-                  value: Prizes.byGroup,
-                  title: Text(l10n.prizesByGroup),
-                  subtitle: Text(l10n.prizesByGroupHint),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  enabled: false,
-                  leading: const Icon(Icons.lock_outline),
-                  title: Text(l10n.prizesByStanding),
-                  subtitle: Text(l10n.prizesByStandingHint),
-                ),
-              ],
+          _orderCard(l10n, text),
+          if (widget.settings.categories.isNotEmpty)
+            PrizesByCategory(
+              eventId: widget.eventId,
+              categories: widget.settings.categories,
             ),
-          ),
-          if (_prizes != Prizes.none) ..._orderChoice(l10n, text),
         ],
-      ),
+      ],
     );
   }
 
-  List<Widget> _orderChoice(AppLocalizations l10n, TextTheme text) => [
-    const SizedBox(height: AppSpacing.l),
-    Semantics(
-      header: true,
-      child: Text(l10n.prizesOrder, style: text.titleMedium),
-    ),
-    Text(l10n.prizesOrderHint, style: text.bodySmall),
-    const SizedBox(height: AppSpacing.s),
-    SegmentedButton<PodiumOrder>(
-      segments: [
-        ButtonSegment(
-          value: PodiumOrder.latestFirst,
-          label: Text(l10n.prizesOrderLatest),
+  Widget _howCard(AppLocalizations l10n) => SheetCard(
+    title: l10n.prizesHow,
+    children: [
+      RadioGroup<Prizes>(
+        groupValue: _prizes,
+        onChanged: (p) {
+          if (p != null && !_saving && p != _prizes) _save(p);
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ChoiceTile<Prizes>(
+              value: Prizes.none,
+              title: l10n.prizesNone,
+              hint: l10n.prizesNoneHint,
+              selected: _prizes == Prizes.none,
+            ),
+            ChoiceTile<Prizes>(
+              value: Prizes.byGroup,
+              title: l10n.prizesByGroup,
+              hint: l10n.prizesByGroupHint,
+              selected: _prizes == Prizes.byGroup,
+            ),
+          ],
         ),
-        ButtonSegment(
-          value: PodiumOrder.byCategory,
-          label: Text(l10n.prizesOrderCategory),
-        ),
-      ],
-      selected: {_order},
-      onSelectionChanged: _saving ? null : (s) => _save(_prizes, s.single),
-    ),
-  ];
+      ),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        enabled: false,
+        leading: const Icon(Icons.lock_outline),
+        title: Text(l10n.prizesByStanding),
+        subtitle: Text(l10n.prizesByStandingHint),
+      ),
+    ],
+  );
+
+  Widget _orderCard(AppLocalizations l10n, TextTheme text) => SheetCard(
+    title: l10n.prizesOrder,
+    children: [
+      Text(l10n.prizesOrderHint, style: text.bodySmall),
+      TwoChoices(
+        first: l10n.prizesOrderLatest,
+        firstHint: l10n.prizesOrderLatestHint,
+        other: l10n.prizesOrderCategory,
+        otherHint: l10n.prizesOrderCategoryHint,
+        second: _order == PodiumOrder.byCategory,
+        onChanged: (byCategory) {
+          if (_saving) return;
+          _save(
+            _prizes,
+            byCategory ? PodiumOrder.byCategory : PodiumOrder.latestFirst,
+          );
+        },
+      ),
+    ],
+  );
 }
