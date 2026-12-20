@@ -6,6 +6,8 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+## 0.13.0 (2026-12-20)
+
 - Ajustes › prueba: sus advertencias son etiquetas, como las generales, con la casilla «Ver también las generales» para que el árbitro tenga las dos listas en los avisos.
 - Ajustes: un documento se comparte con cualquiera de los 7 tipos de ayudante; la ficha de club dice de cada inscrito si está en cola, cómo va o cómo acabó, y marca las descalificaciones; cada categoría dice en qué tapiz está.
 - Ajustes como la propuesta: reglamento y documentos, cada prueba, tapices, premios, personal, clubes y empates; el nombre de cada campo va encima. Las categorías que juegan una prueba se eligen en cada categoría.

@@ -1,5 +1,5 @@
-v0.10.0
-20261202.1200
+v0.13.0
+20261220.1500
 account
 admin_audit
 consent
@@ -7,6 +7,9 @@ email_token
 event
 event_category
 event_category_modality
+event_document
+event_draft
+event_options
 event_organization
 event_phase_change
 event_rulebook
@@ -18,10 +21,13 @@ export_preset
 fight_group
 fight_match
 group_member
+group_remark
 group_tiebreak
 identity
 league
 league_category_podium
+league_phase_plan
+league_prize_delivery
 login_attempt
 mat
 match_event
@@ -40,3 +46,4 @@ staff_invitation
 team
 team_member
 temporary_access
+test_rulebook

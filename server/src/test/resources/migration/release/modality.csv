@@ -1,2 +1,2 @@
-id,event_id,position,name,min_rest_seconds,changeover_seconds,scoring
-4222677e-c6f2-4253-b4b8-116807868bb0,8674e724-e6d6-41c5-b799-c818d7418458,1,,30,30,"{""actions"": [{""label"": ""Punto"", ""value"": 1}], ""finishes"": [], ""tiebreaks"": [], ""warningPoints"": [0, 1], ""classification"": [], ""superiorityGap"": 0, ""oneHandWarnings"": true, ""pointsAfterTime"": true, ""warningsToDisqualify"": 0, ""disqualificationScores"": true}"
+id,event_id,position,name,min_rest_seconds,changeover_seconds,scoring,warning_reasons,variant_of,category_id,sport_code,tie_rules,include_general_reasons
+5f4581a2-88c1-461d-8027-dad74aaf722f,13ff2f36-8ff1-48f9-bc1f-b8310aee116a,1,,30,30,"{""actions"": [{""label"": ""Punto"", ""value"": 1}], ""finishes"": [], ""tiebreaks"": [], ""warningPoints"": [0, 1], ""classification"": [], ""superiorityGap"": 0, ""oneHandWarnings"": true, ""pointsAfterTime"": true, ""warningsToDisqualify"": 0, ""disqualificationScores"": true}",,,,,,f
