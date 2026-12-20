@@ -1,9 +1,11 @@
 package dev.rgal.brackety.ranking;
 
 import dev.rgal.brackety.event.Event;
+import dev.rgal.brackety.event.EventAccess;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
 import dev.rgal.brackety.event.EventOptionsService;
+import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.event.EventService;
 import dev.rgal.brackety.event.MatSync;
@@ -16,6 +18,8 @@ import dev.rgal.brackety.grouping.Match;
 import dev.rgal.brackety.grouping.MatchRepository;
 import dev.rgal.brackety.grouping.RoundRobin;
 import dev.rgal.brackety.ranking.GroupRanking.Tally;
+import dev.rgal.brackety.ranking.dto.EntrantState;
+import dev.rgal.brackety.ranking.dto.EntrantState.State;
 import dev.rgal.brackety.ranking.dto.GroupStandings;
 import dev.rgal.brackety.ranking.dto.GroupStandings.Row;
 import dev.rgal.brackety.scoreboard.MatchWarnings;
@@ -46,6 +50,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class GroupStandingsService {
 
+    private final EventAccess access;
     private final EventService events;
     private final EventOptionsService options;
     private final EventCategoryRepository categories;
@@ -62,6 +67,7 @@ class GroupStandingsService {
     private final Clock clock;
 
     GroupStandingsService(
+            EventAccess access,
             EventService events,
             EventOptionsService options,
             EventCategoryRepository categories,
@@ -76,6 +82,7 @@ class GroupStandingsService {
             MatSync matSync,
             JdbcClient jdbc,
             Clock clock) {
+        this.access = access;
         this.events = events;
         this.options = options;
         this.categories = categories;
@@ -96,6 +103,29 @@ class GroupStandingsService {
     GroupStandings standings(UUID eventId, UUID groupId, UUID accountId) {
         managers.requireViewer(eventId, accountId);
         return standings(events.get(eventId), managers.group(eventId, groupId), true);
+    }
+
+    /** Each participant in a group: where they, or their team, stand. */
+    @Transactional(readOnly = true)
+    Map<UUID, EntrantState> entrants(UUID eventId, UUID accountId) {
+        access.require(eventId, accountId, EventPermission.PARTICIPANTS);
+        var competitors = directory.of(eventId);
+        var disqualified = new HashSet<UUID>();
+        for (var m : matches.findByEventId(eventId)) {
+            if (m.getDisqualifiedSide() != null) {
+                disqualified.add(Side.valueOf(m.getDisqualifiedSide()) == Side.RED ? m.getRedId() : m.getBlueId());
+            }
+        }
+        var result = new HashMap<UUID, EntrantState>();
+        for (var group : all(events.get(eventId))) {
+            var state = group.over() ? State.FINISHED : group.started() ? State.PLAYING : State.WAITING;
+            for (var row : group.standings().rows()) {
+                var entrant = new EntrantState(
+                        state, state == State.WAITING ? 0 : row.position(), disqualified.contains(row.competitorId()));
+                competitors.participants(row.competitorId()).forEach(id -> result.put(id, entrant));
+            }
+        }
+        return result;
     }
 
     /** Every group of the event with its places so far: final once all its matches are over. */

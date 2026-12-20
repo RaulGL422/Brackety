@@ -4,13 +4,12 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/** A PDF of interest the club shares with its staff: who sees it is {@link #audience}. */
+/** A PDF of interest the club shares with its staff: who sees it is its audience. */
 @Entity
 public class EventDocument {
 
@@ -33,7 +32,7 @@ public class EventDocument {
             UUID eventId,
             String name,
             String description,
-            Set<EventRole> audience,
+            Set<StaffKind> audience,
             String fileName,
             byte[] content,
             Instant uploadedAt) {
@@ -45,7 +44,7 @@ public class EventDocument {
         edit(name, description, audience);
     }
 
-    public void edit(String name, String description, Set<EventRole> audience) {
+    public void edit(String name, String description, Set<StaffKind> audience) {
         this.name = name;
         this.description = description;
         this.audience =
@@ -53,19 +52,12 @@ public class EventDocument {
     }
 
     /** Empty means all the staff. */
-    public Set<EventRole> audience() {
-        var roles = EnumSet.noneOf(EventRole.class);
-        if (!ALL.equals(audience)) {
-            Arrays.stream(audience.split(",")).map(EventRole::valueOf).forEach(roles::add);
+    public static Set<StaffKind> audience(String saved) {
+        var kinds = EnumSet.noneOf(StaffKind.class);
+        if (!ALL.equals(saved)) {
+            Arrays.stream(saved.split(",")).map(StaffKind::valueOf).forEach(kinds::add);
         }
-        return roles;
-    }
-
-    public boolean seenBy(Collection<EventRole> roles) {
-        var audience = audience();
-        return roles.contains(EventRole.CLUB)
-                || audience.isEmpty()
-                || roles.stream().anyMatch(audience::contains);
+        return kinds;
     }
 
     public UUID getId() {
@@ -82,6 +74,11 @@ public class EventDocument {
 
     public String getDescription() {
         return description;
+    }
+
+    /** As saved: «ALL» or the kinds, comma separated. */
+    public String getAudience() {
+        return audience;
     }
 
     public String getFileName() {
