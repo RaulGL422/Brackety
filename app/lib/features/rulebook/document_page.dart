@@ -8,11 +8,8 @@ import '../../core/error_codes.dart';
 import '../../core/settings_style.dart';
 import '../../core/sheet_card.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../events/data/my_event.dart';
+import '../staff/ui/permission_picker.dart';
 import 'documents.dart';
-
-String roleName(AppLocalizations l10n, EventRole r) =>
-    r == EventRole.matManager ? l10n.roleMatManager : l10n.roleGrouper;
 
 /// A document, full screen: its name, description, who sees it and, a new one, its PDF.
 class DocumentPage extends ConsumerStatefulWidget {
@@ -33,7 +30,7 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
   late final _description = TextEditingController(
     text: widget.document?.description,
   );
-  late var _audience = widget.document?.audience ?? <EventRole>{};
+  late var _audience = widget.document?.audience ?? <PermissionPreset>{};
   PickedFile? _file;
   var _busy = false;
 
@@ -136,24 +133,43 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
       Text(l10n.documentWhoHint),
       _audienceBox(l10n.documentAll, _audience.isEmpty, (_) => _audience = {}),
       const Divider(height: 1),
-      for (final r in [EventRole.grouper, EventRole.matManager])
-        _audienceBox(
-          roleName(l10n, r),
-          _audience.contains(r),
-          (on) =>
-              _audience = on ? {..._audience, r} : ({..._audience}..remove(r)),
+      LayoutBuilder(
+        builder: (context, box) => Wrap(
+          spacing: AppSpacing.l,
+          children: [
+            for (final kind in documentKinds.keys)
+              SizedBox(
+                width: box.maxWidth < 520
+                    ? box.maxWidth
+                    : (box.maxWidth - AppSpacing.l) / 2,
+                child: _audienceBox(
+                  presetName(l10n, kind),
+                  _audience.contains(kind),
+                  (on) => _audience = on
+                      ? {..._audience, kind}
+                      : ({..._audience}..remove(kind)),
+                  hint: presetHint(l10n, kind),
+                ),
+              ),
+          ],
         ),
+      ),
     ],
   );
 
-  Widget _audienceBox(String label, bool value, ValueChanged<bool> set) =>
-      CheckboxListTile(
-        contentPadding: EdgeInsets.zero,
-        controlAffinity: ListTileControlAffinity.leading,
-        title: Text(label),
-        value: value,
-        onChanged: (on) => setState(() => set(on!)),
-      );
+  Widget _audienceBox(
+    String label,
+    bool value,
+    ValueChanged<bool> set, {
+    String? hint,
+  }) => CheckboxListTile(
+    contentPadding: EdgeInsets.zero,
+    controlAffinity: ListTileControlAffinity.leading,
+    title: Text(label),
+    subtitle: hint == null ? null : Text(hint),
+    value: value,
+    onChanged: (on) => setState(() => set(on!)),
+  );
 
   Widget _buttons(AppLocalizations l10n, bool adding) => Wrap(
     spacing: AppSpacing.m,

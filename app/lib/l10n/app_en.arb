@@ -2633,11 +2633,11 @@
   "documentName": "Name",
   "documentNameRequired": "Give the document a name",
   "documentDescription": "Description (optional)",
-  "documentWho": "Who sees it",
+  "documentWho": "Who can see it",
   "documentAll": "All the staff",
   "documentChooseFile": "Choose PDF",
   "documentFileRequired": "Choose the document's PDF",
-  "documentSave": "Save",
+  "documentSave": "Save document",
   "documentSaved": "Document saved",
   "documentFailed": "The document could not be saved. Check the connection and try again.",
   "documentUploadError": "Could not upload: it must be a PDF of up to 10 MB.",
@@ -2836,5 +2836,13 @@
   "tieCriteriaTitle": "Criteria, in order",
   "criterionDown": "Move “{name}” down",
   "@criterionDown": {"placeholders": {"name": {"type": "String"}}},
-  "rulebookGeneralAbout": "The rules common to the whole event."
+  "rulebookGeneralAbout": "The rules common to the whole event.",
+  "clubsEntrantWaiting": "waiting",
+  "clubsEntrantPlaying": "in place {position}",
+  "@clubsEntrantPlaying": {"placeholders": {"position": {"type": "int"}}},
+  "clubsEntrantFinished": "finished in place {position}",
+  "@clubsEntrantFinished": {"placeholders": {"position": {"type": "int"}}},
+  "clubsEntrantDisqualified": "Disqualified in a match",
+  "categoryRowMats": "{count, plural, =1{Mat {mats}} other{Mats {mats}}}",
+  "@categoryRowMats": {"placeholders": {"count": {"type": "int"}, "mats": {"type": "String"}}}
 }

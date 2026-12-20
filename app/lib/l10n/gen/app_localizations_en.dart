@@ -8957,7 +8957,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentDescription => 'Description (optional)';
 
   @override
-  String get documentWho => 'Who sees it';
+  String get documentWho => 'Who can see it';
 
   @override
   String get documentAll => 'All the staff';
@@ -8969,7 +8969,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentFileRequired => 'Choose the document\'s PDF';
 
   @override
-  String get documentSave => 'Save';
+  String get documentSave => 'Save document';
 
   @override
   String get documentSaved => 'Document saved';
@@ -9600,4 +9600,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rulebookGeneralAbout => 'The rules common to the whole event.';
+
+  @override
+  String get clubsEntrantWaiting => 'waiting';
+
+  @override
+  String clubsEntrantPlaying(int position) {
+    return 'in place $position';
+  }
+
+  @override
+  String clubsEntrantFinished(int position) {
+    return 'finished in place $position';
+  }
+
+  @override
+  String get clubsEntrantDisqualified => 'Disqualified in a match';
+
+  @override
+  String categoryRowMats(int count, String mats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mats $mats',
+      one: 'Mat $mats',
+    );
+    return '$_temp0';
+  }
 }

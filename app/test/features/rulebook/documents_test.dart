@@ -1,15 +1,17 @@
-import 'package:brackety/features/events/data/my_event.dart';
+import 'package:brackety/features/rulebook/document_page.dart';
 import 'package:brackety/features/rulebook/documents.dart';
 import 'package:brackety/features/rulebook/documents_ui.dart';
 import 'package:brackety/features/rulebook/rulebook.dart';
+import 'package:brackety/features/staff/ui/permission_picker.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Repository extends Fake implements DocumentsRepository {
-  Set<EventRole>? audience;
+  Set<PermissionPreset>? audience;
   String? name;
 
   @override
@@ -18,7 +20,7 @@ class _Repository extends Fake implements DocumentsRepository {
       id: 'd1',
       name: 'Horarios',
       description: 'Del día',
-      audience: <EventRole>{},
+      audience: <PermissionPreset>{},
       fileName: 'horarios.pdf',
       sizeBytes: 9,
     ),
@@ -30,7 +32,7 @@ class _Repository extends Fake implements DocumentsRepository {
     String id, {
     required String name,
     required String description,
-    required Set<EventRole> audience,
+    required Set<PermissionPreset> audience,
   }) async {
     this.name = name;
     this.audience = audience;
@@ -84,16 +86,99 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(CheckboxListTile, 'Mat manager'));
-      await tester.ensureVisible(find.text('Save'));
+      await tester.ensureVisible(find.text('Save document'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save'));
+      await tester.tap(find.text('Save document'));
       await tester.pumpAndSettle();
 
       expect(repository.name, 'Horarios');
-      expect(repository.audience, {EventRole.matManager});
+      expect(repository.audience, {PermissionPreset.mat});
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a document is shared with any of the seven kinds', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: lightTheme(),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...coreLocalizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const DocumentPage(eventId: 'e1'),
+        ),
+      ),
+    );
+
+    for (final kind in [
+      'All the staff',
+      'Event administrator',
+      'Control desk',
+      'Mat manager',
+      'Group maker',
+      'Entries and weigh-in',
+      'Medal presenter',
+      'Only watch',
+    ]) {
+      expect(find.widgetWithText(CheckboxListTile, kind), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  test('the kinds travel by the names the server knows', () async {
+    final dio = Dio();
+    final sent = <Object?>[];
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (request, handler) {
+          sent.add(request.data);
+          handler.resolve(
+            Response(
+              requestOptions: request,
+              data: request.method == 'GET'
+                  ? <dynamic>[
+                      <String, dynamic>{
+                        'id': 'd1',
+                        'name': 'Mapa',
+                        'description': '',
+                        'audience': ['VIEWER', 'CONTROL_DESK', 'NEW_KIND'],
+                        'fileName': 'mapa.pdf',
+                        'sizeBytes': 1,
+                      },
+                    ]
+                  : null,
+            ),
+          );
+        },
+      ),
+    );
+    final repository = DocumentsRepository(dio);
+
+    final [document] = await repository.list('e1');
+    await repository.edit(
+      'e1',
+      'd1',
+      name: 'Mapa',
+      description: '',
+      audience: PermissionPreset.values
+          .where((p) => p != PermissionPreset.custom)
+          .toSet(),
+    );
+
+    // In «Personal»'s order; a kind this app does not know is left out.
+    expect(document.audience.toList(), [
+      PermissionPreset.control,
+      PermissionPreset.view,
+    ]);
+    expect((sent.last! as Map)['audience'], documentKinds.values.toList());
+  });
 
   testWidgets('the staff sees the rulebooks and the documents in one sheet', (
     tester,

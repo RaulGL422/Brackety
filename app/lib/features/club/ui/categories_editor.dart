@@ -11,6 +11,7 @@ import '../../events/data/division_levels.dart';
 import '../../events/data/event_category.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/data/event_test.dart';
+import '../../events/data/mat_overview.dart';
 import '../../events/data/participant.dart';
 import '../../events/data/podium_rules.dart';
 import '../../events/data/test_plays.dart';
@@ -225,13 +226,22 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
     AppLocalizations l10n,
     List<EventCategory> band,
     Map<String, int> enrolled,
+    List<MatOverview> floor,
   ) {
     final c = band.first;
+    final names = {for (final b in band) b.name};
+    final mats = [
+      for (final m in floor)
+        if (m.timeline.any((s) => names.contains(s.category))) m.number,
+    ];
     return [
       l10n.categoryRowAges(c.minAge, c.maxAge),
       if (widget.tests.isNotEmpty) l10n.categoryRowTests(c.testIds.length),
       c.isTeam ? l10n.categoryTeams : l10n.categoryRowGroups,
-      if (c.matMode == MatMode.shared) l10n.categoryRowMatsShared,
+      if (c.matMode == MatMode.shared)
+        l10n.categoryRowMatsShared
+      else if (mats.isNotEmpty)
+        l10n.categoryRowMats(mats.length, mats.join(', ')),
       if (levelsOf(band).isNotEmpty &&
           band.any((b) => (enrolled[b.id] ?? 0) < (b.minGroupSize ?? 3)))
         l10n.categoryFewEnrolled,
@@ -256,6 +266,8 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
     final theme = Theme.of(context);
     ref.watch(participantsProvider(widget.eventId));
     final enrolled = _enrolled();
+    final floor =
+        ref.watch(matsOverviewProvider(widget.eventId)).value ?? const [];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -272,7 +284,7 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  subtitle: Text(_hint(l10n, band, enrolled)),
+                  subtitle: Text(_hint(l10n, band, enrolled, floor)),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     spacing: AppSpacing.s,

@@ -5,7 +5,6 @@ import dev.rgal.brackety.common.CurrentAccount;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -41,20 +40,20 @@ class EventDocumentController {
 
     /** {@code audience} empty: all the staff. */
     record DocumentInfo(
-            UUID id, String name, String description, Set<EventRole> audience, String fileName, int sizeBytes) {
+            UUID id, String name, String description, Set<StaffKind> audience, String fileName, int sizeBytes) {
 
         static DocumentInfo of(EventDocumentRepository.Info i) {
-            var roles = EventDocument.ALL.equals(i.getAudience())
-                    ? Set.<EventRole>of()
-                    : Arrays.stream(i.getAudience().split(","))
-                            .map(EventRole::valueOf)
-                            .collect(java.util.stream.Collectors.toSet());
             return new DocumentInfo(
-                    i.getId(), i.getName(), i.getDescription(), roles, i.getFileName(), i.getSizeBytes());
+                    i.getId(),
+                    i.getName(),
+                    i.getDescription(),
+                    EventDocument.audience(i.getAudience()),
+                    i.getFileName(),
+                    i.getSizeBytes());
         }
     }
 
-    record DocumentEdit(String name, String description, Set<EventRole> audience) {}
+    record DocumentEdit(String name, String description, Set<StaffKind> audience) {}
 
     @GetMapping
     List<DocumentInfo> list(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
@@ -85,7 +84,7 @@ class EventDocumentController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "name", defaultValue = "") String name,
             @RequestParam(value = "description", defaultValue = "") String description,
-            @RequestParam(value = "audience", defaultValue = "") Set<EventRole> audience,
+            @RequestParam(value = "audience", defaultValue = "") Set<StaffKind> audience,
             @AuthenticationPrincipal Jwt jwt) {
         try {
             return documents.add(

@@ -13947,7 +13947,7 @@ abstract class AppLocalizations {
   /// No description provided for @documentWho.
   ///
   /// In es, this message translates to:
-  /// **'Quién lo ve'**
+  /// **'Quién puede verlo'**
   String get documentWho;
 
   /// No description provided for @documentAll.
@@ -13971,7 +13971,7 @@ abstract class AppLocalizations {
   /// No description provided for @documentSave.
   ///
   /// In es, this message translates to:
-  /// **'Guardar'**
+  /// **'Guardar documento'**
   String get documentSave;
 
   /// No description provided for @documentSaved.
@@ -14963,6 +14963,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Las normas comunes a todo el evento.'**
   String get rulebookGeneralAbout;
+
+  /// No description provided for @clubsEntrantWaiting.
+  ///
+  /// In es, this message translates to:
+  /// **'en cola'**
+  String get clubsEntrantWaiting;
+
+  /// No description provided for @clubsEntrantPlaying.
+  ///
+  /// In es, this message translates to:
+  /// **'va {position}.º'**
+  String clubsEntrantPlaying(int position);
+
+  /// No description provided for @clubsEntrantFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'acabó {position}.º'**
+  String clubsEntrantFinished(int position);
+
+  /// No description provided for @clubsEntrantDisqualified.
+  ///
+  /// In es, this message translates to:
+  /// **'Descalificado en un enfrentamiento'**
+  String get clubsEntrantDisqualified;
+
+  /// No description provided for @categoryRowMats.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Tapiz {mats}} other{Tapices {mats}}}'**
+  String categoryRowMats(int count, String mats);
 }
 
 class _AppLocalizationsDelegate

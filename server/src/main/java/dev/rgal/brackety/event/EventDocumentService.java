@@ -1,7 +1,6 @@
 package dev.rgal.brackety.event;
 
 import java.time.Clock;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -24,19 +23,20 @@ public class EventDocumentService {
 
     @Transactional(readOnly = true)
     public List<EventDocumentRepository.Info> list(UUID eventId, UUID accountId) {
-        var roles = visibleTo(eventId, accountId);
+        var viewer = viewer(eventId, accountId);
         return documents.findInfo(eventId).stream()
-                .filter(i -> roles.contains(EventRole.CLUB) || sees(i.getAudience(), roles))
+                .filter(i -> viewer.sees(i.getAudience()))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public EventDocument get(UUID eventId, UUID documentId, UUID accountId) {
-        var roles = visibleTo(eventId, accountId);
-        return documents
-                .findById(documentId)
-                .filter(d -> d.getEventId().equals(eventId) && d.seenBy(roles))
-                .orElseThrow(EventException::notFound);
+        var viewer = viewer(eventId, accountId);
+        var document = ownedBy(eventId, documentId);
+        if (!viewer.sees(document.getAudience())) {
+            throw EventException.notFound();
+        }
+        return document;
     }
 
     @Transactional
@@ -45,27 +45,21 @@ public class EventDocumentService {
             UUID accountId,
             String name,
             String description,
-            Set<EventRole> audience,
+            Set<StaffKind> audience,
             String fileName,
             byte[] content) {
         access.require(eventId, accountId, EventRole.CLUB);
         RulebookService.check(content);
         var document = new EventDocument(
-                eventId,
-                name(name),
-                text(description),
-                staffOnly(audience),
-                fileName(fileName),
-                content,
-                clock.instant());
+                eventId, name(name), text(description), audience, fileName(fileName), content, clock.instant());
         return documents.save(document).getId();
     }
 
     @Transactional
     public void edit(
-            UUID eventId, UUID documentId, UUID accountId, String name, String description, Set<EventRole> audience) {
+            UUID eventId, UUID documentId, UUID accountId, String name, String description, Set<StaffKind> audience) {
         access.require(eventId, accountId, EventRole.CLUB);
-        ownedBy(eventId, documentId).edit(name(name), text(description), staffOnly(audience));
+        ownedBy(eventId, documentId).edit(name(name), text(description), audience);
     }
 
     @Transactional
@@ -81,24 +75,23 @@ public class EventDocumentService {
                 .orElseThrow(EventException::notFound);
     }
 
-    private Set<EventRole> visibleTo(UUID eventId, UUID accountId) {
+    /** The club sees them all; the rest, those for everyone or for their kind of helper. */
+    private Viewer viewer(UUID eventId, UUID accountId) {
         var roles = access.roles(eventId, accountId);
         if (roles.isEmpty()) {
             throw EventException.notFound();
         }
-        return roles;
+        var kinds = StaffKind.of(access.permissions(eventId, accountId, roles));
+        return new Viewer(roles.contains(EventRole.CLUB), kinds);
     }
 
-    private static boolean sees(String audience, Set<EventRole> roles) {
-        return EventDocument.ALL.equals(audience)
-                || Arrays.stream(audience.split(",")).anyMatch(r -> roles.contains(EventRole.valueOf(r)));
-    }
+    private record Viewer(boolean club, Set<StaffKind> kinds) {
 
-    /** The club always sees them, so only the helpers' kinds are chosen. */
-    private static Set<EventRole> staffOnly(Set<EventRole> audience) {
-        var roles = java.util.EnumSet.noneOf(EventRole.class);
-        audience.stream().filter(r -> r != EventRole.CLUB).forEach(roles::add);
-        return roles;
+        boolean sees(String audience) {
+            return club
+                    || EventDocument.ALL.equals(audience)
+                    || EventDocument.audience(audience).stream().anyMatch(kinds::contains);
+        }
     }
 
     private static String name(String name) {

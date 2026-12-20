@@ -3,17 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/gen/app_localizations.dart';
-import '../events/data/my_event.dart';
+import '../staff/ui/permission_picker.dart';
 import 'document_page.dart';
 import 'documents.dart';
 import 'rulebook_sheet.dart';
 import 'rulebook_ui.dart';
 import 'rulebook_viewer.dart';
 
-String _audienceText(AppLocalizations l10n, Set<EventRole> audience) =>
+String _audienceText(AppLocalizations l10n, Set<PermissionPreset> audience) =>
     audience.isEmpty
     ? l10n.documentAll
-    : audience.map((r) => roleName(l10n, r)).join(' · ');
+    : audience.map((kind) => presetName(l10n, kind)).join(' · ');
 
 void openDocument(
   BuildContext context,
@@ -162,21 +162,30 @@ class _DocumentRow extends StatelessWidget {
               constraints: const BoxConstraints(
                 minHeight: AppSizes.touchTarget,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
+                spacing: AppSpacing.m,
                 children: [
                   const Icon(Icons.insert_drive_file_outlined),
-                  Text(
-                    document.name,
-                    style: text.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          document.name,
+                          style: text.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (document.description.isNotEmpty)
+                          Text(document.description, style: text.bodyMedium),
+                        Text(
+                          l10n.documentSeenBy(
+                            _audienceText(l10n, document.audience),
+                          ),
+                          style: text.bodySmall,
+                        ),
+                      ],
                     ),
-                  ),
-                  if (document.description.isNotEmpty)
-                    Text(document.description, style: text.bodyMedium),
-                  Text(
-                    l10n.documentSeenBy(_audienceText(l10n, document.audience)),
-                    style: text.bodySmall,
                   ),
                 ],
               ),

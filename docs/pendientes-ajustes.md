@@ -27,3 +27,9 @@ Diferencias con la propuesta, pantalla a pantalla: `pendientes-ajustes-fidelidad
 - [ ] Cambiar el encargado de un tapiz desde Directo para ayudantes con Panel de control: el servidor no les deja leer la lista de personal.
 - [ ] Revisión visual con Playwright de lo de las sesiones 1 a 4.
 
+
+## Visto probando en develop (Raul, 2026-12-20; no urgente)
+- [ ] Premios › «Por categoría»: solo lleva a Categorías y descoloca la navegación (hay que recargar). Quitarlo o que abra los premios de esa categoría.
+- [ ] iPhone: «atrás» dentro de una categoría vuelve al panel de Ajustes, carga mal y hay que recargar. Probable causa: la página de categoría no tiene dirección propia.
+- [ ] Advertencias de cada prueba con etiquetas, como las generales (hoy una por línea).
+- [ ] En cada prueba, una casilla para que el árbitro vea también las advertencias generales en los avisos.

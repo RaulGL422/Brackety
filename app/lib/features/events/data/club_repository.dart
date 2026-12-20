@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../auth/state/session_controller.dart';
+import 'entrant_state.dart';
 import 'event_category.dart';
 import 'event_settings.dart';
 import 'event_test.dart';
@@ -263,6 +264,17 @@ class ClubRepository {
       '/api/v1/events/$eventId/participants/$participantId/record',
     );
     return ParticipantRecord.fromJson(response.data!);
+  }
+
+  /// By participant; only the grouped ones.
+  Future<Map<String, EntrantState>> entrantStates(String eventId) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/events/$eventId/participants/states',
+    );
+    return {
+      for (final MapEntry(:key, :value) in response.data!.entries)
+        key: entrantStateFromJson(value as Map<String, dynamic>),
+    };
   }
 
   Future<List<StandingRow>> standings(String eventId) async {

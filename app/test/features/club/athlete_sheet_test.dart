@@ -1,6 +1,7 @@
 import 'package:brackety/features/club/ui/club_page.dart';
 import 'package:brackety/features/club/ui/participant_detail.dart';
 import 'package:brackety/features/events/data/club_repository.dart';
+import 'package:brackety/features/events/data/entrant_state.dart';
 import 'package:brackety/features/events/data/measure_rules.dart';
 import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/events/data/participant.dart';
@@ -32,6 +33,9 @@ class _Repository extends Fake implements ClubRepository {
 /// The athlete's sheet (docs/producto/ajustes-rediseno.md, sesión 4) and a club's page, at the
 /// three sizes, with the Trofeo's names.
 void main() {
+  var entrants = <String, EntrantState>{};
+  setUp(() => entrants = {});
+
   const sizes = {
     'phone': Size(360, 800),
     'tablet': Size(800, 1280),
@@ -152,6 +156,7 @@ void main() {
           myEventsProvider.overrideWith((ref) async => [event]),
           participantsProvider.overrideWith((ref, _) async => [daniel, paula]),
           groupNumbersProvider.overrideWith((ref, _) async => {'p1': 2}),
+          entrantStatesProvider.overrideWith((ref, _) async => entrants),
           participantRecordProvider.overrideWith(
             (ref, key) async => key.participantId == 'p1'
                 ? record
@@ -274,4 +279,43 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final (stage, position, text) in [
+    (EntrantStage.waiting, 0, 'waiting'),
+    (EntrantStage.playing, 1, 'in place 1'),
+    (EntrantStage.finished, 2, 'finished in place 2'),
+  ]) {
+    testWidgets('the club page says an entrant is ${stage.name}', (
+      tester,
+    ) async {
+      entrants = {
+        'p1': (stage: stage, position: position, disqualified: false),
+      };
+      await open(tester, sizes['phone']!, _clubPage());
+
+      expect(find.text('8-10 años · Group 2 · $text'), findsOneWidget);
+      // Who is in no group has no state.
+      expect(find.text('4-7 años · Not in a group'), findsOneWidget);
+      expect(find.text('Disqualified in a match'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a disqualification is marked on the club page', (tester) async {
+    entrants = {
+      'p1': (stage: EntrantStage.playing, position: 3, disqualified: true),
+    };
+    await open(tester, sizes['phone']!, _clubPage());
+
+    expect(find.text('Disqualified in a match'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
+
+Widget _clubPage() => SingleChildScrollView(
+  child: ClubPage(
+    eventId: 'e1',
+    club: const Organization(id: 'o1', name: 'Club Budo Sur'),
+    onEdit: () {},
+  ),
+);

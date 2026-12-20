@@ -3,15 +3,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/polling.dart';
 import '../auth/state/session_controller.dart';
-import '../events/data/my_event.dart';
 import '../events/state/club_providers.dart';
+import '../staff/ui/permission_picker.dart';
+
+/// The kinds of helper a document may be shared with, in «Personal»'s order, as the server names
+/// them.
+const documentKinds = {
+  PermissionPreset.admin: 'ADMIN',
+  PermissionPreset.control: 'CONTROL_DESK',
+  PermissionPreset.mat: 'MAT',
+  PermissionPreset.groups: 'GROUP_MAKER',
+  PermissionPreset.entries: 'ENTRIES',
+  PermissionPreset.podiums: 'PODIUM_HELPER',
+  PermissionPreset.view: 'VIEWER',
+};
+
+List<String> _wire(Set<PermissionPreset> audience) => [
+  for (final kind in audience) documentKinds[kind]!,
+];
 
 /// A PDF of interest the club shares with its staff. [audience] empty: all the staff.
 typedef EventDocument = ({
   String id,
   String name,
   String description,
-  Set<EventRole> audience,
+  Set<PermissionPreset> audience,
   String fileName,
   int sizeBytes,
 });
@@ -32,8 +48,8 @@ class DocumentsRepository {
           name: d['name'] as String,
           description: d['description'] as String,
           audience: {
-            for (final r in d['audience'] as List)
-              ?EventRole.fromWire(r as String),
+            for (final MapEntry(:key, :value) in documentKinds.entries)
+              if ((d['audience'] as List).contains(value)) key,
           },
           fileName: d['fileName'] as String,
           sizeBytes: d['sizeBytes'] as int,
@@ -53,7 +69,7 @@ class DocumentsRepository {
     String eventId, {
     required String name,
     required String description,
-    required Set<EventRole> audience,
+    required Set<PermissionPreset> audience,
     required String fileName,
     required List<int> bytes,
   }) => _dio.post<void>(
@@ -61,7 +77,7 @@ class DocumentsRepository {
     data: FormData.fromMap({
       'name': name,
       'description': description,
-      'audience': [for (final r in audience) r.wire],
+      'audience': _wire(audience),
       'file': MultipartFile.fromBytes(bytes, filename: fileName),
     }),
   );
@@ -71,13 +87,13 @@ class DocumentsRepository {
     String id, {
     required String name,
     required String description,
-    required Set<EventRole> audience,
+    required Set<PermissionPreset> audience,
   }) => _dio.patch<void>(
     '${path(eventId)}/$id',
     data: {
       'name': name,
       'description': description,
-      'audience': [for (final r in audience) r.wire],
+      'audience': _wire(audience),
     },
   );
 
