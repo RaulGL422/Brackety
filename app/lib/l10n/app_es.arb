@@ -2598,7 +2598,7 @@
   "podiumNoMedal": "sin medalla",
   "podiumExample": "Así queda un grupo de 4: {four}. Un grupo de 3: {three}.",
   "@podiumExample": {"placeholders": {"four": {"type": "String"}, "three": {"type": "String"}}},
-  "podiumTieTitle": "Si empatan a combates ganados",
+  "podiumTieTitle": "Empates en la clasificación",
   "tieShare": "Comparten el puesto",
   "tieShareHint": "Los dos quedan 2.º y el siguiente pasa a 3.º.",
   "tieCriteria": "Desempatar con estos criterios",
@@ -3713,5 +3713,7 @@
   "categoryRowTests": "{count, plural, =0{sin pruebas} =1{1 prueba} other{{count} pruebas}}",
   "categoryRowGroups": "grupos",
   "categoryTestAsIs": "Como la prueba",
-  "categoryTestOwn": "Con variante"
+  "categoryTestOwn": "Con variante",
+  "eventModeTitle": "Cómo es el evento",
+  "eventFormatAbout": "Cómo se enfrentan los participantes. Cada categoría puede tener el suyo."
 }

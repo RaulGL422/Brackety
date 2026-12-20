@@ -5995,7 +5995,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get podiumTieTitle => 'Si empatan a combates ganados';
+  String get podiumTieTitle => 'Empates en la clasificación';
 
   @override
   String get tieShare => 'Comparten el puesto';
@@ -9526,4 +9526,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get categoryTestOwn => 'Con variante';
+
+  @override
+  String get eventModeTitle => 'Cómo es el evento';
+
+  @override
+  String get eventFormatAbout =>
+      'Cómo se enfrentan los participantes. Cada categoría puede tener el suyo.';
 }

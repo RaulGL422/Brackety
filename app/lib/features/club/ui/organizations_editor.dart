@@ -160,7 +160,7 @@ class _OrganizationsEditorState extends ConsumerState<OrganizationsEditor> {
               onPressed: _saving ? null : () => _go('new'),
             ),
             if (_organizations.isNotEmpty)
-              ClubDownloadButton(eventId: widget.eventId),
+              ClubDownloadButton(eventId: widget.eventId, secondary: true),
           ],
         ),
       ],

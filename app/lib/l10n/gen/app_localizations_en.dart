@@ -5934,7 +5934,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get podiumTieTitle => 'If wins are level';
+  String get podiumTieTitle => 'Ties in the standings';
 
   @override
   String get tieShare => 'They share the place';
@@ -9439,4 +9439,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryTestOwn => 'With a variant';
+
+  @override
+  String get eventModeTitle => 'What the event is like';
+
+  @override
+  String get eventFormatAbout =>
+      'How participants face each other. Each category can have its own.';
 }

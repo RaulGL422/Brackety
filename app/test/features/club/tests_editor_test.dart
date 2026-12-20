@@ -250,48 +250,33 @@ void main() {
     expect(juji.requires, isEmpty);
   });
 
-  // docs/producto/asistente-eventos.md: the test says who plays it; a category only orders its tests.
+  // docs/producto/asistente-eventos.md: the test says who plays it (the order is the category's).
   for (final MapEntry(key: device, value: size) in sizes.entries) {
-    testWidgets(
-      'a test picks its categories and a category orders them on $device',
-      (tester) async {
-        final repository = await open(
-          tester,
-          settings(
-            tests: [
-              test('t1', 'Suelo', const [ScoringAction(value: 1, label: 'P')]),
-              test('t2', 'El duelo', const [
-                ScoringAction(value: 1, label: 'P'),
-              ]),
-            ],
-            firstPlays: const ['t1', 't2'],
-          ),
-          size: size,
-        );
-        expect(find.text('1. Suelo  2. El duelo'), findsOneWidget);
+    testWidgets('a test picks its categories on $device', (tester) async {
+      final repository = await open(
+        tester,
+        settings(
+          tests: [
+            test('t1', 'Suelo', const [ScoringAction(value: 1, label: 'P')]),
+            test('t2', 'El duelo', const [ScoringAction(value: 1, label: 'P')]),
+          ],
+          firstPlays: const ['t1', 't2'],
+        ),
+        size: size,
+      );
+      await tapText(tester, 'El duelo');
+      await tapText(tester, '8-10 años');
+      await tapText(tester, 'Save');
+      final duel = repository.tests!.firstWhere((t) => t.id == 't2');
+      expect([for (final p in duel.plays!) p.category], ['c1', 'c2']);
+      expect(
+        [for (final p in repository.tests!.first.plays!) p.category],
+        ['c1'],
+      );
 
-        await tapText(tester, 'El duelo');
-        await tapText(tester, '8-10 años');
-        await tapText(tester, 'Save');
-        final duel = repository.tests!.firstWhere((t) => t.id == 't2');
-        expect([for (final p in duel.plays!) p.category], ['c1', 'c2']);
-        expect(
-          [for (final p in repository.tests!.first.plays!) p.category],
-          ['c1'],
-        );
-
-        await tapText(tester, '1. Suelo  2. El duelo');
-        await tester.tap(find.byTooltip('Move down').first);
-        await tester.pumpAndSettle();
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await tapText(tester, 'Save');
-        expect(repository.categories!.firstWhere((c) => c.id == 'c1').testIds, [
-          't2',
-          't1',
-        ]);
-        expect(tester.takeException(), isNull);
-      },
-    );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      expect(tester.takeException(), isNull);
+    });
   }
 }

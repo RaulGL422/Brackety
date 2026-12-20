@@ -9261,7 +9261,7 @@ abstract class AppLocalizations {
   /// No description provided for @podiumTieTitle.
   ///
   /// In es, this message translates to:
-  /// **'Si empatan a combates ganados'**
+  /// **'Empates en la clasificación'**
   String get podiumTieTitle;
 
   /// No description provided for @tieShare.
@@ -14687,6 +14687,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Con variante'**
   String get categoryTestOwn;
+
+  /// No description provided for @eventModeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo es el evento'**
+  String get eventModeTitle;
+
+  /// No description provided for @eventFormatAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se enfrentan los participantes. Cada categoría puede tener el suyo.'**
+  String get eventFormatAbout;
 }
 
 class _AppLocalizationsDelegate

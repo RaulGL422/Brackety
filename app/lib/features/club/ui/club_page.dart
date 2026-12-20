@@ -189,10 +189,18 @@ class _AthleteTile extends StatelessWidget {
 /// «Descargar listado» of [club] (or of every club, one worksheet each): PDF or spreadsheet, with
 /// no personal columns. Files are saved from the web, as every download.
 class ClubDownloadButton extends ConsumerWidget {
-  const ClubDownloadButton({super.key, required this.eventId, this.club});
+  const ClubDownloadButton({
+    super.key,
+    required this.eventId,
+    this.club,
+    this.secondary = false,
+  });
 
   final String eventId;
   final Organization? club;
+
+  /// Beside a button that matters more.
+  final bool secondary;
 
   static const _columns = [
     'firstName',
@@ -218,11 +226,16 @@ class ClubDownloadButton extends ConsumerWidget {
             child: Text(label),
           ),
       ],
-      builder: (context, menu, _) => FilledButton.tonalIcon(
-        icon: const Icon(Icons.download_outlined),
-        label: Text(club == null ? l10n.clubsDownloadAll : l10n.clubsDownload),
-        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-      ),
+      builder: (context, menu, _) {
+        final icon = const Icon(Icons.download_outlined);
+        final label = Text(
+          club == null ? l10n.clubsDownloadAll : l10n.clubsDownload,
+        );
+        void open() => menu.isOpen ? menu.close() : menu.open();
+        return secondary
+            ? OutlinedButton.icon(icon: icon, label: label, onPressed: open)
+            : FilledButton.tonalIcon(icon: icon, label: label, onPressed: open);
+      },
     );
   }
 

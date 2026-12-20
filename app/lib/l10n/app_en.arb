@@ -1780,7 +1780,7 @@
   "podiumNoMedal": "no medal",
   "podiumExample": "A group of 4 ends as: {four}. A group of 3: {three}.",
   "@podiumExample": {"placeholders": {"four": {"type": "String"}, "three": {"type": "String"}}},
-  "podiumTieTitle": "If wins are level",
+  "podiumTieTitle": "Ties in the standings",
   "tieShare": "They share the place",
   "tieShareHint": "Both end 2nd and the next one is 3rd.",
   "tieCriteria": "Break it with these criteria",
@@ -2785,5 +2785,7 @@
   "categoryRowTests": "{count, plural, =0{no tests} =1{1 test} other{{count} tests}}",
   "categoryRowGroups": "groups",
   "categoryTestAsIs": "As the test",
-  "categoryTestOwn": "With a variant"
+  "categoryTestOwn": "With a variant",
+  "eventModeTitle": "What the event is like",
+  "eventFormatAbout": "How participants face each other. Each category can have its own."
 }
