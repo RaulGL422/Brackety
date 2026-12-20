@@ -207,10 +207,14 @@ class PermissionChecklist extends StatelessWidget {
     super.key,
     required this.chosen,
     required this.onChanged,
+    this.flat = false,
   });
 
   final Set<EventPermission> chosen;
   final VoidCallback onChanged;
+
+  /// One list with rules between, what they may do in bold, without the moments of the day.
+  final bool flat;
 
   static const _seeing = {
     EventPermission.control,
@@ -230,6 +234,19 @@ class PermissionChecklist extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final sections = _sections(l10n);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: flat
+          ? [
+              for (final s in sections)
+                for (final b in s.boxes) ...[const Divider(height: 1), b],
+            ]
+          : sections,
+    );
+  }
+
+  List<_Section> _sections(AppLocalizations l10n) {
     final seesByOther = chosen.any(_seeing.contains);
     Widget box(EventPermission p, {bool locked = false, String? note}) =>
         CheckboxListTile(
@@ -238,48 +255,50 @@ class PermissionChecklist extends StatelessWidget {
               : EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
           value: chosen.contains(p),
-          title: Text(permissionName(l10n, p)),
+          title: Text(
+            permissionName(l10n, p),
+            style: flat && chosen.contains(p)
+                ? const TextStyle(fontWeight: FontWeight.w700)
+                : null,
+          ),
           subtitle: note == null ? null : Text(note),
           onChanged: locked ? null : (on) => _set(p, on!),
         );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _Section(l10n.permissionsBefore, [
-          box(EventPermission.participants),
-          box(EventPermission.measures),
-          box(EventPermission.groups),
-          box(EventPermission.teams),
-        ]),
-        _Section(l10n.permissionsOnMat, [
-          box(EventPermission.ownMat),
-          box(
-            EventPermission.moveGroups,
-            locked: !chosen.contains(EventPermission.ownMat),
-            note: chosen.contains(EventPermission.ownMat)
-                ? null
-                : l10n.permissionMoveGroupsNeedsMat,
-          ),
-        ]),
-        _Section(l10n.permissionsDesk, [
-          box(EventPermission.control),
-          box(EventPermission.reviews),
-          box(EventPermission.phase),
-          box(
-            EventPermission.view,
-            locked: seesByOther,
-            note: seesByOther ? l10n.permissionViewIncluded : null,
-          ),
-        ]),
-        _Section(l10n.permissionsEnd, [box(EventPermission.podiums)]),
-        _Section(l10n.permissionsSensitive, [
-          box(
-            EventPermission.personalData,
-            note: l10n.permissionPersonalDataNote,
-          ),
-        ]),
-      ],
-    );
+    return [
+      _Section(l10n.permissionsBefore, [
+        box(EventPermission.participants),
+        box(EventPermission.measures),
+        box(EventPermission.groups),
+        box(EventPermission.teams),
+      ]),
+      _Section(l10n.permissionsOnMat, [
+        box(EventPermission.ownMat),
+        box(
+          EventPermission.moveGroups,
+          locked: !chosen.contains(EventPermission.ownMat),
+          note: chosen.contains(EventPermission.ownMat)
+              ? null
+              : l10n.permissionMoveGroupsNeedsMat,
+        ),
+      ]),
+      _Section(l10n.permissionsDesk, [
+        box(EventPermission.control),
+        box(EventPermission.reviews),
+        box(EventPermission.phase),
+        box(
+          EventPermission.view,
+          locked: seesByOther,
+          note: seesByOther ? l10n.permissionViewIncluded : null,
+        ),
+      ]),
+      _Section(l10n.permissionsEnd, [box(EventPermission.podiums)]),
+      _Section(l10n.permissionsSensitive, [
+        box(
+          EventPermission.personalData,
+          note: l10n.permissionPersonalDataNote,
+        ),
+      ]),
+    ];
   }
 }
 

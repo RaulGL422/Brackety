@@ -98,7 +98,6 @@ class _TestsEditorState extends ConsumerState<TestsEditor> {
     }
     final edited = await Navigator.of(context).push<EventTest>(
       MaterialPageRoute(
-        fullscreenDialog: true,
         builder: (_) => TestPage(
           initial: initial,
           eventId: widget.eventId,

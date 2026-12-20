@@ -204,7 +204,13 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s,
       children: [
-        name,
+        Row(
+          spacing: AppSpacing.m,
+          children: [
+            const Icon(Icons.insert_drive_file_outlined),
+            Expanded(child: name),
+          ],
+        ),
         Wrap(
           spacing: AppSpacing.s,
           runSpacing: AppSpacing.s,

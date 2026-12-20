@@ -21,6 +21,7 @@ class SettingsStyle extends StatelessWidget {
             side: BorderSide(color: theme.colorScheme.outlineVariant),
           ),
         ),
+        chipTheme: theme.chipTheme.copyWith(shape: const StadiumBorder()),
         filledButtonTheme: FilledButtonThemeData(
           style: pilled(theme.filledButtonTheme.style),
         ),

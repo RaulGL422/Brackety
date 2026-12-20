@@ -5943,7 +5943,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tieShareHint => 'Both end 2nd and the next one is 3rd.';
 
   @override
-  String get tieCriteria => 'Break it with these criteria';
+  String get tieCriteria => 'Break it with criteria';
 
   @override
   String get tieCriteriaHint => 'Applied in order until one is ahead.';
@@ -7768,26 +7768,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Everything on the day but the staff and reopening';
 
   @override
-  String get presetMatHint => 'Referees the matches on their mat';
+  String get presetMatHint => 'Runs what is played on their mat';
 
   @override
-  String get presetGroupsHint =>
-      'Makes groups and teams; records weights and heights';
+  String get presetGroupsHint => 'Makes groups and teams; records weights';
 
   @override
-  String get presetPodiumsHint =>
-      'Sees the podiums and marks the medals handed out';
+  String get presetPodiumsHint => 'Sees and hands out the podiums';
 
   @override
-  String get presetControlHint => 'Moves groups and matches; resolves reviews';
+  String get presetControlHint => 'Moves groups and resolves reviews';
 
   @override
-  String get presetEntriesHint =>
-      'Adds participants; records weights and heights';
+  String get presetEntriesHint => 'Adds people and records weights and heights';
 
   @override
-  String get presetViewHint =>
-      'Sees groups, mats and matches without changing anything';
+  String get presetViewHint => 'Sees groups, mats and results';
 
   @override
   String get presetCustom => 'Custom';
@@ -9579,4 +9575,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prizesCategoryAsEvent => 'As the event';
+
+  @override
+  String get staffNewAbout =>
+      'By email if they have an account; by QR if they help without one.';
+
+  @override
+  String get staffQrAbout =>
+      'Show them this code: they get in without signing up.';
+
+  @override
+  String get staffPersonAbout => 'Their role and what they may do.';
+
+  @override
+  String get clubAbout => 'Their entrants and their list.';
+
+  @override
+  String get tieCriteriaTitle => 'Criteria, in order';
+
+  @override
+  String criterionDown(String name) {
+    return 'Move “$name” down';
+  }
+
+  @override
+  String get rulebookGeneralAbout => 'The rules common to the whole event.';
 }

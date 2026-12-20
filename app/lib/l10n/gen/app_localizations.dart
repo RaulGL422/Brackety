@@ -9279,7 +9279,7 @@ abstract class AppLocalizations {
   /// No description provided for @tieCriteria.
   ///
   /// In es, this message translates to:
-  /// **'Desempatar con estos criterios'**
+  /// **'Desempatar con criterios'**
   String get tieCriteria;
 
   /// No description provided for @tieCriteriaHint.
@@ -12165,37 +12165,37 @@ abstract class AppLocalizations {
   /// No description provided for @presetMatHint.
   ///
   /// In es, this message translates to:
-  /// **'Arbitra los combates de su tapiz'**
+  /// **'Lleva lo que se juega en su tapiz'**
   String get presetMatHint;
 
   /// No description provided for @presetGroupsHint.
   ///
   /// In es, this message translates to:
-  /// **'Hace grupos y equipos; apunta pesos y estaturas'**
+  /// **'Hace grupos y equipos; apunta pesos'**
   String get presetGroupsHint;
 
   /// No description provided for @presetPodiumsHint.
   ///
   /// In es, this message translates to:
-  /// **'Ve los podios y marca las medallas entregadas'**
+  /// **'Ve y entrega los podios'**
   String get presetPodiumsHint;
 
   /// No description provided for @presetControlHint.
   ///
   /// In es, this message translates to:
-  /// **'Mueve grupos y combates; resuelve revisiones'**
+  /// **'Mueve grupos y resuelve revisiones'**
   String get presetControlHint;
 
   /// No description provided for @presetEntriesHint.
   ///
   /// In es, this message translates to:
-  /// **'Da de alta alumnos; apunta pesos y estaturas'**
+  /// **'Da de alta y apunta pesos y estaturas'**
   String get presetEntriesHint;
 
   /// No description provided for @presetViewHint.
   ///
   /// In es, this message translates to:
-  /// **'Ve grupos, tapices y combates sin cambiar nada'**
+  /// **'Ve grupos, tapices y resultados'**
   String get presetViewHint;
 
   /// No description provided for @presetCustom.
@@ -14921,6 +14921,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Como el evento'**
   String get prizesCategoryAsEvent;
+
+  /// No description provided for @staffNewAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Por email si tiene cuenta; por QR si ayuda sin cuenta.'**
+  String get staffNewAbout;
+
+  /// No description provided for @staffQrAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Enséñale este código: entra sin registrarse.'**
+  String get staffQrAbout;
+
+  /// No description provided for @staffPersonAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Su papel y lo que puede hacer.'**
+  String get staffPersonAbout;
+
+  /// No description provided for @clubAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Sus inscritos y su listado.'**
+  String get clubAbout;
+
+  /// No description provided for @tieCriteriaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Criterios, en orden'**
+  String get tieCriteriaTitle;
+
+  /// No description provided for @criterionDown.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar «{name}»'**
+  String criterionDown(String name);
+
+  /// No description provided for @rulebookGeneralAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Las normas comunes a todo el evento.'**
+  String get rulebookGeneralAbout;
 }
 
 class _AppLocalizationsDelegate

@@ -123,7 +123,11 @@ class _MedalsState extends State<_Medals> {
       children: [
         for (final (firsts, seconds, thirds) in _usual)
           ChoiceChip(
-            label: Text(l10n.podiumPreset(firsts, seconds, thirds)),
+            label: Text(
+              thirds == 1
+                  ? '$firsts · $seconds · $thirds'
+                  : l10n.podiumPreset(firsts, seconds, thirds),
+            ),
             selected: !custom && current == (firsts, seconds, thirds),
             onSelected: widget.onChanged == null
                 ? null
@@ -229,32 +233,17 @@ class _Ties extends StatelessWidget {
       framed: framed,
       title: l10n.podiumTieTitle,
       children: [
-        RadioGroup<TieRule>(
-          groupValue: v.tie,
-          onChanged: (t) => onChanged?.call(v.copyWith(tie: t)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.xs,
-            children: [
-              for (final t in [
-                TieRule.share,
-                TieRule.criteria,
-                TieRule.match,
-                TieRule.club,
-              ])
-                ChoiceTile<TieRule>(
-                  value: t,
-                  title: tieText(l10n, t),
-                  hint: _tieHint(l10n, t),
-                  selected: v.tie == t,
-                  enabled: onChanged != null,
-                  child: t == TieRule.criteria && v.tie == t
-                      ? TieCriteria(rules: v.sendable, onChanged: onChanged)
-                      : null,
-                ),
-            ],
+        TwoChoices(
+          first: l10n.tieShare,
+          firstHint: l10n.tieShareHint,
+          other: l10n.tieCriteria,
+          otherHint: l10n.tieCriteriaHint,
+          second: v.tie != TieRule.share,
+          onChanged: (criteria) => onChanged?.call(
+            v.copyWith(tie: criteria ? TieRule.criteria : TieRule.share),
           ),
         ),
+        if (v.tie != TieRule.share) TieCriteria(rules: v, onChanged: onChanged),
       ],
     );
   }
@@ -280,7 +269,7 @@ String tieText(AppLocalizations l10n, TieRule t) => switch (t) {
   TieRule.club => l10n.tieClub,
 };
 
-String _tieHint(AppLocalizations l10n, TieRule t) => switch (t) {
+String tieHint(AppLocalizations l10n, TieRule t) => switch (t) {
   TieRule.share => l10n.tieShareHint,
   TieRule.criteria => l10n.tieCriteriaHint,
   TieRule.match => l10n.tieMatchHint,

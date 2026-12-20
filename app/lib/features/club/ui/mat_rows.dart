@@ -93,7 +93,7 @@ class _MatRow extends ConsumerWidget {
         children: [
           _title(context, l10n, disabled),
           SizedBox(
-            width: 220,
+            width: 180,
             child: disabled
                 ? Text(
                     mat?.disabledMatManager ?? l10n.matNoMatManager,
@@ -126,14 +126,14 @@ class _MatRow extends ConsumerWidget {
               height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: theme.colorScheme.inverseSurface,
+                color: BracketyColors.of(context).band,
                 borderRadius: BorderRadius.circular(AppRadius.xl),
               ),
               child: Text(
                 '$number',
                 textScaler: TextScaler.noScaling,
                 style: theme.textTheme.titleLarge?.copyWith(
-                  color: theme.colorScheme.onInverseSurface,
+                  color: BracketyColors.of(context).onBand,
                   fontWeight: FontWeight.w700,
                 ),
               ),

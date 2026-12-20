@@ -157,6 +157,7 @@ class _DocumentRow extends StatelessWidget {
         children: [
           InkWell(
             onTap: onOpen,
+            // The row reads as one: the icon adds nothing.
             child: ConstrainedBox(
               constraints: const BoxConstraints(
                 minHeight: AppSizes.touchTarget,
@@ -164,6 +165,7 @@ class _DocumentRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const Icon(Icons.insert_drive_file_outlined),
                   Text(
                     document.name,
                     style: text.bodyLarge?.copyWith(

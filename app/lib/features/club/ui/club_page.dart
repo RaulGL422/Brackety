@@ -51,7 +51,6 @@ class ClubPage extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.l,
       children: [
-        Text(club.name, style: text.headlineSmall),
         Card.outlined(
           margin: EdgeInsets.zero,
           child: Padding(
@@ -60,7 +59,7 @@ class ClubPage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.l,
               children: [
-                _figures(text, [
+                _figures(context, [
                   (athletes.length, l10n.clubsStatEntered),
                   (categories, l10n.clubsStatCategories),
                   (warned, l10n.clubsStatWarned),
@@ -71,10 +70,9 @@ class ClubPage extends ConsumerWidget {
                   children: [
                     if (athletes.isNotEmpty)
                       ClubDownloadButton(eventId: eventId, club: club),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.edit_outlined),
-                      label: Text(l10n.organizationEdit),
+                    OutlinedButton(
                       onPressed: onEdit,
+                      child: Text(l10n.organizationEdit),
                     ),
                   ],
                 ),
@@ -88,20 +86,34 @@ class ClubPage extends ConsumerWidget {
     );
   }
 
-  static Widget _figures(TextTheme text, List<(int, String)> figures) => Row(
-    children: [
-      for (final (value, label) in figures)
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('$value', style: text.headlineMedium),
-              Text(label, style: text.bodyMedium),
-            ],
+  static Widget _figures(BuildContext context, List<(int, String)> figures) {
+    final theme = Theme.of(context);
+    return Row(
+      spacing: AppSpacing.m,
+      children: [
+        for (final (value, label) in figures)
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.s),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+              ),
+              child: Column(
+                children: [
+                  Text('$value', style: theme.textTheme.headlineMedium),
+                  Text(
+                    label,
+                    style: theme.textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 
   Widget _athletes(
     AppLocalizations l10n,

@@ -22,6 +22,7 @@ import 'mats_tab.dart';
 import 'participants_tab.dart';
 import 'results_tab.dart';
 import 'settings_area.dart';
+import 'settings_section_page.dart';
 
 /// The panel's addresses: the tab goes in the path, so a reload or a shared link opens it again
 /// (`/events/:eventId/club/mats`). Without one, the first tab the user has.
@@ -168,10 +169,18 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
                     .length ==
                 1,
           );
+    final heading = page == null
+        ? null
+        : itemHeading(
+            l10n,
+            ref.watch(eventSettingsProvider(widget.eventId)).value,
+            page,
+            widget.item,
+          );
     final titleWidget = page == null
         ? null
         : SettingsBarTitle(
-            title: title,
+            title: heading?.title ?? title,
             trail: settingsTrail(l10n.clubSettings, [
               groupTitle(
                 l10n,
