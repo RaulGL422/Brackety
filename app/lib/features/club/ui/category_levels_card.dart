@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/category_division.dart';
 import '../../events/data/division_levels.dart';
 import '../../events/data/sex.dart';
 import 'category_division_text.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
 
 /// «Divisiones» of a category: its levels, each a link to its page, and the categories they make
 /// with who is enrolled in each. [onEdit] gets the level's index, or null to add one.
@@ -13,6 +13,7 @@ class CategoryLevelsCard extends StatelessWidget {
   const CategoryLevelsCard({
     super.key,
     required this.name,
+    required this.ages,
     required this.levels,
     required this.leaves,
     required this.idOf,
@@ -21,6 +22,9 @@ class CategoryLevelsCard extends StatelessWidget {
   });
 
   final String name;
+
+  /// «8-10 años», the tree's first row while the category has no name.
+  final String ages;
   final List<DivisionLevel> levels;
 
   /// What the levels make, one list of divisions per category.
@@ -53,16 +57,18 @@ class CategoryLevelsCard extends StatelessWidget {
   List<Widget> _children(AppLocalizations l10n, ThemeData theme) => [
     Text(l10n.levelsHint, style: theme.textTheme.bodySmall),
     for (final (i, level) in levels.indexed)
-      ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: CircleAvatar(radius: 16, child: Text('${i + 1}')),
-        title: Text(
-          l10n.levelBy(_measureName(l10n, level.measure)),
-          style: theme.textTheme.titleSmall,
+      Card(
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          leading: CircleAvatar(radius: 16, child: Text('${i + 1}')),
+          title: Text(
+            l10n.levelBy(_measureName(l10n, level.measure)),
+            style: theme.textTheme.titleSmall,
+          ),
+          subtitle: Text(_levelHint(l10n, level)),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => onEdit(i),
         ),
-        subtitle: Text(_levelHint(l10n, level)),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => onEdit(i),
       ),
     if (levels.length < DivisionMeasure.values.length)
       Align(
@@ -76,7 +82,15 @@ class CategoryLevelsCard extends StatelessWidget {
     if (leaves.length > 1 ||
         (leaves.isNotEmpty && leaves.first.isNotEmpty)) ...[
       Text(l10n.levelsTree, style: theme.textTheme.titleSmall),
-      ..._tree(l10n, theme),
+      Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: ListTile.divideTiles(
+            color: theme.colorScheme.outlineVariant,
+            tiles: _tree(l10n, theme),
+          ).toList(),
+        ),
+      ),
     ],
   ];
 
@@ -130,28 +144,35 @@ class CategoryLevelsCard extends StatelessWidget {
       return known ? total : null;
     }
 
-    Widget row(int depth, String label, int? n, {bool leaf = false}) => Padding(
-      padding: EdgeInsets.only(left: depth * 20.0, top: 6, bottom: 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: depth == 0 || !leaf
-                  ? theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    )
-                  : theme.textTheme.bodyMedium,
-            ),
+    Widget row(int depth, String label, int? n, {bool leaf = false}) =>
+        Container(
+          color: depth == 0 ? theme.colorScheme.surfaceContainerHighest : null,
+          constraints: const BoxConstraints(minHeight: 40),
+          padding: EdgeInsets.fromLTRB(14 + depth * 24, 6, 14, 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: depth == 0 || !leaf
+                      ? theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        )
+                      : theme.textTheme.bodyMedium,
+                ),
+              ),
+              if (n != null)
+                Text(
+                  l10n.categoryEnrolled(n),
+                  style: theme.textTheme.bodySmall,
+                ),
+            ],
           ),
-          if (n != null) Text('$n', style: theme.textTheme.bodySmall),
-        ],
-      ),
-    );
+        );
 
     final seen = <String>{};
     return [
-      row(0, name.isEmpty ? l10n.categoryNameLabel : name, count(const [])),
+      row(0, name.isEmpty ? ages : name, count(const [])),
       for (final path in made)
         for (var d = 1; d <= path.length; d++)
           if (seen.add('$d:${path.take(d).map((e) => e.toJson())}'))

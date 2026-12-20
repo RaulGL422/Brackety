@@ -389,31 +389,31 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutRulebook.
   ///
   /// In es, this message translates to:
-  /// **'El reglamento que consultan los encargados desde su tapiz y los documentos que compartes con el personal.'**
+  /// **'Los reglamentos y demás documentos del evento.'**
   String get settingsAboutRulebook;
 
   /// No description provided for @settingsAboutCategories.
   ///
   /// In es, this message translates to:
-  /// **'Por edades y, si hace falta, por sexo, peso o estatura.'**
+  /// **'Quién compite en cada categoría y cómo.'**
   String get settingsAboutCategories;
 
   /// No description provided for @settingsAboutTests.
   ///
   /// In es, this message translates to:
-  /// **'Las pruebas que disputa cada categoría, en orden.'**
+  /// **'Las pruebas del evento. Toca una para ver y cambiar todo lo suyo.'**
   String get settingsAboutTests;
 
   /// No description provided for @settingsAboutStaff.
   ///
   /// In es, this message translates to:
-  /// **'Quién te ayuda y qué puede hacer cada uno.'**
+  /// **'Quién ayuda en el evento y qué puede hacer cada uno.'**
   String get settingsAboutStaff;
 
   /// No description provided for @settingsAboutOrganizations.
   ///
   /// In es, this message translates to:
-  /// **'Los clubes de los inscritos, para listados y podios.'**
+  /// **'Los clubes que inscriben participantes.'**
   String get settingsAboutOrganizations;
 
   /// No description provided for @settingsAboutDownloads.
@@ -893,7 +893,7 @@ abstract class AppLocalizations {
   /// No description provided for @rulebookPerTestHint.
   ///
   /// In es, this message translates to:
-  /// **'Las normas propias de cada prueba. Quien la lleva lo abre desde ella durante el evento. Sin PDF propio, ve el general.'**
+  /// **'Las normas propias de cada prueba. Quien la lleva lo abre desde ella durante el evento.'**
   String get rulebookPerTestHint;
 
   /// No description provided for @rulebookNone.
@@ -3569,7 +3569,7 @@ abstract class AppLocalizations {
   /// No description provided for @organizationsTitle.
   ///
   /// In es, this message translates to:
-  /// **'Clubes participantes'**
+  /// **'Clubes'**
   String get organizationsTitle;
 
   /// No description provided for @organizationsEmpty.
@@ -3587,7 +3587,7 @@ abstract class AppLocalizations {
   /// No description provided for @organizationEdit.
   ///
   /// In es, this message translates to:
-  /// **'Editar club'**
+  /// **'Editar el club'**
   String get organizationEdit;
 
   /// No description provided for @organizationRemove.
@@ -4528,7 +4528,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryRemove.
   ///
   /// In es, this message translates to:
-  /// **'Quitar categoría'**
+  /// **'Quitar la categoría'**
   String get categoryRemove;
 
   /// No description provided for @categoryNameLabel.
@@ -4614,12 +4614,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{label}: uno más'**
   String categoryGroupMore(String label);
-
-  /// No description provided for @categoryGroupMatches.
-  ///
-  /// In es, this message translates to:
-  /// **'Grupo de {size}: {count, plural, =1{1 combate} other{{count} combates}}'**
-  String categoryGroupMatches(int size, int count);
 
   /// No description provided for @categoryReturnLegInUse.
   ///
@@ -6591,13 +6585,13 @@ abstract class AppLocalizations {
   /// No description provided for @permissionControl.
   ///
   /// In es, this message translates to:
-  /// **'Panel de control: mover grupos y combates, reordenar, saltar el descanso, inhabilitar tapices'**
+  /// **'Panel de control: mover grupos y enfrentamientos, reordenar, saltar el descanso, inhabilitar tapices'**
   String get permissionControl;
 
   /// No description provided for @permissionReviews.
   ///
   /// In es, this message translates to:
-  /// **'Resolver combates en revisión e importar las acciones de un dispositivo (CSV)'**
+  /// **'Resolver enfrentamientos en revisión e importar las acciones de un dispositivo (CSV)'**
   String get permissionReviews;
 
   /// No description provided for @permissionParticipants.
@@ -6621,7 +6615,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionView.
   ///
   /// In es, this message translates to:
-  /// **'Ver grupos, tapices y combates (solo lectura)'**
+  /// **'Ver grupos, tapices y enfrentamientos (solo lectura)'**
   String get permissionView;
 
   /// No description provided for @permissionsReadOnly.
@@ -8745,19 +8739,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionEvent.
   ///
   /// In es, this message translates to:
-  /// **'Evento y reglas'**
+  /// **'Evento'**
   String get settingsSectionEvent;
 
   /// No description provided for @settingsSectionEventHint.
   ///
   /// In es, this message translates to:
-  /// **'Nombre, fecha, duración y puntos'**
+  /// **'Nombre, fecha, lugar y formato'**
   String get settingsSectionEventHint;
 
   /// No description provided for @settingsSectionStaffHint.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =0{Nadie todavía} =1{1 persona} other{{count} personas}}'**
+  /// **'{count, plural, =0{Nadie todavía} =1{1 persona y el club} other{{count} personas y el club}}'**
   String settingsSectionStaffHint(int count);
 
   /// No description provided for @settingsSectionCategoriesHint.
@@ -8769,7 +8763,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionTestsHint.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =0{Sin pruebas: un combate por pareja} =1{1 prueba} other{{count} pruebas}}'**
+  /// **'{count, plural, =0{Sin pruebas: un combate por pareja} =1{1 prueba y empates} other{{count} pruebas y empates}}'**
   String settingsSectionTestsHint(int count);
 
   /// No description provided for @settingsSectionOrganizationsHint.
@@ -9267,7 +9261,7 @@ abstract class AppLocalizations {
   /// No description provided for @podiumTieTitle.
   ///
   /// In es, this message translates to:
-  /// **'Si empatan a combates ganados'**
+  /// **'Empates en la clasificación'**
   String get podiumTieTitle;
 
   /// No description provided for @tieShare.
@@ -9285,7 +9279,7 @@ abstract class AppLocalizations {
   /// No description provided for @tieCriteria.
   ///
   /// In es, this message translates to:
-  /// **'Desempatar con estos criterios'**
+  /// **'Desempatar con criterios'**
   String get tieCriteria;
 
   /// No description provided for @tieCriteriaHint.
@@ -10185,13 +10179,13 @@ abstract class AppLocalizations {
   /// No description provided for @testRest.
   ///
   /// In es, this message translates to:
-  /// **'Descanso mínimo entre combates (segundos)'**
+  /// **'Descanso mínimo (segundos)'**
   String get testRest;
 
   /// No description provided for @testRestHint.
   ///
   /// In es, this message translates to:
-  /// **'El del evento son {seconds} s. Se puede cambiar aunque ya haya combates jugados.'**
+  /// **'El del evento son {seconds} s. Se puede cambiar aunque ya haya enfrentamientos jugados.'**
   String testRestHint(int seconds);
 
   /// No description provided for @testRestInvalid.
@@ -10209,19 +10203,19 @@ abstract class AppLocalizations {
   /// No description provided for @testOwnReasons.
   ///
   /// In es, this message translates to:
-  /// **'Motivos propios de esta prueba'**
+  /// **'Propios de esta prueba'**
   String get testOwnReasons;
 
   /// No description provided for @testOwnReasonsOn.
   ///
   /// In es, this message translates to:
-  /// **'El árbitro elige entre los de abajo.'**
+  /// **'Una lista solo para esta prueba.'**
   String get testOwnReasonsOn;
 
   /// No description provided for @testOwnReasonsOff.
   ///
   /// In es, this message translates to:
-  /// **'Usa las advertencias generales (si las cambias, esta prueba las sigue):'**
+  /// **'Los del evento, arriba en Pruebas.'**
   String get testOwnReasonsOff;
 
   /// No description provided for @testReasons.
@@ -10707,7 +10701,7 @@ abstract class AppLocalizations {
   /// No description provided for @testLadderGives.
   ///
   /// In es, this message translates to:
-  /// **'Puntos que suma el rival'**
+  /// **'El rival suma'**
   String get testLadderGives;
 
   /// No description provided for @testLadderAdd.
@@ -10719,7 +10713,7 @@ abstract class AppLocalizations {
   /// No description provided for @testLadderRemove.
   ///
   /// In es, this message translates to:
-  /// **'Quitar advertencia'**
+  /// **'Quitar la última'**
   String get testLadderRemove;
 
   /// No description provided for @testLadderLastDisqualifies.
@@ -12171,37 +12165,37 @@ abstract class AppLocalizations {
   /// No description provided for @presetMatHint.
   ///
   /// In es, this message translates to:
-  /// **'Arbitra los combates de su tapiz'**
+  /// **'Lleva lo que se juega en su tapiz'**
   String get presetMatHint;
 
   /// No description provided for @presetGroupsHint.
   ///
   /// In es, this message translates to:
-  /// **'Hace grupos y equipos; apunta pesos y estaturas'**
+  /// **'Hace grupos y equipos; apunta pesos'**
   String get presetGroupsHint;
 
   /// No description provided for @presetPodiumsHint.
   ///
   /// In es, this message translates to:
-  /// **'Ve los podios y marca las medallas entregadas'**
+  /// **'Ve y entrega los podios'**
   String get presetPodiumsHint;
 
   /// No description provided for @presetControlHint.
   ///
   /// In es, this message translates to:
-  /// **'Mueve grupos y combates; resuelve revisiones'**
+  /// **'Mueve grupos y resuelve revisiones'**
   String get presetControlHint;
 
   /// No description provided for @presetEntriesHint.
   ///
   /// In es, this message translates to:
-  /// **'Da de alta alumnos; apunta pesos y estaturas'**
+  /// **'Da de alta y apunta pesos y estaturas'**
   String get presetEntriesHint;
 
   /// No description provided for @presetViewHint.
   ///
   /// In es, this message translates to:
-  /// **'Ve grupos, tapices y combates sin cambiar nada'**
+  /// **'Ve grupos, tapices y resultados'**
   String get presetViewHint;
 
   /// No description provided for @presetCustom.
@@ -14013,14 +14007,14 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutMats.
   ///
   /// In es, this message translates to:
-  /// **'Encargado, en uso y grupos de cada tapiz.'**
+  /// **'Cuántos tapices hay, quién lleva cada uno y cuáles están en uso.'**
   String get settingsAboutMats;
 
   /// No description provided for @settingsSectionMatsHint.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{1 tapiz} other{{count} tapices}}'**
-  String settingsSectionMatsHint(int count);
+  /// **'{count, plural, =1{1 tapiz} other{{count} tapices}} · {managed} con encargado'**
+  String settingsSectionMatsHint(int count, Object managed);
 
   /// No description provided for @eventFormat.
   ///
@@ -14061,7 +14055,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutPrizes.
   ///
   /// In es, this message translates to:
-  /// **'Si el evento da medallas y cómo se entregan.'**
+  /// **'Qué se entrega, cuándo y en qué orden lo ve quien entrega.'**
   String get settingsAboutPrizes;
 
   /// No description provided for @prizesHow.
@@ -14477,6 +14471,498 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Por categoría'**
   String get prizesOrderCategory;
+
+  /// No description provided for @testsTitleOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Config. Deporte'**
+  String get testsTitleOne;
+
+  /// No description provided for @settingsAboutTestsOne.
+  ///
+  /// In es, this message translates to:
+  /// **'El deporte del evento y todo lo suyo.'**
+  String get settingsAboutTestsOne;
+
+  /// No description provided for @settingsSectionTestsHintOne.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} y empates'**
+  String settingsSectionTestsHintOne(String name);
+
+  /// No description provided for @categoryPageAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Edades, divisiones y cómo compite.'**
+  String get categoryPageAbout;
+
+  /// No description provided for @categoryAge.
+  ///
+  /// In es, this message translates to:
+  /// **'{years, plural, =1{1 año} other{{years} años}}'**
+  String categoryAge(int years);
+
+  /// No description provided for @categoryAges.
+  ///
+  /// In es, this message translates to:
+  /// **'{min}-{max} años'**
+  String categoryAges(int min, int max);
+
+  /// No description provided for @categoryAgeLess.
+  ///
+  /// In es, this message translates to:
+  /// **'Un año menos: {end}'**
+  String categoryAgeLess(String end);
+
+  /// No description provided for @categoryAgeMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Un año más: {end}'**
+  String categoryAgeMore(String end);
+
+  /// No description provided for @categoryBornBetween.
+  ///
+  /// In es, this message translates to:
+  /// **'Entran quienes tienen de {min} a {max} años el día del evento: nacidos del {from} al {to}.'**
+  String categoryBornBetween(int min, int max, String from, String to);
+
+  /// No description provided for @categoryTiesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Empates'**
+  String get categoryTiesTitle;
+
+  /// No description provided for @categoryTiesEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Los del evento'**
+  String get categoryTiesEvent;
+
+  /// No description provided for @categoryTiesOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'Propios'**
+  String get categoryTiesOwn;
+
+  /// No description provided for @categoryTiesOwnHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo para esta categoría.'**
+  String get categoryTiesOwnHint;
+
+  /// No description provided for @categoryPrizesOwnHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo para esta categoría.'**
+  String get categoryPrizesOwnHint;
+
+  /// No description provided for @categoryOneLeg.
+  ///
+  /// In es, this message translates to:
+  /// **'solo ida'**
+  String get categoryOneLeg;
+
+  /// No description provided for @categoryOwnSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Propio: {value}'**
+  String categoryOwnSummary(String value);
+
+  /// No description provided for @categoryEventSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Como el evento: {value}'**
+  String categoryEventSummary(String value);
+
+  /// No description provided for @categoryTestsAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué pruebas juega {name}.'**
+  String categoryTestsAbout(String name);
+
+  /// No description provided for @categoryFormatAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se enfrentan los participantes de {name}.'**
+  String categoryFormatAbout(String name);
+
+  /// No description provided for @categoryMatsAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Dónde se juega lo de {name}.'**
+  String categoryMatsAbout(String name);
+
+  /// No description provided for @categoryPrizesAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué medallas se dan en {name}.'**
+  String categoryPrizesAbout(String name);
+
+  /// No description provided for @categoryTiesAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se deshace un empate en la clasificación de {name}.'**
+  String categoryTiesAbout(String name);
+
+  /// No description provided for @categoryTestsOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'En el orden en que se juegan'**
+  String get categoryTestsOrder;
+
+  /// No description provided for @categoryTestUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir {test}'**
+  String categoryTestUp(String test);
+
+  /// No description provided for @categoryTestDown.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar {test}'**
+  String categoryTestDown(String test);
+
+  /// No description provided for @categoryFormatOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'Propio de esta categoría'**
+  String get categoryFormatOwn;
+
+  /// No description provided for @categoryFormatOwnHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos o eliminatoria, y de cuántos.'**
+  String get categoryFormatOwnHint;
+
+  /// No description provided for @categoryFormatOwnTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Formato propio'**
+  String get categoryFormatOwnTitle;
+
+  /// No description provided for @categoryFormatGroupsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos contra todos dentro de cada grupo.'**
+  String get categoryFormatGroupsHint;
+
+  /// No description provided for @categoryMatchesBySize.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo de 3: {three} enfrentamientos · de 4: {four} · de 5: {five}.'**
+  String categoryMatchesBySize(int three, int four, int five);
+
+  /// No description provided for @categoryAsEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Como el evento'**
+  String get categoryAsEvent;
+
+  /// No description provided for @categoryRowAges.
+  ///
+  /// In es, this message translates to:
+  /// **'De {min} a {max} años'**
+  String categoryRowAges(int min, int max);
+
+  /// No description provided for @categoryRowTests.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{sin pruebas} =1{1 prueba} other{{count} pruebas}}'**
+  String categoryRowTests(num count);
+
+  /// No description provided for @categoryRowGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'grupos'**
+  String get categoryRowGroups;
+
+  /// No description provided for @categoryTestAsIs.
+  ///
+  /// In es, this message translates to:
+  /// **'Como la prueba'**
+  String get categoryTestAsIs;
+
+  /// No description provided for @categoryTestOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'Con variante'**
+  String get categoryTestOwn;
+
+  /// No description provided for @eventModeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo es el evento'**
+  String get eventModeTitle;
+
+  /// No description provided for @eventFormatAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se enfrentan los participantes. Cada categoría puede tener el suyo.'**
+  String get eventFormatAbout;
+
+  /// No description provided for @rulebookPerTestLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando añadas una prueba, aparecerá aquí para subir su reglamento.'**
+  String get rulebookPerTestLater;
+
+  /// No description provided for @documentSeenBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo ven: {who}'**
+  String documentSeenBy(String who);
+
+  /// No description provided for @documentEditShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get documentEditShort;
+
+  /// No description provided for @testLadderDisqualification.
+  ///
+  /// In es, this message translates to:
+  /// **'Descalificación'**
+  String get testLadderDisqualification;
+
+  /// No description provided for @testLadderLess.
+  ///
+  /// In es, this message translates to:
+  /// **'{n}.ª advertencia: un punto menos'**
+  String testLadderLess(int n);
+
+  /// No description provided for @testLadderMore.
+  ///
+  /// In es, this message translates to:
+  /// **'{n}.ª advertencia: un punto más'**
+  String testLadderMore(int n);
+
+  /// No description provided for @testReasonsEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Los del deporte'**
+  String get testReasonsEvent;
+
+  /// No description provided for @testIndividualHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada participante por su cuenta.'**
+  String get testIndividualHint;
+
+  /// No description provided for @testTeamsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipos con un número fijo de personas.'**
+  String get testTeamsHint;
+
+  /// No description provided for @testTeamsOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo con «Por equipos».'**
+  String get testTeamsOnly;
+
+  /// No description provided for @testPageAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo lo de esta prueba en una sola página.'**
+  String get testPageAbout;
+
+  /// No description provided for @testPlaysElsewhere.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué categorías la juegan se elige en cada categoría (Categorías › Cómo compite › Pruebas).'**
+  String get testPlaysElsewhere;
+
+  /// No description provided for @testWarningsAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué pasa con cada advertencia que recibe un participante en esta prueba.'**
+  String get testWarningsAbout;
+
+  /// No description provided for @testTiebreakAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir desempate'**
+  String get testTiebreakAdd;
+
+  /// No description provided for @matsRowEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin grupos'**
+  String get matsRowEmpty;
+
+  /// No description provided for @matsRowDisabled.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin grupos nuevos mientras esté fuera de uso'**
+  String get matsRowDisabled;
+
+  /// No description provided for @matsRowGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 grupo} other{{count} grupos}}'**
+  String matsRowGroups(int count);
+
+  /// No description provided for @matsRowLive.
+  ///
+  /// In es, this message translates to:
+  /// **'en juego'**
+  String get matsRowLive;
+
+  /// No description provided for @matsRowOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuera de uso'**
+  String get matsRowOff;
+
+  /// No description provided for @matsRowByQr.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva persona por QR…'**
+  String get matsRowByQr;
+
+  /// No description provided for @matsRowsNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Un tapiz fuera de uso no recibe grupos nuevos ni enfrentamientos repartidos. «Mover grupos de tapiz» sigue en Directo.'**
+  String get matsRowsNote;
+
+  /// No description provided for @documentNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo documento'**
+  String get documentNew;
+
+  /// No description provided for @documentsTrail.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglamento y documentos'**
+  String get documentsTrail;
+
+  /// No description provided for @documentPageAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Un archivo con su nombre, para qué sirve y quién puede verlo.'**
+  String get documentPageAbout;
+
+  /// No description provided for @documentFileCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo'**
+  String get documentFileCard;
+
+  /// No description provided for @documentFileHint.
+  ///
+  /// In es, this message translates to:
+  /// **'PDF de hasta 10 MB'**
+  String get documentFileHint;
+
+  /// No description provided for @documentChangeFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar archivo'**
+  String get documentChangeFile;
+
+  /// No description provided for @documentNameCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre y para qué sirve'**
+  String get documentNameCard;
+
+  /// No description provided for @documentNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El que verá el personal en su lista de documentos.'**
+  String get documentNameHint;
+
+  /// No description provided for @documentDescriptionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional. Una frase basta.'**
+  String get documentDescriptionHint;
+
+  /// No description provided for @documentWhoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El club lo ve siempre. Marca el resto del personal que lo necesita.'**
+  String get documentWhoHint;
+
+  /// No description provided for @prizesOrderLatestHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El grupo que acaba sube arriba.'**
+  String get prizesOrderLatestHint;
+
+  /// No description provided for @prizesOrderCategoryHint.
+  ///
+  /// In es, this message translates to:
+  /// **'En el orden de las categorías.'**
+  String get prizesOrderCategoryHint;
+
+  /// No description provided for @prizesPerCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Por categoría'**
+  String get prizesPerCategory;
+
+  /// No description provided for @prizesPerCategoryHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas siguen al evento salvo las que cambies.'**
+  String get prizesPerCategoryHint;
+
+  /// No description provided for @prizesCategoryOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'Propios'**
+  String get prizesCategoryOwn;
+
+  /// No description provided for @prizesCategoryAsEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Como el evento'**
+  String get prizesCategoryAsEvent;
+
+  /// No description provided for @staffNewAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Por email si tiene cuenta; por QR si ayuda sin cuenta.'**
+  String get staffNewAbout;
+
+  /// No description provided for @staffQrAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Enséñale este código: entra sin registrarse.'**
+  String get staffQrAbout;
+
+  /// No description provided for @staffPersonAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Su papel y lo que puede hacer.'**
+  String get staffPersonAbout;
+
+  /// No description provided for @clubAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Sus inscritos y su listado.'**
+  String get clubAbout;
+
+  /// No description provided for @tieCriteriaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Criterios, en orden'**
+  String get tieCriteriaTitle;
+
+  /// No description provided for @criterionDown.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar «{name}»'**
+  String criterionDown(String name);
+
+  /// No description provided for @rulebookGeneralAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Las normas comunes a todo el evento.'**
+  String get rulebookGeneralAbout;
 }
 
 class _AppLocalizationsDelegate

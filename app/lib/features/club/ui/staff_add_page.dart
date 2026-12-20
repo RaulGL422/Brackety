@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/settings_style.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/state/events_providers.dart';
 import '../../staff/data/staff_repository.dart';
@@ -136,16 +137,19 @@ class _StaffAddPageState extends ConsumerState<StaffAddPage> {
         ),
       ),
       if (_qr)
-        TextFormField(
-          controller: _name,
-          maxLength: 120,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(
-            labelText: l10n.qrAccessName,
-            helperText: l10n.staffPageNameHelp,
+        LabeledField(
+          label: l10n.qrAccessName,
+          child: TextFormField(
+            controller: _name,
+            maxLength: 120,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              counterText: '',
+              helperText: l10n.staffPageNameHelp,
+            ),
+            validator: (v) =>
+                v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
           ),
-          validator: (v) =>
-              v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
         )
       else ...[
         PersonEmailField(controller: _email),

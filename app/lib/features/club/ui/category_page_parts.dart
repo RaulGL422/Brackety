@@ -1,189 +1,192 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/settings_style.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_category.dart';
+import '../../events/data/event_test.dart';
 import '../../events/data/podium_rules.dart';
-import '../../events/data/settings_input.dart';
-import 'category_groups_field.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
-import 'podium_fields.dart';
+import 'category_how_pages.dart';
 
-enum HowPart { tests, format, mats, podium }
+export 'category_how_pages.dart';
 
-/// «Cómo compite»: with tests, those and the medals; without them, the format and the mats too.
+enum HowPart { tests, format, mats, podium, ties }
+
+/// The test behind [id], which may be a category's variant of it.
+String baseTestId(String id, List<EventTest> variants) =>
+    variants.where((v) => v.id == id).firstOrNull?.variantOf ?? id;
+
+/// «Cómo compite»: one row per part, each opening its page.
 class CategoryHow extends StatelessWidget {
   const CategoryHow({
     super.key,
-    required this.format,
+    required this.name,
+    required this.withoutTests,
     required this.teams,
     required this.teamSize,
     required this.length,
+    required this.tests,
+    required this.variants,
+    required this.testIds,
+    required this.onVariant,
+    required this.ownFormat,
     required this.minGroup,
     required this.maxGroup,
     required this.returnLeg,
     required this.matMode,
     required this.podium,
+    required this.ownMedals,
+    required this.ownTies,
     required this.eventPodium,
-    required this.testNames,
     required this.onTeams,
+    required this.onTests,
+    required this.onOwnFormat,
     required this.onGroups,
     required this.onMats,
+    required this.onOwnMedals,
+    required this.onOwnTies,
     required this.onPodium,
     required this.onOpen,
   });
 
-  final bool format;
+  /// The category's name, for the pages' lines.
+  final String name;
+
+  /// An event without tests: the category says its match length and whether it is by teams.
+  final bool withoutTests;
   final bool teams;
   final int? teamSize;
   final TextEditingController length;
+
+  /// The event's tests, and those it plays in order.
+  final List<EventTest> tests;
+
+  /// A category's own variants: [testIds] may name one instead of its test.
+  final List<EventTest> variants;
+  final List<String> testIds;
+
+  /// Edits what the category changes of a test; null while it cannot.
+  final ValueChanged<String>? onVariant;
+  final bool ownFormat;
   final int minGroup;
   final int maxGroup;
   final bool returnLeg;
   final MatMode matMode;
+
+  /// Its own medals and ties; what [ownMedals] or [ownTies] leave out is the event's.
   final PodiumRules? podium;
+  final bool ownMedals;
+  final bool ownTies;
   final PodiumRules eventPodium;
-  final List<String> testNames;
   final ValueChanged<bool> onTeams;
+  final ValueChanged<List<String>> onTests;
+  final ValueChanged<bool> onOwnFormat;
   final void Function(int min, int max, bool returnLeg) onGroups;
   final ValueChanged<MatMode> onMats;
-  final ValueChanged<PodiumRules?> onPodium;
+  final ValueChanged<bool> onOwnMedals;
+  final ValueChanged<bool> onOwnTies;
+  final ValueChanged<PodiumRules> onPodium;
   final ValueChanged<HowPart> onOpen;
 
-  /// What «Cómo compite» offers: the format and the mats only without tests.
   List<HowPart> get parts => [
-    if (format) ...[HowPart.format, HowPart.mats] else HowPart.tests,
+    if (!withoutTests) HowPart.tests,
+    HowPart.format,
+    HowPart.mats,
     HowPart.podium,
+    HowPart.ties,
   ];
 
   String titleOf(AppLocalizations l10n, HowPart part) => switch (part) {
     HowPart.tests => l10n.categoryTestsTitle,
     HowPart.format => l10n.categoryFormatTitle,
     HowPart.mats => l10n.categoryMatsTitle,
-    HowPart.podium => l10n.categoryPodium,
+    HowPart.podium => l10n.settingsSectionPrizes,
+    HowPart.ties => l10n.categoryTiesTitle,
   };
+
+  String aboutOf(AppLocalizations l10n, HowPart part) => switch (part) {
+    HowPart.tests => l10n.categoryTestsAbout(name),
+    HowPart.format => l10n.categoryFormatAbout(name),
+    HowPart.mats => l10n.categoryMatsAbout(name),
+    HowPart.podium => l10n.categoryPrizesAbout(name),
+    HowPart.ties => l10n.categoryTiesAbout(name),
+  };
+
+  String sizesText(AppLocalizations l10n, int min, int max, bool leg) {
+    final sizes = min == max
+        ? l10n.categoryGroupSize(max)
+        : l10n.categoryGroupSizes(min, max);
+    return '$sizes, ${leg ? l10n.categoryReturnLeg : l10n.categoryOneLeg}';
+  }
 
   String _summary(AppLocalizations l10n, HowPart part) => switch (part) {
     HowPart.tests =>
-      testNames.isEmpty ? l10n.categoryTestsNone : testNames.join(', '),
+      testIds.isEmpty
+          ? l10n.categoryTestsNone
+          : [for (final t in chosenTests) t.name].join(' · '),
     HowPart.format =>
-      minGroup == maxGroup
-          ? l10n.categoryGroupSize(maxGroup)
-          : l10n.categoryGroupSizes(minGroup, maxGroup),
+      (ownFormat ? l10n.categoryOwnSummary : l10n.categoryEventSummary)(
+        sizesText(l10n, minGroup, maxGroup, returnLeg),
+      ),
     HowPart.mats =>
       matMode == MatMode.shared
           ? l10n.categoryMatsShared
           : l10n.categoryMatsOwn,
-    HowPart.podium =>
-      podium != null ? l10n.categoryPodiumOwn : l10n.categoryPodiumEvent,
+    HowPart.podium => ownMedals ? l10n.categoryPodiumOwn : l10n.categoryAsEvent,
+    HowPart.ties => ownTies ? l10n.categoryTiesOwn : l10n.categoryTiesEvent,
   };
 
-  /// The inside of one part, for its own page.
-  List<Widget> childrenOf(
-    BuildContext context,
-    AppLocalizations l10n,
-    HowPart part,
-  ) => switch (part) {
-    HowPart.tests => _tests(l10n),
-    HowPart.format => _format(context, l10n),
-    HowPart.mats => _mats(l10n),
-    HowPart.podium => _medals(l10n),
-  };
+  /// The tests it plays, in order.
+  List<EventTest> get chosenTests => [
+    for (final id in testIds)
+      ...tests.where((t) => t.id == baseTestId(id, variants)),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     return Column(
       children: [
-        for (final part in parts)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(titleOf(l10n, part)),
-            subtitle: Text(_summary(l10n, part)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => onOpen(part),
+        for (final part in parts) ...[
+          const Divider(height: 1),
+          Semantics(
+            button: true,
+            child: InkWell(
+              onTap: () => onOpen(part),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
+                child: Row(
+                  spacing: AppSpacing.m,
+                  children: [
+                    SizedBox(
+                      width: 96,
+                      child: Text(
+                        titleOf(l10n, part),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        _summary(l10n, part),
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
+        ],
       ],
     );
   }
-
-  List<Widget> _format(BuildContext context, AppLocalizations l10n) => [
-    TextFormField(
-      controller: length,
-      decoration: InputDecoration(
-        labelText: l10n.categoryMatchLength,
-        helperText: l10n.categoryMatchLengthHint,
-        helperMaxLines: 3,
-      ),
-      keyboardType: TextInputType.datetime,
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      validator: (v) =>
-          v == null || v.trim().isEmpty || parseMatchLength(v) != null
-          ? null
-          : l10n.settingsMatchLengthInvalid,
-    ),
-    // A team category stays editable as one even if the option went off.
-    if (teams || teamSize != null)
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(l10n.categoryByTeams),
-        value: teamSize != null,
-        onChanged: onTeams,
-      ),
-    // Teams are always of 2 or 3 (Raul, 2026-11-13): nothing to choose.
-    Text(
-      l10n.categoryFormatGroupsTitle,
-      style: Theme.of(context).textTheme.titleSmall,
-    ),
-    CategoryGroupsField(
-      min: minGroup,
-      max: maxGroup,
-      returnLeg: returnLeg,
-      onChanged: onGroups,
-    ),
-    ListTile(
-      contentPadding: EdgeInsets.zero,
-      enabled: false,
-      title: Text(l10n.categoryFormatElimination),
-      trailing: Text(l10n.categoryFormatEliminationSoon),
-    ),
-  ];
-
-  List<Widget> _mats(AppLocalizations l10n) => [
-    ChoiceOf<MatMode>(
-      label: l10n.categoryMats,
-      value: matMode,
-      options: {
-        MatMode.own: l10n.categoryMatsOwn,
-        MatMode.shared: l10n.categoryMatsShared,
-      },
-      hint:
-          '${matMode == MatMode.shared ? l10n.categoryMatsSharedHint : l10n.categoryMatsOwnHint} '
-          '${l10n.categoryMatsLater}',
-      onChanged: onMats,
-    ),
-  ];
-
-  List<Widget> _tests(AppLocalizations l10n) => [
-    Text(
-      testNames.isEmpty
-          ? l10n.categoryTestsNone
-          : l10n.categoryTestsPlays(testNames.join(', ')),
-    ),
-  ];
-
-  List<Widget> _medals(AppLocalizations l10n) => [
-    ChoiceOf<bool>(
-      label: l10n.categoryPodium,
-      value: podium != null,
-      options: {false: l10n.categoryPodiumEvent, true: l10n.categoryPodiumOwn},
-      onChanged: (own) => onPodium(own ? eventPodium : null),
-    ),
-    if (podium case final podium?) ...[
-      const SizedBox(height: AppSpacing.m),
-      PodiumFields(framed: false, value: podium, onChanged: onPodium),
-    ],
-  ];
 }
 
 /// One part of «Cómo compite» as a page; it redraws when [tick] changes what [how] reads.
@@ -205,70 +208,12 @@ class HowPartPage extends StatelessWidget {
     builder: (context, _) {
       final l10n = AppLocalizations.of(context);
       final current = how();
-      return Scaffold(
-        appBar: AppBar(title: Text(current.titleOf(l10n, part))),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.l),
-              children: [
-                SheetCard(children: current.childrenOf(context, l10n, part)),
-              ],
-            ),
-          ),
-        ),
+      return SettingsPage(
+        title: current.titleOf(l10n, part),
+        trail: settingsTrail(l10n.categoriesTitle, [current.name]),
+        about: current.aboutOf(l10n, part),
+        children: current.childrenOf(context, l10n, part),
       );
     },
   );
-}
-
-/// A titled choice of two, as segments; [hint] says what the chosen one does.
-class ChoiceOf<T> extends StatelessWidget {
-  const ChoiceOf({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.options,
-    required this.onChanged,
-    this.hint,
-  });
-
-  final String label;
-  final T value;
-  final Map<T, String> options;
-  final ValueChanged<T> onChanged;
-  final String? hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.s,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        SegmentedButton<T>(
-          segments: [
-            for (final MapEntry(:key, :value) in options.entries)
-              ButtonSegment(value: key, label: Text(value)),
-          ],
-          selected: {value},
-          onSelectionChanged: (s) => onChanged(s.single),
-        ),
-        if (hint case final hint?)
-          Text(
-            hint,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-      ],
-    );
-  }
 }

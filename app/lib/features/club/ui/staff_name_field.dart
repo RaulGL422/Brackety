@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/settings_style.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/club_repository.dart';
 import '../../events/data/staff_member.dart';
@@ -68,21 +69,23 @@ class _StaffNameFieldState extends ConsumerState<StaffNameField> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return TextField(
-      controller: _name,
-      maxLength: 80,
-      decoration: InputDecoration(
-        labelText: l10n.personName,
-        hintText: l10n.staffNameHint,
-        helperText: l10n.staffPageNameHelp,
-        counterText: '',
+    return LabeledField(
+      label: l10n.personName,
+      child: TextField(
+        controller: _name,
+        maxLength: 80,
+        decoration: InputDecoration(
+          hintText: l10n.staffNameHint,
+          helperText: l10n.staffPageNameHelp,
+          counterText: '',
+        ),
+        textCapitalization: TextCapitalization.words,
+        onChanged: (_) {
+          _typing?.cancel();
+          _typing = Timer(const Duration(milliseconds: 800), _save);
+        },
+        onSubmitted: (_) => _save(),
       ),
-      textCapitalization: TextCapitalization.words,
-      onChanged: (_) {
-        _typing?.cancel();
-        _typing = Timer(const Duration(milliseconds: 800), _save);
-      },
-      onSubmitted: (_) => _save(),
     );
   }
 }

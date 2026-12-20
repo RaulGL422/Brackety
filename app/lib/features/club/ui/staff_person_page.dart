@@ -151,6 +151,7 @@ class _StaffPersonPageState extends ConsumerState<StaffPersonPage> {
           onChanged: (v) => setState(() => _thisPhaseOnly = v),
         ),
       PermissionChecklist(
+        flat: true,
         chosen: _permissions,
         onChanged: () => setState(() {}),
       ),

@@ -1,9 +1,10 @@
+import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../match/data/scoring.dart';
 
-/// "+3 Montada lateral", and how often and after what, when it has limits.
+/// «Montada lateral · 3 · Quitar», and how often and after what, when it has limits.
 class TestActionTile extends StatelessWidget {
   const TestActionTile({
     super.key,
@@ -30,13 +31,24 @@ class TestActionTile extends StatelessWidget {
     ];
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text('+${action.value} ${action.label}'),
+      title: Text(action.label),
       subtitle: limits.isEmpty ? null : Text(limits.join('\n')),
       onTap: onTap,
-      trailing: IconButton(
-        tooltip: l10n.actionRemove,
-        icon: const Icon(Icons.delete_outline),
-        onPressed: onRemove,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpacing.m,
+        children: [
+          Text(
+            '${action.value}',
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          IconButton.outlined(
+            tooltip: l10n.actionRemove,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: onRemove,
+          ),
+        ],
       ),
     );
   }

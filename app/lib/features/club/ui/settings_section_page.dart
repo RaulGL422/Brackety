@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/state/events_providers.dart';
@@ -13,12 +14,45 @@ import 'downloads_section.dart';
 import 'export_audit_section.dart';
 import 'mats_tab.dart';
 import 'organizations_editor.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
 import 'podium_editor.dart';
 import 'prizes_editor.dart';
 import 'settings_area.dart';
 import 'settings_tab.dart';
 import 'tests_editor.dart';
+
+/// The title and intro of a page inside another: a person, a club.
+typedef ItemHeading = ({String title, String about});
+
+ItemHeading? itemHeading(
+  AppLocalizations l10n,
+  EventSettings? settings,
+  SettingsSection section,
+  String? item,
+) {
+  if (settings == null || item == null) return null;
+  switch (section) {
+    case SettingsSection.staff:
+      if (item == 'new') {
+        return (title: l10n.staffPageAdd, about: l10n.staffNewAbout);
+      }
+      if (item.startsWith('qr-')) {
+        return (title: l10n.qrAccessTitle, about: l10n.staffQrAbout);
+      }
+      final person = settings.staff.where((m) => m.id == item).firstOrNull;
+      if (person == null) return null;
+      return (
+        title: person.personName ?? person.username,
+        about: l10n.staffPersonAbout,
+      );
+    case SettingsSection.organizations:
+      final club = settings.organizations
+          .where((o) => o.id == item)
+          .firstOrNull;
+      return club == null ? null : (title: club.name, about: l10n.clubAbout);
+    default:
+      return null;
+  }
+}
 
 /// One page of Ajustes: its title and what it edits.
 class SettingsSectionPage extends StatelessWidget {
@@ -41,7 +75,12 @@ class SettingsSectionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = _Title(eventId: eventId, section: section);
+    final title = _Title(
+      eventId: eventId,
+      section: section,
+      oneSport: settings.tests.length == 1,
+      item: itemHeading(AppLocalizations.of(context), settings, section, item),
+    );
     if (section == SettingsSection.event) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,6 +130,9 @@ class SettingsSectionPage extends StatelessWidget {
         eventPodium: settings.podium,
         format: settings.tests.isEmpty,
         tests: settings.tests,
+        variants: settings.variants,
+        settings: settings,
+        eventDate: settings.date,
       ),
       SettingsSection.tests => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,13 +142,9 @@ class SettingsSectionPage extends StatelessWidget {
           PodiumEditor(eventId: eventId, settings: settings, ties: true),
         ],
       ),
-      SettingsSection.prizes => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.l,
-        children: [
-          PrizesEditor(eventId: eventId, settings: settings),
-          PodiumEditor(eventId: eventId, settings: settings, ties: false),
-        ],
+      SettingsSection.prizes => PrizesEditor(
+        eventId: eventId,
+        settings: settings,
       ),
       SettingsSection.mats => MatsTab(eventId: eventId, embedded: true),
       SettingsSection.organizations => OrganizationsEditor(
@@ -148,7 +186,7 @@ class SettingsSectionPage extends StatelessWidget {
               ? l10n.rulebookGeneral
               : l10n.rulebookOfSport(sport),
           children: [
-            Text(l10n.rulebookHint),
+            Text(l10n.rulebookGeneralAbout),
             RulebookSection(eventId: eventId, row: true),
           ],
         ),
@@ -157,7 +195,8 @@ class SettingsSectionPage extends StatelessWidget {
             title: l10n.rulebookPerTest,
             children: [
               Text(l10n.rulebookPerTestHint),
-              for (final test in tests)
+              for (final test in tests) ...[
+                const Divider(height: 1),
                 RulebookSection(
                   key: ValueKey(test.id),
                   eventId: eventId,
@@ -165,6 +204,12 @@ class SettingsSectionPage extends StatelessWidget {
                   label: test.name,
                   row: true,
                 ),
+              ],
+              const Divider(height: 1),
+              Text(
+                l10n.rulebookPerTestLater,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ),
         SheetCard(
@@ -181,17 +226,27 @@ class SettingsSectionPage extends StatelessWidget {
 
 /// The page's icon and name, and a line on what it is for.
 class _Title extends ConsumerWidget {
-  const _Title({required this.eventId, required this.section});
+  const _Title({
+    required this.eventId,
+    required this.section,
+    required this.oneSport,
+    this.item,
+  });
 
   final String eventId;
   final SettingsSection section;
+  final bool oneSport;
+  final ItemHeading? item;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final about = Text(
-      _about(l10n, section),
+      item?.about ??
+          (section == SettingsSection.tests && oneSport
+              ? l10n.settingsAboutTestsOne
+              : _about(l10n, section)),
       style: theme.textTheme.bodyMedium?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
       ),
@@ -234,11 +289,13 @@ class _Title extends ConsumerWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  sectionTitle(
-                    l10n,
-                    section,
-                    competition: ref.watch(isCompetitionProvider(eventId)),
-                  ),
+                  item?.title ??
+                      sectionTitle(
+                        l10n,
+                        section,
+                        competition: ref.watch(isCompetitionProvider(eventId)),
+                        oneSport: oneSport,
+                      ),
                   style: theme.textTheme.headlineSmall,
                 ),
               ),

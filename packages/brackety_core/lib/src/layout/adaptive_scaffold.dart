@@ -15,6 +15,7 @@ class AdaptiveScaffold extends StatelessWidget {
   const AdaptiveScaffold({
     super.key,
     required this.title,
+    this.titleWidget,
     required this.destinations,
     required this.selectedIndex,
     required this.onSelected,
@@ -33,6 +34,9 @@ class AdaptiveScaffold extends StatelessWidget {
   static const _navigationBarMaxTextScale = 1.3;
 
   final String title;
+
+  /// The app bar's title when it needs more than [title].
+  final Widget? titleWidget;
   final List<AdaptiveDestination> destinations;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
@@ -83,7 +87,7 @@ class AdaptiveScaffold extends StatelessWidget {
         appBar: AppBar(
           leading: leading,
           leadingWidth: leadingWidth,
-          title: Text(title),
+          title: titleWidget ?? Text(title),
           actions: actions,
         ),
         body: content,
@@ -109,7 +113,7 @@ class AdaptiveScaffold extends StatelessWidget {
             appBar: AppBar(
               leading: leading,
               leadingWidth: leadingWidth,
-              title: Text(title),
+              title: titleWidget ?? Text(title),
               actions: actions,
             ),
             body: content,

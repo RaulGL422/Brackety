@@ -9,6 +9,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/club_repository.dart';
 import '../../events/data/participant.dart';
 import '../../events/state/club_providers.dart';
+import 'club_form.dart';
 import 'club_page.dart';
 
 /// «Clubes» (docs/producto/ajustes-rediseno.md, sesión 4): the clubs taking part with how many each
@@ -160,7 +161,7 @@ class _OrganizationsEditorState extends ConsumerState<OrganizationsEditor> {
               onPressed: _saving ? null : () => _go('new'),
             ),
             if (_organizations.isNotEmpty)
-              ClubDownloadButton(eventId: widget.eventId),
+              ClubDownloadButton(eventId: widget.eventId, secondary: true),
           ],
         ),
       ],

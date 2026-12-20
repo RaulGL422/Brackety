@@ -1,6 +1,7 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/settings_style.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
 import 'permission_picker.dart';
@@ -192,13 +193,16 @@ class PersonEmailField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return TextFormField(
-      controller: controller,
-      keyboardType: TextInputType.emailAddress,
-      autofillHints: const [AutofillHints.email],
-      decoration: InputDecoration(labelText: l10n.personEmail),
-      validator: (v) =>
-          _shape.hasMatch(v?.trim() ?? '') ? null : l10n.personEmailInvalid,
+    return LabeledField(
+      label: l10n.personEmail,
+      child: TextFormField(
+        controller: controller,
+        keyboardType: TextInputType.emailAddress,
+        autofillHints: const [AutofillHints.email],
+        decoration: const InputDecoration(),
+        validator: (v) =>
+            _shape.hasMatch(v?.trim() ?? '') ? null : l10n.personEmailInvalid,
+      ),
     );
   }
 }

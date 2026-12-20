@@ -1,3 +1,4 @@
+import 'package:brackety/core/settings_style.dart';
 import 'package:brackety/features/club/ui/settings_tab.dart';
 import 'package:brackety/features/events/data/event_settings.dart';
 import 'package:brackety/features/events/data/my_event.dart';
@@ -189,7 +190,7 @@ void main() {
 
       await tester.tap(find.text('By email'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(TextFormField, 'Email'), findsOneWidget);
+      expect(find.widgetWithText(LabeledField, 'Email'), findsOneWidget);
       expect(find.text('Send invitation'), findsOneWidget);
       await accessible(tester);
     });

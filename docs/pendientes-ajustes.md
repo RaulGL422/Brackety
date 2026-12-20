@@ -1,6 +1,6 @@
 # Pendientes del rediseño de Ajustes
 
-Decisiones y reparto en `producto/ajustes-rediseno.md`. Propuesta en el canvas «Ajustes y panel del club · desenredo» (https://claude.ai/artifact/Dqoi5oU1bRdA4VvrNVXLaF). Nada se programa sin el «sí» de Raul.
+Diferencias con la propuesta, pantalla a pantalla: `pendientes-ajustes-fidelidad.md`. Decisiones y reparto en `producto/ajustes-rediseno.md`. Propuesta en el canvas «Ajustes y panel del club · desenredo» (https://claude.ai/artifact/Dqoi5oU1bRdA4VvrNVXLaF). Nada se programa sin el «sí» de Raul.
 
 ## Más adelante (Raul, 2026-12-19)
 - [ ] Catálogo de deportes compartido: cualquiera podrá crear un deporte para los demás (pueden ser cientos). «Elegir deporte» ya lleva buscador por nombre, lista con scroll y «Crear deporte»; falta el botón Filtros (sale bloqueado, «Próximamente»).

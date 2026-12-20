@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/download/file_download.dart';
+import '../../../core/status_tag.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/measure_rules.dart';
 import '../../events/data/participant.dart';
@@ -51,7 +52,6 @@ class ClubPage extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.l,
       children: [
-        Text(club.name, style: text.headlineSmall),
         Card.outlined(
           margin: EdgeInsets.zero,
           child: Padding(
@@ -60,7 +60,7 @@ class ClubPage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.l,
               children: [
-                _figures(text, [
+                _figures(context, [
                   (athletes.length, l10n.clubsStatEntered),
                   (categories, l10n.clubsStatCategories),
                   (warned, l10n.clubsStatWarned),
@@ -71,10 +71,9 @@ class ClubPage extends ConsumerWidget {
                   children: [
                     if (athletes.isNotEmpty)
                       ClubDownloadButton(eventId: eventId, club: club),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.edit_outlined),
-                      label: Text(l10n.organizationEdit),
+                    OutlinedButton(
                       onPressed: onEdit,
+                      child: Text(l10n.organizationEdit),
                     ),
                   ],
                 ),
@@ -88,20 +87,34 @@ class ClubPage extends ConsumerWidget {
     );
   }
 
-  static Widget _figures(TextTheme text, List<(int, String)> figures) => Row(
-    children: [
-      for (final (value, label) in figures)
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('$value', style: text.headlineMedium),
-              Text(label, style: text.bodyMedium),
-            ],
+  static Widget _figures(BuildContext context, List<(int, String)> figures) {
+    final theme = Theme.of(context);
+    return Row(
+      spacing: AppSpacing.m,
+      children: [
+        for (final (value, label) in figures)
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.s),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+              ),
+              child: Column(
+                children: [
+                  Text('$value', style: theme.textTheme.headlineMedium),
+                  Text(
+                    label,
+                    style: theme.textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 
   Widget _athletes(
     AppLocalizations l10n,
@@ -178,6 +191,13 @@ class _AthleteTile extends StatelessWidget {
         spacing: AppSpacing.s,
         children: [
           if (warnings.isNotEmpty) EntryWarningChip(warnings.first),
+          if (warnings.isEmpty && group == null)
+            StatusTag(
+              icon: Icons.group_off_outlined,
+              label: l10n.entriesUngrouped,
+              fill: BracketyColors.of(context).warningContainer,
+              ink: BracketyColors.of(context).onWarningContainer,
+            ),
           const Icon(Icons.chevron_right),
         ],
       ),
@@ -189,10 +209,18 @@ class _AthleteTile extends StatelessWidget {
 /// «Descargar listado» of [club] (or of every club, one worksheet each): PDF or spreadsheet, with
 /// no personal columns. Files are saved from the web, as every download.
 class ClubDownloadButton extends ConsumerWidget {
-  const ClubDownloadButton({super.key, required this.eventId, this.club});
+  const ClubDownloadButton({
+    super.key,
+    required this.eventId,
+    this.club,
+    this.secondary = false,
+  });
 
   final String eventId;
   final Organization? club;
+
+  /// Beside a button that matters more.
+  final bool secondary;
 
   static const _columns = [
     'firstName',
@@ -218,11 +246,16 @@ class ClubDownloadButton extends ConsumerWidget {
             child: Text(label),
           ),
       ],
-      builder: (context, menu, _) => FilledButton.tonalIcon(
-        icon: const Icon(Icons.download_outlined),
-        label: Text(club == null ? l10n.clubsDownloadAll : l10n.clubsDownload),
-        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-      ),
+      builder: (context, menu, _) {
+        final icon = const Icon(Icons.download_outlined);
+        final label = Text(
+          club == null ? l10n.clubsDownloadAll : l10n.clubsDownload,
+        );
+        void open() => menu.isOpen ? menu.close() : menu.open();
+        return secondary
+            ? OutlinedButton.icon(icon: icon, label: label, onPressed: open)
+            : FilledButton.tonalIcon(icon: icon, label: label, onPressed: open);
+      },
     );
   }
 
@@ -259,116 +292,5 @@ class ClubDownloadButton extends ConsumerWidget {
     } on DioException {
       toasts.show(l10n.exportError, kind: ToastKind.error);
     }
-  }
-}
-
-/// A club's name and short name, on a page of its own; [onRemove] for one already there.
-class ClubForm extends StatefulWidget {
-  const ClubForm({
-    super.key,
-    this.initial,
-    required this.saving,
-    required this.onSave,
-    required this.onCancel,
-    this.onRemove,
-  });
-
-  final Organization? initial;
-  final bool saving;
-  final ValueChanged<Organization> onSave;
-  final VoidCallback onCancel;
-  final VoidCallback? onRemove;
-
-  @override
-  State<ClubForm> createState() => _ClubFormState();
-}
-
-class _ClubFormState extends State<ClubForm> {
-  final _form = GlobalKey<FormState>();
-  late final _name = TextEditingController(text: widget.initial?.name);
-  late final _shortName = TextEditingController(
-    text: widget.initial?.shortName,
-  );
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _shortName.dispose();
-    super.dispose();
-  }
-
-  void _done() {
-    if (!_form.currentState!.validate()) return;
-    final shortName = _shortName.text.trim();
-    widget.onSave(
-      Organization(
-        id: widget.initial?.id,
-        name: _name.text.trim(),
-        shortName: shortName.isEmpty ? null : shortName,
-      ),
-    );
-  }
-
-  Widget _buttons(AppLocalizations l10n, CoreLocalizations core) => Wrap(
-    spacing: AppSpacing.s,
-    runSpacing: AppSpacing.s,
-    children: [
-      FilledButton(
-        onPressed: widget.saving ? null : _done,
-        child: Text(widget.initial == null ? l10n.clubsSaveNew : core.save),
-      ),
-      OutlinedButton(onPressed: widget.onCancel, child: Text(core.cancel)),
-    ],
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final core = CoreLocalizations.of(context);
-    return Form(
-      key: _form,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.s,
-        children: [
-          Text(
-            widget.initial == null
-                ? l10n.organizationAdd
-                : l10n.organizationEdit,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          TextFormField(
-            controller: _name,
-            autofocus: widget.initial == null,
-            decoration: InputDecoration(labelText: l10n.organizationName),
-            maxLength: 120,
-            textCapitalization: TextCapitalization.words,
-            validator: (v) =>
-                v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
-          ),
-          TextFormField(
-            controller: _shortName,
-            decoration: InputDecoration(labelText: l10n.organizationShortName),
-            maxLength: 20,
-            onFieldSubmitted: (_) => _done(),
-          ),
-          _buttons(l10n, core),
-          if (widget.onRemove != null) ...[
-            const Divider(height: AppSpacing.xxl),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.error,
-                ),
-                icon: const Icon(Icons.delete_outline),
-                label: Text(l10n.organizationRemove),
-                onPressed: widget.saving ? null : widget.onRemove,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
   }
 }

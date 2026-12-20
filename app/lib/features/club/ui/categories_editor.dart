@@ -9,16 +9,16 @@ import '../../events/data/category_division.dart';
 import '../../events/data/club_repository.dart';
 import '../../events/data/division_levels.dart';
 import '../../events/data/event_category.dart';
+import '../../events/data/event_settings.dart';
 import '../../events/data/event_test.dart';
 import '../../events/data/participant.dart';
 import '../../events/data/podium_rules.dart';
-import '../../events/data/settings_input.dart';
+import '../../events/data/test_plays.dart';
 import '../../events/state/club_providers.dart';
 import '../../grouping/state/grouping_providers.dart';
 import 'category_division_text.dart';
 import 'category_page.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
-import 'podium_fields.dart';
+import 'test_plays_section.dart';
 
 /// The event's categories (docs/modulos/prototipo-f1-equipos.md): age band and whether they
 /// compete individually or as teams. Every change is saved at once, as the rest of the settings.
@@ -32,6 +32,9 @@ class CategoriesEditor extends ConsumerStatefulWidget {
     this.eventPodium = PodiumRules.standard,
     this.format = true,
     this.tests = const [],
+    this.variants = const [],
+    this.settings,
+    this.eventDate,
   });
 
   final String eventId;
@@ -51,6 +54,11 @@ class CategoriesEditor extends ConsumerStatefulWidget {
 
   /// The event's tests: a category lists the ones it plays.
   final List<EventTest> tests;
+  final List<EventTest> variants;
+
+  /// What a variant is edited from.
+  final EventSettings? settings;
+  final DateTime? eventDate;
 
   @override
   ConsumerState<CategoriesEditor> createState() => _CategoriesEditorState();
@@ -112,6 +120,53 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
     return bands;
   }
 
+  /// The band's own version of a test, the same for each of its categories: saved at once, as
+  /// the test page does.
+  Future<Map<String, List<String>>?> _editVariant(
+    List<EventCategory> band,
+    String testId,
+  ) async {
+    final tests = testsWithPlays(widget.settings!);
+    final test = tests.firstWhere((t) => t.id == testId);
+    final plays = test.plays!;
+    final ids = {for (final c in band) c.id!};
+    final edited = await editVariant(
+      context,
+      label: baseNameOf(AppLocalizations.of(context), band.first),
+      play:
+          plays.where((p) => ids.contains(p.category)).firstOrNull ??
+          TestPlay(category: band.first.id!),
+      baseActions: test.actions,
+    );
+    if (edited == null || !mounted) return null;
+    final repository = ref.read(clubRepositoryProvider);
+    final l10n = AppLocalizations.of(context);
+    final toasts = Toasts.of(context);
+    try {
+      await repository.saveTests(widget.eventId, [
+        for (final t in tests)
+          t.id == testId
+              ? t.withPlays(t.format, [
+                  for (final p in plays)
+                    if (!ids.contains(p.category)) p,
+                  for (final id in ids) edited.forCategory(id),
+                ])
+              : t,
+      ]);
+      ref.invalidate(eventSettingsProvider(widget.eventId));
+      final saved = await ref.read(
+        eventSettingsProvider(widget.eventId).future,
+      );
+      return {
+        for (final c in saved.categories)
+          if (ids.contains(c.id)) c.id!: c.testIds,
+      };
+    } on DioException catch (e) {
+      toasts.show(errorMessage(l10n, e, l10n.saveError), kind: ToastKind.error);
+      return null;
+    }
+  }
+
   Future<void> _edit(List<EventCategory>? band) async {
     final old = band ?? const <EventCategory>[];
     final enrolled = _enrolled();
@@ -123,10 +178,12 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
           eventPodium: widget.eventPodium,
           format: widget.format,
           enrolled: enrolled,
-          testNames: [
-            for (final t in widget.tests)
-              if (old.firstOrNull?.testIds.contains(t.id) ?? false) t.name,
-          ],
+          tests: widget.tests,
+          variants: widget.variants,
+          onVariant: old.isNotEmpty && widget.settings != null
+              ? (testId) => _editVariant(old, testId)
+              : null,
+          eventDate: widget.eventDate,
           taken: [
             for (final c in _categories)
               if (!old.contains(c)) c,
@@ -163,58 +220,35 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
     return enrolled;
   }
 
-  // A new category has no sizes yet: the server makes it of 4, one leg.
-  static String _groups(AppLocalizations l10n, EventCategory c) {
-    final min = c.minGroupSize ?? 4;
-    final max = c.maxGroupSize ?? 4;
-    final sizes = min == max
-        ? l10n.categoryGroupSize(max)
-        : l10n.categoryGroupSizes(min, max);
-    return c.returnLeg ?? false ? '$sizes · ${l10n.categoryReturnLeg}' : sizes;
-  }
-
-  // Its mats only while categories may choose them.
-  String _matsAndPodium(AppLocalizations l10n, EventCategory c) {
-    final podium = switch (c.podium) {
-      final own? => l10n.categoryRowPodiumOwn(podiumSummary(l10n, own)),
-      null => l10n.categoryRowPodiumEvent,
-    };
-    if (!widget.sharedMats) return podium;
-    final mats = c.matMode == MatMode.shared
-        ? l10n.categoryRowMatsShared
-        : l10n.categoryMatsOwn;
-    return '$mats · $podium';
-  }
-
+  /// «De 4 a 7 años · 3 pruebas · grupos», and a warning when a division is short of people.
   String _hint(
     AppLocalizations l10n,
     List<EventCategory> band,
     Map<String, int> enrolled,
   ) {
     final c = band.first;
-    final total = band.fold(0, (n, b) => n + (enrolled[b.id] ?? 0));
-    final levels = levelsOf(band);
     return [
-      '${l10n.categoryEnrolled(total)}'
-          ' · ${c.isTeam ? l10n.categoryTeams : l10n.categoryIndividual}'
-          ' · ${_groups(l10n, c)}'
-          '${c.matchLength == null ? '' : ' · ${l10n.categoryOwnLength(formatMatchLength(c.matchLength!))}'}',
-      if (levels.isNotEmpty)
-        levels
-            .map(
-              (l) => switch (l.measure) {
-                DivisionMeasure.sex => l10n.levelSexChip,
-                DivisionMeasure.weight => l10n.levelWeightChip,
-                DivisionMeasure.height => l10n.levelHeightChip,
-              },
-            )
-            .join(' › '),
-      _matsAndPodium(l10n, c),
-      if (levels.isNotEmpty &&
+      l10n.categoryRowAges(c.minAge, c.maxAge),
+      if (widget.tests.isNotEmpty) l10n.categoryRowTests(c.testIds.length),
+      c.isTeam ? l10n.categoryTeams : l10n.categoryRowGroups,
+      if (c.matMode == MatMode.shared) l10n.categoryRowMatsShared,
+      if (levelsOf(band).isNotEmpty &&
           band.any((b) => (enrolled[b.id] ?? 0) < (b.minGroupSize ?? 3)))
         l10n.categoryFewEnrolled,
-    ].join('\n');
+    ].join(' · ');
   }
+
+  /// «Sexo › Peso»: what divides it.
+  String _divisions(AppLocalizations l10n, List<EventCategory> band) =>
+      levelsOf(band)
+          .map(
+            (l) => switch (l.measure) {
+              DivisionMeasure.sex => l10n.levelSexChip,
+              DivisionMeasure.weight => l10n.levelWeightChip,
+              DivisionMeasure.height => l10n.levelHeightChip,
+            },
+          )
+          .join(' › ');
 
   @override
   Widget build(BuildContext context) {
@@ -225,20 +259,34 @@ class _CategoriesEditorState extends ConsumerState<CategoriesEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SheetCard(
-          children: [
-            for (final band in _bands)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  baseNameOf(l10n, band.first),
-                  style: theme.textTheme.titleSmall,
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (final (i, band) in _bands.indexed) ...[
+                if (i > 0) const Divider(height: 1),
+                ListTile(
+                  title: Text(
+                    baseNameOf(l10n, band.first),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(_hint(l10n, band, enrolled)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: AppSpacing.s,
+                    children: [
+                      if (_divisions(l10n, band) case final d when d.isNotEmpty)
+                        Chip(label: Text(d)),
+                      const Icon(Icons.chevron_right),
+                    ],
+                  ),
+                  onTap: _saving ? null : () => _edit(band),
                 ),
-                subtitle: Text(_hint(l10n, band, enrolled)),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: _saving ? null : () => _edit(band),
-              ),
-          ],
+              ],
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.m),
         Align(

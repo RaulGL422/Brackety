@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/settings_style.dart';
 import '../../../core/settings_tile.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_settings.dart';
@@ -86,38 +87,40 @@ class SettingsTab extends ConsumerWidget {
     return AsyncView(
       value: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),
-      data: (settings) => LayoutBuilder(
-        builder: (context, box) {
-          final open = SettingsSection.values.asNameMap()[section];
-          final index = SettingsIndex(
-            eventId: eventId,
-            settings: settings,
-            selected: box.maxWidth >= 900
-                ? open ?? SettingsSection.event
-                : null,
-            onOpen: (s) => _open(context, s),
-          );
-          if (box.maxWidth >= 900) {
-            return _wide(index, open ?? SettingsSection.event, settings);
-          }
-          if (open == null) return index;
-          // A phone's app bar already has the title and the way back.
-          if (WindowSize.of(context) == WindowSize.compact) {
-            return _page(open, settings);
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _BackToIndex(
-                eventId: eventId,
-                mayLeave: mayLeave,
-                // Inside a page, back goes to the page.
-                to: item == null ? null : section,
-              ),
-              Expanded(child: _page(open, settings)),
-            ],
-          );
-        },
+      data: (settings) => SettingsStyle(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final open = SettingsSection.values.asNameMap()[section];
+            final index = SettingsIndex(
+              eventId: eventId,
+              settings: settings,
+              selected: box.maxWidth >= 900
+                  ? open ?? SettingsSection.event
+                  : null,
+              onOpen: (s) => _open(context, s),
+            );
+            if (box.maxWidth >= 900) {
+              return _wide(index, open ?? SettingsSection.event, settings);
+            }
+            if (open == null) return index;
+            // A phone's app bar already has the title and the way back.
+            if (WindowSize.of(context) == WindowSize.compact) {
+              return _page(open, settings);
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _BackToIndex(
+                  eventId: eventId,
+                  mayLeave: mayLeave,
+                  // Inside a page, back goes to the page.
+                  to: item == null ? null : section,
+                ),
+                Expanded(child: _page(open, settings)),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -189,11 +192,12 @@ String sectionTitle(
   AppLocalizations l10n,
   SettingsSection s, {
   required bool competition,
+  bool oneSport = false,
 }) => switch (s) {
   SettingsSection.event => l10n.settingsSectionEvent,
   SettingsSection.staff => l10n.staffTitle,
   SettingsSection.categories => l10n.categoriesTitle,
-  SettingsSection.tests => l10n.testsTitle,
+  SettingsSection.tests => oneSport ? l10n.testsTitleOne : l10n.testsTitle,
   SettingsSection.organizations => l10n.organizationsTitle,
   SettingsSection.rulebook =>
     competition ? l10n.rulebookTitleEvent : l10n.rulebookTitle,

@@ -10,6 +10,7 @@ import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import 'mat_add_remove.dart';
 import 'mat_card.dart';
+import 'mat_rows.dart';
 
 /// «Tapices» (docs/producto/panel-club-rediseno.md, 4): everything to set the mats up, together.
 /// Who mat managers each one (saved on choosing), putting one out of use or back, moving groups between
@@ -39,20 +40,30 @@ class MatsTab extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (movesGroups) _MoveGroups(eventId: eventId),
-        _TwoColumns(
-          children: [
-            for (var i = 0; i < count; i++)
-              MatCard(
-                eventId: eventId,
-                number: i + 1,
-                overview: mats.where((m) => m.number == i + 1).firstOrNull,
-                settings: settings,
-              ),
-          ],
-        ),
+        if (embedded && settings != null)
+          MatRows(eventId: eventId, settings: settings, mats: mats)
+        else
+          _TwoColumns(
+            children: [
+              for (var i = 0; i < count; i++)
+                MatCard(
+                  eventId: eventId,
+                  number: i + 1,
+                  overview: mats.where((m) => m.number == i + 1).firstOrNull,
+                  settings: settings,
+                ),
+            ],
+          ),
         if (settings != null) ...[
           const SizedBox(height: AppSpacing.m),
           MatAddRemove(eventId: eventId, settings: settings),
+          if (embedded) ...[
+            const SizedBox(height: AppSpacing.m),
+            Text(
+              AppLocalizations.of(context).matsRowsNote,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
         ],
       ],
     );

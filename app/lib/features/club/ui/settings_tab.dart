@@ -8,6 +8,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/more_options.dart';
+import '../../../core/settings_style.dart';
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/api_error.dart';
 import '../../events/data/club_repository.dart';
@@ -17,6 +19,7 @@ import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import '../../league/state/league_providers.dart';
 import '../../staff/state/staff_people.dart';
+import 'choice_tile.dart';
 import 'club_panel_screen.dart';
 import 'staff_add_page.dart';
 import 'staff_list_page.dart';
@@ -137,58 +140,50 @@ class _SettingsFormState extends ConsumerState<EventSettingsForm> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.l),
       children: [
-        TextFormField(
-          controller: _name,
-          decoration: InputDecoration(labelText: l10n.settingsName),
-          maxLength: 120,
-          validator: (v) =>
-              v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
-          onChanged: (_) => _change(() {}),
-          onFieldSubmitted: (_) => _save(),
-        ),
-        const SizedBox(height: AppSpacing.s),
-        InkWell(
-          onTap: _pickDate,
-          child: InputDecorator(
-            decoration: InputDecoration(
-              labelText: l10n.settingsDate,
-              suffixIcon: const Icon(Icons.calendar_today_outlined),
+        SheetCard(
+          children: [
+            LabeledField(
+              label: l10n.settingsName,
+              child: LabeledField(
+                label: l10n.settingsDate,
+                child: TextFormField(
+                  controller: _name,
+                  decoration: const InputDecoration(counterText: ''),
+                  maxLength: 120,
+                  validator: (v) =>
+                      v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
+                  onChanged: (_) => _change(() {}),
+                  onFieldSubmitted: (_) => _save(),
+                ),
+              ),
             ),
-            child: Text(DateFormat.yMMMMd(locale).format(_date)),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.m),
-        TextFormField(
-          controller: _place,
-          decoration: InputDecoration(labelText: l10n.setupPlace),
-          maxLength: 120,
-          onChanged: (_) => _change(() {}),
-          onFieldSubmitted: (_) => _save(),
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        Semantics(
-          header: true,
-          child: Text(l10n.eventFormat, style: text.titleMedium),
-        ),
-        Card(
-          margin: const EdgeInsets.only(top: AppSpacing.s),
-          child: Column(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.check_circle),
-                title: Text(l10n.eventFormatGroups),
-                subtitle: Text(l10n.eventFormatGroupsHint),
+            const SizedBox(height: AppSpacing.s),
+            InkWell(
+              onTap: _pickDate,
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: l10n.settingsDate,
+                  suffixIcon: const Icon(Icons.calendar_today_outlined),
+                ),
+                child: Text(DateFormat.yMMMMd(locale).format(_date)),
               ),
-              const Divider(height: 1),
-              ListTile(
-                enabled: false,
-                leading: const Icon(Icons.lock_outline),
-                title: Text(l10n.eventFormatKnockout),
-                subtitle: Text(l10n.eventFormatKnockoutHint),
+            ),
+            const SizedBox(height: AppSpacing.m),
+            LabeledField(
+              label: l10n.setupPlace,
+              child: TextFormField(
+                controller: _place,
+                decoration: const InputDecoration(counterText: ''),
+                maxLength: 120,
+                onChanged: (_) => _change(() {}),
+                onFieldSubmitted: (_) => _save(),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+        const SizedBox(height: AppSpacing.l),
+        const _FormatCard(),
+
         const SizedBox(height: AppSpacing.xl),
         // With tests, each test has its own rules and Combates is not here (Raul, 2026-12-19).
         if (settings.tests.isEmpty) ...[
@@ -516,5 +511,43 @@ class StaffSettings extends ConsumerWidget {
       return StaffPersonPage(eventId: eventId, member: member);
     }
     return StaffList(eventId: eventId, settings: settings);
+  }
+}
+
+/// Groups, and knockout announced.
+class _FormatCard extends StatelessWidget {
+  const _FormatCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SheetCard(
+      title: l10n.eventFormat,
+      children: [
+        Text(l10n.eventFormatAbout),
+        RadioGroup<bool>(
+          groupValue: true,
+          onChanged: (_) {},
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ChoiceTile<bool>(
+                value: true,
+                title: l10n.eventFormatGroups,
+                hint: l10n.eventFormatGroupsHint,
+                selected: true,
+              ),
+              ChoiceTile<bool>(
+                value: false,
+                title: l10n.eventFormatKnockout,
+                hint: l10n.eventFormatKnockoutHint,
+                selected: false,
+                enabled: false,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }

@@ -61,6 +61,7 @@ class TestsStep extends StatelessWidget {
               if (i != index) t.name,
           ],
           categories: [for (final c in _categories) (key: c, label: c)],
+          choosePlays: true,
         ),
       ),
     );

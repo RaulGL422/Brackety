@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/dashed_box.dart';
 import '../../core/error_codes.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'rulebook.dart';
@@ -164,49 +165,78 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
     String? current, {
     required bool loading,
   }) {
-    final none = widget.testId == null
-        ? l10n.rulebookGeneralNone
-        : l10n.rulebookNone;
-    return Wrap(
-      spacing: AppSpacing.m,
-      runSpacing: AppSpacing.xs,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AppSpacing.m,
+    final general = widget.testId == null;
+    final none = general ? l10n.rulebookGeneralNone : l10n.rulebookNone;
+    final label = widget.label;
+    final name = InkWell(
+      onTap: current == null
+          ? null
+          : () => openRulebook(
+              context,
+              ref,
+              widget.eventId,
+              testId: widget.testId,
+            ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSizes.touchTarget),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.picture_as_pdf_outlined),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 220),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (widget.label case final label?)
-                    Text(
-                      label,
-                      style: text.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  Text(
-                    loading ? '…' : (current ?? none),
-                    style: widget.label == null
-                        ? text.bodyLarge?.copyWith(fontWeight: FontWeight.w700)
-                        : text.bodySmall,
-                  ),
-                ],
+            if (label != null)
+              Text(
+                label,
+                style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
+            Text(
+              loading ? '…' : (current ?? none),
+              style: label == null
+                  ? text.bodyLarge?.copyWith(
+                      fontWeight: current == null ? null : FontWeight.w700,
+                    )
+                  : text.bodySmall,
             ),
           ],
         ),
-        _actions(l10n, current),
+      ),
+    );
+    final row = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.s,
+      children: [
+        Row(
+          spacing: AppSpacing.m,
+          children: [
+            const Icon(Icons.insert_drive_file_outlined),
+            Expanded(child: name),
+          ],
+        ),
+        Wrap(
+          spacing: AppSpacing.s,
+          runSpacing: AppSpacing.s,
+          children: [
+            OutlinedButton(
+              onPressed: _busy ? null : _upload,
+              child: Text(
+                current == null ? l10n.rulebookUpload : l10n.rulebookChange,
+              ),
+            ),
+            if (current != null)
+              OutlinedButton(
+                onPressed: _busy ? null : _remove,
+                child: Text(l10n.rulebookRemove),
+              ),
+          ],
+        ),
       ],
     );
+    if (!general) return row;
+    return current == null
+        ? DashedBox(child: row)
+        : Padding(padding: const EdgeInsets.all(AppSpacing.m), child: row);
   }
 
   Widget _actions(AppLocalizations l10n, String? current) {
-    final short = widget.row;
     return Wrap(
       spacing: AppSpacing.s,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -214,37 +244,21 @@ class _RulebookSectionState extends ConsumerState<RulebookSection> {
         TextButton.icon(
           icon: const Icon(Icons.upload_file_outlined),
           label: Text(
-            current == null
-                ? l10n.rulebookUpload
-                : short
-                ? l10n.rulebookChange
-                : l10n.rulebookReplace,
+            current == null ? l10n.rulebookUpload : l10n.rulebookReplace,
           ),
           onPressed: _busy ? null : _upload,
         ),
         if (current != null) ...[
-          if (short)
-            IconButton(
-              icon: const Icon(Icons.menu_book_outlined),
-              tooltip: l10n.rulebookOpen,
-              onPressed: () => openRulebook(
-                context,
-                ref,
-                widget.eventId,
-                testId: widget.testId,
-              ),
-            )
-          else
-            TextButton.icon(
-              icon: const Icon(Icons.menu_book_outlined),
-              label: Text(l10n.rulebookOpen),
-              onPressed: () => openRulebook(
-                context,
-                ref,
-                widget.eventId,
-                testId: widget.testId,
-              ),
+          TextButton.icon(
+            icon: const Icon(Icons.menu_book_outlined),
+            label: Text(l10n.rulebookOpen),
+            onPressed: () => openRulebook(
+              context,
+              ref,
+              widget.eventId,
+              testId: widget.testId,
             ),
+          ),
           TextButton.icon(
             icon: const Icon(Icons.delete_outline),
             label: Text(l10n.rulebookRemove),

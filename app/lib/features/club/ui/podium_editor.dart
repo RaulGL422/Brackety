@@ -78,8 +78,6 @@ class _PodiumEditorState extends ConsumerState<PodiumEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     if (widget.ties) {
       return TieFields(
         value: _podium,
@@ -87,34 +85,6 @@ class _PodiumEditorState extends ConsumerState<PodiumEditor> {
         framed: true,
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.l,
-      children: [
-        MedalFields(value: _podium, onChanged: _saving ? null : _save),
-        Card(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.l),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.xs,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.podiumPerCategoryTitle,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                Text(l10n.podiumPerCategoryBody),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
+    return MedalFields(value: _podium, onChanged: _saving ? null : _save);
   }
 }

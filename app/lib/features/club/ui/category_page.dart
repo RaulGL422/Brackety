@@ -1,18 +1,21 @@
 import 'package:brackety_core/brackety_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../../core/settings_style.dart';
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/category_division.dart';
 import '../../events/data/division_levels.dart';
 import '../../events/data/event_category.dart';
+import '../../events/data/event_test.dart';
 import '../../events/data/podium_rules.dart';
 import '../../events/data/settings_input.dart';
+import 'category_cards.dart';
 import 'category_division_text.dart';
 import 'category_levels_card.dart';
 import 'category_page_parts.dart';
 import 'level_page.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
 
 /// One band of categories as a page (docs/producto/ajustes-rediseno.md, sesión 2): the name and
 /// ages, the levels it is divided in (each making its categories) and how it competes. [initial]
@@ -26,7 +29,10 @@ class CategoryPage extends StatefulWidget {
     required this.eventPodium,
     this.format = true,
     this.taken = const [],
-    this.testNames = const [],
+    this.tests = const [],
+    this.variants = const [],
+    this.onVariant,
+    this.eventDate,
     this.enrolled = const {},
     this.onRemove,
   });
@@ -41,8 +47,16 @@ class CategoryPage extends StatefulWidget {
   final bool teams;
   final PodiumRules eventPodium;
 
-  /// The names of the tests it plays, in order.
-  final List<String> testNames;
+  /// The event's tests: it picks which it plays, and in what order.
+  final List<EventTest> tests;
+  final List<EventTest> variants;
+
+  /// Edits the band's own variant of a test and returns the tests each category now plays; null
+  /// if nothing changed. Only for a saved band.
+  final Future<Map<String, List<String>>?> Function(String testId)? onVariant;
+
+  /// For who enters by age.
+  final DateTime? eventDate;
 
   /// Who is enrolled in each saved category, by id.
   final Map<String, int> enrolled;
@@ -58,16 +72,35 @@ class _CategoryPageState extends State<CategoryPage> {
   final _form = GlobalKey<FormState>();
   EventCategory? get _first => widget.initial.firstOrNull;
   late final _name = TextEditingController(text: _first?.name);
-  late final _min = TextEditingController(text: _first?.minAge.toString());
-  late final _max = TextEditingController(text: _first?.maxAge.toString());
+  late var _minAge = _first?.minAge ?? 8;
+  late var _maxAge = _first?.maxAge ?? 10;
   late var _levels = levelsOf(widget.initial);
   late var _teamSize = _first?.teamSize;
+  late var _testIds = _first?.testIds ?? const <String>[];
+
+  /// The tests as the server left them after a variant: saved over the leaf's old ones.
+  Map<String, List<String>>? _variantIds;
   // A new category: groups of 3 to 5, always, in case some are left over (Raul, 2026-11-30).
   late var _minGroup = _first?.minGroupSize ?? 3;
   late var _maxGroup = _first?.maxGroupSize ?? 5;
   late var _returnLeg = _first?.returnLeg ?? false;
   late var _matMode = _first?.matMode ?? MatMode.own;
   late var _podium = _first?.podium;
+  late var _ownFormat = _minGroup != 3 || _maxGroup != 5 || _returnLeg;
+  late var _ownMedals = switch (_podium) {
+    final p? =>
+      p.firsts != widget.eventPodium.firsts ||
+          p.seconds != widget.eventPodium.seconds ||
+          p.thirds != widget.eventPodium.thirds,
+    null => false,
+  };
+  late var _ownTies = switch (_podium) {
+    final p? =>
+      p.tie != widget.eventPodium.tie ||
+          p.fallback != widget.eventPodium.fallback ||
+          !listEquals(p.criteria, widget.eventPodium.criteria),
+    null => false,
+  };
   late final _length = TextEditingController(
     text: switch (_first?.matchLength) {
       final Duration length => formatMatchLength(length),
@@ -96,7 +129,7 @@ class _CategoryPageState extends State<CategoryPage> {
 
   @override
   void dispose() {
-    for (final c in [_name, _min, _max, _length]) {
+    for (final c in [_name, _length]) {
       c.dispose();
     }
     _tick.dispose();
@@ -110,16 +143,8 @@ class _CategoryPageState extends State<CategoryPage> {
 
   List<List<CategoryDivision>> get _made => leavesOf(_active);
 
-  EventCategory? _saved(List<CategoryDivision> path) => widget.initial
-      .where((c) => _sameDivisions(c.divisions, path))
-      .firstOrNull;
-
-  static bool _sameDivisions(
-    List<CategoryDivision> a,
-    List<CategoryDivision> b,
-  ) =>
-      a.length == b.length &&
-      [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((e) => e);
+  EventCategory? _saved(List<CategoryDivision> path) =>
+      widget.initial.where((c) => listEquals(c.divisions, path)).firstOrNull;
 
   String _nameOf(AppLocalizations l10n, List<CategoryDivision> path) =>
       path.isEmpty
@@ -133,13 +158,10 @@ class _CategoryPageState extends State<CategoryPage> {
         parseMatchLength(_length.text) == null) {
       return l10n.settingsMatchLengthInvalid;
     }
-    final min = int.tryParse(_min.text);
-    final max = int.tryParse(_max.text);
-    if (min == null || max == null) return null;
     for (final path in _made) {
       for (final c in widget.taken) {
         if (categoriesClash(
-          (minAge: min, maxAge: max, divisions: path),
+          (minAge: _minAge, maxAge: _maxAge, divisions: path),
           (minAge: c.minAge, maxAge: c.maxAge, divisions: c.divisions),
         )) {
           return l10n.categoryClash(c.name);
@@ -165,8 +187,8 @@ class _CategoryPageState extends State<CategoryPage> {
     return EventCategory(
       id: saved?.id,
       name: _nameOf(l10n, path),
-      minAge: int.parse(_min.text),
-      maxAge: int.parse(_max.text),
+      minAge: _minAge,
+      maxAge: _maxAge,
       teamSize: pick(_teamSize, (c) => c.teamSize),
       minGroupSize: pick(_minGroup, (c) => c.minGroupSize ?? 3),
       maxGroupSize: pick(_maxGroup, (c) => c.maxGroupSize ?? 5),
@@ -175,11 +197,33 @@ class _CategoryPageState extends State<CategoryPage> {
         _length.text.trim().isEmpty ? null : parseMatchLength(_length.text),
         (c) => c.matchLength,
       ),
-      testIds: (saved ?? first)?.testIds ?? const [],
+      testIds: _testsOf(saved, pick(_testIds, (c) => c.testIds)),
       matMode: pick(_matMode, (c) => c.matMode),
-      podium: pick(_podium, (c) => c.podium),
+      podium: pick(_ownMedals || _ownTies ? _podium : null, (c) => c.podium),
       divisions: path,
     );
+  }
+
+  /// The page's tests for one leaf: each with that leaf's own variant, never another's.
+  List<String> _testsOf(EventCategory? leaf, List<String> ids) => [
+    for (final id in ids)
+      (_variantIds?[leaf?.id] ?? leaf?.testIds)
+              ?.where(
+                (mine) =>
+                    baseTestId(mine, widget.variants) ==
+                    baseTestId(id, widget.variants),
+              )
+              .firstOrNull ??
+          baseTestId(id, widget.variants),
+  ];
+
+  Future<void> _editVariant(String testId) async {
+    final ids = await widget.onVariant!(testId);
+    if (ids == null || !mounted) return;
+    _change(() {
+      _testIds = ids[widget.initial.first.id] ?? _testIds;
+      _variantIds = ids;
+    });
   }
 
   Future<void> _editLevel(int? index) async {
@@ -219,132 +263,51 @@ class _CategoryPageState extends State<CategoryPage> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final problem = _problem(l10n);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.initial.isEmpty ? l10n.categoryAdd : l10n.categoryEdit,
-        ),
-      ),
-      body: Form(
-        key: _form,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.l),
-              children: [
-                _nameCard(l10n),
-                const SizedBox(height: AppSpacing.l),
-                SheetCard(
-                  title: l10n.categoryAgesTitle,
-                  children: [_ageFields(l10n)],
-                ),
-                const SizedBox(height: AppSpacing.l),
-                CategoryLevelsCard(
-                  name: _name.text.trim(),
-                  levels: _levels,
-                  leaves: _made,
-                  idOf: (path) => _saved(path)?.id,
-                  enrolled: widget.enrolled,
-                  onEdit: _editLevel,
-                ),
-                if (problem != null) ...[
-                  const SizedBox(height: AppSpacing.m),
-                  Text(
-                    problem,
-                    style: TextStyle(color: theme.colorScheme.error),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.l),
-                SheetCard(title: l10n.categoryHow, children: [_how()]),
-                ..._actions(l10n, problem == null),
-              ],
-            ),
+    final added = widget.initial.isEmpty;
+    return Form(
+      key: _form,
+      child: SettingsPage(
+        title: added ? l10n.categoryAdd : _name.text.trim(),
+        trail: settingsTrail(l10n.clubSettings, [
+          l10n.settingsGroupEvent,
+          l10n.categoriesTitle,
+        ]),
+        about: l10n.categoryPageAbout,
+        children: [
+          CategoryNameCard(controller: _name, onChanged: () => setState(() {})),
+          const SizedBox(height: AppSpacing.l),
+          CategoryAgesCard(
+            min: _minAge,
+            max: _maxAge,
+            eventDate: widget.eventDate,
+            onChanged: (min, max) => setState(() {
+              _minAge = min;
+              _maxAge = max;
+            }),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _nameCard(AppLocalizations l10n) => SheetCard(
-    children: [
-      TextFormField(
-        controller: _name,
-        // No counter: it would sit on the age labels just below.
-        decoration: InputDecoration(
-          labelText: l10n.categoryNameLabel,
-          counterText: '',
-        ),
-        maxLength: 40,
-        validator: (v) =>
-            v == null || v.trim().isEmpty ? l10n.fieldRequired : null,
-        onChanged: (_) => setState(() {}),
-      ),
-    ],
-  );
-
-  List<Widget> _actions(AppLocalizations l10n, bool valid) => [
-    const SizedBox(height: AppSpacing.l),
-    FilledButton(
-      onPressed: valid ? _submit : null,
-      child: Text(CoreLocalizations.of(context).save),
-    ),
-    if (widget.onRemove case final remove?) ...[
-      const SizedBox(height: AppSpacing.m),
-      OutlinedButton.icon(
-        icon: const Icon(Icons.delete_outline),
-        label: Text(l10n.categoryRemove),
-        onPressed: () async {
-          final navigator = Navigator.of(context);
-          if (await remove() && mounted) navigator.pop();
-        },
-      ),
-    ],
-  ];
-
-  Widget _ageFields(AppLocalizations l10n) {
-    String? age(String? v) {
-      final n = int.tryParse(v ?? '');
-      return n == null || n > 120 ? l10n.fieldRequired : null;
-    }
-
-    return Row(
-      spacing: AppSpacing.m,
-      children: [
-        Expanded(
-          child: TextFormField(
-            controller: _min,
-            decoration: InputDecoration(
-              labelText: l10n.categoryMinAge,
-              suffixText: l10n.categoryAgeSuffix,
-            ),
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            validator: age,
-            onChanged: (_) => setState(() {}),
+          const SizedBox(height: AppSpacing.l),
+          CategoryLevelsCard(
+            name: _name.text.trim(),
+            ages: l10n.categoryAges(_minAge, _maxAge),
+            levels: _levels,
+            leaves: _made,
+            idOf: (path) => _saved(path)?.id,
+            enrolled: widget.enrolled,
+            onEdit: _editLevel,
           ),
-        ),
-        Expanded(
-          child: TextFormField(
-            controller: _max,
-            decoration: InputDecoration(
-              labelText: l10n.categoryMaxAge,
-              suffixText: l10n.categoryAgeSuffix,
-            ),
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            validator: (v) {
-              final error = age(v);
-              if (error != null) return error;
-              final min = int.tryParse(_min.text);
-              return min != null && min > int.parse(v!)
-                  ? l10n.categoryAgesInvalid
-                  : null;
-            },
-            onChanged: (_) => setState(() {}),
+          if (problem != null) ...[
+            const SizedBox(height: AppSpacing.m),
+            Text(problem, style: TextStyle(color: theme.colorScheme.error)),
+          ],
+          const SizedBox(height: AppSpacing.l),
+          SheetCard(title: l10n.categoryHow, children: [_how()]),
+          const SizedBox(height: AppSpacing.l),
+          CategoryActions(
+            onSave: problem == null ? _submit : null,
+            onRemove: widget.onRemove,
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -362,24 +325,66 @@ class _CategoryPageState extends State<CategoryPage> {
   );
 
   CategoryHow _how() => CategoryHow(
-    format: widget.format,
+    name: _name.text.trim(),
+    withoutTests: widget.format,
     teams: widget.teams,
     teamSize: _teamSize,
     length: _length,
+    tests: widget.tests,
+    variants: widget.variants,
+    testIds: _testIds,
+    onVariant: widget.onVariant != null && widget.initial.isNotEmpty
+        ? _editVariant
+        : null,
+    ownFormat: _ownFormat,
     minGroup: _minGroup,
     maxGroup: _maxGroup,
     returnLeg: _returnLeg,
     matMode: _matMode,
     podium: _podium,
+    ownMedals: _ownMedals,
+    ownTies: _ownTies,
     eventPodium: widget.eventPodium,
-    testNames: widget.testNames,
     onTeams: (on) => _change(() => _teamSize = on ? 3 : null),
+    onTests: (ids) => _change(() => _testIds = ids),
+    onOwnFormat: (own) => _change(() {
+      _ownFormat = own;
+      if (!own) {
+        _minGroup = 3;
+        _maxGroup = 5;
+        _returnLeg = false;
+      }
+    }),
     onGroups: (min, max, leg) => _change(() {
       _minGroup = min;
       _maxGroup = max;
       _returnLeg = leg;
     }),
     onMats: (m) => _change(() => _matMode = m),
+    onOwnMedals: (own) => _change(() {
+      _ownMedals = own;
+      _podium ??= widget.eventPodium;
+      final event = widget.eventPodium;
+      if (!own) {
+        _podium = _podium!.copyWith(
+          firsts: event.firsts,
+          seconds: event.seconds,
+          thirds: event.thirds,
+        );
+      }
+    }),
+    onOwnTies: (own) => _change(() {
+      _ownTies = own;
+      _podium ??= widget.eventPodium;
+      final event = widget.eventPodium;
+      if (!own) {
+        _podium = _podium!.copyWith(
+          tie: event.tie,
+          criteria: event.criteria,
+          fallback: event.fallback,
+        );
+      }
+    }),
     onPodium: (p) => _change(() => _podium = p),
     onOpen: _openPart,
   );

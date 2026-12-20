@@ -2,19 +2,20 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/settings_style.dart';
+import '../../../core/sheet_card.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_test.dart';
-import '../../events/data/podium_rules.dart';
 import '../../events/data/settings_input.dart';
 import '../../match/data/scoring.dart';
 import '../../rulebook/rulebook_ui.dart';
 import 'action_dialog.dart';
 import 'ordered_picker.dart';
-import 'participant_sheet_parts.dart' show SheetCard;
-import 'podium_fields.dart';
 import 'test_action_tile.dart';
+import 'test_format_section.dart';
 import 'test_plays_section.dart';
 import 'test_reason_fields.dart';
+import 'test_tiebreaks_card.dart';
 import 'warning_ladder.dart';
 
 /// One test of the event, full screen: name, length (0: no clock), points limit, the actions
@@ -31,7 +32,12 @@ class TestPage extends StatefulWidget {
     required this.eventReasons,
     this.categories,
     this.onRemove,
+    this.choosePlays = false,
   });
+
+  /// The wizard: which categories play it and their groups are said here. In Ajustes they are
+  /// said in each category.
+  final bool choosePlays;
 
   /// Removes the test (asks first); true when it did. Null for a new one.
   final Future<bool> Function()? onRemove;
@@ -173,44 +179,44 @@ class _TestPageState extends State<TestPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.initial.name.isEmpty ? l10n.testNewTitle : l10n.testEditTitle,
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.s),
-            child: FilledButton(
-              onPressed: _submit,
-              child: Text(CoreLocalizations.of(context).save),
-            ),
+    final added = widget.initial.name.isEmpty;
+    return Form(
+      key: _form,
+      child: SettingsPage(
+        title: added ? l10n.testNewTitle : widget.initial.name,
+        trail: settingsTrail(l10n.clubSettings, [
+          l10n.settingsGroupCompetition,
+          l10n.testsTitle,
+        ]),
+        about: l10n.testPageAbout,
+        children: [
+          for (final card in _cards(l10n, text)) ...[
+            card,
+            const SizedBox(height: AppSpacing.l),
+          ],
+          if (!widget.choosePlays) ...[
+            Text(l10n.testPlaysElsewhere, style: text.bodySmall),
+            const SizedBox(height: AppSpacing.l),
+          ],
+          Wrap(
+            spacing: AppSpacing.m,
+            runSpacing: AppSpacing.m,
+            children: [
+              FilledButton(
+                onPressed: _submit,
+                child: Text(CoreLocalizations.of(context).save),
+              ),
+              if (widget.onRemove case final remove?)
+                OutlinedButton(
+                  onPressed: () async {
+                    final navigator = Navigator.of(context);
+                    if (await remove() && mounted) navigator.pop();
+                  },
+                  child: Text(l10n.testRemove),
+                ),
+            ],
           ),
         ],
-      ),
-      body: Form(
-        key: _form,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.l),
-              children: [
-                ..._cards(l10n, text),
-                if (widget.onRemove case final remove?) ...[
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.delete_outline),
-                    label: Text(l10n.testRemove),
-                    onPressed: () async {
-                      final navigator = Navigator.of(context);
-                      if (await remove() && mounted) navigator.pop();
-                    },
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -220,82 +226,19 @@ class _TestPageState extends State<TestPage> {
     final categories = widget.categories;
     return [
       SheetCard(children: [_nameField(l10n)]),
-      if (categories != null)
-        SheetCard(
-          children: [
-            TestFormatSection(
-              format: _format,
-              onChanged: (f) => setState(() => _format = f),
-            ),
-          ],
-        ),
-      SheetCard(
-        title: l10n.testTimeTitle,
-        children: [
-          _lengthField(l10n),
-          _limitField(l10n),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.testPointsAfterTime),
-            value: _pointsAfterTime,
-            onChanged: (on) => setState(() => _pointsAfterTime = on),
-          ),
-        ],
-      ),
+      if (categories != null) _formatCard(l10n),
+      _timeCard(l10n),
       SheetCard(title: l10n.testRestTitle, children: [_restField(l10n)]),
-      SheetCard(
-        title: l10n.testActions,
-        children: [
-          Text(l10n.testActionsHint, style: text.bodySmall),
-          for (final (i, a) in _actions.indexed)
-            TestActionTile(
-              action: a,
-              onTap: () => _editAction(i),
-              onRemove: _actions.length == 1 ? null : () => _removeAction(i),
-            ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              icon: const Icon(Icons.add),
-              label: Text(l10n.testAddAction),
-              onPressed: _actions.length >= _maxActions
-                  ? null
-                  : () => _editAction(null),
-            ),
-          ),
-        ],
+      _actionsCard(l10n, text),
+      _warningsCard(l10n),
+      TestTiebreaksCard(
+        tiebreaks: _tiebreaks,
+        tie: _tie,
+        onPick: _pickTiebreaks,
+        onTie: (t) => setState(() => _tie = t),
       ),
-      SheetCard(
-        title: l10n.testWarningsTitle,
-        children: [
-          WarningLadder(
-            points: _ladder.$1,
-            lastDisqualifies: _ladder.$2,
-            onChanged: (points, last) =>
-                setState(() => _ladder = (points, last)),
-          ),
-          TestReasonFields(
-            own: _ownReasons,
-            controller: _reasons,
-            eventReasons: widget.eventReasons,
-            onOwn: (on) => setState(() => _ownReasons = on),
-          ),
-        ],
-      ),
-      SheetCard(
-        title: l10n.testTiebreaks,
-        children: [_tiebreakTile(l10n), ..._tieFields(l10n)],
-      ),
-      if (categories != null) ...[
-        SheetCard(
-          children: [
-            TestFormatSection(
-              format: _format,
-              groups: true,
-              onChanged: (f) => setState(() => _format = f),
-            ),
-          ],
-        ),
+      if (categories != null && widget.choosePlays) ...[
+        _formatCard(l10n, groups: true),
         SheetCard(
           children: [
             TestPlaysSection(
@@ -311,7 +254,7 @@ class _TestPageState extends State<TestPage> {
         title: l10n.testRulebookTitle,
         children: [
           if (widget.initial.id case final id?)
-            RulebookSection(eventId: widget.eventId, testId: id)
+            RulebookSection(eventId: widget.eventId, testId: id, row: true)
           else
             Text(l10n.testRulebookAfterSave, style: text.bodySmall),
         ],
@@ -319,81 +262,132 @@ class _TestPageState extends State<TestPage> {
     ];
   }
 
-  Widget _nameField(AppLocalizations l10n) => TextFormField(
-    controller: _name,
-    decoration: InputDecoration(labelText: l10n.testName),
-    maxLength: 60,
-    validator: (v) {
-      final name = v?.trim() ?? '';
-      if (name.isEmpty) return l10n.fieldRequired;
-      final lower = name.toLowerCase();
-      return widget.otherNames.any((o) => o.toLowerCase() == lower)
-          ? l10n.testNameRepeated
-          : null;
-    },
+  Widget _formatCard(AppLocalizations l10n, {bool groups = false}) => SheetCard(
+    title: groups ? null : l10n.testFormatTitle,
+    children: [
+      TestFormatSection(
+        format: _format,
+        groups: groups,
+        onChanged: (f) => setState(() => _format = f),
+      ),
+    ],
   );
 
-  Widget _lengthField(AppLocalizations l10n) => TextFormField(
-    controller: _length,
-    decoration: InputDecoration(
-      labelText: l10n.testLength,
-      helperText: l10n.testLengthHint,
-      helperMaxLines: 3,
-    ),
-    keyboardType: TextInputType.datetime,
-    validator: (v) =>
-        parseTestLength(v ?? '') == null ? l10n.testLengthInvalid : null,
+  Widget _timeCard(AppLocalizations l10n) => SheetCard(
+    title: l10n.testTimeTitle,
+    children: [
+      _lengthField(l10n),
+      _limitField(l10n),
+      CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        controlAffinity: ListTileControlAffinity.leading,
+        title: Text(l10n.testPointsAfterTime),
+        value: _pointsAfterTime,
+        onChanged: (on) => setState(() => _pointsAfterTime = on!),
+      ),
+    ],
   );
 
-  Widget _limitField(AppLocalizations l10n) => TextFormField(
-    controller: _limit,
-    decoration: InputDecoration(
-      labelText: l10n.testLimit,
-      helperText: l10n.testLimitHint,
-      helperMaxLines: 3,
-    ),
-    keyboardType: TextInputType.number,
-    validator: (v) => parsePointsLimit(v ?? '', max: 100) == null
-        ? l10n.settingsPointsLimitInvalid
-        : null,
+  Widget _actionsCard(AppLocalizations l10n, TextTheme text) => SheetCard(
+    title: l10n.testActions,
+    children: [
+      Text(l10n.testActionsHint, style: text.bodySmall),
+      for (final (i, a) in _actions.indexed) ...[
+        const Divider(height: 1),
+        TestActionTile(
+          action: a,
+          onTap: () => _editAction(i),
+          onRemove: _actions.length == 1 ? null : () => _removeAction(i),
+        ),
+      ],
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: OutlinedButton(
+          onPressed: _actions.length >= _maxActions
+              ? null
+              : () => _editAction(null),
+          child: Text(l10n.testAddAction),
+        ),
+      ),
+    ],
   );
 
-  Widget _restField(AppLocalizations l10n) => TextFormField(
-    controller: _rest,
-    decoration: InputDecoration(
-      labelText: l10n.testRest,
-      helperText: l10n.testRestHint(widget.eventRest.inSeconds),
-      helperMaxLines: 3,
-    ),
-    keyboardType: TextInputType.number,
-    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-    validator: (v) => _intIn(v, 600, l10n.testRestInvalid),
+  Widget _warningsCard(AppLocalizations l10n) => SheetCard(
+    title: l10n.testWarningsTitle,
+    children: [
+      Text(l10n.testWarningsAbout),
+      WarningLadder(
+        points: _ladder.$1,
+        lastDisqualifies: _ladder.$2,
+        onChanged: (points, last) => setState(() => _ladder = (points, last)),
+      ),
+      const Divider(height: 1),
+      TestReasonFields(
+        own: _ownReasons,
+        controller: _reasons,
+        eventReasons: widget.eventReasons,
+        onOwn: (on) => setState(() => _ownReasons = on),
+      ),
+    ],
   );
 
-  List<Widget> _tieFields(AppLocalizations l10n) => [
-    SwitchListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(l10n.testOwnTies),
-      subtitle: Text(_tie == null ? l10n.testOwnTiesOff : l10n.testOwnTiesOn),
-      value: _tie != null,
-      onChanged: (on) =>
-          setState(() => _tie = on ? PodiumRules.standard : null),
+  Widget _nameField(AppLocalizations l10n) => LabeledField(
+    label: l10n.testName,
+    child: TextFormField(
+      controller: _name,
+      decoration: const InputDecoration(counterText: ''),
+      maxLength: 60,
+      validator: (v) {
+        final name = v?.trim() ?? '';
+        if (name.isEmpty) return l10n.fieldRequired;
+        final lower = name.toLowerCase();
+        return widget.otherNames.any((o) => o.toLowerCase() == lower)
+            ? l10n.testNameRepeated
+            : null;
+      },
     ),
-    if (_tie != null)
-      TieFields(value: _tie!, onChanged: (v) => setState(() => _tie = v)),
-  ];
+  );
 
-  Widget _tiebreakTile(AppLocalizations l10n) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    title: Text(
-      _tiebreaks.isEmpty
-          ? l10n.testTiebreaksNone
-          : [
-              for (final (i, t) in _tiebreaks.indexed)
-                '${i + 1}. ${tiebreakName(l10n, t)}',
-            ].join('\n'),
+  Widget _lengthField(AppLocalizations l10n) => LabeledField(
+    label: l10n.testLength,
+    child: TextFormField(
+      controller: _length,
+      decoration: InputDecoration(
+        helperText: l10n.testLengthHint,
+        helperMaxLines: 3,
+      ),
+      keyboardType: TextInputType.datetime,
+      validator: (v) =>
+          parseTestLength(v ?? '') == null ? l10n.testLengthInvalid : null,
     ),
-    trailing: const Icon(Icons.edit_outlined),
-    onTap: _pickTiebreaks,
+  );
+
+  Widget _limitField(AppLocalizations l10n) => LabeledField(
+    label: l10n.testLimit,
+    child: TextFormField(
+      controller: _limit,
+      decoration: InputDecoration(
+        helperText: l10n.testLimitHint,
+        helperMaxLines: 3,
+      ),
+      keyboardType: TextInputType.number,
+      validator: (v) => parsePointsLimit(v ?? '', max: 100) == null
+          ? l10n.settingsPointsLimitInvalid
+          : null,
+    ),
+  );
+
+  Widget _restField(AppLocalizations l10n) => LabeledField(
+    label: l10n.testRest,
+    child: TextFormField(
+      controller: _rest,
+      decoration: InputDecoration(
+        helperText: l10n.testRestHint(widget.eventRest.inSeconds),
+        helperMaxLines: 3,
+      ),
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      validator: (v) => _intIn(v, 600, l10n.testRestInvalid),
+    ),
   );
 }

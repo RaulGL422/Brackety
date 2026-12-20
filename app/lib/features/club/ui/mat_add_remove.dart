@@ -63,20 +63,17 @@ class MatAddRemove extends ConsumerWidget {
       spacing: AppSpacing.s,
       runSpacing: AppSpacing.s,
       children: [
-        TextButton.icon(
-          style: TextButton.styleFrom(
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, AppSizes.touchTarget),
           ),
-          icon: const Icon(Icons.add),
-          label: Text(l10n.settingsAddMat),
           onPressed: count >= maxMats ? null : () => _add(context, ref, count),
+          child: Text(l10n.settingsAddMat),
         ),
-        TextButton.icon(
-          style: TextButton.styleFrom(
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, AppSizes.touchTarget),
           ),
-          icon: const Icon(Icons.remove),
-          label: Text(l10n.settingsRemoveMat),
           onPressed: count <= 1
               ? null
               : () async {
@@ -95,6 +92,7 @@ class MatAddRemove extends ConsumerWidget {
                     settings.managersByMat.sublist(0, count - 1),
                   );
                 },
+          child: Text(l10n.settingsRemoveMat),
         ),
       ],
     );
