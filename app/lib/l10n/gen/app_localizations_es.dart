@@ -208,22 +208,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAboutRulebook =>
-      'El reglamento que consultan los encargados desde su tapiz y los documentos que compartes con el personal.';
+      'Los reglamentos y demás documentos del evento.';
 
   @override
   String get settingsAboutCategories =>
-      'Por edades y, si hace falta, por sexo, peso o estatura.';
+      'Quién compite en cada categoría y cómo.';
 
   @override
   String get settingsAboutTests =>
-      'Las pruebas que disputa cada categoría, en orden.';
+      'Las pruebas del evento. Toca una para ver y cambiar todo lo suyo.';
 
   @override
-  String get settingsAboutStaff => 'Quién te ayuda y qué puede hacer cada uno.';
+  String get settingsAboutStaff =>
+      'Quién ayuda en el evento y qué puede hacer cada uno.';
 
   @override
   String get settingsAboutOrganizations =>
-      'Los clubes de los inscritos, para listados y podios.';
+      'Los clubes que inscriben participantes.';
 
   @override
   String get settingsAboutDownloads =>
@@ -2259,7 +2260,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exportTimeline => 'Línea de tiempo (CSV)';
 
   @override
-  String get organizationsTitle => 'Clubes participantes';
+  String get organizationsTitle => 'Clubes';
 
   @override
   String get organizationsEmpty =>
@@ -2804,7 +2805,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get categoryEdit => 'Editar categoría';
 
   @override
-  String get categoryRemove => 'Quitar categoría';
+  String get categoryRemove => 'Quitar la categoría';
 
   @override
   String get categoryNameLabel => 'Nombre';
@@ -2855,17 +2856,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String categoryGroupMore(String label) {
     return '$label: uno más';
-  }
-
-  @override
-  String categoryGroupMatches(int size, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count combates',
-      one: '1 combate',
-    );
-    return 'Grupo de $size: $_temp0';
   }
 
   @override
@@ -5578,18 +5568,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsMissingParticipantsHint => 'Nadie inscrito todavía';
 
   @override
-  String get settingsSectionEvent => 'Evento y reglas';
+  String get settingsSectionEvent => 'Evento';
 
   @override
-  String get settingsSectionEventHint => 'Nombre, fecha, duración y puntos';
+  String get settingsSectionEventHint => 'Nombre, fecha, lugar y formato';
 
   @override
   String settingsSectionStaffHint(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count personas',
-      one: '1 persona',
+      other: '$count personas y el club',
+      one: '1 persona y el club',
       zero: 'Nadie todavía',
     );
     return '$_temp0';
@@ -5612,8 +5602,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count pruebas',
-      one: '1 prueba',
+      other: '$count pruebas y empates',
+      one: '1 prueba y empates',
       zero: 'Sin pruebas: un combate por pareja',
     );
     return '$_temp0';
@@ -9091,17 +9081,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get menuToggle => 'Mostrar u ocultar el menú';
 
   @override
-  String get settingsAboutMats => 'Encargado, en uso y grupos de cada tapiz.';
+  String get settingsAboutMats =>
+      'Cuántos tapices hay, quién lleva cada uno y cuáles están en uso.';
 
   @override
-  String settingsSectionMatsHint(int count) {
+  String settingsSectionMatsHint(int count, Object managed) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count tapices',
       one: '1 tapiz',
     );
-    return '$_temp0';
+    return '$_temp0 · $managed con encargado';
   }
 
   @override
@@ -9126,7 +9117,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAboutPrizes =>
-      'Si el evento da medallas y cómo se entregan.';
+      'Qué se entrega, cuándo y en qué orden lo ve quien entrega.';
 
   @override
   String get prizesHow => 'Cómo se entregan';
@@ -9377,4 +9368,162 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get prizesOrderCategory => 'Por categoría';
+
+  @override
+  String get testsTitleOne => 'Config. Deporte';
+
+  @override
+  String get settingsAboutTestsOne => 'El deporte del evento y todo lo suyo.';
+
+  @override
+  String settingsSectionTestsHintOne(String name) {
+    return '$name y empates';
+  }
+
+  @override
+  String get categoryPageAbout => 'Edades, divisiones y cómo compite.';
+
+  @override
+  String categoryAge(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years años',
+      one: '1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryAges(int min, int max) {
+    return '$min-$max años';
+  }
+
+  @override
+  String categoryAgeLess(String end) {
+    return 'Un año menos: $end';
+  }
+
+  @override
+  String categoryAgeMore(String end) {
+    return 'Un año más: $end';
+  }
+
+  @override
+  String categoryBornBetween(int min, int max, String from, String to) {
+    return 'Entran quienes tienen de $min a $max años el día del evento: nacidos del $from al $to.';
+  }
+
+  @override
+  String get categoryTiesTitle => 'Empates';
+
+  @override
+  String get categoryTiesEvent => 'Los del evento';
+
+  @override
+  String get categoryTiesOwn => 'Propios';
+
+  @override
+  String get categoryTiesOwnHint => 'Solo para esta categoría.';
+
+  @override
+  String get categoryPrizesOwnHint => 'Solo para esta categoría.';
+
+  @override
+  String get categoryOneLeg => 'solo ida';
+
+  @override
+  String categoryOwnSummary(String value) {
+    return 'Propio: $value';
+  }
+
+  @override
+  String categoryEventSummary(String value) {
+    return 'Como el evento: $value';
+  }
+
+  @override
+  String categoryTestsAbout(String name) {
+    return 'Qué pruebas juega $name.';
+  }
+
+  @override
+  String categoryFormatAbout(String name) {
+    return 'Cómo se enfrentan los participantes de $name.';
+  }
+
+  @override
+  String categoryMatsAbout(String name) {
+    return 'Dónde se juega lo de $name.';
+  }
+
+  @override
+  String categoryPrizesAbout(String name) {
+    return 'Qué medallas se dan en $name.';
+  }
+
+  @override
+  String categoryTiesAbout(String name) {
+    return 'Cómo se deshace un empate en la clasificación de $name.';
+  }
+
+  @override
+  String get categoryTestsOrder => 'En el orden en que se juegan';
+
+  @override
+  String categoryTestUp(String test) {
+    return 'Subir $test';
+  }
+
+  @override
+  String categoryTestDown(String test) {
+    return 'Bajar $test';
+  }
+
+  @override
+  String get categoryFormatOwn => 'Propio de esta categoría';
+
+  @override
+  String get categoryFormatOwnHint => 'Grupos o eliminatoria, y de cuántos.';
+
+  @override
+  String get categoryFormatOwnTitle => 'Formato propio';
+
+  @override
+  String get categoryFormatGroupsHint =>
+      'Todos contra todos dentro de cada grupo.';
+
+  @override
+  String categoryMatchesBySize(int three, int four, int five) {
+    return 'Grupo de 3: $three enfrentamientos · de 4: $four · de 5: $five.';
+  }
+
+  @override
+  String get categoryAsEvent => 'Como el evento';
+
+  @override
+  String categoryRowAges(int min, int max) {
+    return 'De $min a $max años';
+  }
+
+  @override
+  String categoryRowTests(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pruebas',
+      one: '1 prueba',
+      zero: 'sin pruebas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categoryRowGroups => 'grupos';
+
+  @override
+  String get categoryTestAsIs => 'Como la prueba';
+
+  @override
+  String get categoryTestOwn => 'Con variante';
 }

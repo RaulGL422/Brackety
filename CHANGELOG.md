@@ -6,6 +6,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+- Ajustes se parece más a la propuesta: cabecera con la ruta, índice sin iconos con resúmenes y la categoría rehecha (edades con − +, «Cómo compite» con Pruebas, Formato, Tapices, Premios y Empates).
 - Ajustes › Evento: con pruebas ya no sale «Más opciones» (descanso mínimo y demás): cada prueba lleva lo suyo.
 - Personal del tapiz: «Documentos» abre una sola hoja con los reglamentos (el de la prueba actual primero) y los documentos de interés, como en la propuesta. El selector de deporte es una página con buscador, contador y «Crear deporte». «Cómo compite» de una categoría son filas que abren su página.
 - Ajustes › Categorías: una fila por categoría y, dentro, Divisiones por niveles (sexo, peso, estatura) con los tramos de cada sexo y el resultado con inscritos, como en la propuesta.

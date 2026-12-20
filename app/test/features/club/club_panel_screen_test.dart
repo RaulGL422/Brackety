@@ -792,7 +792,7 @@ void main() {
 
       router.go('/events/e1/club/settings');
       await tester.pumpAndSettle();
-      expect(find.text('Event and rules'), findsWidgets);
+      expect(find.text('Event'), findsWidgets);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));
@@ -1669,6 +1669,22 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Format'));
     await tester.pumpAndSettle();
+    final own = find.text("This category's own");
+    await tester.ensureVisible(own);
+    await tester.pumpAndSettle();
+    await tester.tap(own);
+    await tester.pumpAndSettle();
+  }
+
+  // Away from the ages taken: «Desde» pushes «Hasta» up to 17.
+  Future<void> olderAges(WidgetTester tester) async {
+    final more = find.byTooltip('One year more: From');
+    await tester.ensureVisible(more);
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 9; i++) {
+      await tester.tap(more);
+      await tester.pump();
+    }
   }
 
   Future<void> tapOk(WidgetTester tester) async {
@@ -1677,7 +1693,20 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
     }
+    if (find.text('Save').evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        find.text('Save'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+    }
     await tester.ensureVisible(find.text('Save').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();
   }
@@ -1704,33 +1733,27 @@ void main() {
       await pumpPanel(tester, size, repository: repository);
       await openCategories(tester);
 
-      expect(
-        find.text(
-          'No one enrolled · Teams of 2 or 3 · Groups of 4\nEvent\'s podium',
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.text(
-          'No one enrolled · Individual · Groups of 4\nEvent\'s podium',
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.text(
-          'No one enrolled · Individual · Groups of 3 to 5 · Home and away\nEvent\'s podium',
-        ),
-        findsOneWidget,
-      );
+      expect(find.textContaining('· teams'), findsNothing);
+      expect(find.textContaining('· Teams of 2 or 3'), findsOneWidget);
+      expect(find.textContaining('· groups'), findsNWidgets(2));
       await tester.tap(find.text('Add category'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Name'),
         '17-19',
       );
-      await tester.enterText(find.widgetWithText(TextFormField, 'From'), '17');
-      await tester.enterText(find.widgetWithText(TextFormField, 'To'), '19');
+      await olderAges(tester);
       await openFormat(tester);
+      await tester.scrollUntilVisible(
+        find.text('By teams'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await tester.ensureVisible(find.text('By teams'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('By teams'));
@@ -1740,6 +1763,7 @@ void main() {
       final saved = repository.savedCategories.single;
       expect(saved, hasLength(4));
       expect(saved.last.name, '17-19');
+      expect((saved.last.minAge, saved.last.maxAge), (17, 17));
       expect(saved.last.teamSize, 3);
       expect(find.text('Saved'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -1754,26 +1778,35 @@ void main() {
     await tester.tap(find.text('Add category'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'U15');
-    // 15 is the next category's: a clash would keep «OK» off.
-    await tester.enterText(find.widgetWithText(TextFormField, 'From'), '13');
-    await tester.enterText(find.widgetWithText(TextFormField, 'To'), '14');
+    await olderAges(tester);
     await openFormat(tester);
     final length = find.widgetWithText(
       TextFormField,
       'Own match length (min:s)',
     );
+    Future<void> showLength() => tester.scrollUntilVisible(
+      length,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await showLength();
     await tester.enterText(length, '9:99');
     await tapOk(tester);
     expect(repository.savedCategories, isEmpty);
     await openFormat(tester);
 
+    await showLength();
     await tester.enterText(length, '4:00');
     await tapOk(tester);
 
     final saved = repository.savedCategories.single;
     expect(saved.last.matchLength, const Duration(minutes: 4));
     expect(saved.last.toJson()['matchSeconds'], 240);
-    expect(find.textContaining('4:00 per match'), findsOneWidget);
   });
 
   // GR-5: the sizes the server keeps survive an edit made without them on screen.
@@ -1783,10 +1816,7 @@ void main() {
     final repository = FakeClubRepository(settings);
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
     await openCategories(tester);
-    expect(
-      find.textContaining('Groups of 3 to 5 · Home and away'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('· groups'), findsWidgets);
 
     await tester.tap(find.text('4-7'));
     await tester.pumpAndSettle();
@@ -1800,24 +1830,18 @@ void main() {
     expect(json['returnLeg'], true);
   });
 
-  testWidgets('a category with ages the wrong way round is not saved', (
-    tester,
-  ) async {
+  testWidgets('the ages push each other instead of crossing', (tester) async {
     final repository = FakeClubRepository(settings);
     await pumpPanel(tester, const Size(800, 1280), repository: repository);
     await openCategories(tester);
     await tester.tap(find.text('Add category'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'X');
-    await tester.enterText(find.widgetWithText(TextFormField, 'From'), '12');
-    await tester.enterText(find.widgetWithText(TextFormField, 'To'), '10');
+    await olderAges(tester);
     await tapOk(tester);
 
-    expect(
-      find.text('The minimum age cannot be above the maximum.'),
-      findsOneWidget,
-    );
-    expect(repository.savedCategories, isEmpty);
+    final saved = repository.savedCategories.single.last;
+    expect((saved.minAge, saved.maxAge), (17, 17));
   });
 
   // GR-5: from-to steppers that push each other, the return leg and how many matches come out.
@@ -1831,8 +1855,7 @@ void main() {
       await tester.tap(find.text('Add category'));
       await tester.pumpAndSettle();
       await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'U9');
-      await tester.enterText(find.widgetWithText(TextFormField, 'From'), '12');
-      await tester.enterText(find.widgetWithText(TextFormField, 'To'), '13');
+      await olderAges(tester);
       await openFormat(tester);
 
       Future<void> tap(String tooltip) async {
@@ -1849,7 +1872,7 @@ void main() {
       }
       // "To" came down to "From": both are 2 now.
       expect(find.bySemanticsLabel('From 2'), findsOneWidget);
-      expect(find.text('Group of 2: 1 match'), findsOneWidget);
+      expect(find.bySemanticsLabel('To 2'), findsOneWidget);
       await tap('From: one more');
       for (var i = 0; i < 2; i++) {
         await tap('To: one more');
@@ -1857,7 +1880,7 @@ void main() {
       await tester.ensureVisible(find.text('Home and away'));
       await tester.tap(find.text('Home and away'));
       await tester.pumpAndSettle();
-      expect(find.text('Group of 5: 20 matches'), findsOneWidget);
+      expect(find.textContaining('of 5: 20.'), findsOneWidget);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 
@@ -1880,11 +1903,21 @@ void main() {
     await tester.tap(find.text('Add category'));
     await tester.pumpAndSettle();
     await openFormat(tester);
+    await tester.scrollUntilVisible(
+      find.byTooltip('To: one more'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.ensureVisible(find.byTooltip('To: one more'));
     await tester.pumpAndSettle();
 
     // A new category: groups of 3 to 5; the largest says how many matches.
-    expect(find.text('Group of 5: 10 matches'), findsOneWidget);
+    expect(find.textContaining('of 5: 10.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1916,8 +1949,18 @@ void main() {
 
     await tester.tap(find.text('15-16'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Remove category'));
-    await tester.tap(find.text('Remove category'));
+    await tester.scrollUntilVisible(
+      find.text('Remove the category'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.ensureVisible(find.text('Remove the category'));
+    await tester.tap(find.text('Remove the category'));
     await tester.pumpAndSettle();
 
     expect(
@@ -1927,12 +1970,7 @@ void main() {
     // Still on the category: back on the list it is there.
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(
-      find.text(
-        'No one enrolled · Teams of 2 or 3 · Groups of 4\nEvent\'s podium',
-      ),
-      findsOneWidget,
-    );
+    expect(find.textContaining('· Teams of 2 or 3'), findsOneWidget);
   });
 
   testWidgets('a team member shows their team in the scores', (tester) async {

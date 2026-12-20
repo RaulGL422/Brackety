@@ -11,6 +11,7 @@ import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../appearance/state/device_prefs_provider.dart';
 import '../../events/data/my_event.dart';
+import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
 import '../../league/ui/phase_switcher.dart';
 import '../../phase/ui/phase_bar.dart';
@@ -20,6 +21,7 @@ import 'mats_tab.dart';
 import 'participants_tab.dart';
 import 'results_tab.dart';
 import 'settings_area.dart';
+import 'settings_style.dart';
 
 /// The panel's addresses: the tab goes in the path, so a reload or a shared link opens it again
 /// (`/events/:eventId/club/mats`). Without one, the first tab the user has.
@@ -158,6 +160,27 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
             l10n,
             page,
             competition: ref.watch(isCompetitionProvider(widget.eventId)),
+            oneSport:
+                ref
+                    .watch(eventSettingsProvider(widget.eventId))
+                    .value
+                    ?.tests
+                    .length ==
+                1,
+          );
+    final titleWidget = page == null
+        ? null
+        : SettingsBarTitle(
+            title: title,
+            trail: settingsTrail(l10n.clubSettings, [
+              groupTitle(
+                l10n,
+                SettingsGroup.values.firstWhere(
+                  (g) => g.sections.contains(page),
+                ),
+              ),
+              if (widget.item != null) title,
+            ]),
           );
     // A phase is entered from its league: back goes there; a competition's or a helper's, to their events.
     final toLeague =
@@ -225,7 +248,7 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
           appBar: AppBar(
             leading: leading,
             leadingWidth: UpButton.leadingWidth(context),
-            title: Text(title),
+            title: titleWidget ?? Text(title),
             actions: actions,
           ),
           body: body,
@@ -238,6 +261,7 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
         leading: leading,
         leadingWidth: UpButton.leadingWidth(context),
         title: title,
+        titleWidget: titleWidget,
         actions: actions,
         collapsed: ref.watch(devicePrefsProvider).menuCollapsed,
         toggleLabel: l10n.menuToggle,

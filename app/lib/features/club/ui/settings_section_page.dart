@@ -41,7 +41,11 @@ class SettingsSectionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = _Title(eventId: eventId, section: section);
+    final title = _Title(
+      eventId: eventId,
+      section: section,
+      oneSport: settings.tests.length == 1,
+    );
     if (section == SettingsSection.event) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,6 +95,9 @@ class SettingsSectionPage extends StatelessWidget {
         eventPodium: settings.podium,
         format: settings.tests.isEmpty,
         tests: settings.tests,
+        variants: settings.variants,
+        settings: settings,
+        eventDate: settings.date,
       ),
       SettingsSection.tests => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -181,17 +188,24 @@ class SettingsSectionPage extends StatelessWidget {
 
 /// The page's icon and name, and a line on what it is for.
 class _Title extends ConsumerWidget {
-  const _Title({required this.eventId, required this.section});
+  const _Title({
+    required this.eventId,
+    required this.section,
+    required this.oneSport,
+  });
 
   final String eventId;
   final SettingsSection section;
+  final bool oneSport;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final about = Text(
-      _about(l10n, section),
+      section == SettingsSection.tests && oneSport
+          ? l10n.settingsAboutTestsOne
+          : _about(l10n, section),
       style: theme.textTheme.bodyMedium?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
       ),
@@ -238,6 +252,7 @@ class _Title extends ConsumerWidget {
                     l10n,
                     section,
                     competition: ref.watch(isCompetitionProvider(eventId)),
+                    oneSport: oneSport,
                   ),
                   style: theme.textTheme.headlineSmall,
                 ),

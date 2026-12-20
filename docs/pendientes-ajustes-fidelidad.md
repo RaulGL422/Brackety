@@ -11,7 +11,8 @@ Una casilla se marca solo cuando la captura de la app se ve como la propuesta.
 - [ ] Campos con la etiqueta encima; contadores − / + redondeados.
 
 ## Pantallas
-- [ ] Índice: sin iconos; resúmenes («3 tapices · 3 con encargado», «Por grupo · 1 oro · 1 plata · 2 bronces», «5 personas y el club»); «Clubes».
+Hecho pero sin casilla completa: categoría (faltan las etiquetas encima de los campos y «Así queda» sin probar con niveles) y lista de categorías (falta el tapiz en la fila).
+- [x] Índice: sin iconos; resúmenes («3 tapices · 3 con encargado», «Por grupo · 1 oro · 1 plata · 2 bronces», «5 personas y el club»); «Clubes».
 - [ ] Evento: título «Evento»; Formato dentro de una tarjeta.
 - [ ] Reglamento: «Cambiar» y «Quitar» como botones; general vacío en caja discontinua; separadores; nota al pie; «Lo ven:» y «Editar» en cada documento.
 - [ ] Reglamento con un solo deporte: «Reglamento de {deporte}».
@@ -23,12 +24,12 @@ Una casilla se marca solo cuando la captura de la app se ve como la propuesta.
 - [ ] Categorías: fila «De 8 a 10 años · 2 pruebas · grupos · Tapiz 2» y etiqueta «Sexo › Peso».
 - [ ] Categoría: edades con − / + y texto con fechas de nacimiento; niveles en cajas; «Así queda» en tabla; «Cómo compite» en dos columnas con Pruebas, Formato, Tapices, Premios y Empates.
 - [ ] Nivel: chips redondeados; tramos de cada sexo en su caja.
-- [ ] Categoría › Pruebas: marcar pruebas y ordenarlas con flechas (servidor).
-- [ ] Categoría › Pruebas › Variante: la prueba cambiada solo para esa categoría (servidor).
-- [ ] Categoría › Formato: «Como el evento» o «Propio», y cuántos enfrentamientos salen.
-- [ ] Categoría › Tapices: dos tarjetas.
-- [ ] Categoría › Empates: «Los del evento» o criterios propios en orden (servidor).
-- [ ] Categoría › Premios: como el evento o propios.
+- [x] Categoría › Pruebas: marcar pruebas y ordenarlas con flechas.
+- [x] Categoría › Pruebas › Variante: la prueba cambiada solo para esa categoría (solo sin divisiones).
+- [x] Categoría › Formato: «Como el evento» o «Propio», y cuántos enfrentamientos salen.
+- [x] Categoría › Tapices: dos tarjetas.
+- [x] Categoría › Empates: «Los del evento» o criterios propios en orden.
+- [x] Categoría › Premios: como el evento o propios.
 - [ ] Premios: «Por clasificación» (servidor), medallas como «1·1·1 / 1·1·2 / Otro», «Premios especiales: Mejor club» por medallero o puntos (servidor), filas «Por categoría», «Guardar».
 - [ ] Persona: sin campo suelto de nombre; papeles en el orden de la propuesta; permisos en una sola lista; «Quitar del personal».
 - [ ] Añadir persona: tarjetas; orden de los papeles.

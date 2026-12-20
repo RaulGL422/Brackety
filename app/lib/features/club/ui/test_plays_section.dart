@@ -186,13 +186,11 @@ class TestPlaysSection extends StatelessWidget {
             secondary: byKey.containsKey(c.key)
                 ? TextButton(
                     onPressed: () async {
-                      final edited = await showFullScreen<TestPlay>(
+                      final edited = await editVariant(
                         context,
-                        _VariantDialog(
-                          label: c.label,
-                          play: byKey[c.key]!,
-                          baseActions: baseActions,
-                        ),
+                        label: c.label,
+                        play: byKey[c.key]!,
+                        baseActions: baseActions,
                       );
                       if (edited != null) {
                         onChanged([
@@ -217,6 +215,17 @@ class TestPlaysSection extends StatelessWidget {
     );
   }
 }
+
+/// What a category changes of a test, for [label]; null if left as it was.
+Future<TestPlay?> editVariant(
+  BuildContext context, {
+  required String label,
+  required TestPlay play,
+  required List<ScoringAction> baseActions,
+}) => showFullScreen<TestPlay>(
+  context,
+  _VariantDialog(label: label, play: play, baseActions: baseActions),
+);
 
 /// "1:30", or «Sin reloj» for no clock.
 String formatTestLength(AppLocalizations l10n, Duration d) => d == Duration.zero

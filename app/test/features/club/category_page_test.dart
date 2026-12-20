@@ -1,6 +1,7 @@
 import 'package:brackety/features/club/ui/category_page.dart';
 import 'package:brackety/features/events/data/category_division.dart';
 import 'package:brackety/features/events/data/event_category.dart';
+import 'package:brackety/features/events/data/event_test.dart';
 import 'package:brackety/features/events/data/podium_rules.dart';
 import 'package:brackety/features/events/data/sex.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
@@ -46,7 +47,16 @@ void main() {
                       initial: initial,
                       taken: taken,
                       format: format,
-                      testNames: const ['Katas', 'Combate'],
+                      tests: [
+                        for (final name in ['Katas', 'Combate'])
+                          EventTest(
+                            id: name,
+                            name: name,
+                            matchLength: const Duration(minutes: 2),
+                            pointsLimit: 0,
+                            scoring: const {'actions': <Object>[]},
+                          ),
+                      ],
                       teams: true,
                       eventPodium: PodiumRules.standard,
                     ),
@@ -69,8 +79,21 @@ void main() {
   }
 
   Future<void> tapText(WidgetTester tester, String text) async {
+    if (find.text(text).evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        find.text(text),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+    }
     final finder = find.text(text).first;
     await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
@@ -161,8 +184,6 @@ void main() {
   ) async {
     await open(tester, sizes['phone']!);
     await type(tester, 'Nombre', 'Infantil');
-    await type(tester, 'Desde', '7');
-    await type(tester, 'Hasta', '9');
     expect(find.text('Añadir nivel'), findsOneWidget);
     expect(find.text('Así queda'), findsNothing);
     await tapText(tester, 'Guardar');
@@ -210,6 +231,12 @@ void main() {
   testWidgets('with tests, the category says which it plays', (tester) async {
     await open(tester, sizes['phone']!, format: false);
     await tapText(tester, 'Pruebas');
-    expect(find.textContaining('Juega: Katas, Combate'), findsOneWidget);
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Combate'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Katas'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Combate · Katas'), findsOneWidget);
   });
 }

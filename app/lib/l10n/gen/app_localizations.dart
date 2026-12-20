@@ -389,31 +389,31 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutRulebook.
   ///
   /// In es, this message translates to:
-  /// **'El reglamento que consultan los encargados desde su tapiz y los documentos que compartes con el personal.'**
+  /// **'Los reglamentos y demás documentos del evento.'**
   String get settingsAboutRulebook;
 
   /// No description provided for @settingsAboutCategories.
   ///
   /// In es, this message translates to:
-  /// **'Por edades y, si hace falta, por sexo, peso o estatura.'**
+  /// **'Quién compite en cada categoría y cómo.'**
   String get settingsAboutCategories;
 
   /// No description provided for @settingsAboutTests.
   ///
   /// In es, this message translates to:
-  /// **'Las pruebas que disputa cada categoría, en orden.'**
+  /// **'Las pruebas del evento. Toca una para ver y cambiar todo lo suyo.'**
   String get settingsAboutTests;
 
   /// No description provided for @settingsAboutStaff.
   ///
   /// In es, this message translates to:
-  /// **'Quién te ayuda y qué puede hacer cada uno.'**
+  /// **'Quién ayuda en el evento y qué puede hacer cada uno.'**
   String get settingsAboutStaff;
 
   /// No description provided for @settingsAboutOrganizations.
   ///
   /// In es, this message translates to:
-  /// **'Los clubes de los inscritos, para listados y podios.'**
+  /// **'Los clubes que inscriben participantes.'**
   String get settingsAboutOrganizations;
 
   /// No description provided for @settingsAboutDownloads.
@@ -3569,7 +3569,7 @@ abstract class AppLocalizations {
   /// No description provided for @organizationsTitle.
   ///
   /// In es, this message translates to:
-  /// **'Clubes participantes'**
+  /// **'Clubes'**
   String get organizationsTitle;
 
   /// No description provided for @organizationsEmpty.
@@ -4528,7 +4528,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryRemove.
   ///
   /// In es, this message translates to:
-  /// **'Quitar categoría'**
+  /// **'Quitar la categoría'**
   String get categoryRemove;
 
   /// No description provided for @categoryNameLabel.
@@ -4614,12 +4614,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{label}: uno más'**
   String categoryGroupMore(String label);
-
-  /// No description provided for @categoryGroupMatches.
-  ///
-  /// In es, this message translates to:
-  /// **'Grupo de {size}: {count, plural, =1{1 combate} other{{count} combates}}'**
-  String categoryGroupMatches(int size, int count);
 
   /// No description provided for @categoryReturnLegInUse.
   ///
@@ -8745,19 +8739,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionEvent.
   ///
   /// In es, this message translates to:
-  /// **'Evento y reglas'**
+  /// **'Evento'**
   String get settingsSectionEvent;
 
   /// No description provided for @settingsSectionEventHint.
   ///
   /// In es, this message translates to:
-  /// **'Nombre, fecha, duración y puntos'**
+  /// **'Nombre, fecha, lugar y formato'**
   String get settingsSectionEventHint;
 
   /// No description provided for @settingsSectionStaffHint.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =0{Nadie todavía} =1{1 persona} other{{count} personas}}'**
+  /// **'{count, plural, =0{Nadie todavía} =1{1 persona y el club} other{{count} personas y el club}}'**
   String settingsSectionStaffHint(int count);
 
   /// No description provided for @settingsSectionCategoriesHint.
@@ -8769,7 +8763,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionTestsHint.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =0{Sin pruebas: un combate por pareja} =1{1 prueba} other{{count} pruebas}}'**
+  /// **'{count, plural, =0{Sin pruebas: un combate por pareja} =1{1 prueba y empates} other{{count} pruebas y empates}}'**
   String settingsSectionTestsHint(int count);
 
   /// No description provided for @settingsSectionOrganizationsHint.
@@ -14013,14 +14007,14 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutMats.
   ///
   /// In es, this message translates to:
-  /// **'Encargado, en uso y grupos de cada tapiz.'**
+  /// **'Cuántos tapices hay, quién lleva cada uno y cuáles están en uso.'**
   String get settingsAboutMats;
 
   /// No description provided for @settingsSectionMatsHint.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{1 tapiz} other{{count} tapices}}'**
-  String settingsSectionMatsHint(int count);
+  /// **'{count, plural, =1{1 tapiz} other{{count} tapices}} · {managed} con encargado'**
+  String settingsSectionMatsHint(int count, Object managed);
 
   /// No description provided for @eventFormat.
   ///
@@ -14061,7 +14055,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutPrizes.
   ///
   /// In es, this message translates to:
-  /// **'Si el evento da medallas y cómo se entregan.'**
+  /// **'Qué se entrega, cuándo y en qué orden lo ve quien entrega.'**
   String get settingsAboutPrizes;
 
   /// No description provided for @prizesHow.
@@ -14477,6 +14471,222 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Por categoría'**
   String get prizesOrderCategory;
+
+  /// No description provided for @testsTitleOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Config. Deporte'**
+  String get testsTitleOne;
+
+  /// No description provided for @settingsAboutTestsOne.
+  ///
+  /// In es, this message translates to:
+  /// **'El deporte del evento y todo lo suyo.'**
+  String get settingsAboutTestsOne;
+
+  /// No description provided for @settingsSectionTestsHintOne.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} y empates'**
+  String settingsSectionTestsHintOne(String name);
+
+  /// No description provided for @categoryPageAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Edades, divisiones y cómo compite.'**
+  String get categoryPageAbout;
+
+  /// No description provided for @categoryAge.
+  ///
+  /// In es, this message translates to:
+  /// **'{years, plural, =1{1 año} other{{years} años}}'**
+  String categoryAge(int years);
+
+  /// No description provided for @categoryAges.
+  ///
+  /// In es, this message translates to:
+  /// **'{min}-{max} años'**
+  String categoryAges(int min, int max);
+
+  /// No description provided for @categoryAgeLess.
+  ///
+  /// In es, this message translates to:
+  /// **'Un año menos: {end}'**
+  String categoryAgeLess(String end);
+
+  /// No description provided for @categoryAgeMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Un año más: {end}'**
+  String categoryAgeMore(String end);
+
+  /// No description provided for @categoryBornBetween.
+  ///
+  /// In es, this message translates to:
+  /// **'Entran quienes tienen de {min} a {max} años el día del evento: nacidos del {from} al {to}.'**
+  String categoryBornBetween(int min, int max, String from, String to);
+
+  /// No description provided for @categoryTiesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Empates'**
+  String get categoryTiesTitle;
+
+  /// No description provided for @categoryTiesEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Los del evento'**
+  String get categoryTiesEvent;
+
+  /// No description provided for @categoryTiesOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'Propios'**
+  String get categoryTiesOwn;
+
+  /// No description provided for @categoryTiesOwnHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo para esta categoría.'**
+  String get categoryTiesOwnHint;
+
+  /// No description provided for @categoryPrizesOwnHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo para esta categoría.'**
+  String get categoryPrizesOwnHint;
+
+  /// No description provided for @categoryOneLeg.
+  ///
+  /// In es, this message translates to:
+  /// **'solo ida'**
+  String get categoryOneLeg;
+
+  /// No description provided for @categoryOwnSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Propio: {value}'**
+  String categoryOwnSummary(String value);
+
+  /// No description provided for @categoryEventSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Como el evento: {value}'**
+  String categoryEventSummary(String value);
+
+  /// No description provided for @categoryTestsAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué pruebas juega {name}.'**
+  String categoryTestsAbout(String name);
+
+  /// No description provided for @categoryFormatAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se enfrentan los participantes de {name}.'**
+  String categoryFormatAbout(String name);
+
+  /// No description provided for @categoryMatsAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Dónde se juega lo de {name}.'**
+  String categoryMatsAbout(String name);
+
+  /// No description provided for @categoryPrizesAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué medallas se dan en {name}.'**
+  String categoryPrizesAbout(String name);
+
+  /// No description provided for @categoryTiesAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se deshace un empate en la clasificación de {name}.'**
+  String categoryTiesAbout(String name);
+
+  /// No description provided for @categoryTestsOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'En el orden en que se juegan'**
+  String get categoryTestsOrder;
+
+  /// No description provided for @categoryTestUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir {test}'**
+  String categoryTestUp(String test);
+
+  /// No description provided for @categoryTestDown.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar {test}'**
+  String categoryTestDown(String test);
+
+  /// No description provided for @categoryFormatOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'Propio de esta categoría'**
+  String get categoryFormatOwn;
+
+  /// No description provided for @categoryFormatOwnHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos o eliminatoria, y de cuántos.'**
+  String get categoryFormatOwnHint;
+
+  /// No description provided for @categoryFormatOwnTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Formato propio'**
+  String get categoryFormatOwnTitle;
+
+  /// No description provided for @categoryFormatGroupsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos contra todos dentro de cada grupo.'**
+  String get categoryFormatGroupsHint;
+
+  /// No description provided for @categoryMatchesBySize.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo de 3: {three} enfrentamientos · de 4: {four} · de 5: {five}.'**
+  String categoryMatchesBySize(int three, int four, int five);
+
+  /// No description provided for @categoryAsEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Como el evento'**
+  String get categoryAsEvent;
+
+  /// No description provided for @categoryRowAges.
+  ///
+  /// In es, this message translates to:
+  /// **'De {min} a {max} años'**
+  String categoryRowAges(int min, int max);
+
+  /// No description provided for @categoryRowTests.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{sin pruebas} =1{1 prueba} other{{count} pruebas}}'**
+  String categoryRowTests(num count);
+
+  /// No description provided for @categoryRowGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'grupos'**
+  String get categoryRowGroups;
+
+  /// No description provided for @categoryTestAsIs.
+  ///
+  /// In es, this message translates to:
+  /// **'Como la prueba'**
+  String get categoryTestAsIs;
+
+  /// No description provided for @categoryTestOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'Con variante'**
+  String get categoryTestOwn;
 }
 
 class _AppLocalizationsDelegate

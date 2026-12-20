@@ -36,14 +36,14 @@ class SettingsGroupHeading extends StatelessWidget {
 class SettingsTile extends StatelessWidget {
   const SettingsTile({
     super.key,
-    required this.icon,
+    this.icon,
     required this.title,
     required this.hint,
     required this.selected,
     required this.onTap,
   });
 
-  final IconData icon;
+  final IconData? icon;
   final String title;
   final String hint;
   final bool selected;
@@ -79,22 +79,24 @@ class SettingsTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? colors.action
-                        : scheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(AppRadius.l),
+                if (icon != null) ...[
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? colors.action
+                          : scheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(AppRadius.l),
+                    ),
+                    child: Icon(
+                      icon,
+                      size: 22,
+                      color: selected ? colors.onAction : scheme.onSurface,
+                    ),
                   ),
-                  child: Icon(
-                    icon,
-                    size: 22,
-                    color: selected ? colors.onAction : scheme.onSurface,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.m),
+                  const SizedBox(width: AppSpacing.m),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
