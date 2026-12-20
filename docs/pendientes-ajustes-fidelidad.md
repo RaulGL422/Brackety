@@ -13,11 +13,13 @@ Una casilla se marca solo cuando la captura de la app se ve como la propuesta.
 ## Pantallas
 Hecho pero sin casilla completa: categoría (faltan las etiquetas encima de los campos y «Así queda» sin probar con niveles) y lista de categorías (falta el tapiz en la fila).
 - [x] Índice: sin iconos; resúmenes («3 tapices · 3 con encargado», «Por grupo · 1 oro · 1 plata · 2 bronces», «5 personas y el club»); «Clubes».
-- [ ] Evento: título «Evento»; Formato dentro de una tarjeta.
+- [x] Evento: título «Evento»; Formato dentro de una tarjeta.
 - [ ] Reglamento: «Cambiar» y «Quitar» como botones; general vacío en caja discontinua; separadores; nota al pie; «Lo ven:» y «Editar» en cada documento.
 - [ ] Reglamento con un solo deporte: «Reglamento de {deporte}».
 - [ ] Nuevo documento: tarjetas Archivo, Nombre y para qué sirve, Quién puede verlo (los 7 papeles; hoy 2, falta servidor); «Guardar documento» y «Cancelar».
-- [ ] Pruebas: tarjeta «Cómo es el evento»; «Empates en la clasificación» con criterios ordenables y «Si siguen empatados». Las pruebas de cada categoría y su orden pasan a la categoría.
+- [x] Pruebas: tarjeta «Cómo es el evento»; las pruebas de cada categoría pasan a la categoría.
+- [ ] Pruebas › Empates: la app tiene 4 opciones arriba y la propuesta 2 más «Si siguen empatados»; sin ↓ en criterios.
+- [ ] Pruebas: los motivos generales, en tarjeta.
 - [ ] Config. Deporte (un solo deporte): «Deporte del evento», «Editar prueba», «Cambiar prueba».
 - [ ] Prueba: modalidad con tarjetas y «Personas por equipo»; casilla de la última acción; acciones con valor y «Quitar»; escalera «El rival suma», chip «Descalificación», «Quitar la última» y resumen en caja; motivos con dos tarjetas; nota final.
 - [ ] Tapices: una sola tarjeta con número, resumen del tapiz, desplegable de encargado e interruptor «En uso»; estado «Fuera de uso»; nota al pie.
