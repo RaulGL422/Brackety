@@ -299,7 +299,7 @@ final class ChristmasTrophy {
                     event, test.name(), new FormatRules(test.seconds(), test.limit()), test.scoring(), null);
             var reasons = new ArrayList<>(test.forbidden());
             reasons.addAll(ALWAYS_FORBIDDEN);
-            added.setWarningReasons(reasons);
+            added.setWarningReasons(reasons, false);
         }
         var saved = eventRepository.saveAndFlush(event);
         var ids = new HashMap<String, UUID>();

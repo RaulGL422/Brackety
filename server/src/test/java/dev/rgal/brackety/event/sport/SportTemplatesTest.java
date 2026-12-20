@@ -133,8 +133,8 @@ class SportTemplatesTest extends EventApiTest {
     void aTestHasItsOwnSportOnlyWhenTheEventHasSeveral() {
         var club = accountId("club1");
         var scoring = sports.latest("GRAPPLING").rules().scoring();
-        var request = new TestsRequest(List.of(
-                new TestsRequest.Test(null, "Suelo", 300, 0, scoring, null, null, null, null, "GRAPPLING", null)));
+        var request = new TestsRequest(List.of(new TestsRequest.Test(
+                null, "Suelo", 300, 0, scoring, null, null, null, null, "GRAPPLING", null, null)));
 
         assertThatThrownBy(() -> eventTests.update(eventId, club, request)).isInstanceOf(EventException.class);
 
@@ -151,8 +151,8 @@ class SportTemplatesTest extends EventApiTest {
         var saved = eventTests.update(
                 eventId,
                 club,
-                new TestsRequest(List.of(
-                        new TestsRequest.Test(null, "Combate", 60, 15, scoring, null, null, null, null, null, share))));
+                new TestsRequest(List.of(new TestsRequest.Test(
+                        null, "Combate", 60, 15, scoring, null, null, null, null, null, share, null))));
         var event = events.findById(eventId).orElseThrow();
         var category = categoryRepository.findByEventIdOrderByMinAge(eventId).getFirst();
 

@@ -60,6 +60,9 @@ public class Modality {
     @JdbcTypeCode(SqlTypes.JSON)
     private List<String> warningReasons;
 
+    /** With its own reasons, whether the referee gets the event's too. */
+    private boolean includeGeneralReasons;
+
     /**
      * A category's own version of a test (docs/producto/asistente-eventos.md): the test it varies and the category
      * that plays it so. Same name, rest and reasons as its test; its own length, limit and actions.
@@ -169,19 +172,14 @@ public class Modality {
         return warningReasons == null ? null : List.copyOf(warningReasons);
     }
 
-    /** Null: the event's list again. */
-    public void setWarningReasons(List<String> reasons) {
-        warningReasons = reasons == null ? null : ReasonList.clean(reasons);
+    public boolean isIncludeGeneralReasons() {
+        return includeGeneralReasons;
     }
 
-    /** The reasons a referee picks from in a match of {@code modalityId}: its test's own, else the event's. */
-    public static List<String> warningReasons(Event event, UUID modalityId) {
-        return event.modalities().stream()
-                .skip(1)
-                .filter(m -> m.getId().equals(modalityId) && m.warningReasons != null)
-                .findFirst()
-                .map(Modality::getOwnWarningReasons)
-                .orElseGet(event::warningReasons);
+    /** {@code reasons} null: the event's list again, and {@code general} says nothing. */
+    public void setWarningReasons(List<String> reasons, boolean general) {
+        warningReasons = reasons == null ? null : ReasonList.clean(reasons);
+        includeGeneralReasons = reasons != null && general;
     }
 
     /** {@code base}'s version for one category, after the event's other modalities. */
@@ -205,6 +203,7 @@ public class Modality {
         name = base.name;
         minRestSeconds = base.minRestSeconds;
         warningReasons = base.warningReasons;
+        includeGeneralReasons = base.includeGeneralReasons;
         sportCode = base.sportCode;
         tieRules = base.tieRules;
     }

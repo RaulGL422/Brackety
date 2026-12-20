@@ -83,9 +83,8 @@ class _TestPageState extends State<TestPage> {
   late var _ownReasons = widget.initial.warningReasons != null;
   late var _format = widget.initial.format ?? const TestFormat();
   late var _plays = widget.initial.plays ?? const <TestPlay>[];
-  late final _reasons = TextEditingController(
-    text: (widget.initial.warningReasons ?? widget.eventReasons).join('\n'),
-  );
+  late var _reasons = widget.initial.warningReasons ?? widget.eventReasons;
+  late var _generalReasons = widget.initial.includeGeneralReasons;
 
   static const _maxActions = 10;
 
@@ -99,7 +98,6 @@ class _TestPageState extends State<TestPage> {
     _length.dispose();
     _limit.dispose();
     _rest.dispose();
-    _reasons.dispose();
     super.dispose();
   }
 
@@ -162,7 +160,8 @@ class _TestPageState extends State<TestPage> {
       minRestSeconds: int.parse(_rest.text.trim()),
       warningPoints: _ladder.$1,
       warningsToDisqualify: _ladder.$2 ? _ladder.$1.length : 0,
-      warningReasons: _ownReasons ? reasonLines(_reasons.text) : null,
+      warningReasons: _ownReasons ? _reasons : null,
+      includeGeneralReasons: _ownReasons && _generalReasons,
       tieRules: _tie,
     );
     Navigator.of(context).pop(
@@ -324,9 +323,12 @@ class _TestPageState extends State<TestPage> {
       const Divider(height: 1),
       TestReasonFields(
         own: _ownReasons,
-        controller: _reasons,
+        reasons: _reasons,
+        general: _generalReasons,
         eventReasons: widget.eventReasons,
         onOwn: (on) => setState(() => _ownReasons = on),
+        onReasons: (r) => setState(() => _reasons = r),
+        onGeneral: (on) => setState(() => _generalReasons = on),
       ),
     ],
   );

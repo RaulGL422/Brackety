@@ -53,7 +53,10 @@ class TestSetup {
                                         p.matchSeconds(),
                                         p.pointsLimit(),
                                         p.scoring()))
-                                .toList()))
+                                .toList(),
+                        null,
+                        null,
+                        t.includeGeneralReasons()))
                 .toList();
         var created = tests.update(eventId, accountId, new TestsRequest(requested, wildcards));
         if (order != null) {
@@ -91,7 +94,8 @@ class TestSetup {
                     test.getMinRestSeconds(),
                     test.getOwnWarningReasons(),
                     null,
-                    plays));
+                    plays,
+                    test.isIncludeGeneralReasons()));
         }
         return result;
     }

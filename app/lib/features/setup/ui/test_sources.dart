@@ -244,6 +244,7 @@ class _CopyScreenState extends ConsumerState<_CopyScreen> {
     scoring: t.scoring,
     minRestSeconds: t.minRestSeconds,
     warningReasons: t.warningReasons,
+    includeGeneralReasons: t.includeGeneralReasons,
     format: t.format,
     plays: [
       for (final p in t.plays ?? const <TestPlay>[])

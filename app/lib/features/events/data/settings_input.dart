@@ -42,8 +42,3 @@ int? parseAttendancePoints(String text) {
   final value = int.tryParse(text.trim());
   return value == null || value < 0 || value > 100 ? null : value;
 }
-
-List<String> reasonLines(String text) => [
-  for (final r in text.split('\n'))
-    if (r.trim().isNotEmpty) r.trim(),
-];

@@ -475,7 +475,7 @@ public class EventPackageService {
                     new FormatRules(t.matchSeconds(), t.pointsLimit()),
                     t.scoring(),
                     t.minRestSeconds());
-            test.setWarningReasons(t.warningReasons());
+            test.setWarningReasons(t.warningReasons(), Boolean.TRUE.equals(t.includeGeneralReasons()));
             test.setSportCode(t.sportCode());
             test.setTieRules(t.tieRules());
         }
@@ -910,7 +910,8 @@ public class EventPackageService {
                                 t.isVariant() ? null : rulebookEntry(testBooks.get(t.getId())),
                                 t.isVariant() ? categoryNames.get(t.getCategoryId()) : null,
                                 t.getSportCode(),
-                                t.getTieRules()))
+                                t.getTieRules(),
+                                t.isIncludeGeneralReasons() ? Boolean.TRUE : null))
                         .toList(),
                 eventOptions.sharedMats() ? Boolean.TRUE : null,
                 eventOptions.podium().equals(PodiumRules.DEFAULT) ? null : eventOptions.podium(),

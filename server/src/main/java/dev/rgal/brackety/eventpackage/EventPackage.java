@@ -149,7 +149,9 @@ public record EventPackage(
             String sportCode,
 
             @JsonInclude(JsonInclude.Include.NON_NULL) @Valid
-            PodiumRules tieRules) {}
+            PodiumRules tieRules,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean includeGeneralReasons) {}
 
     /** A club's own sport the event plays («Crear deporte»): the other server does not have it. */
     public record SportEntry(

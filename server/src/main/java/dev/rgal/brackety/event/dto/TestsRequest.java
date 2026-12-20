@@ -38,7 +38,8 @@ public record TestsRequest(@NotNull @Size(max = 20) List<@NotNull @Valid Test> t
             @Valid Format format,
             @Size(max = 30) List<@NotNull @Valid Play> plays,
             @Size(max = 40) String sportCode,
-            @Valid PodiumRules tieRules) {
+            @Valid PodiumRules tieRules,
+            Boolean includeGeneralReasons) {
 
         public Test(
                 UUID id,
@@ -61,6 +62,7 @@ public record TestsRequest(@NotNull @Size(max = 20) List<@NotNull @Valid Test> t
                     format,
                     plays,
                     null,
+                    null,
                     null);
         }
 
@@ -72,7 +74,19 @@ public record TestsRequest(@NotNull @Size(max = 20) List<@NotNull @Valid Test> t
                 ScoringRules scoring,
                 Integer minRestSeconds,
                 List<String> warningReasons) {
-            this(id, name, matchSeconds, pointsLimit, scoring, minRestSeconds, warningReasons, null, null, null, null);
+            this(
+                    id,
+                    name,
+                    matchSeconds,
+                    pointsLimit,
+                    scoring,
+                    minRestSeconds,
+                    warningReasons,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null);
         }
     }
 

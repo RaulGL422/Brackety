@@ -14,6 +14,7 @@ class EventTest {
     required this.scoring,
     this.minRestSeconds,
     this.warningReasons,
+    this.includeGeneralReasons = false,
     this.variantOf,
     this.categoryId,
     this.format,
@@ -44,6 +45,7 @@ class EventTest {
     scoring: json['scoring'] as Map<String, dynamic>,
     minRestSeconds: json['minRestSeconds'] as int?,
     warningReasons: (json['warningReasons'] as List?)?.cast<String>(),
+    includeGeneralReasons: json['includeGeneralReasons'] as bool? ?? false,
   );
 
   /// A new test on the event's own rules, with a single +1.
@@ -70,6 +72,9 @@ class EventTest {
   /// Its own warning reasons; null follows the event's list.
   final List<String>? warningReasons;
 
+  /// With its own list, whether the referee gets the event's too.
+  final bool includeGeneralReasons;
+
   /// A category's variant (docs/producto/asistente-eventos.md): the test it varies and the
   /// category that plays it so. Null on a test itself.
   final String? variantOf;
@@ -95,6 +100,7 @@ class EventTest {
     scoring: scoring,
     minRestSeconds: minRestSeconds,
     warningReasons: warningReasons,
+    includeGeneralReasons: includeGeneralReasons,
     format: format,
     plays: plays,
     sportCode: sportCode,
@@ -128,6 +134,7 @@ class EventTest {
     required bool pointsAfterTime,
     required int? minRestSeconds,
     required List<String>? warningReasons,
+    required bool includeGeneralReasons,
     required List<int> warningPoints,
     required int warningsToDisqualify,
     required PodiumRules? tieRules,
@@ -142,6 +149,7 @@ class EventTest {
     pointsLimit: pointsLimit,
     minRestSeconds: minRestSeconds,
     warningReasons: warningReasons,
+    includeGeneralReasons: includeGeneralReasons,
     scoring: {
       ...scoring,
       'warningPoints': warningPoints,
@@ -161,6 +169,7 @@ class EventTest {
     'scoring': scoring,
     'minRestSeconds': minRestSeconds,
     'warningReasons': warningReasons,
+    'includeGeneralReasons': includeGeneralReasons,
     'sportCode': sportCode,
     'tieRules': tieRules?.sendable.toJson(),
     if (format != null) 'format': format!.toJson(),

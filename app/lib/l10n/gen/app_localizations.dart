@@ -10224,18 +10224,6 @@ abstract class AppLocalizations {
   /// **'Motivos'**
   String get testReasons;
 
-  /// No description provided for @testReasonsHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Uno por línea. «Otro» siempre se puede escribir a mano.'**
-  String get testReasonsHint;
-
-  /// No description provided for @testReasonsInvalid.
-  ///
-  /// In es, this message translates to:
-  /// **'Hasta 20 motivos de 60 letras como mucho'**
-  String get testReasonsInvalid;
-
   /// No description provided for @testRulebookTitle.
   ///
   /// In es, this message translates to:
@@ -14993,6 +14981,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{Tapiz {mats}} other{Tapices {mats}}}'**
   String categoryRowMats(int count, String mats);
+
+  /// No description provided for @testReasonsAlsoGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver también las generales'**
+  String get testReasonsAlsoGeneral;
 }
 
 class _AppLocalizationsDelegate

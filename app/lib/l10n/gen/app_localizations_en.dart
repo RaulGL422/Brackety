@@ -6550,13 +6550,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testReasons => 'Reasons';
 
   @override
-  String get testReasonsHint =>
-      'One per line. «Other» can always be typed by hand.';
-
-  @override
-  String get testReasonsInvalid => 'Up to 20 reasons of at most 60 letters';
-
-  @override
   String get testRulebookTitle => 'Rulebook of the test';
 
   @override
@@ -9627,4 +9620,7 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get testReasonsAlsoGeneral => 'Also show the general ones';
 }
