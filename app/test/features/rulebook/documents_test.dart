@@ -86,9 +86,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(CheckboxListTile, 'Mat manager'));
-      await tester.ensureVisible(find.text('Save'));
+      await tester.ensureVisible(find.text('Save document'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save'));
+      await tester.tap(find.text('Save document'));
       await tester.pumpAndSettle();
 
       expect(repository.name, 'Horarios');

@@ -9045,7 +9045,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get documentDescription => 'Descripción (opcional)';
 
   @override
-  String get documentWho => 'Quién lo ve';
+  String get documentWho => 'Quién puede verlo';
 
   @override
   String get documentAll => 'Todo el personal';
@@ -9057,7 +9057,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get documentFileRequired => 'Elige el PDF del documento';
 
   @override
-  String get documentSave => 'Guardar';
+  String get documentSave => 'Guardar documento';
 
   @override
   String get documentSaved => 'Documento guardado';

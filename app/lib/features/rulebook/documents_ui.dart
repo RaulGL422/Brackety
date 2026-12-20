@@ -162,21 +162,30 @@ class _DocumentRow extends StatelessWidget {
               constraints: const BoxConstraints(
                 minHeight: AppSizes.touchTarget,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
+                spacing: AppSpacing.m,
                 children: [
                   const Icon(Icons.insert_drive_file_outlined),
-                  Text(
-                    document.name,
-                    style: text.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          document.name,
+                          style: text.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (document.description.isNotEmpty)
+                          Text(document.description, style: text.bodyMedium),
+                        Text(
+                          l10n.documentSeenBy(
+                            _audienceText(l10n, document.audience),
+                          ),
+                          style: text.bodySmall,
+                        ),
+                      ],
                     ),
-                  ),
-                  if (document.description.isNotEmpty)
-                    Text(document.description, style: text.bodyMedium),
-                  Text(
-                    l10n.documentSeenBy(_audienceText(l10n, document.audience)),
-                    style: text.bodySmall,
                   ),
                 ],
               ),

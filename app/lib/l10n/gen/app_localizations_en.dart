@@ -8957,7 +8957,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentDescription => 'Description (optional)';
 
   @override
-  String get documentWho => 'Who sees it';
+  String get documentWho => 'Who can see it';
 
   @override
   String get documentAll => 'All the staff';
@@ -8969,7 +8969,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentFileRequired => 'Choose the document\'s PDF';
 
   @override
-  String get documentSave => 'Save';
+  String get documentSave => 'Save document';
 
   @override
   String get documentSaved => 'Document saved';

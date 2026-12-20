@@ -13947,7 +13947,7 @@ abstract class AppLocalizations {
   /// No description provided for @documentWho.
   ///
   /// In es, this message translates to:
-  /// **'Quién lo ve'**
+  /// **'Quién puede verlo'**
   String get documentWho;
 
   /// No description provided for @documentAll.
@@ -13971,7 +13971,7 @@ abstract class AppLocalizations {
   /// No description provided for @documentSave.
   ///
   /// In es, this message translates to:
-  /// **'Guardar'**
+  /// **'Guardar documento'**
   String get documentSave;
 
   /// No description provided for @documentSaved.

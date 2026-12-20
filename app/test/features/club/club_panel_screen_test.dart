@@ -2118,6 +2118,39 @@ void main() {
       findsOneWidget,
     );
   });
+
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('«Tapices» is a row a mat on $device', (tester) async {
+      await pumpPanel(tester, size, at: '/events/e1/club/settings/mats');
+
+      expect(find.text('4-7, 8-11 · 2 groups · playing'), findsOneWidget);
+      expect(find.text('No groups'), findsOneWidget);
+      expect(find.text('In use'), findsNWidgets(2));
+      // The account under the name the club gave.
+      expect(find.text('Juan Pérez'), findsOneWidget);
+      expect(find.text('arbitro1'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a person\'s page is titled with their name, or account', (
+    tester,
+  ) async {
+    await pumpPanel(
+      tester,
+      sizes['phone']!,
+      at: '/events/e1/club/settings/staff/r1',
+    );
+    expect(find.widgetWithText(AppBar, 'Juan Pérez'), findsOneWidget);
+
+    router.go('/events/e1/club/settings/staff/h1');
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'ayudante1'), findsOneWidget);
+
+    router.go('/events/e1/club/settings/staff/new');
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Add person'), findsOneWidget);
+  });
 }
 
 /// Answers any download with a small file named by Content-Disposition, like the API.

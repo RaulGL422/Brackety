@@ -1,6 +1,7 @@
 import 'package:brackety/core/settings_style.dart';
 import 'package:brackety/features/club/ui/podium_fields.dart';
 import 'package:brackety/features/club/ui/prizes_by_category.dart';
+import 'package:brackety/features/club/ui/test_format_section.dart';
 import 'package:brackety/features/events/data/event_category.dart';
 import 'package:brackety/features/events/data/event_test.dart';
 import 'package:brackety/features/events/data/my_event.dart';
@@ -207,6 +208,32 @@ void main() {
     await tap(tester, find.byTooltip('more'));
     await tap(tester, find.byTooltip('more'));
     expect(value, 3);
+  });
+
+  testWidgets('a test alone or in teams, with its people only for teams', (
+    tester,
+  ) async {
+    var format = const TestFormat();
+    await show(
+      tester,
+      sizes['phone']!,
+      StatefulBuilder(
+        builder: (context, setState) => TestFormatSection(
+          format: format,
+          onChanged: (f) => setState(() => format = f),
+        ),
+      ),
+    );
+    expect(find.text('Only with “Teams”.'), findsOneWidget);
+    await tap(tester, find.byTooltip('People per team: one more'));
+    expect(format.teamSize, isNull);
+
+    await tap(tester, find.byType(Radio<bool>).last);
+    expect(format.teamSize, 3);
+    await tap(tester, find.byTooltip('People per team: one more'));
+    expect(format.teamSize, 4);
+    await tap(tester, find.byType(Radio<bool>).first);
+    expect(format.teamSize, isNull);
   });
 
   test('the kinds of helper, in the design\'s order, each one itself', () {
