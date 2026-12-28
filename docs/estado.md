@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-15. Única fuente de "qué está hecho". El detalle de cada cosa vive en su doc; aquí solo el estado.
+Última actualización: 2026-12-28. Única fuente de "qué está hecho". El detalle de cada cosa vive en su doc; aquí solo el estado.
 
 - **Momento**: Fase 1 de la liga jugada el 2026-11-14 con éxito. Pausa para organizarse y limpiar (`producto/roadmap.md`).
-- **Próximos hitos**: competición el 2026-12-20 y Fase 2 el 2027-01-24.
-- **Producción**: v0.9.0 en la Pi (`brackety.rgal.dev`, desplegada el 2026-12-02, #232); v0.10.0 etiquetada (#244), pendiente de desplegar. Todo lo de abajo está fusionado en `development` salvo que diga otra cosa.
+- **Próximo hito**: Fase 2 el 2027-01-24.
+- **Producción**: v0.13.0 en la Pi (`brackety.rgal.dev`, #336). Todo lo de abajo está fusionado en `development` salvo que diga otra cosa.
 
 Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba a mano de Raul, lista en `pendientes.md`) · **cerrado**.
 
@@ -42,7 +42,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | Módulo | Estado | Nota |
 |---|---|---|
 | `infra-deploy` | cerrado (2026-10-30) | |
-| `entornos` | en curso | Producción y debug en la Pi |
+| `entornos` | en pruebas | Producción y debug en la Pi |
 | `auth` | en pruebas | Tareas 1-9 de 9; registro, contraseña y QR rediseñados; Mi cuenta y Ajustes de la app, por páginas (#219) |
 | `perfiles-menores` | pendiente | |
 | `legal-paginas` | en pruebas | Pasos 1-2, puerta legal (#198) y nueva aceptación si cambia un texto (#199), páginas rediseñadas |
