@@ -60,7 +60,6 @@ Todo está fusionado; falta comprobarlo en debug o en la Pi.
 - [ ] Descargas: CSV por categoría (#108), PDF (#110), nombres de archivo (#132).
 - [ ] Fase: comenzar, finalizar con pendientes, reabrir con motivo y correo del día siguiente (#129).
 - [ ] Personal: dar y quitar permisos; ayudante solo de mirar, otro solo de alumnos, encargado que hace grupos (#130, #131). Invitar a un email real con Resend (#122).
-- [ ] Debug: cargar `yoseikan-f1` en una fecha simulada, copia, cambio y restaurar (#115, #117); `./deploy.sh debug` y `debug-stop` sin tocar producción.
 - [ ] Banner de arranque del servidor (#128) y rediseño neutro en las pantallas de la F1.
 - [ ] Campana del marcador con un iPhone en silencio.
 - [ ] Cambio de prueba (#316): en `trofeo-navidad-grupos`, acabar la 1.ª prueba de un grupo y abrir su siguiente combate (aviso, vibración, «Empezar»); Mi tapiz avisa y, con dos categorías, la cola va en orden.

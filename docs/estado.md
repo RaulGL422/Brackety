@@ -42,7 +42,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | Módulo | Estado | Nota |
 |---|---|---|
 | `infra-deploy` | cerrado (2026-10-30) | |
-| `entornos` | en pruebas | Producción y debug en la Pi |
+| `entornos` | cerrado (2026-12-28) | Producción y debug en la Pi |
 | `auth` | en pruebas | Tareas 1-9 de 9; registro, contraseña y QR rediseñados; Mi cuenta y Ajustes de la app, por páginas (#219) |
 | `perfiles-menores` | pendiente | |
 | `legal-paginas` | en pruebas | Pasos 1-2, puerta legal (#198) y nueva aceptación si cambia un texto (#199), páginas rediseñadas |
