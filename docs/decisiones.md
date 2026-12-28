@@ -29,3 +29,4 @@ Anteriores:
 - 2026-12-20 · Un documento se comparte con los 7 tipos de ayudante: cada persona es del tipo que coincide con sus permisos (sin contar «Ver»); con permisos propios, de los tipos que cubre del todo; si ninguno y puede ver, «Solo mirar» · propuesto por Claude, Raul por confirmar.
 - 2026-12-20 · Un grupo que entra en un tapiz no espera a que el ya empezado acabe (el recomendado pone primero a quien no ha combatido): no se cambia; se avisa en el evento y el encargado elige a mano. · Caso poco probable y cambiar el orden arriesga el algoritmo.
 - 2026-12-28 · La API de debug queda fuera de Cloudflare Access; web y admin de debug, dentro · elegido por Raul (propuesta de Claude): los datos son ficticios y con Access la app Android de debug no conectaría.
+- 2026-12-28 · nginx sigue en la rama 1.31 (*mainline*), no en la 1.30 (*stable*) · elegido por Raul (propuesta de Claude): funciona, usamos muy poco de nginx y ambas reciben los arreglos de seguridad.
