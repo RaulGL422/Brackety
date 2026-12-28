@@ -4,7 +4,7 @@ paths: ["deploy/**", ".github/**", "**/Dockerfile", "**/*.Dockerfile", "**/*.sh"
 # Reglas de infraestructura (Docker, CI, scripts)
 
 ## Imágenes y CI
-- Imágenes base con versión exacta (`postgres:18.6-alpine`, nunca `latest` ni solo mayor). Las actualiza Dependabot.
+- Imágenes base con versión exacta (`postgres:18.7-alpine`, nunca `latest` ni solo mayor). Las actualiza Dependabot.
 - Acciones de GitHub de terceros fijadas por SHA con la versión en comentario (`uses: x/y@<sha> # v1.2.3`); las de `actions/*` también en jobs con permisos de escritura.
 - `permissions` mínimos por workflow y por job. Secretos solo en GitHub Secrets / Variables.
 - Etapas de build con `--platform=$BUILDPLATFORM` cuando el resultado no depende de la arquitectura.

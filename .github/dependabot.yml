@@ -37,6 +37,10 @@ updates:
     groups:
       docker-compose:
         patterns: ["*"]
+    ignore:
+      # A new major does not start on the existing data: it needs a dump and restore, planned by hand.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
