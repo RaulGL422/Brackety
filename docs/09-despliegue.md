@@ -48,7 +48,7 @@ Tras un reinicio todo vuelve solo: Docker arranca con el sistema y los servicios
 
 ## Debug en la misma Pi (`modulos/entornos.md`)
 Otro proyecto de compose (`brackety-debug`) con su BD, sus puertos (8090-8092), su túnel y límites de CPU y memoria.
-1. **Cloudflare**: un **segundo túnel** con `brackety-debug` → `http://web:80`, `brackety-debug-api` → `http://api:8080`, `brackety-debug-admin` → `http://admin:80`. Una aplicación de Access que cubra `brackety-debug` y `brackety-debug-admin`; la API queda fuera (`modulos/entornos.md`).
+1. **Cloudflare**: un **segundo túnel** con `brackety-debug` → `http://web:80`, `brackety-debug-api` → `http://api:8080`, `brackety-debug-admin` → `http://admin:80`. Una aplicación de Access que cubra `brackety-debug` y `brackety-debug-admin`; la API queda fuera (`modulos/entornos.md`), solo con el límite de peticiones propio (`RATE_LIMIT_*`): la regla de Cloudflare no la cubre.
 2. **GitHub** (Settings → Variables): `DEBUG_API_BASE_URL=https://brackety-debug-api.rgal.dev` y `DEBUG_ADMIN_API_BASE_URL=https://brackety-debug-admin.rgal.dev`. Cada push a `development` publica las imágenes `dev` (api con escenarios, admin con la pestaña Escenarios).
 3. **Pi**: `sudo mkdir -p /mnt/ssd/brackety-debug/pgdata`, `cp .env.debug.example .env.debug`, rellenarlo (BD, `JWT_SECRET` y superadmin **propios**, token del segundo túnel, Access) y `chmod 600 .env.debug`.
 4. `./deploy.sh debug` (mismo pull, espera y rollback que producción; se niega si comparte `JWT_SECRET`).
