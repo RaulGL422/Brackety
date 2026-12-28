@@ -27,7 +27,7 @@ Línea de infraestructura; puede ir en paralelo con la etapa 2 (otro worktree).
 3. Cloudflare: túnel, hostnames, Access para admin y rate limiting de auth.
 4. Emails reales (Resend), `privacidad@rgal.dev` y `PRIVACY_CONTACT_EMAIL`.
 5. Google OAuth (web y Android) y keystore propio para la APK.
-6. Entorno **debug** en la Pi, con su URL y escenarios en el superadmin (`modulos/entornos.md`).
+6. Entorno **debug** en la Pi, con su URL y escenarios en el superadmin (`modulos/entornos.md`): hecho.
 7. `DEMO_ACCOUNTS_ENABLED=false` y fuera las cuentas genéricas en producción.
 8. Release `vX.Y.Z` con la batería completa.
 
