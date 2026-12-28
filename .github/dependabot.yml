@@ -28,6 +28,10 @@ updates:
     groups:
       docker:
         patterns: ["*"]
+    ignore:
+      # The image runs the Java the tests and pom.xml use: a new major changes all of them at once, by hand.
+      - dependency-name: eclipse-temurin
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker-compose
     directory: /deploy

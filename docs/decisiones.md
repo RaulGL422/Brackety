@@ -30,3 +30,4 @@ Anteriores:
 - 2026-12-20 · Un grupo que entra en un tapiz no espera a que el ya empezado acabe (el recomendado pone primero a quien no ha combatido): no se cambia; se avisa en el evento y el encargado elige a mano. · Caso poco probable y cambiar el orden arriesga el algoritmo.
 - 2026-12-28 · La API de debug queda fuera de Cloudflare Access; web y admin de debug, dentro · elegido por Raul (propuesta de Claude): los datos son ficticios y con Access la app Android de debug no conectaría.
 - 2026-12-28 · nginx sigue en la rama 1.31 (*mainline*), no en la 1.30 (*stable*) · elegido por Raul (propuesta de Claude): funciona, usamos muy poco de nginx y ambas reciben los arreglos de seguridad.
+- 2026-12-28 · La imagen de la API vuelve a Java 25 (LTS) y Dependabot no propone mayores de Java · elegido por Raul (propuesta de Claude): la 27 entró en una PR agrupada y los tests corren con la 25.
