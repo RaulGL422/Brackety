@@ -22,4 +22,4 @@ Cuadro en directo, editor de siembra, historial de amistosos.
 Cuadros de 2 a 64, byes, doble eliminación, repesca, semilla reproducible, reasignación si un participante se retira.
 
 ## Estado
-Pendiente. Investigar formatos al llegar.
+En curso. Hecho: torneo por grupos con varias pruebas y podios (`../producto/competicion-2026-12-20.md`). Falta: eliminatoria. Investigar formatos al llegar.

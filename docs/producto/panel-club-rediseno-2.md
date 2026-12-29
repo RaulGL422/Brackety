@@ -43,5 +43,4 @@ Sigue a `panel-club-rediseno.md`. Lienzo aprobado por Raul el 2026-12-08 («esta
 - App: `podium_rules_test.dart`, `club_redesign_test.dart` (podio, resultados por grupos, combates repartidos, diálogo del encargado, plantilla; 3 tamaños y texto al 200 %), `club_panel_screen_test.dart`.
 
 ## Estado
-- Hecho en la rama; pendiente de probar a mano (`pendientes.md`).
-- Después, en otra rama: «Encargado» pasa a «Encargado» en código, textos y BD.
+Cerrado (#252), usado en el Trofeo. «Árbitro» pasó a «Encargado» en #251.

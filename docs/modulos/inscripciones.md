@@ -32,4 +32,4 @@ Lista de inscritos con filtros, escáner de QR, ficha de inscripción, bandeja d
 Cada vía de inscripción, estados, historial de pagos, categoría por fecha de corte, menores pendientes.
 
 ## Estado
-Pendiente.
+En curso. Hecho: inscribir a mano, importar CSV y pagado / no pagado. Falta: que se inscriba el alumno, sus estados y el historial de pagos.

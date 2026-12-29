@@ -27,7 +27,7 @@ Veredicto: no sobran muchos. La complejidad real está dentro (dos caminos indiv
 |---|---|---|---|
 | E1 | Quitar las 7 descargas fijas de `StandingsController` (`export/*.csv`, `.zip`, `.pdf`) y su enum en `club_repository.dart`; la app usa las hojas a medida, que ya las cubren todas. `export/full` se queda | 7 endpoints, ~300 líneas, parte del oro | Cuando Raul dé por buenas las exportaciones a medida |
 | E2 | Un solo «mover combate» (`/matches/{id}/move` del encargado y `/control/matches/{id}/mat` del club) que decida por permisos | 1 endpoint | Con L4 (panel único) |
-| E3 | `rulebook/info` e `import/available` como campos de `settings` | 2 endpoints y 2 lecturas al abrir Configuración | Con el rediseño de Configuración (`eventos-ux.md`) |
+| E3 | `rulebook/info` e `import/available` como campos de `settings` | 2 endpoints y 2 lecturas al abrir Configuración | Con el rediseño de Configuración (`../historico/eventos-ux.md`) |
 
 ## Cómo se contó
 `grep` de `@(Get|Post|Put|Patch|Delete)Mapping` en `server/src/main`. El uso desde la app no se puede contar con `grep` de la ruta: los clientes la construyen por partes (`'${_path(id)}/sheets'`).

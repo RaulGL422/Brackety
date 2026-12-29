@@ -1,5 +1,7 @@
 # Panel del club: rediseño tras el montaje del Trofeo
 
+**Cerrado** (#250, #253, #261), usado en el Trofeo. El menú y Ajustes cambiaron después (`ajustes-rediseno.md`).
+
 Pedido por Raul (2026-12-07) y aprobado en bloque («todo lo apruebo»). Rama `feat/trofeo-pantallas`. Sistema de diseño: `07-diseno.md` (neutro, tinta, acción violeta; color solo para estados). Referencias: guía de ajustes de Android (agrupar, subpantallas a partir de 15 ajustes, títulos concretos), patrones de importación de CSV (plantilla, validar al subir, error por fila con su arreglo, vista previa antes de guardar) y asistentes por pasos (paso actual visible, errores en su paso, no al final).
 
 ## 1. Pestañas
