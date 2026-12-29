@@ -13,6 +13,7 @@ class Phase {
   const Phase({
     required this.state,
     this.pendingMatches = 0,
+    this.waitingGroups = 0,
     this.privacyContact = true,
     this.startedAt,
     this.finishedAt,
@@ -21,6 +22,7 @@ class Phase {
   factory Phase.fromJson(Map<String, dynamic> json) => Phase(
     state: PhaseState.fromWire(json['state']),
     pendingMatches: json['pendingMatches'] as int? ?? 0,
+    waitingGroups: json['waitingGroups'] as int? ?? 0,
     privacyContact: json['privacyContact'] as bool? ?? true,
     startedAt: _time(json['startedAt']),
     finishedAt: _time(json['finishedAt']),
@@ -33,6 +35,9 @@ class Phase {
 
   /// What finishing now leaves unplayed.
   final int pendingMatches;
+
+  /// Groups made and never sent to a mat.
+  final int waitingGroups;
 
   /// Without one on the server the phase cannot start (the legal gate).
   final bool privacyContact;

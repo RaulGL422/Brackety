@@ -93,7 +93,7 @@ public class EventTestService {
                 event,
                 eventCategories,
                 new HashSet<>(categories.findInUse(eventId)),
-                eventRepository::hasStartedMatchesOf);
+                eventRepository::changeTestOfMatches);
         plays.variants(requested, bases);
         eventRepository.flush();
         plays.plays(requested, bases);
@@ -104,7 +104,7 @@ public class EventTestService {
         return event.modalities().stream().skip(1).map(TestResponse::of).toList();
     }
 
-    /** A new test goes last; one kept changes in place, its rules only while none of its matches has started. */
+    /** A new test goes last; one kept changes in place: its matches already started keep their {@link StartedRules}. */
     private Modality saveTest(Event event, Map<UUID, Modality> current, TestsRequest.Test t) {
         var individual = new FormatRules(t.matchSeconds(), t.pointsLimit());
         if (t.id() == null) {
@@ -115,12 +115,6 @@ public class EventTestService {
             return test;
         }
         var test = current.get(t.id());
-        var sameRules = individual.equals(test.individual()) && t.scoring().equals(test.scoring());
-        // Its matches already played keep the rules they were scored by.
-        if (!sameRules && eventRepository.hasStartedMatchesOf(test.getId())) {
-            throw EventException.conflict(
-                    "TEST_RULES_LOCKED", "A test with matches already started only changes its name.");
-        }
         if (!Objects.equals(blankToNull(t.sportCode()), test.getSportCode())
                 && eventRepository.hasStartedMatchesOf(test.getId())) {
             throw EventException.conflict("TEST_SPORT_LOCKED", "A test with matches already started keeps its sport.");

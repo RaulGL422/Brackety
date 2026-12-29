@@ -156,10 +156,8 @@ void main() {
       expect(group.ghostTeams, [
         ['p9', 'p10', 'p11'],
       ]);
-      // A group of teams has no mat: its matches go to the free mats.
       expect(find.text('Group 1 created'), findsOneWidget);
       expect(find.text('Team 1'), findsWidgets);
-      expect(find.textContaining('Goes to'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

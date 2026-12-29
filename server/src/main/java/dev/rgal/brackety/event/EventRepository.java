@@ -45,11 +45,6 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
             nativeQuery = true)
     boolean hasGroupsOrTeams(UUID eventId);
 
-    @Query(
-            value = "select exists(select 1 from fight_match where event_id = :eventId and status = :status)",
-            nativeQuery = true)
-    boolean hasMatchIn(UUID eventId, String status);
-
     /** Matches nobody will play once the phase finishes: pending, never started. */
     @Query(
             value = "select count(*) from fight_match where event_id = :eventId and status = 'PENDING'",
@@ -65,19 +60,36 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
     @Query(value = "select min(created_at) from fight_group where event_id = :eventId", nativeQuery = true)
     Instant firstGroupAt(UUID eventId);
 
+    /** Both in one read: every device asks for the phase every few seconds. */
+    @Query(
+            value = "select (select count(*) from fight_match where event_id = :eventId and status = 'PENDING')"
+                    + " as pendingMatches,"
+                    + " (select count(*) from fight_group where event_id = :eventId and waiting) as waitingGroups",
+            nativeQuery = true)
+    Unplayed countUnplayed(UUID eventId);
+
+    /** What finishing the phase now leaves unplayed; {@code waitingGroups}: made and never sent to a mat. */
+    interface Unplayed {
+        int getPendingMatches();
+
+        int getWaitingGroups();
+    }
+
     /** Started phases whose day is over and that nobody finished. */
     @Query("select e from Event e where e.startedAt is not null and e.finishedAt is null and e.eventDate < :today")
     List<Event> findOpenBefore(LocalDate today);
 
     @Query(
-            value = "select exists(select 1 from fight_match where event_id = :eventId and status <> 'PENDING')",
-            nativeQuery = true)
-    boolean hasStartedMatches(UUID eventId);
-
-    @Query(
             value = "select exists(select 1 from fight_match where modality_id = :modalityId and status <> 'PENDING')",
             nativeQuery = true)
     boolean hasStartedMatchesOf(UUID modalityId);
+
+    @Modifying(flushAutomatically = true)
+    @Query(
+            value = "update fight_match m set modality_id = :to from fight_group g"
+                    + " where g.id = m.group_id and g.category_id = :categoryId and m.modality_id = :from",
+            nativeQuery = true)
+    void changeTestOfMatches(UUID categoryId, UUID from, UUID to);
 
     @Query(value = "select exists(select 1 from fight_group where mat_id in (:matIds))", nativeQuery = true)
     boolean hasGroupsOnMats(Collection<UUID> matIds);

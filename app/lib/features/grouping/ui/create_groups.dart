@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/api_error.dart';
-import '../../match/ui/mat_label.dart';
 import '../../phase/ui/phase_bar.dart';
 import '../data/grouping_repository.dart';
 import '../state/group_draft.dart';
@@ -27,17 +26,15 @@ import 'group_created_dialog.dart';
       : (category.minGroupSize, category.maxGroupSize);
 }
 
-/// Sends the group to [matId], or to the mat the server picks if null, and shows it big: its number,
-/// [category], mat and [members], with how many are [left] without a group. Calls [refresh] after
-/// creating it or on a conflict (someone else took a participant or team, or the mat lost its mat
-/// manager); returns whether it was created.
+/// Makes the group, which waits to be sent to a mat, and shows it big: its number, [category] and
+/// [members], with how many are [left] without a group. Calls [refresh] after creating it or on a
+/// conflict (someone else took a participant or team); returns whether it was created.
 Future<bool> createGroup(
   BuildContext context,
   WidgetRef ref, {
   required String eventId,
   required String categoryId,
   required DraftGroup group,
-  required String? matId,
   required VoidCallback refresh,
   required String label,
   required List<CreatedMember> members,
@@ -49,26 +46,14 @@ Future<bool> createGroup(
   try {
     final created = await ref
         .read(groupingRepositoryProvider)
-        .create(eventId, categoryId, group, matId: matId);
+        .create(eventId, categoryId, group);
     refresh();
+    ref.invalidate(waitingGroupsProvider(eventId));
     if (!context.mounted) return true;
-    if (created.groupIds.length != 1) {
-      final groups = created.groupNumbers.map(l10n.draftGroup).join(', ');
-      toasts.show(
-        l10n.groupsCreatedOn(
-          l10n.groupsCreatedTitle(created.groupNumbers.length),
-          groups,
-          matLabel(l10n, created.matNumber),
-        ),
-        kind: ToastKind.success,
-      );
-      return true;
-    }
     final choice = await showGroupCreated(
       context,
       number: created.groupNumbers.single,
       category: category,
-      matNumber: created.matNumber,
       members: members,
       left: left,
       canUndo: true,
@@ -96,7 +81,7 @@ Future<bool> createGroup(
           .read(helperQueueProvider.notifier)
           .add(
             path: GroupingRepository.groupsPath(eventId),
-            body: GroupingRepository.groupBody(categoryId, group, matId: matId),
+            body: GroupingRepository.groupBody(categoryId, group),
             label: label,
             people: [
               if (!group.ofTeams) ...group.members,
@@ -116,7 +101,6 @@ Future<bool> createGroup(
               'MEASURES_MISSING' => l10n.measuresMissingError,
               'PHASE_NOT_STARTED' => l10n.phaseNotStartedError,
               'PHASE_FINISHED' => l10n.phaseFinishedError,
-              'MAT_DISABLED' => l10n.groupsMatDisabled,
               _ => l10n.groupsConflict,
             }
           : l10n.groupsError,
@@ -174,5 +158,6 @@ Future<void> undoGroup(
       kind: ToastKind.error,
     );
   }
+  ref.invalidate(waitingGroupsProvider(eventId));
   refresh();
 }

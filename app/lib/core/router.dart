@@ -24,6 +24,7 @@ import '../features/group_standings/ui/podiums_screen.dart';
 import '../features/grouping/ui/categories_screen.dart';
 import '../features/grouping/ui/group_builder_screen.dart';
 import '../features/grouping/ui/team_category_screen.dart';
+import '../features/grouping/ui/waiting_groups.dart';
 import '../features/home/ui/events_screen.dart';
 import '../features/importing/ui/import_screen.dart';
 import '../features/league/ui/league_routes.dart';
@@ -326,6 +327,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       ...leagueRoutes(),
       ...clubPanelRoutes(),
+      GoRoute(
+        path: '/events/:eventId/waiting-groups',
+        builder: (_, state) => WaitingGroupsScreen(
+          eventId: longId(state.pathParameters['eventId']!),
+        ),
+      ),
       GoRoute(
         path: '/events/:eventId/mat-groups',
         builder: (_, state) =>

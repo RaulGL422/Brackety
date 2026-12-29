@@ -120,14 +120,19 @@ Future<void> finishPhase(
   Phase phase,
 ) async {
   final texts = PhaseTexts.of(context, ref, eventId);
+  final unsent = phase.waitingGroups;
   final confirmed = await confirmAction(
     context,
     title: texts.finishTitle,
-    body: phase.pendingMatches > 0
-        ? texts.finishPending(phase.pendingMatches)
-        : texts.finishBody,
+    body: [
+      if (unsent > 0)
+        AppLocalizations.of(context).phaseFinishWaitingGroups(unsent),
+      phase.pendingMatches > 0
+          ? texts.finishPending(phase.pendingMatches)
+          : texts.finishBody,
+    ].join(' '),
     confirmLabel: texts.finish,
-    destructive: phase.pendingMatches > 0,
+    destructive: phase.pendingMatches > 0 || unsent > 0,
   );
   if (!confirmed || !context.mounted) return;
   await _runPhase(context, ref, eventId, (r) => r.finish(eventId));

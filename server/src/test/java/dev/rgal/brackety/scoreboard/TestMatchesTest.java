@@ -13,6 +13,7 @@ import dev.rgal.brackety.eventpackage.EventPackage;
 import dev.rgal.brackety.eventpackage.EventPackageService;
 import dev.rgal.brackety.participant.Participant;
 import dev.rgal.brackety.participant.ParticipantRepository;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -164,29 +165,112 @@ class TestMatchesTest extends EventApiTest {
     }
 
     @Test
-    void aCategoryWithGroupsKeepsItsTestsAndAPlayedTestItsRules() throws Exception {
+    void aCategoryWithGroupsKeepsItsTests() throws Exception {
         categoryTests("[\"%s\"]".formatted(tests.get(1)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("TESTS_IN_USE"));
+    }
+
+    // TR-1 (Trofeo de Navidad, 2026-12-20): a test could not be edited once one of its matches had started.
+    @Test
+    void aTestEditedMidCompetitionOnlyChangesTheMatchesStillToStart() throws Exception {
+        var played = match(0);
+        play(played);
+        clock.advance(Duration.ofHours(1));
+        var fighting = match(1);
+        act(fighting, "START", null, null).andExpect(status().isOk());
+
+        saveTests(DUEL.replace("\"pointsLimit\":1", "\"pointsLimit\":2").replace("Atrapar el kombo", "Tocar el kombo"))
+                .andExpect(status().isOk());
+
+        for (var started : List.of(played, fighting)) {
+            call(get(path(started)), "club1")
+                    .andExpect(jsonPath("$.pointsLimit").value(1))
+                    .andExpect(jsonPath("$.scoring.actions[0].label").value("Atrapar el kombo"));
+        }
+        act(fighting, "POINT", "RED", null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.endReason").value("POINTS"));
+        act(fighting, "FINISH", null, null).andExpect(status().isOk());
+        clock.advance(Duration.ofHours(1));
+        var next = match(2);
+        call(get(path(next)), "club1").andExpect(jsonPath("$.pointsLimit").value(2));
+        act(next, "START", null, null).andExpect(status().isOk());
+        act(next, "POINT", "RED", null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.endReason").doesNotExist())
+                .andExpect(jsonPath("$.scoring.actions[0].label").value("Tocar el kombo"));
+    }
+
+    @Test
+    void aCancelledMatchStartsAgainByTheNewRules() throws Exception {
         var match = match(0);
         act(match, "START", null, null).andExpect(status().isOk());
+        saveTests(DUEL.replace("\"pointsLimit\":1", "\"pointsLimit\":2")).andExpect(status().isOk());
 
-        var renamed = "{\"id\":\"%s\",%s".formatted(tests.get(0), DUEL.strip().substring(1));
-        call(
-                        put("/api/v1/events/" + eventId + "/tests")
-                                .content("{\"tests\":[" + renamed.replace("El duelo", "Duelo") + "," + "{\"id\":\""
-                                        + tests.get(1) + "\","
-                                        + STANDING.strip().substring(1) + "]}"),
-                        "club1")
+        act(match, "CANCEL", null, "Empezado por error").andExpect(status().isOk());
+
+        call(get(path(match)), "club1").andExpect(jsonPath("$.pointsLimit").value(2));
+    }
+
+    // The category gets a variant of the test: its matches follow it, those started by the rules they had.
+    @Test
+    void aCategoryWithGroupsMayGetItsOwnRulesForATestAndLoseThemAgain() throws Exception {
+        var started = match(0);
+        act(started, "START", null, null).andExpect(status().isOk());
+        var varied = DUEL.strip()
+                .replaceFirst("}$", "")
+                .concat(",\"plays\":[{\"categoryId\":\"%s\",\"pointsLimit\":4}]}".formatted(category));
+
+        saveTests(varied).andExpect(status().isOk());
+
+        call(get(path(started)), "club1")
+                .andExpect(jsonPath("$.pointsLimit").value(1))
+                .andExpect(jsonPath("$.progress.test").value(1));
+        call(get(path(match(1))), "club1").andExpect(jsonPath("$.pointsLimit").value(4));
+
+        saveTests(DUEL.strip()
+                        .replaceFirst("}$", "")
+                        .concat(",\"plays\":[{\"categoryId\":\"%s\"}]}".formatted(category)))
                 .andExpect(status().isOk());
-        call(
-                        put("/api/v1/events/" + eventId + "/tests")
-                                .content("{\"tests\":[" + renamed.replace("\"pointsLimit\":1", "\"pointsLimit\":2")
-                                        + ",{\"id\":\"" + tests.get(1) + "\","
-                                        + STANDING.strip().substring(1) + "]}"),
-                        "club1")
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("TEST_RULES_LOCKED"));
+
+        call(get(path(started)), "club1").andExpect(jsonPath("$.progress.test").value(1));
+        call(get(path(match(1))), "club1").andExpect(jsonPath("$.pointsLimit").value(1));
+    }
+
+    @Test
+    void theHallPackageCarriesTheRulesEachMatchWasStartedBy() throws Exception {
+        play(match(0));
+        saveTests(DUEL.replace("\"pointsLimit\":1", "\"pointsLimit\":2")).andExpect(status().isOk());
+        var exported = packages.export(eventId, accountId("club1"));
+        assertThat(exported.results().matches().getFirst().rules().pointsLimit())
+                .isEqualTo(1);
+        jdbc.sql("truncate account cascade").update();
+
+        packages.load(json.writeValueAsBytes(exported));
+
+        var loaded = packages.export(
+                jdbc.sql("select id from event").query(UUID.class).single(), accountId("club1"));
+        assertThat(loaded.results().matches().getFirst().rules())
+                .isEqualTo(exported.results().matches().getFirst().rules());
+        assertThat(loaded.results().matches().getLast().rules()).isNull();
+    }
+
+    /** Fought and won by its first point. */
+    private void play(UUID match) throws Exception {
+        act(match, "START", null, null).andExpect(status().isOk());
+        act(match, "POINT", "RED", null).andExpect(status().isOk());
+        act(match, "FINISH", null, null).andExpect(status().isOk());
+    }
+
+    /** Saves the event's two tests, the first one as {@code duel}. */
+    private ResultActions saveTests(String duel) throws Exception {
+        var withId = "{\"id\":\"%s\",".formatted(tests.get(0)) + duel.strip().substring(1);
+        return call(
+                put("/api/v1/events/" + eventId + "/tests")
+                        .content("{\"tests\":[" + withId + ",{\"id\":\"" + tests.get(1) + "\","
+                                + STANDING.strip().substring(1) + "]}"),
+                "club1");
     }
 
     @Test

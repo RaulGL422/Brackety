@@ -127,7 +127,10 @@ class TimelineSheet implements Sheet<TimelineSheet.Row> {
                         .thenComparingInt(e -> positions.get(e.getId())))
                 .map(e -> {
                     var m = matchById.get(e.getMatchId());
-                    var length = Duration.ofSeconds(d.event().modality().matchSeconds(m.isTeamMatch()));
+                    var length = Duration.ofSeconds(
+                            m.getRules() != null
+                                    ? m.getRules().matchSeconds()
+                                    : d.event().modality().matchSeconds(m.isTeamMatch()));
                     return new Row(
                             e,
                             m,

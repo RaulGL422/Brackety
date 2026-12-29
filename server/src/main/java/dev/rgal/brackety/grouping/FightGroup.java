@@ -29,15 +29,28 @@ public class FightGroup {
     private Instant deliveredAt;
     private UUID deliveredBy;
 
+    /** Made but not sent to a mat yet: it has no matches (TR-2). */
+    private boolean waiting;
+
     protected FightGroup() {}
 
-    FightGroup(UUID eventId, UUID categoryId, UUID matId, int number, UUID createdBy, Instant now) {
+    FightGroup(UUID eventId, UUID categoryId, int number, UUID createdBy, Instant now) {
         this.eventId = eventId;
         this.categoryId = categoryId;
-        this.matId = matId;
         this.number = number;
         this.createdBy = createdBy;
         this.createdAt = now;
+        this.waiting = true;
+    }
+
+    public boolean isWaiting() {
+        return waiting;
+    }
+
+    /** {@code matId}: null if its matches go to the free mats. */
+    void sendTo(UUID matId) {
+        this.matId = matId;
+        this.waiting = false;
     }
 
     public UUID getId() {

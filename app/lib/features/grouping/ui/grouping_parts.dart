@@ -3,50 +3,39 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 
-/// On a phone, who still has no group and the groups made are two tabs: one list at a time.
-class GroupingTabs extends StatelessWidget {
-  const GroupingTabs({
+/// Lists of the same screen, one at a time, each tab with how many it has: on a phone, who still
+/// has no group and the groups made; in the categories, these and the groups to send.
+class CountTabs extends StatelessWidget {
+  const CountTabs({
     super.key,
-    required this.showDone,
-    required this.free,
-    required this.done,
+    required this.tabs,
+    required this.selected,
     required this.onChanged,
   });
 
-  final bool showDone;
-  final int free;
-  final int done;
-  final ValueChanged<bool> onChanged;
+  final List<(String label, int count)> tabs;
+  final int selected;
+  final ValueChanged<int> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
-        ),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(
+        bottom: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
       ),
-      child: Row(
-        children: [
+    ),
+    child: Row(
+      children: [
+        for (final (i, (label, count)) in tabs.indexed)
           _Tab(
-            label: l10n.groupingTabFree,
-            count: free,
-            on: !showDone,
-            onTap: () => onChanged(false),
+            label: label,
+            count: count,
+            on: i == selected,
+            onTap: () => onChanged(i),
           ),
-          _Tab(
-            label: l10n.groupingTabDone,
-            count: done,
-            on: showDone,
-            onTap: () => onChanged(true),
-          ),
-        ],
-      ),
-    );
-  }
+      ],
+    ),
+  );
 }
 
 class _Tab extends StatelessWidget {

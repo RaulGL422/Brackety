@@ -1,27 +1,21 @@
 import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
-import '../../events/state/club_providers.dart';
 import '../state/group_draft.dart';
 import 'draft_slots.dart';
 import 'group_size_picker.dart';
-import 'mat_list.dart';
 
 /// The group of participants being built. On a phone a tray under the list ([open] set): folded it
-/// is only the slots, a quick look at who is in; its options (how many, wildcards, the mat) unfold.
+/// is only the slots, a quick look at who is in; its options (how many, wildcards) unfold.
 /// On a wide screen ([open] null) everything shows, beside the list.
-class NewGroupPanel extends ConsumerWidget {
+class NewGroupPanel extends StatelessWidget {
   const NewGroupPanel({
     super.key,
-    required this.eventId,
     required this.group,
-    required this.matId,
     required this.busy,
     required this.wildcards,
     required this.onChanged,
-    required this.onMatChanged,
     required this.onCreate,
     required this.labelOf,
     this.open,
@@ -30,11 +24,7 @@ class NewGroupPanel extends ConsumerWidget {
     this.maxSize = 4,
   });
 
-  final String eventId;
   final DraftGroup group;
-
-  /// Null = automatic.
-  final String? matId;
   final bool busy;
 
   /// Whether the event uses wildcards: off, the helper never sees them.
@@ -50,16 +40,18 @@ class NewGroupPanel extends ConsumerWidget {
 
   /// Applies a change to the group as it is when the tap lands, not as it was when built.
   final void Function(DraftGroup Function(DraftGroup group) change) onChanged;
-  final ValueChanged<String?> onMatChanged;
   final VoidCallback onCreate;
   final String Function(String id) labelOf;
 
   bool get _foldable => open != null;
   bool get _unfolded => open ?? true;
+
+  /// Of one size and without wildcards there is nothing to unfold.
+  bool get _hasOptions => wildcards || minSize < maxSize;
   int get _missing => group.size - group.members.length - group.ghosts.length;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
@@ -88,15 +80,6 @@ class NewGroupPanel extends ConsumerWidget {
           onChanged: onChanged,
           slotMin: _foldable ? 60 : 110,
         ),
-        if (_unfolded)
-          _Labelled(
-            label: l10n.matPickerLabel,
-            child: MatList(
-              eventId: eventId,
-              matId: matId,
-              onChanged: onMatChanged,
-            ),
-          ),
         // Folded, the button waits for a first pick: the tray stays a short strip under the list.
         if (!_foldable || picked)
           FilledButton(
@@ -104,7 +87,7 @@ class NewGroupPanel extends ConsumerWidget {
               minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
             ),
             onPressed: group.isComplete && !busy ? onCreate : null,
-            child: Text(_createLabel(l10n, ref), textAlign: TextAlign.center),
+            child: Text(_createLabel(l10n), textAlign: TextAlign.center),
           ),
       ],
     );
@@ -134,7 +117,7 @@ class NewGroupPanel extends ConsumerWidget {
         ],
       ),
     );
-    if (!_foldable) return title;
+    if (!_foldable || !_hasOptions) return title;
     return Row(
       children: [
         Expanded(child: title),
@@ -194,18 +177,11 @@ class NewGroupPanel extends ConsumerWidget {
     ],
   );
 
-  String _createLabel(AppLocalizations l10n, WidgetRef ref) {
-    if (!group.isComplete) {
-      // In wildcard mode a full group still needs one real and one wildcard: the plain label.
-      return _missing > 0
-          ? l10n.createGroupMissing(_missing)
-          : l10n.createGroup(1);
-    }
-    final mats = ref.watch(matsOverviewProvider(eventId)).value ?? const [];
-    final mat = mats.where((m) => m.id == matId).firstOrNull;
-    return mat == null
-        ? l10n.createGroupAuto
-        : l10n.createGroupOnMat(mat.number);
+  String _createLabel(AppLocalizations l10n) {
+    // In wildcard mode a full group still needs one real and one wildcard: the plain label.
+    return _missing > 0
+        ? l10n.createGroupMissing(_missing)
+        : l10n.createGroup(1);
   }
 }
 

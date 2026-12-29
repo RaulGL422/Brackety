@@ -22,15 +22,4 @@ record NewRules(Modality.FormatRules individual, Modality.FormatRules team, int 
                 Objects.requireNonNullElse(
                         request.superiorityGap(), modality.scoring().superiorityGap()));
     }
-
-    boolean changeLength(Modality modality) {
-        return individual.matchSeconds() != modality.individual().matchSeconds()
-                || team.matchSeconds() != modality.team().matchSeconds();
-    }
-
-    boolean changeHowAMatchEnds(Modality modality) {
-        return individual.pointsLimit() != modality.individual().pointsLimit()
-                || team.pointsLimit() != modality.team().pointsLimit()
-                || superiorityGap != modality.scoring().superiorityGap();
-    }
 }

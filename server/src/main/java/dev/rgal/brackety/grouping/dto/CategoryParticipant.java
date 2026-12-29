@@ -8,6 +8,7 @@ import java.util.UUID;
  * or through their team; {@code teamNumber} until they are in a team. {@code groupId}: their group;
  * {@code groupStarted}: a match of it has started, so the helper can no longer undo it. {@code groupCreatedBy}: who
  * made the group ("Ana López (ayudante1)", or the sign-in alone). {@code club}: their club's name, if any.
+ * {@code groupWaiting}: the group is made but not sent to a mat yet.
  */
 public record CategoryParticipant(
         UUID id,
@@ -22,4 +23,5 @@ public record CategoryParticipant(
         UUID groupId,
         boolean groupStarted,
         String groupCreatedBy,
-        String club) {}
+        String club,
+        boolean groupWaiting) {}

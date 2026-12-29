@@ -1,6 +1,7 @@
 package dev.rgal.brackety.eventpackage;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import dev.rgal.brackety.event.StartedRules;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -33,14 +34,18 @@ public record EventResults(
             @NotNull List<@NotNull UUID> memberPersonIds,
             List<@NotNull UUID> ghostMemberPersonIds) {}
 
-    /** {@code matNumber}: null for a group of teams (its matches go to the free mats). */
+    /**
+     * {@code matNumber}: null for a group of teams (its matches go to the free mats). {@code waiting}: it is not sent to
+     * a mat yet, so it has no matches; absent when it is.
+     */
     public record GroupEntry(
             int number,
             @NotNull String categoryName,
             Integer matNumber,
             String createdBy,
             @NotNull Instant createdAt,
-            @NotNull List<@NotNull @Valid MemberEntry> members) {}
+            @NotNull List<@NotNull @Valid MemberEntry> members,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean waiting) {}
 
     /** A participant ({@code personId}) or a team ({@code teamNumber}). */
     public record MemberEntry(int position, boolean ghost, UUID personId, Integer teamNumber) {}
@@ -50,7 +55,8 @@ public record EventResults(
     /**
      * {@code matNumber}: null for a match not started of a group without mat (in the pool). {@code test}: the name of its
      * test (Trofeo de Navidad); absent for the event's own rules. {@code tiebreak}: a match to break a tie, which counts
-     * for nothing else; absent when not.
+     * for nothing else; absent when not. {@code rules}: the ones it was started by; absent if not started or in files
+     * from before them.
      */
     public record MatchEntry(
             int groupNumber,
@@ -74,7 +80,10 @@ public record EventResults(
             @JsonInclude(JsonInclude.Include.NON_NULL) @Size(max = 60)
             String test,
 
-            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean tiebreak) {}
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean tiebreak,
+
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Valid
+            StartedRules rules) {}
 
     /**
      * {@code undoesPosition}: for an undo, the position of the action it undoes in the same match. {@code deltaMs}: for

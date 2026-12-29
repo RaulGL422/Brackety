@@ -72,7 +72,7 @@ En `prototipo-f1-marcador-pantallas.md`.
 ## API
 - `GET /api/v1/me/events` · `GET|PUT /events/{id}/settings` · `GET|POST|PUT|DELETE /events/{id}/participants` (solo CLUB: lleva nacimiento y consentimiento; el ayudante usa el de su categoría).
 - `GET /events/{id}/categories` (con nº inscritos y agrupados) · `GET /events/{id}/categories/{cat}/participants`.
-- `POST /events/{id}/groups` (grupo → tapiz asignado; `matId` opcional: tapiz del evento no inhabilitado, si no 400/409 `MAT_DISABLED`).
+- `POST /events/{id}/groups` (con `hold`, el grupo espera a que lo envíen: `../producto/feedback-trofeo.md`; sin él, tapiz asignado, `matId` opcional: del evento y no inhabilitado, si no 400/409 `MAT_DISABLED`).
 - `GET /events/{id}/mats` (club y ayudantes) · `GET /mats/{id}/board` (encargado de ese tapiz y club: grupos, combates, disponible, recomendado).
 - `GET /matches/{id}` · `POST /matches/{id}/events` (`START`, `STOP`, `POINT`, `WARNING`, `ONE_HAND_WARNING`, `DISQUALIFICATION`, `UNDO`, `FINISH`).
 - `GET /events/{id}/standings` · `GET /events/{id}/export/{standings|matches|timeline}.csv` (club; `;` y BOM para Excel en español; celdas que empiezan por `= + - @`, tabulador o retorno se neutralizan con `'`).
