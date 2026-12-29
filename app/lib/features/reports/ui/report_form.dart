@@ -45,28 +45,12 @@ class _ReportFormState extends ConsumerState<ReportForm> {
     if (!_form.currentState!.validate()) return;
     // The events are still loading: there is no field to say it is missing.
     if (_type == ReportType.event && _eventId == null) return;
-    final l10n = AppLocalizations.of(context);
     setState(() {
       _sending = true;
       _sent = false;
       _failure = null;
     });
-    String? failure;
-    try {
-      await ref
-          .read(reportsRepositoryProvider)
-          .send(
-            type: _type,
-            reason: _reason.text.trim(),
-            description: _description.text.trim(),
-            eventId: _type == ReportType.event ? _eventId : null,
-          );
-    } on DioException catch (e) {
-      final error = ApiError.from(e);
-      failure = error.noResponse
-          ? l10n.reportOffline
-          : errorMessage(l10n, e, apiErrorMessage(l10n, error));
-    }
+    final failure = await _post(AppLocalizations.of(context));
     if (!mounted) return;
     if (failure == null) {
       // Clear after reset: a reset field takes back the text of its last build.
@@ -85,6 +69,27 @@ class _ReportFormState extends ConsumerState<ReportForm> {
       final notice = _notice.currentContext;
       if (notice != null) Scrollable.ensureVisible(notice);
     });
+  }
+
+  /// Null once sent, or why it was not. Apart from [_send]: with the reason in a variable of its own
+  /// that a closure read after the try, dart2js compiled the check on it wrong and the form stayed full.
+  Future<String?> _post(AppLocalizations l10n) async {
+    try {
+      await ref
+          .read(reportsRepositoryProvider)
+          .send(
+            type: _type,
+            reason: _reason.text.trim(),
+            description: _description.text.trim(),
+            eventId: _type == ReportType.event ? _eventId : null,
+          );
+      return null;
+    } on DioException catch (e) {
+      final error = ApiError.from(e);
+      return error.noResponse
+          ? l10n.reportOffline
+          : errorMessage(l10n, e, apiErrorMessage(l10n, error));
+    }
   }
 
   @override

@@ -27,7 +27,7 @@ class MyReports extends ConsumerWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(l10n.reportsMine, style: theme.textTheme.titleLarge),
+          child: Text(l10n.reportsMine, style: theme.textTheme.headlineSmall),
         ),
         AsyncView(
           value: ref.watch(myReportsProvider),
