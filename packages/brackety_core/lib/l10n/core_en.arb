@@ -30,5 +30,10 @@
   "changelogClear": "Clear the search",
   "changelogCount": "{shown} of {total} changes",
   "changelogNoMatch": "No change has all those words.",
-  "changelogMissing": "The list of changes only comes in the debug builds."
+  "changelogMissing": "The list of changes only comes in the debug builds.",
+  "reportTypeError": "Something doesn't work",
+  "reportTypeEvent": "Problem with an event",
+  "reportOpen": "Open",
+  "reportInReview": "In review",
+  "reportClosed": "Closed"
 }

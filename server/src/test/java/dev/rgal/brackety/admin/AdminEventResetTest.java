@@ -42,6 +42,20 @@ class AdminEventResetTest extends AdminApiTestBase {
         // After the package: a match starts and a new group is made.
         matManager(match(young, 0, 1), "START", null, 0);
         group("9-10", participants(10, "Otro"));
+        // Also teams, and a category with its test: they point to participants, categories and tests.
+        var teens = participants(15, "Equipo");
+        var category = jdbc.sql("select id from event_category where name = '15-16'")
+                .query(java.util.UUID.class)
+                .single();
+        call(
+                        post("/api/v1/events/" + eventId + "/categories/" + category + "/teams")
+                                .content("""
+                        {"participantIds":["%s","%s"]}""".formatted(teens.get(0), teens.get(1))),
+                        "club1")
+                .andExpect(status().isCreated());
+        jdbc.sql("""
+                        insert into event_category_modality (category_id, modality_id, position)
+                        select ?, id, 9 from modality limit 1""").param(category).update();
         var audit = rows("select count(*) from admin_audit");
         assertThat(audit).isPositive();
 

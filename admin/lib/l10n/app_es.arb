@@ -936,5 +936,30 @@
   "importDoneRulebook": "El reglamento general no venía en el fichero: el club puede subirlo desde la app.",
   "importSeeEvent": "Ver el evento",
   "importAnother": "Importar otro",
-  "userGiveEvent": "Darle un evento"
+  "userGiveEvent": "Darle un evento",
+  "reportsTitle": "Reportes",
+  "reportsEmpty": "No hay ningún reporte aquí.",
+  "reportFilterOpen": "Abiertos",
+  "reportFilterInReview": "En revisión",
+  "reportFilterClosed": "Cerrados",
+  "reportFilterAll": "Todos",
+  "reportType": "Tipo",
+  "reportAuthor": "Autor",
+  "reportNoAuthor": "Cuenta borrada",
+  "reportEvent": "Evento",
+  "reportNoEvent": "Evento borrado",
+  "reportSent": "Enviado",
+  "reportStatus": "Estado",
+  "reportNotes": "Notas",
+  "reportNotesHint": "Solo las ves tú. El autor ve el estado.",
+  "reportSave": "Guardar cambios",
+  "reportSaved": "Cambios guardados.",
+  "reportGone": "Este reporte ya no existe.",
+  "reportDate": "{date}, {time}",
+  "@reportDate": {
+    "placeholders": {
+      "date": {"type": "DateTime", "format": "yMMMd"},
+      "time": {"type": "DateTime", "format": "Hm"}
+    }
+  }
 }

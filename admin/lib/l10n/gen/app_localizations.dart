@@ -2269,6 +2269,120 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Darle un evento'**
   String get userGiveEvent;
+
+  /// No description provided for @reportsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportes'**
+  String get reportsTitle;
+
+  /// No description provided for @reportsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay ningún reporte aquí.'**
+  String get reportsEmpty;
+
+  /// No description provided for @reportFilterOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abiertos'**
+  String get reportFilterOpen;
+
+  /// No description provided for @reportFilterInReview.
+  ///
+  /// In es, this message translates to:
+  /// **'En revisión'**
+  String get reportFilterInReview;
+
+  /// No description provided for @reportFilterClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrados'**
+  String get reportFilterClosed;
+
+  /// No description provided for @reportFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get reportFilterAll;
+
+  /// No description provided for @reportType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get reportType;
+
+  /// No description provided for @reportAuthor.
+  ///
+  /// In es, this message translates to:
+  /// **'Autor'**
+  String get reportAuthor;
+
+  /// No description provided for @reportNoAuthor.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta borrada'**
+  String get reportNoAuthor;
+
+  /// No description provided for @reportEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento'**
+  String get reportEvent;
+
+  /// No description provided for @reportNoEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento borrado'**
+  String get reportNoEvent;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviado'**
+  String get reportSent;
+
+  /// No description provided for @reportStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get reportStatus;
+
+  /// No description provided for @reportNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas'**
+  String get reportNotes;
+
+  /// No description provided for @reportNotesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo las ves tú. El autor ve el estado.'**
+  String get reportNotesHint;
+
+  /// No description provided for @reportSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get reportSave;
+
+  /// No description provided for @reportSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios guardados.'**
+  String get reportSaved;
+
+  /// No description provided for @reportGone.
+  ///
+  /// In es, this message translates to:
+  /// **'Este reporte ya no existe.'**
+  String get reportGone;
+
+  /// No description provided for @reportDate.
+  ///
+  /// In es, this message translates to:
+  /// **'{date}, {time}'**
+  String reportDate(DateTime date, DateTime time);
 }
 
 class _AppLocalizationsDelegate

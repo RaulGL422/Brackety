@@ -504,6 +504,11 @@ class PermissionMatrixTest extends EventApiTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + login("club1", "club1")))
                 .andExpect(status().isCreated());
         ids.put("documentId", one("select id from event_document where event_id = ?", eventId));
+        ids.put("reportId", UUID.randomUUID().toString());
+        jdbc.sql("insert into report (id, type, reason, description, status, created_at, updated_at)"
+                        + " values (?::uuid, 'ERROR', 'No carga', 'En blanco', 'OPEN', now(), now())")
+                .param(ids.get("reportId"))
+                .update();
         return new Fixture(ids, tokens(ids));
     }
 

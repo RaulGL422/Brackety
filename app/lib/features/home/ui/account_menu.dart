@@ -8,7 +8,7 @@ import '../../auth/state/account_controller.dart';
 import '../../auth/ui/confirm_sign_out.dart';
 import '../../auth/ui/widgets/account_identity.dart';
 
-enum _AccountItem { account, appSettings, changelog, legal, signOut }
+enum _AccountItem { account, appSettings, changelog, legal, report, signOut }
 
 /// One labelled button instead of three bare icons: people did not know what each one did.
 /// Inside, who is signed in, then «Mi cuenta» apart from «Ajustes de la app» (Raul, 2026-11-26).
@@ -31,6 +31,7 @@ class AccountMenu extends ConsumerWidget {
         _AccountItem.appSettings => context.push('/app-settings'),
         _AccountItem.changelog => context.push('/changelog'),
         _AccountItem.legal => _openLegal(context),
+        _AccountItem.report => context.push('/report'),
         _AccountItem.signOut => confirmSignOut(context, ref),
       },
       itemBuilder: (_) => [
@@ -64,6 +65,7 @@ class AccountMenu extends ConsumerWidget {
             l10n.settingsLegalRow,
             null,
           ),
+        _item(_AccountItem.report, Icons.outlined_flag, l10n.reportTitle, null),
         const PopupMenuDivider(),
         PopupMenuItem(
           value: _AccountItem.signOut,

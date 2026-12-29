@@ -5,7 +5,7 @@ import java.util.Optional;
 
 /** The legal texts and their current versions; a material change bumps the version and asks for a new acceptance. */
 public enum LegalDocument {
-    PRIVACY("privacy", "2026-11-04", true),
+    PRIVACY("privacy", "2026-12-29", true),
     TERMS("terms", "2026-11-04", true),
     COOKIES("cookies", "2026-11-04", false),
     LEGAL_NOTICE("legal-notice", "2026-11-04", false);

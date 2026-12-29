@@ -26,12 +26,12 @@ class GoogleSignInControllerTest extends AuthIntegrationTest {
 
     private static final String REGISTRATION = """
             ,"registration":{"birthDate":"%s","profile":"HELPER",
-             "acceptedTermsVersion":"2026-11-04","acceptedPrivacyVersion":"2026-11-04","locale":"es"}""";
+             "acceptedTermsVersion":"2026-11-04","acceptedPrivacyVersion":"2026-12-29","locale":"es"}""";
 
     private static final String ORGANIZER_REGISTRATION = """
             ,"registration":{"profile":"EXTERNAL_ENTITY",
              "organization":{"name":"Entidad Ficticia","taxId":"%s"},"representativeDeclaration":true,
-             "acceptedTermsVersion":"2026-11-04","acceptedPrivacyVersion":"2026-11-04","locale":"es"}""";
+             "acceptedTermsVersion":"2026-11-04","acceptedPrivacyVersion":"2026-12-29","locale":"es"}""";
 
     @Autowired
     MockMvc mvc;
@@ -145,7 +145,7 @@ class GoogleSignInControllerTest extends AuthIntegrationTest {
     void anOutdatedLegalVersionIsA409ProblemWithItsCode() throws Exception {
         var outdated = REGISTRATION
                 .formatted("1990-05-20")
-                .replace("\"acceptedPrivacyVersion\":\"2026-11-04\"", "\"acceptedPrivacyVersion\":\"2026-11-draft\"");
+                .replace("\"acceptedPrivacyVersion\":\"2026-12-29\"", "\"acceptedPrivacyVersion\":\"2026-11-draft\"");
         signIn(null, google.idToken("sub-ana", "ana@example.test"), outdated)
                 .andExpect(status().isConflict())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))

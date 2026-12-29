@@ -3969,6 +3969,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffErrorTooMany => 'Too many pending invitations: cancel some.';
 
   @override
+  String get reportErrorTooMany =>
+      'You have sent too many reports today. Try again tomorrow.';
+
+  @override
   String get staffErrorOnMat => 'Take them off their mat first.';
 
   @override
@@ -9652,4 +9656,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testReasonsAlsoGeneral => 'Also show the general ones';
+
+  @override
+  String get reportTitle => 'Report a problem';
+
+  @override
+  String get reportWhat => 'What happened?';
+
+  @override
+  String get reportEvent => 'Which event?';
+
+  @override
+  String get reportEventRequired => 'Choose the event.';
+
+  @override
+  String get reportNoEvents =>
+      'You have no events. Choose “Something doesn\'t work”.';
+
+  @override
+  String get reportReason => 'In a few words';
+
+  @override
+  String get reportReasonRequired => 'Write in a few words what happened.';
+
+  @override
+  String get reportDescription => 'Tell us the details';
+
+  @override
+  String get reportDescriptionHint =>
+      'What you were doing, on which screen and what you expected. Leave out other people\'s data unless it is needed.';
+
+  @override
+  String get reportDescriptionRequired =>
+      'Tell us what you were doing and what happened.';
+
+  @override
+  String get reportSend => 'Send report';
+
+  @override
+  String get reportSent => 'Report sent.';
+
+  @override
+  String get reportSentHint => 'See how it is going in “Your reports”.';
+
+  @override
+  String get reportNotSent => 'Not sent.';
+
+  @override
+  String get reportOffline =>
+      'No connection. What you wrote is still here: try again.';
+
+  @override
+  String get reportsMine => 'Your reports';
+
+  @override
+  String get reportsMineEmpty =>
+      'Here you will see how each report you send is going.';
+
+  @override
+  String get reportToday => 'Today';
 }

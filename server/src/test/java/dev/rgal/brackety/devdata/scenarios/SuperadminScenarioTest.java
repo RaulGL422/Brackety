@@ -49,6 +49,10 @@ class SuperadminScenarioTest {
                         .query(Integer.class)
                         .single())
                 .isEqualTo(2);
+        assertThat(jdbc.sql("select status from report order by created_at desc")
+                        .query(String.class)
+                        .list())
+                .containsExactly("OPEN", "OPEN", "IN_REVIEW", "CLOSED");
         assertLocked(SuperadminScenario.LOCKED_EMAIL, "127.0.0.1");
         assertLocked("club@example.test", SuperadminScenario.LOCKED_IP);
     }

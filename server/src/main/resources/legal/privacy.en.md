@@ -25,6 +25,7 @@ When a club or organizer enters its students into an event, the organizer decide
 - If you sign in with Google: the identifier Google gives your account and your Google email.
 - Profile: date of birth; if you are an organizer, the organization's name and tax ID (CIF).
 - Security data: IP address and sign-in attempts, to stop attacks.
+- If you tell us about a problem: what you write, the event it is about and the status of your report.
 
 **If you take part in an event**
 - First name, last names, date of birth and approximate height.
@@ -41,6 +42,7 @@ We do not process health or injury data. **Brackety does not handle payments**: 
 | Run events: entries, groups, scoreboard, standings | Performance of the contract with the organizer; guardian consent for minors |
 | Account emails (verification, recovery, security alerts) | Performance of the contract |
 | Security: lockout after failed attempts, usage limits | Legitimate interest in protecting the service |
+| Dealing with the problems you report to us | Legitimate interest in the service working and being used properly |
 | Reading student lists when importing them (photos or files) | Performance of the contract with the organizer, who confirms having the guardians' permission |
 
 We do not use your data for advertising or build commercial profiles.
@@ -69,6 +71,7 @@ Other participants and the public only see what the organizer publishes about th
 - Deleted account: 30 days to restore it; then it is deleted for good. Your results in past events stay anonymized.
 - Sign-in attempts and IP: only while the lockout or the control window lasts.
 - Event data: as long as the organizer needs it for the league or tournament.
+- Problem reports: one year after they are closed or, if never closed, two years after they are sent. If you delete your account, they are no longer linked to you.
 - Encrypted backups: up to about 2 months.
 
 ## 7. Your rights

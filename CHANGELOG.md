@@ -6,6 +6,8 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+- «Avisar de un problema» en el menú de cuenta, también con acceso por QR: cuenta algo que no funciona o un problema con un evento y mira en qué punto está. En el superadmin, pestaña Reportes para revisarlos y cerrarlos.
+- Política de privacidad nueva, por los avisos de problemas: al entrar, todos tienen que aceptarla otra vez.
 - Una prueba y las reglas del evento se pueden cambiar con la competición en marcha: valen para los combates que empiecen desde ese momento; los ya empezados siguen con las suyas.
 - Los grupos ya no van solos a un tapiz: esperan en la pestaña «Por enviar» de «Crear grupos» y se envían uno a uno o todos a la vez, a un tapiz elegido o en automático. Hay que actualizar la app de los ayudantes.
 

@@ -27,7 +27,9 @@ class AdminAudit {
         /** Debug environment only: a scenario loaded or the clock moved (docs/modulos/entornos.md). */
         DEBUG_CHANGE,
         /** Support enabled or disabled for an account; the reason says which. */
-        SUPPORT_CHANGED
+        SUPPORT_CHANGED,
+        /** A user's report taken on, closed or reopened; the reason says from which status to which. */
+        REPORT_REVIEWED
     }
 
     @Id

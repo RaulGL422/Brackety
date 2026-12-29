@@ -30,6 +30,7 @@ import '../features/importing/ui/import_screen.dart';
 import '../features/league/ui/league_routes.dart';
 import '../features/legal/ui/legal_page_screen.dart';
 import '../features/mat/ui/mat_board_screen.dart';
+import '../features/reports/ui/report_screen.dart';
 import '../features/scoreboard/ui/match_watch_screen.dart';
 import '../features/scoreboard/ui/scoreboard_screen.dart';
 import '../features/setup/ui/setup_screen.dart';
@@ -38,8 +39,8 @@ import '../features/staff/ui/qr_sign_in_screen.dart';
 import '../features/staff_event/ui/staff_event_screen.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'not_found_screen.dart';
+import 'page_heading.dart';
 import 'short_ids.dart';
-import 'up_button.dart';
 
 // Email links land here whatever the session (the server builds them, docs/modulos/auth.md).
 const _anySession = {
@@ -241,33 +242,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             QrSignInScreen(code: state.uri.queryParameters['code']),
       ),
+      GoRoute(path: '/report', builder: (_, _) => const ReportScreen()),
       GoRoute(
         path: '/changelog',
-        builder: (context, _) => Scaffold(
-          appBar: AppBar(
-            leading: UpButton(
-              label: AppLocalizations.of(context).back,
-              isPlace: false,
-              fallback: '/app-settings',
-            ),
-            leadingWidth: UpButton.leadingWidth(context),
-            title: Text(CoreLocalizations.of(context).changelogTitle),
-          ),
+        builder: (context, _) => BarPage(
+          title: CoreLocalizations.of(context).changelogTitle,
+          fallback: '/app-settings',
           body: const ChangelogView(),
         ),
       ),
       GoRoute(
         path: '/connection',
-        builder: (context, _) => Scaffold(
-          appBar: AppBar(
-            leading: UpButton(
-              label: AppLocalizations.of(context).back,
-              isPlace: false,
-              fallback: '/',
-            ),
-            leadingWidth: UpButton.leadingWidth(context),
-            title: Text(AppLocalizations.of(context).navConnection),
-          ),
+        builder: (context, _) => BarPage(
+          title: AppLocalizations.of(context).navConnection,
+          fallback: '/',
           body: const ConnectionScreen(),
         ),
       ),

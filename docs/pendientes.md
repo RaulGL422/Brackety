@@ -41,6 +41,7 @@ En producción (v0.13.0), salvo lo marcado «en debug». Solo lo que el Trofeo n
 - [ ] Descargas: cada una del panel y de la Liga abre ya preparada, se recuerda y «Restablecer»; «Para publicar» y un ayudante con y sin «Descargar datos personales» (`producto/exportaciones-descargas.md`).
 - [ ] Importar un CSV guardado desde Excel (con y sin «CSV UTF-8») y otro con un error, para ver la línea.
 - [ ] `auth` completo: registro, bloqueo, verificación, recuperación, Google, perfiles, cambio de email, borrado y restaurar, exportación (`modulos/auth.md`).
+- [ ] Reportes (sin publicar): «Avisar de un problema» con una cuenta y con un acceso por QR, ver llegar el correo y cerrarlo en el superadmin (`modulos/superadmin-reportes.md`).
 - [ ] `legal-paginas`: páginas, casilla del registro, pie y ajustes.
 - [ ] Offline: revisión del club (Aplicar o Descartar) con un combate en revisión y rescate por CSV.
 - [ ] Pabellón: .zip del evento, importar resultados en la Pi y permisos de «Personal» en el paquete.
@@ -54,6 +55,7 @@ En producción (v0.13.0), salvo lo marcado «en debug». Solo lo que el Trofeo n
 - [ ] Clave SSH de la Pi: se olvidó la frase de paso; crear una nueva.
 - [ ] Cloudflare: regla de límite de `/api/v1/auth/` (`09-despliegue.md`, paso 8).
 - [ ] Resend: API key y remitente verificado en `rgal.dev`.
+- [ ] Reportes: `ADMIN_API_BASE_URL` en el `.env` de la Pi; sin ella el correo llega sin enlace al panel.
 - [ ] Google Cloud: OAuth client IDs (web y Android, SHA-1 de debug y release) en `GOOGLE_CLIENT_ID`.
 - [ ] Android: keystore propio (hoy firma con la clave debug) y canal para descargar el APK; entonces la actualización obligatoria enlaza a él (`01-arquitectura.md`).
 - [ ] Antes del lanzamiento: revisión legal profesional, Google Play (12 testers × 14 días), marca "Brackety" en OEPM.

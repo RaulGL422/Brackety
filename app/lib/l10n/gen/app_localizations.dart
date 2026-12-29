@@ -6288,6 +6288,12 @@ abstract class AppLocalizations {
   /// **'Demasiadas invitaciones pendientes: anula alguna.'**
   String get staffErrorTooMany;
 
+  /// No description provided for @reportErrorTooMany.
+  ///
+  /// In es, this message translates to:
+  /// **'Has enviado demasiados avisos hoy. Vuelve a intentarlo mañana.'**
+  String get reportErrorTooMany;
+
   /// No description provided for @staffErrorOnMat.
   ///
   /// In es, this message translates to:
@@ -15029,6 +15035,114 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver también las generales'**
   String get testReasonsAlsoGeneral;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisar de un problema'**
+  String get reportTitle;
+
+  /// No description provided for @reportWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué ha pasado?'**
+  String get reportWhat;
+
+  /// No description provided for @reportEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'¿En qué evento?'**
+  String get reportEvent;
+
+  /// No description provided for @reportEventRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el evento.'**
+  String get reportEventRequired;
+
+  /// No description provided for @reportNoEvents.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes ningún evento. Elige «Algo no funciona».'**
+  String get reportNoEvents;
+
+  /// No description provided for @reportReason.
+  ///
+  /// In es, this message translates to:
+  /// **'En pocas palabras'**
+  String get reportReason;
+
+  /// No description provided for @reportReasonRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe en pocas palabras qué ha pasado.'**
+  String get reportReasonRequired;
+
+  /// No description provided for @reportDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntalo con detalle'**
+  String get reportDescription;
+
+  /// No description provided for @reportDescriptionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué hacías, en qué pantalla y qué esperabas. No escribas datos de otras personas si no hacen falta.'**
+  String get reportDescriptionHint;
+
+  /// No description provided for @reportDescriptionRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta qué hacías y qué ha pasado.'**
+  String get reportDescriptionRequired;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar aviso'**
+  String get reportSend;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso enviado.'**
+  String get reportSent;
+
+  /// No description provided for @reportSentHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes ver cómo va en «Tus avisos».'**
+  String get reportSentHint;
+
+  /// No description provided for @reportNotSent.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha enviado.'**
+  String get reportNotSent;
+
+  /// No description provided for @reportOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay conexión. Lo que has escrito sigue aquí: vuelve a intentarlo.'**
+  String get reportOffline;
+
+  /// No description provided for @reportsMine.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus avisos'**
+  String get reportsMine;
+
+  /// No description provided for @reportsMineEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás en qué punto está cada aviso que envíes.'**
+  String get reportsMineEmpty;
+
+  /// No description provided for @reportToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get reportToday;
 }
 
 class _AppLocalizationsDelegate

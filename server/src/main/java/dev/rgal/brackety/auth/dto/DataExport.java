@@ -15,7 +15,8 @@ public record DataExport(
         AccountData account,
         List<ProfileData> profiles,
         List<IdentityData> identities,
-        List<ConsentData> consents) {
+        List<ConsentData> consents,
+        List<ReportData> reports) {
 
     public record AccountData(
             String email,
@@ -34,4 +35,8 @@ public record DataExport(
     public record IdentityData(String provider, String email, Instant linkedAt) {}
 
     public record ConsentData(String document, String version, Instant acceptedAt) {}
+
+    /** {@code eventName}: null without an event, or once it is gone. */
+    public record ReportData(
+            String type, String reason, String description, String eventName, String status, Instant createdAt) {}
 }

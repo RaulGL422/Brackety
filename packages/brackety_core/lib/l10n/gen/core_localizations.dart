@@ -265,6 +265,36 @@ abstract class CoreLocalizations {
   /// In es, this message translates to:
   /// **'La lista de cambios solo viene en las compilaciones de debug.'**
   String get changelogMissing;
+
+  /// No description provided for @reportTypeError.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo no funciona'**
+  String get reportTypeError;
+
+  /// No description provided for @reportTypeEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Problema con un evento'**
+  String get reportTypeEvent;
+
+  /// No description provided for @reportOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierto'**
+  String get reportOpen;
+
+  /// No description provided for @reportInReview.
+  ///
+  /// In es, this message translates to:
+  /// **'En revisión'**
+  String get reportInReview;
+
+  /// No description provided for @reportClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado'**
+  String get reportClosed;
 }
 
 class _CoreLocalizationsDelegate

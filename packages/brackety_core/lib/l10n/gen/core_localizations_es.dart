@@ -107,4 +107,19 @@ class CoreLocalizationsEs extends CoreLocalizations {
   @override
   String get changelogMissing =>
       'La lista de cambios solo viene en las compilaciones de debug.';
+
+  @override
+  String get reportTypeError => 'Algo no funciona';
+
+  @override
+  String get reportTypeEvent => 'Problema con un evento';
+
+  @override
+  String get reportOpen => 'Abierto';
+
+  @override
+  String get reportInReview => 'En revisión';
+
+  @override
+  String get reportClosed => 'Cerrado';
 }

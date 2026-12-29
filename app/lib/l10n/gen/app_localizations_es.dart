@@ -4013,6 +4013,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Demasiadas invitaciones pendientes: anula alguna.';
 
   @override
+  String get reportErrorTooMany =>
+      'Has enviado demasiados avisos hoy. Vuelve a intentarlo mañana.';
+
+  @override
   String get staffErrorOnMat => 'Quítale antes de su tapiz.';
 
   @override
@@ -9740,4 +9744,62 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get testReasonsAlsoGeneral => 'Ver también las generales';
+
+  @override
+  String get reportTitle => 'Avisar de un problema';
+
+  @override
+  String get reportWhat => '¿Qué ha pasado?';
+
+  @override
+  String get reportEvent => '¿En qué evento?';
+
+  @override
+  String get reportEventRequired => 'Elige el evento.';
+
+  @override
+  String get reportNoEvents =>
+      'No tienes ningún evento. Elige «Algo no funciona».';
+
+  @override
+  String get reportReason => 'En pocas palabras';
+
+  @override
+  String get reportReasonRequired => 'Escribe en pocas palabras qué ha pasado.';
+
+  @override
+  String get reportDescription => 'Cuéntalo con detalle';
+
+  @override
+  String get reportDescriptionHint =>
+      'Qué hacías, en qué pantalla y qué esperabas. No escribas datos de otras personas si no hacen falta.';
+
+  @override
+  String get reportDescriptionRequired => 'Cuenta qué hacías y qué ha pasado.';
+
+  @override
+  String get reportSend => 'Enviar aviso';
+
+  @override
+  String get reportSent => 'Aviso enviado.';
+
+  @override
+  String get reportSentHint => 'Puedes ver cómo va en «Tus avisos».';
+
+  @override
+  String get reportNotSent => 'No se ha enviado.';
+
+  @override
+  String get reportOffline =>
+      'No hay conexión. Lo que has escrito sigue aquí: vuelve a intentarlo.';
+
+  @override
+  String get reportsMine => 'Tus avisos';
+
+  @override
+  String get reportsMineEmpty =>
+      'Aquí verás en qué punto está cada aviso que envíes.';
+
+  @override
+  String get reportToday => 'Hoy';
 }

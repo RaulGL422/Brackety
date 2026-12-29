@@ -66,7 +66,6 @@ class AdminUserPage {
   final int total;
 
   int get pageCount => total == 0 ? 1 : (total + size - 1) ~/ size;
-  bool get hasNext => page + 1 < pageCount;
 }
 
 class AdminUserDetail {

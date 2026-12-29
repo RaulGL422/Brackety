@@ -247,7 +247,6 @@ class AdminEventPage {
   final int total;
 
   int get pageCount => total == 0 ? 1 : (total + size - 1) ~/ size;
-  bool get hasNext => page + 1 < pageCount;
 }
 
 /// A person of a real team; [ghost]: fills it in without scoring.
