@@ -185,12 +185,31 @@ class ReportControllerTest extends EventApiTest {
     }
 
     @Test
+    void oneNeverClosedGoesTwoYearsAfterItWasSent() throws Exception {
+        call(post("/api/v1/reports").content(ERROR), "arbitro1").andExpect(status().isCreated());
+        call(post("/api/v1/reports").content(ERROR), "arbitro2").andExpect(status().isCreated());
+        var closedLate = reportId();
+        var start = clock.instant().atZone(clock.getZone());
+
+        clock.advance(Duration.between(start, start.plusYears(2)).minusSeconds(1));
+        reports.review(closedLate, ReportStatus.CLOSED, "");
+        purge.purge();
+        assertThat(count()).isEqualTo(2);
+
+        clock.advance(Duration.ofSeconds(1));
+        purge.purge();
+        // The one closed at the last moment still has its year.
+        assertThat(count()).isEqualTo(1);
+        assertThat(reportId()).isEqualTo(closedLate);
+    }
+
+    @Test
     void reopeningItStopsTheYear() throws Exception {
         call(post("/api/v1/reports").content(ERROR), "arbitro1").andExpect(status().isCreated());
         reports.review(reportId(), ReportStatus.CLOSED, "");
         reports.review(reportId(), ReportStatus.IN_REVIEW, "");
 
-        clock.advance(Duration.ofDays(800));
+        clock.advance(Duration.ofDays(400));
         purge.purge();
 
         assertThat(count()).isEqualTo(1);

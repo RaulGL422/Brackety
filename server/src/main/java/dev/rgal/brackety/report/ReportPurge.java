@@ -7,7 +7,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** A report is kept for a year after it is closed (Raul, 2026-12-29). */
+/** A report is kept for a year after it is closed; one never closed, for two after it was sent (Raul, 2026-12-29). */
 @Component
 class ReportPurge {
 
@@ -24,7 +24,10 @@ class ReportPurge {
     @Scheduled(initialDelayString = "PT30M", fixedDelayString = "P1D")
     @Transactional
     public void purge() {
-        var yearAgo = clock.instant().atZone(clock.getZone()).minusYears(1).toInstant();
-        log.info("Closed reports purged: {}", reports.deleteClosedBefore(yearAgo));
+        var now = clock.instant().atZone(clock.getZone());
+        log.info(
+                "Reports purged: {}",
+                reports.deleteOld(
+                        now.minusYears(1).toInstant(), now.minusYears(2).toInstant()));
     }
 }

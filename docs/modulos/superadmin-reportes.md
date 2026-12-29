@@ -26,7 +26,7 @@ Usuario único definido por variables de entorno + Cloudflare Access. Sin otro r
 - Campos: tipo, motivo (120), descripción (2000), autor, evento, estado (abierto / en revisión / cerrado) y notas (solo del superadmin).
 - Al crear uno llega un email a `SUPERADMIN_EMAIL` con el tipo y el enlace al panel, nunca con lo escrito: puede nombrar a un menor.
 - El autor ve el estado del suyo, no las notas.
-- Se borra un año después de cerrarse; reabrirlo para la cuenta. Si se borra la cuenta del autor (o el evento), el reporte sigue sin nombrarlo.
+- Se borra un año después de cerrarse (reabrirlo para la cuenta) o, si no se cierra, dos años después de enviarse. Si se borra la cuenta del autor (o el evento), el reporte sigue sin nombrarlo.
 - En el portátil del pabellón se quedan en su base de datos: no llegan a la Pi.
 
 ## Datos
@@ -57,9 +57,6 @@ Boceto aprobado por Raul (2026-12-29): https://claude.ai/artifact/QpewCCNqptpWJT
 - App, **Avisar de un problema** (`/report`): solo desde el menú de cuenta, también con acceso por QR. Formulario y «Tus avisos» (dos columnas en escritorio, apilado en el resto). Si no se envía, dice por qué y conserva lo escrito.
 - Admin, pestaña **Reportes**: filtros Abiertos (al entrar), En revisión, Cerrados y Todos; lista y ficha a la vez en escritorio, la ficha encima en móvil. En la ficha se cambian el estado y las notas.
 - Estados y fila de un reporte: `brackety_core` (`ReportStatus`, `ReportTile`), los mismos en las dos.
-
-## Por decidir
-- Si un reporte que nunca se cierra tiene un máximo desde que se envía.
 
 ## Tests
 Acceso solo con Access y credenciales, auditoría, bloqueo de usuario/evento, flujo de reportes, borrado diferido.

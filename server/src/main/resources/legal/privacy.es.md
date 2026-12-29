@@ -71,7 +71,7 @@ Los demás participantes y el público solo ven lo que el organizador publique d
 - Cuenta borrada: 30 días para poder recuperarla; después se borra para siempre. Tus resultados en eventos pasados quedan anonimizados.
 - Intentos de inicio de sesión e IP: solo mientras dura el bloqueo o la ventana de control.
 - Datos de un evento: mientras el organizador los necesite para la liga o el torneo.
-- Avisos de problemas: un año después de cerrarlos. Si borras tu cuenta, dejan de estar unidos a ti.
+- Avisos de problemas: un año después de cerrarlos o, si no se cierran, dos años después de enviarlos. Si borras tu cuenta, dejan de estar unidos a ti.
 - Copias de seguridad cifradas: hasta unos 2 meses.
 
 ## 7. Tus derechos

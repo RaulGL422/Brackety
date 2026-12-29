@@ -20,7 +20,6 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 - [ ] Una persona va a una sola categoría por evento. ¿Gi y sin gi como dos eventos, o varias categorías por persona?
 - [ ] Foto de perfil: ¿quién la ve? ¿y en menores? Nunca pública (`06-legal-rgpd.md`).
 - [ ] Gestión del club (`producto/gestion-club.md`): ¿se amplía el alcance? Si se cobra o factura: forma jurídica, asesor y contratos.
-- [ ] Reportes que nunca se cierran: hoy se guardan sin límite. ¿Un máximo desde que se envían? (`modulos/superadmin-reportes.md`).
 - [ ] Pantalla de la grada: ¿saltar sola al combate nuevo del tapiz? Hoy, con botón.
 - [ ] «Duplicar evento»: salía en la propuesta de eventos y no está hecho. ¿Sigue haciendo falta con el asistente?
 

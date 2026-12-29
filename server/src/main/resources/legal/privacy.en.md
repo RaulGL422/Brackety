@@ -71,7 +71,7 @@ Other participants and the public only see what the organizer publishes about th
 - Deleted account: 30 days to restore it; then it is deleted for good. Your results in past events stay anonymized.
 - Sign-in attempts and IP: only while the lockout or the control window lasts.
 - Event data: as long as the organizer needs it for the league or tournament.
-- Problem reports: one year after they are closed. If you delete your account, they are no longer linked to you.
+- Problem reports: one year after they are closed or, if never closed, two years after they are sent. If you delete your account, they are no longer linked to you.
 - Encrypted backups: up to about 2 months.
 
 ## 7. Your rights

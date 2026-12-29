@@ -11,6 +11,8 @@ interface ReportRepository extends JpaRepository<Report, UUID> {
     int countByAccountIdAndCreatedAtAfter(UUID accountId, Instant since);
 
     @Modifying
-    @Query("delete from Report r where r.closedAt <= :closedBefore")
-    int deleteClosedBefore(Instant closedBefore);
+    @Query("""
+            delete from Report r
+            where r.closedAt <= :closedBefore or (r.closedAt is null and r.createdAt <= :sentBefore)""")
+    int deleteOld(Instant closedBefore, Instant sentBefore);
 }

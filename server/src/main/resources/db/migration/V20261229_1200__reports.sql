@@ -1,5 +1,5 @@
 -- Reports to the superadmin (docs/modulos/superadmin-reportes.md). They outlive their author and their event, without
--- naming them, and go a year after being closed.
+-- naming them, and go a year after being closed, or two after being sent if they never are.
 create table report (
     id          uuid primary key,
     type        varchar(20)   not null,
