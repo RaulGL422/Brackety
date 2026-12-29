@@ -57,6 +57,11 @@ public class League {
         return ownerAccountId;
     }
 
+    /** Its phases change with it (EventLifecycle). */
+    public void changeOwner(UUID newOwner) {
+        ownerAccountId = newOwner;
+    }
+
     public String getName() {
         return name;
     }

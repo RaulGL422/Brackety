@@ -5,6 +5,7 @@ import dev.rgal.brackety.admin.dto.AdminEventDtos.EventDetail;
 import dev.rgal.brackety.admin.dto.AdminEventDtos.EventPage;
 import dev.rgal.brackety.admin.dto.AdminEventDtos.EventRow;
 import dev.rgal.brackety.admin.dto.AdminEventDtos.Group;
+import dev.rgal.brackety.admin.dto.AdminEventDtos.Hold;
 import dev.rgal.brackety.admin.dto.AdminEventDtos.Mat;
 import dev.rgal.brackety.admin.dto.AdminEventDtos.Match;
 import dev.rgal.brackety.admin.dto.AdminEventDtos.Member;
@@ -13,6 +14,7 @@ import dev.rgal.brackety.admin.dto.AdminEventDtos.Side;
 import dev.rgal.brackety.admin.dto.AdminEventDtos.Team;
 import dev.rgal.brackety.admin.dto.AdminEventDtos.TeamPerson;
 import dev.rgal.brackety.auth.admin.AdminAuditLog;
+import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventException;
 import dev.rgal.brackety.event.EventPhase;
 import dev.rgal.brackety.event.PhaseState;
@@ -22,6 +24,8 @@ import dev.rgal.brackety.grouping.MatPlanner;
 import dev.rgal.brackety.scoreboard.MatchReset;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -91,6 +95,7 @@ class AdminEventService {
     private final StaffNames staffNames;
 
     private final EventPhase phase;
+    private final Clock clock;
 
     AdminEventService(
             JdbcClient jdbc,
@@ -99,7 +104,9 @@ class AdminEventService {
             AdminAuditLog audit,
             MatPlanner planner,
             StaffNames staffNames,
-            EventPhase phase) {
+            EventPhase phase,
+            Clock clock) {
+        this.clock = clock;
         this.staffNames = staffNames;
         this.phase = phase;
         this.jdbc = jdbc;
@@ -116,7 +123,7 @@ class AdminEventService {
             throw EventException.invalid("page from 0, size from 1 to " + MAX_PAGE_SIZE + ".");
         }
         var rows = jdbc.sql("""
-                        select e.id, e.name, e.event_date, a.email,
+                        select e.id, e.name, e.event_date, a.email, e.blocked_at, e.deleted_at,
                                (select count(*) from mat m where m.event_id = e.id) as mat_count,
                                (select count(*) from participant p where p.event_id = e.id) as entry_count,
                                (select count(*) from fight_group g where g.event_id = e.id) as group_count,
@@ -137,7 +144,9 @@ class AdminEventService {
                         rs.getInt("entry_count"),
                         rs.getInt("group_count"),
                         rs.getInt("finished_count"),
-                        rs.getInt("match_count")))
+                        rs.getInt("match_count"),
+                        rs.getObject("blocked_at") != null,
+                        deletesOn(rs)))
                 .list();
         var total = jdbc.sql("select count(*) from event").query(Long.class).single();
         return new EventPage(rows, page, size, total);
@@ -150,7 +159,12 @@ class AdminEventService {
     @Transactional(readOnly = true)
     public EventDetail detail(UUID eventId) {
         var head = jdbc.sql("""
-                        select e.id, e.name, e.event_date, a.email, e.started_at, e.finished_at,
+                        select e.id, e.name, e.event_date, a.email, e.started_at, e.finished_at, e.owner_account_id,
+                               e.blocked_at, e.deleted_at,
+                               (select l.name from league l where l.id = e.league_id and exists (select 1 from event o
+                                   where o.league_id = l.id and o.id <> e.id)) as league,
+                               exists (select 1 from fight_group g where g.event_id = e.id)
+                                   or exists (select 1 from team t where t.event_id = e.id) as date_locked,
                                (select count(*) from participant p where p.event_id = e.id) as entry_count
                         from event e join account a on a.id = e.owner_account_id
                         where e.id = :eventId""")
@@ -164,6 +178,12 @@ class AdminEventService {
                         rs.getObject("finished_at") != null
                                 ? PhaseState.FINISHED
                                 : rs.getObject("started_at") == null ? PhaseState.NOT_STARTED : PhaseState.IN_PROGRESS,
+                        new Hold(
+                                rs.getObject("owner_account_id", UUID.class),
+                                rs.getString("league"),
+                                rs.getBoolean("date_locked"),
+                                instant(rs, "blocked_at"),
+                                deletesOn(rs)),
                         List.of(),
                         List.of(),
                         List.of()))
@@ -177,9 +197,19 @@ class AdminEventService {
                 head.ownerEmail(),
                 head.entries(),
                 head.phaseState(),
-                mats(eventId, groups),
+                head.hold(),
+                mats(eventId, groups, head.hold().deletesOn() != null),
                 groups,
                 teams(eventId));
+    }
+
+    private LocalDate deletesOn(ResultSet rs) throws SQLException {
+        return Event.deletesOn(instant(rs, "deleted_at"), clock.getZone());
+    }
+
+    private static Instant instant(ResultSet rs, String column) throws SQLException {
+        var at = rs.getTimestamp(column);
+        return at == null ? null : at.toInstant();
     }
 
     private List<Team> teams(UUID eventId) {
@@ -220,8 +250,9 @@ class AdminEventService {
                 .list();
     }
 
-    private List<Mat> mats(UUID eventId, List<Group> groups) {
-        var plan = planner.plan(eventId);
+    private List<Mat> mats(UUID eventId, List<Group> groups, boolean deleted) {
+        // A deleted event has no matches to come.
+        Map<UUID, List<MatPlanner.Planned>> plan = deleted ? Map.of() : planner.plan(eventId);
         var labels = staffNames.labels(eventId);
         var groupOf = new HashMap<UUID, Group>();
         var matchById = new HashMap<UUID, Match>();

@@ -356,6 +356,8 @@ class OfflineSync extends Notifier<OfflineState> {
       state = state.copyWith(connected: status != null);
       // No answer, the session being renewed or the server failing: the same op, later.
       if (status == null || status == 401 || status >= 500) return false;
+      // The superadmin's block may be lifted: what was played offline waits for it.
+      if (error.code == 'EVENT_BLOCKED') return false;
       if (status == 409 && _reviewCodes.contains(error.code)) {
         // The server keeps them for the club: they leave the queue.
         state = state.copyWith(

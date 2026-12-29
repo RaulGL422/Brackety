@@ -88,6 +88,10 @@ POST /api/v1/admin/event-reset | superadmin
 POST /api/v1/admin/events/import | superadmin
 POST /api/v1/admin/events/{eventId}/clear-competition | superadmin
 POST /api/v1/admin/events/{eventId}/finish | superadmin
+POST /api/v1/admin/events/{eventId}/block | superadmin
+POST /api/v1/admin/events/{eventId}/unblock | superadmin
+POST /api/v1/admin/events/{eventId}/delete | superadmin
+POST /api/v1/admin/events/{eventId}/restore | superadmin
 POST /api/v1/admin/events/{eventId}/control/matches/{matchId}/waive-rest | superadmin
 POST /api/v1/admin/events/{eventId}/control/mats/{matId}/disable | superadmin
 POST /api/v1/admin/events/{eventId}/control/mats/{matId}/enable | superadmin
@@ -156,6 +160,7 @@ POST /api/v1/me/reauth | outsider mat_manager grouper club
 POST /api/v1/reports | outsider temporary mat_manager grouper club | {"type":"ERROR","reason":"No carga","description":"En blanco"}
 PUT /api/v1/drafts/{id} | - | {"title":"Borrador","content":{"step":1}}
 PUT /api/v1/events/{eventId}/exports/presets/{preset} | club | {"sheet":"standings","columns":["firstName"]}
+PUT /api/v1/admin/events/{eventId} | superadmin
 PUT /api/v1/admin/events/{eventId}/control/groups/{groupId}/mat | superadmin
 PUT /api/v1/admin/events/{eventId}/control/groups/{groupId}/order | superadmin
 PUT /api/v1/admin/events/{eventId}/control/matches/{matchId}/mat | superadmin

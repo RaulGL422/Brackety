@@ -113,7 +113,8 @@ public class EventService {
                                     || savedOptions.get(event.getId()).podium().givesMedals(),
                             savedOptions.containsKey(event.getId())
                                     && savedOptions.get(event.getId()).podium().order()
-                                            == PodiumRules.Order.BY_CATEGORY);
+                                            == PodiumRules.Order.BY_CATEGORY,
+                            event.isBlocked());
                 })
                 .toList();
     }
@@ -155,7 +156,7 @@ public class EventService {
         requireEventMatManagers(eventId, matManagers);
         // The date sets every participant's age, and so the category their group was made for.
         if (!request.date().equals(event.getEventDate()) && events.hasGroupsOrTeams(eventId)) {
-            throw EventException.conflict("DATE_LOCKED", "The date cannot change once there are groups or teams.");
+            throw EventException.dateLocked();
         }
         var rules = NewRules.of(event.modality(), request);
         var current = mats.findByEventIdOrderByNumber(eventId);

@@ -4055,6 +4055,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'It is already finished: the club has to press \"Reopen\" to change anything.';
 
   @override
+  String get eventBlockedError =>
+      'Brackety has blocked this event while reviewing it: you can only look at it.';
+
+  @override
   String get competitionInProgress => 'Event in progress';
 
   @override

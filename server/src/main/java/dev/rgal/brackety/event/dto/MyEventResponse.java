@@ -19,7 +19,7 @@ import java.util.UUID;
  * {@code wildcards}: whether a group may be filled in with wildcards, so the helper only sees the option then.
  * {@code plannedPhases}, {@code leagueClosed} and {@code phasesAhead}: where the league stands, so a league between phases
  * stays among the coming events until the club closes it (docs/producto/asistente-eventos.md). {@code givesMedals}:
- * the event's «Premios» setting is not «Sin premios».
+ * the event's «Premios» setting is not «Sin premios». {@code blocked}: by the superadmin, everyone only looks at it.
  */
 public record MyEventResponse(
         UUID id,
@@ -42,7 +42,8 @@ public record MyEventResponse(
         boolean leagueClosed,
         List<PlannedPhase> phasesAhead,
         boolean givesMedals,
-        boolean podiumsByCategory) {
+        boolean podiumsByCategory,
+        boolean blocked) {
 
     /** A phase of the league still to prepare; shown to the club only. */
     public record PlannedPhase(int number, String name, LocalDate date, String place, String discipline) {}

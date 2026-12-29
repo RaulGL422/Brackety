@@ -2,6 +2,7 @@ package dev.rgal.brackety.ranking;
 
 import dev.rgal.brackety.auth.RequiresVerifiedEmail;
 import dev.rgal.brackety.common.CurrentAccount;
+import dev.rgal.brackety.event.AllowedWhenBlocked;
 import dev.rgal.brackety.ranking.dto.ExportAuditEntry;
 import dev.rgal.brackety.ranking.dto.ExportPresetView;
 import dev.rgal.brackety.ranking.dto.ExportPreview;
@@ -76,12 +77,14 @@ class ExportController {
         return exports.audit(eventId, CurrentAccount.id(jwt));
     }
 
+    @AllowedWhenBlocked
     @PostMapping("/preview")
     ExportPreview preview(
             @PathVariable UUID eventId, @Valid @RequestBody ExportRequest request, @AuthenticationPrincipal Jwt jwt) {
         return exports.preview(eventId, CurrentAccount.id(jwt), request);
     }
 
+    @AllowedWhenBlocked
     @PostMapping
     ResponseEntity<byte[]> export(
             @PathVariable UUID eventId, @Valid @RequestBody ExportRequest request, @AuthenticationPrincipal Jwt jwt) {

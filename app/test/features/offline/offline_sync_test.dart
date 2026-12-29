@@ -273,6 +273,30 @@ void main() {
     },
   );
 
+  test('in a blocked event the actions wait until it is unblocked', () async {
+    final container = device();
+    final sync = await open(container);
+    server.down = true;
+    await sync.enqueue('m1', MatchAction.start);
+    await sync.enqueue('m1', MatchAction.point, side: Side.red);
+    server.down = false;
+    server.nextOpError = httpError(409, body: {'code': 'EVENT_BLOCKED'});
+
+    sync.reportResponse();
+    await pumpEventQueue();
+
+    var state = container.read(offlineSyncProvider);
+    expect(state.pendingCount, 2);
+    expect(state.rejected, isEmpty);
+    expect(state.connected, isTrue);
+
+    // Unblocked: the next try sends them in order.
+    await sync.flush();
+    state = container.read(offlineSyncProvider);
+    expect(state.ops, isEmpty);
+    expect(state.views['m1']!.red.points, 1);
+  });
+
   test('another refusal is kept as rejected and other matches go on', () async {
     final container = device();
     final sync = await open(container);

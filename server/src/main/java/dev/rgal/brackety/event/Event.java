@@ -27,7 +27,7 @@ import org.hibernate.type.SqlTypes;
 
 /** Its match rules live in its modalities ({@link Modality}), never here. Own* getters: null follows the sport. */
 @Entity
-public class Event {
+public class Event extends EventHold {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

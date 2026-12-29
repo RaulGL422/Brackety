@@ -8,6 +8,7 @@ import dev.rgal.brackety.common.crypto.RandomTokens;
 import dev.rgal.brackety.common.crypto.Sha256;
 import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventAccess;
+import dev.rgal.brackety.event.EventBlock;
 import dev.rgal.brackety.event.EventException;
 import dev.rgal.brackety.event.EventPermission;
 import dev.rgal.brackety.event.EventRepository;
@@ -47,6 +48,7 @@ public class StaffService {
     private final AccountRepository accounts;
     private final ProfileRepository profiles;
     private final EventAccess access;
+    private final EventBlock block;
     private final StaffEmails emails;
     private final MatSync matSync;
     private final Clock clock;
@@ -59,6 +61,7 @@ public class StaffService {
             AccountRepository accounts,
             ProfileRepository profiles,
             EventAccess access,
+            EventBlock block,
             StaffEmails emails,
             MatSync matSync,
             Clock clock) {
@@ -69,6 +72,7 @@ public class StaffService {
         this.accounts = accounts;
         this.profiles = profiles;
         this.access = access;
+        this.block = block;
         this.emails = emails;
         this.matSync = matSync;
         this.clock = clock;
@@ -174,6 +178,7 @@ public class StaffService {
             throw EventException.conflict("INVITATION_OTHER_EMAIL", "This invitation is for another email.");
         }
         var eventId = invitation.getEventId();
+        block.requireNotBlocked(event(eventId));
         if (!access.roles(eventId, accountId).contains(invitation.getRole())) {
             var member = new EventStaff(eventId, accountId, invitation.getRole());
             member.setThisPhaseOnly(invitation.isThisPhaseOnly());

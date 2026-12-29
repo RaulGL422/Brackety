@@ -18,6 +18,34 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
 
     List<Event> findByLeagueIdOrderByPhaseNumber(UUID leagueId);
 
+    boolean existsByLeagueIdAndPhaseNumber(UUID leagueId, int phaseNumber);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update Event e set e.name = :name, e.eventDate = :date where e.id = :eventId")
+    void reschedule(UUID eventId, String name, LocalDate date);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "update event set owner_account_id = :owner where league_id = :leagueId", nativeQuery = true)
+    void changeOwner(UUID leagueId, UUID owner);
+
+    // Native: the entity leaves deleted events out.
+    @Query(value = "select * from event where id = :eventId for update", nativeQuery = true)
+    Optional<Event> lockEvenDeleted(UUID eventId);
+
+    @Query(
+            value = "select * from event where league_id = :leagueId order by phase_number for update",
+            nativeQuery = true)
+    List<Event> lockLeagueEvenDeleted(UUID leagueId);
+
+    @Query(value = "select id from event where deleted_at <= :deletedBefore", nativeQuery = true)
+    List<UUID> findIdsDeletedBefore(Instant deletedBefore);
+
+    @Query(
+            value = "select a.status = 'ACTIVE' from event e join account a on a.id = e.owner_account_id"
+                    + " where e.id = :eventId",
+            nativeQuery = true)
+    boolean isOwnerActive(UUID eventId);
+
     /** The league sets it (docs/producto/premios.md, A): what was loaded before is read again. */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update Event e set e.attendancePoints = :points where e.id = :eventId")
@@ -33,8 +61,9 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
      * as {@link Event#phaseState()}.
      */
     @Query(
-            value = "select case when finished_at is not null then 'FINISHED' when started_at is null"
-                    + " then 'NOT_STARTED' else 'IN_PROGRESS' end from event where id = :eventId for update",
+            value =
+                    "select case when finished_at is not null then 'FINISHED' when started_at is null"
+                            + " then 'NOT_STARTED' else 'IN_PROGRESS' end from event where id = :eventId and deleted_at is null for update",
             nativeQuery = true)
     Optional<String> lockPhase(UUID eventId);
 
@@ -76,7 +105,8 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
     }
 
     /** Started phases whose day is over and that nobody finished. */
-    @Query("select e from Event e where e.startedAt is not null and e.finishedAt is null and e.eventDate < :today")
+    @Query("select e from Event e where e.startedAt is not null and e.finishedAt is null and e.blockedAt is null"
+            + " and e.eventDate < :today")
     List<Event> findOpenBefore(LocalDate today);
 
     @Query(

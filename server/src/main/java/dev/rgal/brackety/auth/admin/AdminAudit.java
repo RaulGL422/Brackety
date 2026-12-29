@@ -29,7 +29,13 @@ class AdminAudit {
         /** Support enabled or disabled for an account; the reason says which. */
         SUPPORT_CHANGED,
         /** A user's report taken on, closed or reopened; the reason says from which status to which. */
-        REPORT_REVIEWED
+        REPORT_REVIEWED,
+        EVENT_BLOCKED,
+        EVENT_UNBLOCKED,
+        EVENT_DELETED,
+        EVENT_RESTORED,
+        /** Its name, date or owner; the reason says from what to what. */
+        EVENT_CHANGED
     }
 
     @Id

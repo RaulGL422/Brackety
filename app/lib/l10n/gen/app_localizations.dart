@@ -6432,6 +6432,12 @@ abstract class AppLocalizations {
   /// **'Ya está finalizado: el club tiene que pulsar «Reabrir» para cambiar algo.'**
   String get phaseFinishedError;
 
+  /// No description provided for @eventBlockedError.
+  ///
+  /// In es, this message translates to:
+  /// **'Brackety ha bloqueado este evento mientras lo revisa: solo se puede consultar.'**
+  String get eventBlockedError;
+
   /// No description provided for @competitionInProgress.
   ///
   /// In es, this message translates to:
