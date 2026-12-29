@@ -1,14 +1,12 @@
 package dev.rgal.brackety.event;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
-import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.HandlerMapping;
 
 /**
@@ -16,7 +14,7 @@ import org.springframework.web.servlet.HandlerMapping;
  * endpoint can forget. Whoever has no role in the event goes on to the endpoint's own 404.
  */
 @Component
-public class EventBlock implements HandlerInterceptor {
+public class EventBlock {
 
     private static final Set<String> READS = Set.of("GET", "HEAD", "OPTIONS");
 
@@ -26,22 +24,21 @@ public class EventBlock implements HandlerInterceptor {
         this.jdbc = jdbc;
     }
 
-    @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+    /** Before the controller ({@link EventBlockConfig}). */
+    void check(HttpServletRequest request, Object handler) {
         if (READS.contains(request.getMethod())
                 || !(handler instanceof HandlerMethod method)
                 || method.hasMethodAnnotation(AllowedWhenBlocked.class)
                 || request.getUserPrincipal() == null
                 || !(request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE)
                         instanceof Map<?, ?> variables)) {
-            return true;
+            return;
         }
         var eventId = uuid(variables.get("eventId"));
         var matchId = uuid(variables.get("matchId"));
         if (eventId != null || matchId != null) {
             requireOpen(eventId, matchId, uuid(request.getUserPrincipal().getName()));
         }
-        return true;
     }
 
     // A deleted one too, by its own code: it may be restored, and the devices keep what waits to be sent.
