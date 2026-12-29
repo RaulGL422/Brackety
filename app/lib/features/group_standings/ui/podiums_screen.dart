@@ -112,8 +112,9 @@ class _Podiums extends ConsumerWidget {
         width: width,
         child: PodiumCard(
           podium: p,
-          onDelivered: () =>
-              unawaited(markDelivered(context, ref, eventId, p, true)),
+          onDelivered: ref.watch(eventBlockedProvider(eventId))
+              ? null
+              : () => unawaited(markDelivered(context, ref, eventId, p, true)),
         ),
       );
 
@@ -162,8 +163,11 @@ class _Podiums extends ConsumerWidget {
                     for (final p in done)
                       if (marks.containsKey(p.groupId)) p.groupId,
                   },
-                  onUndo: (p) =>
-                      unawaited(markDelivered(context, ref, eventId, p, false)),
+                  onUndo: ref.watch(eventBlockedProvider(eventId))
+                      ? null
+                      : (p) => unawaited(
+                          markDelivered(context, ref, eventId, p, false),
+                        ),
                 ),
               ],
             ],
@@ -215,7 +219,7 @@ class _Delivered extends StatelessWidget {
 
   final List<Podium> podiums;
   final Set<String> unsent;
-  final void Function(Podium) onUndo;
+  final void Function(Podium)? onUndo;
 
   @override
   Widget build(BuildContext context) {
@@ -250,7 +254,7 @@ class _Delivered extends StatelessWidget {
             _DeliveredRow(
               podium: p,
               detail: detail(p),
-              onUndo: () => onUndo(p),
+              onUndo: onUndo == null ? null : () => onUndo!(p),
             ),
         ],
       ),
@@ -267,7 +271,7 @@ class _DeliveredRow extends StatelessWidget {
 
   final Podium podium;
   final String detail;
-  final VoidCallback onUndo;
+  final VoidCallback? onUndo;
 
   @override
   Widget build(BuildContext context) {
@@ -289,7 +293,9 @@ class _DeliveredRow extends StatelessWidget {
         textColor: scheme.onSurfaceVariant,
         collapsedTextColor: scheme.onSurfaceVariant,
         // On a phone the word would squeeze the group's line: the icon, with its label.
-        trailing: MediaQuery.sizeOf(context).width < 600
+        trailing: onUndo == null
+            ? const SizedBox.shrink()
+            : MediaQuery.sizeOf(context).width < 600
             ? IconButton.outlined(
                 tooltip: l10n.podiumUndoLabel(title),
                 onPressed: onUndo,

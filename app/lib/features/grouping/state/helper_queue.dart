@@ -74,11 +74,13 @@ final helperQueueProvider = NotifierProvider<HelperQueue, HelperQueueState>(
 class HelperQueue extends Notifier<HelperQueueState> {
   static const _name = 'helper-queue';
   var _sending = false;
+  Timer? _retry;
 
   OfflineStore get _store => ref.read(offlineStoreProvider);
 
   @override
   HelperQueueState build() {
+    ref.onDispose(() => _retry?.cancel());
     ref.listen(offlineSyncProvider.select((s) => s.connected), (_, connected) {
       if (connected) unawaited(send());
     });
@@ -122,19 +124,30 @@ class HelperQueue extends Notifier<HelperQueueState> {
     await _save();
   }
 
-  /// Sends the queue in order; stops at the first one without answer.
+  /// Sends the queue in order; stops at the first one without answer and passes over those of a
+  /// blocked event, which wait.
   Future<void> send() async {
     if (_sending) return;
     _sending = true;
+    _retry?.cancel();
+    final blocked = <String>{};
     try {
-      while (ref.mounted && state.pending.isNotEmpty) {
-        final next = state.pending.first;
+      while (ref.mounted) {
+        final next = state.pending
+            .where((c) => !blocked.contains(c.id))
+            .firstOrNull;
+        if (next == null) break;
         bool created;
         try {
           await ref.read(apiProvider).post<Object?>(next.path, data: next.body);
           created = true;
         } on DioException catch (e) {
-          if (ApiError.from(e).noResponse) {
+          final error = ApiError.from(e);
+          if (error.isEventOnHold) {
+            blocked.add(next.id);
+            continue;
+          }
+          if (error.noResponse) {
             ref.read(offlineSyncProvider.notifier).reportNoResponse();
             return;
           }
@@ -152,6 +165,9 @@ class HelperQueue extends Notifier<HelperQueueState> {
       }
     } finally {
       _sending = false;
+      if (blocked.isNotEmpty && ref.mounted) {
+        _retry = Timer(blockedRetry, send);
+      }
     }
   }
 

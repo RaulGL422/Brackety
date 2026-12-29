@@ -679,7 +679,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventColumnDate => 'Date';
 
   @override
-  String get eventColumnOwner => 'Organizer';
+  String get eventColumnOwner => 'Owner';
 
   @override
   String get eventColumnMats => 'Mats';
@@ -736,17 +736,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventBack => 'Back to the events';
-
-  @override
-  String eventEntries(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count entries',
-      one: '1 entry',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get eventMats => 'Mats';
@@ -874,13 +863,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventForceFinished => 'Force finished; it stays in the audit log.';
 
   @override
-  String get eventFinished => 'Event finished';
-
-  @override
   String get reasonLabel => 'Reason';
 
   @override
-  String get reasonHelper => 'It is kept in the audit.';
+  String get reasonHelper => 'Only you see it: it stays in the audit.';
 
   @override
   String typeToConfirm(String name) {
@@ -1459,5 +1445,180 @@ class AppLocalizationsEn extends AppLocalizations {
     final String timeString = timeDateFormat.format(time);
 
     return '$dateString, $timeString';
+  }
+
+  @override
+  String get eventColumnState => 'State';
+
+  @override
+  String get eventStateNotStarted => 'Not started';
+
+  @override
+  String get eventStateInProgress => 'In progress';
+
+  @override
+  String get eventStateFinished => 'Finished';
+
+  @override
+  String get eventStateBlocked => 'Blocked';
+
+  @override
+  String eventStateDeleted(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Deleted for good on $dateString';
+  }
+
+  @override
+  String eventEntriesInMats(int entries, int mats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mats,
+      locale: localeName,
+      other: '$mats mats',
+      one: '1 mat',
+    );
+    return '$entries, on $_temp0';
+  }
+
+  @override
+  String get eventCuts => 'Changes that cut the event short';
+
+  @override
+  String eventBlockedTitle(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Blocked since $dateString.';
+  }
+
+  @override
+  String get eventBlockedBody => 'The club and its team can only look at it.';
+
+  @override
+  String eventDeletedTitle(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Deleted. It goes for good on $dateString.';
+  }
+
+  @override
+  String get eventDeletedBody =>
+      'Nobody else sees it. Until that day you can restore it with all its data.';
+
+  @override
+  String get eventBlock => 'Block';
+
+  @override
+  String eventBlockTitle(Object name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String get eventBlockBody =>
+      'The club and its team can see it but change nothing, not even the scoreboard. Its owner gets an email, without the reason.';
+
+  @override
+  String get eventBlockDone => 'Event blocked.';
+
+  @override
+  String get eventBlockFailed => 'It was not blocked.';
+
+  @override
+  String get eventUnblock => 'Unblock';
+
+  @override
+  String eventUnblockTitle(Object name) {
+    return 'Unblock $name?';
+  }
+
+  @override
+  String get eventUnblockBody =>
+      'The club and its team can change it again. Its owner gets an email, without the reason.';
+
+  @override
+  String get eventUnblockDone => 'Event unblocked.';
+
+  @override
+  String get eventUnblockFailed => 'It was not unblocked.';
+
+  @override
+  String get eventDelete => 'Delete the event';
+
+  @override
+  String eventDeleteTitle(Object name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get eventDeleteBody =>
+      'It disappears for the club and its team at once. After 30 days it goes for good, with its entries and results. Until then you can restore it. Its owner gets an email, without the reason.';
+
+  @override
+  String get eventDeleteDone => 'Event deleted.';
+
+  @override
+  String get eventDeleteFailed => 'It was not deleted.';
+
+  @override
+  String get eventRestore => 'Restore the event';
+
+  @override
+  String eventRestoreTitle(Object name) {
+    return 'Restore $name?';
+  }
+
+  @override
+  String get eventRestoreBody =>
+      'The club and its team see it again with all its data. Its owner gets an email, without the reason.';
+
+  @override
+  String get eventRestoreDone => 'Event restored.';
+
+  @override
+  String get eventRestoreFailed => 'It was not restored.';
+
+  @override
+  String get eventPhaseTaken =>
+      'The league already has another phase with that number. Delete that one first to restore this one.';
+
+  @override
+  String get eventOwnerDeleted => 'Its owner\'s account is deleted.';
+
+  @override
+  String get eventChange => 'Correct its data';
+
+  @override
+  String get eventChangeSave => 'Save changes';
+
+  @override
+  String get eventChangeDone => 'Changes saved.';
+
+  @override
+  String get eventChangeFailed => 'The changes were not saved.';
+
+  @override
+  String get eventChangeInvalid =>
+      'That account cannot have events: choose another active club account.';
+
+  @override
+  String get eventDateLocked =>
+      'It cannot change: there are groups already, and everyone\'s age depends on it.';
+
+  @override
+  String get eventOwnerChange => 'It changes owner.';
+
+  @override
+  String eventOwnerChangeBody(Object old) {
+    return '$old no longer sees the event.';
+  }
+
+  @override
+  String get eventOwnerChangeLeague => 'The whole league changes owner.';
+
+  @override
+  String eventOwnerChangeLeagueBody(Object league, Object next, Object old) {
+    return 'Every phase of $league goes to $next, and $old no longer sees them.';
   }
 }

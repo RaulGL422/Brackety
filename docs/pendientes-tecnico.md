@@ -13,7 +13,7 @@ Lo técnico que espera, sin fecha. Parte de `pendientes.md` (secciones 5 y 7). L
 - [ ] Refresh idempotente: caché en memoria, supone una sola instancia de la API.
 - [ ] Register y forgot: pequeña diferencia de tiempo según exista la cuenta (aceptado por ahora).
 - [ ] `opId` único por combate, no global; límite de tamaño del paquete `.brackety`; revisar CVE (Dependabot u OSV).
-- [ ] Ceder o borrar un evento (módulo `eventos`): hasta entonces un dueño de eventos no puede borrar su cuenta (`OWNS_EVENTS`).
+- [ ] Que el club ceda o borre su propio evento (módulo `eventos`): hasta entonces un dueño de eventos no puede borrar su cuenta (`OWNS_EVENTS`) sin el superadmin.
 - [ ] Quitar un perfil lo borra (sin `deleted_at`): revisar cuando eventos o inscripciones lo referencien. Organizadores antiguos sin nombre ni CIF.
 - [ ] Más adelante: 2FA, sesiones activas con "cerrar en todos", contraseñas filtradas, login con Apple, botón de Google en la app.
 - [ ] Backup en Windows si el portátil llega a ser servidor fijo.

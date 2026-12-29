@@ -3,6 +3,7 @@ package dev.rgal.brackety.league;
 import dev.rgal.brackety.common.Names;
 import dev.rgal.brackety.event.Event;
 import dev.rgal.brackety.event.EventAccess;
+import dev.rgal.brackety.event.EventBlock;
 import dev.rgal.brackety.event.EventCategory;
 import dev.rgal.brackety.event.EventCategoryRepository;
 import dev.rgal.brackety.event.EventException;
@@ -55,6 +56,7 @@ public class LeagueService {
     private final EventOrganizationRepository organizations;
     private final ParticipantRepository participants;
     private final EventAccess access;
+    private final EventBlock block;
     private final SportCatalog sports;
     private final ApplicationEventPublisher publisher;
     private final LegalService legal;
@@ -71,6 +73,7 @@ public class LeagueService {
             EventOrganizationRepository organizations,
             ParticipantRepository participants,
             EventAccess access,
+            EventBlock block,
             SportCatalog sports,
             ApplicationEventPublisher publisher,
             LegalService legal,
@@ -85,6 +88,7 @@ public class LeagueService {
         this.organizations = organizations;
         this.participants = participants;
         this.access = access;
+        this.block = block;
         this.sports = sports;
         this.publisher = publisher;
         this.legal = legal;
@@ -122,8 +126,11 @@ public class LeagueService {
             league.setAttendancePoints(request.attendancePoints());
             var own = request.phaseAttendance() == null ? Map.<Integer, Integer>of() : request.phaseAttendance();
             for (var phase : events.findByLeagueIdOrderByPhaseNumber(league.getId())) {
-                events.setAttendancePoints(
-                        phase.getId(), own.getOrDefault(phase.getPhaseNumber(), request.attendancePoints()));
+                int points = own.getOrDefault(phase.getPhaseNumber(), request.attendancePoints());
+                if (points != phase.getAttendancePoints()) {
+                    block.requireNotBlocked(phase);
+                    events.setAttendancePoints(phase.getId(), points);
+                }
             }
         }
         return response(league);

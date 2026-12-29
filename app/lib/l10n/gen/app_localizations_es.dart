@@ -4099,6 +4099,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ya está finalizado: el club tiene que pulsar «Reabrir» para cambiar algo.';
 
   @override
+  String get eventDeletedError =>
+      'Brackety ha borrado este evento: ya no se puede cambiar nada en él.';
+
+  @override
+  String get eventBlockedError =>
+      'Brackety ha bloqueado este evento mientras lo revisa: solo se puede consultar.';
+
+  @override
   String get competitionInProgress => 'Evento en curso';
 
   @override
@@ -9802,4 +9810,36 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reportToday => 'Hoy';
+
+  @override
+  String get eventBlockedTag => 'Bloqueado';
+
+  @override
+  String get eventBlockedTitle => 'Evento bloqueado.';
+
+  @override
+  String get eventBlockedBand =>
+      'Brackety lo está revisando: puedes consultarlo, pero no cambiar nada.';
+
+  @override
+  String get homeBlockedNote =>
+      'Brackety lo está revisando. Puedes consultarlo, pero no cambiar nada.';
+
+  @override
+  String get homeSeeEvent => 'Ver el evento';
+
+  @override
+  String eventBlockedPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count acciones esperan',
+      one: '1 acción espera',
+    );
+    return '$_temp0 en este dispositivo.';
+  }
+
+  @override
+  String get eventBlockedPendingHint =>
+      'Lo apuntado sin conexión se enviará cuando se desbloquee. No cierres sesión.';
 }

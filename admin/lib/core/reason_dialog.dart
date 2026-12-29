@@ -11,6 +11,7 @@ Future<String?> askReason(
   required String body,
   required String confirmLabel,
   String? typeToConfirm,
+  bool destructive = true,
 }) => showDialog<String>(
   context: context,
   builder: (_) => ReasonDialog(
@@ -18,6 +19,7 @@ Future<String?> askReason(
     body: body,
     confirmLabel: confirmLabel,
     typeToConfirm: typeToConfirm,
+    destructive: destructive,
   ),
 );
 
@@ -28,12 +30,16 @@ class ReasonDialog extends StatefulWidget {
     required this.body,
     required this.confirmLabel,
     this.typeToConfirm,
+    this.destructive = true,
   });
 
   final String title;
   final String body;
   final String confirmLabel;
   final String? typeToConfirm;
+
+  /// False: what it does can be undone, so the button is not red.
+  final bool destructive;
 
   @override
   State<ReasonDialog> createState() => _ReasonDialogState();
@@ -101,10 +107,12 @@ class _ReasonDialogState extends State<ReasonDialog> {
           child: Text(CoreLocalizations.of(context).cancel),
         ),
         FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: scheme.error,
-            foregroundColor: scheme.onError,
-          ),
+          style: widget.destructive
+              ? FilledButton.styleFrom(
+                  backgroundColor: scheme.error,
+                  foregroundColor: scheme.onError,
+                )
+              : null,
           onPressed: _ready
               ? () => Navigator.pop(context, _reason.text.trim())
               : null,

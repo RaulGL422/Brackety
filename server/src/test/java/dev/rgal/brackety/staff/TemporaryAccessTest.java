@@ -209,6 +209,18 @@ class TemporaryAccessTest extends EventApiTest {
     }
 
     @Test
+    void aDeletedPhaseDoesNotKeepTheSessionOpen() throws Exception {
+        var token = accessToken(code(create("{\"name\":\"Juan\",\"role\":\"MAT_MANAGER\",\"mat\":2}")));
+        jdbc.sql("update event set deleted_at = now() where id = ?::uuid")
+                .param(newPhase())
+                .update();
+
+        call(post("/api/v1/events/" + eventId + "/phase/finish"), "club1").andExpect(status().isOk());
+
+        as(token, get("/api/v1/events")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void endingTheAccessPutsThePersonOutOfEveryPhase() throws Exception {
         var created = create("{\"name\":\"Lucía\",\"role\":\"GROUPER\"}");
         var token = accessToken(code(created));

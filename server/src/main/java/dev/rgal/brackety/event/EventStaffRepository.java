@@ -11,6 +11,9 @@ public interface EventStaffRepository extends JpaRepository<EventStaff, UUID> {
 
     List<EventStaff> findByEventId(UUID eventId);
 
+    /** None in a deleted event, whose staff stays until it goes for good: every permission starts here. */
+    @Query("select s from EventStaff s where s.eventId = :eventId and s.accountId = :accountId"
+            + " and exists (select 1 from Event e where e.id = s.eventId)")
     List<EventStaff> findByEventIdAndAccountId(UUID eventId, UUID accountId);
 
     List<EventStaff> findByEventIdAndRole(UUID eventId, EventRole role);

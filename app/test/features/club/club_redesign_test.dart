@@ -20,6 +20,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/fakes.dart';
+
 class _Standings extends Fake implements GroupStandingsRepository {
   @override
   Future<GroupStandings> load(GroupRef group) async => const GroupStandings(
@@ -161,8 +163,10 @@ void main() {
           groupResultsProvider.overrideWith((ref, _) async => groups),
           groupStandingsRepositoryProvider.overrideWithValue(_Standings()),
           // The club, unless a helper is asked for.
-          myPermissionsProvider.overrideWith(
-            (ref, _) => permissions ?? EventPermission.values.toSet(),
+          myEventsProvider.overrideWith(
+            (ref) async => [
+              permissions == null ? clubEvent() : helperEvent(permissions),
+            ],
           ),
         ],
         child: MaterialApp(

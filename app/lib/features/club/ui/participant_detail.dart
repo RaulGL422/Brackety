@@ -13,6 +13,7 @@ import '../../events/data/participant.dart';
 import '../../events/data/participant_record.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
+import '../../events/ui/blocked_event.dart';
 import '../../events/ui/measure_fields.dart';
 import '../../group_standings/data/group_standings.dart';
 import '../../group_standings/state/group_standings_providers.dart';
@@ -171,22 +172,25 @@ class ParticipantDetail extends ConsumerWidget {
       const SizedBox(height: AppSpacing.m),
       _PaidTile(eventId: eventId, participant: p),
       const SizedBox(height: AppSpacing.m),
-      Wrap(
-        spacing: AppSpacing.s,
-        runSpacing: AppSpacing.s,
-        children: [
-          OutlinedButton.icon(
-            icon: const Icon(Icons.edit_outlined),
-            label: Text(l10n.entriesEdit),
-            onPressed: () =>
-                showParticipantForm(context, eventId, participant: p),
-          ),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.delete_outline),
-            label: Text(l10n.entriesDelete),
-            onPressed: () => _delete(context, ref, p),
-          ),
-        ],
+      UnlessBlocked(
+        eventId: eventId,
+        child: Wrap(
+          spacing: AppSpacing.s,
+          runSpacing: AppSpacing.s,
+          children: [
+            OutlinedButton.icon(
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(l10n.entriesEdit),
+              onPressed: () =>
+                  showParticipantForm(context, eventId, participant: p),
+            ),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.delete_outline),
+              label: Text(l10n.entriesDelete),
+              onPressed: () => _delete(context, ref, p),
+            ),
+          ],
+        ),
       ),
     ];
   }
@@ -336,17 +340,19 @@ class _PaidTile extends ConsumerWidget {
               ? l10n.sheetPaidBy(p.paidBy!, when)
               : l10n.sheetPaidHint,
         ),
-        onChanged: (paid) async {
-          final toasts = Toasts.of(context);
-          try {
-            await ref
-                .read(clubRepositoryProvider)
-                .markPaid(eventId, p.id, paid);
-          } on DioException catch (e) {
-            toasts.show(saveErrorMessage(l10n, e), kind: ToastKind.error);
-          }
-          ref.invalidate(participantsProvider(eventId));
-        },
+        onChanged: ref.watch(eventBlockedProvider(eventId))
+            ? null
+            : (paid) async {
+                final toasts = Toasts.of(context);
+                try {
+                  await ref
+                      .read(clubRepositoryProvider)
+                      .markPaid(eventId, p.id, paid);
+                } on DioException catch (e) {
+                  toasts.show(saveErrorMessage(l10n, e), kind: ToastKind.error);
+                }
+                ref.invalidate(participantsProvider(eventId));
+              },
       ),
     );
   }

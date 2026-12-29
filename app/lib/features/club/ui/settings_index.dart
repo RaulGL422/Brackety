@@ -32,6 +32,7 @@ class SettingsIndex extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final blocked = ref.watch(eventBlockedProvider(eventId));
     final missing = _missing(context, ref, l10n);
     final competition = ref.watch(isCompetitionProvider(eventId));
     return ListView(
@@ -60,7 +61,7 @@ class SettingsIndex extends ConsumerWidget {
                     ),
                     hint: _hint(l10n, s),
                     selected: s == selected,
-                    onTap: () => onOpen(s),
+                    onTap: blocked && !opensBlocked(s) ? null : () => onOpen(s),
                   ),
                 ],
               ],
@@ -108,7 +109,9 @@ class SettingsIndex extends ConsumerWidget {
     AppLocalizations l10n,
   ) {
     final me = ref.watch(myEventProvider(eventId)).value;
-    if (me == null || me.phaseState == PhaseState.finished) return const [];
+    if (me == null || me.blocked || me.phaseState == PhaseState.finished) {
+      return const [];
+    }
     final participants = ref.watch(participantsProvider(eventId)).value;
     final withoutTests = settings.tests.isEmpty
         ? 0

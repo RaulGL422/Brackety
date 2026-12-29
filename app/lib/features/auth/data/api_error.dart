@@ -39,6 +39,10 @@ class ApiError {
 
   bool get noResponse => status == null;
 
+  /// The superadmin blocked or deleted the event: what was done without network waits, since it may
+  /// be unblocked or restored.
+  bool get isEventOnHold => code == 'EVENT_BLOCKED' || code == 'EVENT_DELETED';
+
   /// Too many failed sign-ins: locked for 15 min, with an id the user can quote to support.
   bool get isLocked => status == 429 && lockId != null;
 

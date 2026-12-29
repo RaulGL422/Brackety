@@ -12,8 +12,9 @@ import '../../import_event/ui/import_event_dialog.dart';
 import '../data/events_api.dart';
 import '../state/events_controller.dart';
 import 'event_detail_view.dart';
+import 'event_state_tag.dart';
 
-const _columns = [4, 2, 3, 1, 1, 1, 2];
+const _columns = [8, 4, 6, 6, 3, 4, 3, 4];
 
 /// Every event, newest first; one opens its detail in the same tab.
 class EventsScreen extends ConsumerWidget {
@@ -145,6 +146,7 @@ class _EventPageView extends ConsumerWidget {
                   l10n.eventColumnName,
                   l10n.eventColumnDate,
                   l10n.eventColumnOwner,
+                  l10n.eventColumnState,
                   l10n.eventColumnMats,
                   l10n.eventColumnEntries,
                   l10n.eventColumnGroups,
@@ -175,6 +177,12 @@ class _EventPageView extends ConsumerWidget {
   }
 }
 
+EventStateTag _stateOf(AdminEventRow event) => EventStateTag(
+  phase: event.phase,
+  blocked: event.blocked,
+  deletesOn: event.deletesOn,
+);
+
 class _EventLine extends StatelessWidget {
   const _EventLine({required this.event, required this.onOpen});
 
@@ -195,6 +203,7 @@ class _EventLine extends StatelessWidget {
           ),
           Text(l10n.eventDate(event.date)),
           OneLineText(event.ownerEmail),
+          _stateOf(event),
           Text('${event.mats}'),
           Text('${event.entries}'),
           Text('${event.groups}'),
@@ -228,6 +237,7 @@ class _EventCard extends StatelessWidget {
               Text(event.name, style: text.titleMedium),
               Text(l10n.eventDate(event.date)),
               Text(event.ownerEmail, style: text.bodySmall),
+              _stateOf(event),
               Text(
                 l10n.eventCounts(
                   event.entries,

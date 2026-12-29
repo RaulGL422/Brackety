@@ -5,6 +5,7 @@ import 'package:brackety/features/league/data/league_repository.dart';
 import 'package:brackety/features/league/state/league_prize_deliveries.dart';
 import 'package:brackety/features/league/state/league_providers.dart';
 import 'package:brackety/features/league/ui/league_prizes_screen.dart';
+import 'package:brackety/features/league/ui/league_routes.dart';
 import 'package:brackety/features/league/ui/league_settings_screen.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety/l10n/gen/app_localizations_en.dart';
@@ -170,6 +171,56 @@ void main() {
   }
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('a blocked league is only looked at on $device', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        initialLocation: '/leagues/e2/prizes',
+        routes: leagueRoutes(),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            leagueProvider.overrideWith((ref, _) async => _league()),
+            leaguePrizesProvider.overrideWith((ref, _) async => _prizes),
+            leagueStandingsProvider.overrideWith(
+              (ref, _) async => throw Exception('not here'),
+            ),
+            clubPhasesProvider.overrideWith((ref, _) async => const []),
+            eventBlockedProvider.overrideWith((ref, _) => true),
+          ],
+          child: MaterialApp.router(
+            theme: lightTheme(),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...coreLocalizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining(l10n.eventBlockedBand), findsOneWidget);
+      expect(find.text(l10n.leaguePrizeMark), findsNothing);
+      expect(find.text(l10n.undo), findsNothing);
+
+      router.go('/leagues/e2/settings/close');
+      await tester.pumpAndSettle();
+      expect(find.textContaining(l10n.eventBlockedBand), findsOneWidget);
+      expect(find.byType(LeagueSettingsScreen), findsNothing);
+
+      router.go('/leagues/e2');
+      await tester.pumpAndSettle();
+      expect(find.textContaining(l10n.eventBlockedBand), findsOneWidget);
+      expect(find.text(l10n.leagueClose), findsNothing);
+      expect(find.byIcon(Icons.settings_outlined), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('closing warns of the prizes still to hand out on $device', (
       tester,
     ) async {

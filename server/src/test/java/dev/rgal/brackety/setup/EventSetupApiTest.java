@@ -215,6 +215,21 @@ public class EventSetupApiTest extends EventApiTest {
     }
 
     @Test
+    void theDraftOfAPhaseIsNotListedWhileItsEventIsDeleted() throws Exception {
+        call(
+                        post("/api/v1/drafts")
+                                .content("{\"eventId\":\"%s\",\"title\":\"F2\",\"content\":{}}".formatted(eventId)),
+                        "club1")
+                .andExpect(status().isCreated());
+        call(get("/api/v1/drafts"), "club1").andExpect(jsonPath("$", hasSize(1)));
+
+        jdbc.sql("update event set deleted_at = now() where id = ?")
+                .param(eventId)
+                .update();
+        call(get("/api/v1/drafts"), "club1").andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
     void theNextPhaseBringsWhatTheClubSays() throws Exception {
         var categories = categoryIds();
         tests("[" + """

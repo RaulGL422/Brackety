@@ -3,6 +3,7 @@ import 'package:brackety/features/events/state/events_providers.dart';
 import 'package:brackety/features/group_standings/data/podium.dart';
 import 'package:brackety/features/group_standings/state/group_standings_providers.dart';
 import 'package:brackety/features/group_standings/state/podium_deliveries.dart';
+import 'package:brackety/features/group_standings/ui/live_medals.dart';
 import 'package:brackety/features/group_standings/ui/podiums_screen.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
@@ -89,6 +90,8 @@ void main() {
     Size size = const Size(360, 800),
     double scale = 1,
     _FakeDeliveries? deliveries,
+    bool blocked = false,
+    Widget screen = const PodiumsScreen(eventId: 'e1'),
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -105,6 +108,7 @@ void main() {
               name: 'Trofeo',
               date: DateTime(2026, 12, 20),
               roles: const {EventRole.club},
+              blocked: blocked,
             ),
           ),
           podiumDeliveriesProvider.overrideWith(
@@ -119,7 +123,7 @@ void main() {
             ...coreLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const PodiumsScreen(eventId: 'e1'),
+          home: screen,
         ),
       ),
     );
@@ -256,6 +260,41 @@ void main() {
 
     expect(find.text('All handed out'), findsOneWidget);
     expect(find.text('Handed out (1)'), findsOneWidget);
+  });
+
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('in a blocked event nothing is handed out on $device', (
+      tester,
+    ) async {
+      await open(tester, podiums, size: size, blocked: true);
+
+      expect(find.text('5-7, group 2'), findsOneWidget);
+      expect(find.text('Medals handed out'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Handed out (1)'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Handed out (1)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Undo'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('the medals of «Directo» are handed out unless it is blocked', (
+    tester,
+  ) async {
+    const screen = Scaffold(
+      body: SingleChildScrollView(child: LiveMedals(eventId: 'e1')),
+    );
+    await open(tester, podiums, screen: screen);
+    expect(find.byIcon(Icons.check), findsWidgets);
+    await tester.pumpWidget(const SizedBox());
+
+    await open(tester, podiums, screen: screen, blocked: true);
+    expect(find.textContaining('5-7, group 2'), findsOneWidget);
+    expect(find.byIcon(Icons.check), findsNothing);
   });
 }
 

@@ -4055,6 +4055,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'It is already finished: the club has to press \"Reopen\" to change anything.';
 
   @override
+  String get eventDeletedError =>
+      'Brackety has deleted this event: nothing can be changed in it.';
+
+  @override
+  String get eventBlockedError =>
+      'Brackety has blocked this event while reviewing it: you can only look at it.';
+
+  @override
   String get competitionInProgress => 'Event in progress';
 
   @override
@@ -9715,4 +9723,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportToday => 'Today';
+
+  @override
+  String get eventBlockedTag => 'Blocked';
+
+  @override
+  String get eventBlockedTitle => 'Event blocked.';
+
+  @override
+  String get eventBlockedBand =>
+      'Brackety is reviewing it: you can look at it but change nothing.';
+
+  @override
+  String get homeBlockedNote =>
+      'Brackety is reviewing it. You can look at it but change nothing.';
+
+  @override
+  String get homeSeeEvent => 'See the event';
+
+  @override
+  String eventBlockedPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actions wait',
+      one: '1 action waits',
+    );
+    return '$_temp0 on this device.';
+  }
+
+  @override
+  String get eventBlockedPendingHint =>
+      'What was entered without network is sent once it is unblocked. Do not sign out.';
 }

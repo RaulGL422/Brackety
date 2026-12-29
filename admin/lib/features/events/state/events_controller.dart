@@ -8,6 +8,10 @@ final eventsApiProvider = Provider<EventsApi>(
   (ref) => EventsApi(ref.watch(adminDioProvider)),
 );
 
+final eventHoldApiProvider = Provider<EventHoldApi>(
+  (ref) => EventHoldApi(ref.watch(adminDioProvider)),
+);
+
 /// The page of the events list, from 0.
 final eventsPageProvider = NotifierProvider<EventsPageController, int>(
   EventsPageController.new,
@@ -86,6 +90,22 @@ class EventDetailController extends AsyncNotifier<AdminEventDetail> {
 
   Future<void> forceFinish(String reason) =>
       _run(() => _api.forceFinish(eventId, reason));
+
+  EventHoldApi get _hold => ref.read(eventHoldApiProvider);
+
+  Future<void> block(String reason) => _run(() => _hold.block(eventId, reason));
+
+  Future<void> unblock(String reason) =>
+      _run(() => _hold.unblock(eventId, reason));
+
+  Future<void> delete(String reason) =>
+      _run(() => _hold.delete(eventId, reason));
+
+  Future<void> restore(String reason) =>
+      _run(() => _hold.restore(eventId, reason));
+
+  Future<void> change(EventChange change) =>
+      _run(() => _hold.change(eventId, change));
 
   Future<void> moveGroup(String groupId, String matId) =>
       _run(() => _api.moveGroup(eventId, groupId, matId));

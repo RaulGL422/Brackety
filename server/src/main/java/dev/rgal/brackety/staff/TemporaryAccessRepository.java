@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
 interface TemporaryAccessRepository extends JpaRepository<TemporaryAccess, UUID> {
 
@@ -18,6 +19,12 @@ interface TemporaryAccessRepository extends JpaRepository<TemporaryAccess, UUID>
     List<TemporaryAccess> findByEventIdAndEndedAtIsNull(UUID eventId);
 
     List<TemporaryAccess> findByAccountIdAndEndedAtIsNull(UUID accountId);
+
+    /** Whether it still opens some phase; a deleted one does not count. */
+    @Query("""
+            select count(a) > 0 from TemporaryAccess a join Event e on e.id = a.eventId
+            where a.accountId = :accountId and a.endedAt is null""")
+    boolean isOpenSomewhere(UUID accountId);
 
     long countByEventId(UUID eventId);
 }

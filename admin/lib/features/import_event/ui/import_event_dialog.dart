@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:brackety_core/brackety_core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +8,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/admin_api_error.dart';
 import '../../auth/ui/admin_texts.dart';
 import '../data/import_event_api.dart';
+import 'club_picker.dart';
 import 'import_summary_view.dart';
 
 /// Gives a club a new event set up from a package, with nobody in it. With [account] the club is fixed
@@ -43,14 +42,11 @@ class ImportEventForm extends ConsumerStatefulWidget {
 
 class _ImportEventFormState extends ConsumerState<ImportEventForm> {
   final _name = TextEditingController();
-  final _search = TextEditingController();
   PickedFile? _file;
   ImportSummary? _summary;
   String? _fileError;
   bool _reading = false;
   ClubAccount? _account;
-  List<ClubAccount> _matches = const [];
-  Timer? _debounce;
   DateTime? _date;
   bool _creating = false;
   String? _createError;
@@ -66,9 +62,7 @@ class _ImportEventFormState extends ConsumerState<ImportEventForm> {
 
   @override
   void dispose() {
-    _debounce?.cancel();
     _name.dispose();
-    _search.dispose();
     super.dispose();
   }
 
@@ -107,16 +101,6 @@ class _ImportEventFormState extends ConsumerState<ImportEventForm> {
     } finally {
       if (mounted) setState(() => _reading = false);
     }
-  }
-
-  void _searchClubs(String query) {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 300), () async {
-      final found = query.trim().isEmpty
-          ? <ClubAccount>[]
-          : await _api.clubs(query.trim());
-      if (mounted) setState(() => _matches = found);
-    });
   }
 
   Future<void> _pickDate() async {
@@ -237,7 +221,11 @@ class _ImportEventFormState extends ConsumerState<ImportEventForm> {
     children: [
       Text(l10n.importIntro),
       ..._fileField(l10n),
-      ..._accountField(l10n),
+      ClubPicker(
+        account: _account,
+        fixed: widget.account != null,
+        onChanged: (account) => setState(() => _account = account),
+      ),
       _nameAndDate(l10n),
       if (_createError case final error?) ImportAlert(error),
     ],
@@ -274,66 +262,6 @@ class _ImportEventFormState extends ConsumerState<ImportEventForm> {
     if (_fileError case final error?) ImportAlert(error),
     if (_summary case final s?) ImportSummaryView(s),
   ];
-
-  List<Widget> _accountField(AppLocalizations l10n) {
-    final scheme = Theme.of(context).colorScheme;
-    return [
-      Text(l10n.importAccount, style: Theme.of(context).textTheme.titleSmall),
-      if (_account case final account?)
-        Row(
-          spacing: AppSpacing.m,
-          children: [
-            const Icon(Icons.groups_outlined),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(account.email),
-                  if (account.organization case final organization?)
-                    Text(
-                      organization,
-                      style: TextStyle(color: scheme.onSurfaceVariant),
-                    ),
-                ],
-              ),
-            ),
-            if (widget.account == null)
-              TextButton(
-                onPressed: () => setState(() => _account = null),
-                child: Text(l10n.importChangeAccount),
-              ),
-          ],
-        )
-      else ...[
-        TextField(
-          controller: _search,
-          decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.search),
-            hintText: l10n.importSearchHint,
-            helperText: l10n.importOnlyClubs,
-          ),
-          onChanged: _searchClubs,
-        ),
-        for (final club in _matches.take(5))
-          ListTile(
-            title: Text(club.email),
-            subtitle: club.organization == null
-                ? null
-                : Text(club.organization!),
-            onTap: () => setState(() {
-              _account = club;
-              _matches = const [];
-              _search.clear();
-            }),
-          ),
-        if (_search.text.trim().isNotEmpty && _matches.isEmpty)
-          Text(
-            l10n.importNoClubs,
-            style: TextStyle(color: scheme.onSurfaceVariant),
-          ),
-      ],
-    ];
-  }
 
   Widget _nameAndDate(AppLocalizations l10n) {
     final compact = WindowSize.of(context) == WindowSize.compact;

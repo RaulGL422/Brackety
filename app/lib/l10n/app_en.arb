@@ -1241,6 +1241,8 @@
   "phaseReopenTitle": "Why do you reopen the phase?",
   "phaseNotStartedError": "It has not started yet: the club has to press \"Start\".",
   "phaseFinishedError": "It is already finished: the club has to press \"Reopen\" to change anything.",
+  "eventDeletedError": "Brackety has deleted this event: nothing can be changed in it.",
+  "eventBlockedError": "Brackety has blocked this event while reviewing it: you can only look at it.",
   "competitionInProgress": "Event in progress",
   "competitionFinished": "Event finished: read only",
   "competitionStart": "Start event",
@@ -2862,5 +2864,19 @@
   "reportOffline": "No connection. What you wrote is still here: try again.",
   "reportsMine": "Your reports",
   "reportsMineEmpty": "Here you will see how each report you send is going.",
-  "reportToday": "Today"
+  "reportToday": "Today",
+  "eventBlockedTag": "Blocked",
+  "eventBlockedTitle": "Event blocked.",
+  "eventBlockedBand": "Brackety is reviewing it: you can look at it but change nothing.",
+  "homeBlockedNote": "Brackety is reviewing it. You can look at it but change nothing.",
+  "homeSeeEvent": "See the event",
+  "eventBlockedPending": "{count, plural, =1{1 action waits} other{{count} actions wait}} on this device.",
+  "@eventBlockedPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventBlockedPendingHint": "What was entered without network is sent once it is unblocked. Do not sign out."
 }

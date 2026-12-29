@@ -36,7 +36,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     final me = ref.watch(myEventProvider(eventId)).value;
     final isClub = me?.isClub ?? false;
     // Whoever only forms teams, measures or looks sends no groups.
-    final sends = me?.can(EventPermission.groups) ?? false;
+    final sends = me?.changes(EventPermission.groups) ?? false;
     final waiting = sends
         ? ref.watch(waitingGroupsProvider(eventId)).value?.length ?? 0
         : 0;

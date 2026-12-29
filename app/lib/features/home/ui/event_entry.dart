@@ -19,6 +19,7 @@ class EventEntry extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final event = league.featured;
     final live = event.phaseState == PhaseState.inProgress;
+    final look = event.blocked ? l10n.homeSeeEvent : null;
     if (event.isClub) {
       final label = switch ((live, league.isLeague)) {
         (true, true) => l10n.homeOpenPhase(event.phaseNumber),
@@ -28,7 +29,7 @@ class EventEntry extends StatelessWidget {
       };
       return FilledButton(
         onPressed: () => context.push('/events/${event.id}/club'),
-        child: Text(label),
+        child: Text(look ?? label),
       );
     }
     final tasks = tasksOf(event);
@@ -38,19 +39,19 @@ class EventEntry extends StatelessWidget {
     if (tasks.contains(EventTask.mat)) {
       return FilledButton(
         onPressed: () => context.push(staffEventRoute(event)),
-        child: Text(l10n.homeOpenEvent),
+        child: Text(look ?? l10n.homeOpenEvent),
       );
     }
     // One task: straight to it, under the same words as the rest (the card already says which).
     if (tasks.length == 1) {
       return FilledButton(
         onPressed: () => context.push(taskRoute(event, tasks.single)),
-        child: Text(l10n.homeEnterEvent),
+        child: Text(look ?? l10n.homeEnterEvent),
       );
     }
     return FilledButton(
       onPressed: () => chooseTask(context, event, tasks),
-      child: Text(l10n.homeEnterEvent),
+      child: Text(look ?? l10n.homeEnterEvent),
     );
   }
 }

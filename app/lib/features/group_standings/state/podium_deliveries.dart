@@ -39,6 +39,7 @@ class PodiumDeliveries extends DeliveryQueue {
 /// network they wait and go when the server answers again.
 abstract class DeliveryQueue extends Notifier<Map<String, bool>> {
   var _sending = false;
+  Timer? _retry;
 
   /// Where the marks wait on the device.
   String get storeName;
@@ -52,6 +53,7 @@ abstract class DeliveryQueue extends Notifier<Map<String, bool>> {
 
   @override
   Map<String, bool> build() {
+    ref.onDispose(() => _retry?.cancel());
     ref.listen(offlineSyncProvider.select((s) => s.connected), (_, connected) {
       if (connected) unawaited(send());
     });
@@ -73,21 +75,33 @@ abstract class DeliveryQueue extends Notifier<Map<String, bool>> {
     return send(only: '$eventId/$id');
   }
 
-  /// Sends what waits; [only] says whether that one was refused.
+  /// Sends what waits; [only] says whether that one was refused. Those of a blocked event are
+  /// passed over and wait, but [only]: whoever has just made it is told.
   Future<bool> send({String? only}) async {
     if (_sending) return true;
     _sending = true;
+    _retry?.cancel();
     var accepted = true;
+    final blocked = <String>{};
     try {
       // Each turn sends one and removes it, so marks made while sending go too.
-      while (state.isNotEmpty) {
-        final MapEntry(:key, :value) = state.entries.first;
+      while (true) {
+        final next = state.entries
+            .where((e) => !blocked.contains(e.key))
+            .firstOrNull;
+        if (next == null) break;
+        final MapEntry(:key, :value) = next;
         final slash = key.indexOf('/');
         final eventId = key.substring(0, slash);
         try {
           await sendOne(eventId, key.substring(slash + 1), value);
         } on DioException catch (e) {
-          if (ApiError.from(e).noResponse) {
+          final error = ApiError.from(e);
+          if (error.isEventOnHold && key != only) {
+            blocked.add(key);
+            continue;
+          }
+          if (error.noResponse) {
             if (ref.mounted) {
               ref.read(offlineSyncProvider.notifier).reportNoResponse();
             }
@@ -106,6 +120,9 @@ abstract class DeliveryQueue extends Notifier<Map<String, bool>> {
       return accepted;
     } finally {
       _sending = false;
+      if (blocked.isNotEmpty && ref.mounted) {
+        _retry = Timer(blockedRetry, send);
+      }
     }
   }
 

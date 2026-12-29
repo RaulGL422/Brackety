@@ -166,8 +166,10 @@ class _PhaseAction extends ConsumerWidget {
     final finished = phase?.state == PhaseState.finished;
     final competition = me?.isCompetition ?? false;
     final canFinish =
-        !finished && (me?.can(EventPermission.phase) ?? false) && phase != null;
-    final canReopen = finished && (me?.isClub ?? false);
+        !finished &&
+        (me?.changes(EventPermission.phase) ?? false) &&
+        phase != null;
+    final canReopen = finished && (me?.clubChanges ?? false);
     if (!canFinish && !canReopen) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.s),

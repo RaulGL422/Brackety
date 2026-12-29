@@ -47,7 +47,9 @@ class SettingsTile extends StatelessWidget {
   final String title;
   final String hint;
   final bool selected;
-  final VoidCallback onTap;
+
+  /// Null: it only says what it holds.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +62,7 @@ class SettingsTile extends StatelessWidget {
         onTap: onTap,
         child: Semantics(
           selected: selected,
-          button: true,
+          button: onTap != null,
           child: Container(
             constraints: const BoxConstraints(minHeight: 64),
             decoration: BoxDecoration(
@@ -119,12 +121,13 @@ class SettingsTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right,
-                  color: selected
-                      ? colors.onActionContainer
-                      : scheme.onSurfaceVariant,
-                ),
+                if (onTap != null)
+                  Icon(
+                    Icons.chevron_right,
+                    color: selected
+                        ? colors.onActionContainer
+                        : scheme.onSurfaceVariant,
+                  ),
               ],
             ),
           ),

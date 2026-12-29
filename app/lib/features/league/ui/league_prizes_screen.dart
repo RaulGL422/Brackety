@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/state/events_providers.dart';
 import '../../group_standings/state/podium_deliveries.dart';
 import '../data/league_models.dart';
 import '../state/league_prize_deliveries.dart';
@@ -189,7 +190,10 @@ class _Band extends ConsumerWidget {
         runSpacing: AppSpacing.m,
         children: [
           _progress(context, league?.name, all),
-          if (all && league != null && !league.closed)
+          if (all &&
+              league != null &&
+              !league.closed &&
+              !ref.watch(eventBlockedProvider(eventId)))
             FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: ink,

@@ -35,9 +35,7 @@ class BracketyApp extends ConsumerWidget {
       // A new release blocks the app until it reloads, but never with actions still unsent.
       builder: (_, child) => Consumer(
         builder: (_, ref, _) => UpdateGate(
-          hold: ref.watch(
-            offlineSyncProvider.select((s) => s.pendingCount > 0),
-          ),
+          hold: ref.watch(offlineSyncProvider.select((s) => s.hasSendable)),
           child: MarginScroll(
             child: _TextSize(
               child: ToastHost(

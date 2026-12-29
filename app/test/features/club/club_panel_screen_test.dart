@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:brackety/core/download/file_download.dart';
 import 'package:brackety/core/settings_style.dart';
+import 'package:brackety/core/settings_tile.dart';
 import 'package:brackety/features/club/ui/club_panel_screen.dart';
 import 'package:brackety/features/club/ui/downloads_section.dart';
 import 'package:brackety/features/club/ui/participant_form.dart';
@@ -2151,6 +2152,58 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Add person'), findsOneWidget);
   });
+
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('blocked, Ajustes only opens the downloads on $device', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        size,
+        me: blockedEvent(clubEvent()),
+        at: '/events/e1/club/settings',
+      );
+
+      expect(find.textContaining('Event blocked.'), findsOneWidget);
+      Iterable<SettingsTile> tiles() =>
+          tester.widgetList<SettingsTile>(find.byType(SettingsTile));
+      expect(tiles().first.onTap, isNull);
+      await tester.scrollUntilVisible(
+        find.byWidgetPredicate(
+          (w) => w is SettingsTile && w.title == 'Downloads and copies',
+        ),
+        200,
+        scrollable: find
+            .ancestor(
+              of: find.byType(SettingsTile).first,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(tiles().where((t) => t.onTap != null).map((t) => t.title), [
+        'Downloads and copies',
+      ]);
+      expect(find.byIcon(Icons.save_outlined), findsNothing);
+
+      // The results of the sports hall's server would change it.
+      router.go('/events/e1/club/settings/downloads');
+      await tester.pumpAndSettle();
+      expect(find.text('Import results from the sports hall'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('blocked, nobody is registered on $device', (tester) async {
+      const at = '/events/e1/club/participants';
+      await pumpPanel(tester, size, at: at);
+      expect(find.byIcon(Icons.person_add_alt), findsWidgets);
+      await tester.pumpWidget(const SizedBox());
+
+      await pumpPanel(tester, size, me: blockedEvent(clubEvent()), at: at);
+      expect(find.textContaining('Event blocked.'), findsOneWidget);
+      expect(find.byIcon(Icons.person_add_alt), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
 
 /// Answers any download with a small file named by Content-Disposition, like the API.

@@ -217,7 +217,9 @@ class _PhaseTile extends ConsumerWidget {
     }.contains(phase?.eventId);
     // A phase opens its panel (only those this account runs); one to come, its settings.
     final VoidCallback? open = phase == null
-        ? () => context.push('/leagues/$eventId/settings/phases')
+        ? ref.watch(eventBlockedProvider(eventId))
+              ? null
+              : () => context.push('/leagues/$eventId/settings/phases')
         : runs
         ? () => context.push('/events/${phase.eventId}/club')
         : null;

@@ -35,7 +35,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | `offline` | en pruebas | Marcador, grupos y podios sin red |
 | `ranking` | en curso | Por evento y liga; falta temporada, club y visibilidad |
 | `notificaciones` | pendiente | Propuesta de correos a Raul |
-| `superadmin-reportes` | en curso | Operaciones, métricas, plantillas (#288) y usuarios; reportes en pruebas (#347); falta bloquear, modificar y borrar eventos |
+| `superadmin-reportes` | en curso | Operaciones, métricas, plantillas (#288) y usuarios; reportes (#347) y bloquear, corregir y borrar eventos (#350) en pruebas |
 
 ## Eventos jugados
 | Evento | Fecha | Qué salió de él |

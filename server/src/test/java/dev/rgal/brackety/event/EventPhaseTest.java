@@ -133,6 +133,20 @@ class EventPhaseTest extends EventApiTest {
         assertThat(emails.sentTo("club1").getLast().subject()).contains("ha finalizado");
     }
 
+    @Test
+    void aBlockedPhaseIsNotClosedByItself() throws Exception {
+        call(post(phase() + "/start"), "club1").andExpect(status().isOk());
+        jdbc.sql("update event set blocked_at = now() where id = ?")
+                .param(eventId)
+                .update();
+        clock.set(Instant.parse("2027-03-10T23:10:00Z"));
+
+        autoClose.run();
+
+        call(get(phase()), "club1").andExpect(jsonPath("$.state").value("IN_PROGRESS"));
+        assertThat(emails.sentTo("club1")).isEmpty();
+    }
+
     private ResultActions createGroup(int... positions) throws Exception {
         var ids = java.util.Arrays.stream(positions)
                 .mapToObj(i -> "\"" + sevens.get(i) + "\"")

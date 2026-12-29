@@ -214,7 +214,7 @@ public class TemporaryAccessService implements TemporarySignIn {
         for (var temporary : accesses.findByEventIdAndEndedAtIsNull(finished.eventId())) {
             temporary.end(clock.instant());
             var account = account(temporary);
-            if (accesses.findByAccountIdAndEndedAtIsNull(account.getId()).isEmpty()) {
+            if (!accesses.isOpenSomewhere(account.getId())) {
                 shutOut(account);
             }
         }

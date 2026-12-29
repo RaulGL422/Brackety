@@ -273,6 +273,72 @@ void main() {
     },
   );
 
+  test('in a blocked event the actions wait until it is unblocked', () async {
+    final container = device();
+    final sync = await open(container);
+    server.down = true;
+    await sync.enqueue('m1', MatchAction.start);
+    await sync.enqueue('m1', MatchAction.point, side: Side.red);
+    server.down = false;
+    server.nextOpError = httpError(409, body: {'code': 'EVENT_BLOCKED'});
+
+    sync.reportResponse();
+    await pumpEventQueue();
+
+    var state = container.read(offlineSyncProvider);
+    expect(state.pendingCount, 2);
+    expect(state.rejected, isEmpty);
+    expect(state.connected, isTrue);
+
+    // Any other answer does not try them again, nor hold back a new version of the app.
+    expect(state.hasSendable, isFalse);
+    sync.reportResponse();
+    await pumpEventQueue();
+    expect(container.read(offlineSyncProvider).pendingCount, 2);
+
+    // Unblocked: whoever goes on scoring sends them all in order.
+    await sync.enqueue('m1', MatchAction.point, side: Side.red);
+    await pumpEventQueue();
+    state = container.read(offlineSyncProvider);
+    expect(state.ops, isEmpty);
+    expect(state.views['m1']!.red.points, 2);
+  });
+
+  testWidgets('what waits is tried again by itself', (tester) async {
+    final container = device();
+    final sync = container.read(offlineSyncProvider.notifier);
+    await tester.pump();
+    await sync.storeView(await server.load('m1'));
+    // Deleted: it may be restored.
+    server.nextOpError = httpError(409, body: {'code': 'EVENT_DELETED'});
+    await sync.enqueue('m1', MatchAction.start);
+    await tester.pump();
+    expect(container.read(offlineSyncProvider).onHold, {'m1'});
+
+    await tester.pump(blockedRetry);
+    await tester.pump();
+
+    expect(container.read(offlineSyncProvider).ops, isEmpty);
+    container.dispose();
+  });
+
+  test('a blocked event does not hold back the matches of another', () async {
+    final container = device();
+    final sync = await open(container);
+    server.down = true;
+    await sync.enqueue('m1', MatchAction.start);
+    await sync.enqueue('m2', MatchAction.start);
+    server.down = false;
+    server.nextOpError = httpError(409, body: {'code': 'EVENT_BLOCKED'});
+
+    sync.reportResponse();
+    await pumpEventQueue();
+
+    final state = container.read(offlineSyncProvider);
+    expect(state.ops.map((o) => o.matchId), ['m1']);
+    expect(state.views['m2']!.status, MatchStatus.inProgress);
+  });
+
   test('another refusal is kept as rejected and other matches go on', () async {
     final container = device();
     final sync = await open(container);

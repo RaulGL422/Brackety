@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/medal.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/ui/blocked_event.dart';
 import '../data/league_models.dart';
 import '../state/league_prize_deliveries.dart';
 
@@ -60,20 +61,24 @@ class LeaguePrizeCard extends ConsumerWidget {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-          if (delivered)
-            OutlinedButton(
-              onPressed: () => _mark(context, ref, false),
-              child: Text(l10n.undo),
-            )
-          else
-            FilledButton(
-              onPressed: prize.ready && prize.places.isNotEmpty
-                  ? () => _mark(context, ref, true)
-                  : null,
-              child: Text(
-                prize.ready ? l10n.leaguePrizeMark : l10n.leaguePrizeOpensLater,
-              ),
-            ),
+          UnlessBlocked(
+            eventId: eventId,
+            child: delivered
+                ? OutlinedButton(
+                    onPressed: () => _mark(context, ref, false),
+                    child: Text(l10n.undo),
+                  )
+                : FilledButton(
+                    onPressed: prize.ready && prize.places.isNotEmpty
+                        ? () => _mark(context, ref, true)
+                        : null,
+                    child: Text(
+                      prize.ready
+                          ? l10n.leaguePrizeMark
+                          : l10n.leaguePrizeOpensLater,
+                    ),
+                  ),
+          ),
         ],
       ),
     );

@@ -6432,6 +6432,18 @@ abstract class AppLocalizations {
   /// **'Ya está finalizado: el club tiene que pulsar «Reabrir» para cambiar algo.'**
   String get phaseFinishedError;
 
+  /// No description provided for @eventDeletedError.
+  ///
+  /// In es, this message translates to:
+  /// **'Brackety ha borrado este evento: ya no se puede cambiar nada en él.'**
+  String get eventDeletedError;
+
+  /// No description provided for @eventBlockedError.
+  ///
+  /// In es, this message translates to:
+  /// **'Brackety ha bloqueado este evento mientras lo revisa: solo se puede consultar.'**
+  String get eventBlockedError;
+
   /// No description provided for @competitionInProgress.
   ///
   /// In es, this message translates to:
@@ -15143,6 +15155,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Hoy'**
   String get reportToday;
+
+  /// No description provided for @eventBlockedTag.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueado'**
+  String get eventBlockedTag;
+
+  /// No description provided for @eventBlockedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento bloqueado.'**
+  String get eventBlockedTitle;
+
+  /// No description provided for @eventBlockedBand.
+  ///
+  /// In es, this message translates to:
+  /// **'Brackety lo está revisando: puedes consultarlo, pero no cambiar nada.'**
+  String get eventBlockedBand;
+
+  /// No description provided for @homeBlockedNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Brackety lo está revisando. Puedes consultarlo, pero no cambiar nada.'**
+  String get homeBlockedNote;
+
+  /// No description provided for @homeSeeEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el evento'**
+  String get homeSeeEvent;
+
+  /// No description provided for @eventBlockedPending.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 acción espera} other{{count} acciones esperan}} en este dispositivo.'**
+  String eventBlockedPending(int count);
+
+  /// No description provided for @eventBlockedPendingHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo apuntado sin conexión se enviará cuando se desbloquee. No cierres sesión.'**
+  String get eventBlockedPendingHint;
 }
 
 class _AppLocalizationsDelegate

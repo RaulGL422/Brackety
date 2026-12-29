@@ -14,6 +14,7 @@ import '../../appearance/state/device_prefs_provider.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
+import '../../events/ui/blocked_event.dart';
 import '../../league/ui/phase_switcher.dart';
 import '../../phase/ui/phase_bar.dart';
 import '../../rulebook/documents_ui.dart';
@@ -27,14 +28,17 @@ import 'settings_section_page.dart';
 /// The panel's addresses: the tab goes in the path, so a reload or a shared link opens it again
 /// (`/events/:eventId/club/mats`). Without one, the first tab the user has.
 List<GoRoute> clubPanelRoutes() {
-  Widget panel(GoRouterState state) => ClubPanelScreen(
-    // Keyed by event so moving to another phase starts the panel afresh.
-    key: ValueKey(state.pathParameters['eventId']),
+  Widget panel(GoRouterState state) => BlockedEventFrame(
     eventId: longId(state.pathParameters['eventId']!),
-    tab: state.pathParameters['tab'],
-    // A participant's id in Inscripciones, a page name in Ajustes.
-    section: longPart(state.pathParameters['section']),
-    item: longPart(state.pathParameters['item']),
+    child: ClubPanelScreen(
+      // Keyed by event so moving to another phase starts the panel afresh.
+      key: ValueKey(state.pathParameters['eventId']),
+      eventId: longId(state.pathParameters['eventId']!),
+      tab: state.pathParameters['tab'],
+      // A participant's id in Inscripciones, a page name in Ajustes.
+      section: longPart(state.pathParameters['section']),
+      item: longPart(state.pathParameters['item']),
+    ),
   );
   return [
     GoRoute(path: '/events/:eventId/club', builder: (_, state) => panel(state)),
@@ -207,9 +211,9 @@ class _ClubPanelScreenState extends ConsumerState<ClubPanelScreen> {
             ),
           );
     final actions = [
-      if (isClub)
-        PhaseSwitcher(eventId: widget.eventId, mayLeave: _mayLeave)
-      else
+      if (isClub) PhaseSwitcher(eventId: widget.eventId, mayLeave: _mayLeave),
+      // Blocked, Ajustes is only a summary: the rulebooks are read here.
+      if (!isClub || (me?.blocked ?? false))
         DocumentsButton(eventId: widget.eventId),
     ];
     final body = Column(

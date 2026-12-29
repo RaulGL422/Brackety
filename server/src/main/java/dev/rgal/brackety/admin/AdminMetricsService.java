@@ -90,8 +90,8 @@ class AdminMetricsService {
         var today = now.atOffset(ZoneOffset.UTC).toLocalDate();
         return jdbc.sql("""
                         select
-                          (select count(*) from event) as total,
-                          (select count(*) from event where event_date >= :today) as upcoming,
+                          (select count(*) from event where deleted_at is null) as total,
+                          (select count(*) from event where deleted_at is null and event_date >= :today) as upcoming,
                           (select count(*) from participant) as entries,
                           (select count(*) from participant_import where created_at >= :weekAgo) as imports,
                           (select coalesce(sum(participants), 0) from participant_import

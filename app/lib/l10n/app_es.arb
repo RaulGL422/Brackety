@@ -1934,6 +1934,8 @@
   "phaseReopenTitle": "¿Por qué reabres la fase?",
   "phaseNotStartedError": "Aún no ha comenzado: el club tiene que pulsar «Comenzar».",
   "phaseFinishedError": "Ya está finalizado: el club tiene que pulsar «Reabrir» para cambiar algo.",
+  "eventDeletedError": "Brackety ha borrado este evento: ya no se puede cambiar nada en él.",
+  "eventBlockedError": "Brackety ha bloqueado este evento mientras lo revisa: solo se puede consultar.",
   "competitionInProgress": "Evento en curso",
   "competitionFinished": "Evento finalizado: solo lectura",
   "competitionStart": "Comenzar evento",
@@ -3792,5 +3794,19 @@
   "reportOffline": "No hay conexión. Lo que has escrito sigue aquí: vuelve a intentarlo.",
   "reportsMine": "Tus avisos",
   "reportsMineEmpty": "Aquí verás en qué punto está cada aviso que envíes.",
-  "reportToday": "Hoy"
+  "reportToday": "Hoy",
+  "eventBlockedTag": "Bloqueado",
+  "eventBlockedTitle": "Evento bloqueado.",
+  "eventBlockedBand": "Brackety lo está revisando: puedes consultarlo, pero no cambiar nada.",
+  "homeBlockedNote": "Brackety lo está revisando. Puedes consultarlo, pero no cambiar nada.",
+  "homeSeeEvent": "Ver el evento",
+  "eventBlockedPending": "{count, plural, =1{1 acción espera} other{{count} acciones esperan}} en este dispositivo.",
+  "@eventBlockedPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventBlockedPendingHint": "Lo apuntado sin conexión se enviará cuando se desbloquee. No cierres sesión."
 }

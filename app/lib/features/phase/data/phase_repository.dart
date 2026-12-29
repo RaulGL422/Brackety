@@ -5,6 +5,7 @@ import '../../../core/polling.dart';
 import '../../auth/state/session_controller.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/club_providers.dart';
+import '../../events/state/events_providers.dart';
 
 export '../../events/data/my_event.dart' show PhaseState;
 
@@ -15,6 +16,7 @@ class Phase {
     this.pendingMatches = 0,
     this.waitingGroups = 0,
     this.privacyContact = true,
+    this.blocked = false,
     this.startedAt,
     this.finishedAt,
   });
@@ -24,6 +26,7 @@ class Phase {
     pendingMatches: json['pendingMatches'] as int? ?? 0,
     waitingGroups: json['waitingGroups'] as int? ?? 0,
     privacyContact: json['privacyContact'] as bool? ?? true,
+    blocked: json['blocked'] as bool? ?? false,
     startedAt: _time(json['startedAt']),
     finishedAt: _time(json['finishedAt']),
   );
@@ -42,6 +45,9 @@ class Phase {
   /// Without one on the server the phase cannot start (the legal gate).
   final bool privacyContact;
 
+  /// The superadmin blocked the event.
+  final bool blocked;
+
   final DateTime? startedAt;
   final DateTime? finishedAt;
 }
@@ -51,12 +57,25 @@ final phaseRepositoryProvider = Provider<PhaseRepository>(
 );
 
 final phaseProvider = FutureProvider.autoDispose.family<Phase, String>(
-  (ref, eventId) => liveReload(
-    ref,
-    configTopics(eventId),
-    () => ref.watch(phaseRepositoryProvider).phase(eventId),
-  ),
+  (ref, eventId) => liveReload(ref, configTopics(eventId), () async {
+    final phase = await ref.watch(phaseRepositoryProvider).phase(eventId);
+    if (ref.mounted) _followBlock(ref, eventId, phase);
+    return phase;
+  }),
 );
+
+// The phase is live and «Mis eventos» is not for everyone: blocked or unblocked with a screen open,
+// what the account may do changes at once.
+void _followBlock(Ref ref, String eventId, Phase phase) {
+  final known = ref
+      .read(myEventsProvider)
+      .value
+      ?.where((e) => e.id == eventId)
+      .firstOrNull;
+  if (known != null && known.blocked != phase.blocked) {
+    ref.invalidate(myEventsProvider);
+  }
+}
 
 class PhaseRepository {
   PhaseRepository(this._dio);

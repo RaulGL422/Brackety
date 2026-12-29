@@ -1,4 +1,5 @@
 import 'package:brackety/core/keep_screen_on.dart';
+import 'package:brackety/features/events/state/events_providers.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
 import 'package:brackety/features/match/data/match_view.dart';
 import 'package:brackety/features/match/data/offline_op.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../support/fakes.dart';
 import '../../support/match_fakes.dart';
 import '../../support/offline_fakes.dart';
 
@@ -48,8 +50,9 @@ void main() {
 
   Future<(FakeScoreboardRepository, FakeBell)> open(
     WidgetTester tester,
-    MatchView view,
-  ) async {
+    MatchView view, {
+    bool blocked = false,
+  }) async {
     final repository = FakeScoreboardRepository(view);
     final bell = FakeBell();
     final router = GoRouter(
@@ -67,6 +70,10 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietQueueOverrides(),
+          if (blocked)
+            myEventsProvider.overrideWith(
+              (ref) async => [blockedEvent(clubEvent())],
+            ),
           scoreboardRepositoryProvider.overrideWithValue(repository),
           bellProvider.overrideWithValue(bell),
         ],
@@ -965,6 +972,30 @@ void main() {
         );
       }
       expect(find.text('+4'), findsNWidgets(2));
+    });
+  }
+
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('in a blocked event the match is only looked at on $device', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (repository, _) = await open(
+        tester,
+        matchView(status: MatchStatus.inProgress, running: true),
+        blocked: true,
+      );
+
+      expect(find.textContaining('Event blocked.'), findsOneWidget);
+      expect(find.text('Ana Prueba'), findsOneWidget);
+      for (final gone in ['Start', 'Stop', '+1', 'Undo', 'Finish']) {
+        expect(find.text(gone), findsNothing, reason: gone);
+      }
+      expect(repository.sent, isEmpty);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
     });
   }
 }

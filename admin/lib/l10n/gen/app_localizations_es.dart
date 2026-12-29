@@ -679,7 +679,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventColumnDate => 'Fecha';
 
   @override
-  String get eventColumnOwner => 'Organizador';
+  String get eventColumnOwner => 'Dueño';
 
   @override
   String get eventColumnMats => 'Tapices';
@@ -736,17 +736,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get eventBack => 'Volver a los eventos';
-
-  @override
-  String eventEntries(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count inscritos',
-      one: '1 inscrito',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get eventMats => 'Tapices';
@@ -875,13 +864,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Finalizado a la fuerza; queda en la auditoría.';
 
   @override
-  String get eventFinished => 'Evento finalizado';
-
-  @override
   String get reasonLabel => 'Motivo';
 
   @override
-  String get reasonHelper => 'Queda guardado en la auditoría.';
+  String get reasonHelper => 'Solo lo ves tú: queda en la auditoría.';
 
   @override
   String typeToConfirm(String name) {
@@ -1461,5 +1447,180 @@ class AppLocalizationsEs extends AppLocalizations {
     final String timeString = timeDateFormat.format(time);
 
     return '$dateString, $timeString';
+  }
+
+  @override
+  String get eventColumnState => 'Estado';
+
+  @override
+  String get eventStateNotStarted => 'Sin empezar';
+
+  @override
+  String get eventStateInProgress => 'En curso';
+
+  @override
+  String get eventStateFinished => 'Finalizado';
+
+  @override
+  String get eventStateBlocked => 'Bloqueado';
+
+  @override
+  String eventStateDeleted(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Se borra el $dateString';
+  }
+
+  @override
+  String eventEntriesInMats(int entries, int mats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mats,
+      locale: localeName,
+      other: '$mats tapices',
+      one: '1 tapiz',
+    );
+    return '$entries, en $_temp0';
+  }
+
+  @override
+  String get eventCuts => 'Cambios que cortan el evento';
+
+  @override
+  String eventBlockedTitle(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Bloqueado desde el $dateString.';
+  }
+
+  @override
+  String get eventBlockedBody => 'El club y su equipo solo pueden consultarlo.';
+
+  @override
+  String eventDeletedTitle(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Borrado. Se borra del todo el $dateString.';
+  }
+
+  @override
+  String get eventDeletedBody =>
+      'Nadie más lo ve. Hasta ese día puedes recuperarlo con todos sus datos.';
+
+  @override
+  String get eventBlock => 'Bloquear';
+
+  @override
+  String eventBlockTitle(Object name) {
+    return '¿Bloquear $name?';
+  }
+
+  @override
+  String get eventBlockBody =>
+      'El club y su equipo podrán verlo, pero no cambiar nada, tampoco el marcador. Le llega un correo al dueño, sin el motivo.';
+
+  @override
+  String get eventBlockDone => 'Evento bloqueado.';
+
+  @override
+  String get eventBlockFailed => 'No se ha bloqueado.';
+
+  @override
+  String get eventUnblock => 'Desbloquear';
+
+  @override
+  String eventUnblockTitle(Object name) {
+    return '¿Desbloquear $name?';
+  }
+
+  @override
+  String get eventUnblockBody =>
+      'El club y su equipo podrán volver a cambiarlo. Le llega un correo al dueño, sin el motivo.';
+
+  @override
+  String get eventUnblockDone => 'Evento desbloqueado.';
+
+  @override
+  String get eventUnblockFailed => 'No se ha desbloqueado.';
+
+  @override
+  String get eventDelete => 'Borrar el evento';
+
+  @override
+  String eventDeleteTitle(Object name) {
+    return '¿Borrar $name?';
+  }
+
+  @override
+  String get eventDeleteBody =>
+      'Desaparece para el club y su equipo al momento. Se borra del todo a los 30 días, con sus inscritos y resultados. Hasta entonces puedes recuperarlo. Le llega un correo al dueño, sin el motivo.';
+
+  @override
+  String get eventDeleteDone => 'Evento borrado.';
+
+  @override
+  String get eventDeleteFailed => 'No se ha borrado.';
+
+  @override
+  String get eventRestore => 'Recuperar el evento';
+
+  @override
+  String eventRestoreTitle(Object name) {
+    return '¿Recuperar $name?';
+  }
+
+  @override
+  String get eventRestoreBody =>
+      'El club y su equipo vuelven a verlo con todos sus datos. Le llega un correo al dueño, sin el motivo.';
+
+  @override
+  String get eventRestoreDone => 'Evento recuperado.';
+
+  @override
+  String get eventRestoreFailed => 'No se ha recuperado.';
+
+  @override
+  String get eventPhaseTaken =>
+      'La liga ya tiene otra fase con ese número. Borra esa antes si quieres recuperar esta.';
+
+  @override
+  String get eventOwnerDeleted => 'La cuenta de su dueño está borrada.';
+
+  @override
+  String get eventChange => 'Corregir datos';
+
+  @override
+  String get eventChangeSave => 'Guardar cambios';
+
+  @override
+  String get eventChangeDone => 'Cambios guardados.';
+
+  @override
+  String get eventChangeFailed => 'No se han guardado los cambios.';
+
+  @override
+  String get eventChangeInvalid =>
+      'Esa cuenta no puede tener eventos: elige otra cuenta de club activa.';
+
+  @override
+  String get eventDateLocked =>
+      'No se puede cambiar: ya hay grupos, y la edad de cada uno depende de ella.';
+
+  @override
+  String get eventOwnerChange => 'Cambia de dueño.';
+
+  @override
+  String eventOwnerChangeBody(Object old) {
+    return '$old deja de ver el evento.';
+  }
+
+  @override
+  String get eventOwnerChangeLeague => 'Cambia de dueño la liga entera.';
+
+  @override
+  String eventOwnerChangeLeagueBody(Object league, Object next, Object old) {
+    return 'Todas las fases de $league pasan a $next y $old deja de verlas.';
   }
 }

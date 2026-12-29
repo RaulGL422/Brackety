@@ -150,6 +150,8 @@ Future<T> liveReload<T>(
   Timer? soon;
   var loading = true;
   var again = false;
+  // [load] may itself change what the provider watches: it is then disposed of but still mounted.
+  var disposed = false;
   final since = Stopwatch()..start();
   void reload() {
     if (!ref.mounted || !ref.read(appInForegroundProvider)) return;
@@ -164,6 +166,7 @@ Future<T> liveReload<T>(
 
   final follow = ref.read(liveConnectionProvider).follow(topics, reload);
   ref.onDispose(() {
+    disposed = true;
     fallback?.cancel();
     soon?.cancel();
     follow.cancel();
@@ -176,7 +179,7 @@ Future<T> liveReload<T>(
     return await load();
   } finally {
     loading = false;
-    if (ref.mounted) {
+    if (ref.mounted && !disposed) {
       if (again) {
         reload();
       } else if (ref.read(appInForegroundProvider)) {

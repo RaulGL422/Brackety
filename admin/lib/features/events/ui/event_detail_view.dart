@@ -8,9 +8,11 @@ import '../../../core/run_action.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/events_api.dart';
 import '../state/events_controller.dart';
+import 'event_actions.dart';
 import 'event_control.dart';
+import 'event_state_tag.dart';
 
-/// An event's mats and groups, and the three things the superadmin can undo in it.
+/// An event: what the superadmin can do to it as a whole, its mats and its groups.
 class EventDetailView extends ConsumerWidget {
   const EventDetailView({super.key, required this.eventId});
 
@@ -25,18 +27,14 @@ class EventDetailView extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            IconButton(
-              tooltip: l10n.eventBack,
-              icon: const Icon(Icons.arrow_back),
-              onPressed: ref.read(selectedEventProvider.notifier).close,
-            ),
-            Expanded(
-              child: Text(
-                detail.value?.name ?? '',
-                style: Theme.of(context).textTheme.headlineSmall,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+            Tooltip(
+              message: l10n.eventBack,
+              child: TextButton.icon(
+                icon: const Icon(Icons.chevron_left),
+                label: Text(l10n.eventsTitle),
+                onPressed: ref.read(selectedEventProvider.notifier).close,
               ),
             ),
             IconButton(
@@ -46,7 +44,7 @@ class EventDetailView extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.m),
+        const SizedBox(height: AppSpacing.s),
         Expanded(
           child: AsyncView(value: detail, onRetry: refresh, data: _Detail.new),
         ),
@@ -55,16 +53,15 @@ class EventDetailView extends ConsumerWidget {
   }
 }
 
-class _Detail extends ConsumerWidget {
+class _Detail extends StatelessWidget {
   const _Detail(this.event);
 
   final AdminEventDetail event;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     return ListView(
       children: [
         Wrap(
@@ -72,112 +69,41 @@ class _Detail extends ConsumerWidget {
           runSpacing: AppSpacing.s,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(l10n.eventDate(event.date)),
-            Text(event.ownerEmail),
-            Text(l10n.eventEntries(event.entries)),
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: scheme.error,
-                side: BorderSide(color: scheme.error, width: 2),
-              ),
-              icon: const Icon(Icons.restart_alt),
-              label: Text(l10n.competitionClear),
-              // Teams without a group go too: they cannot be undone one by one.
-              onPressed: event.groups.isEmpty && event.teams.isEmpty
-                  ? null
-                  : () => _clear(context, ref),
+            Semantics(
+              header: true,
+              child: Text(event.name, style: text.headlineMedium),
             ),
-            _FinishButton(event: event),
+            // Deleted, the notice under it says it all.
+            if (!event.hold.deleted) EventStateTag(phase: event.phase),
           ],
         ),
         const SizedBox(height: AppSpacing.l),
-        Text(l10n.eventMats, style: text.titleMedium),
-        const SizedBox(height: AppSpacing.s),
-        for (final mat in event.mats) _MatPlan(event: event, mat: mat),
-        const SizedBox(height: AppSpacing.l),
-        Text(l10n.eventGroups, style: text.titleMedium),
-        const SizedBox(height: AppSpacing.s),
-        if (event.groups.isEmpty) Text(l10n.eventNoGroups),
-        for (final group in event.groups)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.m),
-            child: _GroupCard(event: event, group: group),
-          ),
-        if (event.teams.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.l),
-          Text(l10n.controlTeams, style: text.titleMedium),
-          TeamsControl(event: event),
-        ],
+        EventActions(event: event),
+        if (!event.hold.deleted) ..._competition(l10n, text),
       ],
     );
   }
 
-  Future<void> _clear(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final reason = await askReason(
-      context,
-      title: l10n.competitionClearTitle(event.name),
-      body: l10n.competitionClearBody,
-      confirmLabel: l10n.competitionClear,
-      typeToConfirm: event.name,
-    );
-    if (reason == null || !context.mounted) return;
-    await runAction(
-      context,
-      () => ref
-          .read(eventDetailProvider(event.id).notifier)
-          .clearCompetition(reason),
-      done: (cleared) => l10n.competitionCleared(cleared.groups, cleared.teams),
-      notFound: l10n.eventChanged,
-    );
-  }
-}
-
-/// The superadmin's way out of a phase left open; once finished it says so, and the club reopens it.
-class _FinishButton extends ConsumerWidget {
-  const _FinishButton({required this.event});
-
-  final AdminEventDetail event;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    if (event.finished) {
-      return Chip(
-        avatar: const Icon(Icons.flag_outlined),
-        label: Text(l10n.eventFinished),
-      );
-    }
-    return OutlinedButton.icon(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: scheme.error,
-        side: BorderSide(color: scheme.error, width: 2),
+  List<Widget> _competition(AppLocalizations l10n, TextTheme text) => [
+    const SizedBox(height: AppSpacing.l),
+    Text(l10n.eventMats, style: text.titleMedium),
+    const SizedBox(height: AppSpacing.s),
+    for (final mat in event.mats) _MatPlan(event: event, mat: mat),
+    const SizedBox(height: AppSpacing.l),
+    Text(l10n.eventGroups, style: text.titleMedium),
+    const SizedBox(height: AppSpacing.s),
+    if (event.groups.isEmpty) Text(l10n.eventNoGroups),
+    for (final group in event.groups)
+      Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.m),
+        child: _GroupCard(event: event, group: group),
       ),
-      icon: const Icon(Icons.flag_outlined),
-      label: Text(l10n.eventForceFinish),
-      onPressed: () => _finish(context, ref),
-    );
-  }
-
-  Future<void> _finish(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final reason = await askReason(
-      context,
-      title: l10n.eventForceFinishTitle(event.name),
-      body: l10n.eventForceFinishBody,
-      confirmLabel: l10n.eventForceFinish,
-      typeToConfirm: event.name,
-    );
-    if (reason == null || !context.mounted) return;
-    await runAction(
-      context,
-      () =>
-          ref.read(eventDetailProvider(event.id).notifier).forceFinish(reason),
-      done: (_) => l10n.eventForceFinished,
-      notFound: l10n.eventChanged,
-    );
-  }
+    if (event.teams.isNotEmpty) ...[
+      const SizedBox(height: AppSpacing.l),
+      Text(l10n.controlTeams, style: text.titleMedium),
+      TeamsControl(event: event),
+    ],
+  ];
 }
 
 class _GroupCard extends ConsumerWidget {

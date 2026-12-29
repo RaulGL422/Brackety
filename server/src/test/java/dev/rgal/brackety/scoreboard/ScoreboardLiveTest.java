@@ -122,6 +122,21 @@ class ScoreboardLiveTest extends ScoreboardApiTest {
         assertThat(club.last()).contains("watching");
     }
 
+    // Or a device with something still to send would tell everyone to load again at each try.
+    @Test
+    void aWriteToABlockedEventSendsNothing() throws Exception {
+        var match = match(young, 0, 1);
+        var club = connect("club1", LiveTopics.match(match));
+        jdbc.sql("update event set blocked_at = now() where id = ?")
+                .param(eventId)
+                .update();
+
+        call(post(path(match) + "/events").content("{\"type\":\"START\",\"knownEvents\":0}"), "arbitro1")
+                .andExpect(status().isConflict());
+
+        assertThat(club.last()).contains("watching");
+    }
+
     private void start(UUID match) throws Exception {
         call(post(path(match) + "/events").content("{\"type\":\"START\",\"knownEvents\":0}"), "arbitro1")
                 .andExpect(status().isOk());

@@ -29,7 +29,7 @@ public class MatchEvent {
     private String reason;
     private UUID targetEventId;
     private UUID actorAccountId;
-    /** Added by the server, not by the mat manager: the stop when the match ends by points or disqualification. */
+    /** Added by the server: the stop when the match ends by points or disqualification, or its event is blocked. */
     private boolean automatic;
 
     private Instant at;
@@ -71,6 +71,12 @@ public class MatchEvent {
         this.opId = opId;
         this.deltaMs = deltaMs;
         this.points = points;
+    }
+
+    /** {@code actorId}: who made the action that ended the match; null if the event was put on hold. */
+    static MatchEvent automaticStop(UUID matchId, int position, UUID actorId, Instant at, Duration clock) {
+        return new MatchEvent(
+                matchId, position, MatchEventType.STOP, null, null, null, actorId, true, at, clock, null, null, 1);
     }
 
     public UUID getId() {

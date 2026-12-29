@@ -2,6 +2,7 @@ package dev.rgal.brackety.admin.dto;
 
 import dev.rgal.brackety.event.PhaseState;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -25,7 +26,17 @@ public final class AdminEventDtos {
             int entries,
             int groups,
             int matchesFinished,
-            int matches) {}
+            int matches,
+            PhaseState phaseState,
+            boolean blocked,
+            LocalDate deletesOn) {}
+
+    /** {@code reason}: for the audit. The owner is that of its whole league. */
+    public record EventChange(
+            @NotBlank @Size(max = 120) String name,
+            @NotNull LocalDate date,
+            @NotNull UUID ownerAccountId,
+            @NotBlank @Size(max = 300) String reason) {}
 
     /** {@code teams}: the real teams, for the control panel (who can change team). */
     public record EventDetail(
@@ -35,9 +46,17 @@ public final class AdminEventDtos {
             String ownerEmail,
             int entries,
             PhaseState phaseState,
+            Hold hold,
             List<Mat> mats,
             List<Group> groups,
             List<Team> teams) {}
+
+    /**
+     * What the superadmin can do to it as a whole. {@code league}: the name of its league if it has more phases, which
+     * change owner with it; {@code dateLocked}: it has groups or teams; {@code deletesOn}: null unless deleted.
+     */
+    public record Hold(
+            UUID ownerAccountId, String league, boolean dateLocked, Instant blockedAt, LocalDate deletesOn) {}
 
     /** {@code groupNumber}: the group it fights in, or null; {@code groupStarted}: then its members no longer change. */
     public record Team(

@@ -57,6 +57,31 @@ public class AdminAuditLog {
         save(AdminAudit.Action.REPORT_REVIEWED, reportId, change);
     }
 
+    @Transactional
+    public void eventBlocked(UUID eventId, String reason) {
+        save(AdminAudit.Action.EVENT_BLOCKED, eventId, reason);
+    }
+
+    @Transactional
+    public void eventUnblocked(UUID eventId, String reason) {
+        save(AdminAudit.Action.EVENT_UNBLOCKED, eventId, reason);
+    }
+
+    @Transactional
+    public void eventDeleted(UUID eventId, String reason) {
+        save(AdminAudit.Action.EVENT_DELETED, eventId, reason);
+    }
+
+    @Transactional
+    public void eventRestored(UUID eventId, String reason) {
+        save(AdminAudit.Action.EVENT_RESTORED, eventId, reason);
+    }
+
+    @Transactional
+    public void eventChanged(UUID eventId, String reason) {
+        save(AdminAudit.Action.EVENT_CHANGED, eventId, reason);
+    }
+
     /** {@code what}: the change, as "group moved to mat 2". */
     @Transactional
     public void control(UUID target, String what) {

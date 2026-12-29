@@ -46,6 +46,7 @@ class BetweenPhasesCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final last = league.featured;
     final next = last.phaseNumber + 1;
+    final asks = league.asksWhetherItGoesOn && !last.blocked;
     void prepare() => context.push('/leagues/${last.id}/prepare');
     return Card(
       margin: EdgeInsets.zero,
@@ -64,28 +65,28 @@ class BetweenPhasesCard extends ConsumerWidget {
             const SizedBox(height: AppSpacing.m),
             _PhaseStrip(league: league),
             const SizedBox(height: AppSpacing.m),
-            if (league.asksWhetherItGoesOn) ...[
-              Text(l10n.homeGoesOnQuestion, style: theme.textTheme.titleMedium),
-              Text(l10n.homeGoesOnHint),
-              const SizedBox(height: AppSpacing.s),
-            ],
+            if (last.blocked)
+              ..._note(context, l10n.eventBlockedTitle, l10n.eventBlockedBand)
+            else if (asks)
+              ..._note(context, l10n.homeGoesOnQuestion, l10n.homeGoesOnHint),
             Wrap(
               spacing: AppSpacing.s,
               runSpacing: AppSpacing.s,
               children: [
-                FilledButton(
-                  onPressed: prepare,
-                  child: Text(
-                    league.asksWhetherItGoesOn
-                        ? l10n.homeGoesOnYes(next)
-                        : l10n.setupPreparePhase(next),
+                if (!last.blocked)
+                  FilledButton(
+                    onPressed: prepare,
+                    child: Text(
+                      asks
+                          ? l10n.homeGoesOnYes(next)
+                          : l10n.setupPreparePhase(next),
+                    ),
                   ),
-                ),
                 OutlinedButton(
                   onPressed: () => context.push('/leagues/${last.id}'),
                   child: Text(l10n.homeSeeLeague),
                 ),
-                if (league.asksWhetherItGoesOn)
+                if (asks)
                   TextButton(
                     onPressed: () => _close(context, ref),
                     child: Text(l10n.homeGoesOnNo),
@@ -98,6 +99,12 @@ class BetweenPhasesCard extends ConsumerWidget {
     );
   }
 }
+
+List<Widget> _note(BuildContext context, String title, String body) => [
+  Text(title, style: Theme.of(context).textTheme.titleMedium),
+  Text(body),
+  const SizedBox(height: AppSpacing.s),
+];
 
 /// Played phases, then those planned, then those with nothing known yet.
 class _PhaseStrip extends StatelessWidget {

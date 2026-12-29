@@ -1,3 +1,4 @@
+import 'package:brackety/features/events/state/events_providers.dart';
 import 'package:brackety/features/mat/ui/mat_board_screen.dart';
 import 'package:brackety/features/match/data/mat_board.dart';
 import 'package:brackety/features/match/data/match_view.dart';
@@ -548,6 +549,61 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('in a blocked event no match can be started on $device', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<void> show({required bool blocked}) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            key: ValueKey(blocked),
+            overrides: [
+              ...quietQueueOverrides(),
+              myEventsProvider.overrideWith(
+                (ref) async => [
+                  blocked ? blockedEvent(clubEvent()) : clubEvent(),
+                ],
+              ),
+              cachedBoardProvider.overrideWith(
+                (ref, matId) async => MatBoard(
+                  eventId: 'e1',
+                  matNumber: 2,
+                  groups: board.groups,
+                  matches: board.matches,
+                  recommendedMatchId: 'm3',
+                ),
+              ),
+            ],
+            child: MaterialApp(
+              theme: lightTheme(),
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                ...coreLocalizationsDelegates,
+              ],
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const MatBoardScreen(matId: 'mat2'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await show(blocked: false);
+      final buttons = find.byType(FilledButton);
+      expect(buttons, findsWidgets);
+      expect(find.textContaining('Event blocked.'), findsNothing);
+
+      await show(blocked: true);
+      expect(buttons, findsNothing);
+      expect(find.textContaining('Event blocked.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
     });
   }
 }

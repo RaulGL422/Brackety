@@ -2,6 +2,7 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/ui/blocked_event.dart';
 import '../data/group_standings.dart';
 import 'tie_order.dart';
 
@@ -67,7 +68,10 @@ class TieAlert extends StatelessWidget {
                       : l10n.resultsTieMatch(names, place),
                   style: text.bodyMedium?.copyWith(color: ink),
                 ),
-                _actionOf(context, this, decide),
+                UnlessBlocked(
+                  eventId: group.eventId,
+                  child: _actionOf(context, this, decide),
+                ),
               ],
             ),
           ),
