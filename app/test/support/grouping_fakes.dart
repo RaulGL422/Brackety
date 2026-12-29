@@ -59,7 +59,13 @@ class FakeGroupingRepository implements GroupingRepository {
   final List<CategorySummary> summaries;
   final List<Team> teamList;
   final created = <DraftGroup>[];
-  final createdOnMat = <String?>[];
+
+  /// The groups to send; sending or undoing one takes it away.
+  final waiting = <WaitingGroup>[];
+  final sent = <(List<String> ids, String? matId)>[];
+
+  /// When set, sending is refused with this 409 code.
+  String? sendRefusal;
   final createdTeams = <List<String>>[];
   final createdTeamGhosts = <List<String>>[];
   final deletedTeams = <String>[];
@@ -91,17 +97,51 @@ class FakeGroupingRepository implements GroupingRepository {
   Future<CreatedGroups> create(
     String eventId,
     String categoryId,
-    DraftGroup group, {
+    DraftGroup group,
+  ) async {
+    created.add(group);
+    // Like the server: it waits, with no mat, until it is sent.
+    return const CreatedGroups(
+      matNumber: null,
+      groupNumbers: [1],
+      groupIds: ['g1'],
+    );
+  }
+
+  @override
+  Future<List<WaitingGroup>> waitingGroups(String eventId) async => [
+    ...waiting,
+  ];
+
+  @override
+  Future<List<SentGroup>> sendGroups(
+    String eventId,
+    List<String> groupIds, {
     String? matId,
   }) async {
-    created.add(group);
-    createdOnMat.add(matId);
-    // Like the server: a group of teams has no mat.
-    return CreatedGroups(
-      matNumber: group.ofTeams ? null : 2,
-      groupNumbers: const [1],
-      groupIds: const ['g1'],
-    );
+    if (sendRefusal case final code?) {
+      throw DioException(
+        requestOptions: RequestOptions(),
+        response: Response(
+          requestOptions: RequestOptions(),
+          statusCode: 409,
+          data: {'code': code},
+        ),
+      );
+    }
+    sent.add((groupIds, matId));
+    final gone = [
+      for (final g in waiting)
+        if (groupIds.contains(g.id)) g,
+    ];
+    waiting.removeWhere(gone.contains);
+    return [
+      for (final g in gone)
+        (
+          number: g.number,
+          matNumber: g.sharesMats ? null : int.parse((matId ?? 'm1')[1]),
+        ),
+    ];
   }
 
   @override
@@ -131,6 +171,7 @@ class FakeGroupingRepository implements GroupingRepository {
       );
     }
     undoneGroups.add(groupId);
+    waiting.removeWhere((g) => g.id == groupId);
   }
 
   @override

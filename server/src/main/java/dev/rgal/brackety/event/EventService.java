@@ -158,7 +158,6 @@ public class EventService {
             throw EventException.conflict("DATE_LOCKED", "The date cannot change once there are groups or teams.");
         }
         var rules = NewRules.of(event.modality(), request);
-        requireRulesCanChange(eventId, event.modality(), rules);
         var current = mats.findByEventIdOrderByNumber(eventId);
         requireMatsCanChange(current, matManagers);
         event.update(
@@ -186,18 +185,6 @@ public class EventService {
         }
         if (new HashSet<>(assigned).size() != assigned.size()) {
             throw EventException.invalid("A mat manager can only be on one mat.");
-        }
-    }
-
-    private void requireRulesCanChange(UUID eventId, Modality modality, NewRules rules) {
-        if (rules.changeLength(modality) && events.hasMatchIn(eventId, "IN_PROGRESS")) {
-            throw EventException.conflict(
-                    "LENGTH_LOCKED", "The match length cannot change while a match is in progress.");
-        }
-        // A disqualification scores the limit for the rival: started matches keep the one they had.
-        if (rules.changeHowAMatchEnds(modality) && events.hasStartedMatches(eventId)) {
-            throw EventException.conflict(
-                    "POINTS_LIMIT_LOCKED", "The points limit cannot change once a match has started.");
         }
     }
 

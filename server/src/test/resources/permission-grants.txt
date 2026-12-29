@@ -52,6 +52,7 @@ GET /api/v1/events/{eventId}/rulebook/tests/{testId} | control groups measures m
 GET /api/v1/events/{eventId}/settings | participants
 GET /api/v1/events/{eventId}/standings | -
 GET /api/v1/events/{eventId}/temporary-access | -
+GET /api/v1/events/{eventId}/waiting-groups | control groups
 GET /api/v1/matches/{matchId} | control podiums reviews view
 GET /api/v1/mats/{matId}/board | control podiums reviews view
 PATCH /api/v1/events/{eventId}/documents/{documentId} | -
@@ -82,6 +83,7 @@ POST /api/v1/events/{eventId}/podiums/{groupId}/delivered | control podiums revi
 POST /api/v1/events/{eventId}/temporary-access | -
 POST /api/v1/events/{eventId}/temporary-access/{accessId}/end | -
 POST /api/v1/events/{eventId}/temporary-access/{accessId}/renew | -
+POST /api/v1/events/{eventId}/waiting-groups/send | control groups
 POST /api/v1/matches/{matchId}/events | -
 POST /api/v1/matches/{matchId}/move | -
 POST /api/v1/matches/{matchId}/review | reviews

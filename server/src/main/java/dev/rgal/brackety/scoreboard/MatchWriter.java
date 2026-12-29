@@ -84,6 +84,9 @@ class MatchWriter {
         if (refusal.isPresent()) {
             return refusal;
         }
+        if (action.type() == MatchEventType.START && !state.isStarted()) {
+            match.startWith(state.rules().started());
+        }
         var target = action.type() == MatchEventType.UNDO
                 ? state.lastUndoable().orElseThrow().id()
                 : null;

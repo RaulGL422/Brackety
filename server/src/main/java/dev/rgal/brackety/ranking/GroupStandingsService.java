@@ -246,7 +246,8 @@ class GroupStandingsService {
         for (var r : remarks.ofGroup(group.getId())) {
             Optional.ofNullable(tallies.get(r.competitorId())).ifPresent(t -> t.remark(r.warning()));
         }
-        var complete = finished.size() == regular.size();
+        // A group still to be sent to a mat has no matches: it is not over.
+        var complete = !regular.isEmpty() && finished.size() == regular.size();
         var results = groupMatches.stream().map(GroupRanking.Result::of).toList();
         var category = categories.findById(group.getCategoryId()).orElseThrow();
         var outcome = GroupRanking.rank(

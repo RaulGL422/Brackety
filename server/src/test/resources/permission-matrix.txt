@@ -60,6 +60,7 @@ GET /api/v1/events/{eventId}/mat-groups | grouper club
 GET /api/v1/events/{eventId}/mats | grouper club
 GET /api/v1/events/{eventId}/participants | club
 GET /api/v1/events/{eventId}/participants/groups | club
+GET /api/v1/events/{eventId}/waiting-groups | grouper club
 GET /api/v1/events/{eventId}/participants/states | club
 GET /api/v1/events/{eventId}/participants/{participantId}/record | club
 GET /api/v1/events/{eventId}/phase | temporary mat_manager grouper club
@@ -123,6 +124,7 @@ POST /api/v1/events/{eventId}/documents | club | multipart file
 POST /api/v1/events/{eventId}/exports | club | {"sheet":"participants","columns":["firstName"]}
 POST /api/v1/events/{eventId}/exports/preview | club | {"sheet":"participants","columns":["firstName"]}
 POST /api/v1/events/{eventId}/groups | grouper club | {"categoryId":"{categoryId}","groups":[{"participantIds":["{free1}","{free2}","{free3}","{free4}"]}]}
+POST /api/v1/events/{eventId}/waiting-groups/send | grouper club | {"groupIds":["{groupId}"]}
 POST /api/v1/events/{eventId}/groups/{groupId}/remarks | mat_manager club | {"id":"{newRemarkId}","competitorId":"{participantId}","kind":"WARNING","text":"Golpear"}
 POST /api/v1/events/{eventId}/groups/{groupId}/tiebreak-matches | mat_manager club
 POST /api/v1/events/{eventId}/import/results | club | bytes

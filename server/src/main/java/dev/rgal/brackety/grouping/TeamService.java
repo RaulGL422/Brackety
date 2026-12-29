@@ -111,7 +111,8 @@ class TeamService {
                             group == null || group.getMatId() == null ? null : matNumbers.get(group.getMatId()),
                             group == null ? null : group.getId(),
                             group != null && started.contains(group.getId()),
-                            group == null ? null : labels.get(group.getCreatedBy()));
+                            group == null ? null : labels.get(group.getCreatedBy()),
+                            group != null && group.isWaiting());
                 })
                 .toList();
     }

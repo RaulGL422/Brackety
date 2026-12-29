@@ -2270,23 +2270,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Crear grupo} other{Crear grupos}}'**
   String createGroup(int count);
 
-  /// No description provided for @groupsCreatedTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{Grupo creado} other{Grupos creados}}'**
-  String groupsCreatedTitle(int count);
-
   /// No description provided for @groupsConflict.
   ///
   /// In es, this message translates to:
   /// **'Algún alumno ya está en otro grupo. La lista se ha actualizado.'**
   String get groupsConflict;
-
-  /// No description provided for @groupsMatDisabled.
-  ///
-  /// In es, this message translates to:
-  /// **'Ese tapiz está inhabilitado: elige otro o «Automático».'**
-  String get groupsMatDisabled;
 
   /// No description provided for @groupsError.
   ///
@@ -5388,12 +5376,6 @@ abstract class AppLocalizations {
   /// **'Grupo nuevo'**
   String get draftTitle;
 
-  /// No description provided for @groupsCreatedOn.
-  ///
-  /// In es, this message translates to:
-  /// **'{title}: {groups} · {mat}'**
-  String groupsCreatedOn(String title, String groups, String mat);
-
   /// No description provided for @groupingCounts.
   ///
   /// In es, this message translates to:
@@ -7404,12 +7386,6 @@ abstract class AppLocalizations {
   /// **'Dos pruebas tienen el mismo nombre.'**
   String get errorTestNameRepeated;
 
-  /// No description provided for @errorTestRulesLocked.
-  ///
-  /// In es, this message translates to:
-  /// **'Una prueba con combates ya empezados solo puede cambiar de nombre.'**
-  String get errorTestRulesLocked;
-
   /// No description provided for @errorUnknownTest.
   ///
   /// In es, this message translates to:
@@ -7506,12 +7482,6 @@ abstract class AppLocalizations {
   /// **'Esta invitación es para otro email: entra con la cuenta que la recibió.'**
   String get errorInvitationOtherEmail;
 
-  /// No description provided for @errorLengthLocked.
-  ///
-  /// In es, this message translates to:
-  /// **'Hay un combate en curso: la duración no puede cambiar hasta que acabe.'**
-  String get errorLengthLocked;
-
   /// No description provided for @errorMatchNotInReview.
   ///
   /// In es, this message translates to:
@@ -7577,12 +7547,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Una categoría tiene dos podios.'**
   String get errorPodiumTwice;
-
-  /// No description provided for @errorPointsLimitLocked.
-  ///
-  /// In es, this message translates to:
-  /// **'Ya hay combates empezados: el límite de puntos y la superioridad no pueden cambiar.'**
-  String get errorPointsLimitLocked;
 
   /// No description provided for @errorReenrolInvalid.
   ///
@@ -9108,18 +9072,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Falta 1 para crear} other{Faltan {count} para crear}}'**
   String createGroupMissing(int count);
 
-  /// No description provided for @createGroupOnMat.
-  ///
-  /// In es, this message translates to:
-  /// **'Crear grupo en el tapiz {number}'**
-  String createGroupOnMat(int number);
-
-  /// No description provided for @createGroupAuto.
-  ///
-  /// In es, this message translates to:
-  /// **'Crear grupo en el tapiz automático'**
-  String get createGroupAuto;
-
   /// No description provided for @doneGroupNotStarted.
   ///
   /// In es, this message translates to:
@@ -10386,11 +10338,101 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 integrante} other{{count} integrantes}}'**
   String groupCreatedPeople(int count);
 
-  /// No description provided for @groupCreatedGoesTo.
+  /// No description provided for @groupWaiting.
   ///
   /// In es, this message translates to:
-  /// **'Va al {mat}'**
-  String groupCreatedGoesTo(String mat);
+  /// **'Por enviar'**
+  String get groupWaiting;
+
+  /// No description provided for @waitingGroupsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Por enviar'**
+  String get waitingGroupsTitle;
+
+  /// No description provided for @waitingGroupsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Por enviar: {count}'**
+  String waitingGroupsCount(int count);
+
+  /// No description provided for @waitingGroupsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay grupos por enviar'**
+  String get waitingGroupsEmpty;
+
+  /// No description provided for @waitingGroupsEmptyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Los grupos que crees esperan aquí hasta que los envíes a un tapiz.'**
+  String get waitingGroupsEmptyBody;
+
+  /// No description provided for @waitingSharesMats.
+  ///
+  /// In es, this message translates to:
+  /// **'Sus combates irán a los tapices libres.'**
+  String get waitingSharesMats;
+
+  /// No description provided for @sendGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar'**
+  String get sendGroup;
+
+  /// No description provided for @sendGroupToMat.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar al tapiz {number}'**
+  String sendGroupToMat(int number);
+
+  /// No description provided for @sendGroupsTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar a:'**
+  String get sendGroupsTo;
+
+  /// No description provided for @sendAllGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Enviar el grupo} other{Enviar los {count} grupos}}'**
+  String sendAllGroups(int count);
+
+  /// No description provided for @groupSentTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo {number} · {mat}'**
+  String groupSentTo(int number, String mat);
+
+  /// No description provided for @sendGroupsOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: no se ha enviado ningún grupo.'**
+  String get sendGroupsOffline;
+
+  /// No description provided for @sendGroupsError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se han podido enviar los grupos.'**
+  String get sendGroupsError;
+
+  /// No description provided for @errorGroupAlreadySent.
+  ///
+  /// In es, this message translates to:
+  /// **'Alguno de esos grupos ya está en un tapiz. La lista se ha actualizado.'**
+  String get errorGroupAlreadySent;
+
+  /// No description provided for @groupCreatedWaits.
+  ///
+  /// In es, this message translates to:
+  /// **'Espera en «Por enviar» hasta que lo mandes a un tapiz'**
+  String get groupCreatedWaits;
+
+  /// No description provided for @phaseFinishWaitingGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Queda 1 grupo sin enviar a ningún tapiz.} other{Quedan {count} grupos sin enviar a ningún tapiz.}}'**
+  String phaseFinishWaitingGroups(int count);
 
   /// No description provided for @groupCreatedLeft.
   ///
@@ -14475,7 +14517,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutTestsOne.
   ///
   /// In es, this message translates to:
-  /// **'El deporte del evento y todo lo suyo.'**
+  /// **'El deporte del evento y todo lo suyo. Los cambios valen para los combates que empiecen desde ahora.'**
   String get settingsAboutTestsOne;
 
   /// No description provided for @settingsSectionTestsHintOne.
@@ -14757,7 +14799,7 @@ abstract class AppLocalizations {
   /// No description provided for @testPageAbout.
   ///
   /// In es, this message translates to:
-  /// **'Todo lo de esta prueba en una sola página.'**
+  /// **'Todo lo de esta prueba en una sola página. Los cambios valen para los combates que empiecen desde ahora: los ya empezados siguen con sus reglas.'**
   String get testPageAbout;
 
   /// No description provided for @testPlaysElsewhere.

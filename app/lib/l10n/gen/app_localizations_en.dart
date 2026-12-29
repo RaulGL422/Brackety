@@ -1448,23 +1448,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String groupsCreatedTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Groups created',
-      one: 'Group created',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get groupsConflict =>
       'A participant is already in another group. The list has been refreshed.';
-
-  @override
-  String get groupsMatDisabled =>
-      'That mat is disabled: pick another or \"Automatic\".';
 
   @override
   String get groupsError => 'The group could not be created.';
@@ -3368,11 +3353,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get draftTitle => 'New group';
 
   @override
-  String groupsCreatedOn(String title, String groups, String mat) {
-    return '$title: $groups · $mat';
-  }
-
-  @override
   String groupingCounts(int free, int groups) {
     String _temp0 = intl.Intl.pluralLogic(
       groups,
@@ -4661,10 +4641,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorTestNameRepeated => 'Two tests have the same name.';
 
   @override
-  String get errorTestRulesLocked =>
-      'A test with matches already started only changes its name.';
-
-  @override
   String get errorUnknownTest =>
       'A category’s tests must be the event’s, each once.';
 
@@ -4728,10 +4704,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This invitation is for another email: sign in with the account that got it.';
 
   @override
-  String get errorLengthLocked =>
-      'A match is in progress: the length cannot change until it ends.';
-
-  @override
   String get errorMatchNotInReview =>
       'That match is no longer waiting for review: someone has resolved it.';
 
@@ -4770,10 +4742,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorPodiumTwice => 'A category has two podiums.';
-
-  @override
-  String get errorPointsLimitLocked =>
-      'Matches have started: the points limit and superiority cannot change.';
 
   @override
   String get errorReenrolInvalid =>
@@ -5812,14 +5780,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String createGroupOnMat(int number) {
-    return 'Create group on mat $number';
-  }
-
-  @override
-  String get createGroupAuto => 'Create group on the automatic mat';
-
-  @override
   String get doneGroupNotStarted => 'Not started';
 
   @override
@@ -6647,8 +6607,76 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String groupCreatedGoesTo(String mat) {
-    return 'Goes to $mat';
+  String get groupWaiting => 'To send';
+
+  @override
+  String get waitingGroupsTitle => 'To send';
+
+  @override
+  String waitingGroupsCount(int count) {
+    return 'To send: $count';
+  }
+
+  @override
+  String get waitingGroupsEmpty => 'No groups to send';
+
+  @override
+  String get waitingGroupsEmptyBody =>
+      'The groups you make wait here until you send them to a mat.';
+
+  @override
+  String get waitingSharesMats => 'Its matches will go to the free mats.';
+
+  @override
+  String get sendGroup => 'Send';
+
+  @override
+  String sendGroupToMat(int number) {
+    return 'Send to mat $number';
+  }
+
+  @override
+  String get sendGroupsTo => 'Send to:';
+
+  @override
+  String sendAllGroups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Send the $count groups',
+      one: 'Send the group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupSentTo(int number, String mat) {
+    return 'Group $number · $mat';
+  }
+
+  @override
+  String get sendGroupsOffline => 'No connection: no group was sent.';
+
+  @override
+  String get sendGroupsError => 'The groups could not be sent.';
+
+  @override
+  String get errorGroupAlreadySent =>
+      'One of those groups is already on a mat. The list has been refreshed.';
+
+  @override
+  String get groupCreatedWaits =>
+      'It waits in \"To send\" until you send it to a mat';
+
+  @override
+  String phaseFinishWaitingGroups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups were never sent to a mat.',
+      one: '1 group was never sent to a mat.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -9278,7 +9306,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutTestsOne =>
-      'The event\'s sport and everything about it.';
+      'The event\'s sport and everything about it. Changes apply to the matches that start from now on.';
 
   @override
   String settingsSectionTestsHintOne(String name) {
@@ -9477,7 +9505,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testTeamsOnly => 'Only with “Teams”.';
 
   @override
-  String get testPageAbout => 'Everything about this test on one page.';
+  String get testPageAbout =>
+      'Everything about this test on one page. Changes apply to the matches that start from now on: those already started keep their rules.';
 
   @override
   String get testPlaysElsewhere =>

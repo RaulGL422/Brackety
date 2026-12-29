@@ -1,6 +1,7 @@
 package dev.rgal.brackety.scoreboard;
 
 import dev.rgal.brackety.event.ScoringRules;
+import dev.rgal.brackety.event.StartedRules;
 import java.time.Duration;
 
 /**
@@ -12,6 +13,10 @@ record MatchRules(Duration length, int pointsLimit, ScoringRules scoring, String
 
     MatchRules(Duration length, int pointsLimit, ScoringRules scoring) {
         this(length, pointsLimit, scoring, null);
+    }
+
+    StartedRules started() {
+        return new StartedRules(Math.toIntExact(length.toSeconds()), pointsLimit, scoring);
     }
 
     boolean hasLimit() {

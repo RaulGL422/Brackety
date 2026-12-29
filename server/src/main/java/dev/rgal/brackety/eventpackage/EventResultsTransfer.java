@@ -1,5 +1,6 @@
 package dev.rgal.brackety.eventpackage;
 
+import dev.rgal.brackety.event.StartedRules;
 import dev.rgal.brackety.eventpackage.EventResults.ActionEntry;
 import dev.rgal.brackety.eventpackage.EventResults.GroupEntry;
 import dev.rgal.brackety.eventpackage.EventResults.MatchEntry;
@@ -17,6 +18,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Reads and writes an event's results in plain SQL, row for row, so they move between servers as they are (with
@@ -26,9 +28,11 @@ import org.springframework.stereotype.Component;
 class EventResultsTransfer {
 
     private final JdbcClient jdbc;
+    private final JsonMapper json;
 
-    EventResultsTransfer(JdbcClient jdbc) {
+    EventResultsTransfer(JdbcClient jdbc, JsonMapper json) {
         this.jdbc = jdbc;
+        this.json = json;
     }
 
     EventResults export(UUID eventId) {
@@ -102,7 +106,8 @@ class EventResultsTransfer {
                             matNumbers.get(uuid(rs, "mat_id")),
                             usernames.get(uuid(rs, "created_by")),
                             instant(rs, "created_at"),
-                            groupMembers.getOrDefault(uuid(rs, "id"), List.of()));
+                            groupMembers.getOrDefault(uuid(rs, "id"), List.of()),
+                            rs.getBoolean("waiting") ? true : null);
                 })
                 .list();
         var actions = new HashMap<UUID, List<ActionEntry>>();
@@ -160,7 +165,10 @@ class EventResultsTransfer {
                         rs.getString("winner_side"),
                         rs.getString("end_reason"),
                         testNames.get(uuid(rs, "modality_id")),
-                        rs.getBoolean("tiebreak") ? Boolean.TRUE : null))
+                        rs.getBoolean("tiebreak") ? Boolean.TRUE : null,
+                        rs.getString("rules") == null
+                                ? null
+                                : json.readValue(rs.getString("rules"), StartedRules.class)))
                 .list()
                 .stream()
                 .sorted((a, b) -> a.groupNumber() != b.groupNumber()
@@ -235,8 +243,8 @@ class EventResultsTransfer {
             var id = UUID.randomUUID();
             groups.put(g.number(), id);
             groupCategories.put(g.number(), categories.get(g.categoryName()));
-            jdbc.sql("insert into fight_group (id, event_id, category_id, mat_id, number, created_by, created_at)"
-                            + " values (?, ?, ?, ?, ?, ?, ?)")
+            jdbc.sql("insert into fight_group (id, event_id, category_id, mat_id, number, created_by, created_at,"
+                            + " waiting) values (?, ?, ?, ?, ?, ?, ?, ?)")
                     .params(
                             id,
                             eventId,
@@ -244,7 +252,8 @@ class EventResultsTransfer {
                             g.matNumber() == null ? null : required(mats, g.matNumber(), "group mat"),
                             g.number(),
                             accounts.get(g.createdBy()),
-                            timestamp(g.createdAt()))
+                            timestamp(g.createdAt()),
+                            Boolean.TRUE.equals(g.waiting()))
                     .update();
             for (var m : g.members()) {
                 jdbc.sql("insert into group_member (id, group_id, participant_id, team_id, position, ghost)"
@@ -264,8 +273,8 @@ class EventResultsTransfer {
             jdbc.sql("insert into fight_match (id, event_id, group_id, mat_id, order_index, red_participant_id,"
                             + " blue_participant_id, red_team_id, blue_team_id, status, red_score, blue_score,"
                             + " started_at, finished_at, elapsed_ms, running_since, disqualified_side, review_reason,"
-                            + " winner_side, end_reason, modality_id, tiebreak)"
-                            + " values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                            + " winner_side, end_reason, modality_id, tiebreak, rules)"
+                            + " values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb)")
                     .params(
                             id,
                             eventId,
@@ -288,7 +297,8 @@ class EventResultsTransfer {
                             m.winnerSide(),
                             m.endReason(),
                             m.test() == null ? null : test(tests, m.test(), groupCategories.get(m.groupNumber())),
-                            Boolean.TRUE.equals(m.tiebreak()))
+                            Boolean.TRUE.equals(m.tiebreak()),
+                            m.rules() == null ? null : json.writeValueAsString(m.rules()))
                     .update();
             var actionIds = new HashMap<Integer, UUID>();
             for (var a : m.actions()) {

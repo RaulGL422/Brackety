@@ -23,30 +23,37 @@ class SettingsWhilePlayingTest extends ScoreboardApiTest {
         save("\"date\":\"2027-03-10\"").andExpect(status().isOk());
     }
 
+    // TR-1 (Trofeo de Navidad, 2026-12-20): the rules change at any time and reach the matches still to start.
     @Test
-    void theLengthCannotChangeWhileAMatchIsInProgress() throws Exception {
+    void theLengthChangesWhileAMatchIsInProgressAndThatMatchKeepsItsOwn() throws Exception {
         var seconds = currentInt("$.matchSeconds");
+        var fighting = match(young, 0, 1);
+        start(fighting);
+
         save("\"matchSeconds\":%d".formatted(seconds + 30)).andExpect(status().isOk());
 
-        start(match(young, 0, 1));
-
-        save("\"matchSeconds\":%d".formatted(seconds)).andExpect(status().isConflict());
-        save("\"teamMatchSeconds\":%d".formatted(seconds)).andExpect(status().isConflict());
         call(get(settings()), "club1").andExpect(jsonPath("$.matchSeconds").value(seconds + 30));
-        save("\"matchSeconds\":%d".formatted(seconds + 30)).andExpect(status().isOk());
+        call(get(path(fighting)), "club1").andExpect(jsonPath("$.lengthSeconds").value(seconds));
+        call(get(path(match(young, 2, 3))), "club1")
+                .andExpect(jsonPath("$.lengthSeconds").value(seconds + 30));
+        save("\"teamMatchSeconds\":%d".formatted(seconds)).andExpect(status().isOk());
     }
 
     @Test
-    void thePointsLimitAndSuperiorityCannotChangeOnceAMatchHasStarted() throws Exception {
+    void thePointsLimitAndSuperiorityChangeOnceAMatchHasStartedAndThatMatchKeepsItsOwn() throws Exception {
         save("\"pointsLimit\":7").andExpect(status().isOk());
+        var fighting = match(young, 0, 1);
+        start(fighting);
 
-        start(match(young, 0, 1));
+        save("\"pointsLimit\":8,\"superiorityGap\":5").andExpect(status().isOk());
 
-        save("\"pointsLimit\":8").andExpect(status().isConflict());
-        save("\"teamPointsLimit\":9").andExpect(status().isConflict());
-        save("\"superiorityGap\":5").andExpect(status().isConflict());
-        call(get(settings()), "club1").andExpect(jsonPath("$.pointsLimit").value(7));
-        save("\"pointsLimit\":7,\"attendancePoints\":2").andExpect(status().isOk());
+        call(get(path(fighting)), "club1")
+                .andExpect(jsonPath("$.pointsLimit").value(7))
+                .andExpect(jsonPath("$.scoring.superiorityGap").value(0));
+        call(get(path(match(young, 2, 3))), "club1")
+                .andExpect(jsonPath("$.pointsLimit").value(8))
+                .andExpect(jsonPath("$.scoring.superiorityGap").value(5));
+        save("\"teamPointsLimit\":9").andExpect(status().isOk());
     }
 
     private void start(UUID match) throws Exception {

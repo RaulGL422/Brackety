@@ -26,7 +26,6 @@ void main() {
                 context,
                 number: 4,
                 category: '4-7 años',
-                matNumber: 1,
                 members: const [
                   (name: 'Mateo Ruiz García', club: 'Club Budo Sur'),
                   (name: 'Lucía Gómez Ruiz', club: null),
@@ -69,7 +68,7 @@ void main() {
         await open(tester, left: 3, theme: dark ? darkTheme() : lightTheme());
 
         expect(find.text('Club Budo Sur'), findsOneWidget);
-        expect(find.text('Goes to Mat 1'), findsOneWidget);
+        expect(find.textContaining('It waits in'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await expectLater(tester, meetsGuideline(textContrastGuideline));
       },

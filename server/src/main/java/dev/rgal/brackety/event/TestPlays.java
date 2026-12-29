@@ -12,7 +12,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Predicate;
 
 /**
  * Who plays each test and how (docs/producto/asistente-eventos.md). The test says its categories, their format and
@@ -21,18 +20,23 @@ import java.util.function.Predicate;
  */
 final class TestPlays {
 
+    /** Moves a category's matches from one modality to the one that takes its place. */
+    interface MatchesOfTest {
+        void change(UUID categoryId, UUID from, UUID to);
+    }
+
     private final Event event;
     private final Map<UUID, EventCategory> categories;
     private final Set<UUID> inUse;
-    private final Predicate<UUID> started;
+    private final MatchesOfTest matches;
     private final List<Modality> stale = new ArrayList<>();
 
-    TestPlays(Event event, List<EventCategory> categories, Set<UUID> inUse, Predicate<UUID> started) {
+    TestPlays(Event event, List<EventCategory> categories, Set<UUID> inUse, MatchesOfTest matches) {
         this.event = event;
         this.categories = new HashMap<>();
         categories.forEach(c -> this.categories.put(c.getId(), c));
         this.inUse = inUse;
-        this.started = started;
+        this.matches = matches;
     }
 
     /** First pass, before the ids exist: the variants each test needs, and none it no longer does. */
@@ -56,10 +60,6 @@ final class TestPlays {
                 var play = wanted.get(variant.getCategoryId());
                 var keep = t.plays() == null || (play != null && differs(base, play));
                 if (!keep) {
-                    if (started.test(variant.getId())) {
-                        throw EventException.conflict(
-                                "TEST_RULES_LOCKED", "A test with matches already started only changes its name.");
-                    }
                     stale.add(variant);
                 }
             }
@@ -127,14 +127,7 @@ final class TestPlays {
             Modality.addVariant(event, base, p.categoryId(), rules, scoring);
             return;
         }
-        var variant = existing.get();
-        var same = rules.equals(variant.individual()) && scoring.equals(variant.scoring());
-        // Its matches already played keep the rules they were scored by.
-        if (!same && started.test(variant.getId())) {
-            throw EventException.conflict(
-                    "TEST_RULES_LOCKED", "A test with matches already started only changes its name.");
-        }
-        variant.updateVariant(base, rules, scoring);
+        existing.get().updateVariant(base, rules, scoring);
     }
 
     /** Last pass, once no category points at them: the variants no longer needed. */
@@ -162,10 +155,12 @@ final class TestPlays {
         if (at >= 0 && ids.get(at).equals(id)) {
             return;
         }
-        requireFree(category);
         if (at >= 0) {
+            // The same test, now with or without rules of its own for this category: its groups' matches follow it.
+            matches.change(category.getId(), ids.get(at), id);
             ids.set(at, id);
         } else {
+            requireFree(category);
             ids.add(id);
         }
         category.setTestIds(ids);

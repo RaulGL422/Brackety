@@ -62,7 +62,8 @@ final class TrophyDay {
         var request = new CreateGroupsRequest(
                 trophy.categories().get(band.name()),
                 List.of(new GroupRequest(members, List.of(), null, null, null)),
-                trophy.mats().get(band.mat()));
+                trophy.mats().get(band.mat()),
+                null);
         var id = groups.create(trophy.eventId(), trophy.helper(), request)
                 .groupIds()
                 .getFirst();

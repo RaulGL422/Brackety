@@ -8,6 +8,7 @@ import '../../l10n/gen/app_localizations.dart';
 import 'control_repository.dart';
 import 'control_ui.dart';
 import 'mat_groups.dart';
+import 'waiting_groups_link.dart';
 
 /// Every mat with its groups still to finish and who is in them (GR-4). A group moves by dragging
 /// it onto another mat or with "Move to…" (the one-tap way, WCAG 2.5.7). On a phone the mats go one
@@ -50,6 +51,7 @@ class MatGroupsScreen extends ConsumerWidget {
         ),
         leadingWidth: UpButton.leadingWidth(context),
         title: Text(l10n.matGroupsTitle),
+        actions: [WaitingGroupsLink(eventId: eventId)],
       ),
       body: AsyncView(
         value: ref.watch(provider),

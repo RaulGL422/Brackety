@@ -22,7 +22,6 @@ import dev.rgal.brackety.grouping.dto.CreateGroupsResponse;
 import dev.rgal.brackety.participant.Participant;
 import java.time.Clock;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -59,7 +58,7 @@ public class GroupService {
     private final CompetitorDirectory directory;
     private final EventService events;
     private final EventAccess access;
-    private final MatSchedule schedule;
+    private final GroupDispatch dispatch;
     private final CompetitionCleanup cleanup;
     private final Clock clock;
     private final StaffNames staffNames;
@@ -79,7 +78,7 @@ public class GroupService {
             CompetitorDirectory directory,
             EventService events,
             EventAccess access,
-            MatSchedule schedule,
+            GroupDispatch dispatch,
             CompetitionCleanup cleanup,
             Clock clock,
             StaffNames staffNames,
@@ -100,7 +99,7 @@ public class GroupService {
         this.directory = directory;
         this.events = events;
         this.access = access;
-        this.schedule = schedule;
+        this.dispatch = dispatch;
         this.cleanup = cleanup;
         this.clock = clock;
         this.staffNames = staffNames;
@@ -181,7 +180,8 @@ public class GroupService {
                             group == null ? null : group.getId(),
                             group != null && started.contains(group.getId()),
                             group == null ? null : labels.get(group.getCreatedBy()),
-                            p.getOrganizationId() == null ? null : clubs.get(p.getOrganizationId()));
+                            p.getOrganizationId() == null ? null : clubs.get(p.getOrganizationId()),
+                            group != null && group.isWaiting());
                 })
                 .toList();
     }
@@ -198,25 +198,22 @@ public class GroupService {
                 .anyMatch(g -> !g.ghosts().isEmpty() || !g.wildcardTeams().isEmpty())) {
             options.requireWildcards(event);
         }
-        // A category whose matches go to the free mats (MatchPool) gives its groups no mat; any other, one each.
-        var shared = options.sharesMats(event, category);
-        if (shared && request.matId() != null) {
+        var hold = request.waits();
+        var shared = dispatch.sharesMats(event, category);
+        if (shared && !hold && request.matId() != null) {
             throw EventException.invalid(
                     "MATS_SHARED", "This category's matches go to the free mats: no mat to choose.");
         }
-        var mat = shared
-                ? null
-                : request.matId() == null
-                        ? schedule.soonestFree(event, clock.instant())
-                                .orElseThrow(() -> EventException.conflict(
-                                        "NO_MAT_MANAGER_ON_MATS", "No mat has a mat manager yet."))
-                        : chosenMat(event, request.matId());
+        var mat = shared || hold ? null : dispatch.matFor(event, request.matId());
         var number = groups.maxNumber(eventId);
         var numbers = new ArrayList<Integer>();
         var ids = new ArrayList<UUID>();
-        for (var group : request.groups()) {
-            number++;
-            ids.add(save(event, category, mat, number, accountId, group));
+        for (var requested : request.groups()) {
+            var group = save(event, category, ++number, accountId, requested);
+            if (!hold) {
+                dispatch.send(group, category, mat);
+            }
+            ids.add(group.getId());
             numbers.add(number);
         }
         return new CreateGroupsResponse(
@@ -242,17 +239,6 @@ public class GroupService {
                     "GROUP_STARTED", "A match of this group has started: only the superadmin can undo it now.");
         }
         cleanup.dissolveGroup(group.getId());
-    }
-
-    private Mat chosenMat(Event event, UUID matId) {
-        var mat = mats.findById(matId)
-                .filter(m -> m.getEventId().equals(event.getId()))
-                .orElseThrow(() -> EventException.invalid("That mat is not in this event."));
-        // Without a mat manager yet it still takes groups (Raul, 2026-11-22): only a disabled mat does not.
-        if (mat.isDisabled()) {
-            throw EventException.conflict("MAT_DISABLED", "That mat is disabled.");
-        }
-        return mat;
     }
 
     // Also in a team category: the "individual group" for those left without a team.
@@ -342,38 +328,17 @@ public class GroupService {
         }
     }
 
-    private UUID save(Event event, EventCategory category, Mat mat, int number, UUID accountId, GroupRequest request) {
-        var matId = mat == null ? null : mat.getId();
-        var group =
-                groups.save(new FightGroup(event.getId(), category.getId(), matId, number, accountId, clock.instant()));
+    private FightGroup save(Event event, EventCategory category, int number, UUID accountId, GroupRequest request) {
+        var group = groups.save(new FightGroup(event.getId(), category.getId(), number, accountId, clock.instant()));
         var ofTeams = request.isOfTeams();
-        var order = new ArrayList<>(ofTeams ? request.teamIds() : request.participantIds());
-        for (int i = 0; i < order.size(); i++) {
-            members.save(new GroupMember(group.getId(), order.get(i), ofTeams, i, false));
+        var position = 0;
+        for (var id : ofTeams ? request.teamIds() : request.participantIds()) {
+            members.save(new GroupMember(group.getId(), id, ofTeams, position++, false));
         }
-        var ghosts = ofTeams ? ghostTeam(event, category, accountId, request) : request.ghosts();
-        for (var ghost : ghosts) {
-            members.save(new GroupMember(group.getId(), ghost, ofTeams, order.size(), true));
-            order.add(ghost);
+        for (var ghost : ofTeams ? ghostTeam(event, category, accountId, request) : request.ghosts()) {
+            members.save(new GroupMember(group.getId(), ghost, ofTeams, position++, true));
         }
-        // Every test, one after the other, with the same pairs (Trofeo de Navidad); none: the event's own rules.
-        var tests = category.getTestIds().isEmpty() ? Collections.<UUID>singletonList(null) : category.getTestIds();
-        var pairs = RoundRobin.pairs(order.size(), category.isReturnLeg());
-        var index = 0;
-        for (var test : tests) {
-            for (var pair : pairs) {
-                matches.save(new Match(
-                        event.getId(),
-                        group.getId(),
-                        matId,
-                        index++,
-                        order.get(pair.red()),
-                        order.get(pair.blue()),
-                        ofTeams,
-                        test));
-            }
-        }
-        return group.getId();
+        return group;
     }
 
     private List<UUID> ghostTeam(Event event, EventCategory category, UUID accountId, GroupRequest request) {

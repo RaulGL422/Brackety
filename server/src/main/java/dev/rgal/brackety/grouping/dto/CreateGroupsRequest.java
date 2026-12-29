@@ -9,10 +9,18 @@ import java.util.UUID;
 
 /**
  * One or more groups of one category, all sent to the same mat: {@code matId} if the helper picked
- * one, otherwise the one that will be free first.
+ * one, otherwise the one that will be free first. With {@code hold} they wait, without matches, until they are sent
+ * ({@code POST /waiting-groups/send}) and {@code matId} says nothing; apps before it leave it out.
  */
 public record CreateGroupsRequest(
-        @NotNull UUID categoryId, @NotEmpty @Size(max = 1) List<@Valid @NotNull GroupRequest> groups, UUID matId) {
+        @NotNull UUID categoryId,
+        @NotEmpty @Size(max = 1) List<@Valid @NotNull GroupRequest> groups,
+        UUID matId,
+        Boolean hold) {
+
+    public boolean waits() {
+        return Boolean.TRUE.equals(hold);
+    }
 
     /**
      * A group of participants ({@code participantIds} plus {@code ghostIds}) or, in a team category, of teams:

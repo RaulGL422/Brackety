@@ -278,6 +278,28 @@ void main() {
     expect(find.byType(FilledButton), findsNothing);
   });
 
+  testWidgets('finishing warns of the groups never sent to a mat', (
+    tester,
+  ) async {
+    final phases = FakePhaseRepository(
+      const Phase(state: PhaseState.inProgress, waitingGroups: 2),
+    );
+    await pumpBar(
+      tester,
+      phases,
+      roles: {EventRole.club},
+      permissions: {EventPermission.phase},
+    );
+
+    await tester.tap(find.text('Finish phase'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('2 groups were never sent to a mat.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets(
     'a helper the club allows starts the phase but never reopens it',
     (tester) async {
