@@ -34,6 +34,7 @@ class OfflineState {
     this.hidden = const [],
     this.views = const {},
     this.heldForReview = const {},
+    this.onHold = const {},
     this.connected = true,
   });
 
@@ -49,6 +50,9 @@ class OfflineState {
   /// Matches a 409 put in review, until a newer view says how they are.
   final Set<String> heldForReview;
 
+  /// Matches of an event blocked or deleted by the superadmin at the last try: their actions wait.
+  final Set<String> onHold;
+
   /// The last request got an answer.
   final bool connected;
 
@@ -58,6 +62,10 @@ class OfflineState {
   ];
 
   int get pendingCount => ops.where((op) => !op.rejected).length;
+
+  /// Some action could go out now.
+  bool get hasSendable =>
+      ops.any((op) => !op.rejected && !onHold.contains(op.matchId));
 
   List<OfflineOp> get rejected => [
     for (final op in ops)
@@ -82,12 +90,14 @@ class OfflineState {
     List<OfflineOp>? hidden,
     Map<String, MatchView>? views,
     Set<String>? heldForReview,
+    Set<String>? onHold,
     bool? connected,
   }) => OfflineState(
     ops: ops ?? this.ops,
     hidden: hidden ?? this.hidden,
     views: views ?? this.views,
     heldForReview: heldForReview ?? this.heldForReview,
+    onHold: onHold ?? this.onHold,
     connected: connected ?? this.connected,
   );
 }
@@ -107,6 +117,7 @@ class OfflineSync extends Notifier<OfflineState> {
   // same browser shares that queue: what is stored and not here came from it.
   var _lastStored = <String>{};
   Timer? _retry;
+  Timer? _holdRetry;
   // While the server does not answer: a light request in the background finds it again, so the
   // screens never wait for it (they show what the device keeps).
   Timer? _probe;
@@ -150,6 +161,7 @@ class OfflineSync extends Notifier<OfflineState> {
     ref.listen(serverProvider, (_, _) => _serial(_forgetAll));
     ref.onDispose(() {
       _retry?.cancel();
+      _holdRetry?.cancel();
       _probe?.cancel();
     });
     return const OfflineState();
@@ -305,31 +317,31 @@ class OfflineSync extends Notifier<OfflineState> {
           state.pendingFor(matchId).length -
           _appliedIn(view).length,
     );
-    state = state.copyWith(ops: [...state.ops, op]);
+    // On hold no longer: whoever scores sees the match open.
+    state = state.copyWith(
+      ops: [...state.ops, op],
+      onHold: state.onHold.difference({matchId}),
+    );
     await _saveQueue();
     unawaited(flush());
     return true;
   }
 
   /// Sends the queue in order until it is empty or the server stops answering. The matches of a
-  /// blocked event are passed over, so the ones of another event still go.
+  /// blocked event are passed over, so the ones of another event still go, and tried again later.
   Future<void> flush() async {
     await ready;
     if (!ref.mounted) return;
     if (_flushing) return;
     _flushing = true;
     _retry?.cancel();
-    final blocked = <String>{};
     try {
       while (ref.mounted) {
         final op = state.ops
-            .where((o) => !o.rejected && !blocked.contains(o.matchId))
+            .where((o) => !o.rejected && !state.onHold.contains(o.matchId))
             .firstOrNull;
-        if (op == null) {
-          if (blocked.isNotEmpty) _retry = Timer(blockedRetry, flush);
-          break;
-        }
-        if (!await _send(op, blocked)) {
+        if (op == null) break;
+        if (!await _send(op)) {
           if (ref.mounted) _retry = Timer(offlineRetry, flush);
           break;
         }
@@ -339,8 +351,18 @@ class OfflineSync extends Notifier<OfflineState> {
     }
   }
 
-  /// False when it has to wait and try again; a match of a blocked event joins [blocked].
-  Future<bool> _send(OfflineOp op, Set<String> blocked) async {
+  /// The matches on hold are tried again, all at once, when the first of them is due.
+  void _hold(String matchId) {
+    state = state.copyWith(onHold: {...state.onHold, matchId});
+    _holdRetry ??= Timer(blockedRetry, () {
+      _holdRetry = null;
+      state = state.copyWith(onHold: const {});
+      unawaited(flush());
+    });
+  }
+
+  /// False when it has to wait and try again.
+  Future<bool> _send(OfflineOp op) async {
     final generation = _generation;
     try {
       final view = await _repository.sendOp(op);
@@ -366,8 +388,8 @@ class OfflineSync extends Notifier<OfflineState> {
       state = state.copyWith(connected: status != null);
       // No answer, the session being renewed or the server failing: the same op, later.
       if (status == null || status == 401 || status >= 500) return false;
-      if (error.isEventBlocked) {
-        blocked.add(op.matchId);
+      if (error.isEventOnHold) {
+        _hold(op.matchId);
         return true;
       }
       if (status == 409 && _reviewCodes.contains(error.code)) {
@@ -411,7 +433,7 @@ class OfflineSync extends Notifier<OfflineState> {
     _probe?.cancel();
     _probe = null;
     if (!state.connected) state = state.copyWith(connected: true);
-    if (state.pendingCount > 0 && !_flushing) unawaited(flush());
+    if (state.hasSendable && !_flushing) unawaited(flush());
   }
 
   void reportNoResponse() {
@@ -523,6 +545,8 @@ class OfflineSync extends Notifier<OfflineState> {
     if (!ref.mounted) return;
     _generation++;
     _retry?.cancel();
+    _holdRetry?.cancel();
+    _holdRetry = null;
     _account = null;
     _clockOffset = Duration.zero;
     state = OfflineState(hidden: kept);

@@ -290,11 +290,36 @@ void main() {
     expect(state.rejected, isEmpty);
     expect(state.connected, isTrue);
 
-    // Unblocked: the next try sends them in order.
-    await sync.flush();
+    // Any other answer does not try them again, nor hold back a new version of the app.
+    expect(state.hasSendable, isFalse);
+    sync.reportResponse();
+    await pumpEventQueue();
+    expect(container.read(offlineSyncProvider).pendingCount, 2);
+
+    // Unblocked: whoever goes on scoring sends them all in order.
+    await sync.enqueue('m1', MatchAction.point, side: Side.red);
+    await pumpEventQueue();
     state = container.read(offlineSyncProvider);
     expect(state.ops, isEmpty);
-    expect(state.views['m1']!.red.points, 1);
+    expect(state.views['m1']!.red.points, 2);
+  });
+
+  testWidgets('what waits is tried again by itself', (tester) async {
+    final container = device();
+    final sync = container.read(offlineSyncProvider.notifier);
+    await tester.pump();
+    await sync.storeView(await server.load('m1'));
+    // Deleted: it may be restored.
+    server.nextOpError = httpError(409, body: {'code': 'EVENT_DELETED'});
+    await sync.enqueue('m1', MatchAction.start);
+    await tester.pump();
+    expect(container.read(offlineSyncProvider).onHold, {'m1'});
+
+    await tester.pump(blockedRetry);
+    await tester.pump();
+
+    expect(container.read(offlineSyncProvider).ops, isEmpty);
+    container.dispose();
   });
 
   test('a blocked event does not hold back the matches of another', () async {

@@ -6432,6 +6432,12 @@ abstract class AppLocalizations {
   /// **'Ya está finalizado: el club tiene que pulsar «Reabrir» para cambiar algo.'**
   String get phaseFinishedError;
 
+  /// No description provided for @eventDeletedError.
+  ///
+  /// In es, this message translates to:
+  /// **'Brackety ha borrado este evento: ya no se puede cambiar nada en él.'**
+  String get eventDeletedError;
+
   /// No description provided for @eventBlockedError.
   ///
   /// In es, this message translates to:

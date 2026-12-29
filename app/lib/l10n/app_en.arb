@@ -1241,6 +1241,7 @@
   "phaseReopenTitle": "Why do you reopen the phase?",
   "phaseNotStartedError": "It has not started yet: the club has to press \"Start\".",
   "phaseFinishedError": "It is already finished: the club has to press \"Reopen\" to change anything.",
+  "eventDeletedError": "Brackety has deleted this event: nothing can be changed in it.",
   "eventBlockedError": "Brackety has blocked this event while reviewing it: you can only look at it.",
   "competitionInProgress": "Event in progress",
   "competitionFinished": "Event finished: read only",

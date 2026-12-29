@@ -97,7 +97,7 @@ abstract class DeliveryQueue extends Notifier<Map<String, bool>> {
           await sendOne(eventId, key.substring(slash + 1), value);
         } on DioException catch (e) {
           final error = ApiError.from(e);
-          if (error.isEventBlocked && key != only) {
+          if (error.isEventOnHold && key != only) {
             blocked.add(key);
             continue;
           }

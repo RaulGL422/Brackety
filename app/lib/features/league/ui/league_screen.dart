@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/my_event.dart';
+import '../../events/state/events_providers.dart';
+import '../../events/ui/blocked_event.dart';
 import '../data/league_models.dart';
 import '../state/league_providers.dart';
 import 'league_actions.dart';
@@ -64,13 +66,8 @@ class LeagueScreen extends ConsumerWidget {
     bool wide,
   ) {
     void settings() => context.push('/leagues/$eventId/settings');
-    return AppBar(
-      leading: UpButton(label: l10n.eventsTitle, fallback: '/'),
-      leadingWidth: UpButton.leadingWidth(context),
-      title: Text(name ?? l10n.clubLeague),
-      actions: [
-        if (wide)
-          Padding(
+    final button = wide
+        ? Padding(
             padding: const EdgeInsets.only(right: AppSpacing.m),
             child: OutlinedButton.icon(
               icon: const Icon(Icons.settings_outlined),
@@ -78,13 +75,16 @@ class LeagueScreen extends ConsumerWidget {
               onPressed: settings,
             ),
           )
-        else
-          IconButton(
+        : IconButton(
             tooltip: l10n.leagueSettingsTitle,
             icon: const Icon(Icons.settings_outlined),
             onPressed: settings,
-          ),
-      ],
+          );
+    return AppBar(
+      leading: UpButton(label: l10n.eventsTitle, fallback: '/'),
+      leadingWidth: UpButton.leadingWidth(context),
+      title: Text(name ?? l10n.clubLeague),
+      actions: [UnlessBlocked(eventId: eventId, child: button)],
     );
   }
 }
@@ -135,6 +135,7 @@ class _NextStep extends ConsumerWidget {
     final date = DateFormat.MMMMd(locale).format(current.date);
     void prizesScreen() => context.push('/leagues/$eventId/prizes');
     void openPhase() => context.push('/events/${current.eventId}/club');
+    final blocked = ref.watch(eventBlockedProvider(eventId));
     void close(bool closed) => closeLeague(
       context,
       ref,
@@ -150,7 +151,7 @@ class _NextStep extends ConsumerWidget {
           if (total > 0) l10n.leaguePrizesProgress(done, total),
         ].join(' '),
         (l10n.leagueSeePrizes, prizesScreen),
-        (l10n.leagueReopen, () => close(false)),
+        blocked ? null : (l10n.leagueReopen, () => close(false)),
       ),
       PhaseState.inProgress => (
         l10n.leagueStepLiveTitle(current.number),
@@ -168,19 +169,31 @@ class _NextStep extends ConsumerWidget {
         l10n.leagueStepOverTitle(league.phases.length),
         l10n.leagueStepOverBody(done, total),
         (l10n.leagueDeliverPrizes, prizesScreen),
-        (l10n.leagueClose, () => close(true)),
+        blocked ? null : (l10n.leagueClose, () => close(true)),
       ),
-      PhaseState.finished => (
+      PhaseState.finished => _between(
+        l10n,
         l10n.leagueStepBetweenTitle(current.number, date),
-        l10n.leagueStepBetweenBody(league.nextNumber),
-        (
-          l10n.setupPreparePhase(league.nextNumber),
-          () => context.push('/leagues/$eventId/prepare'),
-        ),
         (l10n.leagueStepOpenPhase(current.number), openPhase),
+        blocked ? null : () => context.push('/leagues/$eventId/prepare'),
       ),
     };
   }
+
+  /// Between phases: the next one to prepare; without [prepare] (blocked), only the last one.
+  (String, String, _Action, _Action?) _between(
+    AppLocalizations l10n,
+    String title,
+    _Action open,
+    VoidCallback? prepare,
+  ) => prepare == null
+      ? (title, l10n.eventBlockedBand, open, null)
+      : (
+          title,
+          l10n.leagueStepBetweenBody(league.nextNumber),
+          (l10n.setupPreparePhase(league.nextNumber), prepare),
+          open,
+        );
 }
 
 /// The step in words and its buttons; [strong] (the league is over) in the action colour.

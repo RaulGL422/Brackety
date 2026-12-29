@@ -20,6 +20,7 @@ String? errorCodeMessage(AppLocalizations l10n, String? code) => switch (code) {
   'DATE_LOCKED' => l10n.errorDateLocked,
   'DRAFT_TOO_BIG' => l10n.errorDraftTooBig,
   'EVENT_BLOCKED' => l10n.eventBlockedError,
+  'EVENT_DELETED' => l10n.eventDeletedError,
   'EXPORT_FILTER_NOT_A_NUMBER' => l10n.errorExportFilterNotANumber,
   'EXPORT_PRESET_SHEET' => l10n.errorExportPresetSheet,
   'EXPORT_REPEATED_COLUMN' => l10n.errorExportRepeatedColumn,

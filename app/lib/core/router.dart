@@ -261,11 +261,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/', builder: (_, _) => const EventsScreen()),
-      _eventRoute(
+      eventRoute(
         '/events/:eventId/categories',
         (eventId, state) => CategoriesScreen(eventId: eventId),
       ),
-      _eventRoute(
+      eventRoute(
         '/events/:eventId/categories/:categoryId',
         (eventId, state) => GroupBuilderScreen(
           eventId: eventId,
@@ -274,7 +274,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           teamSize: int.tryParse(state.uri.queryParameters['teamSize'] ?? ''),
         ),
       ),
-      _eventRoute(
+      eventRoute(
         '/events/:eventId/categories/:categoryId/teams',
         (eventId, state) => TeamCategoryScreen(
           eventId: eventId,
@@ -283,7 +283,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           teamSize: int.tryParse(state.uri.queryParameters['size'] ?? '') ?? 3,
         ),
       ),
-      _eventRoute(
+      eventRoute(
         '/events/:eventId/club/export',
         (eventId, state) => ExportScreen(
           eventId: eventId,
@@ -292,7 +292,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               .firstOrNull,
         ),
       ),
-      _eventRoute(
+      eventRoute(
         '/events/:eventId/club/import',
         (eventId, state) => ImportScreen(eventId: eventId),
       ),
@@ -304,21 +304,22 @@ final routerProvider = Provider<GoRouter>((ref) {
           draftId: state.uri.queryParameters['draft'],
         ),
       ),
-      GoRoute(
-        path: '/leagues/:eventId/prepare',
-        builder: (_, state) => SetupScreen(
+      eventRoute(
+        '/leagues/:eventId/prepare',
+        onlyToChange: true,
+        (eventId, state) => SetupScreen(
           key: ValueKey(state.uri.queryParameters['draft']),
-          fromEventId: longId(state.pathParameters['eventId']!),
+          fromEventId: eventId,
           draftId: state.uri.queryParameters['draft'],
         ),
       ),
       ...leagueRoutes(),
       ...clubPanelRoutes(),
-      _eventRoute(
+      eventRoute(
         '/events/:eventId/waiting-groups',
         (eventId, state) => WaitingGroupsScreen(eventId: eventId),
       ),
-      _eventRoute(
+      eventRoute(
         '/events/:eventId/mat-groups',
         (eventId, state) => MatGroupsScreen(eventId: eventId),
       ),
@@ -341,7 +342,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         redirect: (_, state) =>
             '/events/${state.pathParameters['eventId']}/mat/${state.uri.queryParameters['mat']}?number=${state.uri.queryParameters['number']}',
       ),
-      _eventRoute(
+      eventRoute(
         '/events/:eventId/mat/:matId',
         (eventId, state) => StaffEventScreen(
           eventId: eventId,
@@ -356,11 +357,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           matNumber: int.tryParse(state.uri.queryParameters['number'] ?? ''),
         ),
       ),
-      _eventRoute(
+      eventRoute(
         '/events/:eventId/podiums',
         (eventId, state) => PodiumsScreen(eventId: eventId),
       ),
-      _eventRoute(
+      eventRoute(
         '/events/:eventId/groups/:groupId/standings',
         (eventId, state) => GroupStandingsScreen(
           eventId: eventId,
@@ -380,15 +381,3 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
-
-/// A screen of the event in the address, which says so while it is blocked.
-GoRoute _eventRoute(
-  String path,
-  Widget Function(String eventId, GoRouterState state) screen,
-) => GoRoute(
-  path: path,
-  builder: (_, state) {
-    final eventId = longId(state.pathParameters['eventId']!);
-    return BlockedEventFrame(eventId: eventId, child: screen(eventId, state));
-  },
-);

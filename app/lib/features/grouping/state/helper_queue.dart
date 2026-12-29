@@ -143,7 +143,7 @@ class HelperQueue extends Notifier<HelperQueueState> {
           created = true;
         } on DioException catch (e) {
           final error = ApiError.from(e);
-          if (error.isEventBlocked) {
+          if (error.isEventOnHold) {
             blocked.add(next.id);
             continue;
           }

@@ -14,8 +14,14 @@ class BlockedPending extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(offlineSyncProvider.select((s) => s.pendingCount));
     final id = eventId;
+    final count = ref.watch(
+      offlineSyncProvider.select(
+        (s) => s.ops
+            .where((o) => !o.rejected && s.views[o.matchId]?.eventId == id)
+            .length,
+      ),
+    );
     if (id == null || count == 0 || !ref.watch(eventBlockedProvider(id))) {
       return const SizedBox.shrink();
     }

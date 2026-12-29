@@ -101,7 +101,7 @@ class PendingRemarks extends Notifier<List<PendingRemark>> {
           await ref.read(groupStandingsRepositoryProvider).addRemark(remark);
         } on DioException catch (e) {
           final error = ApiError.from(e);
-          if (error.isEventBlocked && remark.id != only) {
+          if (error.isEventOnHold && remark.id != only) {
             blocked.add(remark.id);
             continue;
           }

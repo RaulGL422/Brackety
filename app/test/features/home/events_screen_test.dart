@@ -620,5 +620,15 @@ void main() {
       expect(find.text('Panel b1'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('a league between phases prepares none if blocked on $device', (
+      tester,
+    ) async {
+      await pump(tester, [blockedEvent(_played())], size: size);
+
+      expect(find.textContaining('repare phase'), findsNothing);
+      expect(find.textContaining('change nothing'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   }
 }
