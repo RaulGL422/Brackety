@@ -28,7 +28,7 @@ class AuthControllerTest extends AuthIntegrationTest {
 
     private static final String REGISTER_JSON = """
             {"email":"%s","password":"%s","birthDate":"%s","profile":"HELPER",
-             "acceptedTermsVersion":"2026-11-04","acceptedPrivacyVersion":"2026-11-04","locale":"es"}""";
+             "acceptedTermsVersion":"2026-11-04","acceptedPrivacyVersion":"2026-12-29","locale":"es"}""";
     private static final String ORGANIZER = """
             "organization":{"name":"Club Ficticio","taxId":"G12345674"},"representativeDeclaration":true""";
 
@@ -136,8 +136,7 @@ class AuthControllerTest extends AuthIntegrationTest {
     void anOutdatedLegalVersionIsA409ProblemWithItsCode() throws Exception {
         var body = REGISTER_JSON.formatted("ana@example.test", PASSWORD, "1990-05-20");
         for (var field : new String[] {"acceptedTermsVersion", "acceptedPrivacyVersion"}) {
-            register(body.replace(
-                            "\"%s\":\"2026-11-04\"".formatted(field), "\"%s\":\"2026-11-draft\"".formatted(field)))
+            register(body.replaceAll("\"%s\":\"[^\"]+\"".formatted(field), "\"%s\":\"2026-11-draft\"".formatted(field)))
                     .andExpect(status().isConflict())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                     .andExpect(jsonPath("$.code").value("LEGAL_VERSION_OUTDATED"));
@@ -461,7 +460,7 @@ class AuthControllerTest extends AuthIntegrationTest {
     private static String json(String profile, String fields) {
         return """
                 {"email":"org@example.test","password":"%s","profile":"%s",%s,
-                 "acceptedTermsVersion":"2026-11-04","acceptedPrivacyVersion":"2026-11-04","locale":"es"}""".formatted(PASSWORD, profile, fields);
+                 "acceptedTermsVersion":"2026-11-04","acceptedPrivacyVersion":"2026-12-29","locale":"es"}""".formatted(PASSWORD, profile, fields);
     }
 
     private ResultActions register(String body) throws Exception {

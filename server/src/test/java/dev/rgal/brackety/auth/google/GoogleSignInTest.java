@@ -54,7 +54,7 @@ class GoogleSignInTest extends AuthIntegrationTest {
         assertThat(count("profile where type = 'STUDENT'")).isOne();
         assertThat(count("consent where document = 'TERMS' and version = '2026-11-04'"))
                 .isOne();
-        assertThat(count("consent where document = 'PRIVACY' and version = '2026-11-04'"))
+        assertThat(count("consent where document = 'PRIVACY' and version = '2026-12-29'"))
                 .isOne();
         assertThat(count("identity where provider = 'GOOGLE' and subject = 'sub-ana'"
                         + " and provider_email = 'ana@example.test'"))

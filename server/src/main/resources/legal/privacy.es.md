@@ -25,6 +25,7 @@ Cuando un club u organizador inscribe a sus alumnos en un evento, es el organiza
 - Si entras con Google: el identificador que Google asigna a tu cuenta y tu email de Google.
 - Perfil: fecha de nacimiento; si eres organizador, nombre de la entidad y su CIF.
 - Datos técnicos de seguridad: dirección IP e intentos de inicio de sesión, para frenar ataques.
+- Si nos avisas de un problema: lo que escribes, el evento al que se refiere y en qué estado está tu aviso.
 
 **Si participas en un evento**
 - Nombre, apellidos, fecha de nacimiento y estatura aproximada.
@@ -41,6 +42,7 @@ No tratamos datos de salud ni lesiones. **Brackety no gestiona pagos**: solo pue
 | Organizar eventos: inscripciones, grupos, marcador, clasificaciones | Ejecución del contrato con el organizador; consentimiento del tutor para menores |
 | Emails de la cuenta (verificación, recuperación, avisos de seguridad) | Ejecución del contrato |
 | Seguridad: bloqueo por intentos, límites de uso | Interés legítimo en proteger el servicio |
+| Atender los avisos de problemas que nos envías | Interés legítimo en que el servicio funcione y se use bien |
 | Leer listas de alumnos al importarlas (fotos o archivos) | Ejecución del contrato con el organizador, que confirma tener el permiso de los tutores |
 
 No usamos tus datos para publicidad ni elaboramos perfiles comerciales.
@@ -69,6 +71,7 @@ Los demás participantes y el público solo ven lo que el organizador publique d
 - Cuenta borrada: 30 días para poder recuperarla; después se borra para siempre. Tus resultados en eventos pasados quedan anonimizados.
 - Intentos de inicio de sesión e IP: solo mientras dura el bloqueo o la ventana de control.
 - Datos de un evento: mientras el organizador los necesite para la liga o el torneo.
+- Avisos de problemas: un año después de cerrarlos. Si borras tu cuenta, dejan de estar unidos a ti.
 - Copias de seguridad cifradas: hasta unos 2 meses.
 
 ## 7. Tus derechos
