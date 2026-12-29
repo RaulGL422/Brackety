@@ -297,6 +297,23 @@ void main() {
     expect(state.views['m1']!.red.points, 1);
   });
 
+  test('a blocked event does not hold back the matches of another', () async {
+    final container = device();
+    final sync = await open(container);
+    server.down = true;
+    await sync.enqueue('m1', MatchAction.start);
+    await sync.enqueue('m2', MatchAction.start);
+    server.down = false;
+    server.nextOpError = httpError(409, body: {'code': 'EVENT_BLOCKED'});
+
+    sync.reportResponse();
+    await pumpEventQueue();
+
+    final state = container.read(offlineSyncProvider);
+    expect(state.ops.map((o) => o.matchId), ['m1']);
+    expect(state.views['m2']!.status, MatchStatus.inProgress);
+  });
+
   test('another refusal is kept as rejected and other matches go on', () async {
     final container = device();
     final sync = await open(container);

@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:brackety/features/auth/state/session_controller.dart';
+import 'package:brackety/features/group_standings/data/group_remark.dart';
+import 'package:brackety/features/group_standings/state/group_remarks.dart';
 import 'package:brackety/features/group_standings/state/podium_deliveries.dart';
 import 'package:brackety/features/grouping/state/helper_queue.dart';
 import 'package:brackety/features/offline/data/offline_get_cache.dart';
@@ -18,6 +20,9 @@ import '../../support/offline_fakes.dart';
 class _Server implements HttpClientAdapter {
   var down = false;
   var postStatus = 201;
+
+  /// The event the superadmin has blocked: it refuses every change.
+  String? blockedEvent;
   final lists = <String, Object?>{};
   final posted = <String>[];
   var gets = 0;
@@ -36,9 +41,21 @@ class _Server implements HttpClientAdapter {
       );
     }
     if (options.method == 'POST') {
+      if (blockedEvent case final id?
+          when options.path.startsWith('/api/v1/events/$id/')) {
+        return ResponseBody.fromString(
+          '{"code":"EVENT_BLOCKED"}',
+          409,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+      }
       posted.add(options.path);
       return ResponseBody.fromString(
-        '{}',
+        options.path.endsWith('/remarks')
+            ? '{"reasons":[],"remarks":[]}'
+            : '{}',
         postStatus,
         headers: {
           Headers.contentTypeHeader: [Headers.jsonContentType],
@@ -198,4 +215,91 @@ void main() {
       );
     },
   );
+
+  group('what waits when the event is blocked', () {
+    test('groups wait, those of another event go, and then they go', () async {
+      final container = device();
+      final queue = container.read(helperQueueProvider.notifier);
+      server.blockedEvent = 'e1';
+      for (final id in ['e1', 'e2']) {
+        await queue.add(
+          path: '/api/v1/events/$id/groups',
+          body: {'categoryId': 'c1'},
+          label: id,
+        );
+      }
+
+      await queue.send();
+      expect(server.posted, ['/api/v1/events/e2/groups']);
+      expect(container.read(helperQueueProvider).pending.single.label, 'e1');
+      expect(store.docs['helper-queue'], hasLength(1));
+
+      server.blockedEvent = null;
+      await queue.send();
+      expect(server.posted.last, '/api/v1/events/e1/groups');
+      expect(container.read(helperQueueProvider).pending, isEmpty);
+    });
+
+    test(
+      'deliveries wait, those of another event go, and then they go',
+      () async {
+        final container = device();
+        final deliveries = container.read(podiumDeliveriesProvider.notifier);
+        container.read(offlineSyncProvider);
+        server.down = true;
+        await deliveries.mark('e1', 'g1', true);
+        await deliveries.mark('e2', 'g2', true);
+        server
+          ..down = false
+          ..blockedEvent = 'e1';
+
+        await deliveries.send();
+        expect(server.posted, ['/api/v1/events/e2/podiums/g2/delivered']);
+        expect(container.read(podiumDeliveriesProvider), {'e1/g1': true});
+
+        server.blockedEvent = null;
+        await deliveries.send();
+        expect(server.posted.last, '/api/v1/events/e1/podiums/g1/delivered');
+        expect(container.read(podiumDeliveriesProvider), isEmpty);
+      },
+    );
+
+    test('a delivery made now is refused, not promised for later', () async {
+      final container = device();
+      final deliveries = container.read(podiumDeliveriesProvider.notifier);
+      server.blockedEvent = 'e1';
+
+      expect(await deliveries.mark('e1', 'g1', true), isFalse);
+      expect(container.read(podiumDeliveriesProvider), isEmpty);
+    });
+
+    test('warnings wait and go once it is unblocked', () async {
+      final container = device();
+      final remarks = container.read(pendingRemarksProvider.notifier);
+      container.read(offlineSyncProvider);
+      server.down = true;
+      await remarks.add(
+        const PendingRemark(
+          eventId: 'e1',
+          groupId: 'g1',
+          id: 'r1',
+          competitorId: 'p1',
+          kind: RemarkKind.warning,
+          text: 'Protesta',
+        ),
+      );
+      server
+        ..down = false
+        ..blockedEvent = 'e1';
+
+      await remarks.send();
+      expect(server.posted, isEmpty);
+      expect(container.read(pendingRemarksProvider), hasLength(1));
+
+      server.blockedEvent = null;
+      await remarks.send();
+      expect(server.posted, hasLength(1));
+      expect(container.read(pendingRemarksProvider), isEmpty);
+    });
+  });
 }

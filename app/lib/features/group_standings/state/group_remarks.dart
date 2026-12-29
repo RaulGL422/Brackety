@@ -35,7 +35,8 @@ final seesOnlyPodiumsProvider = Provider.autoDispose.family<bool, String>((
   ref,
   eventId,
 ) {
-  final permissions = ref.watch(myPermissionsProvider(eventId));
+  final permissions =
+      ref.watch(myEventProvider(eventId)).value?.permissions ?? const {};
   return permissions.contains(EventPermission.podiums) &&
       !permissions.contains(EventPermission.control) &&
       !permissions.contains(EventPermission.ownMat) &&
@@ -50,11 +51,13 @@ final pendingRemarksProvider =
 class PendingRemarks extends Notifier<List<PendingRemark>> {
   static const _name = 'group-remarks';
   var _sending = false;
+  Timer? _retry;
 
   OfflineStore get _store => ref.read(offlineStoreProvider);
 
   @override
   List<PendingRemark> build() {
+    ref.onDispose(() => _retry?.cancel());
     ref.listen(offlineSyncProvider.select((s) => s.connected), (_, connected) {
       if (connected) unawaited(send());
     });
@@ -82,18 +85,27 @@ class PendingRemarks extends Notifier<List<PendingRemark>> {
     return send(only: remark.id);
   }
 
-  /// Sends what waits; [only] says whether that one was refused.
+  /// Sends what waits; [only] says whether that one was refused. Those of a blocked event are
+  /// passed over and wait, but [only]: whoever has just made it is told.
   Future<bool> send({String? only}) async {
     if (_sending) return true;
     _sending = true;
+    _retry?.cancel();
     var accepted = true;
+    final blocked = <String>{};
     try {
-      while (state.isNotEmpty) {
-        final remark = state.first;
+      while (true) {
+        final remark = state.where((r) => !blocked.contains(r.id)).firstOrNull;
+        if (remark == null) break;
         try {
           await ref.read(groupStandingsRepositoryProvider).addRemark(remark);
         } on DioException catch (e) {
-          if (ApiError.from(e).noResponse) {
+          final error = ApiError.from(e);
+          if (error.isEventBlocked && remark.id != only) {
+            blocked.add(remark.id);
+            continue;
+          }
+          if (error.noResponse) {
             if (ref.mounted) {
               ref.read(offlineSyncProvider.notifier).reportNoResponse();
             }
@@ -116,6 +128,9 @@ class PendingRemarks extends Notifier<List<PendingRemark>> {
       return accepted;
     } finally {
       _sending = false;
+      if (blocked.isNotEmpty && ref.mounted) {
+        _retry = Timer(blockedRetry, send);
+      }
     }
   }
 

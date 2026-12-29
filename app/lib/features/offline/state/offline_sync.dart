@@ -23,6 +23,9 @@ final deviceClockProvider = Provider<DateTime Function()>(
 /// While actions wait and the server does not answer, it tries again this often.
 const offlineRetry = Duration(seconds: 3);
 
+/// What belongs to a blocked event waits, for days maybe: it tries again less often.
+const blockedRetry = Duration(seconds: 30);
+
 const _reviewCodes = {'MATCH_CONFLICT', 'MATCH_IN_REVIEW'};
 
 class OfflineState {
@@ -308,18 +311,25 @@ class OfflineSync extends Notifier<OfflineState> {
     return true;
   }
 
-  /// Sends the queue in order until it is empty or the server stops answering.
+  /// Sends the queue in order until it is empty or the server stops answering. The matches of a
+  /// blocked event are passed over, so the ones of another event still go.
   Future<void> flush() async {
     await ready;
     if (!ref.mounted) return;
     if (_flushing) return;
     _flushing = true;
     _retry?.cancel();
+    final blocked = <String>{};
     try {
       while (ref.mounted) {
-        final op = state.ops.where((o) => !o.rejected).firstOrNull;
-        if (op == null) break;
-        if (!await _send(op)) {
+        final op = state.ops
+            .where((o) => !o.rejected && !blocked.contains(o.matchId))
+            .firstOrNull;
+        if (op == null) {
+          if (blocked.isNotEmpty) _retry = Timer(blockedRetry, flush);
+          break;
+        }
+        if (!await _send(op, blocked)) {
           if (ref.mounted) _retry = Timer(offlineRetry, flush);
           break;
         }
@@ -329,8 +339,8 @@ class OfflineSync extends Notifier<OfflineState> {
     }
   }
 
-  /// False when it has to wait and try again.
-  Future<bool> _send(OfflineOp op) async {
+  /// False when it has to wait and try again; a match of a blocked event joins [blocked].
+  Future<bool> _send(OfflineOp op, Set<String> blocked) async {
     final generation = _generation;
     try {
       final view = await _repository.sendOp(op);
@@ -356,8 +366,10 @@ class OfflineSync extends Notifier<OfflineState> {
       state = state.copyWith(connected: status != null);
       // No answer, the session being renewed or the server failing: the same op, later.
       if (status == null || status == 401 || status >= 500) return false;
-      // The superadmin's block may be lifted: what was played offline waits for it.
-      if (error.code == 'EVENT_BLOCKED') return false;
+      if (error.isEventBlocked) {
+        blocked.add(op.matchId);
+        return true;
+      }
       if (status == 409 && _reviewCodes.contains(error.code)) {
         // The server keeps them for the club: they leave the queue.
         state = state.copyWith(
