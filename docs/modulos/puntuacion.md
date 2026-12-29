@@ -27,4 +27,4 @@ Ver `ranking.md`. Empates comparten posición; sin desempate automático por aho
 Casos reales de `reglamentos/yoseikan-2027.md`: cada rama de A.1 a A.5, límites (15, 30), técnica repetida, sumisión por tramo de edad, simultáneo anulado.
 
 ## Estado
-Pendiente. Faltan: escalas de expresión técnica y tiempo de suelo (`pendientes.md`).
+En curso. Hecho: reglas por prueba y deportes como plantillas (`../producto/plantillas-deporte.md`). Faltan: escalas de expresión técnica y tiempo de suelo (`pendientes.md`).

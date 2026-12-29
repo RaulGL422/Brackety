@@ -38,4 +38,4 @@ Siguen directas (no son tablas): exportación completa (.zip con el paquete), re
 3. App: vista previa nueva.
 
 ## Estado
-Pasos 1-3 hechos (rama `feat/exportaciones-descargas`); en pruebas: Raul prueba cada descarga del panel y de la Liga, ajustar, descargar, volver a abrir y «Restablecer».
+Pasos 1-3 hechos (#237); en pruebas: Raul prueba cada descarga del panel y de la Liga, ajustar, descargar, volver a abrir y «Restablecer».

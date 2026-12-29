@@ -1,5 +1,7 @@
 # XIV Trofeo Marcial de Navidad (2026-12-20)
 
+**Cerrado**: jugado el 2026-12-20 con la v0.13.0. Lo que falló, en `feedback-trofeo.md`. Queda como referencia de cómo funcionan las pruebas.
+
 Competición aparte de la liga, en Vejer (10:00-13:30), de 5 a 13 años. Reglamento de la entidad: PDF de Raul (fuera del repo, lleva datos de contacto); resumido abajo. Va en la **Pi** (Raul, 2026-11-29). Prueba in situ con el staff hacia el **2026-12-13**.
 
 ## Formato
@@ -41,36 +43,3 @@ Competición aparte de la liga, en Vejer (10:00-13:30), de 5 a 13 años. Reglame
 7. Pantalla para crear las pruebas y elegirlas por categoría (sin ella, el evento real de la Pi no se puede montar): con Raul. Hecho: Ajustes del club, sección «Pruebas». Cada prueba en su página (nombre, duración con 0 = sin tiempo, límite, puntos tras el tiempo, acciones con repetición y requisitos, desempates en orden); al renombrar o quitar una acción se corrigen las que la nombran. «Pruebas de cada categoría»: elegir y ordenar (arrastrar o Subir/Bajar). Lo que no edita (avisos, finales, clasificación) se guarda como venía.
 8. Advertencias y notas fuera de combate (Raul, 2026-12-18), solo desde «Clasificación» del tapiz o del grupo: tocar a un niño abre su ficha (panel a la derecha en pantalla ancha, hoja desde abajo en el móvil). Club, control o el encargado del tapiz del grupo. La advertencia es del grupo entero (motivo de la lista global o «Otro motivo»), cuenta en «menos advertencias» y no da puntos al rival ni descalifica; con los premios entregados ya no se pone ni se quita. La nota es texto libre, no cambia la clasificación y solo la ven el club y el staff del tapiz (nunca Directo ni descargas). Quitar pide confirmar y guarda quién y cuándo. Sin red, esperan en el dispositivo. Salen en la descarga de grupos y en la ficha del alumno en la liga como «fuera de combate». API: `GET|POST …/groups/{groupId}/remarks`, `DELETE …/remarks/{remarkId}`.
 9. Ficha del grupo (Raul, 2026-12-18): la misma en «Resultados», Directo y la Clasificación del encargado. Tabla completa, empate y, para el club y el encargado del tapiz del grupo, la lista de advertencias, descalificaciones y notas con rival, prueba y reloj; cada una abre su combate. «Resultados» (solo «Por grupos», sin descargas) la ve en una competición todo ayudante con Ver, Control, Revisión o Podios; la mesa de medallas solo ve las medallas. El motivo solo lo leen el club y el encargado (menores): `GET …/remarks` pide lo mismo que ponerlas. Las del combate en curso cuentan al acabarlo. Escritorio: ficha a la derecha; móvil: pantalla propia.
-
-## Fallos de la prueba de Raul (2026-11-30, antes del 20-12)
-- **TN-1 · Torneo no es fase**: hoy todo empieza llamando «Fase» al evento. Un torneo o competición es un evento único; las fases (mejor «jornadas») son solo de liga. Analizar todo y que la diferencia se vea en BD (tipo guardado al crear) y en cada pantalla. Amplía «Torneo ≠ liga» de `pendientes.md`.
-- **TN-2 · Panel del club dentro del evento**: rediseño visual entero (base en `diseno-revision.md`, «Panel del club»).
-- **TN-3 · Entrada del encargado**: fuera sale «Abrir mi tapiz 1»; debe ser «Abrir evento» y, dentro, cada función en su pestaña.
-- **TN-4 · Lista de combates del encargado**: lineal y pobre; rediseño (`diseno-revision.md`, «Tablero del encargado»). Solo en eventos con varias pruebas, cada combate dice su prueba.
-- **TN-6 · Marcador**: «Finalizar» en medio confunde; la mano va abajo a la derecha (Deshacer) por costumbre. Recolocar las acciones y buscar mejor forma de ajustar el reloj que el menú «…».
-- **TN-7 · Crear grupos**: rediseño entero de la pantalla (`diseno-revision.md`, «Crear grupo»).
-- **TN-5 · Vocabulario genérico** (combate, luchador, tapiz): no es para el 20-12; en `diseno-revision.md`, principio 7.
-
-## Prioridad hasta el 20-12 (2026-11-30)
-Fecha tope real: el ensayo con el staff hacia el **13-12**. Lo que no esté entonces, no entra.
-
-**P0 · Sin esto no hay evento**
-1. Raul prueba el Trofeo en debug (escenario `trofeo-navidad`): lo que falle pasa delante de todo.
-2. Tapiz: al acabar un descanso la lista no se refresca sola. Hecho (#225).
-3. ~~TN-6 · Marcador: acciones al pie (lo irreversible lejos de Deshacer) y ajuste del reloj.~~ Hecho (opción 1).
-4. ~~TN-3 · Encargado: «Abrir evento» y funciones en pestañas.~~ Hecho; el contenido de «Combates» lo rediseña TN-4.
-5. ~~Release con el Trofeo y despliegue en la Pi.~~ Hecho: v0.9.0 (#232), en la Pi el 2026-12-02.
-6. Pi con datos de menores: BD fuera de la SD (SSD) y copia cifrada fuera de la Pi; entrar desde datos móviles.
-7. Montar el evento real (crear y comenzar: `montar-evento.md`): categorías, pruebas, encargados (QR, probar con un iPhone, GR-2) y la lista de `pendientes.md` §4.
-8. Ensayo in situ con el staff (13-12).
-
-**P1 · Se usa con prisa el día; entra si da tiempo antes del 13-12**
-9. ~~TN-7 · Crear grupos: se hace el mismo día con la asistencia.~~ Hecho (opción A).
-10. ~~TN-4 · Lista de combates del encargado, con la prueba de cada combate.~~ Hecho (opción B).
-11. TN-1 · Torneo no es fase: tipo en BD y fuera «Fase» en los torneos; el repaso de todas las pantallas, después. Hecho el tipo (`event.kind`), la barra de estado, la etiqueta en Mis eventos y sin fase siguiente; repaso de pantallas y descargas en `feat/torneo-pantallas`. Queda la clasificación por categoría de la exportación completa (va con exportaciones).
-12. Quitar un encargado sin tapiz da `MAT_MANAGER_ON_MAT`. Hecho (#225): quien pierde «Su tapiz» lo deja.
-
-**P2 · Mejora, no bloquea**
-13. TN-2 · Panel del club entero. Hecho (opción B, #236); los defectos, aparte.
-
-**Después del 20-12**: TN-5 (vocabulario), GR-7 y GR-12, M3, limpieza L4, pruebas a mano de lo que no use el Trofeo.

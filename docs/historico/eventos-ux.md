@@ -1,6 +1,6 @@
 # Eventos: rediseño de la experiencia
 
-Pedido de Raul (2026-11-16): la configuración del evento y gran parte de su interfaz no son intuitivas. Se rehace antes de cerrar el módulo `eventos` (`modulos/eventos.md`).
+Pedido de Raul (2026-11-16): la configuración del evento y gran parte de su interfaz no son intuitivas. Se rehace antes de cerrar el módulo `eventos` (`../modulos/eventos.md`).
 
 ## Problemas (hipótesis a validar)
 - Se mezcla **preparar** el evento con **llevarlo en directo**: ajustes, tapices, panel de control y puntuaciones conviven en el mismo sitio.
@@ -46,4 +46,4 @@ Pedido de Raul (2026-11-16): la configuración del evento y gran parte de su int
 4. Programar por secciones, una PR cada una, empezando por Directo (es lo que se usa con presión).
 
 ## Estado
-Propuesta (2026-11-16). Tareas en `roadmap.md`, etapa 4.
+Sustituida por lo que se construyó: `../producto/asistente-eventos.md`, `../producto/montar-evento.md`, `../producto/panel-club-rediseno.md` y `../producto/ajustes-rediseno.md`.

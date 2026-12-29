@@ -1,5 +1,7 @@
 # Montar un evento: opciones avanzadas y franja de comenzar
 
+**Cerrado** (#246). Queda la comprobación 7 (jornada 2 de una liga).
+
 Decidido con Raul (2026-12-06) y hecho en `feat/trofeo-montaje` (#246). Maquetas en el lienzo «Brackety · Trofeo» (artifact de Claude).
 
 ## 1. Crear: lo raro, en «Opciones avanzadas»

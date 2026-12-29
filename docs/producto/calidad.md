@@ -25,7 +25,7 @@ Que cualquier pantalla o servicio se entienda sin haberlo escrito. El prototipo 
 - Toda PR que cambie una pantalla pasa **la skill `frontend-design`** (plugin del proyecto) y capturas con Playwright de las pantallas que cambia (no de toda la app) en 360×800, 800×1280 y 1440×900 antes de pedir revisión (`.claude/rules/frontend-flutter.md`).
 - Revisión completa (una vez, tras el refactor): todas las pantallas de app y admin contra `07-diseno.md`. Salida: lista priorizada y maquetas antes de programar.
 - Ya pendiente en `pendientes.md` (Diseño tras la Fase 1): anchos de escritorio, más información por pantalla, previsión del día por tapiz, sistema neutro en todas las pantallas y "Tapiz" según el deporte.
-- Arquitectura de la información del evento: `eventos-ux.md`.
+- Arquitectura de la información del evento: `../historico/eventos-ux.md`.
 
 ## 3. Política de tests (decisión de Raul, 2026-11-16)
 | Momento | Qué se ejecuta |
@@ -43,4 +43,5 @@ Que cualquier pantalla o servicio se entienda sin haberlo escrito. El prototipo 
 - E2E con **Playwright** sobre la web (Raul, 2026-11-16): login, inscripción, crear grupo, marcador con y sin red, sincronización. Usan el árbol de semántica de Flutter web (`08-ejecucion-local.md`) y corren solo en la batería completa de cada release, no en cada PR.
 
 ## Estado
-Tarea 1 (CI por componentes) en pruebas (2026-11-17). Tarea 2 (inventario) hecha: `auditoria-codigo.md` (2026-11-18), con el plan por fases en `plan-limpieza.md` y la revisión de diseño en `diseno-revision.md` (propuestas). Resto pendiente; tareas en `roadmap.md`, etapa 3.
+- Hecho: CI por componentes (#124), inventario (`auditoria-codigo.md`) y fases L0-L3 (`plan-limpieza.md`).
+- Siguiente, tras el 24-01: L4. La revisión de diseño lleva su propio estado (`diseno-revision.md`).

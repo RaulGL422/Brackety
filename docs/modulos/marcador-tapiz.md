@@ -27,4 +27,4 @@ Funciona sin red con el grupo descargado; ver `offline.md`.
 Cada regla del reglamento (Yoseikan), límites, deshacer, un escritor por tapiz, descansos.
 
 ## Estado
-Pendiente.
+En curso. En uso desde la F1 (`prototipo-f1-marcador-pantallas.md`); rehecho para el grappling y el Trofeo.
