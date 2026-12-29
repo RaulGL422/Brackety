@@ -31,3 +31,5 @@ Anteriores:
 - 2026-12-28 · La API de debug queda fuera de Cloudflare Access; web y admin de debug, dentro · elegido por Raul (propuesta de Claude): los datos son ficticios y con Access la app Android de debug no conectaría.
 - 2026-12-28 · nginx sigue en la rama 1.31 (*mainline*), no en la 1.30 (*stable*) · elegido por Raul (propuesta de Claude): funciona, usamos muy poco de nginx y ambas reciben los arreglos de seguridad.
 - 2026-12-28 · La imagen de la API vuelve a Java 25 (LTS) y Dependabot no propone mayores de Java · elegido por Raul (propuesta de Claude): la 27 entró en una PR agrupada y los tests corren con la 25.
+- 2026-12-29 · Una prueba y las reglas del evento se editan siempre; cada combate guarda las reglas con las que empezó y los cambios valen para los siguientes (`producto/feedback-trofeo.md`) · Raul pidió poder editar; guardar las reglas por combate lo propone Claude, Raul por confirmar: sin ello, un cambio alteraría resultados ya jugados.
+- 2026-12-29 · Un grupo hecho espera en «Por enviar» sin tapiz ni combates hasta que se envía, uno a uno o todos, al tapiz elegido o en automático (`producto/feedback-trofeo.md`) · pedido por Raul.

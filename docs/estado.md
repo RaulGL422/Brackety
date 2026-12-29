@@ -11,8 +11,8 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 ## Ahora
 | Qué | Doc | Estado |
 |---|---|---|
-| TR-1: editar pruebas y reglas con la competición en marcha | `producto/feedback-trofeo.md` | pendiente |
-| TR-2: grupos sin tapiz hasta enviarlos | `producto/feedback-trofeo.md` | pendiente |
+| TR-1: editar pruebas y reglas con la competición en marcha | `producto/feedback-trofeo.md` | en pruebas |
+| TR-2: grupos sin tapiz hasta enviarlos | `producto/feedback-trofeo.md` | en pruebas |
 | Plantilla de la Fase 2 (armas) | `reglamentos/yoseikan-2027.md` | espera las reglas de Raul |
 
 ## Módulos

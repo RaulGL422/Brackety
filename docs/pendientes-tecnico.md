@@ -23,6 +23,8 @@ Lo técnico que espera, sin fecha. Parte de `pendientes.md` (secciones 5 y 7). L
 
 - [ ] Subir Flutter a 3.50+ y pdfrx a la última (3.0.0 es la última que acepta Flutter 3.47).
 - [ ] Tests de Flutter en Linux: pdfrx compila en C y pide `clang` (`sudo dnf install clang`).
+- [ ] Tests de Flutter en Windows: desde pdfrx 3 (#339) piden un compilador de C (Visual Studio, «Desarrollo para el escritorio con C++»); sin él, `flutter test` no arranca.
+- [ ] Descanso mínimo: el servidor comprueba el del evento (`MatchWriter`), no el propio de la prueba (`Modality.minRest`), que es el que enseña el tapiz.
 - [ ] pdfrx descarga PDFium de GitHub al compilar Android y los tests, sin checksum: sin red, la compilación falla. Valorar cachearlo o fijarlo.
 
 ## Por investigar

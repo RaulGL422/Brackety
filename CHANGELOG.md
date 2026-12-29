@@ -6,6 +6,9 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+- Una prueba y las reglas del evento se pueden cambiar con la competición en marcha: valen para los combates que empiecen desde ese momento; los ya empezados siguen con las suyas.
+- Los grupos ya no van solos a un tapiz: esperan en la pestaña «Por enviar» de «Crear grupos» y se envían uno a uno o todos a la vez, a un tapiz elegido o en automático. Hay que actualizar la app de los ayudantes.
+
 ## 0.13.0 (2026-12-20)
 
 - Ajustes › prueba: sus advertencias son etiquetas, como las generales, con la casilla «Ver también las generales» para que el árbitro tenga las dos listas en los avisos.
