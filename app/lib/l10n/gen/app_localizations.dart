@@ -15189,7 +15189,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventBlockedPendingHint.
   ///
   /// In es, this message translates to:
-  /// **'Se apuntaron sin conexión y se enviarán cuando se desbloquee. No cierres sesión.'**
+  /// **'Lo apuntado sin conexión se enviará cuando se desbloquee. No cierres sesión.'**
   String get eventBlockedPendingHint;
 }
 

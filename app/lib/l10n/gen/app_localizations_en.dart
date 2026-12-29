@@ -9750,5 +9750,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventBlockedPendingHint =>
-      'Scored without network; they will be sent once it is unblocked. Do not sign out.';
+      'What was entered without network is sent once it is unblocked. Do not sign out.';
 }

@@ -9837,5 +9837,5 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get eventBlockedPendingHint =>
-      'Se apuntaron sin conexión y se enviarán cuando se desbloquee. No cierres sesión.';
+      'Lo apuntado sin conexión se enviará cuando se desbloquee. No cierres sesión.';
 }

@@ -2877,5 +2877,5 @@
       }
     }
   },
-  "eventBlockedPendingHint": "Scored without network; they will be sent once it is unblocked. Do not sign out."
+  "eventBlockedPendingHint": "What was entered without network is sent once it is unblocked. Do not sign out."
 }

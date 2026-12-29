@@ -31,6 +31,8 @@ class LiveMedals extends ConsumerWidget {
     final pending = podiums.where((p) => !isDelivered(p, marks)).toList();
     final done = podiums.length - pending.length;
     final blocked = ref.watch(eventBlockedProvider(eventId));
+    void deliver(Podium p) =>
+        unawaited(markDelivered(context, ref, eventId, p, true));
     void open() => unawaited(context.push('/events/$eventId/podiums'));
     return Card.outlined(
       margin: const EdgeInsets.only(bottom: AppSpacing.l),
@@ -54,17 +56,7 @@ class LiveMedals extends ConsumerWidget {
                             for (final p in pending)
                               _Row(
                                 podium: p,
-                                onDelivered: blocked
-                                    ? null
-                                    : () => unawaited(
-                                        markDelivered(
-                                          context,
-                                          ref,
-                                          eventId,
-                                          p,
-                                          true,
-                                        ),
-                                      ),
+                                onDelivered: blocked ? null : () => deliver(p),
                               ),
                           ],
                         ),

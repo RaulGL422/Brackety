@@ -3807,5 +3807,5 @@
       }
     }
   },
-  "eventBlockedPendingHint": "Se apuntaron sin conexión y se enviarán cuando se desbloquee. No cierres sesión."
+  "eventBlockedPendingHint": "Lo apuntado sin conexión se enviará cuando se desbloquee. No cierres sesión."
 }

@@ -21,16 +21,10 @@ class _MatManagerBoard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final ties = watchMatTies(context, ref, matId, board);
-    final matches = board.matches;
-    final toPlay = matches
+    final toPlay = board.matches
         .where((m) => m.status != MatchStatus.finished)
         .toList();
-    final played =
-        matches.where((m) => m.status == MatchStatus.finished).toList()..sort(
-          (a, b) => (b.finishedAt ?? DateTime(0)).compareTo(
-            a.finishedAt ?? DateTime(0),
-          ),
-        );
+    final played = _playedOf(board);
     final running = toPlay
         .where((m) => m.status == MatchStatus.inProgress)
         .firstOrNull;
@@ -394,3 +388,10 @@ class _NothingToPlay extends StatelessWidget {
     );
   }
 }
+
+/// The finished matches, the last one first.
+List<BoardMatch> _playedOf(MatBoard board) =>
+    board.matches.where((m) => m.status == MatchStatus.finished).toList()..sort(
+      (a, b) =>
+          (b.finishedAt ?? DateTime(0)).compareTo(a.finishedAt ?? DateTime(0)),
+    );
