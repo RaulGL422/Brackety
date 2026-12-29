@@ -12,6 +12,8 @@ public interface FightGroupRepository extends JpaRepository<FightGroup, UUID> {
 
     List<FightGroup> findByMatIdOrderByNumber(UUID matId);
 
+    List<FightGroup> findByEventIdAndWaitingTrueOrderByNumber(UUID eventId);
+
     @Query("select coalesce(max(g.number), 0) from FightGroup g where g.eventId = :eventId")
     int maxNumber(UUID eventId);
 

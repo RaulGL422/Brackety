@@ -7,7 +7,10 @@ import dev.rgal.brackety.grouping.dto.CategorySummary;
 import dev.rgal.brackety.grouping.dto.CreateGroupsRequest;
 import dev.rgal.brackety.grouping.dto.CreateGroupsResponse;
 import dev.rgal.brackety.grouping.dto.CreateTeamRequest;
+import dev.rgal.brackety.grouping.dto.SendGroupsRequest;
+import dev.rgal.brackety.grouping.dto.SentGroup;
 import dev.rgal.brackety.grouping.dto.TeamResponse;
+import dev.rgal.brackety.grouping.dto.WaitingGroup;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
@@ -30,10 +33,12 @@ import org.springframework.web.bind.annotation.RestController;
 class GroupController {
 
     private final GroupService groups;
+    private final WaitingGroupsService waiting;
     private final TeamService teams;
 
-    GroupController(GroupService groups, TeamService teams) {
+    GroupController(GroupService groups, WaitingGroupsService waiting, TeamService teams) {
         this.groups = groups;
+        this.waiting = waiting;
         this.teams = teams;
     }
 
@@ -60,6 +65,20 @@ class GroupController {
             @Valid @RequestBody CreateGroupsRequest request,
             @AuthenticationPrincipal Jwt jwt) {
         return groups.create(eventId, CurrentAccount.id(jwt), request);
+    }
+
+    /** The groups made that wait to be sent to a mat, in number order (TR-2). */
+    @GetMapping("/waiting-groups")
+    List<WaitingGroup> waitingGroups(@PathVariable UUID eventId, @AuthenticationPrincipal Jwt jwt) {
+        return waiting.list(eventId, CurrentAccount.id(jwt));
+    }
+
+    @PostMapping("/waiting-groups/send")
+    List<SentGroup> sendGroups(
+            @PathVariable UUID eventId,
+            @Valid @RequestBody SendGroupsRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return waiting.send(eventId, CurrentAccount.id(jwt), request);
     }
 
     @DeleteMapping("/groups/{groupId}")

@@ -625,7 +625,26 @@
         "points" : 1
       } ],
       "winnerSide" : "RED",
-      "endReason" : "TIME"
+      "endReason" : "TIME",
+      "rules" : {
+        "matchSeconds" : 60,
+        "pointsLimit" : 15,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 1,
       "orderIndex" : 1,
@@ -853,7 +872,26 @@
         "points" : 1
       } ],
       "winnerSide" : "BLUE",
-      "endReason" : "POINTS"
+      "endReason" : "POINTS",
+      "rules" : {
+        "matchSeconds" : 60,
+        "pointsLimit" : 15,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 1,
       "orderIndex" : 2,
@@ -937,7 +975,26 @@
         "points" : 1
       } ],
       "winnerSide" : "BLUE",
-      "endReason" : "TIME"
+      "endReason" : "TIME",
+      "rules" : {
+        "matchSeconds" : 60,
+        "pointsLimit" : 15,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 1,
       "orderIndex" : 3,
@@ -1033,7 +1090,26 @@
         "points" : 1
       } ],
       "winnerSide" : "RED",
-      "endReason" : "DISQUALIFICATION"
+      "endReason" : "DISQUALIFICATION",
+      "rules" : {
+        "matchSeconds" : 60,
+        "pointsLimit" : 15,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 1,
       "orderIndex" : 4,
@@ -1153,7 +1229,26 @@
         "points" : 1
       } ],
       "winnerSide" : null,
-      "endReason" : "TIME"
+      "endReason" : "TIME",
+      "rules" : {
+        "matchSeconds" : 60,
+        "pointsLimit" : 15,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 1,
       "orderIndex" : 5,
@@ -1273,7 +1368,26 @@
         "points" : 1
       } ],
       "winnerSide" : "BLUE",
-      "endReason" : "TIME"
+      "endReason" : "TIME",
+      "rules" : {
+        "matchSeconds" : 60,
+        "pointsLimit" : 15,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 2,
       "orderIndex" : 0,
@@ -1369,7 +1483,26 @@
         "points" : 1
       } ],
       "winnerSide" : "RED",
-      "endReason" : "TIME"
+      "endReason" : "TIME",
+      "rules" : {
+        "matchSeconds" : 60,
+        "pointsLimit" : 15,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 2,
       "orderIndex" : 1,
@@ -1597,7 +1730,26 @@
         "points" : 1
       } ],
       "winnerSide" : "BLUE",
-      "endReason" : "POINTS"
+      "endReason" : "POINTS",
+      "rules" : {
+        "matchSeconds" : 60,
+        "pointsLimit" : 15,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 2,
       "orderIndex" : 2,
@@ -1681,7 +1833,26 @@
         "points" : 1
       } ],
       "winnerSide" : "BLUE",
-      "endReason" : "TIME"
+      "endReason" : "TIME",
+      "rules" : {
+        "matchSeconds" : 60,
+        "pointsLimit" : 15,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 2,
       "orderIndex" : 3,
@@ -1777,7 +1948,26 @@
         "points" : 1
       } ],
       "winnerSide" : "RED",
-      "endReason" : "DISQUALIFICATION"
+      "endReason" : "DISQUALIFICATION",
+      "rules" : {
+        "matchSeconds" : 60,
+        "pointsLimit" : 15,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 2,
       "orderIndex" : 4,
@@ -1897,7 +2087,26 @@
         "points" : 1
       } ],
       "winnerSide" : null,
-      "endReason" : "TIME"
+      "endReason" : "TIME",
+      "rules" : {
+        "matchSeconds" : 60,
+        "pointsLimit" : 15,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 2,
       "orderIndex" : 5,
@@ -2017,7 +2226,26 @@
         "points" : 1
       } ],
       "winnerSide" : "BLUE",
-      "endReason" : "TIME"
+      "endReason" : "TIME",
+      "rules" : {
+        "matchSeconds" : 60,
+        "pointsLimit" : 15,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 3,
       "orderIndex" : 0,
@@ -2113,7 +2341,26 @@
         "points" : 1
       } ],
       "winnerSide" : "RED",
-      "endReason" : "TIME"
+      "endReason" : "TIME",
+      "rules" : {
+        "matchSeconds" : 180,
+        "pointsLimit" : 0,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 3,
       "orderIndex" : 1,
@@ -2365,7 +2612,26 @@
         "points" : 1
       } ],
       "winnerSide" : "BLUE",
-      "endReason" : "TIME"
+      "endReason" : "TIME",
+      "rules" : {
+        "matchSeconds" : 180,
+        "pointsLimit" : 0,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 3,
       "orderIndex" : 2,
@@ -2449,7 +2715,26 @@
         "points" : 1
       } ],
       "winnerSide" : "BLUE",
-      "endReason" : "TIME"
+      "endReason" : "TIME",
+      "rules" : {
+        "matchSeconds" : 180,
+        "pointsLimit" : 0,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 3,
       "orderIndex" : 3,
@@ -2545,7 +2830,26 @@
         "points" : 1
       } ],
       "winnerSide" : "RED",
-      "endReason" : "DISQUALIFICATION"
+      "endReason" : "DISQUALIFICATION",
+      "rules" : {
+        "matchSeconds" : 180,
+        "pointsLimit" : 0,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 3,
       "orderIndex" : 4,
@@ -2665,7 +2969,26 @@
         "points" : 1
       } ],
       "winnerSide" : null,
-      "endReason" : "TIME"
+      "endReason" : "TIME",
+      "rules" : {
+        "matchSeconds" : 180,
+        "pointsLimit" : 0,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     }, {
       "groupNumber" : 3,
       "orderIndex" : 5,
@@ -2785,7 +3108,26 @@
         "points" : 1
       } ],
       "winnerSide" : "BLUE",
-      "endReason" : "TIME"
+      "endReason" : "TIME",
+      "rules" : {
+        "matchSeconds" : 180,
+        "pointsLimit" : 0,
+        "scoring" : {
+          "actions" : [ {
+            "value" : 1,
+            "label" : "Punto"
+          } ],
+          "warningPoints" : [ 0, 1 ],
+          "warningsToDisqualify" : 0,
+          "superiorityGap" : 0,
+          "pointsAfterTime" : true,
+          "disqualificationScores" : true,
+          "oneHandWarnings" : true,
+          "finishes" : [ ],
+          "tiebreaks" : [ ],
+          "classification" : [ ]
+        }
+      }
     } ],
     "empty" : false
   },

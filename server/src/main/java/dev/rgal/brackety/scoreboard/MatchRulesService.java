@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 /**
  * The one owner of the rules a match is fought by (docs/producto/modelo-datos.md). A match of a test (Trofeo de
  * Navidad) follows its test whole; any other, its category's length if it has one, else the event's per format, and
- * the event's points limit and scoring.
+ * the event's points limit and scoring. Once started, the ones it started by ({@link Match#getRules}).
  */
 @Service
 class MatchRulesService {
@@ -27,6 +27,14 @@ class MatchRulesService {
     }
 
     MatchRules of(Event event, Match match) {
+        var started = match.getRules();
+        if (started != null) {
+            var test = match.getModalityId() == null
+                    ? null
+                    : modalityOf(event, match).getName();
+            return new MatchRules(
+                    Duration.ofSeconds(started.matchSeconds()), started.pointsLimit(), started.scoring(), test);
+        }
         var teams = match.isTeamMatch();
         if (match.getModalityId() != null) {
             var test = modalityOf(event, match);

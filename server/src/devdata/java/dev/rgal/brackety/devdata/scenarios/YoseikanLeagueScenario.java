@@ -169,6 +169,7 @@ class YoseikanLeagueScenario implements Scenario {
                         new CreateGroupsRequest(
                                 category.getId(),
                                 List.of(new GroupRequest(chunk, List.of(), List.of(), List.of(), List.of())),
+                                null,
                                 null));
             }
         }

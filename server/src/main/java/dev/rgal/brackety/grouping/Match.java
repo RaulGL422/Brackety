@@ -1,5 +1,6 @@
 package dev.rgal.brackety.grouping;
 
+import dev.rgal.brackety.event.StartedRules;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -10,6 +11,8 @@ import jakarta.persistence.Table;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "fight_match")
@@ -62,16 +65,16 @@ public class Match {
     /** Its test (Trofeo de Navidad); null: the event's own rules. */
     private UUID modalityId;
 
+    /** What it was started by; null until then. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    private StartedRules rules;
+
     /** Fought to break a tie in its group's standings: it counts for nothing else there. */
     private boolean tiebreak;
 
     protected Match() {}
 
     /** {@code red} and {@code blue} are participants, or teams when {@code teams}. */
-    Match(UUID eventId, UUID groupId, UUID matId, int orderIndex, UUID red, UUID blue, boolean teams) {
-        this(eventId, groupId, matId, orderIndex, red, blue, teams, null);
-    }
-
     Match(UUID eventId, UUID groupId, UUID matId, int orderIndex, UUID red, UUID blue, boolean teams, UUID modalityId) {
         this.modalityId = modalityId;
         this.eventId = eventId;
@@ -216,6 +219,15 @@ public class Match {
         return disqualifiedSide;
     }
 
+    public StartedRules getRules() {
+        return rules;
+    }
+
+    /** On its first start: later changes to its test or the event no longer reach it. */
+    public void startWith(StartedRules rules) {
+        this.rules = rules;
+    }
+
     /** Copies the scoreboard's state after each event, so mats and rankings need not replay them. */
     public void updateFromScoreboard(
             int redScore,
@@ -238,6 +250,7 @@ public class Match {
         // A cancelled match is pending again; a reopened one is in progress until it finishes again.
         status = finished ? Status.FINISHED : started ? Status.IN_PROGRESS : Status.PENDING;
         if (!started) {
+            rules = null;
             startedAt = null;
         } else if (startedAt == null) {
             startedAt = now;
@@ -247,16 +260,7 @@ public class Match {
 
     /** Back to pending, as if never started: the superadmin restarts it (its actions go with it). */
     public void reset() {
-        status = Status.PENDING;
-        redScore = 0;
-        blueScore = 0;
-        startedAt = null;
-        finishedAt = null;
-        elapsedMs = 0;
-        runningSince = null;
-        disqualifiedSide = null;
-        winnerSide = null;
-        endReason = null;
+        updateFromScoreboard(0, 0, Duration.ZERO, null, null, null, null, false, false, null);
         reviewReason = null;
     }
 

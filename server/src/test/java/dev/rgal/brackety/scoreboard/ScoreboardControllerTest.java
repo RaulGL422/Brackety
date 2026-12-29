@@ -263,7 +263,7 @@ class ScoreboardControllerTest extends ScoreboardApiTest {
     }
 
     @Test
-    void theClubSetsLengthAndLimitButNotWhileAMatchIsInProgress() throws Exception {
+    void theClubSetsLengthAndLimitAtAnyTimeAndStartedMatchesKeepTheirs() throws Exception {
         call(get(settings()), "club1")
                 .andExpect(jsonPath("$.matchSeconds").value(60))
                 .andExpect(jsonPath("$.pointsLimit").value(15));
@@ -279,14 +279,22 @@ class ScoreboardControllerTest extends ScoreboardApiTest {
                 .andExpect(jsonPath("$.pointsLimit").value(12));
 
         event(match, "START");
-        call(put(settings()).content(settingsJson(120, null)), "club1").andExpect(status().isConflict());
-        call(put(settings()).content(settingsJson(null, 15)), "club1").andExpect(status().isConflict());
-        call(put(settings()).content(settingsJson(150, 12)), "club1").andExpect(status().isOk());
+        call(put(settings()).content(settingsJson(120, 9)), "club1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.matchSeconds").value(120));
+        call(get(path(match)), "arbitro1")
+                .andExpect(jsonPath("$.lengthSeconds").value(150))
+                .andExpect(jsonPath("$.pointsLimit").value(12));
+        call(get(path(match(young, 2, 3))), "arbitro1")
+                .andExpect(jsonPath("$.lengthSeconds").value(120))
+                .andExpect(jsonPath("$.pointsLimit").value(9));
 
         event(match, "DISQUALIFICATION", "RED", "Golpe");
         event(match, "FINISH");
-        call(put(settings()).content(settingsJson(180, null)), "club1").andExpect(status().isOk());
-        call(put(settings()).content(settingsJson(null, 15)), "club1").andExpect(status().isConflict());
+        call(put(settings()).content(settingsJson(180, 15)), "club1").andExpect(status().isOk());
+        call(get(path(match)), "arbitro1")
+                .andExpect(jsonPath("$.lengthSeconds").value(150))
+                .andExpect(jsonPath("$.pointsLimit").value(12));
     }
 
     @Test
