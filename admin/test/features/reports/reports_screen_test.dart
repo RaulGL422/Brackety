@@ -178,6 +178,21 @@ void main() {
     expect(find.text('Details of It goes blank'), findsOneWidget);
   });
 
+  testWidgets('resizing the window keeps the notes not saved yet', (
+    tester,
+  ) async {
+    useSize(tester, screenSizes['desktop']!);
+    await open(tester);
+    await tester.tap(find.text('It goes blank'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Asked the club');
+
+    tester.view.physicalSize = screenSizes['tablet']!;
+    await tester.pumpAndSettle();
+
+    expect(find.text('Asked the club'), findsOneWidget);
+  });
+
   testWidgets('a failed save keeps the notes and says why', (tester) async {
     useSize(tester, screenSizes['phone']!);
     final api = await open(tester);

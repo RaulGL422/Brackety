@@ -7,8 +7,16 @@ import 'my_reports.dart';
 import 'report_form.dart';
 
 /// «Avisar de un problema»: the form and, beside or below it, how the account's reports are going.
-class ReportScreen extends StatelessWidget {
+class ReportScreen extends StatefulWidget {
   const ReportScreen({super.key});
+
+  @override
+  State<ReportScreen> createState() => _ReportScreenState();
+}
+
+class _ReportScreenState extends State<ReportScreen> {
+  // Turning the device moves the form to the other layout: what was written goes with it.
+  final _form = GlobalKey();
 
   static const _formWidth = 560.0;
   static const _listWidth = 480.0;
@@ -41,18 +49,18 @@ class ReportScreen extends StatelessWidget {
                   PageHeading(l10n.reportTitle),
                   const SizedBox(height: AppSpacing.l),
                   if (wide)
-                    const Row(
+                    Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: AppSpacing.xxxl,
                       children: [
-                        Expanded(flex: 7, child: ReportForm()),
-                        Expanded(flex: 6, child: MyReports()),
+                        Expanded(flex: 7, child: ReportForm(key: _form)),
+                        const Expanded(flex: 6, child: MyReports()),
                       ],
                     )
-                  else ...const [
-                    ReportForm(),
-                    SizedBox(height: AppSpacing.xl),
-                    MyReports(),
+                  else ...[
+                    ReportForm(key: _form),
+                    const SizedBox(height: AppSpacing.xl),
+                    const MyReports(),
                   ],
                 ],
               ),

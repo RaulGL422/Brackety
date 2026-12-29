@@ -134,6 +134,17 @@ void main() {
     expect(find.text('Write in a few words what happened.'), findsNothing);
   });
 
+  testWidgets('turning the device keeps what was written', (tester) async {
+    useSize(tester, const Size(412, 915));
+    await open(tester, FakeReportsRepository());
+    await write(tester);
+
+    tester.view.physicalSize = const Size(915, 412);
+    await tester.pumpAndSettle();
+
+    expect(find.text('On mat 2'), findsOneWidget);
+  });
+
   testWidgets('a problem with an event asks which one', (tester) async {
     useSize(tester, screenSizes['desktop']!);
     final reports = FakeReportsRepository();

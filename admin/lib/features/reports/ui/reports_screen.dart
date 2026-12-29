@@ -23,11 +23,11 @@ class ReportsScreen extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final split = constraints.maxWidth >= _splitWidth;
-        // Its own fields for each report: they start from what is saved.
+        // Its own fields for each report, kept when resizing moves it to the other layout.
         final detail = selected == null
             ? null
             : ReportDetailView(
-                key: ValueKey(selected.id),
+                key: GlobalObjectKey(selected.id),
                 report: selected,
                 showBack: !split,
               );
