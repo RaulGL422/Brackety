@@ -103,6 +103,10 @@ class _LiveBand extends StatelessWidget {
         const SizedBox(height: AppSpacing.m),
         TaskChips(event: event, tasks: tasks),
       ],
+      if (event.blocked) ...[
+        const SizedBox(height: AppSpacing.m),
+        _Note(text: l10n.homeBlockedNote),
+      ],
     ];
   }
 
@@ -132,7 +136,9 @@ class UpcomingCard extends ConsumerWidget {
     final event = league.featured;
     final date = DateFormat.MMMMd(locale).format(event.date);
     final today = ref.watch(todayProvider);
-    final note = event.isClub
+    final note = event.blocked
+        ? l10n.homeBlockedNote
+        : event.isClub
         ? DateUtils.isSameDay(event.date, today)
               ? l10n.homeClubNoteToday
               : l10n.homeClubNote(date)
@@ -267,6 +273,30 @@ class _Heading extends StatelessWidget {
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
+        ),
+        if (league.featured.blocked) ...[
+          const SizedBox(height: AppSpacing.xs),
+          const _BlockedTag(),
+        ],
+      ],
+    );
+  }
+}
+
+class _BlockedTag extends StatelessWidget {
+  const _BlockedTag();
+
+  @override
+  Widget build(BuildContext context) {
+    final warning = BracketyColors.of(context).warning;
+    return Row(
+      spacing: AppSpacing.xs,
+      children: [
+        Icon(Icons.lock_outline, size: 18, color: warning),
+        Text(
+          AppLocalizations.of(context).eventBlockedTag,
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(color: warning, fontWeight: FontWeight.w700),
         ),
       ],
     );

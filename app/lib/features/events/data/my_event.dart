@@ -80,6 +80,7 @@ class MyEvent {
     this.phasesAhead = const [],
     this.givesMedals = true,
     this.podiumsByCategory = false,
+    this.blocked = false,
   }) : leagueId = leagueId ?? id,
        leagueName = leagueName ?? name;
 
@@ -117,6 +118,7 @@ class MyEvent {
     ],
     givesMedals: json['givesMedals'] as bool? ?? true,
     podiumsByCategory: json['podiumsByCategory'] as bool? ?? false,
+    blocked: json['blocked'] as bool? ?? false,
   );
 
   final String id;
@@ -125,9 +127,16 @@ class MyEvent {
   final Set<EventRole> roles;
   final Set<EventPermission> permissions;
 
+  /// What they have access to; blocked, only to look at it.
   bool can(EventPermission permission) => permissions.contains(permission);
 
+  /// What they may change now.
+  bool changes(EventPermission permission) => !blocked && can(permission);
+
   bool get isClub => roles.contains(EventRole.club);
+
+  /// The club's own changes, now.
+  bool get clubChanges => isClub && !blocked;
 
   /// Groups, teams, measures or only looking: the categories screen has something for them.
   bool get buildsGroups =>
@@ -170,6 +179,9 @@ class MyEvent {
 
   /// The club lists the Podios by category instead of the latest first.
   final bool podiumsByCategory;
+
+  /// The superadmin blocked it: everybody only looks (docs/modulos/superadmin-reportes.md).
+  final bool blocked;
 
   /// Where it is held; null: not said.
   final String? place;

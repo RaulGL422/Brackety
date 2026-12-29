@@ -9,6 +9,7 @@ import '../../events/data/my_event.dart';
 import '../../events/data/participant.dart';
 import '../../events/state/club_providers.dart';
 import '../../events/state/events_providers.dart';
+import '../../events/ui/blocked_event.dart';
 import '../../exports/data/export_models.dart';
 import '../../exports/ui/export_screen.dart';
 import '../../league/ui/reenrol_dialog.dart';
@@ -174,7 +175,10 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
         PositionedDirectional(
           end: AppSpacing.l,
           bottom: AppSpacing.l,
-          child: _RegisterButton(eventId: eventId, floating: true),
+          child: UnlessBlocked(
+            eventId: eventId,
+            child: _RegisterButton(eventId: eventId, floating: true),
+          ),
         ),
       ],
     );
@@ -306,7 +310,11 @@ class _Header extends ConsumerWidget {
             spacing: AppSpacing.s,
             children: [
               Expanded(child: title),
-              if (wide) _RegisterButton(eventId: eventId),
+              if (wide)
+                UnlessBlocked(
+                  eventId: eventId,
+                  child: _RegisterButton(eventId: eventId),
+                ),
               menu,
             ],
           ),
@@ -321,8 +329,9 @@ class _Header extends ConsumerWidget {
     final me = ref.watch(myEventProvider(eventId)).value;
     final isClub = me?.isClub ?? false;
     // Who enters people may also import a list (Raul, 2026-11-24); re-enrolling stays the club's.
-    final entersPeople = me?.can(EventPermission.participants) ?? false;
+    final entersPeople = me?.changes(EventPermission.participants) ?? false;
     final phases = ref.watch(clubPhasesProvider(eventId)).value?.length ?? 0;
+    if (!isClub && !entersPeople) return const SizedBox.shrink();
     return PopupMenuButton<VoidCallback>(
       tooltip: l10n.entriesMore,
       icon: const Icon(Icons.more_vert),
@@ -333,7 +342,7 @@ class _Header extends ConsumerWidget {
             value: () => context.push('/events/$eventId/club/import'),
             child: Text(l10n.entriesImportCsv),
           ),
-        if (isClub && phases > 1)
+        if ((me?.clubChanges ?? false) && phases > 1)
           PopupMenuItem(
             value: () => showReenrolDialog(context, eventId),
             child: Text(l10n.reenrolButton),

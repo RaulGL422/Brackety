@@ -1,4 +1,6 @@
 import 'package:brackety/features/club/ui/live_mat_ties.dart';
+import 'package:brackety/features/events/data/my_event.dart';
+import 'package:brackety/features/events/state/events_providers.dart';
 import 'package:brackety/features/group_standings/data/group_result.dart';
 import 'package:brackety/features/group_standings/data/group_standings.dart';
 import 'package:brackety/features/group_standings/state/group_standings_providers.dart';
@@ -7,6 +9,8 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/fakes.dart';
 
 /// The club sees, and settles, a tie that waits on the mat's card in «Directo» (Raul, 2026-12-09).
 void main() {
@@ -30,10 +34,15 @@ void main() {
     rows: [row('Martina Díaz Gómez'), row('Pablo Ruiz Moreno')],
   );
 
-  Future<void> open(WidgetTester tester, List<GroupResult> groups) async {
+  Future<void> open(
+    WidgetTester tester,
+    List<GroupResult> groups, {
+    MyEvent? me,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          myEventsProvider.overrideWith((ref) async => [me ?? clubEvent()]),
           groupResultsProvider.overrideWith((ref, eventId) async => groups),
         ],
         child: MaterialApp(
@@ -74,6 +83,17 @@ void main() {
     expect(find.text('Tie in group 2'), findsOneWidget);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
+  });
+
+  testWidgets('in a blocked event the tie is seen but not settled', (
+    tester,
+  ) async {
+    await open(tester, [
+      group(1, PendingTie.decide),
+    ], me: blockedEvent(clubEvent()));
+
+    expect(find.text('Group 2, 4-7 años: place 2 is not settled.'), findsOne);
+    expect(find.text('Decide now'), findsNothing);
   });
 
   testWidgets('nothing when no tie waits', (tester) async {

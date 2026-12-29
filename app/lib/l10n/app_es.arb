@@ -3793,5 +3793,19 @@
   "reportOffline": "No hay conexión. Lo que has escrito sigue aquí: vuelve a intentarlo.",
   "reportsMine": "Tus avisos",
   "reportsMineEmpty": "Aquí verás en qué punto está cada aviso que envíes.",
-  "reportToday": "Hoy"
+  "reportToday": "Hoy",
+  "eventBlockedTag": "Bloqueado",
+  "eventBlockedTitle": "Evento bloqueado.",
+  "eventBlockedBand": "Brackety lo está revisando: puedes consultarlo, pero no cambiar nada.",
+  "homeBlockedNote": "Brackety lo está revisando. Puedes consultarlo, pero no cambiar nada.",
+  "homeSeeEvent": "Ver el evento",
+  "eventBlockedPending": "{count, plural, =1{1 acción espera} other{{count} acciones esperan}} en este dispositivo.",
+  "@eventBlockedPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventBlockedPendingHint": "Se apuntaron sin conexión y se enviarán cuando se desbloquee. No cierres sesión."
 }

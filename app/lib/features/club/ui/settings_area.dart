@@ -8,6 +8,7 @@ import '../../../core/settings_tile.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/event_settings.dart';
 import '../../events/state/club_providers.dart';
+import '../../events/state/events_providers.dart';
 import 'settings_index.dart';
 import 'settings_section_page.dart';
 
@@ -41,6 +42,10 @@ enum SettingsGroup {
 
   final List<SettingsSection> sections;
 }
+
+/// Every page of Ajustes changes the event but the downloads: with it blocked the rest stay closed
+/// and the index sums them up.
+bool opensBlocked(SettingsSection s) => s == SettingsSection.downloads;
 
 IconData sectionIcon(SettingsSection s) => switch (s) {
   SettingsSection.event => Icons.event_note_outlined,
@@ -84,23 +89,28 @@ class SettingsTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = eventSettingsProvider(eventId);
+    final blocked = ref.watch(eventBlockedProvider(eventId));
     return AsyncView(
       value: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),
       data: (settings) => SettingsStyle(
         child: LayoutBuilder(
           builder: (context, box) {
-            final open = SettingsSection.values.asNameMap()[section];
+            final asked = SettingsSection.values.asNameMap()[section];
+            final open = blocked && asked != null && !opensBlocked(asked)
+                ? null
+                : asked;
+            final first = blocked
+                ? SettingsSection.downloads
+                : SettingsSection.event;
             final index = SettingsIndex(
               eventId: eventId,
               settings: settings,
-              selected: box.maxWidth >= 900
-                  ? open ?? SettingsSection.event
-                  : null,
+              selected: box.maxWidth >= 900 ? open ?? first : null,
               onOpen: (s) => _open(context, s),
             );
             if (box.maxWidth >= 900) {
-              return _wide(index, open ?? SettingsSection.event, settings);
+              return _wide(index, open ?? first, settings);
             }
             if (open == null) return index;
             // A phone's app bar already has the title and the way back.

@@ -17,6 +17,7 @@ import '../features/auth/ui/settings_screen.dart';
 import '../features/auth/ui/verify_email_screen.dart';
 import '../features/club/ui/club_panel_screen.dart';
 import '../features/control/mat_groups_screen.dart';
+import '../features/events/ui/blocked_event.dart';
 import '../features/exports/data/export_models.dart';
 import '../features/exports/ui/export_screen.dart';
 import '../features/group_standings/ui/group_standings_screen.dart';
@@ -260,42 +261,40 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/', builder: (_, _) => const EventsScreen()),
-      GoRoute(
-        path: '/events/:eventId/categories',
-        builder: (_, state) =>
-            CategoriesScreen(eventId: longId(state.pathParameters['eventId']!)),
+      _eventRoute(
+        '/events/:eventId/categories',
+        (eventId, state) => CategoriesScreen(eventId: eventId),
       ),
-      GoRoute(
-        path: '/events/:eventId/categories/:categoryId',
-        builder: (_, state) => GroupBuilderScreen(
-          eventId: longId(state.pathParameters['eventId']!),
+      _eventRoute(
+        '/events/:eventId/categories/:categoryId',
+        (eventId, state) => GroupBuilderScreen(
+          eventId: eventId,
           categoryId: longId(state.pathParameters['categoryId']!),
           categoryName: state.extra as String?,
           teamSize: int.tryParse(state.uri.queryParameters['teamSize'] ?? ''),
         ),
       ),
-      GoRoute(
-        path: '/events/:eventId/categories/:categoryId/teams',
-        builder: (_, state) => TeamCategoryScreen(
-          eventId: longId(state.pathParameters['eventId']!),
+      _eventRoute(
+        '/events/:eventId/categories/:categoryId/teams',
+        (eventId, state) => TeamCategoryScreen(
+          eventId: eventId,
           categoryId: longId(state.pathParameters['categoryId']!),
           categoryName: state.uri.queryParameters['name'] ?? '',
           teamSize: int.tryParse(state.uri.queryParameters['size'] ?? '') ?? 3,
         ),
       ),
-      GoRoute(
-        path: '/events/:eventId/club/export',
-        builder: (_, state) => ExportScreen(
-          eventId: longId(state.pathParameters['eventId']!),
+      _eventRoute(
+        '/events/:eventId/club/export',
+        (eventId, state) => ExportScreen(
+          eventId: eventId,
           preset: ExportPreset.values
               .where((p) => p.key == state.uri.queryParameters['preset'])
               .firstOrNull,
         ),
       ),
-      GoRoute(
-        path: '/events/:eventId/club/import',
-        builder: (_, state) =>
-            ImportScreen(eventId: longId(state.pathParameters['eventId']!)),
+      _eventRoute(
+        '/events/:eventId/club/import',
+        (eventId, state) => ImportScreen(eventId: eventId),
       ),
       // The creation assistant (docs/producto/asistente-eventos.md); ?draft= goes on with one.
       GoRoute(
@@ -315,16 +314,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       ...leagueRoutes(),
       ...clubPanelRoutes(),
-      GoRoute(
-        path: '/events/:eventId/waiting-groups',
-        builder: (_, state) => WaitingGroupsScreen(
-          eventId: longId(state.pathParameters['eventId']!),
-        ),
+      _eventRoute(
+        '/events/:eventId/waiting-groups',
+        (eventId, state) => WaitingGroupsScreen(eventId: eventId),
       ),
-      GoRoute(
-        path: '/events/:eventId/mat-groups',
-        builder: (_, state) =>
-            MatGroupsScreen(eventId: longId(state.pathParameters['eventId']!)),
+      _eventRoute(
+        '/events/:eventId/mat-groups',
+        (eventId, state) => MatGroupsScreen(eventId: eventId),
       ),
       GoRoute(
         path: '/club/mats/:matId',
@@ -345,10 +341,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         redirect: (_, state) =>
             '/events/${state.pathParameters['eventId']}/mat/${state.uri.queryParameters['mat']}?number=${state.uri.queryParameters['number']}',
       ),
-      GoRoute(
-        path: '/events/:eventId/mat/:matId',
-        builder: (_, state) => StaffEventScreen(
-          eventId: longId(state.pathParameters['eventId']!),
+      _eventRoute(
+        '/events/:eventId/mat/:matId',
+        (eventId, state) => StaffEventScreen(
+          eventId: eventId,
           matId: longId(state.pathParameters['matId']!),
           matNumber: int.tryParse(state.uri.queryParameters['number'] ?? ''),
         ),
@@ -360,15 +356,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           matNumber: int.tryParse(state.uri.queryParameters['number'] ?? ''),
         ),
       ),
-      GoRoute(
-        path: '/events/:eventId/podiums',
-        builder: (_, state) =>
-            PodiumsScreen(eventId: longId(state.pathParameters['eventId']!)),
+      _eventRoute(
+        '/events/:eventId/podiums',
+        (eventId, state) => PodiumsScreen(eventId: eventId),
       ),
-      GoRoute(
-        path: '/events/:eventId/groups/:groupId/standings',
-        builder: (_, state) => GroupStandingsScreen(
-          eventId: longId(state.pathParameters['eventId']!),
+      _eventRoute(
+        '/events/:eventId/groups/:groupId/standings',
+        (eventId, state) => GroupStandingsScreen(
+          eventId: eventId,
           groupId: longId(state.pathParameters['groupId']!),
         ),
       ),
@@ -385,3 +380,15 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+/// A screen of the event in the address, which says so while it is blocked.
+GoRoute _eventRoute(
+  String path,
+  Widget Function(String eventId, GoRouterState state) screen,
+) => GoRoute(
+  path: path,
+  builder: (_, state) {
+    final eventId = longId(state.pathParameters['eventId']!);
+    return BlockedEventFrame(eventId: eventId, child: screen(eventId, state));
+  },
+);

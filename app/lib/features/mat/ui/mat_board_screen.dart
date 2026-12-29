@@ -14,12 +14,14 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../control/control_ui.dart';
 import '../../events/data/my_event.dart';
 import '../../events/state/events_providers.dart';
+import '../../events/ui/blocked_event.dart';
 import '../../group_standings/state/group_remarks.dart';
 import '../../match/data/mat_board.dart';
 import '../../match/data/match_view.dart';
 import '../../match/ui/fighter_text.dart';
 import '../../match/ui/winner_tag.dart';
 import '../../offline/state/board_providers.dart';
+import '../../offline/ui/blocked_pending.dart';
 import '../../offline/ui/sync_status_icon.dart';
 import '../../rulebook/documents_ui.dart';
 import '../../scoreboard/ui/match_corrections.dart';
@@ -62,59 +64,62 @@ class MatBoardScreen extends ConsumerWidget {
         .where((m) => m.status != MatchStatus.finished)
         .length;
     return KeepScreenOn(
-      child: Scaffold(
-        appBar: AppBar(
-          leading: UpButton(label: l10n.eventsTitle, fallback: '/'),
-          leadingWidth: UpButton.leadingWidth(context),
-          backgroundColor: colors.band,
-          foregroundColor: colors.onBand,
-          shape: const Border(),
-          toolbarHeight: 80,
-          // On a narrow phone the number must shrink, never be cut: it is what the mat manager checks.
-          title: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              number == null ? '' : l10n.matTitle(number),
-              style: text.displaySmall?.copyWith(color: colors.onBand),
+      child: BlockedEventFrame(
+        eventId: eventId,
+        child: Scaffold(
+          appBar: AppBar(
+            leading: UpButton(label: l10n.eventsTitle, fallback: '/'),
+            leadingWidth: UpButton.leadingWidth(context),
+            backgroundColor: colors.band,
+            foregroundColor: colors.onBand,
+            shape: const Border(),
+            toolbarHeight: 80,
+            // On a narrow phone the number must shrink, never be cut: it is what the mat manager checks.
+            title: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                number == null ? '' : l10n.matTitle(number),
+                style: text.displaySmall?.copyWith(color: colors.onBand),
+              ),
             ),
-          ),
-          actions: [
-            if (eventId != null)
-              DocumentsButton(eventId: eventId, color: colors.onBand),
-            if (!readOnly) const SyncStatusIcon(),
-            // GR-4: a mat manager the club lets move groups sees every mat's.
-            if (eventId != null &&
-                (permissions.contains(EventPermission.moveGroups) ||
-                    permissions.contains(EventPermission.control)))
-              IconButton(
-                tooltip: l10n.matGroupsTitle,
-                color: colors.onBand,
-                icon: const Icon(Icons.view_column_outlined),
-                onPressed: () => context.push('/events/$eventId/mat-groups'),
-              ),
-            if (readOnly && permissions.contains(EventPermission.control))
-              if (board.value case final b?
-                  when b.eventId != null &&
-                      b.mats.any((m) => m.id == matId && !m.disabled))
-                DisableMatButton(
-                  eventId: b.eventId!,
-                  matId: matId,
-                  board: b,
+            actions: [
+              if (eventId != null)
+                DocumentsButton(eventId: eventId, color: colors.onBand),
+              if (!readOnly) const SyncStatusIcon(),
+              // GR-4: a mat manager the club lets move groups sees every mat's.
+              if (eventId != null &&
+                  (permissions.contains(EventPermission.moveGroups) ||
+                      permissions.contains(EventPermission.control)))
+                IconButton(
+                  tooltip: l10n.matGroupsTitle,
                   color: colors.onBand,
-                  onChanged: () => ref.invalidate(matBoardProvider(matId)),
+                  icon: const Icon(Icons.view_column_outlined),
+                  onPressed: () => context.push('/events/$eventId/mat-groups'),
                 ),
-            if (readOnly && toPlay != null && toPlay > 0)
-              Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.l),
-                child: Text(
-                  l10n.matToPlay(toPlay),
-                  style: text.bodyMedium?.copyWith(color: colors.onBand),
+              if (readOnly && permissions.contains(EventPermission.control))
+                if (board.value case final b?
+                    when b.eventId != null &&
+                        b.mats.any((m) => m.id == matId && !m.disabled))
+                  DisableMatButton(
+                    eventId: b.eventId!,
+                    matId: matId,
+                    board: b,
+                    color: colors.onBand,
+                    onChanged: () => ref.invalidate(matBoardProvider(matId)),
+                  ),
+              if (readOnly && toPlay != null && toPlay > 0)
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.l),
+                  child: Text(
+                    l10n.matToPlay(toPlay),
+                    style: text.bodyMedium?.copyWith(color: colors.onBand),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
+          body: MatBoardBody(matId: matId, readOnly: readOnly),
         ),
-        body: MatBoardBody(matId: matId, readOnly: readOnly),
       ),
     );
   }
@@ -168,11 +173,18 @@ class MatBoardBody extends ConsumerWidget {
                 onControl: controls ? reload : null,
               ),
             )
-          : _MatManagerBoard(
-              matId: matId,
-              board: board,
-              onRefresh: reload,
-              refresh: refresh,
+          : Column(
+              children: [
+                BlockedPending(eventId: board.eventId),
+                Expanded(
+                  child: _MatManagerBoard(
+                    matId: matId,
+                    board: board,
+                    onRefresh: reload,
+                    refresh: refresh,
+                  ),
+                ),
+              ],
             ),
     );
   }
@@ -196,7 +208,14 @@ Widget? _matchMenu(
         )
       : board.offline
       ? null
-      : MatManagerMoveMenu(board: board, match: match, onChanged: onChanged);
+      : UnlessBlocked(
+          eventId: board.eventId,
+          child: MatManagerMoveMenu(
+            board: board,
+            match: match,
+            onChanged: onChanged,
+          ),
+        );
 }
 
 /// The club's menu of an individual group: groups of teams have no mat to change.
@@ -391,6 +410,10 @@ class _FeaturedMatch extends ConsumerWidget {
         ? (scheme.inverseSurface, scheme.onInverseSurface)
         : (scheme.surfaceContainerLow, scheme.onSurface);
     final group = board.groups.where((g) => g.id == match.groupId).firstOrNull;
+    final looking =
+        readOnly ||
+        (board.eventId != null &&
+            ref.watch(eventBlockedProvider(board.eventId!)));
     final menu = !inProgress && onControl != null
         ? _matchMenu(board, match, readOnly, onControl!)
         : null;
@@ -471,28 +494,30 @@ class _FeaturedMatch extends ConsumerWidget {
                   ],
                 ),
                 _Facts(match: match, group: group),
-                if (!inProgress && !readOnly)
+                if (!inProgress && !looking)
                   Text(
                     l10n.matRecommendedWhy,
                     style: text.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
-                FilledButton(
-                  onPressed: () => _open(context, match, readOnly),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(56),
+                // Blocked, a match not started has nothing to see.
+                if (inProgress || !looking || readOnly)
+                  FilledButton(
+                    onPressed: () => _open(context, match, readOnly),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(56),
+                    ),
+                    child: Text(
+                      looking
+                          ? l10n.clubMatWatchFull
+                          : inProgress
+                          ? l10n.matBackToScoreboard
+                          : l10n.matStartRecommended,
+                    ),
                   ),
-                  child: Text(
-                    readOnly
-                        ? l10n.clubMatWatchFull
-                        : inProgress
-                        ? l10n.matBackToScoreboard
-                        : l10n.matStartRecommended,
-                  ),
-                ),
                 // Apart from the main button: it is rarely what the mat manager wants.
-                if (inProgress && !readOnly)
+                if (inProgress && !looking)
                   Align(
                     alignment: AlignmentDirectional.centerEnd,
                     child: TextButton.icon(

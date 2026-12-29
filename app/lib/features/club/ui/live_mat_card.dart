@@ -175,7 +175,8 @@ class _Now extends ConsumerWidget {
       );
     }
     if (mat.matManager == null) {
-      final club = ref.watch(myEventProvider(eventId)).value?.isClub ?? false;
+      final club =
+          ref.watch(myEventProvider(eventId)).value?.clubChanges ?? false;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.m,

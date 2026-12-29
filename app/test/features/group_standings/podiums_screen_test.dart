@@ -89,6 +89,7 @@ void main() {
     Size size = const Size(360, 800),
     double scale = 1,
     _FakeDeliveries? deliveries,
+    bool blocked = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -105,6 +106,7 @@ void main() {
               name: 'Trofeo',
               date: DateTime(2026, 12, 20),
               roles: const {EventRole.club},
+              blocked: blocked,
             ),
           ),
           podiumDeliveriesProvider.overrideWith(
@@ -257,6 +259,26 @@ void main() {
     expect(find.text('All handed out'), findsOneWidget);
     expect(find.text('Handed out (1)'), findsOneWidget);
   });
+
+  for (final MapEntry(key: device, value: size) in sizes.entries) {
+    testWidgets('in a blocked event nothing is handed out on $device', (
+      tester,
+    ) async {
+      await open(tester, podiums, size: size, blocked: true);
+
+      expect(find.text('5-7, group 2'), findsOneWidget);
+      expect(find.text('Medals handed out'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Handed out (1)'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Handed out (1)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Undo'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
 
 /// Keeps the marks in memory; [accept] false stands for the server refusing them.

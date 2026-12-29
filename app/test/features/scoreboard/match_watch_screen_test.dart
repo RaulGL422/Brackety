@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/fakes.dart';
 import '../../support/match_fakes.dart';
 
 void main() {
@@ -62,6 +63,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          clubEventsOverride,
           watchedMatchProvider.overrideWith((ref, _) async => view),
           deviceClockProvider.overrideWithValue(() => now),
           matBoardProvider.overrideWith(

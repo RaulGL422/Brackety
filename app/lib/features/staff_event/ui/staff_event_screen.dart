@@ -164,8 +164,8 @@ class _StaffEventScreenState extends ConsumerState<StaffEventScreen> {
   ];
 
   List<_Extra> _extras(AppLocalizations l10n, MyEvent event) => [
-    if (event.can(EventPermission.moveGroups) ||
-        event.can(EventPermission.control))
+    if (event.changes(EventPermission.moveGroups) ||
+        event.changes(EventPermission.control))
       (l10n.matGroupsTitle, '/events/${event.id}/mat-groups'),
     for (final task in tasksOf(event))
       if (task != EventTask.mat)

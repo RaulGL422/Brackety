@@ -57,12 +57,18 @@ final isCompetitionProvider = Provider.autoDispose.family<bool, String>(
       ref.watch(myEventProvider(eventId)).value?.isCompetition ?? false,
 );
 
-/// What the signed-in account may do in an event; nothing while it loads or if it has no role.
+/// The superadmin blocked it: it is only looked at. False while it loads.
+final eventBlockedProvider = Provider.autoDispose.family<bool, String>(
+  (ref, eventId) => ref.watch(myEventProvider(eventId)).value?.blocked ?? false,
+);
+
+/// What the signed-in account may do in an event now; nothing while it loads, if it has no role or
+/// if it is blocked.
 final myPermissionsProvider = Provider.autoDispose
-    .family<Set<EventPermission>, String>(
-      (ref, eventId) =>
-          ref.watch(myEventProvider(eventId)).value?.permissions ?? const {},
-    );
+    .family<Set<EventPermission>, String>((ref, eventId) {
+      final event = ref.watch(myEventProvider(eventId)).value;
+      return event == null || event.blocked ? const {} : event.permissions;
+    });
 
 /// The events grouped by league, the league with the latest phase first; phases in order.
 List<List<MyEvent>> byLeague(List<MyEvent> events) {

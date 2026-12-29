@@ -37,8 +37,8 @@ class PhaseBar extends ConsumerWidget {
     final phase = ref.watch(phaseProvider(eventId)).value;
     if (phase == null) return const SizedBox.shrink();
     final me = ref.watch(myEventProvider(eventId)).value;
-    final canChange = me?.can(EventPermission.phase) ?? false;
-    final canReopen = me?.roles.contains(EventRole.club) ?? false;
+    final canChange = me?.changes(EventPermission.phase) ?? false;
+    final canReopen = me?.clubChanges ?? false;
     final texts = PhaseTexts(l10n, competition: me?.isCompetition ?? false);
     if (phase.state == PhaseState.notStarted) {
       if (me == null || !canChange || !_isEventDay(ref, me.date)) {

@@ -9806,4 +9806,36 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reportToday => 'Hoy';
+
+  @override
+  String get eventBlockedTag => 'Bloqueado';
+
+  @override
+  String get eventBlockedTitle => 'Evento bloqueado.';
+
+  @override
+  String get eventBlockedBand =>
+      'Brackety lo está revisando: puedes consultarlo, pero no cambiar nada.';
+
+  @override
+  String get homeBlockedNote =>
+      'Brackety lo está revisando. Puedes consultarlo, pero no cambiar nada.';
+
+  @override
+  String get homeSeeEvent => 'Ver el evento';
+
+  @override
+  String eventBlockedPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count acciones esperan',
+      one: '1 acción espera',
+    );
+    return '$_temp0 en este dispositivo.';
+  }
+
+  @override
+  String get eventBlockedPendingHint =>
+      'Se apuntaron sin conexión y se enviarán cuando se desbloquee. No cierres sesión.';
 }

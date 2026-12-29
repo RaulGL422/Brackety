@@ -6,6 +6,8 @@ import '../../../core/keep_screen_on.dart';
 import '../../../core/reason_dialog.dart';
 import '../../../core/up_button.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/state/events_providers.dart';
+import '../../events/ui/blocked_event.dart';
 import '../../match/data/match_state.dart';
 import '../../match/data/match_view.dart';
 import '../../match/ui/fighter_text.dart';
@@ -13,6 +15,7 @@ import '../../match/ui/mat_label.dart';
 import '../../match/ui/timeline_list.dart';
 import '../../match/ui/undo_text.dart';
 import '../../offline/state/board_providers.dart';
+import '../../offline/ui/blocked_pending.dart';
 import '../../offline/ui/sync_status_icon.dart';
 import '../../rulebook/documents_ui.dart';
 import '../state/bell.dart';
@@ -21,6 +24,7 @@ import 'board_scale.dart';
 import 'clock_bar.dart';
 import 'live_board.dart';
 import 'match_corrections.dart';
+import 'match_watch.dart';
 import 'scoreboard_band.dart';
 import 'test_change_notice.dart';
 import 'warnings_sheet.dart';
@@ -46,6 +50,10 @@ class ScoreboardScreen extends ConsumerWidget {
         ? '/'
         : '/mats/${view.matId}?number=${view.matNumber}';
     void leave() => _leave(context, ref, fallback);
+    final blocked = switch (view?.eventId) {
+      final eventId? => ref.watch(eventBlockedProvider(eventId)),
+      null => false,
+    };
     // Any tap opens the browser's audio, so the bells that come later by themselves sound.
     return Listener(
       onPointerUp: (_) => ref.read(bellProvider).unlock(),
@@ -60,21 +68,27 @@ class ScoreboardScreen extends ConsumerWidget {
         child: KeepScreenOn(
           child: BoardScale(
             factor: BoardScale.fit(MediaQuery.sizeOf(context)),
-            child: Scaffold(
-              appBar: _band(context, ref, view, fallback, leave),
-              body: Column(
-                children: [
-                  Expanded(
-                    child: AsyncView(
-                      value: match,
-                      onRetry: () => ref.invalidate(provider),
-                      data: (view) => TestChangeNotice(
-                        view: view,
-                        child: _board(context, ref, view, leave),
+            child: BlockedEventFrame(
+              eventId: view?.eventId,
+              child: Scaffold(
+                appBar: _band(context, ref, view, fallback, leave, blocked),
+                body: Column(
+                  children: [
+                    BlockedPending(eventId: view?.eventId),
+                    Expanded(
+                      child: AsyncView(
+                        value: match,
+                        onRetry: () => ref.invalidate(provider),
+                        data: (view) => blocked
+                            ? MatchWatch(view: view, follow: false)
+                            : TestChangeNotice(
+                                view: view,
+                                child: _board(context, ref, view, leave),
+                              ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -125,6 +139,7 @@ class ScoreboardScreen extends ConsumerWidget {
     MatchView? view,
     String fallback,
     VoidCallback leave,
+    bool blocked,
   ) {
     final l10n = AppLocalizations.of(context);
     final k = BoardScale.fit(MediaQuery.sizeOf(context));
@@ -152,7 +167,7 @@ class ScoreboardScreen extends ConsumerWidget {
             icon: const Icon(Icons.history),
             onPressed: () => _showTimeline(context, view),
           ),
-        if (view != null && view.started && !view.finished)
+        if (view != null && view.started && !view.finished && !blocked)
           PopupMenuButton<void>(
             tooltip: l10n.bandMore,
             icon: const Icon(Icons.more_horiz),
@@ -178,7 +193,10 @@ class ScoreboardScreen extends ConsumerWidget {
   ) async {
     final provider = matchControllerProvider(matchId);
     final view = ref.read(provider).value;
+    final blocked =
+        view?.eventId != null && ref.read(eventBlockedProvider(view!.eventId!));
     if (view != null &&
+        !blocked &&
         !view.finished &&
         view.review == null &&
         matchOver(view, ref.read(provider.notifier).remainingNow())) {

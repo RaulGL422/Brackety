@@ -87,7 +87,9 @@ class _FinishedRow extends StatelessWidget {
       ),
       title: Text(league.name),
       subtitle: Text(
-        league.hasPhases
+        event.blocked
+            ? l10n.eventBlockedTag
+            : league.hasPhases
             ? l10n.homeLeaguePhases(league.phases.length)
             : roleLine(l10n, event),
       ),

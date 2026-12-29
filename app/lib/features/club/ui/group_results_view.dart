@@ -113,7 +113,7 @@ class _GroupResultsViewState extends ConsumerState<GroupResultsView> {
     eventId: widget.eventId,
     pad: widget.pad,
     makesGroups:
-        ref.watch(myEventProvider(widget.eventId)).value?.isClub ?? false,
+        ref.watch(myEventProvider(widget.eventId)).value?.clubChanges ?? false,
   );
 
   Widget _beside(Widget list, GroupResult open) => Row(

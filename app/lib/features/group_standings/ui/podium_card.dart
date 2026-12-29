@@ -20,7 +20,9 @@ class PodiumCard extends StatelessWidget {
   });
 
   final Podium podium;
-  final VoidCallback onDelivered;
+
+  /// Null: it can only be looked at.
+  final VoidCallback? onDelivered;
 
   @override
   Widget build(BuildContext context) {
@@ -70,11 +72,13 @@ class PodiumCard extends StatelessWidget {
             ],
             const SizedBox(height: AppSpacing.s),
             for (final place in podium.places) PodiumPlaceRow(place: place),
-            const SizedBox(height: AppSpacing.s),
-            _DeliverButton(
-              enabled: !podium.awaitsMatManager,
-              onPressed: onDelivered,
-            ),
+            if (onDelivered case final deliver?) ...[
+              const SizedBox(height: AppSpacing.s),
+              _DeliverButton(
+                enabled: !podium.awaitsMatManager,
+                onPressed: deliver,
+              ),
+            ],
           ],
         ),
       ),

@@ -596,4 +596,29 @@ void main() {
     expect(find.text('Copa 4'), findsNothing);
     expect(find.textContaining('See all'), findsNothing);
   });
+
+  for (final MapEntry(key: device, value: size) in _sizes.entries) {
+    testWidgets('a blocked event says so and can only be seen on $device', (
+      tester,
+    ) async {
+      await pump(tester, [
+        blockedEvent(
+          _single('b1', 'Copa', DateTime(2026, 12, 20), PhaseState.inProgress),
+        ),
+      ], size: size);
+
+      expect(find.text('Blocked'), findsOneWidget);
+      expect(
+        find.text(
+          'Brackety is reviewing it. You can look at it but change nothing.',
+        ),
+        findsOneWidget,
+      );
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await tester.tap(find.text('See the event'));
+      await tester.pumpAndSettle();
+      expect(find.text('Panel b1'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

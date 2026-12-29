@@ -417,6 +417,18 @@ MyEvent clubEvent([String id = 'e1']) => MyEvent(
   permissions: const {...EventPermission.values},
 );
 
+/// [event] while the superadmin has it blocked: the same access, only to look at it.
+MyEvent blockedEvent(MyEvent event) => MyEvent(
+  id: event.id,
+  name: event.name,
+  date: event.date,
+  roles: event.roles,
+  permissions: event.permissions,
+  isCompetition: event.isCompetition,
+  phaseState: event.phaseState,
+  blocked: true,
+);
+
 /// The signed-in account is the club of event e1.
 final clubEventsOverride = myEventsProvider.overrideWith(
   (ref) async => [clubEvent()],

@@ -2,6 +2,7 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/ui/blocked_event.dart';
 import '../../group_standings/data/group_result.dart';
 import '../../group_standings/data/group_standings.dart';
 import '../../group_standings/ui/tie_alert.dart';
@@ -116,24 +117,29 @@ class GroupTieBox extends StatelessWidget {
     int place,
   ) => Align(
     alignment: AlignmentDirectional.centerStart,
-    child: switch (pending) {
-      PendingTie.decide => FilledButton(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(0, AppSizes.touchTarget),
+    child: UnlessBlocked(
+      eventId: ref.eventId,
+      child: switch (pending) {
+        PendingTie.decide => FilledButton(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, AppSizes.touchTarget),
+          ),
+          onPressed: () => decideTie(
+            context,
+            group: ref,
+            number: group.groupNumber,
+            tied: [
+              for (final (i, r) in tied.indexed)
+                (id: r.competitorId, name: names[i], place: place),
+            ],
+          ),
+          child: Text(
+            AppLocalizations.of(context).resultsTieDecideAction(place),
+          ),
         ),
-        onPressed: () => decideTie(
-          context,
-          group: ref,
-          number: group.groupNumber,
-          tied: [
-            for (final (i, r) in tied.indexed)
-              (id: r.competitorId, name: names[i], place: place),
-          ],
-        ),
-        child: Text(AppLocalizations.of(context).resultsTieDecideAction(place)),
-      ),
-      PendingTie.match => TiebreakMatchButton(group: ref),
-      PendingTie.matchRunning => const SizedBox.shrink(),
-    },
+        PendingTie.match => TiebreakMatchButton(group: ref),
+        PendingTie.matchRunning => const SizedBox.shrink(),
+      },
+    ),
   );
 }

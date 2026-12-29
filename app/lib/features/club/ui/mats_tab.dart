@@ -34,7 +34,7 @@ class MatsTab extends ConsumerWidget {
     final mats = overview.value ?? const <MatOverview>[];
     final count = settings?.managersByMat.length ?? mats.length;
     final movesGroups =
-        (me?.can(EventPermission.moveGroups) ?? false) &&
+        (me?.changes(EventPermission.moveGroups) ?? false) &&
         me?.phaseState != PhaseState.notStarted;
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

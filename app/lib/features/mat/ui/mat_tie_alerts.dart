@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/state/events_providers.dart';
 import '../../group_standings/data/group_standings.dart';
 import '../../group_standings/state/group_standings_providers.dart';
 import '../../group_standings/ui/tie_alert.dart';
@@ -32,7 +33,9 @@ List<MatTie> watchMatTies(
     }
   });
   final ties = ref.watch(matTiesProvider(matId));
-  _openWindow(context, ref, board, ties);
+  if (!ref.watch(eventBlockedProvider(board.eventId ?? ''))) {
+    _openWindow(context, ref, board, ties);
+  }
   return ties;
 }
 
