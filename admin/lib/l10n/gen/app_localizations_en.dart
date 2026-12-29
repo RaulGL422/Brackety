@@ -1396,4 +1396,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get userGiveEvent => 'Give an event';
+
+  @override
+  String get reportsTitle => 'Reports';
+
+  @override
+  String get reportsEmpty => 'No reports here.';
+
+  @override
+  String get reportFilterOpen => 'Open';
+
+  @override
+  String get reportFilterInReview => 'In review';
+
+  @override
+  String get reportFilterClosed => 'Closed';
+
+  @override
+  String get reportFilterAll => 'All';
+
+  @override
+  String get reportType => 'Type';
+
+  @override
+  String get reportAuthor => 'Author';
+
+  @override
+  String get reportNoAuthor => 'Deleted account';
+
+  @override
+  String get reportEvent => 'Event';
+
+  @override
+  String get reportNoEvent => 'Deleted event';
+
+  @override
+  String get reportSent => 'Sent';
+
+  @override
+  String get reportStatus => 'State';
+
+  @override
+  String get reportNotes => 'Notes';
+
+  @override
+  String get reportNotesHint => 'Only you see them. The author sees the state.';
+
+  @override
+  String get reportSave => 'Save changes';
+
+  @override
+  String get reportSaved => 'Changes saved.';
+
+  @override
+  String get reportGone => 'This report no longer exists.';
+
+  @override
+  String reportDate(DateTime date, DateTime time) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+    final intl.DateFormat timeDateFormat = intl.DateFormat.Hm(localeName);
+    final String timeString = timeDateFormat.format(time);
+
+    return '$dateString, $timeString';
+  }
 }

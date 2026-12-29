@@ -29,6 +29,7 @@ import '../features/importing/ui/import_screen.dart';
 import '../features/league/ui/league_routes.dart';
 import '../features/legal/ui/legal_page_screen.dart';
 import '../features/mat/ui/mat_board_screen.dart';
+import '../features/reports/ui/report_screen.dart';
 import '../features/scoreboard/ui/match_watch_screen.dart';
 import '../features/scoreboard/ui/scoreboard_screen.dart';
 import '../features/setup/ui/setup_screen.dart';
@@ -240,6 +241,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             QrSignInScreen(code: state.uri.queryParameters['code']),
       ),
+      GoRoute(path: '/report', builder: (_, _) => const ReportScreen()),
       GoRoute(
         path: '/changelog',
         builder: (context, _) => Scaffold(

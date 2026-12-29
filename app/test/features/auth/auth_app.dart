@@ -2,6 +2,7 @@ import 'package:brackety/app.dart';
 import 'package:brackety/core/router.dart';
 import 'package:brackety/features/auth/data/refresh_token_store.dart';
 import 'package:brackety/features/auth/state/auth_providers.dart';
+import 'package:brackety/features/events/data/my_event.dart';
 import 'package:brackety/features/events/state/events_providers.dart';
 import 'package:brackety/features/legal/data/legal_repository.dart';
 import 'package:brackety_core/brackety_core.dart';
@@ -38,6 +39,7 @@ Future<GoRouter> pumpAuthApp(
   RefreshTokenStore store = const CookieRefreshTokenStore(),
   List<Override> overrides = const [],
   DebugStatus? debug,
+  List<MyEvent> events = const [],
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -46,7 +48,7 @@ Future<GoRouter> pumpAuthApp(
         ...overrides,
         todayProvider.overrideWithValue(DateTime(2026, 10, 31)),
         devEnvironmentProvider.overrideWithValue(devEnvironment),
-        myEventsProvider.overrideWith((ref) async => []),
+        myEventsProvider.overrideWith((ref) async => events),
         legalRepositoryProvider.overrideWithValue(
           legal ?? FakeLegalRepository(),
         ),

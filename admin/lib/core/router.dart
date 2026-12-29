@@ -14,6 +14,7 @@ import '../features/design_system/ui/design_system_screen.dart';
 import '../features/events/ui/events_screen.dart';
 import '../features/locks/ui/locks_screen.dart';
 import '../features/organizers/ui/organizers_screen.dart';
+import '../features/reports/ui/reports_screen.dart';
 import '../features/users/ui/users_screen.dart';
 import '../l10n/gen/app_localizations.dart';
 
@@ -58,6 +59,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         icon: Icons.event_note_outlined,
         label: (context) => AppLocalizations.of(context).navEvents,
         builder: (_) => const EventsScreen(),
+      ),
+      AdaptiveTab(
+        path: '/reports',
+        icon: Icons.outlined_flag,
+        label: (context) => AppLocalizations.of(context).reportsTitle,
+        builder: (_) => const ReportsScreen(),
       ),
       AdaptiveTab(
         path: '/locks',

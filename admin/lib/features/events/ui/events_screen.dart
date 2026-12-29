@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/page_header.dart';
+import '../../../core/pager.dart';
 import '../../../core/reason_dialog.dart';
 import '../../../core/run_action.dart';
 import '../../../core/table_line.dart';
@@ -166,25 +167,7 @@ class _EventPageView extends ConsumerWidget {
                 },
               ),
             ),
-            if (page.pageCount > 1)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.m),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: AppSpacing.m,
-                  children: [
-                    OutlinedButton(
-                      onPressed: page.page > 0 ? () => go(page.page - 1) : null,
-                      child: Text(l10n.eventsPrevious),
-                    ),
-                    Text(l10n.eventsPageOf(page.page + 1, page.pageCount)),
-                    OutlinedButton(
-                      onPressed: page.hasNext ? () => go(page.page + 1) : null,
-                      child: Text(l10n.eventsNext),
-                    ),
-                  ],
-                ),
-              ),
+            Pager(page: page.page, pageCount: page.pageCount, onGo: go),
           ],
         );
       },

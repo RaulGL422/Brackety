@@ -39,5 +39,10 @@
   "changelogCount": "{shown} de {total} cambios",
   "changelogNoMatch": "Ningún cambio tiene todas esas palabras.",
   "changelogMissing": "La lista de cambios solo viene en las compilaciones de debug.",
-  "@changelogCount": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}}
+  "@changelogCount": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}},
+  "reportTypeError": "Algo no funciona",
+  "reportTypeEvent": "Problema con un evento",
+  "reportOpen": "Abierto",
+  "reportInReview": "En revisión",
+  "reportClosed": "Cerrado"
 }
