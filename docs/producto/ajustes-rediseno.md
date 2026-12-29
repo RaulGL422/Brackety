@@ -91,8 +91,4 @@ event 1─n modality (sport_code, tie_rules jsonb) ; category.podium › modalit
 - Front: widget test de cada pantalla nueva en 3 tamaños.
 
 ## Estado
-- 2026-12-19: diseño aprobado y dudas contestadas.
-- Sesión 1: hecho selector con buscador, «Crear deporte» y sin «Otro deporte» (deporte obligatorio, ligas incluidas), modo un deporte / varios, escalera de advertencias, empates en la prueba (los de la categoría, en «Podio y empates») y bloqueo del cambio de deporte con enfrentamientos jugados. El paquete del servidor local lleva todo ello. Falta: nombre del sitio de juego (ver `pendientes-ajustes.md`).
-
-- Sesión 3 (#322 y #326): hecho menú encogible, Tapices dentro de Ajustes (sin «Recuperar un dispositivo»), grupos del índice, Reglamento y documentos (con reglamento por prueba), «Documentos» para todo el personal, una cabecera por apartado en móvil, Formato con Eliminatoria bloqueada y Premios (sin premios / por grupo). Orden en Podios hecho (en `PodiumRules.order`, sin migración). Falta: Premios por clasificación, por categoría, Mejor club, puestos asegurados y ocultar el permiso de Podios; encargado desde Directo para ayudantes (pide servidor). «En uso» desde Directo y los diálogos de Ajustes a pantalla: hechos. Lo que falta, en `pendientes-ajustes.md`.
-- 2026-12-19: sesión 4 (Personas) programada en `feat/ajustes-personas`.
+Hecho: las cuatro sesiones (#321-#324, #326) y los ajustes de fidelidad (#329-#335), en la v0.13.0. Lo que falta: `../pendientes-ajustes.md`.

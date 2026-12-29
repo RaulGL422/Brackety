@@ -29,7 +29,7 @@ Pedido de Raul (2026-11-18): todo mucho más pulido, accesible e intuitivo (pale
 | Configuración del evento (un formulario) | Ajustes con secciones, cada una su pantalla: Datos, Reglas (heredadas de la plantilla), Ubicaciones, Personal, Medidas, Advertencias, Reglamento. Lista a la izquierda en escritorio |
 | Categoría por equipos | Tres pasos con su pantalla: Hacer equipos → Formar grupos → Comodines, con indicador de paso |
 | Tablero del encargado | "Ahora" (combate en curso y siguiente, grande) y "Cola del tapiz" (lista); en escritorio, lado a lado |
-| Panel del club (4 pestañas) | Preparar · Directo · Resultados (`eventos-ux.md`), con rutas propias |
+| Panel del club (4 pestañas) | Preparar · Directo · Resultados (`../historico/eventos-ux.md`), con rutas propias |
 | Crear grupo | Alumnos disponibles y grupo en construcción; en móvil, el grupo como hoja inferior |
 | Importar alumnos | Subir → Revisar → Confirmar, una pantalla por paso |
 
@@ -73,4 +73,6 @@ Pedido de Raul (2026-11-18): todo mucho más pulido, accesible e intuitivo (pale
 6. Va después de L2-L3 de `plan-limpieza.md`: con los ciclos rotos y las pestañas como rutas, dividir pantallas es mucho más sencillo.
 
 ## Estado
-Propuesta (2026-11-18), pendiente de Raul.
+En curso (2026-12-29). Las pantallas se rehicieron una a una con Raul, sobre bocetos.
+- Hecho: Ajustes por secciones con menú lateral, panel del club con rutas propias, tablero y marcador del encargado, crear grupos, importar por pasos, ficha del deportista, liga y asistente de eventos.
+- Falta: categoría por equipos en tres pasos (`team_category_screen`, 1.009 líneas), vocabulario del deporte (`../pendientes-ajustes.md`), componentes comunes de estado vacío y de error, admin y color de acento (pregunta en `../pendientes.md`).

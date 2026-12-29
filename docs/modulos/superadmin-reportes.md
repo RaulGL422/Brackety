@@ -52,19 +52,21 @@ Usuario único definido por variables de entorno + Cloudflare Access. Sin otro r
 - Detalle (2026-11-12): cada tapiz con su **orden previsto** (desplegable: hora estimada, grupo y combate en el orden en que el recomendador se los daría al encargado si todo va según lo previsto; `MatPlanner` simula todos los tapices a la vez); cada grupo con sus integrantes (fantasma marcado) y los equipos con sus integrantes.
 - Cada operación pide el motivo; vaciar pide además escribir el nombre del evento. Al acabar recarga el detalle y la lista; un 404 recarga y avisa.
 
-## Pantallas de reportes (propuesta)
-Canvas «Reportes: propuesta de pantallas» (https://claude.ai/artifact/QpewCCNqptpWJTdi3iqTVx). No se programan hasta el sí de Raul.
+## Pantallas de reportes (hecho)
+Boceto aprobado por Raul (2026-12-29): https://claude.ai/artifact/QpewCCNqptpWJTdi3iqTVx. Cambio sobre él: los filtros del superadmin van por estado.
+- App, **Avisar de un problema** (`/report`): solo desde el menú de cuenta, también con acceso por QR. Formulario y «Tus avisos» (dos columnas en escritorio, apilado en el resto). Si no se envía, dice por qué y conserva lo escrito.
+- Admin, pestaña **Reportes**: filtros Abiertos (al entrar), En revisión, Cerrados y Todos; lista y ficha a la vez en escritorio, la ficha encima en móvil. En la ficha se cambian el estado y las notas.
+- Estados y fila de un reporte: `brackety_core` (`ReportStatus`, `ReportTile`), los mismos en las dos.
 
 ## Por decidir
-- Las preguntas del canvas.
-- Política de privacidad: contar los reportes (qué se guarda, para qué y un año tras cerrarse). Cambiarla sube su versión y pide aceptarla de nuevo a todos: antes de publicar las pantallas.
+- Si un reporte que nunca se cierra tiene un máximo desde que se envía.
 
 ## Tests
 Acceso solo con Access y credenciales, auditoría, bloqueo de usuario/evento, flujo de reportes, borrado diferido.
 - Hecho: `AdminUserControllerTest` (búsqueda y páginas, comodines, ficha, suspender cierra la sesión y bloquea la entrada hasta levantarla, borrar y dueño de eventos, motivo obligatorio, solo superadmin, 404); admin `users_screen_test` en 3 tamaños; app: login de una cuenta suspendida.
-- Hecho: `ReportControllerTest` (enviar y ver solo los propios, email sin lo escrito, evento ajeno, límites, 10 al día, acceso por QR, autor borrado, purga al año y reabrir) y `AdminReportControllerTest` (lista, cerrar y reabrir, notas privadas, solo superadmin).
+- Hecho: `ReportControllerTest` (enviar y ver solo los propios, email sin lo escrito, evento ajeno, límites, 10 al día, acceso por QR, autor borrado, purga al año y reabrir) y `AdminReportControllerTest` (lista, cerrar y reabrir, notas privadas, solo superadmin). App `report_screen_test` y admin `reports_screen_test`, en 3 tamaños y con texto al 200 %.
 - Hecho: `AdminMetricsControllerTest` (cifras, todos los perfiles aunque estén a 0, marcador en la actividad sin paradas automáticas, solo superadmin); admin `dashboard_screen_test` en 3 tamaños (cifras, avisos con icono, actualizar).
 - Hecho: `AdminEventControllerTest` (lista paginada y límites, detalle, reiniciar y volver a empezar, deshacer y reagrupar, vaciar conservando inscritos y numerando desde 1, motivo obligatorio, solo superadmin, 404). Admin: `events_screen_test` en 3 tamaños (lista, detalle, reiniciar, cancelar, deshacer, vaciar con nombre, 404, páginas).
 
 ## Estado
-En curso: operaciones de evento (#64), métricas (#67), usuarios (#68) y servidor de reportes. Faltan las pantallas de reportes y el resto de eventos (bloquear, modificar, borrar).
+En curso: operaciones de evento (#64), métricas (#67), usuarios (#68) y reportes (#347, en pruebas). Falta el resto de eventos (bloquear, modificar, borrar).

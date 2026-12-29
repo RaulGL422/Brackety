@@ -57,4 +57,4 @@ La red ya existe y debe pasar igual tras M3 (sin cambiar los tests, solo cómo c
 - Falta: `EntryMigrationTest` (se escribe con la migración).
 
 ## Estado
-Diseño (2026-11-26). Migración tras el 20-12.
+Diseño (2026-11-26), sin empezar. Va tras la F2 (2027-01-24), con L5 de `plan-limpieza.md`.

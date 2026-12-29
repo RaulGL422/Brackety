@@ -42,4 +42,4 @@ Crear/editar evento, panel del organizador, vista pública del evento.
 Transiciones de estado, visibilidad por audiencia, puerta legal, duplicado de evento.
 
 ## Estado
-Pendiente.
+En curso. Hecho: asistente (`../producto/asistente-eventos.md`), comenzar, finalizar y reabrir (#129) y Ajustes (`../producto/ajustes-rediseno.md`). Falta: publicar, duplicar, ceder y borrar.

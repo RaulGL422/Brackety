@@ -53,7 +53,7 @@ Pedido de Raul: buscar a fondo el código enrevesado, repetido u optimizable ant
 
 ### 7. Navegación
 - Las pestañas del panel del club (Puntuaciones, Tapices, Inscripciones, Configuración) son estado interno, no rutas: recargar la web o volver atrás pierde la pestaña y no se puede compartir un enlace a una.
-- `settings_tab.dart` mete reglas, tapices, staff, medidas, motivos y reglamento en un formulario plano (ya señalado en `eventos-ux.md`).
+- `settings_tab.dart` mete reglas, tapices, staff, medidas, motivos y reglamento en un formulario plano (ya señalado en `../historico/eventos-ux.md`).
 
 ### 8. Base de datos
 - 17 claves foráneas sin índice. Importan: `event.owner_account_id`, `league.owner_account_id`, `participant.category_id`, `fight_group.category_id`, `fight_match.red_participant_id`/`blue_participant_id`, `mat.mat_manager_account_id`, `modality_rules.modality_id`. Las de auditoría (`created_by`, `resolved_by`…) se notan al borrar cuentas.

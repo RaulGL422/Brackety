@@ -32,3 +32,4 @@ Anteriores:
 - 2026-12-28 · nginx sigue en la rama 1.31 (*mainline*), no en la 1.30 (*stable*) · elegido por Raul (propuesta de Claude): funciona, usamos muy poco de nginx y ambas reciben los arreglos de seguridad.
 - 2026-12-28 · La imagen de la API vuelve a Java 25 (LTS) y Dependabot no propone mayores de Java · elegido por Raul (propuesta de Claude): la 27 entró en una PR agrupada y los tests corren con la 25.
 - 2026-12-29 · Reportes: primero error técnico y evento; los envía cualquiera con sesión, también por QR; correo a `SUPERADMIN_EMAIL` sin lo escrito; se borran un año después de cerrarse y, si el autor borra su cuenta, quedan anónimos · Raul (`modulos/superadmin-reportes.md`).
+- 2026-12-29 · Reportes: en la app se llama «Avisar de un problema» y solo está en el menú de cuenta; el superadmin filtra por cada estado; la política de privacidad sube de versión y se acepta de nuevo · aprobado por Raul sobre el boceto.

@@ -18,6 +18,7 @@ Lo técnico que espera, sin fecha. Parte de `pendientes.md` (secciones 5 y 7). L
 - [ ] Más adelante: 2FA, sesiones activas con "cerrar en todos", contraseñas filtradas, login con Apple, botón de Google en la app.
 - [ ] Backup en Windows si el portátil llega a ser servidor fijo.
 - [ ] Web sin conexión completa por https (la app guardada en el navegador); en http del pabellón no es posible.
+- [ ] El socket no revisa sus suscripciones si sacan a alguien del staff (S4 de `producto/auditoria-seguridad.md`): solo oye «algo cambió» y se corrige al reconectar.
 - [ ] Antes de borrar `docs/` (repositorio público): pasar lo imprescindible a `CLAUDE.md` o a un README.
 
 - [ ] Subir Flutter a 3.50+ y pdfrx a la última (3.0.0 es la última que acepta Flutter 3.47).

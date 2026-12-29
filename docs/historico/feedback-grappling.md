@@ -1,7 +1,7 @@
 # Arreglos tras el grappling del 2026-11-21
 
 Lo que falló o faltó en el grappling (Raul, 2026-11-22). Todo debe estar hecho y probado con el staff para la
-competición del 2026-12-20 (`competicion-2026-12-20.md`); objetivo de prueba in situ: 2026-12-13.
+competición del 2026-12-20 (`../producto/competicion-2026-12-20.md`); objetivo de prueba in situ: 2026-12-13.
 
 ## GR-1 · Marcador del encargado: rehacer la pantalla
 - Hoy (`scoreboard/ui/corner_buttons.dart`): los «+» están a la vista, pero los «−», la sumisión y las acciones de
@@ -69,7 +69,7 @@ competición del 2026-12-20 (`competicion-2026-12-20.md`); objetivo de prueba in
 ## GR-6 · Configuración pedida que no se aplicó
 - Raul (2026-11-23): grupos no solo de 4 (es GR-5) y fin a 15 puntos de diferencia.
 - Los 15 puntos no son un fallo: falta poder configurar el deporte. Pasa a plantillas de deporte
-  (`plantillas-deporte.md`): nada fijo en código, todo elegible al crear o escoger el deporte.
+  (`../producto/plantillas-deporte.md`): nada fijo en código, todo elegible al crear o escoger el deporte.
 
 ## GR-7 · Ambiente de la app: menos datos, más arrastrar
 - Raul (2026-11-22): hoy da sensación de «muchísimos datos, opciones descontroladas y poco sentido».
@@ -128,4 +128,4 @@ competición del 2026-12-20 (`competicion-2026-12-20.md`); objetivo de prueba in
 4. Competición del 20-12: 3 modalidades seguidas con los mismos grupos (esperando sus reglas).
 
 ## Estado
-Apuntado; nada empezado.
+Cerrado: GR-1 a GR-6 y GR-8 a GR-12 hechos antes del Trofeo. GR-7 siguió en `../producto/diseno-revision.md`.

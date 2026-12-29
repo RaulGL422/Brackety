@@ -4,7 +4,7 @@ Arreglo de lo que encontró `auditoria-codigo.md`, por fases. Sigue el método d
 
 ## Principios
 - **Primero lo que quita trabajo a todo lo demás**: la red de seguridad (L0) y el modelo único de competidor (M3) valen más que pulir pantallas que van a cambiar.
-- **No pulir lo que se va a sustituir**: `TamboMatch` (motor de reglas por datos, L7) y el formulario de Configuración (rediseño de `eventos-ux.md`) se parten por sus secciones nuevas, no dos veces.
+- **No pulir lo que se va a sustituir**: `TamboMatch` (motor de reglas por datos, L7) y el formulario de Configuración (rediseño de `../historico/eventos-ux.md`) se parten por sus secciones nuevas, no dos veces.
 - **Calendario manda**: antes del 20-12 y del 24-01 solo fases pequeñas y sin riesgo (L0-L2), en paralelo a lo urgente.
 - Cada fase termina repitiendo la medición (`auditoria-codigo.md`) y anotando la mejora.
 

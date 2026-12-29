@@ -1,5 +1,7 @@
 # Fase 1 · Retrospectiva (evento del 2026-11-14)
 
+**Cerrado**: todo lo de aquí está hecho; F2-3 lo resuelve «Exportar a medida» y dividir por sexo o peso, las divisiones de categoría.
+
 Fuente: Raul, 2026-11-16. Las tareas salen de aquí hacia `roadmap.md`.
 
 ## Resultado
@@ -42,7 +44,7 @@ Fuente: Raul, 2026-11-16. Las tareas salen de aquí hacia `roadmap.md`.
 - Hecho (2026-11-17): invitación por email a una cuenta completa (Raul). `modulos/ayudantes-permisos.md`, «Adelanto F1-5».
 
 ### F1-6 · Eventos poco intuitivos
-- La configuración y gran parte de la interfaz del evento no se entienden a la primera. Plan en `eventos-ux.md`.
+- La configuración y gran parte de la interfaz del evento no se entienden a la primera. Plan en `../historico/eventos-ux.md`.
 
 ### F1-7 · Tapiz terminado y fase que nunca se cierra (Raul, 2026-11-18)
 - Pedido: un grupo terminado deja libres su tapiz y su encargado, y el historial guarda dónde se jugó y quién arbitró. En la F1, para quitar un tapiz con grupos terminados hubo que trasladar grupos.
@@ -71,7 +73,7 @@ Fuente: Raul, 2026-11-16. Las tareas salen de aquí hacia `roadmap.md`.
 ### F2-2 · Edades mezcladas dentro de una categoría
 - Una categoría puede juntar varias edades, pero cada alumno debe salir **distinguido por su edad**.
 - Alcance (Raul, 2026-11-16): **la pantalla de crear grupos**. Se reorganiza para sacar esa división por edad llegado el momento (alumnos agrupados por edad, la edad bien visible).
-- Encaja con la reordenación de esa pantalla de `calidad.md` y `eventos-ux.md`.
+- Encaja con la reordenación de esa pantalla de `calidad.md` y `../historico/eventos-ux.md`.
 - 2026-11-17, en pruebas (rama `feat/f2-ages-in-category`): si la categoría mezcla edades, crear grupos y crear equipos separan la lista por edad («7 años · 6», la menor primero) con un interruptor «Separar por edad», y el panel del grupo muestra la edad de cada uno («Ana P. · 8»).
 
 ### F2-3 · CSV de resultados confuso

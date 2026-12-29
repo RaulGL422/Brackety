@@ -56,3 +56,7 @@ evento por defecto; la categoría puede cambiarlo). Dos ramas: `feat/liga` (A) y
 ## Orden
 A primero. B empieza en paralelo desde `development`; la pestaña «Premios de la liga» de Podios y los
 puestos asegurados esperan a que A esté fusionada.
+
+## Estado
+- A hecho (#296, #300).
+- B en parte: sin premios o por grupo y el orden de Podios (#330). Lo demás, en `../pendientes-ajustes.md`.

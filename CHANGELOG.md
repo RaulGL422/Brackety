@@ -6,6 +6,9 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+- «Avisar de un problema» en el menú de cuenta, también con acceso por QR: cuenta algo que no funciona o un problema con un evento y mira en qué punto está. En el superadmin, pestaña Reportes para revisarlos y cerrarlos.
+- Política de privacidad nueva, por los avisos de problemas: al entrar, todos tienen que aceptarla otra vez.
+
 ## 0.13.0 (2026-12-20)
 
 - Ajustes › prueba: sus advertencias son etiquetas, como las generales, con la casilla «Ver también las generales» para que el árbitro tenga las dos listas en los avisos.

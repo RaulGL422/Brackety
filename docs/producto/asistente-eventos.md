@@ -1,5 +1,7 @@
 # Asistente de eventos y liga por fases
 
+**Hecho** (#276, #278, #280); falta la prueba a mano de la liga (`../pendientes.md`).
+
 Crear una liga o un torneo paso a paso, preparar cada fase siguiente y editar después todo lo creado.
 Propuesta aprobada por Raul el 2026-12-12 (canvas «Liga por fases y crear evento»). Sustituye a «Nuevo evento»
 y «Nueva fase» de `montar-evento.md` y `modulos/liga-fases.md`.
