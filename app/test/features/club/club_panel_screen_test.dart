@@ -2184,6 +2184,11 @@ void main() {
         'Downloads and copies',
       ]);
       expect(find.byIcon(Icons.save_outlined), findsNothing);
+
+      // The results of the sports hall's server would change it.
+      router.go('/events/e1/club/settings/downloads');
+      await tester.pumpAndSettle();
+      expect(find.text('Import results from the sports hall'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

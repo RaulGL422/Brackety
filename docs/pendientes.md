@@ -24,7 +24,7 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 - [ ] «Duplicar evento»: salía en la propuesta de eventos y no está hecho. ¿Sigue haciendo falta con el asistente?
 
 ### Técnicas y diseño
-- [ ] Reglas del backend sin cumplir (`producto/auditoria-codigo.md`, punto 8): ¿borrado lógico de eventos? ¿paginación solo en listados del superadmin?
+- [ ] Reglas del backend sin cumplir (`producto/auditoria-codigo.md`, punto 8): ¿paginación solo en listados del superadmin?
 - [ ] Diseño: ¿color de acento solo para navegación y enlaces? (`producto/diseno-revision.md`).
 - [ ] Organizadores sin CIF español (NIF, NIE, extranjeros): ¿se admiten?
 - [ ] Registro con el email de una cuenta borrada hace más de 30 días y sin purgar: el aviso ofrece cancelar el borrado y ya no se puede. ¿Callar o mensaje distinto?
@@ -41,6 +41,7 @@ En producción (v0.13.0), salvo lo marcado «en debug». Solo lo que el Trofeo n
 - [ ] Descargas: cada una del panel y de la Liga abre ya preparada, se recuerda y «Restablecer»; «Para publicar» y un ayudante con y sin «Descargar datos personales» (`producto/exportaciones-descargas.md`).
 - [ ] Importar un CSV guardado desde Excel (con y sin «CSV UTF-8») y otro con un error, para ver la línea.
 - [ ] `auth` completo: registro, bloqueo, verificación, recuperación, Google, perfiles, cambio de email, borrado y restaurar, exportación (`modulos/auth.md`).
+- [ ] Eventos desde el superadmin (sin publicar): bloquear uno con el panel del club y un marcador abiertos, desbloquearlo, corregir su nombre, borrarlo y recuperarlo; ver los correos (`modulos/superadmin-eventos.md`).
 - [ ] Reportes (sin publicar): «Avisar de un problema» con una cuenta y con un acceso por QR, ver llegar el correo y cerrarlo en el superadmin (`modulos/superadmin-reportes.md`).
 - [ ] `legal-paginas`: páginas, casilla del registro, pie y ajustes.
 - [ ] Offline: revisión del club (Aplicar o Descartar) con un combate en revisión y rescate por CSV.

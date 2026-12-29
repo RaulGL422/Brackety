@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../events/data/club_repository.dart';
 import '../../events/state/club_providers.dart';
+import '../../events/state/events_providers.dart';
 import '../../events/ui/export_download.dart';
 import '../../exports/data/export_models.dart';
 import '../../exports/ui/export_screen.dart';
@@ -67,12 +68,13 @@ class DownloadsSection extends ConsumerWidget {
             l10n.downloadsFullHint,
             () => downloadExport(context, ref, eventId, EventExport.full),
           ),
-          _Tile(
-            Icons.upload_file_outlined,
-            l10n.importResults,
-            l10n.downloadsImportResultsHint,
-            () => _importResults(context, ref, eventId),
-          ),
+          if (!ref.watch(eventBlockedProvider(eventId)))
+            _Tile(
+              Icons.upload_file_outlined,
+              l10n.importResults,
+              l10n.downloadsImportResultsHint,
+              () => _importResults(context, ref, eventId),
+            ),
         ]),
         const SizedBox(height: AppSpacing.xl),
         ExportAuditSection(eventId: eventId),

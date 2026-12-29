@@ -14,7 +14,7 @@ import '../state/events_controller.dart';
 import 'event_detail_view.dart';
 import 'event_state_tag.dart';
 
-const _columns = [4, 2, 3, 3, 1, 1, 1, 2];
+const _columns = [8, 4, 6, 6, 3, 4, 3, 4];
 
 /// Every event, newest first; one opens its detail in the same tab.
 class EventsScreen extends ConsumerWidget {

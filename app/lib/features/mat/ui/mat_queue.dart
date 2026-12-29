@@ -58,7 +58,8 @@ class _MatManagerBoard extends ConsumerWidget {
         )
       else if (!board.offline)
         _Note(l10n.matNoneAvailable),
-      if (running != null) _Note(l10n.matOneAtATime),
+      if (running != null)
+        UnlessBlocked(eventId: board.eventId, child: _Note(l10n.matOneAtATime)),
       if (board.teamPool) _Note(l10n.matTeamPoolNotice),
     ];
     final later = <Widget>[

@@ -48,6 +48,7 @@ class ExportController {
         return presets.get(eventId, CurrentAccount.id(jwt), preset);
     }
 
+    @AllowedWhenBlocked
     @PutMapping("/presets/{preset}")
     ExportPresetView savePreset(
             @PathVariable UUID eventId,
@@ -57,6 +58,7 @@ class ExportController {
         return presets.save(eventId, CurrentAccount.id(jwt), preset, request);
     }
 
+    @AllowedWhenBlocked
     @DeleteMapping("/presets/{preset}")
     ExportPresetView resetPreset(
             @PathVariable UUID eventId, @PathVariable String preset, @AuthenticationPrincipal Jwt jwt) {

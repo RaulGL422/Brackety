@@ -6,10 +6,10 @@ import '../../auth/state/session_controller.dart';
 import '../data/my_event.dart';
 import 'club_providers.dart';
 
-/// Live only where the account manages a mat: the organizer may give them another one or take it
-/// away mid-event, and their screens must follow without a reload.
+/// Live while an event is still to be held or is blocked: another mat given, or the superadmin's
+/// block, show without a reload. Not every event: a connection follows 100 topics at most.
 final myEventsProvider = FutureProvider.autoDispose<List<MyEvent>>((ref) {
-  final topics = ref.watch(_managedEventTopicsProvider);
+  final topics = ref.watch(_eventTopicsProvider);
   return topics.isEmpty
       ? _loadMyEvents(ref)
       : liveReload(ref, topics, () => _loadMyEvents(ref));
@@ -23,17 +23,19 @@ Future<List<MyEvent>> _loadMyEvents(Ref ref) async {
     for (final json in response.data!)
       MyEvent.fromJson(json as Map<String, dynamic>),
   ];
-  ref.read(_managedEventTopicsProvider.notifier).follow({
+  ref.read(_eventTopicsProvider.notifier).follow({
     for (final e in events)
-      if (e.roles.contains(EventRole.matManager)) ...configTopics(e.id),
+      if (e.blocked || e.phaseState != PhaseState.finished)
+        ...configTopics(e.id),
   });
   return events;
 }
 
-final _managedEventTopicsProvider =
-    NotifierProvider<_ManagedEventTopics, Set<String>>(_ManagedEventTopics.new);
+final _eventTopicsProvider = NotifierProvider<_EventTopics, Set<String>>(
+  _EventTopics.new,
+);
 
-class _ManagedEventTopics extends Notifier<Set<String>> {
+class _EventTopics extends Notifier<Set<String>> {
   @override
   Set<String> build() => const {};
 

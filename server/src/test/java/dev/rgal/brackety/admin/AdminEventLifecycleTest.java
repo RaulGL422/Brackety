@@ -72,6 +72,10 @@ class AdminEventLifecycleTest extends AdminApiTestBase {
         call(post("/api/v1/events/" + eventId + "/exports/preview").content("""
                 {"sheet":"participants","columns":["firstName"]}"""), "club1")
                 .andExpect(status().isOk());
+        // The columns each person picked are theirs, not the event's.
+        call(put("/api/v1/events/" + eventId + "/exports/presets/standings").content("""
+                {"sheet":"standings","columns":["lastName"]}"""), "club1")
+                .andExpect(status().isOk());
         call(post("/api/v1/events/" + eventId + "/phase/finish"), outsider(), PASSWORD)
                 .andExpect(status().isNotFound());
         assertThat(emails.sentTo("club1")).hasSize(1);

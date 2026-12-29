@@ -11,7 +11,7 @@ Usuario único definido por variables de entorno + Cloudflare Access. Sin otro r
 - Usuarios: listar, buscar, bloquear/desbloquear, borrado RGPD con auditoría.
 - Cuentas de soporte (Raul, 2026-11-25): el superadmin activa o quita «soporte» a una cuenta, con motivo (auditoría `SUPPORT_CHANGED`). Solo ellas, y cualquiera en debug, ven la pantalla Conexión de la app (al final de Ajustes); los clientes nunca.
 - Entidades y clubes: **verificar** (insignia) para evitar suplantación.
-- Eventos: listar, bloquear, modificar, borrar (borrado lógico y definitivo a los 30 días), con motivo y auditoría.
+- Eventos: listar, bloquear, corregir, borrar y recuperar, con motivo y auditoría: `superadmin-eventos.md`.
 - Operaciones de evento (pedidas por Raul para la F1, 2026-11-10), con motivo obligatorio y auditoría:
   - **Reiniciar un combate**: se borran sus acciones y las del móvil guardadas para revisión; vuelve a pendiente.
   - **Deshacer un grupo**: se borran el grupo y sus combates (también los disputados); sus alumnos vuelven a estar sin grupo. Un equipo fantasma del grupo se borra con él.
@@ -63,7 +63,8 @@ Acceso solo con Access y credenciales, auditoría, bloqueo de usuario/evento, fl
 - Hecho: `AdminUserControllerTest` (búsqueda y páginas, comodines, ficha, suspender cierra la sesión y bloquea la entrada hasta levantarla, borrar y dueño de eventos, motivo obligatorio, solo superadmin, 404); admin `users_screen_test` en 3 tamaños; app: login de una cuenta suspendida.
 - Hecho: `ReportControllerTest` (enviar y ver solo los propios, email sin lo escrito, evento ajeno, límites, 10 al día, acceso por QR, autor borrado, purga al año y reabrir) y `AdminReportControllerTest` (lista, cerrar y reabrir, notas privadas, solo superadmin). App `report_screen_test` y admin `reports_screen_test`, en 3 tamaños y con texto al 200 %.
 - Hecho: `AdminMetricsControllerTest` (cifras, todos los perfiles aunque estén a 0, marcador en la actividad sin paradas automáticas, solo superadmin); admin `dashboard_screen_test` en 3 tamaños (cifras, avisos con icono, actualizar).
+- Bloquear, corregir y borrar eventos: `superadmin-eventos.md`.
 - Hecho: `AdminEventControllerTest` (lista paginada y límites, detalle, reiniciar y volver a empezar, deshacer y reagrupar, vaciar conservando inscritos y numerando desde 1, motivo obligatorio, solo superadmin, 404). Admin: `events_screen_test` en 3 tamaños (lista, detalle, reiniciar, cancelar, deshacer, vaciar con nombre, 404, páginas).
 
 ## Estado
-En curso: operaciones de evento (#64), métricas (#67), usuarios (#68) y reportes (#347, en pruebas). Falta el resto de eventos (bloquear, modificar, borrar).
+En curso: operaciones de evento (#64), métricas (#67), usuarios (#68), reportes (#347, en pruebas) y bloquear, corregir y borrar eventos (#350, en pruebas).

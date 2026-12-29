@@ -6,6 +6,7 @@ esa sección pasa a llamarse como la versión. Debug enseña su compilación jun
 
 ## Sin publicar (en debug)
 
+- Superadmin › Eventos: bloquear un evento (el club y su equipo lo ven, pero nadie cambia nada, tampoco el marcador), corregir su nombre, fecha o dueño, y borrarlo con 30 días para recuperarlo. El dueño recibe un correo.
 - «Avisar de un problema» en el menú de cuenta, también con acceso por QR: cuenta algo que no funciona o un problema con un evento y mira en qué punto está. En el superadmin, pestaña Reportes para revisarlos y cerrarlos.
 - Política de privacidad nueva, por los avisos de problemas: al entrar, todos tienen que aceptarla otra vez.
 - Una prueba y las reglas del evento se pueden cambiar con la competición en marcha: valen para los combates que empiecen desde ese momento; los ya empezados siguen con las suyas.

@@ -105,7 +105,7 @@ class _LiveBand extends StatelessWidget {
       ],
       if (event.blocked) ...[
         const SizedBox(height: AppSpacing.m),
-        _Note(text: l10n.homeBlockedNote),
+        _Note(text: l10n.homeBlockedNote, icon: null),
       ],
     ];
   }
@@ -362,9 +362,10 @@ class _MatTile extends StatelessWidget {
 
 /// When the next phase starts and what the account can do until then.
 class _Note extends StatelessWidget {
-  const _Note({required this.text});
+  const _Note({required this.text, this.icon = Icons.schedule});
 
   final String text;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -379,8 +380,10 @@ class _Note extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.schedule, size: 18),
-            const SizedBox(width: AppSpacing.s),
+            if (icon != null) ...[
+              Icon(icon, size: 18),
+              const SizedBox(width: AppSpacing.s),
+            ],
             Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
           ],
         ),

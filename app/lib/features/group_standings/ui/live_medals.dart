@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../events/state/events_providers.dart';
 import '../data/podium.dart';
 import '../state/group_standings_providers.dart';
 import '../state/podium_deliveries.dart';
@@ -29,6 +30,7 @@ class LiveMedals extends ConsumerWidget {
     final marks = marksOf(ref.watch(podiumDeliveriesProvider), eventId);
     final pending = podiums.where((p) => !isDelivered(p, marks)).toList();
     final done = podiums.length - pending.length;
+    final blocked = ref.watch(eventBlockedProvider(eventId));
     void open() => unawaited(context.push('/events/$eventId/podiums'));
     return Card.outlined(
       margin: const EdgeInsets.only(bottom: AppSpacing.l),
@@ -52,9 +54,17 @@ class LiveMedals extends ConsumerWidget {
                             for (final p in pending)
                               _Row(
                                 podium: p,
-                                onDelivered: () => unawaited(
-                                  markDelivered(context, ref, eventId, p, true),
-                                ),
+                                onDelivered: blocked
+                                    ? null
+                                    : () => unawaited(
+                                        markDelivered(
+                                          context,
+                                          ref,
+                                          eventId,
+                                          p,
+                                          true,
+                                        ),
+                                      ),
                               ),
                           ],
                         ),
@@ -143,7 +153,9 @@ class _Row extends StatelessWidget {
   const _Row({required this.podium, required this.onDelivered});
 
   final Podium podium;
-  final VoidCallback onDelivered;
+
+  /// Null: it can only be looked at.
+  final VoidCallback? onDelivered;
 
   String _detail(AppLocalizations l10n, String locale) {
     final names = podium.places.take(2).map((p) => p.name).join(', ');
@@ -191,7 +203,8 @@ class _Row extends StatelessWidget {
                   ),
               ],
             ),
-            _Button(waits: podium.awaitsMatManager, onPressed: onDelivered),
+            if (onDelivered case final deliver?)
+              _Button(waits: podium.awaitsMatManager, onPressed: deliver),
           ],
         ),
       ),
