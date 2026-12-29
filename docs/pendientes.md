@@ -10,7 +10,6 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 - [ ] Reglas de Suelo, Derribos y Expresión técnica (escala de cada prueba: kata, derribos al muñeco, saco, arco).
 
 ### Producto
-- [ ] Reglas cambiadas a mitad: ¿vale que los combates ya empezados sigan con las suyas? (`decisiones.md`, 2026-12-29).
 - [ ] Combate de desempate: usa la primera prueba de la categoría. ¿Elegir la prueba al lanzarlo?
 - [ ] Documentos: ¿vale el reparto por tipo de ayudante cuando la persona tiene permisos propios? (`decisiones.md`, 2026-12-20).
 - [ ] Correos: elegir de la lista (`modulos/notificaciones.md`) y si vale enviar resultados; llevan datos de menores (`06-legal-rgpd.md`).
