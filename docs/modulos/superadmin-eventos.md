@@ -7,7 +7,8 @@ Parar un evento mientras se revisa, corregir sus datos o quitarlo, sin perder na
 
 ## Reglas (Raul, 2026-12-29)
 - **Bloquear = solo mirar**: el club y su equipo lo ven con un aviso, sin cambiar nada, tampoco el marcador. Descargar sigue permitido.
-- **Liga con una fase bloqueada**: desde esa fase no se cambia nada de la liga; desde otra sí, salvo los puntos por asistir de la bloqueada.
+- **Combate en curso al bloquear**: su reloj se para solo (parada automática en su historial) y sigue desde ahí al desbloquear. Un «parar» que un móvil sin conexión apuntó después va a la revisión del club.
+- **Liga con una fase bloqueada**: desde esa fase no se cambia nada de la liga; desde otra sí, salvo los puntos por asistir de la bloqueada; también se puede cerrar y entregar sus premios.
 - **Borrar**: solo esa fase; si era la única, también la liga. Desaparece al momento, se recupera durante 30 días y después se borra del todo.
 - **Corregir**: nombre, fecha y dueño. La fecha no se cambia con grupos hechos (la edad depende de ella). El dueño cambia en la liga entera: el nuevo deja sus tapices y conserva los deportes propios que ya usa el evento. En una competición, el nombre cambia también en su liga.
 - Los accesos por QR se borran con su fase, salvo los que siguen en otra.

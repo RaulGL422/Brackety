@@ -11,8 +11,10 @@ import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventLifecycle;
 import dev.rgal.brackety.event.EventRepository;
 import dev.rgal.brackety.league.LeagueRepository;
+import dev.rgal.brackety.scoreboard.MatchPause;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +28,7 @@ class AdminEventLifecycle {
     private static final Logger log = LoggerFactory.getLogger(AdminEventLifecycle.class);
 
     private final EventLifecycle lifecycle;
+    private final MatchPause matchPause;
     private final EventRepository events;
     private final LeagueRepository leagues;
     private final AccountRepository accounts;
@@ -34,12 +37,14 @@ class AdminEventLifecycle {
 
     AdminEventLifecycle(
             EventLifecycle lifecycle,
+            MatchPause matchPause,
             EventRepository events,
             LeagueRepository leagues,
             AccountRepository accounts,
             ProfileRepository profiles,
             AdminAuditLog audit) {
         this.lifecycle = lifecycle;
+        this.matchPause = matchPause;
         this.events = events;
         this.leagues = leagues;
         this.accounts = accounts;
@@ -47,12 +52,15 @@ class AdminEventLifecycle {
         this.audit = audit;
     }
 
+    /** The matches it caught in progress, with their clocks stopped. */
     @Transactional
-    public void block(UUID eventId, String reason) {
+    public List<UUID> block(UUID eventId, String reason) {
+        var paused = matchPause.pauseAll(eventId);
         if (lifecycle.block(eventId)) {
             audit.eventBlocked(eventId, reason.strip());
             log.info("Superadmin blocked event {}", eventId);
         }
+        return paused;
     }
 
     @Transactional

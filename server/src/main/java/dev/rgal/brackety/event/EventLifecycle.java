@@ -1,5 +1,6 @@
 package dev.rgal.brackety.event;
 
+import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -24,6 +25,7 @@ public class EventLifecycle {
     private final OrganizationRepository organizations;
     private final OwnerEmails emails;
     private final JdbcClient jdbc;
+    private final EntityManager entities;
     private final Clock clock;
 
     EventLifecycle(
@@ -34,6 +36,7 @@ public class EventLifecycle {
             OrganizationRepository organizations,
             OwnerEmails emails,
             JdbcClient jdbc,
+            EntityManager entities,
             Clock clock) {
         this.events = events;
         this.staff = staff;
@@ -42,6 +45,7 @@ public class EventLifecycle {
         this.organizations = organizations;
         this.emails = emails;
         this.jdbc = jdbc;
+        this.entities = entities;
         this.clock = clock;
     }
 
@@ -149,6 +153,9 @@ public class EventLifecycle {
     }
 
     private Event lock(UUID eventId) {
-        return events.lockById(eventId).orElseThrow(EventException::notFound);
+        var event = events.lockById(eventId).orElseThrow(EventException::notFound);
+        // As it is now: the callers read it before, and another change may have held the row meanwhile.
+        entities.refresh(event);
+        return event;
     }
 }

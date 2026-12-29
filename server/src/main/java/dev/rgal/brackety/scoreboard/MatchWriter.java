@@ -249,22 +249,14 @@ class MatchWriter {
         var state = replay(event, match, history);
         var endsNow = state.endReason(now).filter(r -> r != EndReason.TIME).isPresent();
         if (endsNow && state.isRunning(now)) {
-            history.add(matchEvents.save(new MatchEvent(
-                    match.getId(),
-                    history.size(),
-                    MatchEventType.STOP,
-                    null,
-                    null,
-                    null,
-                    action.actorAccountId(),
-                    true,
-                    now,
-                    state.elapsedAt(now),
-                    null,
-                    null,
-                    1)));
+            history.add(matchEvents.save(MatchEvent.automaticStop(
+                    match.getId(), history.size(), action.actorAccountId(), now, state.elapsedAt(now))));
             state = replay(event, match, history);
         }
+        snapshot(match, state, now);
+    }
+
+    static void snapshot(Match match, MatchState state, Instant now) {
         match.updateFromScoreboard(
                 state.corner(Side.RED).points(),
                 state.corner(Side.BLUE).points(),

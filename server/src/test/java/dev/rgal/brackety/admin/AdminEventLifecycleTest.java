@@ -2,20 +2,30 @@ package dev.rgal.brackety.admin;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import dev.rgal.brackety.event.AllowedWhenBlocked;
 import dev.rgal.brackety.event.Event;
+import dev.rgal.brackety.event.EventLifecycle;
+import dev.rgal.brackety.event.EventRepository;
 import dev.rgal.brackety.event.sport.SportCatalog;
+import dev.rgal.brackety.live.LiveHub;
+import dev.rgal.brackety.live.LiveTopics;
 import dev.rgal.brackety.notifications.CapturingEmailSender;
 import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,8 +33,12 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationContext;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketSession;
 
 /** The superadmin blocks, deletes, restores and corrects an event (docs/modulos/superadmin-reportes.md). */
 class AdminEventLifecycleTest extends AdminApiTestBase {
@@ -44,6 +58,18 @@ class AdminEventLifecycleTest extends AdminApiTestBase {
 
     @Autowired
     SportCatalog sports;
+
+    @Autowired
+    LiveHub hub;
+
+    @Autowired
+    EventLifecycle lifecycle;
+
+    @Autowired
+    EventRepository events;
+
+    @Autowired
+    TransactionTemplate transactions;
 
     @BeforeEach
     void noEmails() {
@@ -96,6 +122,89 @@ class AdminEventLifecycleTest extends AdminApiTestBase {
         matManager(match, "START", null, 0);
         assertThat(audit()).containsExactly("EVENT_BLOCKED Motivo secreto", "EVENT_UNBLOCKED Motivo secreto");
         noEmailTellsTheReason(2);
+    }
+
+    @Test
+    void blockingStopsTheClockAndTheMatchGoesOnFromThere() throws Exception {
+        var match = match(young, 0, 1);
+        var waiting = match(older, 0, 1);
+        matManager(match, "START", null, 0);
+        clock.advance(Duration.ofSeconds(10));
+        var left = remainingMs(match);
+
+        operation("block").andExpect(status().isNoContent());
+        operation("block").andExpect(status().isNoContent());
+        clock.advance(Duration.ofMinutes(10));
+
+        call(get("/api/v1/matches/" + match), "club1")
+                .andExpect(jsonPath("$.running").value(false))
+                .andExpect(jsonPath("$.endReason").isEmpty())
+                .andExpect(jsonPath("$.timeline[1].type").value("STOP"))
+                .andExpect(jsonPath("$.timeline[1].automatic").value(true));
+        assertThat(remainingMs(match)).isEqualTo(left);
+        assertThat(rows("""
+                        select count(*) from fight_match
+                        where id = ? and status = 'IN_PROGRESS' and running_since is null and elapsed_ms = 10000""", match)).isEqualTo(1);
+        assertThat(rows("select count(*) from match_event where match_id = ?", match))
+                .isEqualTo(2);
+        assertThat(rows("select count(*) from match_event where match_id = ?", waiting))
+                .isZero();
+
+        operation("unblock").andExpect(status().isNoContent());
+        // The mat's screen did not count the automatic stop: it goes on without loading again.
+        matManager(match, "START", null, 1);
+        clock.advance(Duration.ofSeconds(5));
+        assertThat(remainingMs(match)).isEqualTo(left - 5000);
+    }
+
+    @Test
+    void anOpenScoreboardHearsThatItsClockStopped() throws Exception {
+        var match = match(young, 0, 1);
+        matManager(match, "START", null, 0);
+        var session = mock(WebSocketSession.class);
+        when(session.getId()).thenReturn("blocked-event");
+        when(session.isOpen()).thenReturn(true);
+        hub.afterConnectionEstablished(session);
+        try {
+            var token = auth.login("club1", "club1", "127.0.0.1").accessToken();
+            hub.handleMessage(session, new TextMessage("""
+                    {"type":"auth","token":"%s"}""".formatted(token)));
+            hub.handleMessage(session, new TextMessage("""
+                    {"type":"watch","topics":["%s"]}""".formatted(LiveTopics.match(match))));
+
+            operation("block").andExpect(status().isNoContent());
+
+            verify(session)
+                    .sendMessage(argThat(m -> m.getPayload().toString().contains("\"changed\"")
+                            && m.getPayload().toString().contains(LiveTopics.match(match))));
+        } finally {
+            hub.afterConnectionClosed(session, CloseStatus.NORMAL);
+        }
+    }
+
+    // Read before getting the row, as blocking does to stop the clocks: another block may have won it.
+    @Test
+    void blockingSeesWhatWasDoneWhileItWaited() {
+        var blocked = transactions.execute(tx -> {
+            events.findById(eventId).orElseThrow();
+            CompletableFuture.runAsync(() -> jdbc.sql("update event set blocked_at = now() where id = ?")
+                            .param(eventId)
+                            .update())
+                    .join();
+            return lifecycle.block(eventId);
+        });
+
+        assertThat(blocked).isFalse();
+        assertThat(emails.sentTo("club1")).isEmpty();
+    }
+
+    private long remainingMs(UUID match) throws Exception {
+        var body = call(get("/api/v1/matches/" + match), "club1")
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        return JsonPath.<Number>read(body, "$.remainingMs").longValue();
     }
 
     @Test

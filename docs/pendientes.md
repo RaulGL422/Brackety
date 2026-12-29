@@ -23,9 +23,6 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 - [ ] Pantalla de la grada: ¿saltar sola al combate nuevo del tapiz? Hoy, con botón.
 - [ ] «Duplicar evento»: salía en la propuesta de eventos y no está hecho. ¿Sigue haciendo falta con el asistente?
 
-- [ ] Liga con una fase bloqueada (`modulos/superadmin-eventos.md`): ¿se puede cerrar o entregar sus premios desde otra fase? Hoy sí (propuesta: dejarlo).
-- [ ] Bloquear con un combate en curso: el reloj sigue corriendo y el tiempo se pierde. ¿Pararlo al bloquear? (propuesta: sí).
-
 ### Técnicas y diseño
 - [ ] Reglas del backend sin cumplir (`producto/auditoria-codigo.md`, punto 8): ¿paginación solo en listados del superadmin?
 - [ ] Diseño: ¿color de acento solo para navegación y enlaces? (`producto/diseno-revision.md`).
