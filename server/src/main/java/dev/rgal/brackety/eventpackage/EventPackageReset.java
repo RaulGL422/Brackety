@@ -26,8 +26,8 @@ public class EventPackageReset {
 
     // Whoever points to another goes first; the rest goes with them (on delete cascade). Not truncate: it would also
     // empty the tables that outlive an event, as the users' reports.
-    private static final List<String> WIPED =
-            List.of("fight_match", "fight_group", "team", "participant", "event_category", "event", "league");
+    private static final List<String> WIPED = List.of(
+            "fight_match", "fight_group", "team", "participant", "event_category", "event_draft", "event", "league");
 
     private final EventPackageService packages;
     private final JdbcClient jdbc;
@@ -60,6 +60,8 @@ public class EventPackageReset {
             throw new UncheckedIOException(
                     "Cannot read the event package " + packageName().orElseThrow(), e);
         }
+        // Whoever adds to an event meanwhile waits for the reset, instead of making it fail halfway.
+        jdbc.sql("select id from event for update").query().listOfRows();
         WIPED.forEach(table -> jdbc.sql("delete from " + table).update());
         var eventId = packages.load(content).eventId();
         log.warn("Event data wiped and package {} loaded again", packageName().orElseThrow());
