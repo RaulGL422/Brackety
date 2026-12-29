@@ -21,10 +21,13 @@ Usuario único definido por variables de entorno + Cloudflare Access. Sin otro r
 - **Reportes**: listado con quién lo envió, tipo, estado y notas.
 
 ## Reportes
-- Se puede reportar: usuario, evento, contenido, error técnico.
-- Campos: tipo, motivo, descripción, autor, objeto reportado, estado (abierto / en revisión / cerrado).
-- Al crear un reporte llega un email a Raul (Resend) y aparece en el panel.
-- El autor ve el estado de su reporte.
+- Se puede reportar un error técnico o un evento en el que se participa. Usuario y contenido, cuando la app tenga algo que reportar de ellos.
+- Los envía cualquiera con sesión, también con acceso por QR (que deja de ver los suyos cuando acaba su acceso). Máximo 10 al día por cuenta.
+- Campos: tipo, motivo (120), descripción (2000), autor, evento, estado (abierto / en revisión / cerrado) y notas (solo del superadmin).
+- Al crear uno llega un email a `SUPERADMIN_EMAIL` con el tipo y el enlace al panel, nunca con lo escrito: puede nombrar a un menor.
+- El autor ve el estado del suyo, no las notas.
+- Se borra un año después de cerrarse; reabrirlo para la cuenta. Si se borra la cuenta del autor (o el evento), el reporte sigue sin nombrarlo.
+- En el portátil del pabellón se quedan en su base de datos: no llegan a la Pi.
 
 ## Datos
 `report`, `admin_audit` (con `reason` desde las operaciones de evento), `verification`.
@@ -37,6 +40,8 @@ Usuario único definido por variables de entorno + Cloudflare Access. Sin otro r
 - `GET /events?page&size` (size 1-100, por defecto 20; más nuevo primero): `items` con tapices, inscritos, grupos, combates terminados y totales; `total`.
 - `GET /events/{id}`: tapices con su encargado, grupos por número con sus combates en orden (lado = nombre o número de equipo, marcador, estado, en revisión).
 - `POST /matches/{id}/reset`, `POST /groups/{id}/dissolve` (204) `POST /events/{id}/clear-competition` (`{groups, teams}`) y `POST /events/{id}/finish` (204), con `{"reason"}` (1-300). Sin motivo, 400 y nada cambia. Inexistente, 404.
+- Reportes del usuario (fuera de `/admin`, con sesión): `POST /api/v1/reports` (`{type: ERROR|EVENT, reason, description, eventId}`; `eventId` solo y siempre con EVENT; evento sin papel en él, 404; más de 10 en 24 h, 409 `TOO_MANY_REPORTS`) y `GET /api/v1/reports` (los 50 últimos suyos). También salen en su exportación de datos.
+- `GET /reports?status&page&size` y `PUT /reports/{id}` (`{status, notes}`, 204): auditoría `REPORT_REVIEWED` con el cambio de estado, sin las notas.
 - Bajo el bloqueo de fila del combate (reiniciar) o del evento (deshacer y vaciar), como el marcador y crear grupo.
 
 ## Pantallas (hecho)
@@ -47,11 +52,19 @@ Usuario único definido por variables de entorno + Cloudflare Access. Sin otro r
 - Detalle (2026-11-12): cada tapiz con su **orden previsto** (desplegable: hora estimada, grupo y combate en el orden en que el recomendador se los daría al encargado si todo va según lo previsto; `MatPlanner` simula todos los tapices a la vez); cada grupo con sus integrantes (fantasma marcado) y los equipos con sus integrantes.
 - Cada operación pide el motivo; vaciar pide además escribir el nombre del evento. Al acabar recarga el detalle y la lista; un 404 recarga y avisa.
 
+## Pantallas de reportes (propuesta)
+Canvas «Reportes: propuesta de pantallas» (https://claude.ai/artifact/QpewCCNqptpWJTdi3iqTVx). No se programan hasta el sí de Raul.
+
+## Por decidir
+- Las preguntas del canvas.
+- Política de privacidad: contar los reportes (qué se guarda, para qué y un año tras cerrarse). Cambiarla sube su versión y pide aceptarla de nuevo a todos: antes de publicar las pantallas.
+
 ## Tests
 Acceso solo con Access y credenciales, auditoría, bloqueo de usuario/evento, flujo de reportes, borrado diferido.
 - Hecho: `AdminUserControllerTest` (búsqueda y páginas, comodines, ficha, suspender cierra la sesión y bloquea la entrada hasta levantarla, borrar y dueño de eventos, motivo obligatorio, solo superadmin, 404); admin `users_screen_test` en 3 tamaños; app: login de una cuenta suspendida.
+- Hecho: `ReportControllerTest` (enviar y ver solo los propios, email sin lo escrito, evento ajeno, límites, 10 al día, acceso por QR, autor borrado, purga al año y reabrir) y `AdminReportControllerTest` (lista, cerrar y reabrir, notas privadas, solo superadmin).
 - Hecho: `AdminMetricsControllerTest` (cifras, todos los perfiles aunque estén a 0, marcador en la actividad sin paradas automáticas, solo superadmin); admin `dashboard_screen_test` en 3 tamaños (cifras, avisos con icono, actualizar).
 - Hecho: `AdminEventControllerTest` (lista paginada y límites, detalle, reiniciar y volver a empezar, deshacer y reagrupar, vaciar conservando inscritos y numerando desde 1, motivo obligatorio, solo superadmin, 404). Admin: `events_screen_test` en 3 tamaños (lista, detalle, reiniciar, cancelar, deshacer, vaciar con nombre, 404, páginas).
 
 ## Estado
-En curso: operaciones de evento (#64), métricas (#67) y usuarios (2026-11-10, rama `feat/superadmin-users`). Faltan resto de eventos (bloquear, modificar, borrar) y reportes.
+En curso: operaciones de evento (#64), métricas (#67), usuarios (#68) y servidor de reportes. Faltan las pantallas de reportes y el resto de eventos (bloquear, modificar, borrar).

@@ -52,6 +52,11 @@ public class AdminAuditLog {
         save(AdminAudit.Action.SUPPORT_CHANGED, accountId, (enabled ? "on: " : "off: ") + reason);
     }
 
+    @Transactional
+    public void reportReviewed(UUID reportId, String change) {
+        save(AdminAudit.Action.REPORT_REVIEWED, reportId, change);
+    }
+
     /** {@code what}: the change, as "group moved to mat 2". */
     @Transactional
     public void control(UUID target, String what) {

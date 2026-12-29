@@ -1918,6 +1918,7 @@
   "staffErrorAlready": "Ya tiene ese papel en el evento.",
   "staffErrorTooSoon": "Espera un minuto antes de reenviarla.",
   "staffErrorTooMany": "Demasiadas invitaciones pendientes: anula alguna.",
+  "reportErrorTooMany": "Has enviado demasiados reportes hoy. Vuelve a intentarlo mañana.",
   "staffErrorOnMat": "Quítale antes de su tapiz.",
   "invitationTitle": "Invitación",
   "invitationFrom": "{organizer} te invita como {role} a:",

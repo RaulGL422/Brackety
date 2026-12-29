@@ -3989,6 +3989,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffErrorTooMany => 'Too many pending invitations: cancel some.';
 
   @override
+  String get reportErrorTooMany =>
+      'You have sent too many reports today. Try again tomorrow.';
+
+  @override
   String get staffErrorOnMat => 'Take them off their mat first.';
 
   @override

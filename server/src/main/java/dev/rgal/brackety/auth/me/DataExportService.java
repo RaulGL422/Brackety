@@ -11,8 +11,11 @@ import dev.rgal.brackety.auth.dto.DataExport.AccountData;
 import dev.rgal.brackety.auth.dto.DataExport.ConsentData;
 import dev.rgal.brackety.auth.dto.DataExport.IdentityData;
 import dev.rgal.brackety.auth.dto.DataExport.ProfileData;
+import dev.rgal.brackety.auth.dto.DataExport.ReportData;
 import java.time.Clock;
+import java.util.List;
 import java.util.UUID;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +27,7 @@ class DataExportService {
     private final ProfileRepository profiles;
     private final IdentityRepository identities;
     private final ConsentRepository consents;
+    private final JdbcClient jdbc;
     private final Clock clock;
 
     DataExportService(
@@ -31,11 +35,13 @@ class DataExportService {
             ProfileRepository profiles,
             IdentityRepository identities,
             ConsentRepository consents,
+            JdbcClient jdbc,
             Clock clock) {
         this.accounts = accounts;
         this.profiles = profiles;
         this.identities = identities;
         this.consents = consents;
+        this.jdbc = jdbc;
         this.clock = clock;
     }
 
@@ -61,6 +67,22 @@ class DataExportService {
                         .toList(),
                 consents.findByAccountId(accountId).stream()
                         .map(c -> new ConsentData(c.getDocument().name(), c.getVersion(), c.getAcceptedAt()))
-                        .toList());
+                        .toList(),
+                reports(accountId));
+    }
+
+    // By SQL: the reports feature depends on this one.
+    private List<ReportData> reports(UUID accountId) {
+        return jdbc.sql("""
+                        select type, reason, description, status, created_at from report
+                        where account_id = ? order by created_at""")
+                .param(accountId)
+                .query((rs, n) -> new ReportData(
+                        rs.getString("type"),
+                        rs.getString("reason"),
+                        rs.getString("description"),
+                        rs.getString("status"),
+                        rs.getTimestamp("created_at").toInstant()))
+                .list();
     }
 }

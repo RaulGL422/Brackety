@@ -6306,6 +6306,12 @@ abstract class AppLocalizations {
   /// **'Demasiadas invitaciones pendientes: anula alguna.'**
   String get staffErrorTooMany;
 
+  /// No description provided for @reportErrorTooMany.
+  ///
+  /// In es, this message translates to:
+  /// **'Has enviado demasiados reportes hoy. Vuelve a intentarlo mañana.'**
+  String get reportErrorTooMany;
+
   /// No description provided for @staffErrorOnMat.
   ///
   /// In es, this message translates to:

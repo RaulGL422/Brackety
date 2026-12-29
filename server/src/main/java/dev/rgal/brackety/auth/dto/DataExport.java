@@ -15,7 +15,8 @@ public record DataExport(
         AccountData account,
         List<ProfileData> profiles,
         List<IdentityData> identities,
-        List<ConsentData> consents) {
+        List<ConsentData> consents,
+        List<ReportData> reports) {
 
     public record AccountData(
             String email,
@@ -34,4 +35,6 @@ public record DataExport(
     public record IdentityData(String provider, String email, Instant linkedAt) {}
 
     public record ConsentData(String document, String version, Instant acceptedAt) {}
+
+    public record ReportData(String type, String reason, String description, String status, Instant createdAt) {}
 }

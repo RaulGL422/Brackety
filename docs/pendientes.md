@@ -23,7 +23,7 @@ Lo que espera a alguien, ordenado por quién tiene que actuar. Lo hecho se borra
 - [ ] Montar el evento, lo que queda (`producto/montar-evento.md`): comprobación 7 de la franja (liga, reinscribir); «Todas las edades» se guarda en español y en inglés se ve así; tests de servidor de `TESTS_IN_USE` con grupos, «Todas las edades» con grupos, opciones en la jornada 2 y `privacyContact` falso.
 - [ ] Foto de perfil (Raul, 2026-11-26): poder ponerla en la cuenta (hoy, iniciales). Las fotos nunca son públicas (`06-legal-rgpd.md`): ¿quién la ve? ¿y en perfiles de menores?
 - [ ] Gestión del club (`producto/gestion-club.md`): ¿se amplía el alcance? Si se cobra o factura: forma jurídica, asesor y contratos.
-
+- [ ] Reportes: pantallas y privacidad (`modulos/superadmin-reportes.md`, «Por decidir»).
 - [ ] Permisos nuevos (Raul, 2026-12-14, más adelante): «Marcar pagado» (`modulos/inscripciones.md`) y «Gestionar permisos de otros» (delegación de un nivel, `modulos/ayudantes-permisos.md`).
 ### Técnicas y diseño
 - [ ] Reglas del backend sin cumplir (`producto/auditoria-codigo.md`, punto 8): ¿borrado lógico de eventos? ¿paginación solo en listados del superadmin?
@@ -69,7 +69,7 @@ Todo está fusionado; falta comprobarlo en debug o en la Pi.
 - [ ] Resend: API key y remitente verificado en `rgal.dev`.
 - [ ] Android: canal para descargar el APK; entonces la actualización obligatoria enlaza a él (`01-arquitectura.md`).
 - [ ] Google Cloud: OAuth client IDs (web y Android, SHA-1 de debug y release) en `GOOGLE_CLIENT_ID`.
-- [ ] Antes del 13-12: comprar el SSD y pasar la BD (hoy en la SD); clave age guardada fuera de la Pi; copias cada hora a Google Drive (`09-despliegue-backups.md`). Neon, descartado de momento (`decisiones.md`).
+- [ ] Antes del 13-12: comprar el SSD y pasar la BD (hoy en la SD); clave age guardada fuera de la Pi; copias cada hora a Google Drive (`09-despliegue-backups.md`).
 - [ ] Keystore propio para la APK (hoy firma con la clave debug).
 - [ ] Antes del lanzamiento: revisión legal profesional, Google Play (12 testers × 14 días), marca "Brackety" en OEPM.
 - [ ] Móvil de pruebas: autorizar la depuración USB.

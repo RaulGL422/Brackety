@@ -23,6 +23,7 @@ GET /api/v1/admin/events | superadmin
 GET /api/v1/admin/events/{eventId} | superadmin
 GET /api/v1/admin/metrics | superadmin
 GET /api/v1/admin/organizers | superadmin
+GET /api/v1/admin/reports | superadmin
 GET /api/v1/admin/users | superadmin
 GET /api/v1/admin/users/{accountId} | superadmin
 GET /api/v1/drafts | outsider mat_manager grouper club
@@ -78,6 +79,7 @@ GET /api/v1/mats/{matId}/board | mat_manager club
 GET /api/v1/me | outsider temporary mat_manager grouper club
 GET /api/v1/me/export | -
 GET /api/v1/me/identities | outsider mat_manager grouper club
+GET /api/v1/reports | outsider temporary mat_manager grouper club
 PATCH /api/v1/events/{eventId}/documents/{documentId} | club | {"name":"Plano","description":"","audience":[]}
 PATCH /api/v1/me | outsider mat_manager grouper club
 POST /api/v1/admin/auth/login | superadmin
@@ -149,11 +151,13 @@ POST /api/v1/me/email | outsider mat_manager grouper club
 POST /api/v1/me/identities/google | outsider mat_manager grouper club
 POST /api/v1/me/profiles | outsider mat_manager grouper club
 POST /api/v1/me/reauth | outsider mat_manager grouper club
+POST /api/v1/reports | outsider temporary mat_manager grouper club | {"type":"ERROR","reason":"No carga","description":"En blanco"}
 PUT /api/v1/drafts/{id} | - | {"title":"Borrador","content":{"step":1}}
 PUT /api/v1/events/{eventId}/exports/presets/{preset} | club | {"sheet":"standings","columns":["firstName"]}
 PUT /api/v1/admin/events/{eventId}/control/groups/{groupId}/mat | superadmin
 PUT /api/v1/admin/events/{eventId}/control/groups/{groupId}/order | superadmin
 PUT /api/v1/admin/events/{eventId}/control/matches/{matchId}/mat | superadmin
+PUT /api/v1/admin/reports/{reportId} | superadmin | {"status":"IN_REVIEW","notes":""}
 PUT /api/v1/events/{eventId}/categories | club | {"categories":[{"id":"{categoryId}","name":"4-6","minAge":4,"maxAge":6,"format":"INDIVIDUAL"}]}
 PUT /api/v1/events/{eventId}/control/groups/{groupId}/mat | club | {"matId":"{mat2Id}"}
 PUT /api/v1/events/{eventId}/control/groups/{groupId}/order | club | {"matchIds":["{matchId}"]}

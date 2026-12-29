@@ -58,7 +58,7 @@ Estados: **pendiente** · **en curso** · **en pruebas** (hecho; falta la prueba
 | `offline` | pendiente | Adelanto de la F1 (marcador, web del pabellón) en pruebas |
 | `ranking` | pendiente | Adelantado: global opcional (#123), CSV y PDF por categoría, nombres de archivo (#132) |
 | `notificaciones` | pendiente | Propuesta de correos a Raul |
-| `superadmin-reportes` | en curso | Operaciones de evento, métricas y usuarios; faltan reportes |
+| `superadmin-reportes` | en curso | Eventos, métricas y usuarios; servidor de reportes (`feat/superadmin-reportes`), faltan sus pantallas |
 
 ## Fuera de los módulos
 | Qué | Doc | Estado |

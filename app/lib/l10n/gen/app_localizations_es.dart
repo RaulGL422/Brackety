@@ -4033,6 +4033,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Demasiadas invitaciones pendientes: anula alguna.';
 
   @override
+  String get reportErrorTooMany =>
+      'Has enviado demasiados reportes hoy. Vuelve a intentarlo mañana.';
+
+  @override
   String get staffErrorOnMat => 'Quítale antes de su tapiz.';
 
   @override

@@ -112,6 +112,7 @@ String? errorCodeMessage(AppLocalizations l10n, String? code) => switch (code) {
   'TOO_MANY_DRAFTS' => l10n.errorTooManyDrafts,
   'TOO_MANY_INVITATIONS' => l10n.staffErrorTooMany,
   'TOO_MANY_QR_ACCESSES' => l10n.qrAccessTooMany,
+  'TOO_MANY_REPORTS' => l10n.reportErrorTooMany,
   'UNKNOWN_CATEGORY' => l10n.errorUnknownCategory,
   'UNKNOWN_TEST' => l10n.errorUnknownTest,
   'WILDCARDS_OFF' => l10n.errorWildcardsOff,
