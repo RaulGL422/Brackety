@@ -91,10 +91,10 @@ public class EventLifecycle {
                 .filter(e -> e.deletesOn(clock.getZone()) != null)
                 .orElseThrow(EventException::notFound);
         if (!events.isOwnerActive(eventId)) {
-            throw EventException.invalid("Its owner's account is deleted.");
+            throw EventException.conflict("OWNER_DELETED", "Its owner's account is deleted.");
         }
         if (events.existsByLeagueIdAndPhaseNumber(event.getLeagueId(), event.getPhaseNumber())) {
-            throw EventException.invalid("The league already has another phase with its number.");
+            throw EventException.conflict("PHASE_TAKEN", "The league already has another phase with its number.");
         }
         event.restore();
         emails.send(event, "email.event-restored");

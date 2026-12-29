@@ -1217,7 +1217,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventColumnOwner.
   ///
   /// In es, this message translates to:
-  /// **'Organizador'**
+  /// **'Dueño'**
   String get eventColumnOwner;
 
   /// No description provided for @eventColumnMats.
@@ -1285,12 +1285,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Volver a los eventos'**
   String get eventBack;
-
-  /// No description provided for @eventEntries.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 inscrito} other{{count} inscritos}}'**
-  String eventEntries(int count);
 
   /// No description provided for @eventMats.
   ///
@@ -1466,12 +1460,6 @@ abstract class AppLocalizations {
   /// **'Finalizado a la fuerza; queda en la auditoría.'**
   String get eventForceFinished;
 
-  /// No description provided for @eventFinished.
-  ///
-  /// In es, this message translates to:
-  /// **'Evento finalizado'**
-  String get eventFinished;
-
   /// No description provided for @reasonLabel.
   ///
   /// In es, this message translates to:
@@ -1481,7 +1469,7 @@ abstract class AppLocalizations {
   /// No description provided for @reasonHelper.
   ///
   /// In es, this message translates to:
-  /// **'Queda guardado en la auditoría.'**
+  /// **'Solo lo ves tú: queda en la auditoría.'**
   String get reasonHelper;
 
   /// No description provided for @typeToConfirm.
@@ -2383,6 +2371,270 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{date}, {time}'**
   String reportDate(DateTime date, DateTime time);
+
+  /// No description provided for @eventColumnState.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get eventColumnState;
+
+  /// No description provided for @eventStateNotStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin empezar'**
+  String get eventStateNotStarted;
+
+  /// No description provided for @eventStateInProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'En curso'**
+  String get eventStateInProgress;
+
+  /// No description provided for @eventStateFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizado'**
+  String get eventStateFinished;
+
+  /// No description provided for @eventStateBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueado'**
+  String get eventStateBlocked;
+
+  /// No description provided for @eventStateDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra el {date}'**
+  String eventStateDeleted(DateTime date);
+
+  /// No description provided for @eventEntriesInMats.
+  ///
+  /// In es, this message translates to:
+  /// **'{entries}, en {mats, plural, =1{1 tapiz} other{{mats} tapices}}'**
+  String eventEntriesInMats(int entries, int mats);
+
+  /// No description provided for @eventCuts.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios que cortan el evento'**
+  String get eventCuts;
+
+  /// No description provided for @eventBlockedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueado desde el {date}.'**
+  String eventBlockedTitle(DateTime date);
+
+  /// No description provided for @eventBlockedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El club y su equipo solo pueden consultarlo.'**
+  String get eventBlockedBody;
+
+  /// No description provided for @eventDeletedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrado. Se borra del todo el {date}.'**
+  String eventDeletedTitle(DateTime date);
+
+  /// No description provided for @eventDeletedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie más lo ve. Hasta ese día puedes recuperarlo con todos sus datos.'**
+  String get eventDeletedBody;
+
+  /// No description provided for @eventBlock.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear'**
+  String get eventBlock;
+
+  /// No description provided for @eventBlockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Bloquear {name}?'**
+  String eventBlockTitle(Object name);
+
+  /// No description provided for @eventBlockBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El club y su equipo podrán verlo, pero no cambiar nada, tampoco el marcador. Le llega un correo al dueño, sin el motivo.'**
+  String get eventBlockBody;
+
+  /// No description provided for @eventBlockDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento bloqueado.'**
+  String get eventBlockDone;
+
+  /// No description provided for @eventBlockFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha bloqueado.'**
+  String get eventBlockFailed;
+
+  /// No description provided for @eventUnblock.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear'**
+  String get eventUnblock;
+
+  /// No description provided for @eventUnblockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Desbloquear {name}?'**
+  String eventUnblockTitle(Object name);
+
+  /// No description provided for @eventUnblockBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El club y su equipo podrán volver a cambiarlo. Le llega un correo al dueño, sin el motivo.'**
+  String get eventUnblockBody;
+
+  /// No description provided for @eventUnblockDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento desbloqueado.'**
+  String get eventUnblockDone;
+
+  /// No description provided for @eventUnblockFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha desbloqueado.'**
+  String get eventUnblockFailed;
+
+  /// No description provided for @eventDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar el evento'**
+  String get eventDelete;
+
+  /// No description provided for @eventDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar {name}?'**
+  String eventDeleteTitle(Object name);
+
+  /// No description provided for @eventDeleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Desaparece para el club y su equipo al momento. Se borra del todo a los 30 días, con sus inscritos y resultados. Hasta entonces puedes recuperarlo. Le llega un correo al dueño, sin el motivo.'**
+  String get eventDeleteBody;
+
+  /// No description provided for @eventDeleteDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento borrado.'**
+  String get eventDeleteDone;
+
+  /// No description provided for @eventDeleteFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha borrado.'**
+  String get eventDeleteFailed;
+
+  /// No description provided for @eventRestore.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperar el evento'**
+  String get eventRestore;
+
+  /// No description provided for @eventRestoreTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Recuperar {name}?'**
+  String eventRestoreTitle(Object name);
+
+  /// No description provided for @eventRestoreBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El club y su equipo vuelven a verlo con todos sus datos. Le llega un correo al dueño, sin el motivo.'**
+  String get eventRestoreBody;
+
+  /// No description provided for @eventRestoreDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento recuperado.'**
+  String get eventRestoreDone;
+
+  /// No description provided for @eventRestoreFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha recuperado.'**
+  String get eventRestoreFailed;
+
+  /// No description provided for @eventPhaseTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'La liga ya tiene otra fase con ese número. Borra esa antes si quieres recuperar esta.'**
+  String get eventPhaseTaken;
+
+  /// No description provided for @eventOwnerDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'La cuenta de su dueño está borrada.'**
+  String get eventOwnerDeleted;
+
+  /// No description provided for @eventChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Corregir datos'**
+  String get eventChange;
+
+  /// No description provided for @eventChangeSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get eventChangeSave;
+
+  /// No description provided for @eventChangeDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios guardados.'**
+  String get eventChangeDone;
+
+  /// No description provided for @eventChangeFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se han guardado los cambios.'**
+  String get eventChangeFailed;
+
+  /// No description provided for @eventChangeInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa cuenta no puede tener eventos: elige otra cuenta de club activa.'**
+  String get eventChangeInvalid;
+
+  /// No description provided for @eventDateLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede cambiar: ya hay grupos, y la edad de cada uno depende de ella.'**
+  String get eventDateLocked;
+
+  /// No description provided for @eventOwnerChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambia de dueño.'**
+  String get eventOwnerChange;
+
+  /// No description provided for @eventOwnerChangeBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{old} deja de ver el evento.'**
+  String eventOwnerChangeBody(Object old);
+
+  /// No description provided for @eventOwnerChangeLeague.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambia de dueño la liga entera.'**
+  String get eventOwnerChangeLeague;
+
+  /// No description provided for @eventOwnerChangeLeagueBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las fases de {league} pasan a {next} y {old} deja de verlas.'**
+  String eventOwnerChangeLeagueBody(Object league, Object next, Object old);
 }
 
 class _AppLocalizationsDelegate

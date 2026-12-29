@@ -130,6 +130,7 @@ class AdminEventLifecycleTest extends AdminApiTestBase {
         call(get("/api/v1/matches/" + match(young, 0, 1)), "arbitro1").andExpect(status().isNotFound());
         call(post("/api/v1/events/" + eventId + "/phase/finish"), "club1").andExpect(status().isNotFound());
         admin(get("/api/v1/admin/events"))
+                .andExpect(jsonPath("$.items[0].phaseState").exists())
                 .andExpect(jsonPath("$.items[0].deletesOn").exists());
         admin(get("/api/v1/admin/events/" + eventId))
                 .andExpect(jsonPath("$.hold.deletesOn").exists());
@@ -192,7 +193,8 @@ class AdminEventLifecycleTest extends AdminApiTestBase {
         phase(2);
         // Its number is taken now.
         admin(post("/api/v1/admin/events/" + second + "/restore").content(REASON))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PHASE_TAKEN"));
 
         clock.advance(Event.DELETION_GRACE);
         purge();

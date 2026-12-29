@@ -123,7 +123,8 @@ class AdminEventService {
             throw EventException.invalid("page from 0, size from 1 to " + MAX_PAGE_SIZE + ".");
         }
         var rows = jdbc.sql("""
-                        select e.id, e.name, e.event_date, a.email, e.blocked_at, e.deleted_at,
+                        select e.id, e.name, e.event_date, a.email, e.started_at, e.finished_at, e.blocked_at,
+                               e.deleted_at,
                                (select count(*) from mat m where m.event_id = e.id) as mat_count,
                                (select count(*) from participant p where p.event_id = e.id) as entry_count,
                                (select count(*) from fight_group g where g.event_id = e.id) as group_count,
@@ -145,6 +146,7 @@ class AdminEventService {
                         rs.getInt("group_count"),
                         rs.getInt("finished_count"),
                         rs.getInt("match_count"),
+                        phaseState(rs),
                         rs.getObject("blocked_at") != null,
                         deletesOn(rs)))
                 .list();
@@ -175,9 +177,7 @@ class AdminEventService {
                         rs.getObject("event_date", LocalDate.class),
                         rs.getString("email"),
                         rs.getInt("entry_count"),
-                        rs.getObject("finished_at") != null
-                                ? PhaseState.FINISHED
-                                : rs.getObject("started_at") == null ? PhaseState.NOT_STARTED : PhaseState.IN_PROGRESS,
+                        phaseState(rs),
                         new Hold(
                                 rs.getObject("owner_account_id", UUID.class),
                                 rs.getString("league"),
@@ -201,6 +201,13 @@ class AdminEventService {
                 mats(eventId, groups, head.hold().deletesOn() != null),
                 groups,
                 teams(eventId));
+    }
+
+    private static PhaseState phaseState(ResultSet rs) throws SQLException {
+        if (rs.getObject("finished_at") != null) {
+            return PhaseState.FINISHED;
+        }
+        return rs.getObject("started_at") == null ? PhaseState.NOT_STARTED : PhaseState.IN_PROGRESS;
     }
 
     private LocalDate deletesOn(ResultSet rs) throws SQLException {

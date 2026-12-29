@@ -28,6 +28,8 @@ class ErrorCodesTranslatedTest {
     // Refused online with the cause's name as the code. AGE is a bad request the app never lets through, and a match
     // in review is refused before as MATCH_IN_REVIEW (IN_REVIEW only waits in the offline queue).
     private static final Set<String> CAUSES_NOT_SENT = Set.of("AGE", "IN_REVIEW");
+    // Only the superadmin restores a deleted event: the panel says why it was refused.
+    private static final Set<String> ONLY_SUPERADMIN = Set.of("OWNER_DELETED", "PHASE_TAKEN");
     private static final Path CAUSES = SOURCES.resolve("dev/rgal/brackety/scoreboard/RejectedOp.java");
 
     @Test
@@ -57,6 +59,7 @@ class ErrorCodesTranslatedTest {
             }
         }
         codes.addAll(causes());
+        codes.removeAll(ONLY_SUPERADMIN);
         return codes;
     }
 

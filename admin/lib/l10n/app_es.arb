@@ -435,7 +435,7 @@
   "eventsEmpty": "Todavía no hay eventos.",
   "eventColumnName": "Evento",
   "eventColumnDate": "Fecha",
-  "eventColumnOwner": "Organizador",
+  "eventColumnOwner": "Dueño",
   "eventColumnMats": "Tapices",
   "eventColumnEntries": "Inscritos",
   "eventColumnGroups": "Grupos",
@@ -447,7 +447,6 @@
   "eventsPrevious": "Anterior",
   "eventsNext": "Siguiente",
   "eventBack": "Volver a los eventos",
-  "eventEntries": "{count, plural, =1{1 inscrito} other{{count} inscritos}}",
   "eventMats": "Tapices",
   "eventMatNoMatManager": "Tapiz {number}: sin encargado",
   "eventMatManager": "Tapiz {number}: {matManager}",
@@ -477,9 +476,8 @@
   "eventForceFinishTitle": "¿Finalizar {name} a la fuerza?",
   "eventForceFinishBody": "Se finaliza aunque haya combates en curso o en revisión: quedan como están, sin jugar. Nadie puede puntuar ni cambiar nada hasta que el club lo reabra.",
   "eventForceFinished": "Finalizado a la fuerza; queda en la auditoría.",
-  "eventFinished": "Evento finalizado",
   "reasonLabel": "Motivo",
-  "reasonHelper": "Queda guardado en la auditoría.",
+  "reasonHelper": "Solo lo ves tú: queda en la auditoría.",
   "typeToConfirm": "Escribe «{name}» para confirmar",
   "eventChanged": "El evento ha cambiado mientras tanto; se ha recargado.",
   "@eventDate": {
@@ -522,13 +520,6 @@
         "type": "int"
       },
       "pages": {
-        "type": "int"
-      }
-    }
-  },
-  "@eventEntries": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -960,6 +951,116 @@
     "placeholders": {
       "date": {"type": "DateTime", "format": "yMMMd"},
       "time": {"type": "DateTime", "format": "Hm"}
+    }
+  },
+  "eventColumnState": "Estado",
+  "eventStateNotStarted": "Sin empezar",
+  "eventStateInProgress": "En curso",
+  "eventStateFinished": "Finalizado",
+  "eventStateBlocked": "Bloqueado",
+  "eventStateDeleted": "Se borra el {date}",
+  "@eventStateDeleted": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "eventEntriesInMats": "{entries}, en {mats, plural, =1{1 tapiz} other{{mats} tapices}}",
+  "@eventEntriesInMats": {
+    "placeholders": {
+      "entries": {
+        "type": "int"
+      },
+      "mats": {
+        "type": "int"
+      }
+    }
+  },
+  "eventCuts": "Cambios que cortan el evento",
+  "eventBlockedTitle": "Bloqueado desde el {date}.",
+  "@eventBlockedTitle": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "eventBlockedBody": "El club y su equipo solo pueden consultarlo.",
+  "eventDeletedTitle": "Borrado. Se borra del todo el {date}.",
+  "@eventDeletedTitle": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "eventDeletedBody": "Nadie más lo ve. Hasta ese día puedes recuperarlo con todos sus datos.",
+  "eventBlock": "Bloquear",
+  "eventBlockTitle": "¿Bloquear {name}?",
+  "@eventBlockTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "eventBlockBody": "El club y su equipo podrán verlo, pero no cambiar nada, tampoco el marcador. Le llega un correo al dueño, sin el motivo.",
+  "eventBlockDone": "Evento bloqueado.",
+  "eventBlockFailed": "No se ha bloqueado.",
+  "eventUnblock": "Desbloquear",
+  "eventUnblockTitle": "¿Desbloquear {name}?",
+  "@eventUnblockTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "eventUnblockBody": "El club y su equipo podrán volver a cambiarlo. Le llega un correo al dueño, sin el motivo.",
+  "eventUnblockDone": "Evento desbloqueado.",
+  "eventUnblockFailed": "No se ha desbloqueado.",
+  "eventDelete": "Borrar el evento",
+  "eventDeleteTitle": "¿Borrar {name}?",
+  "@eventDeleteTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "eventDeleteBody": "Desaparece para el club y su equipo al momento. Se borra del todo a los 30 días, con sus inscritos y resultados. Hasta entonces puedes recuperarlo. Le llega un correo al dueño, sin el motivo.",
+  "eventDeleteDone": "Evento borrado.",
+  "eventDeleteFailed": "No se ha borrado.",
+  "eventRestore": "Recuperar el evento",
+  "eventRestoreTitle": "¿Recuperar {name}?",
+  "@eventRestoreTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "eventRestoreBody": "El club y su equipo vuelven a verlo con todos sus datos. Le llega un correo al dueño, sin el motivo.",
+  "eventRestoreDone": "Evento recuperado.",
+  "eventRestoreFailed": "No se ha recuperado.",
+  "eventPhaseTaken": "La liga ya tiene otra fase con ese número. Borra esa antes si quieres recuperar esta.",
+  "eventOwnerDeleted": "La cuenta de su dueño está borrada.",
+  "eventChange": "Corregir datos",
+  "eventChangeSave": "Guardar cambios",
+  "eventChangeDone": "Cambios guardados.",
+  "eventChangeFailed": "No se han guardado los cambios.",
+  "eventChangeInvalid": "Esa cuenta no puede tener eventos: elige otra cuenta de club activa.",
+  "eventDateLocked": "No se puede cambiar: ya hay grupos, y la edad de cada uno depende de ella.",
+  "eventOwnerChange": "Cambia de dueño.",
+  "eventOwnerChangeBody": "{old} deja de ver el evento.",
+  "@eventOwnerChangeBody": {
+    "placeholders": {
+      "old": {}
+    }
+  },
+  "eventOwnerChangeLeague": "Cambia de dueño la liga entera.",
+  "eventOwnerChangeLeagueBody": "Todas las fases de {league} pasan a {next} y {old} deja de verlas.",
+  "@eventOwnerChangeLeagueBody": {
+    "placeholders": {
+      "league": {},
+      "next": {},
+      "old": {}
     }
   }
 }

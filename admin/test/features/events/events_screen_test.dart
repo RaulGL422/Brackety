@@ -1,5 +1,6 @@
 import 'package:brackety_admin/features/events/data/events_api.dart';
 import 'package:brackety_admin/features/events/state/events_controller.dart';
+import 'package:brackety_admin/features/events/ui/event_state_tag.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,7 +105,8 @@ class FakeEventsApi implements EventsApi {
     date: DateTime(2026, 11, 14),
     ownerEmail: 'club1',
     entries: 75,
-    finished: finished,
+    phase: finished ? EventPhase.finished : EventPhase.inProgress,
+    hold: const EventHold(ownerAccountId: 'c1'),
     mats: [
       AdminMat(
         id: 'm1',
@@ -228,6 +230,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// The mats and groups are under what can be done to the event.
+  Future<void> scrollTo(WidgetTester tester, Finder finder) async {
+    for (var i = 0; i < 20 && finder.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(ListView).first, const Offset(0, -200));
+      await tester.pump();
+    }
+    await tester.ensureVisible(finder.first);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> giveReason(WidgetTester tester, String reason) async {
     await tester.enterText(
       find
@@ -250,6 +262,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       await openDetail(tester);
+      await scrollTo(tester, find.text('Mat 1: arbitro1'));
       expect(find.text('Mat 1: arbitro1'), findsOneWidget);
       expect(find.text('Mat 2: no mat manager'), findsOneWidget);
       expect(find.text('Group 1, 4-6'), findsOneWidget);
@@ -334,6 +347,7 @@ void main() {
       await openDetail(tester);
 
       // One "Restart" per group: only the finished matches.
+      await scrollTo(tester, find.text('Restart'));
       expect(find.text('Restart'), findsNWidgets(2));
       await tester.tap(find.text('Restart').first);
       await tester.pumpAndSettle();
@@ -359,6 +373,7 @@ void main() {
     final api = await open(tester);
     await openDetail(tester);
 
+    await scrollTo(tester, find.byTooltip('Change'));
     await tester.tap(find.byTooltip('Change').first);
     await tester.pumpAndSettle();
     await tapText(tester, 'Let it start without waiting for the rest');
@@ -439,7 +454,7 @@ void main() {
         overrides: [eventsApiProvider.overrideWithValue(api)],
       );
       await openDetail(tester);
-      await tester.ensureVisible(find.text('Mat 2: out of use'));
+      await scrollTo(tester, find.text('Mat 2: out of use'));
       await tester.tap(find.text('Mat 2: out of use'));
       await tester.pumpAndSettle();
 
@@ -549,7 +564,13 @@ void main() {
       find.text('Force finished; it stays in the audit log.'),
       findsOneWidget,
     );
-    expect(find.text('Event finished'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(EventStateTag),
+        matching: find.text('Finished'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Force finish'), findsNothing);
   });
 
@@ -608,6 +629,7 @@ void main() {
     await openDetail(tester);
     api.error = dioError(404);
 
+    await scrollTo(tester, find.text('Restart'));
     await tester.tap(find.text('Restart').first);
     await tester.pumpAndSettle();
     await giveReason(tester, 'Prueba');

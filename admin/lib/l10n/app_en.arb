@@ -287,7 +287,7 @@
   "eventsEmpty": "No events yet.",
   "eventColumnName": "Event",
   "eventColumnDate": "Date",
-  "eventColumnOwner": "Organizer",
+  "eventColumnOwner": "Owner",
   "eventColumnMats": "Mats",
   "eventColumnEntries": "Entries",
   "eventColumnGroups": "Groups",
@@ -299,7 +299,6 @@
   "eventsPrevious": "Previous",
   "eventsNext": "Next",
   "eventBack": "Back to the events",
-  "eventEntries": "{count, plural, =1{1 entry} other{{count} entries}}",
   "eventMats": "Mats",
   "eventMatNoMatManager": "Mat {number}: no mat manager",
   "eventMatManager": "Mat {number}: {matManager}",
@@ -329,9 +328,8 @@
   "eventForceFinishTitle": "Force {name} to finish?",
   "eventForceFinishBody": "It finishes even with matches in progress or in review: they stay as they are, unplayed. Nobody can score or change anything until the club reopens it.",
   "eventForceFinished": "Force finished; it stays in the audit log.",
-  "eventFinished": "Event finished",
   "reasonLabel": "Reason",
-  "reasonHelper": "It is kept in the audit.",
+  "reasonHelper": "Only you see it: it stays in the audit.",
   "typeToConfirm": "Type \"{name}\" to confirm",
   "eventChanged": "The event changed meanwhile; it has been reloaded.",
   "metricsAt": "Data as of {time}",
@@ -562,5 +560,115 @@
   "reportSave": "Save changes",
   "reportSaved": "Changes saved.",
   "reportGone": "This report no longer exists.",
-  "reportDate": "{date}, {time}"
+  "reportDate": "{date}, {time}",
+  "eventColumnState": "State",
+  "eventStateNotStarted": "Not started",
+  "eventStateInProgress": "In progress",
+  "eventStateFinished": "Finished",
+  "eventStateBlocked": "Blocked",
+  "eventStateDeleted": "Deleted for good on {date}",
+  "@eventStateDeleted": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "eventEntriesInMats": "{entries}, on {mats, plural, =1{1 mat} other{{mats} mats}}",
+  "@eventEntriesInMats": {
+    "placeholders": {
+      "entries": {
+        "type": "int"
+      },
+      "mats": {
+        "type": "int"
+      }
+    }
+  },
+  "eventCuts": "Changes that cut the event short",
+  "eventBlockedTitle": "Blocked since {date}.",
+  "@eventBlockedTitle": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "eventBlockedBody": "The club and its team can only look at it.",
+  "eventDeletedTitle": "Deleted. It goes for good on {date}.",
+  "@eventDeletedTitle": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "eventDeletedBody": "Nobody else sees it. Until that day you can restore it with all its data.",
+  "eventBlock": "Block",
+  "eventBlockTitle": "Block {name}?",
+  "@eventBlockTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "eventBlockBody": "The club and its team can see it but change nothing, not even the scoreboard. Its owner gets an email, without the reason.",
+  "eventBlockDone": "Event blocked.",
+  "eventBlockFailed": "It was not blocked.",
+  "eventUnblock": "Unblock",
+  "eventUnblockTitle": "Unblock {name}?",
+  "@eventUnblockTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "eventUnblockBody": "The club and its team can change it again. Its owner gets an email, without the reason.",
+  "eventUnblockDone": "Event unblocked.",
+  "eventUnblockFailed": "It was not unblocked.",
+  "eventDelete": "Delete the event",
+  "eventDeleteTitle": "Delete {name}?",
+  "@eventDeleteTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "eventDeleteBody": "It disappears for the club and its team at once. After 30 days it goes for good, with its entries and results. Until then you can restore it. Its owner gets an email, without the reason.",
+  "eventDeleteDone": "Event deleted.",
+  "eventDeleteFailed": "It was not deleted.",
+  "eventRestore": "Restore the event",
+  "eventRestoreTitle": "Restore {name}?",
+  "@eventRestoreTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "eventRestoreBody": "The club and its team see it again with all its data. Its owner gets an email, without the reason.",
+  "eventRestoreDone": "Event restored.",
+  "eventRestoreFailed": "It was not restored.",
+  "eventPhaseTaken": "The league already has another phase with that number. Delete that one first to restore this one.",
+  "eventOwnerDeleted": "Its owner's account is deleted.",
+  "eventChange": "Correct its data",
+  "eventChangeSave": "Save changes",
+  "eventChangeDone": "Changes saved.",
+  "eventChangeFailed": "The changes were not saved.",
+  "eventChangeInvalid": "That account cannot have events: choose another active club account.",
+  "eventDateLocked": "It cannot change: there are groups already, and everyone's age depends on it.",
+  "eventOwnerChange": "It changes owner.",
+  "eventOwnerChangeBody": "{old} no longer sees the event.",
+  "@eventOwnerChangeBody": {
+    "placeholders": {
+      "old": {}
+    }
+  },
+  "eventOwnerChangeLeague": "The whole league changes owner.",
+  "eventOwnerChangeLeagueBody": "Every phase of {league} goes to {next}, and {old} no longer sees them.",
+  "@eventOwnerChangeLeagueBody": {
+    "placeholders": {
+      "league": {},
+      "next": {},
+      "old": {}
+    }
+  }
 }

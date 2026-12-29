@@ -27,6 +27,7 @@ public final class AdminEventDtos {
             int groups,
             int matchesFinished,
             int matches,
+            PhaseState phaseState,
             boolean blocked,
             LocalDate deletesOn) {}
 
