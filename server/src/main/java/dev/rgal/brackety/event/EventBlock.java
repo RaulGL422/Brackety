@@ -38,25 +38,31 @@ public class EventBlock implements HandlerInterceptor {
         }
         var eventId = uuid(variables.get("eventId"));
         var matchId = uuid(variables.get("matchId"));
-        if ((eventId != null || matchId != null)
-                && isBlocked(eventId, matchId, uuid(request.getUserPrincipal().getName()))) {
-            throw blocked();
+        if (eventId != null || matchId != null) {
+            requireOpen(eventId, matchId, uuid(request.getUserPrincipal().getName()));
         }
         return true;
     }
 
-    private boolean isBlocked(UUID eventId, UUID matchId, UUID accountId) {
-        return jdbc.sql("""
-                        select exists (
-                            select 1 from event e join event_staff s on s.event_id = e.id
-                            where e.blocked_at is not null and s.account_id = cast(:account as uuid)
-                              and (e.id = cast(:event as uuid)
-                                   or e.id = (select event_id from fight_match where id = cast(:match as uuid))))""")
+    // A deleted one too, by its own code: it may be restored, and the devices keep what waits to be sent.
+    private void requireOpen(UUID eventId, UUID matchId, UUID accountId) {
+        jdbc
+                .sql("""
+                        select e.deleted_at is not null from event e
+                        where (e.blocked_at is not null or e.deleted_at is not null)
+                          and exists (select 1 from event_staff s
+                                      where s.event_id = e.id and s.account_id = cast(:account as uuid))
+                          and (e.id = cast(:event as uuid)
+                               or e.id = (select event_id from fight_match where id = cast(:match as uuid)))""")
                 .param("account", accountId)
                 .param("event", eventId)
                 .param("match", matchId)
                 .query(Boolean.class)
-                .single();
+                .stream()
+                .findFirst()
+                .ifPresent(deleted -> {
+                    throw deleted ? EventException.conflict("EVENT_DELETED", "The event is deleted.") : blocked();
+                });
     }
 
     /** For the writes whose path does not name the event. */

@@ -130,16 +130,22 @@ public class EventLifecycle {
         staff.flush();
         if (staff.findByEventIdAndAccountId(eventId, previous).isEmpty()) {
             access.clearPermissions(eventId, previous);
-            jdbc.sql("update mat set mat_manager_account_id = null where event_id = ? and mat_manager_account_id = ?")
-                    .params(eventId, previous)
-                    .update();
+            releaseMats(eventId, previous);
         }
+        // The club runs no mat: the settings refuse it.
+        releaseMats(eventId, newOwner);
         // Whoever made the QR accesses must stay while they do, and the previous owner may delete their account.
         jdbc.sql("update temporary_access set created_by = ? where event_id = ? and created_by = ?")
                 .params(newOwner, eventId, previous)
                 .update();
         List<EventOrganization> clubs = eventOrganizations.findWithOrganizationByEventId(eventId);
         clubs.forEach(c -> c.link(organizations.named(newOwner, c.getName(), c.getShortName(), clock.instant())));
+    }
+
+    private void releaseMats(UUID eventId, UUID account) {
+        jdbc.sql("update mat set mat_manager_account_id = null where event_id = ? and mat_manager_account_id = ?")
+                .params(eventId, account)
+                .update();
     }
 
     private Event lock(UUID eventId) {

@@ -72,11 +72,12 @@ class DeletedEventPurge {
                 .param(id)
                 .query(UUID.class)
                 .list();
-        // The accounts let in by QR exist only for the event.
-        jdbc.sql(
-                        "delete from account where temporary and id in (select account_id from temporary_access where event_id = ?)")
-                .param(id)
-                .update();
+        // The accounts let in by QR, but those that went on to another phase.
+        jdbc.sql("""
+                        delete from account a where a.temporary
+                        and exists (select 1 from temporary_access t where t.account_id = a.id and t.event_id = :event)
+                        and not exists (
+                            select 1 from temporary_access t where t.account_id = a.id and t.event_id <> :event)""").param("event", id).update();
         FIRST.forEach(table -> jdbc.sql("delete from " + table + " where event_id = ?")
                 .param(id)
                 .update());

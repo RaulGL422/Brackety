@@ -44,6 +44,25 @@ class StaffInvitationTest extends EventApiTest {
     }
 
     @Test
+    void nobodyJoinsABlockedEvent() throws Exception {
+        invite(ANA, "MAT_MANAGER", "club1").andExpect(status().isCreated());
+        var link = tokenIn(emails.sentTo(ANA).getLast());
+        account(ANA, true);
+        jdbc.sql("update event set blocked_at = now() where id = ?")
+                .param(eventId)
+                .update();
+
+        token("accept", link, ANA)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("EVENT_BLOCKED"));
+
+        jdbc.sql("update event set blocked_at = null where id = ?")
+                .param(eventId)
+                .update();
+        token("accept", link, ANA).andExpect(status().isOk());
+    }
+
+    @Test
     void anInvitedMatManagerAcceptsWithTheirOwnAccountAndGetsAMat() throws Exception {
         invite("Ana.Arbitra@Example.test", "MAT_MANAGER", "club1")
                 .andExpect(status().isCreated())

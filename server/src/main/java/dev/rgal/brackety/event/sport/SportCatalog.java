@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,14 +40,13 @@ public class SportCatalog {
     }
 
     /**
-     * What an account picks from: the official sports and its own, whose name contains {@code search} (case aside; null
+     * What an account picks from: the official sports, its own and those of its events, whose name contains {@code search} (case aside; null
      * or blank: all). «Otro deporte» is not offered, though events that have it keep it.
      */
     @Transactional(readOnly = true)
     public List<SportVersion> visibleTo(UUID accountId, String search) {
         var needle = search == null ? "" : search.strip().toLowerCase(Locale.ROOT);
-        return versions.findLatest().stream()
-                .filter(v -> isVisibleTo(v, accountId))
+        return visibleTo(accountId)
                 .filter(v -> !v.code().equals(OTHER))
                 .filter(v -> v.rules().names().values().stream()
                         .anyMatch(n -> n.toLowerCase(Locale.ROOT).contains(needle)))
@@ -60,8 +60,7 @@ public class SportCatalog {
         if (templates.countByOwnerAccountId(accountId) >= MAX_OWN_SPORTS) {
             throw EventException.conflict("SPORT_LIMIT", "Too many sports of your own.");
         }
-        var taken = versions.findLatest().stream()
-                .filter(v -> isVisibleTo(v, accountId))
+        var taken = visibleTo(accountId)
                 .anyMatch(v -> v.rules().names().values().stream().anyMatch(n -> n.equalsIgnoreCase(clean)));
         if (taken) {
             throw EventException.conflict("SPORT_NAME_TAKEN", "A sport with that name already exists.");
@@ -103,9 +102,12 @@ public class SportCatalog {
         versions.save(new SportVersion(UUID.randomUUID(), template, 1, rules));
     }
 
-    private static boolean isVisibleTo(SportVersion sport, UUID accountId) {
-        var owner = sport.getTemplate().getOwnerAccountId();
-        return owner == null || owner.equals(accountId);
+    private Stream<SportVersion> visibleTo(UUID accountId) {
+        var inUse = versions.findCodesInUseBy(accountId);
+        return versions.findLatest().stream().filter(v -> {
+            var owner = v.getTemplate().getOwnerAccountId();
+            return owner == null || owner.equals(accountId) || inUse.contains(v.code());
+        });
     }
 
     /** The latest version of the sport named {@code code}; refused when there is none. */
@@ -117,13 +119,13 @@ public class SportCatalog {
                 .orElseThrow(() -> EventException.invalid("Unknown sport: " + code));
     }
 
-    /** As {@link #latest(String)}, and it must be an official sport or the account's own, with a scoreboard. */
+    /** As {@link #latest(String)}, and it must be one the account sees, with a scoreboard. */
     @Transactional(readOnly = true)
     public SportVersion playable(String code, UUID accountId) {
-        var sport = latest(code);
-        if (!isVisibleTo(sport, accountId)) {
-            throw EventException.invalid("Unknown sport: " + code);
-        }
+        var sport = visibleTo(accountId)
+                .filter(v -> v.code().equals(code))
+                .findFirst()
+                .orElseThrow(() -> EventException.invalid("Unknown sport: " + code));
         if (!sport.rules().scoreboard()) {
             throw EventException.invalid("That discipline has no scoreboard yet.");
         }

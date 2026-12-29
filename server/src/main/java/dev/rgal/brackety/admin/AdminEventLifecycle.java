@@ -7,6 +7,7 @@ import dev.rgal.brackety.auth.account.ProfileRepository;
 import dev.rgal.brackety.auth.account.ProfileType;
 import dev.rgal.brackety.auth.admin.AdminAuditLog;
 import dev.rgal.brackety.event.EventException;
+import dev.rgal.brackety.event.EventKind;
 import dev.rgal.brackety.event.EventLifecycle;
 import dev.rgal.brackety.event.EventRepository;
 import dev.rgal.brackety.league.LeagueRepository;
@@ -95,6 +96,12 @@ class AdminEventLifecycle {
         }
         if (what.isEmpty()) {
             return;
+        }
+        // A competition is a league of one phase, and «Mis eventos» shows the league's name.
+        if (event.getKind() == EventKind.COMPETITION) {
+            leagues.findById(event.getLeagueId())
+                    .orElseThrow()
+                    .rename(change.name().strip());
         }
         lifecycle.update(eventId, change.name(), change.date());
         if (newOwner) {

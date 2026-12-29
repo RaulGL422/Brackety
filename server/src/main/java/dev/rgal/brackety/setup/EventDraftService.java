@@ -61,6 +61,9 @@ class EventDraftService {
     @Transactional(readOnly = true)
     List<DraftSummary> mine(UUID accountId) {
         return drafts.findByAccountIdOrderByUpdatedAtDesc(accountId).stream()
+                // A phase of an event deleted or handed over cannot be made any more.
+                .filter(d -> d.getEventId() == null
+                        || access.roles(d.getEventId(), accountId).contains(EventRole.CLUB))
                 .map(DraftSummary::of)
                 .toList();
     }

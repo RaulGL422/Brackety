@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import dev.rgal.brackety.event.AllowedWhenBlocked;
 import dev.rgal.brackety.event.Event;
+import dev.rgal.brackety.event.sport.SportCatalog;
 import dev.rgal.brackety.notifications.CapturingEmailSender;
 import java.time.Duration;
 import java.util.List;
@@ -29,7 +30,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 class AdminEventLifecycleTest extends AdminApiTestBase {
 
     private static final String REASON = """
-            {"reason":"Prueba"}""";
+            {"reason":"Motivo secreto"}""";
 
     @Autowired
     CapturingEmailSender emails;
@@ -40,6 +41,9 @@ class AdminEventLifecycleTest extends AdminApiTestBase {
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
     RequestMappingHandlerMapping mappings;
+
+    @Autowired
+    SportCatalog sports;
 
     @BeforeEach
     void noEmails() {
@@ -80,18 +84,18 @@ class AdminEventLifecycleTest extends AdminApiTestBase {
                 .andExpect(status().isNotFound());
         assertThat(emails.sentTo("club1")).hasSize(1);
         assertThat(emails.sentTo("club1").getFirst().subject()).contains("está bloqueado");
-        assertThat(emails.sentTo("club1").getFirst().text()).doesNotContain("Prueba\"");
 
         // Again: nothing new, no second email.
         operation("block").andExpect(status().isNoContent());
         assertThat(emails.sentTo("club1")).hasSize(1);
-        assertThat(audit()).containsExactly("EVENT_BLOCKED Prueba");
+        assertThat(audit()).containsExactly("EVENT_BLOCKED Motivo secreto");
 
         // The superadmin still works on it.
         admin(post("/api/v1/admin/matches/" + match + "/reset").content(REASON)).andExpect(status().isNoContent());
         operation("unblock").andExpect(status().isNoContent());
         matManager(match, "START", null, 0);
-        assertThat(audit()).containsExactly("EVENT_BLOCKED Prueba", "EVENT_UNBLOCKED Prueba");
+        assertThat(audit()).containsExactly("EVENT_BLOCKED Motivo secreto", "EVENT_UNBLOCKED Motivo secreto");
+        noEmailTellsTheReason(2);
     }
 
     @Test
@@ -132,7 +136,12 @@ class AdminEventLifecycleTest extends AdminApiTestBase {
             call(get("/api/v1/events/" + eventId + "/phase"), who).andExpect(status().isNotFound());
         }
         call(get("/api/v1/matches/" + match(young, 0, 1)), "arbitro1").andExpect(status().isNotFound());
-        call(post("/api/v1/events/" + eventId + "/phase/finish"), "club1").andExpect(status().isNotFound());
+        // Its own code: what their devices still have to send waits, since it may be restored.
+        call(post("/api/v1/events/" + eventId + "/phase/finish"), "club1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("EVENT_DELETED"));
+        call(post("/api/v1/events/" + eventId + "/phase/finish"), outsider(), PASSWORD)
+                .andExpect(status().isNotFound());
         admin(get("/api/v1/admin/events"))
                 .andExpect(jsonPath("$.items[0].phaseState").exists())
                 .andExpect(jsonPath("$.items[0].deletesOn").exists());
@@ -150,7 +159,8 @@ class AdminEventLifecycleTest extends AdminApiTestBase {
         assertThat(rows("select count(*) from fight_group where event_id = ?", eventId))
                 .isEqualTo(groups);
         operation("restore").andExpect(status().isNotFound());
-        assertThat(audit()).containsExactly("EVENT_DELETED Prueba", "EVENT_RESTORED Prueba");
+        assertThat(audit()).containsExactly("EVENT_DELETED Motivo secreto", "EVENT_RESTORED Motivo secreto");
+        noEmailTellsTheReason(2);
     }
 
     @Test
@@ -237,6 +247,96 @@ class AdminEventLifecycleTest extends AdminApiTestBase {
     }
 
     @Test
+    void anEventWhoseClubLeftIsNotRestored() throws Exception {
+        operation("delete").andExpect(status().isOk());
+        jdbc.sql("update account set status = 'DELETED', deleted_at = now() where id = ?")
+                .param(accountId("club1"))
+                .update();
+
+        operation("restore")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("OWNER_DELETED"));
+        assertThat(rows("select count(*) from event where id = ? and deleted_at is not null", eventId))
+                .isOne();
+    }
+
+    @Test
+    void thePurgeKeepsTheQrAccountsThatWentOnToAnotherPhase() throws Exception {
+        var second = phase(2);
+        var here = temporary("here", eventId);
+        var goesOn = temporary("both", eventId);
+        temporaryAccess(goesOn, second);
+        operation("delete").andExpect(status().isOk());
+
+        clock.advance(Event.DELETION_GRACE);
+        purge();
+
+        assertThat(jdbc.sql("select id from account where temporary")
+                        .query(UUID.class)
+                        .list())
+                .containsExactly(goesOn)
+                .doesNotContain(here);
+    }
+
+    @Test
+    void theNewClubRunsNoMatAndKeepsTheSportOfTheLastOne() throws Exception {
+        var next = club();
+        jdbc.sql(
+                        "insert into event_staff (id, event_id, account_id, role) values (gen_random_uuid(), ?, ?, 'MAT_MANAGER')")
+                .params(eventId, next)
+                .update();
+        jdbc.sql("update mat set mat_manager_account_id = ? where event_id = ? and number = 1")
+                .params(next, eventId)
+                .update();
+        var curling = sports.create(accountId("club1"), "Curling").code();
+        assertThat(sports.visibleTo(next, "curling")).isEmpty();
+        jdbc.sql("""
+                        update event set sport_version_id = (
+                            select v.id from sport_template_version v join sport_template t on t.id = v.template_id
+                            where t.code = ?) where id = ?""").params(curling, eventId).update();
+
+        change("Otro", date(), next).andExpect(status().isNoContent());
+
+        assertThat(rows("select count(*) from mat where event_id = ? and mat_manager_account_id = ?", eventId, next))
+                .isZero();
+        assertThat(sports.playable(curling, next).code()).isEqualTo(curling);
+    }
+
+    @Test
+    void aCompetitionIsShownWithItsNewName() throws Exception {
+        jdbc.sql("update event set kind = 'COMPETITION' where id = ?")
+                .param(eventId)
+                .update();
+
+        change("Copa corregida", date(), accountId("club1")).andExpect(status().isNoContent());
+
+        call(get("/api/v1/events"), "club1")
+                .andExpect(jsonPath("$[0].name").value("Copa corregida"))
+                .andExpect(jsonPath("$[0].leagueName").value("Copa corregida"));
+    }
+
+    @Test
+    void theAttendancePointsOfABlockedPhaseDoNotChangeFromAnother() throws Exception {
+        var second = phase(2);
+        operation("block").andExpect(status().isNoContent());
+        var league = "/api/v1/events/" + second + "/league";
+        var body = """
+                {"name":"Liga","podium":{"firsts":1,"seconds":1,"thirds":2},"categoryPodiums":[],
+                 "attendancePoints":%d,"phaseAttendance":{"1":%d}}""";
+        var points = rows("select attendance_points from event where id = ?", eventId);
+
+        call(put(league).content(body.formatted(points + 3, points + 1)), "club1")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("EVENT_BLOCKED"));
+        call(put(league).content(body.formatted(points + 3, points)), "club1").andExpect(status().isOk());
+
+        assertThat(rows("select attendance_points from event where id = ?", eventId))
+                .isEqualTo(points);
+        assertThat(rows("select attendance_points from event where id = ?", second))
+                .isEqualTo(points + 3);
+    }
+
+    @Test
     void theDateStaysOnceThereAreGroupsAndOnlyAClubOwns() throws Exception {
         var club = accountId("club1");
         change("Otro", "2027-04-04", club)
@@ -261,13 +361,37 @@ class AdminEventLifecycleTest extends AdminApiTestBase {
         assertThat(audit()).isEmpty();
     }
 
+    private void noEmailTellsTheReason(int sent) {
+        assertThat(emails.sentTo("club1"))
+                .hasSize(sent)
+                .allSatisfy(e -> assertThat(e.subject() + e.text()).doesNotContain("Motivo secreto"));
+    }
+
+    /** An account let in by QR to the event. */
+    private UUID temporary(String name, UUID event) {
+        var id = UUID.randomUUID();
+        jdbc.sql("""
+                        insert into account (id, email, birth_date, locale, status, temporary, created_at, updated_at)
+                        values (?, ?, date '2000-01-01', 'es', 'ACTIVE', true, now(), now())""").params(id, "qr-" + name).update();
+        temporaryAccess(id, event);
+        return id;
+    }
+
+    private void temporaryAccess(UUID account, UUID event) {
+        jdbc.sql("""
+                        insert into temporary_access (id, event_id, account_id, name, role, token_hash, created_by, created_at, renewed_at)
+                        values (gen_random_uuid(), ?, ?, 'Juan', 'GROUPER', ?, ?, now(), now())""")
+                .params(event, account, UUID.randomUUID().toString(), accountId("club1"))
+                .update();
+    }
+
     private ResultActions operation(String what) throws Exception {
         return admin(post("/api/v1/admin/events/" + eventId + "/" + what).content(REASON));
     }
 
     private ResultActions change(String name, String date, UUID owner) throws Exception {
         return admin(put("/api/v1/admin/events/" + eventId).content("""
-                {"name":"%s","date":"%s","ownerAccountId":"%s","reason":"Prueba"}""".formatted(name, date, owner)));
+                {"name":"%s","date":"%s","ownerAccountId":"%s","reason":"Motivo secreto"}""".formatted(name, date, owner)));
     }
 
     private String date() {
