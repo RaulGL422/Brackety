@@ -58,6 +58,7 @@ class CategoryParticipant {
     this.teamNumber,
     this.groupId,
     this.groupStarted = false,
+    this.groupWaiting = false,
     this.groupCreatedBy,
     this.club,
     this.queued = false,
@@ -76,6 +77,7 @@ class CategoryParticipant {
         teamNumber: json['teamNumber'] as int?,
         groupId: json['groupId'] as String?,
         groupStarted: json['groupStarted'] as bool? ?? false,
+        groupWaiting: json['groupWaiting'] as bool? ?? false,
         groupCreatedBy: json['groupCreatedBy'] as String?,
         club: json['club'] as String?,
       );
@@ -106,6 +108,9 @@ class CategoryParticipant {
   /// A match of their group has started: the helper can no longer undo it.
   final bool groupStarted;
 
+  /// Their group is made and not sent to a mat yet.
+  final bool groupWaiting;
+
   /// In a team or group made without network, not sent yet.
   final bool queued;
 
@@ -128,6 +133,7 @@ class CategoryParticipant {
     teamNumber: teamNumber,
     groupId: groupId,
     groupStarted: groupStarted,
+    groupWaiting: groupWaiting,
     groupCreatedBy: groupCreatedBy,
     club: club,
     queued: true,
@@ -149,7 +155,7 @@ class CreatedGroups {
     groupIds: [for (final id in json['groupIds'] as List? ?? []) id as String],
   );
 
-  /// Null for groups of teams: their matches go to the free mats.
+  /// Null for a group that waits to be sent, and for the free mats.
   final int? matNumber;
   final List<int> groupNumbers;
 
@@ -167,6 +173,7 @@ class Team {
     this.matNumber,
     this.groupId,
     this.groupStarted = false,
+    this.groupWaiting = false,
     this.queued = false,
   });
 
@@ -185,6 +192,7 @@ class Team {
     matNumber: json['matNumber'] as int?,
     groupId: json['groupId'] as String?,
     groupStarted: json['groupStarted'] as bool? ?? false,
+    groupWaiting: json['groupWaiting'] as bool? ?? false,
   );
 
   final String id;
@@ -194,6 +202,9 @@ class Team {
   final int? matNumber;
   final String? groupId;
   final bool groupStarted;
+
+  /// Their group is made and not sent to a mat yet.
+  final bool groupWaiting;
 
   /// In a group made without network, not sent yet.
   final bool queued;
@@ -213,6 +224,7 @@ class Team {
     matNumber: matNumber,
     groupId: groupId,
     groupStarted: groupStarted,
+    groupWaiting: groupWaiting,
     queued: true,
   );
 }
@@ -245,3 +257,42 @@ Map<String, List<int>> overlappingMembers(List<Team> teams) {
       if (value.length > 1) key: value,
   };
 }
+
+/// A group made and not sent to a mat yet (TR-2). [members]: in group order.
+class WaitingGroup {
+  const WaitingGroup({
+    required this.id,
+    required this.number,
+    required this.categoryName,
+    required this.members,
+    this.sharesMats = false,
+    this.createdBy,
+  });
+
+  factory WaitingGroup.fromJson(Map<String, dynamic> json) => WaitingGroup(
+    id: json['id'] as String,
+    number: json['number'] as int,
+    categoryName: json['categoryName'] as String,
+    members: [
+      for (final m in json['members'] as List)
+        (
+          name: (m as Map<String, dynamic>)['name'] as String,
+          ghost: m['ghost'] as bool? ?? false,
+        ),
+    ],
+    sharesMats: json['sharesMats'] as bool? ?? false,
+    createdBy: json['createdBy'] as String?,
+  );
+
+  final String id;
+  final int number;
+  final String categoryName;
+  final List<({String name, bool ghost})> members;
+
+  /// Its matches will go to the free mats: no mat can be chosen for it.
+  final bool sharesMats;
+  final String? createdBy;
+}
+
+/// [matNumber]: null when its matches went to the free mats.
+typedef SentGroup = ({int number, int? matNumber});

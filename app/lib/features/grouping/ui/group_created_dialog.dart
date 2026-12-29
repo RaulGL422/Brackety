@@ -2,7 +2,6 @@ import 'package:brackety_core/brackety_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
-import '../../match/ui/mat_label.dart';
 
 /// One member as the helper reads it out: name and club.
 typedef CreatedMember = ({String name, String? club});
@@ -10,14 +9,13 @@ typedef CreatedMember = ({String name, String? club});
 /// What the helper chose in the window of a new group.
 enum GroupCreatedChoice { next, undo }
 
-/// The new group, big (Raul, 2026-12-10: the small notice went unseen): its number, category, the
-/// mat it goes to and who is in it. [left]: who still has no group in the category; 0 offers
+/// The new group, big (Raul, 2026-12-10: the small notice went unseen): its number, category, where
+/// it waits and who is in it. [left]: who still has no group in the category; 0 offers
 /// another category instead of the next group.
 Future<GroupCreatedChoice?> showGroupCreated(
   BuildContext context, {
   required int number,
   required String? category,
-  required int? matNumber,
   required List<CreatedMember> members,
   required int? left,
   required bool canUndo,
@@ -26,7 +24,6 @@ Future<GroupCreatedChoice?> showGroupCreated(
   builder: (context) => _GroupCreated(
     number: number,
     category: category,
-    matNumber: matNumber,
     members: members,
     left: left,
     canUndo: canUndo,
@@ -37,7 +34,6 @@ class _GroupCreated extends StatelessWidget {
   const _GroupCreated({
     required this.number,
     required this.category,
-    required this.matNumber,
     required this.members,
     required this.left,
     required this.canUndo,
@@ -45,7 +41,6 @@ class _GroupCreated extends StatelessWidget {
 
   final int number;
   final String? category;
-  final int? matNumber;
   final List<CreatedMember> members;
   final int? left;
   final bool canUndo;
@@ -81,7 +76,7 @@ class _GroupCreated extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppSpacing.m,
                   children: [
-                    if (matNumber != null) _MatBox(matNumber: matNumber!),
+                    const _WaitsBox(),
                     for (final (i, m) in members.indexed)
                       _Member(position: i + 1, member: m),
                     if (left != null)
@@ -196,11 +191,9 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// The mat, boxed: what the helper tells the group to walk to.
-class _MatBox extends StatelessWidget {
-  const _MatBox({required this.matNumber});
-
-  final int matNumber;
+/// Boxed: the group has no mat until someone sends it from «Por enviar» (TR-2).
+class _WaitsBox extends StatelessWidget {
+  const _WaitsBox();
 
   @override
   Widget build(BuildContext context) {
@@ -216,11 +209,11 @@ class _MatBox extends StatelessWidget {
         child: Row(
           spacing: AppSpacing.m,
           children: [
-            const Icon(Icons.crop_landscape, size: 28),
+            const Icon(Icons.outbox_outlined, size: 28),
             Expanded(
               child: Text(
-                l10n.groupCreatedGoesTo(matLabel(l10n, matNumber)),
-                style: theme.textTheme.titleLarge?.copyWith(
+                l10n.groupCreatedWaits,
+                style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),

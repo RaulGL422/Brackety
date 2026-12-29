@@ -21,7 +21,7 @@ import 'participant_header.dart';
 import 'participant_table.dart';
 import 'read_only_notice.dart';
 
-/// A category's participants: pick 4 (or 3 and a ghost) and send them to a mat.
+/// A category's participants: pick 4 (or 3 and a ghost) to make a group.
 /// Opened from a team category ([teamSize] set) for those left without a team, with a way back.
 class GroupBuilderScreen extends ConsumerStatefulWidget {
   const GroupBuilderScreen({
@@ -52,7 +52,6 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
   // Always within the category's sizes: a fresh draft takes the largest.
   DraftGroup get _group => _draft.fitTo(_sizes.$1, _sizes.$2);
   set _group(DraftGroup group) => _draft = group;
-  String? _matId;
   // By height first: on the day groups are made by size (Raul's mock A, TN-7).
   var _sort = ParticipantSort.height;
   var _descending = false;
@@ -81,7 +80,6 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
       eventId: widget.eventId,
       categoryId: widget.categoryId,
       group: _group,
-      matId: _matId,
       refresh: _refresh,
       label: l10n.queuedGroupLabel(names),
       members: [
@@ -98,7 +96,6 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
       if (created) {
         // The next group keeps the size: a helper usually makes several alike.
         _group = DraftGroup(size: _group.size);
-        _matId = null;
         _open = false;
       }
     });
@@ -217,11 +214,13 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
       ? l10n.groupingDoneCount(done)
       : l10n.groupingFreeCount(free);
 
-  Widget _tabs(int free, int done) => GroupingTabs(
-    showDone: _showDone,
-    free: free,
-    done: done,
-    onChanged: (on) => setState(() => _showDone = on),
+  Widget _tabs(int free, int done) => CountTabs(
+    tabs: [
+      (AppLocalizations.of(context).groupingTabFree, free),
+      (AppLocalizations.of(context).groupingTabDone, done),
+    ],
+    selected: _showDone ? 1 : 0,
+    onChanged: (i) => setState(() => _showDone = i == 1),
   );
 
   Widget _doneTab(Widget done) =>
@@ -242,16 +241,13 @@ class _GroupBuilderScreenState extends ConsumerState<GroupBuilderScreen> {
     List<CategoryParticipant> all, {
     required bool foldable,
   }) => NewGroupPanel(
-    eventId: widget.eventId,
     group: _group,
-    matId: _matId,
     busy: _busy,
     wildcards:
         ref.watch(myEventProvider(widget.eventId)).value?.wildcards ?? true,
     open: foldable ? _open : null,
     onToggle: () => setState(() => _open = !_open),
     onChanged: (change) => setState(() => _group = change(_group)),
-    onMatChanged: (id) => setState(() => _matId = id),
     onCreate: _create,
     minSize: _sizes.$1,
     maxSize: _sizes.$2,

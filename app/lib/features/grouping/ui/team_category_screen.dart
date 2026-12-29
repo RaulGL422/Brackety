@@ -376,7 +376,6 @@ class _TeamGroupsState extends ConsumerState<_TeamGroups> {
       eventId: widget.categoryKey.eventId,
       categoryId: widget.categoryKey.categoryId,
       group: _group,
-      matId: null,
       refresh: () => _refresh(ref, widget.categoryKey),
       label: label,
       members: [
@@ -704,7 +703,7 @@ class _TeamTile extends StatelessWidget {
     final grouped = team.isGrouped
         ? l10n.participantGrouped(
             team.groupNumber!,
-            matLabel(l10n, team.matNumber),
+            groupPlace(l10n, team.matNumber, waiting: team.groupWaiting),
           )
         : null;
     return ListTile(
@@ -915,7 +914,7 @@ class _PersonTile extends StatelessWidget {
           if (p.isGrouped)
             l10n.participantGrouped(
               p.groupNumber!,
-              matLabel(l10n, p.matNumber),
+              groupPlace(l10n, p.matNumber, waiting: p.groupWaiting),
             ),
           if (p.isGrouped && p.groupCreatedBy != null)
             l10n.groupCreatedBy(p.groupCreatedBy!),

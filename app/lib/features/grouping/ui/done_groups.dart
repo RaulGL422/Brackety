@@ -41,7 +41,11 @@ class DoneGroups extends StatelessWidget {
         for (final members in groups)
           _DoneRow(
             number: members.first.groupNumber,
-            title: matLabel(l10n, members.first.matNumber),
+            title: groupPlace(
+              l10n,
+              members.first.matNumber,
+              waiting: members.first.groupWaiting,
+            ),
             names: _names(members),
             state: members.first.groupStarted
                 ? l10n.doneGroupStarted

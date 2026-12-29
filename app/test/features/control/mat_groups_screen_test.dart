@@ -1,6 +1,9 @@
 import 'package:brackety/features/control/control_repository.dart';
 import 'package:brackety/features/control/mat_groups.dart';
 import 'package:brackety/features/control/mat_groups_screen.dart';
+import 'package:brackety/features/events/data/my_event.dart';
+import 'package:brackety/features/events/state/events_providers.dart';
+import 'package:brackety/features/phase/data/phase_repository.dart';
 import 'package:brackety/l10n/gen/app_localizations.dart';
 import 'package:brackety_core/brackety_core.dart';
 import 'package:dio/dio.dart';
@@ -63,7 +66,11 @@ void main() {
     MatGroups(matId: 'm3', number: 3, disabled: true),
   ];
 
-  Future<_FakeControl> pump(WidgetTester tester, Size size) async {
+  Future<_FakeControl> pump(
+    WidgetTester tester,
+    Size size, {
+    int waiting = 0,
+  }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -73,6 +80,13 @@ void main() {
         overrides: [
           controlRepositoryProvider.overrideWithValue(control),
           matGroupsProvider.overrideWith((ref, eventId) async => mats),
+          myPermissionsProvider.overrideWith(
+            (ref, eventId) => {EventPermission.control},
+          ),
+          phaseProvider.overrideWith(
+            (ref, eventId) async =>
+                Phase(state: PhaseState.inProgress, waitingGroups: waiting),
+          ),
         ],
         child: MaterialApp(
           builder: (_, child) => ToastHost(child: child!),
@@ -89,6 +103,19 @@ void main() {
     await tester.pumpAndSettle();
     return control;
   }
+
+  testWidgets('it says how many groups wait to be sent to a mat', (
+    tester,
+  ) async {
+    await pump(tester, sizes['phone']!, waiting: 1);
+    expect(find.text('To send: 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('with none waiting there is no way to them', (tester) async {
+    await pump(tester, sizes['phone']!);
+    expect(find.textContaining('To send'), findsNothing);
+  });
 
   for (final MapEntry(key: device, value: size) in sizes.entries) {
     testWidgets('every mat shows its groups and who is in them on $device', (

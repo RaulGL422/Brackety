@@ -18,6 +18,16 @@ final categoriesProvider = FutureProvider.autoDispose
       ),
     );
 
+/// The groups made that wait to be sent to a mat, in number order.
+final waitingGroupsProvider = FutureProvider.autoDispose
+    .family<List<WaitingGroup>, String>(
+      (ref, eventId) => liveReload(
+        ref,
+        eventTopics(eventId),
+        () => ref.watch(groupingRepositoryProvider).waitingGroups(eventId),
+      ),
+    );
+
 typedef CategoryKey = ({String eventId, String categoryId});
 
 // Those in a team or group made without network show as taken until it is sent.
