@@ -74,13 +74,15 @@ class DataExportService {
     // By SQL: the reports feature depends on this one.
     private List<ReportData> reports(UUID accountId) {
         return jdbc.sql("""
-                        select type, reason, description, status, created_at from report
-                        where account_id = ? order by created_at""")
+                        select r.type, r.reason, r.description, e.name as event_name, r.status, r.created_at
+                        from report r left join event e on e.id = r.event_id
+                        where r.account_id = ? order by r.created_at""")
                 .param(accountId)
                 .query((rs, n) -> new ReportData(
                         rs.getString("type"),
                         rs.getString("reason"),
                         rs.getString("description"),
+                        rs.getString("event_name"),
                         rs.getString("status"),
                         rs.getTimestamp("created_at").toInstant()))
                 .list();

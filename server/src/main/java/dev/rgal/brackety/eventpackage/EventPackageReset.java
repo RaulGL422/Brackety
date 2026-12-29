@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -22,6 +23,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class EventPackageReset {
 
     private static final Logger log = LoggerFactory.getLogger(EventPackageReset.class);
+
+    // Whoever points to another goes first; the rest goes with them (on delete cascade). Not truncate: it would also
+    // empty the tables that outlive an event, as the users' reports.
+    private static final List<String> WIPED =
+            List.of("fight_match", "fight_group", "team", "participant", "event_category", "event", "league");
 
     private final EventPackageService packages;
     private final JdbcClient jdbc;
@@ -54,8 +60,7 @@ public class EventPackageReset {
             throw new UncheckedIOException(
                     "Cannot read the event package " + packageName().orElseThrow(), e);
         }
-        // Every table of an event or a league references them (on delete cascade): truncate reaches them all.
-        jdbc.sql("truncate table event, league cascade").update();
+        WIPED.forEach(table -> jdbc.sql("delete from " + table).update());
         var eventId = packages.load(content).eventId();
         log.warn("Event data wiped and package {} loaded again", packageName().orElseThrow());
         return eventId;

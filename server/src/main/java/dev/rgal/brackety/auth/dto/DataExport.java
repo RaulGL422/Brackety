@@ -36,5 +36,7 @@ public record DataExport(
 
     public record ConsentData(String document, String version, Instant acceptedAt) {}
 
-    public record ReportData(String type, String reason, String description, String status, Instant createdAt) {}
+    /** {@code eventName}: null without an event, or once it is gone. */
+    public record ReportData(
+            String type, String reason, String description, String eventName, String status, Instant createdAt) {}
 }

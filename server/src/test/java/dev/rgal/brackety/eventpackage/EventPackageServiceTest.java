@@ -232,6 +232,8 @@ class EventPackageServiceTest extends EventApiTest {
         extra.update("Nuevo", "Prueba", java.time.LocalDate.of(2020, 1, 1), 120, true);
         participants.save(extra);
         jdbc.sql("update event set name = 'Cambiado'").update();
+        report("ERROR", null);
+        report("EVENT", eventId);
         var accountsBefore = count("account");
 
         assertThat(reset.packageName()).contains("f1.brackety");
@@ -247,6 +249,14 @@ class EventPackageServiceTest extends EventApiTest {
         assertThat(count("account")).isEqualTo(accountsBefore);
         assertThat(auth.login("arbitro1", "arbitro1", "127.0.0.1").accessToken())
                 .isNotBlank();
+        // The users' reports stay, without the event that went.
+        assertThat(count("report where event_id is null")).isEqualTo(2);
+    }
+
+    private void report(String type, UUID event) {
+        jdbc.sql("""
+                        insert into report (id, type, reason, description, event_id, status, created_at, updated_at)
+                        values (gen_random_uuid(), ?, 'No carga', 'En blanco', ?, 'OPEN', now(), now())""").param(1, type).param(2, event, java.sql.Types.OTHER).update();
     }
 
     @Test

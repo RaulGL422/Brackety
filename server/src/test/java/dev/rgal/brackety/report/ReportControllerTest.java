@@ -118,6 +118,34 @@ class ReportControllerTest extends EventApiTest {
     }
 
     @Test
+    void theDataExportHasTheAccountsOwnReportsOnly() throws Exception {
+        var email = outsider();
+        jdbc.sql("insert into event_staff (id, event_id, account_id, role) values (gen_random_uuid(), ?, ?, 'GROUPER')")
+                .params(eventId, accountId(email))
+                .update();
+        call(post("/api/v1/reports").content(aboutEvent(eventId)), email, PASSWORD)
+                .andExpect(status().isCreated());
+        call(post("/api/v1/reports").content(ERROR), "arbitro1").andExpect(status().isCreated());
+        var token = JsonPath.<String>read(
+                call(post("/api/v1/me/reauth").content("{\"password\":\"%s\"}".formatted(PASSWORD)), email, PASSWORD)
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString(),
+                "$.reauthToken");
+
+        call(get("/api/v1/me/export").header("X-Reauth", token), email, PASSWORD)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reports.length()").value(1))
+                .andExpect(jsonPath("$.reports[0].type").value("EVENT"))
+                .andExpect(jsonPath("$.reports[0].reason").value("Datos de otra persona"))
+                .andExpect(jsonPath("$.reports[0].description").value("Sale alguien que no se inscribió"))
+                .andExpect(jsonPath("$.reports[0].eventName").isNotEmpty())
+                .andExpect(jsonPath("$.reports[0].status").value("OPEN"))
+                .andExpect(jsonPath("$.reports[0].createdAt").isNotEmpty());
+    }
+
+    @Test
     void withoutSessionThereIsNoReport() throws Exception {
         mvc.perform(post("/api/v1/reports")
                         .contentType(MediaType.APPLICATION_JSON)
