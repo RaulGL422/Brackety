@@ -1,5 +1,5 @@
 # The jar is architecture-independent: build it once on the runner's platform, not under emulation.
-FROM --platform=$BUILDPLATFORM eclipse-temurin:25.0.5.1_2-jdk AS build
+FROM --platform=$BUILDPLATFORM eclipse-temurin:27.0.1.1_4-jdk AS build
 WORKDIR /src
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
@@ -10,7 +10,7 @@ ARG MAVEN_PROFILE=""
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q package -Dmaven.test.skip=true ${MAVEN_PROFILE:+-P $MAVEN_PROFILE} \
     && cp target/brackety-server-*.jar /app.jar
 
-FROM eclipse-temurin:25.0.5.1_2-jre
+FROM eclipse-temurin:27.0.1.1_4-jre
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
